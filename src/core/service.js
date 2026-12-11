@@ -15,6 +15,7 @@ const folderSize = require('./foldersize');
 const uiscale = require('./uiscale');
 const discordCore = require('./discordpage');
 const appUpdateCore = require('./appupdate');
+const updateSchedule = require('./updateschedule');
 const palette = require('../shared/palette');
 const syncReport = require('../shared/syncreport');
 const filterCore = require('../shared/filter');
@@ -72,7 +73,7 @@ function noteStoreImages(g, data) {
 const STORE_IMAGES_COOLDOWN_MS = 10 * 60 * 1000;   // une fiche qui n'a pas répondu (erreur, limite de Steam) n'est pas redemandée avant 10 minutes
 
 const VIEW_MODES = ['jaquettes', 'icones', 'liste', 'details'];   // façons d'afficher la bibliothèque (comme l'explorateur de fichiers)
-const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, themeExtras: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true };
+const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, themeExtras: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true };
 const STICK_MODES = ['normal', 'inverted', 'off'];
 const GLYPH_CHOICES = ['auto', 'xbox', 'playstation', 'nintendo'];
 const SYNC_EVERY = [0, 15, 30, 60, 120, 240, 480];   // minutes ; 0 = jamais (en dehors du démarrage)
@@ -146,6 +147,10 @@ class Service {
     this.enrichRateRetries = deps.enrichRateRetries === undefined ? 0 : deps.enrichRateRetries;
     this.enrichRateWaitMs = deps.enrichRateWaitMs === undefined ? 5 * 60 * 1000 : deps.enrichRateWaitMs;
     this.busy = null;
+    this.achJob = null;          // relecture des succès Steam en cours (0.37)
+    this.achCancel = false;
+    this.achDelayMs = deps.achDelayMs === undefined ? 600 : deps.achDelayMs;
+    this.achAfterGameMs = deps.achAfterGameMs === undefined ? 45000 : deps.achAfterGameMs;
     this.sizeCache = new Map();  // place nécessaire par jeu (session en cours)
     this.clock = deps.clock || (() => Date.now());
     this.steamDl = { items: [], at: null };   // téléchargements en cours dans Steam (lecture seule)
@@ -201,6 +206,9 @@ class Service {
     if (!GLYPH_CHOICES.includes(this.settings.consoleGlyphs)) this.settings.consoleGlyphs = DEFAULT_SETTINGS.consoleGlyphs;
     this.settings.updateFeedUrl = appUpdateCore.cleanFeedUrl(this.settings.updateFeedUrl);
     this.settings.appAutoUpdate = this.settings.appAutoUpdate !== false;
+    this.settings.appUpdateEvery = updateSchedule.cleanEvery(this.settings.appUpdateEvery);
+    this.settings.appUpdateAtStart = this.settings.appUpdateAtStart !== false;
+    this.settings.appUpdateLastCheck = Number.isFinite(Number(this.settings.appUpdateLastCheck)) && Number(this.settings.appUpdateLastCheck) > 0 ? Math.round(Number(this.settings.appUpdateLastCheck)) : 0;
     this.settings.autoSyncStart = this.settings.autoSyncStart !== false;
     if (!SYNC_EVERY.includes(this.settings.autoSyncEvery)) this.settings.autoSyncEvery = DEFAULT_SETTINGS.autoSyncEvery;
     delete this.settings.xboxClientId;   // ancien réglage : la connexion Xbox n'existe plus
@@ -253,6 +261,9 @@ class Service {
     if (typeof p.vsyncOff === 'boolean') s.vsyncOff = p.vsyncOff;
     if (typeof p.electronAutoUpdate === 'boolean') s.electronAutoUpdate = p.electronAutoUpdate;
     if (typeof p.appAutoUpdate === 'boolean') s.appAutoUpdate = p.appAutoUpdate;
+    if (typeof p.appUpdateEvery === 'string' && Object.prototype.hasOwnProperty.call(updateSchedule.EVERY, p.appUpdateEvery)) s.appUpdateEvery = p.appUpdateEvery;
+    if (typeof p.appUpdateAtStart === 'boolean') s.appUpdateAtStart = p.appUpdateAtStart;
+    if (Number.isFinite(Number(p.appUpdateLastCheck)) && Number(p.appUpdateLastCheck) >= 0) s.appUpdateLastCheck = Math.round(Number(p.appUpdateLastCheck));
     if (typeof p.updateFeedUrl === 'string') s.updateFeedUrl = appUpdateCore.cleanFeedUrl(p.updateFeedUrl);   // https seulement ; une adresse refusée efface le champ
     if (typeof p.consoleSound === 'string' && SOUND_LEVELS.includes(p.consoleSound)) s.consoleSound = p.consoleSound;
     if (typeof p.gridDensity === 'string' && ['compact', 'normal', 'large'].includes(p.gridDensity)) s.gridDensity = p.gridDensity;
@@ -380,6 +391,7 @@ class Service {
     try {
       const r = await this._step('Steam', () => this._syncSteam());
       await this._saveReport();
+      if (r && r.ok) this._queueAchievementRefresh();
       return r;
     } finally {
       this.busy = null;
@@ -637,6 +649,7 @@ class Service {
         await this._step('EA, Ubisoft, Rockstar…', () => this._syncWeb(), { selfReport: true })
       ];
       await this._saveReport();
+      if (results[0] && results[0].ok) this._queueAchievementRefresh();
       const done = results.filter(r => r.ok);
       const warnings = [];
       for (const r of results) warnings.push(...(r.warnings || []));
@@ -1595,7 +1608,9 @@ class Service {
     return view();
   }
 
-  async loadAchievements(id, index) {
+  // silent : appelé par le rafraîchissement en série (0.37) : pas d'enregistrement ni de signal à chaque jeu, l'appelant s'en charge à la fin.
+  async loadAchievements(id, index, opts) {
+    const silent = !!(opts && opts.silent);
     const g = this.library.games.find(x => x.id === id);
     const src = g && g.sources[index];
     if (!src) return { ok: false, message: 'Jeu introuvable.' };
@@ -1616,18 +1631,17 @@ class Service {
         try {
           const r = await steam.fetchAchievementsViaToken({ accessToken: token, steamId, appid: src.externalId, fetchImpl: this.fetchImpl, language: 'french' });
           if (r.none) {
-            src.achievements = { unlocked: 0, total: 0, fetchedAt: this.clock() };
-            await this.persist();
+            src.achievements = this._stampAchievements(src, { unlocked: 0, total: 0 });
+            if (!silent) await this.persist();
             return { ok: false, none: true, message: 'Ce jeu n\'a pas de succès sur Steam.' };
           }
           // les icônes déjà connues (lues autrefois par la page XML) sont gardées
           const icons = new Map(((src.achievements && src.achievements.list) || []).filter(x => x && x.icon).map(x => [x.name, x.icon]));
           if (r.list) for (const e of r.list) if (icons.has(e.name)) e.icon = icons.get(e.name);
-          r.fetchedAt = this.clock();
-          r.lang = 'fr';
-          src.achievements = r;
-          await this.persist();
-          this.emit('library', { reason: 'achievements' });
+          const before = src.achievements && src.achievements.total > 0 ? src.achievements.unlocked : null;
+          src.achievements = this._stampAchievements(src, r);
+          this._noteAchievements(src, before, r, 'API', silent);
+          if (!silent) { await this.persist(); this.emit('library', { reason: 'achievements' }); }
           return { ok: true, achievements: r, message: r.unlocked + ' succès sur ' + r.total + '.' };
         } catch (e) {
           apiNote = String(e && e.message || e).replace(/access_token=[^&\s]+/gi, 'access_token=…').slice(0, 120) + (e && e.status ? ' (HTTP ' + e.status + ')' : '');
@@ -1635,7 +1649,8 @@ class Service {
       }
       if (apiNote) this.log('Succès Steam : l\'API avec le jeton de la session n\'a pas répondu -> ' + apiNote + ' ; essai par la page de la communauté.');
     }
-    const url = 'https://steamcommunity.com/profiles/' + steamId + '/stats/' + src.externalId + '/?xml=1&l=french';
+    // « t » : une adresse différente à chaque demande, pour qu'aucun cache (Steam, navigateur intégré) ne ressorte d'anciens succès.
+    const url = 'https://steamcommunity.com/profiles/' + steamId + '/stats/' + src.externalId + '/?xml=1&l=french&t=' + this.clock();
     let text = '';
     try {
       if (viaSession) text = (await this.steamSession.fetchText(url, { language: 'french' })).text;
@@ -1652,8 +1667,8 @@ class Service {
       // Connecté avec ta session, tu vois toujours tes propres statistiques : une réponse « pas de statistiques » veut dire que le jeu n'a pas
       // de succès. On le note (pour ne pas redemander à chaque ouverture de la fiche) ; sans session, impossible de distinguer d'un profil privé.
       if (viaSession && /<playerstats/i.test(text)) {
-        src.achievements = { unlocked: 0, total: 0, fetchedAt: this.clock() };
-        await this.persist();
+        src.achievements = this._stampAchievements(src, { unlocked: 0, total: 0 });
+        if (!silent) await this.persist();
         return { ok: false, none: true, message: 'Ce jeu n\'a pas de succès sur Steam.' };
       }
       if (viaSession && kind === 'html') return { ok: false, message: 'Steam n\'a pas donné les succès de ce jeu (il a répondu par une page web au lieu des données). Réessaie plus tard ; le journal garde le détail.' };
@@ -1661,12 +1676,99 @@ class Service {
       if (!viaSession && kind === 'private') return { ok: false, message: 'Ton profil Steam est privé : Steam ne donne pas tes succès. Connecte-toi à Steam dans la page « Connexion » (ou mets « Détails des jeux » en public dans ton profil Steam).' };
       return { ok: false, message: 'Steam ne donne pas les succès de ce jeu : il n\'en a peut-être pas, ou ton profil (« Détails des jeux ») n\'est pas public. Connecte-toi à Steam dans la page « Connexion » pour les voir malgré tout.' };
     }
-    a.fetchedAt = this.clock();
-    a.lang = 'fr';   // lus en français : les succès gardés d'avant la 0.24 (sans cette marque) sont relus à l'ouverture de la fiche
-    src.achievements = a;
-    await this.persist();
-    this.emit('library', { reason: 'achievements' });
+    const before = src.achievements && src.achievements.total > 0 ? src.achievements.unlocked : null;
+    src.achievements = this._stampAchievements(src, a);   // lus en français (marque « lang ») : les succès d'avant la 0.24 sont relus à l'ouverture de la fiche
+    this._noteAchievements(src, before, a, 'page', silent);
+    if (!silent) { await this.persist(); this.emit('library', { reason: 'achievements' }); }
     return { ok: true, achievements: a, message: a.unlocked + ' succès sur ' + a.total + '.' };
+  }
+
+  // Marque des succès lus : heure de lecture, langue, et l'état du jeu à ce moment-là (heures, dernière partie). Au prochain « Synchroniser »,
+  // un jeu dont les heures ou la dernière partie ont bougé depuis est relu : c'est là que de nouveaux succès ont pu tomber (0.37).
+  _stampAchievements(src, a) {
+    a.fetchedAt = this.clock();
+    a.lang = 'fr';
+    a.hoursAt = Number(src.hours) || 0;
+    a.lastAt = String(src.lastPlayed || '');
+    a.localAt = Number(src.localHours) || 0;
+    return a;
+  }
+
+  // Une ligne de journal quand le nombre de succès obtenus change (ou à la demande de l'utilisateur) : sans jeton ni identifiant de compte.
+  _noteAchievements(src, before, a, route, silent) {
+    if (before !== null && before !== a.unlocked) this.log('Succès Steam (jeu ' + src.externalId + ', via ' + route + ') : ' + before + ' -> ' + a.unlocked + ' obtenus sur ' + a.total + '.');
+    else if (!silent) this.log('Succès Steam (jeu ' + src.externalId + ', via ' + route + ') : ' + a.unlocked + ' obtenus sur ' + a.total + ' (inchangé).');
+  }
+
+  // 0.37 : jeux Steam dont les succès sont à relire, les plus probables d'abord : (1) heures ou dernière partie changées depuis la dernière lecture,
+  // (2) jamais lus alors qu'on y a joué, (3) lus avant la 0.37 (pas de repère), (4) lus il y a plus de 7 jours.
+  _achievementCandidates() {
+    const out = [];
+    const nowMs = this.clock();
+    const DAY = 24 * 3600 * 1000;
+    for (const g of this.library.games) {
+      g.sources.forEach((src, index) => {
+        if (src.launcher !== 'Steam' || !/^\d+$/.test(String(src.externalId || ''))) return;
+        const a = src.achievements;
+        const hours = Number(src.hours) || 0;
+        const local = Number(src.localHours) || 0;
+        const played = hours > 0 || local > 0 || !!src.lastPlayed;
+        const age = a && a.fetchedAt ? nowMs - a.fetchedAt : Infinity;
+        let prio = 0;
+        if (a && a.total === 0) { if (age >= 7 * DAY && played) prio = 4; }   // vérifié « sans succès » : on ne le redemande qu'au bout de 7 jours
+        else if (!a) { if (played) prio = 2; }
+        else if (a.hoursAt === undefined) { if (age > 3600 * 1000) prio = 3; }
+        else if (a.hoursAt !== hours || a.lastAt !== String(src.lastPlayed || '') || a.localAt !== local) prio = 1;
+        else if (age >= 7 * DAY) prio = 4;
+        if (prio) out.push({ id: g.id, index, prio, last: String(src.lastPlayed || ''), title: g.title });
+      });
+    }
+    out.sort((x, y) => x.prio - y.prio || (x.last < y.last ? 1 : x.last > y.last ? -1 : 0));
+    return out;
+  }
+
+  // Relit les succès Steam des jeux qui en ont besoin, un par un et doucement. Un seul passage à la fois ; au plus « limit » jeux par passage
+  // (le reste vient aux synchronisations suivantes).
+  refreshAchievements(opts) {
+    if (this.achJob) return this.achJob;
+    const limit = (opts && opts.limit) || 150;
+    const job = (async () => {
+      const res = { checked: 0, changed: 0, failed: 0, newly: 0, stopped: '' };
+      const list = this._achievementCandidates().slice(0, limit);
+      if (!list.length) return res;
+      this.log('Succès Steam : ' + plural(list.length, 'jeu à relire', 'jeux à relire') + ' (heures ou dernière partie changées, ou jamais lus).');
+      let fails = 0;
+      for (const c of list) {
+        if (this.achCancel) { res.stopped = 'annulé'; break; }
+        const g = this.library.games.find(x => x.id === c.id);
+        const src = g && g.sources[c.index];
+        const before = src && src.achievements && src.achievements.total > 0 ? src.achievements.unlocked : 0;
+        let r;
+        try { r = await this.loadAchievements(c.id, c.index, { silent: true }); } catch (e) { r = { ok: false, message: String(e && e.message || e) }; }
+        res.checked++;
+        if (r && r.ok) {
+          fails = 0;
+          const after = r.achievements.unlocked;
+          if (after !== before) { res.changed++; res.newly += Math.max(0, after - before); }
+        } else if (r && r.none) fails = 0;
+        else { fails++; res.failed++; }
+        if (fails >= 5) { res.stopped = 'Steam ne répond pas'; break; }
+        if (res.checked % 10 === 0) { await this.persist(); this.emit('library', { reason: 'achievements' }); }
+        await this.sleep(this.achDelayMs);
+      }
+      await this.persist();
+      if (res.changed) this.emit('library', { reason: 'achievements' });
+      this.log('Succès Steam : ' + res.checked + ' jeu(x) relu(s), ' + res.changed + ' avec des changements (+' + res.newly + ' succès), ' + res.failed + ' échec(s)' + (res.stopped ? ' ; arrêt : ' + res.stopped : '') + '.');
+      return res;
+    })().catch(e => { this.log('Succès Steam : relecture interrompue : ' + (e && e.message ? e.message : e)); return { checked: 0, changed: 0, failed: 0, newly: 0, stopped: 'erreur' }; })
+      .finally(() => { this.achJob = null; });
+    this.achJob = job;
+    return job;
+  }
+
+  // Après une synchronisation : relecture des succès en arrière-plan (sans faire attendre la fin de la synchronisation).
+  _queueAchievementRefresh() {
+    try { const j = this.refreshAchievements(); if (j && typeof j.catch === 'function') j.catch(() => {}); } catch (e) { /* facultatif */ }
   }
 
   async removeSource(id, index) {
@@ -1844,6 +1946,7 @@ class Service {
     const t = this.track;
     const isSteam = src.launcher === 'Steam';
     let seconds = 0;
+    let ran = false;   // le jeu a bien démarré (0.37 : pour un jeu Steam, ses succès sont relus peu après sa fermeture)
     const flush = async () => {
       if (seconds < t.minSeconds) return false;
       const h = Math.round(((Number(isSteam ? src.localHours : src.hours) || 0) + seconds / 3600) * 100) / 100;
@@ -1862,6 +1965,7 @@ class Service {
       if (entry.stop) return;
       if (!started) { this.log('Temps de jeu : « ' + (target.exe || target.dir) + ' » n\'a pas démarré (ou porte un autre nom) : rien n\'est compté.'); return; }
       this._setRunning(g, src, 'running');
+      ran = true;
       let misses = 0;
       let polls = 0;
       while (misses < 2 && !entry.stop) {
@@ -1875,13 +1979,27 @@ class Service {
         // Si « le jeu est fermé » a été demandé puis le jeu relancé, la clé appartient déjà à la nouvelle partie : on n'y touche pas.
         if (this.trackEntries.get(key) === entry) { this.tracking.delete(key); this.trackEntries.delete(key); this._clearRunning(g); }
         this.trackJobs.delete(job);
+        if (ran && isSteam) this._scheduleAchievementsAfterGame(g.id);
       });
     this.trackJobs.add(job);
     return job;
   }
 
+  // Steam envoie les succès de la partie quand le jeu se ferme : on les relit un peu après (45 s), sans bloquer quoi que ce soit.
+  _scheduleAchievementsAfterGame(gameId) {
+    if (!(this.achAfterGameMs >= 0)) return;
+    const t = setTimeout(async () => {
+      try {
+        const g = this.library.games.find(x => x.id === gameId);
+        const idx = g ? g.sources.findIndex(x => x.launcher === 'Steam' && /^\d+$/.test(String(x.externalId || ''))) : -1;
+        if (idx >= 0) await this.loadAchievements(gameId, idx);
+      } catch (e) { /* facultatif */ }
+    }, this.achAfterGameMs);
+    if (t && typeof t.unref === 'function') t.unref();
+  }
+
   // Pour les tests : attend la fin des suivis en cours.
-  async idle() { while (this.trackJobs.size || this.followJobs.size) await Promise.all(Array.from(this.trackJobs).concat(Array.from(this.followJobs))); }
+  async idle() { while (this.trackJobs.size || this.followJobs.size || this.achJob) await Promise.all(Array.from(this.trackJobs).concat(Array.from(this.followJobs), this.achJob ? [this.achJob] : [])); }
 
   // ---------- Place nécessaire avant d'installer ----------
 
@@ -1889,20 +2007,7 @@ class Service {
     const g = this.library.games.find(x => x.id === gameId);
     const src = g && g.sources[index];
     if (!src) return { ok: false, bytes: 0 };
-    if (src.launcher === 'Steam' && /^\d+$/.test(src.externalId || '')) {
-      const key = 'steam:' + src.externalId;
-      if (this.sizeCache.has(key)) return this.sizeCache.get(key);
-      let r;
-      try {
-        r = await steam.fetchStoreRequirements(src.externalId, { fetchImpl: this.fetchImpl });
-      } catch (e) {
-        this.log('Place nécessaire (Steam ' + src.externalId + ') illisible : ' + e.message);
-        return { ok: false, bytes: 0 };
-      }
-      const out = r.bytes ? { ok: true, bytes: r.bytes, kind: 'editeur' } : { ok: false, bytes: 0 };
-      if (r.status === 'ok' || r.status === 'unknown' || r.status === 'missing') this.sizeCache.set(key, out);
-      return out;
-    }
+    if (src.launcher === 'Steam' && /^\d+$/.test(src.externalId || '')) return this._steamRequiredSpace(src.externalId);
     if (src.launcher === 'Epic' && src.externalId && this.epic && this.epic.legendary && this.epic.legendary.installSize) {
       const key = 'epic:' + src.externalId;
       if (this.sizeCache.has(key)) return this.sizeCache.get(key);
@@ -1920,7 +2025,26 @@ class Service {
         return { ok: false, bytes: 0 };
       }
     }
+    // 0.37 : un jeu d'un autre launcher (GOG, Amazon…) dont la fiche Steam est connue (trouvée par le titre, ou donnée à la main) : l'espace demandé par l'éditeur
+    // sur Steam vaut aussi pour sa copie.
+    const sid = this.steamAppIdOf(g);
+    if (sid) return this._steamRequiredSpace(sid);
     return { ok: false, bytes: 0 };
+  }
+
+  async _steamRequiredSpace(appid) {
+    const key = 'steam:' + appid;
+    if (this.sizeCache.has(key)) return this.sizeCache.get(key);
+    let r;
+    try {
+      r = await steam.fetchStoreRequirements(appid, { fetchImpl: this.fetchImpl });
+    } catch (e) {
+      this.log('Place nécessaire (Steam ' + appid + ') illisible : ' + e.message);
+      return { ok: false, bytes: 0 };
+    }
+    const out = r.bytes ? { ok: true, bytes: r.bytes, kind: 'editeur' } : { ok: false, bytes: 0 };
+    if (r.status === 'ok' || r.status === 'unknown' || r.status === 'missing') this.sizeCache.set(key, out);
+    return out;
   }
 
   // ---------- Téléchargements Steam : lecture seule des manifestes ----------

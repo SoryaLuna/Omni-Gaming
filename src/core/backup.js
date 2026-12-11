@@ -21,7 +21,7 @@ const PARTS = [
   { id: 'categories', label: 'Catégories personnalisées', description: 'Les catégories que tu as données à tes jeux (Solo, Coop, À faire…).', defaultOn: true }
 ];
 
-const SETTINGS_EXPORTED = ['theme', 'customTheme', 'themeDots', 'autoEnrich', 'toolsAutoUpdate', 'toolsAutoInstall', 'electronAutoUpdate', 'appAutoUpdate', 'updateFeedUrl', 'installDialog', 'consoleAutoStart', 'uiScale', 'blockPasskeys', 'adblock', 'discordMic', 'discordAudio', 'discordScreen', 'discordZoom', 'consoleSound', 'modeTransition', 'consoleStick', 'consoleGlyphs', 'consoleBgBlur', 'autoSyncStart', 'autoSyncEvery', 'gridDensity', 'viewMode', 'userCats', 'minimizeOnLaunch', 'savesAuto', 'closeToTray'];
+const SETTINGS_EXPORTED = ['theme', 'customTheme', 'themeDots', 'autoEnrich', 'toolsAutoUpdate', 'toolsAutoInstall', 'electronAutoUpdate', 'appAutoUpdate', 'appUpdateEvery', 'appUpdateAtStart', 'updateFeedUrl', 'installDialog', 'consoleAutoStart', 'uiScale', 'blockPasskeys', 'adblock', 'discordMic', 'discordAudio', 'discordScreen', 'discordZoom', 'consoleSound', 'modeTransition', 'consoleStick', 'consoleGlyphs', 'consoleBgBlur', 'autoSyncStart', 'autoSyncEvery', 'gridDensity', 'viewMode', 'userCats', 'minimizeOnLaunch', 'savesAuto', 'closeToTray'];
 // Les seuls fichiers de connexion qu'on exporte / importe (liste fermée : rien d'autre n'est jamais écrit sur le disque).
 const AUTH_NAMES = ['legendary/user.json', 'gog/auth.json', 'nile/user.json'];
 const MAX_AUTH_BYTES = 200 * 1024;

@@ -24,6 +24,7 @@ const shopsCore = require('./core/shops');
 const { defaultExec } = require('./core/exec');
 const { AppUpdater } = require('./core/appupdate');
 const { ExeUpdater } = require('./core/exeupdate');
+const updateSchedule = require('./core/updateschedule');
 const procwatch = require('./core/procwatch');
 const { createShopView, browserAgent } = require('./shop-view');
 const { createTrayMode } = require('./tray');
@@ -215,6 +216,37 @@ if (!app.requestSingleInstanceLock()) {
 // Quelle mise à jour d'Omni Gaming est la bonne ? L'application installée (.exe) passe par GitHub ; sinon, le dossier lancé avec Demarrer.bat garde son flux.
 function appUpd() { return exeUpdater && exeUpdater.supported() ? exeUpdater : appUpdater; }
 
+// État de la mise à jour envoyé à la fenêtre (au plus 5 fois par seconde pendant le téléchargement ; le dernier état part toujours).
+let updPushAt = 0;
+let updPushTimer = null;
+function pushAppUpdate() {
+  if (!exeUpdater || !exeUpdater.supported()) return;
+  const send = () => {
+    updPushTimer = null;
+    updPushAt = Date.now();
+    try { if (win && !win.isDestroyed()) win.webContents.send('appupdate', exeUpdater.snapshot()); } catch (e) { /* fenêtre en fermeture */ }
+  };
+  const wait = updPushAt + 200 - Date.now();
+  if (wait <= 0) { if (updPushTimer) { clearTimeout(updPushTimer); updPushTimer = null; } send(); }
+  else if (!updPushTimer) updPushTimer = setTimeout(send, wait);
+}
+
+// Recherche prévue d'une mise à jour d'Omni Gaming (réglages « toutes les 1 jour / 1 semaine / 1 mois » et « à chaque démarrage »).
+// L'heure de la dernière recherche réussie est gardée dans les réglages ; une recherche qui échoue (pas d'Internet) sera donc retentée à la prochaine occasion.
+async function appUpdateTick(startup) {
+  try {
+    if (!service) return null;
+    const s = service.settings;
+    if (!updateSchedule.shouldCheck({ startup: !!startup, atStart: s.appUpdateAtStart !== false, every: s.appUpdateEvery, last: s.appUpdateLastCheck, now: Date.now() })) return null;
+    const u = appUpd();
+    const res = typeof u.scheduledCheck === 'function' ? await u.scheduledCheck() : await u.autoCheck();
+    if (!res) return null;
+    const ok = res.ok !== undefined ? !!res.ok : !res.lastError;
+    if (ok) await service.saveSettings({ appUpdateLastCheck: Date.now() });
+    return res;
+  } catch (e) { log('Mise à jour : ' + (e && e.message ? e.message : e)); return null; }
+}
+
 const MAX_BACKUP_BYTES = 300 * 1024 * 1024;
 
 function authPaths() {
@@ -349,6 +381,8 @@ async function start() {
     installed: app.getVersion(),
     log,
     getAuto: () => !service || service.settings.appAutoUpdate !== false,
+    // 0.37 : chaque étape (version trouvée, octets reçus, vérifiée, installation) est envoyée à la fenêtre : barre de progression et fenêtre d'annonce.
+    onChange: () => pushAppUpdate(),
     // Une petite notification Windows, une seule fois par version : sans elle, personne ne saurait que la mise à jour attend la vraie fermeture.
     onReady: v => {
       if (Notification.isSupported()) new Notification({ title: 'Omni Gaming ' + v + ' est prêt', body: 'La mise à jour s\'installe quand tu quittes Omni Gaming (clic droit sur l\'icône près de l\'horloge › Quitter), ou tout de suite avec « Redémarrer et installer » dans Options.', silent: true }).show();
@@ -420,7 +454,8 @@ async function start() {
         const o = opts || {};
         const init = {
           redirect: 'follow', credentials: 'include',
-          headers: Object.assign({ 'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8' }, o.headers || {})
+          cache: 'no-store',   // 0.37 : jamais d'ancienne liste de jeux gardée en mémoire par le navigateur intégré
+          headers: Object.assign({ 'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8', 'Cache-Control': 'no-cache' }, o.headers || {})
         };
         if (o.method === 'POST' && typeof o.body === 'string' && o.body.length < 20000) { init.method = 'POST'; init.body = o.body; }
         const res = await session.fromPartition(partition).fetch(url, init);
@@ -490,7 +525,8 @@ async function start() {
         { partition: 'persist:steam', url: 'https://store.steampowered.com/', label: 'Connexion Steam', mode: 'visit' },
         { partition: 'persist:epic', url: 'https://www.epicgames.com/', label: 'Connexion Epic', mode: 'ping' },
         { partition: 'persist:gog', url: 'https://www.gog.com/', label: 'Connexion GOG', mode: 'ping' },
-        { partition: 'persist:amazon', url: 'https://gaming.amazon.com/', label: 'Connexion Amazon', mode: 'ping' }
+        { partition: 'persist:amazon', url: 'https://gaming.amazon.com/', label: 'Connexion Amazon', mode: 'ping' },
+        { partition: 'persist:shop-element', url: 'https://app.element.io/', label: 'Element', mode: 'flush' }
       ]),
       hasCookies: async (partition, url) => (await session.fromPartition(partition).cookies.get({ url })).length > 0,
       ping: async (partition, url) => {
@@ -615,11 +651,13 @@ async function start() {
       for (const d of await tools.ensureInstalled()) log('Outils (installation automatique) : ' + d.message);
       for (const d of await tools.autoUpdate()) log('Outils : ' + d.message);
       await electronUpdater.autoCheck();
-      await appUpd().autoCheck();
     } catch (e) { log('Outils : ' + (e && e.message ? e.message : e)); }
   };
   setTimeout(autoTools, 20 * 1000).unref();
   setInterval(autoTools, 6 * 3600 * 1000).unref();
+  // Omni Gaming lui-même (0.37) : recherche au démarrage (si coché), puis dès que le délai choisi est passé (vérifié toutes les 30 minutes).
+  setTimeout(() => { appUpdateTick(true); }, 25 * 1000).unref();
+  setInterval(() => { appUpdateTick(false); }, 30 * 60 * 1000).unref();
 }
 
 // Écran sur lequel se trouve la fenêtre (ou l'écran principal) : taille « logique » (comme Windows la voit) et échelle de Windows.
@@ -919,6 +957,17 @@ function registerIpc(dataDir, dataState) {
     return { ok: r.ok, message: r.message, electron: await electronUpdater.status() };
   });
   on('appUpdateStatus', async () => ({ ok: true, app: await appUpd().status() }));
+  // Fenêtre d'annonce de la mise à jour (application installée seulement) : « Télécharger », « Télécharger et installer », « Redémarrer et installer », « Chercher ».
+  on('appUpdateAct', async action => {
+    if (!exeUpdater || !exeUpdater.supported()) return { ok: false, message: 'Cette installation ne se met pas à jour par cette fenêtre.', app: await appUpd().status() };
+    let r;
+    if (action === 'download') r = await exeUpdater.stage();
+    else if (action === 'download-install') r = await exeUpdater.stage({ install: true });
+    else if (action === 'install') r = exeUpdater.installNow();
+    else if (action === 'check') { const st = await exeUpdater.check(); r = { ok: !st.lastError, message: st.lastError || '' }; }
+    else r = { ok: false, message: 'Action inconnue.' };
+    return { ok: !!r.ok, message: r.message || '', app: exeUpdater.snapshot() };
+  });
   // « Redémarrer et installer » : seulement pour l'application installée, et seulement quand la nouvelle version est déjà téléchargée et vérifiée.
   on('appInstallNow', async () => {
     const r = exeUpdater.installNow();

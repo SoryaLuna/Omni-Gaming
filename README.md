@@ -4,7 +4,7 @@
 
 Omni Gaming réunit dans une seule bibliothèque les jeux de Steam, Epic, GOG, Amazon Games, EA, Ubisoft, Battle.net, Xbox (détection locale) et Rockstar.
 Il offre une recherche, des filtres en temps réel, la détection des doublons, un mode bureau et un mode console (plein écran, à la manette),
-des thèmes, la sauvegarde de tes sauvegardes de jeux, une page de boutiques, Discord et des nouvelles de tes amis.
+des thèmes, la sauvegarde de tes sauvegardes de jeux, une page de boutiques, une page Social (Discord, Element, chat Steam) et des mises à jour automatiques.
 
 Pour lancer un jeu, Omni Gaming demande simplement à ton launcher officiel de le faire, comme si tu cliquais toi-même dans Steam.
 

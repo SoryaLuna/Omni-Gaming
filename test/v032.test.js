@@ -21,7 +21,8 @@ test('0.32 : le menu du bureau n\'a plus Instant Gaming ni Système ; ils sont d
   const app = read('src/renderer/app.js');
   const nav = app.slice(app.indexOf('function renderChrome()'), app.indexOf('const add = $(\'#btn-add\')'));
   assert.ok(!/\['instant'/.test(nav) && !/\['system'/.test(nav), 'plus d\'entrée dans le menu du bureau');
-  assert.ok(/\['shops', 'Boutiques'/.test(nav) && /\['discord', 'Discord'/.test(nav) && /\['sources', 'Options'/.test(nav));
+  assert.ok(/\['shops', 'Boutiques'/.test(nav) && /\['sources', 'Options'/.test(nav));
+  assert.ok(!/\['discord', 'Discord'/.test(nav), '0.37 : Discord est maintenant un onglet de la page Social');
   // onglet Système d'Options : placé juste avant « Données », bureau seulement, construit à l'ouverture
   assert.ok(/if \(!S\.console\) TABS\.splice\(TABS\.findIndex\(t => t\[0\] === 'donnees'\), 0, \['systeme'/.test(app));
   assert.ok(/lazyTab\[4\] && !panels\[id\]\.firstChild/.test(app));

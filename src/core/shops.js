@@ -22,6 +22,9 @@ const SHOPS = [
 // Steam (partition indiquée) : une seule connexion pour les deux. Elle n'est pas dans SHOPS (le sessionkeeper et les onglets Boutiques l'ignorent) et n'a
 // pas de bloqueur de publicités.
 const SOCIAL = [
+  // 0.37 : Element (réseau Matrix) pour ceux qui l'utilisent à la place de Discord. Session à part (« persist:shop-element ») : la connexion est gardée
+  // d'un démarrage à l'autre. Aucune permission (ni micro, ni caméra, ni partage d'écran) : c'est le chat écrit d'Element.
+  { id: 'element', launcher: '', label: 'Element', social: true, home: 'https://app.element.io/', about: 'Element (réseau Matrix), une messagerie ouverte : ta connexion reste dans la page, Omni Gaming ne la voit pas.' },
   { id: 'soc-steam', launcher: 'Steam', label: 'Steam', partition: 'persist:shop-steam', social: true, home: 'https://steamcommunity.com/chat/', about: 'Tes amis Steam et leurs discussions (le « chat Steam » du site). Connecte-toi une fois : la connexion est celle de la boutique Steam.' }
 ];
 

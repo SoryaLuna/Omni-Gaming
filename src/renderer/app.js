@@ -156,7 +156,7 @@
     games: [], settings: { theme: 'sombre' }, notice: null,
     view: 'library', detailId: null,
     filter: F.blankFilter(), ach: {},
-    visible: PAGE_SIZE, shops: [], social: [], socialApps: [], socialTab: 'soc-steam', shopQuery: '', enrich: null, busy: null, install: null, steamDl: { items: [] },
+    visible: PAGE_SIZE, shops: [], social: [], socialApps: [], socialTab: 'discord', shopQuery: '', enrich: null, busy: null, install: null, steamDl: { items: [] },
     console: false, running: [], winFocused: true
   };
   // Le mode console (console.js) s'accroche ici : il remplace la bibliothèque, la fiche du jeu et le menu quand il est actif.
@@ -521,7 +521,7 @@
       ['library', 'Bibliothèque', 'grid', 'view'],
       ['collections', 'Collections', 'layers', 'view'],
       ['what', 'À quoi jouer ?', 'dice', 'action'],
-      ['shops', 'Boutiques', 'shop', 'view'], ['discord', 'Discord', 'chat', 'view'], ['social', 'Social', 'users', 'view'],
+      ['shops', 'Boutiques', 'shop', 'view'], ['social', 'Social', 'users', 'view'],
       ['sources', 'Options', 'cog', 'view']
     ];
     for (const [id, label, ic, kind, soon] of items) {
@@ -1948,7 +1948,7 @@
   // succès avec le dernier obtenu, fiche Steam) et les détails. L'image est choisie comme le fond d'écran du mode console (shared/backdrop.js) :
   // la grande image du jeu, sinon une capture 16:9 de sa fiche Steam, sinon le fond du jeu de base d'une extension / d'un DLC, sinon un dégradé
   // aux couleurs du thème — jamais une affiche ou une petite vignette agrandie.
-  const MD = { sel: null, token: 0, hero: new Map(), dead: new Set(), shotsAsked: new Set(), heroTimer: 0, achTimer: 0, size: new Map(), sizeTimer: 0 };
+  const MD = { sel: null, token: 0, hero: new Map(), dead: new Set(), shotsAsked: new Set(), heroTimer: 0, achTimer: 0, size: new Map(), sizeTimer: 0, need: new Map(), needTimer: 0 };
   const BDROP = window.OmniBackdrop;
   const longDay = (iso) => { const d = iso ? new Date(iso) : null; return d && !isNaN(d.getTime()) ? d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
   const upFirst = (t) => { const s = String(t || ''); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
@@ -2067,6 +2067,7 @@
     mdLoadHero(g, side.querySelector('#md-hero'));
     mdWatchAch(g);
     mdWatchSize(g);
+    mdWatchNeed(g);
   }
   function mdRepaintIf(gameId) {
     if (S.view === 'library' && MD.sel === gameId && $('#md-side') && $('#md-pane')) mdFill($('#md-side'));
@@ -2186,7 +2187,33 @@
       if (el) { el.textContent = v.text; el.title = v.title; }
     }, 450);
   }
-  // ----- Succès : chargés tout seuls (Steam), une fois par jour, pour le jeu où l'on s'arrête -----
+  // 0.37 : jeu pas installé : « Espace requis » = la place que l'éditeur demande (fiche Steam, ou Epic par Legendary), au lieu de « — ».
+  // On interroge la source qui sait répondre (Steam d'abord) ; le service reprend la fiche Steam d'un jeu d'un autre launcher quand elle est connue.
+  function needSourceIndex(g) {
+    let i = g.sources.findIndex(s => s.launcher === 'Steam' && /^\d+$/.test(String(s.externalId || '')) && !s.installed);
+    if (i < 0) i = g.sources.findIndex(s => s.launcher === 'Epic' && s.externalId && !s.installed);
+    if (i < 0) i = g.sources.findIndex(s => !s.installed);
+    return i < 0 ? 0 : i;
+  }
+  function mdWatchNeed(g) {
+    clearTimeout(MD.needTimer);
+    if (S.console || F.isInstalled(g)) return;
+    const hit = MD.need.get(g.id);
+    if (hit && Date.now() - hit.at < 600000) return;
+    MD.needTimer = setTimeout(async () => {
+      if (MD.sel !== g.id || S.view !== 'library' || !$('#md-pane')) return;
+      let r = null;
+      try { r = await call('requiredSpace', g.id, needSourceIndex(g)); } catch (e) { r = null; }
+      const ok = !!(r && r.ok && Number(r.bytes) > 0);
+      const v = ok
+        ? { at: Date.now(), text: fmtDisk(r.bytes), title: r.kind === 'legendary' ? 'Taille après installation, donnée par Epic.' : 'Espace libre demandé par l\'éditeur (fiche du jeu sur Steam).' }
+        : { at: Date.now() - 540000, text: 'Inconnu', title: 'L\'éditeur n\'indique pas la place nécessaire, ou elle est introuvable pour le moment.' };
+      MD.need.set(g.id, v);
+      const el = MD.sel === g.id ? $('#md-s-size') : null;
+      if (el && !F.isInstalled(g)) { el.textContent = v.text; el.title = v.title; }
+    }, 450);
+  }
+  // ----- Succès : chargés tout seuls (Steam), pour le jeu où l'on s'arrête -----
   function mdWatchAch(g) {
     clearTimeout(MD.achTimer);
     if (S.console) return;
@@ -2329,7 +2356,7 @@
         icon(choice.mode === 'play' ? 'play' : 'down', 18), choice.mode === 'play' ? 'Jouer' : 'Installer')
       : h('button', { type: 'button', class: 'md-play none', id: 'md-play', disabled: true, title: 'Indique le fichier à lancer avec « Modifier les infos ».' }, 'Lancement non configuré');
     const stat = (k, v, id, title) => h('div', { class: 'md-stat' }, h('div', { class: 'md-stat-k' }, k), h('div', { class: 'md-stat-v', id, title: title || null }, v));
-    const sizeHit = installed ? MD.size.get(g.id) : null;
+    const sizeHit = installed ? MD.size.get(g.id) : MD.need.get(g.id);
     const actions = h('div', { class: 'md-actions' },
       play,
       updIdx >= 0 ? h('button', { type: 'button', class: 'md-ico md-upd', id: 'md-upd', title: 'Mettre à jour : ouvre ' + g.sources[updIdx].launcher, 'aria-label': 'Mettre à jour ' + g.title + ' (ouvre ' + g.sources[updIdx].launcher + ')', onclick: () => doUpdate(g, updIdx) }, icon('sync', 20)) : null,
@@ -2346,7 +2373,7 @@
       h('div', { class: 'md-stats' },
         stat('État', installed ? (upd ? 'Mise à jour disponible' : 'Installé') : 'Non installé', 'md-s-state'),
         stat('Dernière partie', last ? upFirst(ago(last)) : 'Jamais', 'md-s-last'),
-        stat('Taille sur le disque', installed ? (sizeHit ? sizeHit.text : 'calcul…') : '—', 'md-s-size', sizeHit ? sizeHit.title : '')));
+        stat(installed ? 'Taille sur le disque' : 'Espace requis', sizeHit ? sizeHit.text : 'calcul…', 'md-s-size', sizeHit ? sizeHit.title : '')));
 
     // 3. Activité : temps de jeu, succès (progression + dernier obtenu), fiche Steam
     const played = g.sources.filter(s => F.sourceHours(s) > 0);
@@ -2644,9 +2671,10 @@
       }, 'Voir sur SteamDB') : null);
   }
 
-  // Succès, affichés d'office dans la fiche. Steam : chargés tout seuls à l'ouverture (puis une fois par jour), avec la liste détaillée
+  // Succès, affichés d'office dans la fiche. Steam : chargés tout seuls à l'ouverture (puis relus si plus vieux que 30 minutes), avec la liste détaillée
   // (obtenus / non obtenus, comme dans Steam). les autres launchers : nombres repris tels quels s'ils existent déjà dans la bibliothèque.
   const ACH_DAY = 24 * 3600 * 1000;
+  const ACH_FRESH = 30 * 60 * 1000;   // 0.37 : relus si plus vieux que 30 minutes (avant : 24 h) à l'ouverture de la fiche
 
   // quiet : pour la fiche rapide de la Bibliothèque — on relit l'état sans redessiner toute la liste, puis on redessine seulement la fiche de droite.
   async function loadSteamAchievements(gameId, idx, manual, quiet) {
@@ -2728,7 +2756,7 @@
     const sa = steamSrc && steamSrc.achievements;
     const age = sa && sa.fetchedAt ? Date.now() - sa.fetchedAt : Infinity;
     const noneMark = !!(sa && sa.total === 0 && age < 7 * ACH_DAY);          // vérifié : ce jeu n'a pas de succès
-    const stale = !!steamSrc && !noneMark && !(sa && sa.total > 0 && age < ACH_DAY && sa.lang === 'fr');   // sans la marque « fr » : lus avant la 0.24, peut-être en anglais
+    const stale = !!steamSrc && !noneMark && !(sa && sa.total > 0 && age < ACH_FRESH && sa.lang === 'fr');   // sans la marque « fr » : lus avant la 0.24, peut-être en anglais
     const key = g.id + ':' + steamIdx;
     const st = S.ach[key];
     const withAch = g.sources.filter(s => s.achievements && s.achievements.total > 0);
@@ -2758,7 +2786,10 @@
         onclick: (e) => { e.currentTarget.disabled = true; loadSteamAchievements(g.id, steamIdx, true); }
       }, st && st.state === 'failed' && !withAch.length ? 'Réessayer' : 'Actualiser les succès'))
       : null;
-    return h('div', { class: 'panel', id: 'ach-panel' }, h('h2', { class: 'display' }, 'Succès'), note, blocks, st && st.state === 'failed' && withAch.length ? h('div', { class: 'status-line' }, 'Mise à jour impossible : ' + st.message) : null, more);
+    const steamA = steamSrc && steamSrc.achievements;
+    const when = steamA && steamA.total > 0 && steamA.fetchedAt ? ago(new Date(steamA.fetchedAt).toISOString()) : null;
+    const stamp = when ? h('div', { class: 'status-line', id: 'ach-when' }, 'Succès Steam relus ' + when + '.') : null;
+    return h('div', { class: 'panel', id: 'ach-panel' }, h('h2', { class: 'display' }, 'Succès'), note, blocks, st && st.state === 'failed' && withAch.length ? h('div', { class: 'status-line' }, 'Mise à jour impossible : ' + st.message) : stamp, more);
   }
 
   function sourceRow(g, src, i) {
@@ -3895,6 +3926,147 @@
     return card;
   }
 
+  // ---------- Mise à jour d'Omni Gaming : barre de progression et fenêtre d'annonce (0.37) ----------
+  // Seule l'application installée (.exe) envoie son avancement : le programme pousse l'état à chaque étape (version trouvée, octets reçus, fichier vérifié,
+  // installation). Windows ne donne aucune mesure PENDANT l'installation elle-même : la barre est alors « en cours » (animée), sans pourcentage.
+
+  const UPD = { st: null, subs: new Set(), pop: null, dismissed: '', timer: 0 };
+  const UPD_STEPS = ['Téléchargement', 'Vérification', 'Installation', 'Redémarrage'];
+
+  const updPct = st => Math.max(0, Math.min(100, Math.round(Number(st && st.progress) || 0)));
+  function updLabel(st) {
+    switch (st && st.phase) {
+      case 'downloading': return 'Téléchargement : ' + updPct(st) + ' %' + (st.total ? ' (' + fmtDisk(st.transferred) + ' sur ' + fmtDisk(st.total) + ')' : '') + (st.speed ? ' · ' + fmtDisk(st.speed) + '/s' : '');
+      case 'verifying': return 'Vérification du fichier téléchargé…';
+      case 'ready': return 'Téléchargé et vérifié.';
+      case 'installing': return 'Installation en cours… Omni Gaming va se fermer, puis se rouvrir tout seul dans quelques secondes.';
+      default: return '';
+    }
+  }
+  // Barre + ligne de texte. Remplie par updBarSet : on peut la remettre à jour sur place, sans tout redessiner.
+  function updBar(st) {
+    const fill = h('div', { class: 'upd-fill' });
+    const bar = h('div', { class: 'upd-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' }, fill);
+    const label = h('div', { class: 'status-line upd-label', 'aria-live': 'polite' });
+    const wrap = h('div', { class: 'upd-wrap' }, bar, label);
+    updBarSet(wrap, st);
+    return wrap;
+  }
+  function updBarSet(wrap, st) {
+    const bar = wrap.querySelector('.upd-bar'), fill = wrap.querySelector('.upd-fill'), label = wrap.querySelector('.upd-label');
+    if (!bar || !fill || !label) return;
+    const ph = st && st.phase;
+    const indeterminate = ph === 'verifying' || ph === 'installing';
+    bar.classList.toggle('indeterminate', indeterminate);
+    const pct = ph === 'ready' || indeterminate ? (ph === 'ready' ? 100 : 0) : updPct(st);
+    fill.style.width = indeterminate ? '' : pct + '%';
+    if (indeterminate) bar.removeAttribute('aria-valuenow'); else bar.setAttribute('aria-valuenow', String(pct));
+    label.textContent = updLabel(st);
+  }
+
+  // Une fenêtre d'annonce n'est montrée qu'une fois par version et par étape (nouvelle version trouvée, puis « prête ») : « Plus tard » ou la croix la ferme.
+  const updKey = st => { const v = st && (st.pending || st.available); return v ? v + (st.phase === 'ready' ? ':ready' : ':new') : ''; };
+
+  async function updAct(action) {
+    const r = await call('appUpdateAct', action);
+    if (r && r.app) { UPD.st = r.app; S.appCache = r.app; for (const f of Array.from(UPD.subs)) f(r.app); updPaintPop(); }
+    if (r && !r.ok && r.message) toast(r.message, true);
+    return r;
+  }
+
+  function updPaintPop() {
+    const pop = UPD.pop, st = UPD.st;
+    if (!pop || !st) return;
+    const v = st.pending || st.available || '';
+    const ph = st.phase;
+    // Même étape, même version : seule la barre avance (rien n'est redessiné, donc pas de clignotement pendant le téléchargement).
+    const sig = [ph, v, st.installAfter ? '1' : '0', st.lastError || ''].join('|');
+    if (pop.sig === sig) { const w = pop.body.querySelector('#upd-progress'); if (w) updBarSet(w, st); return; }
+    pop.sig = sig;
+    const titles = { available: 'Une mise à jour est disponible', downloading: 'Téléchargement de la mise à jour', verifying: 'Téléchargement de la mise à jour', ready: 'La mise à jour est prête', installing: 'Installation de la mise à jour', error: 'La mise à jour n\'a pas abouti' };
+    const title = document.getElementById('modal-title');
+    if (title) title.textContent = titles[ph] || 'Mise à jour d\'Omni Gaming';
+    clear(pop.body);
+    const later = (label) => h('button', { type: 'button', class: 'btn', id: 'upd-later', onclick: () => pop.close() }, label);
+    const acts = [];
+    if (ph === 'available') {
+      pop.body.appendChild(h('p', { class: 'upd-lead' }, 'La version ', h('strong', null, v), ' d\'Omni Gaming est disponible (tu as la version ' + st.installed + ').'));
+      if (st.notes) pop.body.appendChild(h('p', { class: 'status-line upd-notes', id: 'upd-notes' }, st.notes));
+      pop.body.appendChild(h('p', { class: 'status-line' }, 'Omni Gaming la télécharge, la vérifie, puis s\'installe : il se ferme et se rouvre tout seul à la fin.'));
+      acts.push(later('Plus tard'), h('button', { type: 'button', class: 'btn primary', id: 'upd-go', onclick: () => updAct('download-install') }, 'Télécharger et installer'));
+    } else if (ph === 'downloading' || ph === 'verifying') {
+      pop.body.appendChild(h('p', { class: 'upd-lead' }, 'Téléchargement de la version ', h('strong', null, v), '…'));
+      const wrap = updBar(st);
+      wrap.id = 'upd-progress';
+      pop.body.appendChild(wrap);
+      pop.body.appendChild(h('p', { class: 'status-line', id: 'upd-note' }, st.installAfter ? 'L\'installation démarrera dès que le téléchargement sera terminé et vérifié.' : 'Tu peux masquer cette fenêtre : le téléchargement continue.'));
+      acts.push(later('Masquer'));
+      if (!st.installAfter) acts.push(h('button', { type: 'button', class: 'btn primary', id: 'upd-go', onclick: () => updAct('download-install') }, 'Installer dès que c\'est prêt'));
+    } else if (ph === 'ready') {
+      pop.body.appendChild(h('p', { class: 'upd-lead' }, 'La version ', h('strong', null, v), ' est téléchargée et vérifiée.'));
+      pop.body.appendChild(h('p', { class: 'status-line' }, 'Omni Gaming va se fermer puis se rouvrir tout seul. Avec « Plus tard », elle s\'installera quand tu fermeras Omni Gaming.'));
+      acts.push(later('Plus tard'), h('button', { type: 'button', class: 'btn primary', id: 'upd-install', onclick: () => updAct('install') }, 'Redémarrer et installer'));
+    } else if (ph === 'installing') {
+      pop.body.appendChild(h('p', { class: 'upd-lead' }, 'Installation de la version ', h('strong', null, v), '…'));
+      const wrap = updBar(st);
+      wrap.id = 'upd-progress';
+      pop.body.appendChild(wrap);
+      pop.body.appendChild(h('p', { class: 'status-line' }, 'Ne ferme pas ton PC pendant ce temps. Omni Gaming se rouvre tout seul quand c\'est fini.'));
+    } else if (ph === 'error') {
+      pop.body.appendChild(h('p', { class: 'upd-lead' }, 'Un problème est survenu : ' + String(st.lastError || 'erreur inconnue').replace(/^(vérification|téléchargement|installation) impossible \(|\)$/g, '') + '.'));
+      acts.push(later('Fermer'), h('button', { type: 'button', class: 'btn primary', id: 'upd-retry', onclick: () => updAct(st.available ? 'download-install' : 'check') }, 'Réessayer'));
+    } else {
+      pop.body.appendChild(h('p', { class: 'upd-lead' }, 'Omni Gaming est à jour.'));
+      acts.push(later('Fermer'));
+    }
+    // Les quatre étapes : Téléchargement · Vérification · Installation · Redémarrage
+    if (ph === 'downloading' || ph === 'verifying' || ph === 'ready' || ph === 'installing') {
+      const now = ph === 'downloading' ? 0 : ph === 'verifying' ? 1 : ph === 'installing' ? 2 : -1;
+      const done = ph === 'downloading' ? -1 : ph === 'verifying' ? 0 : 1;
+      pop.body.insertBefore(h('ol', { class: 'upd-steps', id: 'upd-steps' }, UPD_STEPS.map((t, i) => h('li', { 'data-state': i <= done ? 'done' : i === now ? 'now' : 'todo' }, t))), pop.body.children[1] || null);
+    }
+    if (acts.length) pop.body.appendChild(h('div', { class: 'upd-actions' }, acts));
+  }
+
+  function updOpen() {
+    const body = h('div', { class: 'upd-pop', id: 'upd-pop' });
+    const m = openModal({
+      title: 'Mise à jour d\'Omni Gaming', body, buttons: [],
+      onClose: () => {
+        const st = UPD.st;
+        if (st && st.phase !== 'installing') UPD.dismissed = updKey(st);
+        UPD.pop = null;
+      }
+    });
+    UPD.pop = { body, close: m.close };
+    updPaintPop();
+  }
+
+  // Ouvre la fenêtre d'annonce quand une version est trouvée (bureau seulement ; le mode console ne reçoit que la notification de Windows).
+  function updMaybeOpen() {
+    const st = UPD.st;
+    if (!st || UPD.pop || S.console || st.mode !== 'exe' || !st.supported) return;
+    if (!['available', 'downloading', 'verifying', 'ready', 'installing'].includes(st.phase)) return;
+    const key = updKey(st);
+    if (!key || UPD.dismissed === key) return;
+    if (document.querySelector('#modal-root .modal')) return;   // une autre fenêtre est ouverte : on attend qu'elle soit fermée
+    updOpen();
+  }
+
+  function updStart() {
+    if (window.api && window.api.onAppUpdate) {
+      window.api.onAppUpdate(st => {
+        if (!st) return;
+        UPD.st = st;
+        S.appCache = st;
+        for (const f of Array.from(UPD.subs)) f(st);
+        if (UPD.pop) updPaintPop(); else updMaybeOpen();
+      });
+    }
+    call('appUpdateStatus').then(r => { if (r && r.app) { UPD.st = r.app; updMaybeOpen(); } });
+    UPD.timer = setInterval(updMaybeOpen, 2500);
+  }
+
   // ---------- Outils de connexion (Legendary, gogdl, Nile) : dans Options ----------
 
   function buildToolsPanel() {
@@ -3997,7 +4169,9 @@
       if (!st) return 'Lecture de la version…';
       if (st.mode === 'exe') {
         // Application installée avec l'installateur .exe : les versions viennent de la page « Releases » du projet sur GitHub.
+        if (st.phase === 'installing') return 'Installation de la version ' + (st.pending || st.available) + ' en cours : Omni Gaming va se fermer puis se rouvrir tout seul.';
         if (st.pending) return 'La version ' + st.pending + ' est téléchargée et vérifiée : elle s\'installe quand tu fermes Omni Gaming, ou tout de suite avec le bouton ci-dessous.';
+        if (st.available && !st.busy && !st.progress && st.phase === 'available') return 'La version ' + st.available + ' est disponible. Clique sur le bouton ci-dessous pour la télécharger et l\'installer.';
         if (st.available) return 'La version ' + st.available + ' est disponible' + (st.busy || st.progress ? ' : téléchargement en cours' + (st.progress ? ' (' + st.progress + ' %)' : '') + '…' : '.');
         if (st.lastError) return 'La dernière vérification n\'a pas abouti : ' + st.lastError.replace(/^vérification impossible \(|\)$/g, '') + '.';
         if (st.checked) return 'À jour. Les nouvelles versions sont téléchargées toutes seules depuis GitHub.';
@@ -4011,6 +4185,7 @@
       return 'Pas encore vérifié. Clique sur « Vérifier les mises à jour ».';
     }
     let feedRow = null;
+    const updDrawKey = st => st ? [st.phase, st.available, st.pending, st.lastError, st.installAfter, st.checkedAt].join('|') : '';
     function drawApp(st) {
       S.appCache = st || S.appCache;
       clear(appBox);
@@ -4020,13 +4195,25 @@
         h('div', { class: 'status-line', id: 'app-version' }, cur ? 'Version ' + cur.installed : ''),
         h('div', { class: 'status-line', id: 'app-state', 'data-app-state': !cur ? 'loading' : cur.pending ? 'pending' : cur.available ? 'available' : cur.checked ? 'uptodate' : 'unknown' }, appText(cur)));
       if (cur && cur.lastError && cur.mode !== 'exe') info.appendChild(h('div', { class: 'status-line' }, 'Dernier message : ' + cur.lastError));
+      if (cur && cur.checkedAt) info.appendChild(h('div', { class: 'status-line', id: 'app-lastcheck' }, 'Dernière recherche : ' + (ago(new Date(cur.checkedAt).toISOString()) || 'à l\'instant') + '.'));
+      // 0.37 : barre de progression du téléchargement, puis de l'installation (application installée seulement)
+      if (cur && cur.mode === 'exe' && ['downloading', 'verifying', 'installing'].includes(cur.phase)) {
+        const wrap = updBar(cur);
+        wrap.id = 'app-progress';
+        info.appendChild(wrap);
+      }
       appBox.appendChild(info);
+      appBox._key = updDrawKey(cur);
       // Seule l'application installée (.exe) a ce bouton, et seulement quand la nouvelle version est déjà téléchargée et vérifiée.
-      if (cur && cur.mode === 'exe' && cur.pending) {
+      if (cur && cur.mode === 'exe' && cur.pending && cur.phase !== 'installing') {
         appBox.appendChild(h('div', { class: 'conn-actions' },
           h('button', { type: 'button', class: 'btn primary', id: 'btn-app-install',
             onclick: async () => { const r = await call('appInstallNow'); if (r && r.message) feedMsg.textContent = r.message; if (r && r.app && appBox.isConnected) drawApp(r.app); } },
             'Redémarrer et installer')));
+      } else if (cur && cur.mode === 'exe' && cur.phase === 'available') {
+        // Téléchargement automatique coupé : on le lance d'ici (puis l'installation suit dès que le fichier est vérifié).
+        appBox.appendChild(h('div', { class: 'conn-actions' },
+          h('button', { type: 'button', class: 'btn primary', id: 'btn-app-download', onclick: () => updAct('download-install') }, 'Télécharger et installer')));
       }
       // L'adresse de flux ne sert qu'à la version « dossier » : avec l'installateur, tout passe par GitHub.
       const exe = !!(cur && cur.mode === 'exe');
@@ -4052,6 +4239,11 @@
         appBox,
         switchRow('app-auto', 'Mettre à jour Omni Gaming automatiquement', 'Télécharge et vérifie la nouvelle version en arrière-plan (empreinte SHA-256), sans rien te demander. Elle se met en place à la fermeture ou au prochain démarrage d\'Omni Gaming ; si quelque chose échoue, l\'ancienne version est remise.', S.settings.appAutoUpdate !== false,
           (e) => { S.settings.appAutoUpdate = e.target.checked; call('saveSettings', { appAutoUpdate: e.target.checked }); }),
+        setRow('Rechercher les mises à jour toutes les…', 'Omni Gaming cherche discrètement une nouvelle version sur GitHub dès que ce délai est passé. S\'il en trouve une, une fenêtre te le dit.',
+          segmented('app-every', [['day', '1 jour'], ['week', '1 semaine'], ['month', '1 mois']], ['day', 'week', 'month'].includes(S.settings.appUpdateEvery) ? S.settings.appUpdateEvery : 'day',
+            (v) => { S.settings.appUpdateEvery = v; call('saveSettings', { appUpdateEvery: v }); }, 'Rechercher les mises à jour toutes les'), 'stack'),
+        switchRow('app-at-start', 'Rechercher aussi à chaque démarrage', 'Une recherche est lancée quelques secondes après l\'ouverture d\'Omni Gaming, quel que soit le délai ci-dessus.', S.settings.appUpdateAtStart !== false,
+          (e) => { S.settings.appUpdateAtStart = e.target.checked; call('saveSettings', { appUpdateAtStart: e.target.checked }); }),
         feedRow = setRow('Adresse du flux de mise à jour d\'Omni Gaming', 'Adresse https d\'un petit fichier .json qui annonce la dernière version (version, adresse du .zip, empreinte SHA-256). Laisse vide si tu n\'en as pas.',
           h('div', { class: 'row', style: 'gap:8px;flex:1;align-items:center' }, feedInput,
             h('button', { type: 'button', class: 'btn', id: 'btn-feed-save', onclick: saveFeed }, 'Enregistrer')), 'stack'),
@@ -4070,6 +4262,7 @@
               if (toolBusy || elBusy) return;
               toolBusy = true; elBusy = true;
               elMsg.textContent = '';
+              UPD.dismissed = '';   // une recherche demandée à la main peut montrer à nouveau la fenêtre d'annonce
               toolMsg.textContent = 'Vérification, téléchargement et préparation des mises à jour en cours… tu peux continuer à utiliser Omni Gaming.';
               drawTools(S.toolsCache || []); drawElectron(); drawApp();
               let res = null;
@@ -4087,6 +4280,17 @@
     drawTools(S.toolsCache || []);
     drawElectron(S.electronCache);
     drawApp(S.appCache);
+    // Les étapes du téléchargement arrivent toutes seules : on ne redessine tout que si l'étape change, sinon on avance seulement la barre.
+    const onUpd = (st) => {
+      if (!appBox.isConnected) { UPD.subs.delete(onUpd); return; }
+      if (appBox._key !== updDrawKey(st)) { drawApp(st); return; }
+      S.appCache = st;
+      const w = appBox.querySelector('#app-progress');
+      if (w) updBarSet(w, st);
+      const t = appBox.querySelector('#app-state');
+      if (t) t.textContent = appText(st);
+    };
+    UPD.subs.add(onUpd);
     call('appUpdateStatus').then(res => {
       if (res && res.app && appBox.isConnected) drawApp(res.app);
     });
@@ -4846,8 +5050,15 @@
   function renderSocial() {
     const main = $('#main');
     main.classList.add('shop-mode');
-    main.appendChild(pageHead('Social', 'Le chat Steam, dans la fenêtre (ta connexion reste dans la page, Omni Gaming ne la voit pas). Les autres launchers gardent leurs amis dans leur propre application : voir « Autres launchers ».'));
-    const TABS = (S.social || []).map(x => ({ id: x.id, label: x.id === 'soc-steam' ? 'Chat Steam' : x.label, web: true }))
+    // 0.37 : Discord et Element sont des onglets de la page Social, avant « Chat Steam » (mode bureau). Le mode console garde sa page Social d'avant
+    // (son menu a toujours son propre Discord).
+    const withChat = !S.console;
+    main.appendChild(pageHead('Social', withChat
+      ? 'Discord, Element et le chat Steam, dans la fenêtre (ta connexion reste dans la page, Omni Gaming ne la voit pas). Les autres launchers gardent leurs amis dans leur propre application : voir « Autres launchers ».'
+      : 'Le chat Steam, dans la fenêtre (ta connexion reste dans la page, Omni Gaming ne la voit pas). Les autres launchers gardent leurs amis dans leur propre application : voir « Autres launchers ».'));
+    const hasDiscord = withChat && (S.shops || []).some(x => x.id === 'discord');
+    const TABS = (hasDiscord ? [{ id: 'discord', label: 'Discord', web: true }] : [])
+      .concat((S.social || []).filter(x => withChat || x.id !== 'element').map(x => ({ id: x.id, label: x.id === 'soc-steam' ? 'Chat Steam' : x.label, web: true })))
       .concat([{ id: 'apps', label: 'Autres launchers' }]);
     if (!TABS.some(t => t.id === S.socialTab)) S.socialTab = TABS[0].id;
     const isWeb = id => !!TABS.find(t => t.id === id && t.web);
@@ -4862,9 +5073,12 @@
     const home = h('button', { type: 'button', class: 'btn', id: 'shop-home', title: 'Accueil de cette page (reconstruit la page si elle est bloquée ; ta connexion est gardée)', 'aria-label': 'Accueil de la page', onclick: () => call('shopNav', 'home') }, '⌂');
     const where = h('div', { class: 'shop-where', id: 'shop-where', 'aria-live': 'polite' }, '');
     const browser = h('button', { type: 'button', class: 'btn', id: 'shop-browser', onclick: async () => { const r = await call('shopNav', 'browser'); if (r && !r.ok) toast(r.message, true); } }, 'Ouvrir dans le navigateur');
-    const bar = h('div', { class: 'shop-bar', id: 'social-bar' }, back, fwd, reload, home, where, browser);
+    // Discord : bouton « Ouvrir l'application » et accès rapides (micro, sortie audio, partage d'écran, zoom), visibles seulement sur son onglet.
+    const discordApp = hasDiscord ? h('button', { type: 'button', class: 'btn', id: 'shop-discord-app', onclick: () => openDiscord() }, 'Ouvrir l\'application Discord') : null;
+    const dbar = hasDiscord ? buildDiscordBar() : null;
+    const bar = h('div', { class: 'shop-bar', id: 'social-bar' }, back, fwd, reload, home, where, discordApp, browser);
     const frame = h('div', { class: 'shop-frame', id: 'shop-frame' }, h('p', { class: 'status-line', id: 'shop-loading' }, 'Chargement de la page…'));
-    main.appendChild(h('div', { class: 'shop-page' }, tabs, keyboardNote, native, bar, frame));
+    main.appendChild(h('div', { class: 'shop-page' }, tabs, keyboardNote, native, bar, dbar, frame));
 
     function paintTabs() {
       clear(tabs);
@@ -4884,6 +5098,8 @@
       native.hidden = web;
       bar.hidden = !web;
       frame.hidden = !web;
+      if (discordApp) discordApp.hidden = id !== 'discord';
+      if (dbar) dbar.hidden = id !== 'discord';
       if (keyboardNote) keyboardNote.hidden = !web;
       if (!web) {
         updateShopVisibility();   // retire la page web posée par-dessus
@@ -4953,6 +5169,7 @@
     if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
     applyState(await call('getState'));
     applyTheme();
+    updStart();
     setupDrop();
     for (const ev of ['keydown', 'pointerdown', 'wheel']) window.addEventListener(ev, () => { S.lastInput = Date.now(); }, { capture: true, passive: true });
     if (window.api && window.api.onScreenPick) window.api.onScreenPick((p) => { if (p && p.notice) toast(String(p.notice)); else if (p && p.close) closeScreenPicker(p.token); else openScreenPicker(p); });

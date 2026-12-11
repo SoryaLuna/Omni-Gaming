@@ -6,7 +6,7 @@ const NAMES = [
   'getState', 'saveSettings', 'syncAll', 'steamStatus', 'steamLogin', 'steamLogout',
   'ensureStoreImages', 'installSize', 'epicStatus', 'epicLogin', 'epicLogout', 'gogStatus', 'gogLogin', 'gogLoginManual', 'gogLogout', 'amazonStatus', 'amazonLogin', 'amazonLoginManual', 'amazonLogout', 'systemInfo', 'copyDiagnostic', 'copyText', 'consoleMode', 'quitApp', 'forgetRunning', 'socialApp', 'screenPick', 'focusMain', 'powerAction', 'openDiscord', 'backupInfo', 'backupPickFolder', 'backupExport', 'backupShowFile', 'backupPickFile', 'backupApply', 'loadAchievements', 'webStatus', 'webLogin', 'webLogout', 'shopShow', 'shopBounds', 'shopHide', 'shopNav', 'adblockStats', 'discordSet', 'storageOverview', 'requiredSpace', 'uninstall', 'enrichSteam', 'repairMetadata', 'cancelEnrich',
   'addManual', 'updateGame', 'updateSource', 'removeGame', 'removeSource', 'resetLibrary',
-  'toolsStatus', 'toolsInstall', 'toolsRollback', 'electronStatus', 'electronSchedule', 'electronCancel', 'appUpdateStatus', 'appInstallNow', 'updatesRun',
+  'toolsStatus', 'toolsInstall', 'toolsRollback', 'electronStatus', 'electronSchedule', 'electronCancel', 'appUpdateStatus', 'appInstallNow', 'appUpdateAct', 'updatesRun',
   'launch', 'openStore', 'linkSteamApp', 'openSteamDb', 'pickExe', 'pickSteamDir', 'csvPick', 'csvCommit',
   'openDataFolder', 'dataInfo', 'openLog', 'openLink', 'log',
   'savesStatus', 'savesDownload', 'savesScan', 'savesBackup', 'savesList', 'savesVersions', 'savesRestore', 'savesUndo', 'savesRestorePlan', 'savesRestoreAll', 'savesOpenFolder', 'savesExport', 'savesImport'
@@ -50,6 +50,11 @@ api.onFocus = (cb) => {
   const handler = (_event, payload) => cb(payload);
   ipcRenderer.on('winfocus', handler);
   return () => ipcRenderer.removeListener('winfocus', handler);
+};
+api.onAppUpdate = (cb) => {
+  const handler = (_event, payload) => cb(payload);
+  ipcRenderer.on('appupdate', handler);
+  return () => ipcRenderer.removeListener('appupdate', handler);
 };
 api.onDisplay = (cb) => {
   const handler = (_event, payload) => cb(payload);

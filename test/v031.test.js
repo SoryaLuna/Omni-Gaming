@@ -32,10 +32,11 @@ async function make(extra, settings) {
 // ---------- Listes de pages sociales ----------
 
 test('shops : la page sociale (chat Steam) et les applications sont à part des boutiques', () => {
-  assert.deepStrictEqual(shops.SOCIAL.map(x => x.id), ['soc-steam'], '0.31.1 : plus de GOG, Xbox ni Rockstar');
+  assert.deepStrictEqual(shops.SOCIAL.map(x => x.id), ['element', 'soc-steam'], '0.31.1 : plus de GOG, Xbox ni Rockstar ; 0.37 : Element avant le chat Steam');
   for (const x of shops.SOCIAL) {
     assert.ok(x.social === true && /^https:\/\//.test(x.home), x.id);
-    assert.ok(/^persist:shop-steam$/.test(x.partition), x.id + ' partage la session de la boutique Steam');
+    if (x.id === 'soc-steam') assert.ok(/^persist:shop-steam$/.test(x.partition), x.id + ' partage la session de la boutique Steam');
+    else assert.strictEqual(shops.partitionOf(x.id), 'persist:shop-' + x.id, x.id + ' a sa propre session');
     assert.ok(!shops.SHOPS.some(s => s.id === x.id), x.id + ' ne doit pas être une boutique (sessionkeeper, onglets Boutiques)');
     assert.ok(shops.HOSTS.includes(new URL(x.home).hostname), x.id + ' : l\'hôte est autorisé');
   }
@@ -75,7 +76,7 @@ test('les launchers dont le lien est ouvert par « socialApp » sont tous autori
 test('getState : la page sociale et les applications sont envoyées (sans lien interne)', async () => {
   const { svc } = await make();
   const st = svc.getState();
-  assert.deepStrictEqual(st.social.map(x => x.id), ['soc-steam']);
+  assert.deepStrictEqual(st.social.map(x => x.id), ['element', 'soc-steam']);
   assert.ok(st.social.every(x => !('home' in x) && !('partition' in x)));
   assert.deepStrictEqual(st.socialApps.map(x => [x.launcher, x.unavailable]), [['Steam', false], ['Epic', false], ['Ubisoft', false], ['EA', false], ['Battle.net', false], ['GOG', true], ['Xbox', true], ['Rockstar', true]]);
   assert.ok(st.socialApps.every(x => !('uri' in x)), 'l\'interface ne choisit jamais le lien ouvert');

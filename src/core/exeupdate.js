@@ -56,6 +56,13 @@ class ExeUpdater {
     this.lastError = '';
     this.busy = false;
     this.progress = 0;
+    this.transferred = 0;   // octets déjà reçus / à recevoir / par seconde (0.37 : barre de progression)
+    this.total = 0;
+    this.speed = 0;
+    this.downloading = false;
+    this.installing = false;
+    this.installAfter = false;   // « Télécharger et installer » : installer dès que le téléchargement est vérifié
+    this.installDelayMs = deps.installDelayMs == null ? 1200 : deps.installDelayMs;   // laisse le temps d'afficher « Vérification terminée »
     this._wired = false;
   }
 
@@ -82,39 +89,73 @@ class ExeUpdater {
         this.available = v;
         this.notes = typeof (info && info.releaseNotes) === 'string' ? String(info.releaseNotes).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600) : '';
         this.log('Omni Gaming : version ' + v + ' trouvée sur GitHub.');
+        // Téléchargement automatique : il part tout seul, la barre de progression l'annonce tout de suite.
+        if (this.getAuto() && this.pendingVersion !== v) { this.downloading = true; this.progress = 0; this.transferred = 0; this.total = 0; this.speed = 0; }
       }
       this.onChange();
     });
-    on('update-not-available', () => { this.available = null; this.onChange(); });
-    on('download-progress', p => { this.progress = Math.max(0, Math.min(100, Math.round(Number(p && p.percent) || 0))); });
+    on('update-not-available', () => { this.available = null; this.downloading = false; this.onChange(); });
+    on('download-progress', p => {
+      this.downloading = true;
+      this.progress = Math.max(0, Math.min(100, Math.round(Number(p && p.percent) || 0)));
+      const n = x => (Number.isFinite(Number(x)) && Number(x) > 0 ? Math.round(Number(x)) : 0);
+      this.transferred = n(p && p.transferred);
+      this.total = n(p && p.total);
+      this.speed = n(p && p.bytesPerSecond);
+      this.onChange();
+    });
     on('update-downloaded', info => {
       const v = cleanVersion(info && info.version) || this.available;
+      this.downloading = false;
       if (v && compareVersions(v, this.installed) > 0) {
         this.pendingVersion = v;
         this.available = v;
         this.progress = 100;
+        this.speed = 0;
         this.log('Omni Gaming : version ' + v + ' téléchargée et vérifiée ; elle s\'installe à la fermeture d\'Omni Gaming (ou tout de suite avec « Redémarrer et installer »).');
         if (this.notified !== v) {
           this.notified = v;
           try { this.onReady(v); } catch (e) { /* une notification qui échoue ne doit rien arrêter */ }
         }
+        // « Télécharger et installer » : le fichier est vérifié, on installe (après un court instant pour que la fenêtre l'affiche).
+        if (this.installAfter) {
+          this.installAfter = false;
+          const go = () => { this.installNow(); };
+          if (this.installDelayMs > 0) setTimeout(go, this.installDelayMs); else go();
+        }
       }
       this.onChange();
     });
     on('error', e => {
-      this.lastError = 'vérification impossible (' + shortError(e) + ')';
+      this.lastError = (this.downloading ? 'téléchargement impossible (' : 'vérification impossible (') + shortError(e) + ')';
+      this.downloading = false;
+      this.installAfter = false;
       this.log('Omni Gaming : ' + this.lastError);
       this.onChange();
     });
   }
 
-  async status() {
+  // Où en est-on, en un mot : idle, checking, available, downloading, verifying, ready, installing, error.
+  phase() {
+    if (this.installing) return 'installing';
+    if (this.pendingVersion && this.pendingVersion === this.available) return 'ready';
+    if (this.downloading) return this.progress >= 100 ? 'verifying' : 'downloading';
+    if (this.available && compareVersions(this.available, this.installed) > 0) return this.lastError ? 'error' : 'available';
+    if (this.busy) return 'checking';
+    return this.lastError ? 'error' : 'idle';
+  }
+
+  // Même contenu que status(), sans attendre (sert aussi aux messages envoyés à la fenêtre pendant le téléchargement).
+  snapshot() {
     return {
       mode: this.mode, supported: this.supported(), feed: this.supported(), installed: this.installed,
       checked: this.checked, checkedAt: this.checkedAt, available: this.available && compareVersions(this.available, this.installed) > 0 ? this.available : null,
-      notes: this.notes, pending: this.pendingVersion, auto: !!this.getAuto(), busy: this.busy, lastError: this.lastError, progress: this.progress
+      notes: this.notes, pending: this.pendingVersion, auto: !!this.getAuto(), busy: this.busy, lastError: this.lastError, progress: this.progress,
+      phase: this.phase(), transferred: this.transferred, total: this.total, speed: this.speed, installAfter: this.installAfter
     };
   }
+
+  async status() { return this.snapshot(); }
 
   // 1. Vérifier : interroge GitHub. Avec le réglage automatique, le téléchargement démarre tout seul si une version plus récente existe.
   async check() {
@@ -145,19 +186,34 @@ class ExeUpdater {
     return this.status();
   }
 
-  // 2. Télécharger (quand le téléchargement automatique est coupé). Rend la main dès que le téléchargement est parti ou fini.
-  async stage() {
+  // 2. Télécharger (quand le téléchargement automatique est coupé). Rend la main dès que le téléchargement est fini.
+  // opts.install : « Télécharger et installer » : l'installation démarre toute seule dès que le fichier est téléchargé et vérifié.
+  async stage(opts) {
     if (!this.supported()) return { ok: false, message: 'Cette installation ne peut pas se mettre à jour toute seule.' };
     if (!this.available) return { ok: false, message: 'Aucune nouvelle version à télécharger.' };
-    if (this.pendingVersion === this.available) return { ok: true, message: 'La version ' + this.available + ' est déjà téléchargée : elle s\'installera quand tu fermeras Omni Gaming.' };
+    const install = !!(opts && opts.install);
+    if (this.pendingVersion === this.available) {
+      if (install) return this.installNow();
+      return { ok: true, message: 'La version ' + this.available + ' est déjà téléchargée : elle s\'installera quand tu fermeras Omni Gaming.' };
+    }
+    if (install) this.installAfter = true;
+    // Un téléchargement est déjà en route (téléchargement automatique) : on n'en lance pas un deuxième.
+    if (this.downloading) { this.onChange(); return { ok: true, message: 'Le téléchargement est en cours' + (install ? ' : l\'installation démarrera dès qu\'il sera terminé.' : '.') }; }
+    this.downloading = true;
+    this.progress = 0; this.transferred = 0; this.total = 0; this.speed = 0;
+    this.lastError = '';
+    this.onChange();
     try {
       if (typeof this.autoUpdater.downloadUpdate === 'function') await this.autoUpdater.downloadUpdate();
     } catch (e) {
+      this.downloading = false;
+      this.installAfter = false;
       this.lastError = 'téléchargement impossible (' + shortError(e) + ')';
       this.log('Omni Gaming : ' + this.lastError);
+      this.onChange();
       return { ok: false, message: this.lastError };
     }
-    return { ok: true, message: 'Omni Gaming ' + this.available + ' est téléchargé : il s\'installera quand tu fermeras Omni Gaming.' };
+    return { ok: true, message: install ? 'Omni Gaming ' + this.available + ' est téléchargé : l\'installation démarre.' : 'Omni Gaming ' + this.available + ' est téléchargé : il s\'installera quand tu fermeras Omni Gaming.' };
   }
 
   async cancel() { return { ok: true, message: 'Rien à annuler : la mise à jour ne s\'installe qu\'à la fermeture d\'Omni Gaming.' }; }
@@ -179,16 +235,29 @@ class ExeUpdater {
     return this.run();
   }
 
+  // 0.37 : recherche prévue (au démarrage, puis tous les 1 jour / 1 semaine / 1 mois) : elle a lieu même sans téléchargement automatique,
+  // pour que la fenêtre d'annonce puisse proposer la mise à jour. Avec le téléchargement automatique, il part tout seul.
+  async scheduledCheck() {
+    if (!this.supported()) return null;
+    await this.check();
+    return this.snapshot();
+  }
+
   // « Redémarrer et installer » : seulement quand une version est téléchargée. Installation silencieuse, puis Omni Gaming se relance.
+  // (Pendant l'installation elle-même, Windows ne donne aucune mesure : la fenêtre affiche une barre « en cours », pas un pourcentage.)
   installNow() {
     if (!this.supported() || !this.pendingVersion) return { ok: false, message: 'Aucune mise à jour n\'est prête à s\'installer.' };
     try {
       this.log('Omni Gaming : installation de la version ' + this.pendingVersion + ' et redémarrage.');
+      this.installing = true;
+      this.onChange();
       this.autoUpdater.quitAndInstall(true, true);
       return { ok: true, message: 'Installation en cours : Omni Gaming va redémarrer.' };
     } catch (e) {
+      this.installing = false;
       this.lastError = 'installation impossible (' + shortError(e) + ')';
       this.log('Omni Gaming : ' + this.lastError);
+      this.onChange();
       return { ok: false, message: this.lastError };
     }
   }

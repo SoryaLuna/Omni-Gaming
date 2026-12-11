@@ -307,7 +307,7 @@ function createSteamSession(opts) {
             try { finalUrl = w.webContents.getURL(); } catch (e) { /* inconnue */ }
             if (inner) {
               // requête du site vers lui-même : mêmes cookies, mêmes en-têtes qu'un script de Steam (origine identique)
-              const code = '(async()=>{const r=await fetch(' + JSON.stringify(inner) + ',{credentials:"include",headers:{"Accept":"application/json, text/plain, */*","X-Requested-With":"XMLHttpRequest"}});' +
+              const code = '(async()=>{const r=await fetch(' + JSON.stringify(inner) + ',{credentials:"include",cache:"no-store",headers:{"Accept":"application/json, text/plain, */*","X-Requested-With":"XMLHttpRequest"}});' +
                 'return {status:r.status,text:await r.text()};})()';
               const r = await w.webContents.executeJavaScript(code);
               end(null, { ok: !!(r && r.status < 400), status: r && r.status || 0, url: inner, text: String(r && r.text || '') });
@@ -322,7 +322,7 @@ function createSteamSession(opts) {
       });
       w.on('closed', () => end(new Error('fenêtre fermée')));
       killer = setTimeout(() => end(new Error('délai dépassé')), o.pageMaxMs || PAGE_MAX_MS);
-      Promise.resolve(w.loadURL(url)).catch(e => {
+      Promise.resolve(w.loadURL(url, { extraHeaders: 'Cache-Control: no-cache\nPragma: no-cache' })).catch(e => {
         if (e && (e.code === 'ERR_ABORTED' || e.errno === -3)) return;
         end(new Error('ouverture impossible : ' + (e && e.message ? e.message : e)));
       });
@@ -350,10 +350,13 @@ function createSteamSession(opts) {
     if (!isReadableUrl(url)) throw new Error('Adresse non autorisée.');
     configure();
     if (opts && opts.language) await setSiteLanguage(url, opts.language);
+    // 0.37 : « no-store » : jamais de réponse gardée en mémoire par le navigateur intégré. Sans cela, une ancienne liste de jeux ou d'anciens
+    // succès pouvaient ressortir tels quels, d'où des heures de jeu et des succès qui ne bougeaient plus.
     const res = await ses().fetch(url, {
       redirect: 'follow',
       credentials: 'include',
-      headers: { 'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8' }
+      cache: 'no-store',
+      headers: { 'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8', 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
     });
     const text = await res.text();
     return { ok: res.ok, status: res.status, url: res.url, text };

@@ -404,7 +404,7 @@ test('Steam : succès lus dans la page « statistiques » du profil (obtenus / t
   assert.strictEqual(portal.sources[0].achievements.total, 3);
   assert.deepStrictEqual(portal.sources[0].achievements.list.map(x => [x.name, x.done]), [['A', true], ['B', false], ['C', true]]);
   assert.ok(Number.isFinite(portal.sources[0].achievements.fetchedAt), 'date du chargement notée (pour recharger de temps en temps)');
-  assert.strictEqual(urls[0], 'https://steamcommunity.com/profiles/76561198000000001/stats/400/?xml=1&l=french');
+  assert.ok(/^https:\/\/steamcommunity\.com\/profiles\/76561198000000001\/stats\/400\/\?xml=1&l=french&t=\d+$/.test(urls[0]), urls[0]);   // 0.37 : « t » = adresse différente à chaque demande (pas de cache)
   assert.deepStrictEqual(langs, ['french'], 'la session reçoit la langue demandée (cookie Steam_Language)');
   assert.strictEqual(portal.sources[0].achievements.lang, 'fr', 'marque : lus en français');
   assert.strictEqual((await svc.loadAchievements(L.games.find(g => g.title === 'Jeu GOG').id, 0)).ok, false, 'Steam seulement');

@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 0.36.0
+﻿﻿OMNI GAMING – version 0.37.0
 ============================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -8,6 +8,51 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+
+
+NOUVEAUTÉS DE LA 0.37.0
+-----------------------
+(Mode bureau seulement : le mode console n'a pas bougé du tout.)
+
+SUCCÈS ET SYNCHRONISATIONS
+- Les nouveaux succès Steam se mettent maintenant à jour. Avant, ils n'étaient
+  relus que 24 h après la dernière lecture, et seulement en ouvrant la fiche du
+  jeu ; en plus, Windows pouvait réutiliser une ancienne réponse gardée en
+  mémoire. Maintenant :
+  * à chaque synchronisation Steam, Omni relit les succès des jeux dont le
+    temps de jeu a changé (et ceux qui n'ont jamais été lus), un jeu à la fois,
+    sans te déranger ;
+  * 45 secondes après la fermeture d'un jeu Steam, ses succès sont relus ;
+  * ouvrir la fiche d'un jeu relit ses succès si la dernière lecture date de
+    plus de 30 minutes.
+  Le journal (Options) note chaque changement, par exemple
+  « Succès Steam (jeu …) : 12 -> 14 obtenus sur 40 ».
+- Les lectures de Steam, EA, Battle.net, Rockstar et Ubisoft demandent toujours
+  des données fraîches : temps de jeu, liste des jeux et succès sont à jour.
+
+BIBLIOTHÈQUE (MODE PANORAMA)
+- Jeu installé : « Taille sur le disque ». Jeu non installé : « Espace requis »,
+  c'est-à-dire la place demandée par l'éditeur (lue sur la fiche Steam du jeu,
+  ou donnée par Epic). Si elle est introuvable, c'est écrit « Inconnu ».
+
+SOCIAL
+- Discord est maintenant dans la page Social, avant « Chat Steam » (il n'est
+  plus dans la barre du haut en mode bureau). Il garde ses accès rapides :
+  micro, sortie audio, partage d'écran, zoom.
+- Nouveau : Element (messagerie ouverte Matrix, app.element.io), lui aussi
+  avant « Chat Steam », pour ceux qui l'utilisent à la place de Discord. Ta
+  connexion est gardée d'un démarrage à l'autre. Pas de micro ni de caméra :
+  c'est le chat écrit.
+
+MISES À JOUR D'OMNI GAMING (Options > Outils et connexion)
+- Barre de progression : téléchargement (pourcentage, taille, vitesse),
+  vérification du fichier, puis installation. Pendant l'installation elle-même,
+  Windows ne donne pas de pourcentage : la barre indique « en cours ».
+- « Rechercher les mises à jour toutes les… » : 1 jour, 1 semaine ou 1 mois.
+- « Rechercher aussi à chaque démarrage » (coché par défaut).
+- Une fenêtre t'annonce la nouvelle version (numéro et nouveautés) avec
+  « Télécharger et installer » ou « Plus tard ». Elle montre la progression,
+  puis propose « Redémarrer et installer » quand tout est prêt.
 
 
 NOUVEAUTÉS DE LA 0.36.0
