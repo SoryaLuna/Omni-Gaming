@@ -8,6 +8,19 @@ des thèmes, la sauvegarde de tes sauvegardes de jeux, une page de boutiques, Di
 
 Pour lancer un jeu, Omni Gaming demande simplement à ton launcher officiel de le faire, comme si tu cliquais toi-même dans Steam.
 
+## À propos de ce projet
+
+**Omni Gaming est entièrement codé par [Claude](https://www.anthropic.com/claude), l'intelligence artificielle d'Anthropic.**
+Son créateur **n'a aucune connaissance en programmation ni en développement** : il décrit ce qu'il souhaite, essaie chaque version sur son PC Windows,
+rapporte ce qui ne va pas (captures d'écran, journaux), et Claude écrit, corrige et teste le code.
+
+Ce que cela veut dire concrètement :
+
+- aucun développeur n'a relu le code à la main ; il peut contenir des erreurs ou des maladresses ;
+- les tests automatiques du dossier `test` en vérifient une grande partie, mais pas tout : certaines fonctions (par exemple la synchronisation avec certains
+  services, ou le partage d'écran avec le son dans Discord) ne peuvent être essayées que sur de vrais comptes et de vrais PC, et peuvent ne pas marcher chez toi ;
+- les remarques, les signalements de problèmes (« Issues ») et les propositions de correction de la part de personnes qui s'y connaissent sont les bienvenus.
+
 ## Ce qu'Omni Gaming ne fait jamais
 
 - Il ne modifie aucun fichier de jeu et ne touche à aucune protection (DRM).
@@ -47,8 +60,9 @@ npm test           # lance les tests
 Pour fabriquer l'installateur Windows : double-clique sur `Creer-exe.bat` (Windows), ou `npm install --no-save electron-builder@26` puis `npm run exe`.
 Le résultat est dans le dossier `dist`.
 
-Sur GitHub, le fichier `.github/workflows/release.yml` fait cela tout seul : quand le numéro de `version` change dans `package.json` et que le changement est
-envoyé sur la branche `main`, les tests sont lancés, puis l'installateur est fabriqué et publié dans *Releases*.
+Sur GitHub, le fichier `.github/workflows/release.yml` fait cela tout seul : à chaque changement envoyé sur la branche `main`, les tests sont lancés ;
+si le numéro de `version` de `package.json` n'a pas encore été publié, l'installateur est ensuite fabriqué et publié dans *Releases*
+(si cette version est déjà publiée, rien n'est refabriqué).
 
 ## Licence et remerciements
 
