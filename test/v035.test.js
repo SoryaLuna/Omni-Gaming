@@ -4,8 +4,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
+const os = require('os');
 const { EventEmitter } = require('events');
 const { ExeUpdater, shortError, compareVersions, cleanVersion } = require('../src/core/exeupdate');
 const release = require('../scripts/preparer-release');
@@ -202,7 +202,7 @@ test('0.35 : « withPublish » ajoute seulement l\'adresse de publication (GitHu
   const before = JSON.stringify(pkg);
   const out = release.withPublish(pkg, 'marie-exemple/omni-gaming');
   assert.strictEqual(JSON.stringify(pkg), before, 'l\'original n\'est pas modifié');
-  assert.deepStrictEqual(out.build.publish, [{ provider: 'github', owner: 'marie-exemple', repo: 'omni-gaming', releaseType: 'release' }]);
+  assert.deepStrictEqual(out.build.publish, [{ provider: 'github', owner: 'marie-exemple', repo: 'omni-gaming', releaseType: 'draft' }]);
   const o2 = JSON.parse(JSON.stringify(out)); delete o2.build.publish;
   assert.deepStrictEqual(o2, pkg);
 });
@@ -262,11 +262,13 @@ test('0.35 : la fabrication automatique : tests d\'abord, version déjà publié
   assert.ok(/permissions:\s+contents: write/.test(w));
   assert.ok(/branches: \[main, master\]/.test(w));
   assert.ok(/node scripts\/preparer-release\.js/.test(w));
-  assert.ok(/npx electron-builder --win --x64 --publish always/.test(w));
+  assert.ok(/npx electron-builder --win --x64 --publish always/.test(w), 'electron-builder dépose les fichiers dans un brouillon');
+  assert.ok(/isDraft/.test(w), 'un brouillon restant d\'un essai raté ne compte pas comme « déjà publié »');
+  assert.ok(/bash scripts\/publier-release\.sh/.test(w));
   assert.ok(/gh release view/.test(w) && /latest\.yml/.test(w), 'une version déjà publiée n\'est pas refabriquée');
   assert.ok(/GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/.test(w));
   assert.ok(!/ghp_|github_pat_/.test(w));
-  assert.ok(/notes-de-version\.md/.test(w));
+  assert.ok(/notes-de-version\.md/.test(read('scripts/publier-release.sh')));
   assert.ok(fs.existsSync(path.join(ROOT, 'notes-de-version.md')));
   const secrets = w.match(/secrets\.[A-Z_]+/g) || [];
   assert.deepStrictEqual([...new Set(secrets)], ['secrets.GITHUB_TOKEN']);
@@ -333,4 +335,102 @@ test('0.35 : une notification « mise à jour prête » n\'est envoyée qu\'une 
 test('0.35 : .gitattributes : aucune conversion de fins de ligne (les .bat et LISEZ-MOI.txt restent en fins de ligne Windows sur GitHub)', () => {
   const t = read('.gitattributes').split(/\r?\n/).filter(l => l && !l.startsWith('#'));
   assert.deepStrictEqual(t, ['* -text']);
+});
+
+// --- Script de publication : essayé avec un faux « gh » qui note chaque appel et imite l'état de GitHub ---
+const { spawnSync } = require('child_process');
+
+function haveBash() { const r = spawnSync('bash', ['-c', 'echo ok']); return !r.error && r.status === 0; }
+
+function runPublish(opts) {
+  opts = opts || {};
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-pub-'));
+  const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
+  const work = path.join(dir, 'work'); fs.mkdirSync(path.join(work, 'dist'), { recursive: true });
+  const state = path.join(dir, 'state'); fs.mkdirSync(state);
+  const files = ['OmniGaming-0.35.0-installateur.exe', 'OmniGaming-0.35.0-installateur.exe.blockmap', 'latest.yml'].filter(f => !(opts.missing || []).includes(f));
+  for (const f of files) fs.writeFileSync(path.join(work, 'dist', f), 'x');
+  if (opts.notes !== false) fs.writeFileSync(path.join(work, 'notes-de-version.md'), '## notes');
+  if (opts.tagSha) fs.writeFileSync(path.join(state, 'tag'), opts.tagSha);
+  if (opts.release) fs.writeFileSync(path.join(state, 'release'), opts.release);
+  const fake = [
+    '#!/usr/bin/env bash',
+    'echo "gh $*" >> "$STATE/calls.log"',
+    'case "$1 $2" in',
+    '  "api repos/o/r/git/ref/tags/v0.35.0") if [ -f "$STATE/tag" ]; then cat "$STATE/tag"; else exit 1; fi ;;',
+    '  "api -X") if [ "$3" = POST ]; then [ -n "$NO_TAG" ] && exit 1; echo "$(echo "$*" | sed -n "s/.*sha=\\([^ ]*\\).*/\\1/p")" > "$STATE/tag"; else echo "$(echo "$*" | sed -n "s/.*sha=\\([^ ]*\\).*/\\1/p")" > "$STATE/tag"; fi ;;',
+    '  "release view") if [ "$3" = "v0.35.0" ] && [ -f "$STATE/release" ]; then if echo "$*" | grep -q json; then cat "$STATE/assets" 2>/dev/null; fi; else exit 1; fi ;;',
+    '  "release create") echo draft > "$STATE/release"; if [ -n "$ASSETS_SEEN" ]; then printf "$ASSETS_SEEN" > "$STATE/assets"; else printf "OmniGaming-0.35.0-installateur.exe\\nOmniGaming-0.35.0-installateur.exe.blockmap\\nlatest.yml\\n" > "$STATE/assets"; fi ;;',
+    '  "release upload") if [ -n "$ASSETS_SEEN" ]; then printf "$ASSETS_SEEN" > "$STATE/assets"; else printf "OmniGaming-0.35.0-installateur.exe\\nOmniGaming-0.35.0-installateur.exe.blockmap\\nlatest.yml\\n" > "$STATE/assets"; fi ;;',
+    '  "release edit") [ -n "$NO_ASSETS" ] && : ;;',
+    'esac',
+    'exit 0',
+    ''
+  ].join('\n');
+  fs.writeFileSync(path.join(bin, 'gh'), fake, { mode: 0o755 });
+  if (opts.release) fs.writeFileSync(path.join(state, 'assets'), opts.assets || '');
+  const env = Object.assign({}, process.env, { PATH: bin + path.delimiter + process.env.PATH, STATE: state, GH_REPO: 'o/r', GITHUB_SHA: 'abc123' }, opts.env || {});
+  const r = spawnSync('bash', [path.join(ROOT, 'scripts', 'publier-release.sh'), 'v0.35.0', '0.35.0'], { cwd: work, env, encoding: 'utf8' });
+  const calls = fs.existsSync(path.join(state, 'calls.log')) ? fs.readFileSync(path.join(state, 'calls.log'), 'utf8').trim().split('\n') : [];
+  return { status: r.status, out: (r.stdout || '') + (r.stderr || ''), calls, tag: fs.existsSync(path.join(state, 'tag')) ? fs.readFileSync(path.join(state, 'tag'), 'utf8').trim() : null };
+}
+
+test('0.35 : publier-release.sh : fabrication neuve = étiquette créée, brouillon avec les 3 fichiers, puis publication', { skip: !haveBash() }, () => {
+  const r = runPublish();
+  assert.strictEqual(r.status, 0, r.out);
+  assert.strictEqual(r.tag, 'abc123');
+  const create = r.calls.findIndex(c => c.startsWith('gh release create'));
+  const publish = r.calls.findIndex(c => /^gh release edit v0\.35\.0 --draft=false/.test(c));
+  assert.ok(create >= 0 && publish > create, r.calls.join('\n'));
+  const c = r.calls[create];
+  assert.ok(/--draft/.test(c) && /--target abc123/.test(c) && /--notes-file notes-de-version\.md/.test(c) && /--title Omni Gaming 0\.35\.0/.test(c));
+  for (const f of ['installateur.exe', 'installateur.exe.blockmap', 'latest.yml']) assert.ok(c.includes(f), f);
+  assert.ok(/Terminé/.test(r.out));
+});
+
+test('0.35 : publier-release.sh : un fichier manquant (ni sur GitHub ni dans dist) = rien n\'est publié', { skip: !haveBash() }, () => {
+  const r = runPublish({ missing: ['latest.yml'] });
+  assert.notStrictEqual(r.status, 0);
+  assert.ok(/Introuvable \(ni sur GitHub, ni dans dist\) : latest\.yml/.test(r.out), r.out);
+  assert.ok(!r.calls.some(c => /^gh release (create|upload|edit)/.test(c)), r.calls.join('\n'));
+});
+
+test('0.35 : publier-release.sh : brouillon déjà complet déposé par electron-builder = simple publication (rien à renvoyer, même sans latest.yml dans dist)', { skip: !haveBash() }, () => {
+  const all = 'OmniGaming-0.35.0-installateur.exe\nOmniGaming-0.35.0-installateur.exe.blockmap\nlatest.yml\n';
+  const r = runPublish({ release: 'draft', assets: all, missing: ['latest.yml'] });
+  assert.strictEqual(r.status, 0, r.out);
+  assert.ok(!r.calls.some(c => /^gh release (create|upload)/.test(c)), r.calls.join('\n'));
+  assert.ok(r.calls.some(c => /^gh release edit v0\.35\.0 --title Omni Gaming 0\.35\.0 --notes-file/.test(c)));
+  assert.ok(r.calls.some(c => /^gh release edit v0\.35\.0 --draft=false/.test(c)));
+  assert.strictEqual(r.tag, 'abc123');
+});
+
+test('0.35 : publier-release.sh : brouillon incomplet = seuls les fichiers manquants sont ajoutés ; étiquette d\'un essai précédent déplacée', { skip: !haveBash() }, () => {
+  const r = runPublish({ tagSha: 'vieux', release: 'draft', assets: 'OmniGaming-0.35.0-installateur.exe\n' });
+  assert.strictEqual(r.status, 0, r.out);
+  assert.strictEqual(r.tag, 'abc123');
+  const up = r.calls.find(c => c.startsWith('gh release upload v0.35.0'));
+  assert.ok(up && /--clobber/.test(up), r.calls.join('\n'));
+  assert.ok(/blockmap/.test(up) && /latest\.yml/.test(up) && !/installateur\.exe /.test(up + ' '), up);
+  assert.ok(!r.calls.some(c => c.startsWith('gh release create')));
+  assert.ok(r.calls.some(c => /--draft=false/.test(c)));
+});
+
+test('0.35 : publier-release.sh : si GitHub refuse de créer l\'étiquette, on continue (créée à la publication) ; sans notes, un texte simple', { skip: !haveBash() }, () => {
+  const r = runPublish({ env: { NO_TAG: '1' }, notes: false });
+  assert.strictEqual(r.status, 0, r.out);
+  assert.ok(/GitHub la créera à la publication/.test(r.out));
+  assert.ok(r.calls.some(c => c.startsWith('gh release create') && /--notes Omni Gaming 0\.35\.0/.test(c)));
+});
+
+test('0.35 : publier-release.sh : si un fichier n\'apparaît pas sur la page après publication, échec clair', { skip: !haveBash() }, () => {
+  const r = runPublish({ env: { ASSETS_SEEN: 'OmniGaming-0.35.0-installateur.exe\\n' } });
+  assert.notStrictEqual(r.status, 0);
+  assert.ok(/ERREUR : .*n'apparaît pas/.test(r.out), r.out);
+});
+
+test('0.35 : publier-release.sh : fins de ligne Unix (le script tourne avec bash)', () => {
+  const b = fs.readFileSync(path.join(ROOT, 'scripts', 'publier-release.sh'));
+  assert.ok(!b.includes(13), 'pas de retour chariot Windows');
+  assert.ok(b.toString('utf8').startsWith('#!/usr/bin/env bash'));
 });

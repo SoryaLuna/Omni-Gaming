@@ -4,7 +4,8 @@
 # GitHub fait le reste tout seul :
 #   1. il lance les tests (si un test échoue, rien n'est publié) ;
 #   2. il regarde si cette version est déjà publiée (si oui, il s'arrête : tu peux donc envoyer d'autres changements sans rien casser) ;
-#   3. sinon, il fabrique le .exe d'installation sur un PC Windows de GitHub et le publie dans « Releases » ;
+#   3. sinon, il fabrique le .exe d'installation sur un PC Windows de GitHub et le publie dans « Releases »
+#      (le .exe est d'abord déposé dans un brouillon, puis scripts/publier-release.sh le publie) ;
 #   4. les Omni Gaming installés trouvent la nouvelle version tout seuls et la téléchargent.
 # Les notes affichées sur la page de la version viennent du fichier notes-de-version.md (s'il existe).
 
@@ -69,7 +70,7 @@ jobs:
         id: deja
         shell: bash
         run: |
-          if gh release view "${{ steps.v.outputs.tag }}" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'latest.yml'; then
+          if gh release view "${{ steps.v.outputs.tag }}" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null | grep -qx 'latest.yml'; then
             echo "publiee=oui" >> "$GITHUB_OUTPUT"
             echo "La version ${{ steps.v.outputs.version }} est déjà publiée : rien à fabriquer."
           else
@@ -83,18 +84,13 @@ jobs:
           npm install --no-audit --no-fund
           npm install --no-save --no-audit --no-fund electron-builder@26
 
-      - name: Fabriquer le .exe et le publier
+      - name: Fabriquer le .exe (et le déposer dans un brouillon de version)
         if: steps.deja.outputs.publiee == 'non'
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --win --x64 --publish always
 
-      - name: Ajouter les notes de version
+      - name: Publier sur GitHub (page Releases)
         if: steps.deja.outputs.publiee == 'non'
         shell: bash
-        run: |
-          if [ -f notes-de-version.md ]; then
-            gh release edit "${{ steps.v.outputs.tag }}" --title "Omni Gaming ${{ steps.v.outputs.version }}" --notes-file notes-de-version.md
-          else
-            gh release edit "${{ steps.v.outputs.tag }}" --title "Omni Gaming ${{ steps.v.outputs.version }}"
-          fi
+        run: bash scripts/publier-release.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}"

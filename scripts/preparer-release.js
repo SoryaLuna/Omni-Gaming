@@ -33,7 +33,7 @@ function withPublish(pkg, slug) {
   const { owner, repo } = parseSlug(slug);
   const out = JSON.parse(JSON.stringify(pkg));
   out.build = out.build || {};
-  out.build.publish = [{ provider: 'github', owner, repo, releaseType: 'release' }];
+  out.build.publish = [{ provider: 'github', owner, repo, releaseType: 'draft' }];
   return out;
 }
 
