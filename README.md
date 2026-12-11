@@ -58,9 +58,6 @@ Tes jeux et tes réglages restent dans ton dossier *Documents › Omni › Mes D
 
 Ouvre une « Issue » sur GitHub et joins le journal : dans Omni Gaming, page *Système*, le bouton « Voir le journal » (ou « Copier le diagnostic »). Le journal est nettoyé (pas de mot de passe, de jeton ni de nom d'utilisateur Windows), mais relis-le avant de le publier.
 
-\
-Sur GitHub, le fichier `.github/workflows/release.yml` fait cela tout seul : à chaque changement envoyé sur la branche `main`, les tests sont lancés ; si le numéro de `version` de `package.json` n'a pas encore été publié, l'installateur est ensuite fabriqué et publié dans *Releases* (si cette version est déjà publiée, rien n'est refabriqué).
-
 ## Licence et remerciements
 
 Omni Gaming est un logiciel libre, publié sous licence **GNU GPL version 3 ou ultérieure** (voir le fichier `LICENSE`).
