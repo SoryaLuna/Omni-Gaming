@@ -1,7 +1,7 @@
 {
   "name": "omni-gaming",
   "productName": "Omni Gaming",
-  "version": "0.35.0",
+  "version": "0.36.0",
   "description": "Omni Gaming : tous mes jeux de tous mes launchers au même endroit",
   "main": "src/main.js",
   "private": true,

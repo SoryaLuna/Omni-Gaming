@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 0.35.0
+﻿﻿OMNI GAMING – version 0.36.0
 ============================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -8,6 +8,16 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+
+
+NOUVEAUTÉS DE LA 0.36.0
+-----------------------
+VERSION DE TEST DE LA MISE À JOUR AUTOMATIQUE
+- Aucune nouveauté : seul le numéro de version change (0.35.0 -> 0.36.0).
+- Elle sert à vérifier que l'Omni Gaming installé (avec l'installateur .exe)
+  trouve, télécharge et installe tout seul une nouvelle version depuis GitHub.
+  Dans Options > Outils et connexion : « Vérifier les mises à jour », puis
+  « Redémarrer et installer ».
 
 
 NOUVEAUTÉS DE LA 0.35.0
