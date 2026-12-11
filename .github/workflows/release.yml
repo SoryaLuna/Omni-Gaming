@@ -1,0 +1,100 @@
+# Fabrication automatique du .exe d'installation et publication sur GitHub (page « Releases »).
+#
+# Ce que tu as à faire : changer le numéro de « version » dans package.json, puis envoyer (Commit + Push) avec GitHub Desktop.
+# GitHub fait le reste tout seul :
+#   1. il lance les tests (si un test échoue, rien n'est publié) ;
+#   2. il regarde si cette version est déjà publiée (si oui, il s'arrête : tu peux donc envoyer d'autres changements sans rien casser) ;
+#   3. sinon, il fabrique le .exe d'installation sur un PC Windows de GitHub et le publie dans « Releases » ;
+#   4. les Omni Gaming installés trouvent la nouvelle version tout seuls et la téléchargent.
+# Les notes affichées sur la page de la version viennent du fichier notes-de-version.md (s'il existe).
+
+name: Fabriquer le .exe
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - '*.txt'
+  workflow_dispatch:
+    inputs:
+      sans_tests:
+        description: "Secours : ne pas lancer les tests"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fabrication-exe
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.sans_tests) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Lancer les tests
+        run: node --test test/*.test.js
+
+  exe:
+    name: Fabriquer et publier le .exe
+    needs: tests
+    if: ${{ always() && (needs.tests.result == 'success' || needs.tests.result == 'skipped') }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Lire la version et le dépôt
+        id: v
+        run: node scripts/preparer-release.js
+
+      - name: Cette version est-elle déjà publiée ?
+        id: deja
+        shell: bash
+        run: |
+          if gh release view "${{ steps.v.outputs.tag }}" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'latest.yml'; then
+            echo "publiee=oui" >> "$GITHUB_OUTPUT"
+            echo "La version ${{ steps.v.outputs.version }} est déjà publiée : rien à fabriquer."
+          else
+            echo "publiee=non" >> "$GITHUB_OUTPUT"
+            echo "La version ${{ steps.v.outputs.version }} n'est pas encore publiée : fabrication du .exe."
+          fi
+
+      - name: Installer les composants
+        if: steps.deja.outputs.publiee == 'non'
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund electron-builder@26
+
+      - name: Fabriquer le .exe et le publier
+        if: steps.deja.outputs.publiee == 'non'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win --x64 --publish always
+
+      - name: Ajouter les notes de version
+        if: steps.deja.outputs.publiee == 'non'
+        shell: bash
+        run: |
+          if [ -f notes-de-version.md ]; then
+            gh release edit "${{ steps.v.outputs.tag }}" --title "Omni Gaming ${{ steps.v.outputs.version }}" --notes-file notes-de-version.md
+          else
+            gh release edit "${{ steps.v.outputs.tag }}" --title "Omni Gaming ${{ steps.v.outputs.version }}"
+          fi

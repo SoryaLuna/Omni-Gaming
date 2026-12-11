@@ -1,0 +1,5128 @@
+(function () {
+  'use strict';
+
+  const F = window.LudoFilter;
+
+  // ---------- Petits outils ----------
+
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const ICONS = {
+    plug: 'M9 2v6M15 2v6M7 8h10v4a5 5 0 01-10 0zM12 17v5',
+    cpu: 'M7 7h10v10H7zM10 10h4v4h-4zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3',
+    dice: 'M6 3h12a3 3 0 013 3v12a3 3 0 01-3 3H6a3 3 0 01-3-3V6a3 3 0 013-3zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',
+    grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    clock: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+    star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+    copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+    shop: 'M5 7h14l-1 13H6zM9 7a3 3 0 016 0',
+    down: 'M12 4v11m0 0l-4-4m4 4l4-4M5 20h14',
+    cog: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h.1a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z',
+    plus: 'M12 5v14M5 12h14',
+    tiles: 'M3 3h4v4H3zM10 3h4v4h-4zM17 3h4v4h-4zM3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4z',
+    tiles4: 'M3 3h3v3H3zM8 3h3v3H8zM13 3h3v3h-3zM18 3h3v3h-3zM3 8h3v3H3zM8 8h3v3H8zM13 8h3v3h-3zM18 8h3v3h-3zM3 13h3v3H3zM8 13h3v3H8zM13 13h3v3h-3zM18 13h3v3h-3zM3 18h3v3H3zM8 18h3v3H8zM13 18h3v3h-3zM18 18h3v3h-3z',
+    thumbs: 'M3 4h5v6H3zM11 5h10M11 9h6M3 14h5v6H3zM11 15h10M11 19h6',
+    rows: 'M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01',
+    table: 'M3 4h18v16H3zM3 9h18M9 9v11',
+    search: 'M20 20l-3.5-3.5M18 11a7 7 0 11-14 0 7 7 0 0114 0z',
+    chev: 'M6 9l6 6 6-6',
+    check: 'M5 12.5l4.5 4.5L19 7.5',
+    dotc: 'M12 12h.01',
+    sliders: 'M3 7h11M18 7h3M3 12h5M12 12h9M3 17h13M20 17h1',
+    play: 'M8 5v14l11-7z',
+    sync: 'M20 11a8 8 0 00-14-4M4 5v4h4M4 13a8 8 0 0014 4M20 19v-4h-4',
+    back: 'M15 6l-6 6 6 6',
+    menu: 'M4 7h16M4 12h16M4 17h16',
+    info: 'M12 11v6M12 7.5h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+    home: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6',
+    tag: 'M3 12V4h8l10 10-8 8zM7.5 8h.01',
+    layers: 'M12 3l9 5-9 5-9-5 9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5',
+    power: 'M12 3v8M6.4 6.6a8 8 0 1011.2 0',
+    restart: 'M20 11a8 8 0 10-2.3 5.7M20 4v7h-7',
+    exit: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
+    chat: 'M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5',
+    users: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.4a3.5 3.5 0 010 6.2M18 14.3c2 .7 3.5 2.4 3.5 5.7',
+    pad: 'M7.5 8h9a4.5 4.5 0 014.4 5.4l-.6 3a2.6 2.6 0 01-4.4 1.3L14 16h-4l-1.9 1.7a2.6 2.6 0 01-4.4-1.3l-.6-3A4.5 4.5 0 017.5 8zM8 11v3M6.5 12.5h3M15.5 11.5h.01M17.5 13.5h.01',
+    split: 'M3 4h18v16H3zM9.5 4v16M5.5 8.5h1.5M5.5 12h1.5M5.5 15.5h1.5M13 9h5M13 13h5',
+    dots: 'M5 12h.01M12 12h.01M19 12h.01',
+    trophy: 'M8 4h8v5a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 13v4M8 20h8M10 17h4',
+    link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1'
+  };
+
+  function icon(name, size) {
+    const s = document.createElementNS(SVGNS, 'svg');
+    s.setAttribute('width', size || 20);
+    s.setAttribute('height', size || 20);
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('fill', name === 'play' ? 'currentColor' : 'none');
+    s.setAttribute('stroke', 'currentColor');
+    s.setAttribute('stroke-width', '1.8');
+    s.setAttribute('stroke-linecap', 'round');
+    s.setAttribute('stroke-linejoin', 'round');
+    s.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(SVGNS, 'path');
+    p.setAttribute('d', ICONS[name]);
+    s.appendChild(p);
+    return s;
+  }
+
+  // Construit un élément HTML. Le texte passe toujours par textContent : aucun nom de jeu ne peut injecter de code.
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    const late = {};
+    for (const k in props || {}) {
+      const v = props[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'style') el.style.cssText = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'hidden') late[k] = v;
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+    const add = (kid) => {
+      if (kid === null || kid === undefined || kid === false) return;
+      if (Array.isArray(kid)) { kid.forEach(add); return; }
+      el.appendChild(typeof kid === 'object' ? kid : document.createTextNode(String(kid)));
+    };
+    kids.forEach(add);
+    for (const k in late) el[k] = late[k];
+    return el;
+  }
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const clear = (el) => { el.textContent = ''; };
+
+  function call(name, ...args) {
+    try {
+      return Promise.resolve(window.api[name](...args)).catch(e => ({ ok: false, message: 'Erreur : ' + (e && e.message ? e.message : e) }));
+    } catch (e) {
+      return Promise.resolve({ ok: false, message: 'Erreur : ' + (e && e.message ? e.message : e) });
+    }
+  }
+
+  function fmtHours(x) {
+    const n = Number(x) || 0;
+    if (n > 0 && n < 1) return Math.max(1, Math.round(n * 60)) + ' min';
+    return String(Math.round(n * 10) / 10).replace('.', ',') + ' h';
+  }
+
+  function ago(iso) {
+    if (!iso) return null;
+    const t = Date.parse(iso);
+    if (!Number.isFinite(t)) return null;
+    const s = Math.max(0, (Date.now() - t) / 1000);
+    if (s < 90) return 'à l\'instant';
+    if (s < 3600) return 'il y a ' + Math.round(s / 60) + ' min';
+    if (s < 86400) return 'il y a ' + Math.round(s / 3600) + ' h';
+    const d = Math.round(s / 86400);
+    if (d < 60) return 'il y a ' + d + ' jour' + (d > 1 ? 's' : '');
+    const mo = Math.round(d / 30);
+    if (mo < 24) return 'il y a ' + mo + ' mois';
+    return 'il y a ' + Math.round(d / 365) + ' ans';
+  }
+
+  function initial(title) {
+    const c = Array.from(String(title || '?').trim())[0] || '?';
+    return c.toUpperCase();
+  }
+
+  const DOT = { Steam: '#66A8D9', Epic: 'var(--epic)', GOG: '#B28DE8', EA: '#F2735E', Ubisoft: '#5C9CF5', 'Battle.net': '#4CC3E8', Xbox: '#6FD08C', Amazon: '#F5A23B', Rockstar: '#E8B84A', Riot: '#E5584F', XIVLauncher: '#5B8FD9', Manuel: 'var(--muted)' };
+  const dotColor = (name) => DOT[name] || 'var(--muted)';
+  const LAUNCHERS = ['Manuel', 'Steam', 'Epic', 'GOG', 'EA', 'Ubisoft', 'Battle.net', 'Xbox', 'Amazon', 'Rockstar', 'Riot', 'XIVLauncher'];
+  const THEME_CLASS = { noir: 't-oled', sombre: 't-sombre', clair: 't-clair' };
+  const THEMES = [['noir', 'Noir OLED', '#000000'], ['sombre', 'Sombre', '#1A1E26'], ['clair', 'Clair', '#F3F4F8'], ['perso', 'Personnalisé', '']];
+  const PAL = window.LudoPalette;
+  const CUSTOM_VARS = Object.keys(PAL.derive(PAL.DEFAULT_CUSTOM).vars);
+  // Thèmes personnalisés : « Personnalisé » (identifiant « perso ») et autant de thèmes ajoutés avec le « + » (identifiants « x1 », « x2 »…).
+  const themeExtras = () => (S.settings && Array.isArray(S.settings.themeExtras)) ? S.settings.themeExtras : [];
+  const isCustomTheme = (id) => id === 'perso' || themeExtras().some(x => x.id === id);
+  const paletteOfTheme = (id) => PAL.normalizeCustom(id === 'perso' ? (S.settings && S.settings.customTheme) : (themeExtras().find(x => x.id === id) || {}));
+  const themeName = (id) => id === 'perso' ? 'Personnalisé' : ((themeExtras().find(x => x.id === id) || {}).name || 'Personnalisé');
+  // Le thème personnalisé que l'éditeur modifie : celui qui est choisi s'il est personnalisé, sinon le dernier modifié, sinon « Personnalisé ».
+  const editedTheme = () => isCustomTheme(S.settings.theme) ? S.settings.theme : (isCustomTheme(S.ctId) ? S.ctId : 'perso');
+  const customColors = () => paletteOfTheme(editedTheme());
+  // Écrit les quatre couleurs d'un thème personnalisé dans les réglages en mémoire (l'enregistrement sur disque se fait à part).
+  const writePalette = (id, pal) => {
+    if (id === 'perso') S.settings.customTheme = pal;
+    else S.settings.themeExtras = themeExtras().map(x => x.id === id ? Object.assign({}, x, pal) : x);
+  };
+  // Pastille d'un thème personnalisé : le fond d'un côté, l'accent de l'autre.
+  const swatchOf = (id, sw) => { if (!isCustomTheme(id)) return sw; const c = paletteOfTheme(id); return 'linear-gradient(135deg,' + c.bg + ' 50%,' + c.accent + ' 50%)'; };
+  const PAGE_SIZE = 60;
+
+  // ---------- État ----------
+
+  const S = {
+    games: [], settings: { theme: 'sombre' }, notice: null,
+    view: 'library', detailId: null,
+    filter: F.blankFilter(), ach: {},
+    visible: PAGE_SIZE, shops: [], social: [], socialApps: [], socialTab: 'soc-steam', shopQuery: '', enrich: null, busy: null, install: null, steamDl: { items: [] },
+    console: false, running: [], winFocused: true
+  };
+  // Le mode console (console.js) s'accroche ici : il remplace la bibliothèque, la fiche du jeu et le menu quand il est actif.
+  const hooks = {};
+
+  function applyState(st) {
+    if (!st) return;
+    S.games = Array.isArray(st.games) ? st.games : S.games;
+    if (st.settings) S.settings = st.settings;
+    F.setUserCats(S.settings && S.settings.userCats, S.games);   // « Mes catégories » : chaque jeu reçoit la liste des siennes (g.userCats)
+    if (st.notice !== undefined) S.notice = st.notice;
+    if (st.displayHz !== undefined) S.displayHz = Number(st.displayHz) || 0;
+    if (st.steamDl) S.steamDl = st.steamDl;
+    if (Array.isArray(st.shops)) S.shops = st.shops;
+    if (Array.isArray(st.social)) S.social = st.social;
+    if (Array.isArray(st.socialApps)) S.socialApps = st.socialApps;
+    if (st.startConsole !== undefined) S.startConsole = !!st.startConsole;
+    if (Array.isArray(st.running)) S.running = st.running;
+    if (st.winFocused !== undefined) S.winFocused = !!st.winFocused;
+    if (st.scaleMethod === 'A' || st.scaleMethod === 'B') S.scaleMethod = st.scaleMethod;
+  }
+
+  // Empreinte légère de la bibliothèque (ce qui s'affiche dans les listes) : sert à ne pas tout reconstruire quand une synchronisation silencieuse n'a rien changé.
+  function gamesSig() {
+    const out = [S.games.length];
+    for (const g of S.games) {
+      let src = '';
+      for (const x of g.sources || []) src += (x.launcher || '') + (x.installed ? '1' : '0') + (x.lastPlayed || '') + (x.localLastPlayed || '') + (x.hours || 0) + '/' + (x.localHours || 0) + ';';
+      out.push(g.id + '|' + (g.title || '') + '|' + (g.favorite ? 1 : 0) + '|' + (g.userCats || []).join('/') + '|' + (g.cover || '') + '|' + (g.genres || []).join('/') + '|' + src);
+    }
+    return out.join('\n');
+  }
+
+  // « ifChanged » : si la bibliothèque est identique après la relecture, on garde l'écran tel quel (pas de gel pendant qu'on navigue).
+  async function refresh(opts) {
+    const before = opts && opts.ifChanged ? gamesSig() : null;
+    applyState(await call('getState'));
+    applyTheme();
+    if (before !== null && before === gamesSig()) return false;
+    renderChrome();
+    renderCurrent();
+    return true;
+  }
+
+  function applyTheme() {
+    const root = document.documentElement;
+    const cl = root.classList;   // on ne touche qu'aux classes de thème (« console » reste)
+    for (const c of Object.values(THEME_CLASS)) cl.remove(c);
+    cl.remove('t-custom');
+    for (const k of CUSTOM_VARS) root.style.removeProperty(k);
+    if (isCustomTheme(S.settings.theme)) {
+      // Thème personnalisé : thème sombre ou clair de base (selon le fond), puis les couleurs déduites des quatre choisies par-dessus.
+      const d = PAL.derive(paletteOfTheme(S.settings.theme));
+      cl.add(d.base, 't-custom');
+      for (const [k, v] of Object.entries(d.vars)) root.style.setProperty(k, v);
+    } else cl.add(THEME_CLASS[S.settings.theme] || 't-sombre');
+    const dots = $('#side-theme');
+    if (dots) dots.hidden = S.settings.themeDots === false;
+  }
+
+  // ---------- Messages et fenêtres ----------
+
+  let toastTimer = null;
+  function toast(message, isError) {
+    if (!message) return;
+    const root = $('#toast');
+    clear(root);
+    root.appendChild(h('div', { class: 'toast' + (isError ? ' error' : '') }, message));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => clear(root), isError ? 12000 : 6000);
+  }
+
+  function openModal(opts) {
+    const root = $('#modal-root');
+    const previous = document.activeElement;
+    const titleId = 'modal-title';
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKey, true);
+      clear(root);
+      updateShopVisibility();
+      if (previous && previous.focus) previous.focus();
+      if (opts.onClose) opts.onClose();
+    };
+    const focusables = () => Array.from(modal.querySelectorAll('button,input,select,textarea,a[href]')).filter(e => !e.disabled);
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+      if (e.key === 'Tab') {
+        const f = focusables();
+        if (!f.length) return;
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    const foot = h('div', { class: 'modal-foot' }, (opts.buttons || []).filter(Boolean).map(b => h('button', {
+      type: 'button', class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''),
+      id: b.id,
+      onclick: async (ev) => {
+        if (b.onClick) {
+          const keep = await b.onClick(ev, { close });
+          if (keep === true) return; // true = laisser la fenêtre ouverte
+        }
+        close();
+      }
+    }, b.label)));
+    const modal = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId },
+      h('div', { class: 'modal-head' }, h('h2', { id: titleId, class: 'display', text: opts.title }),
+        h('button', { type: 'button', class: 'x-btn', 'aria-label': 'Fermer', onclick: close }, '×')),
+      h('div', { class: 'modal-body' }, opts.body),
+      (opts.buttons && opts.buttons.length) ? foot : null);
+    const overlay = h('div', { class: 'overlay', onmousedown: (e) => { if (e.target === overlay) close(); } }, modal);
+    clear(root);
+    root.appendChild(overlay);
+    updateShopVisibility();
+    document.addEventListener('keydown', onKey, true);
+    const first = modal.querySelector('input,select,textarea') || modal.querySelector('.btn.primary') || modal.querySelector('button');
+    if (first) first.focus();
+    return { close, modal };
+  }
+
+  function confirmModal(title, text, label, danger) {
+    return new Promise(resolve => {
+      let answered = false;
+      openModal({
+        title, body: h('p', { style: 'margin:0;line-height:1.6;color:var(--text2)' }, text),
+        buttons: [
+          { label: 'Annuler', onClick: () => { answered = true; resolve(false); } },
+          { label, primary: !danger, danger: !!danger, onClick: () => { answered = true; resolve(true); } }
+        ],
+        onClose: () => { if (!answered) resolve(false); }
+      });
+    });
+  }
+
+  // ---------- Règles simples sur les sources ----------
+
+  const steamId = (src) => src.launcher === 'Steam' && /^\d+$/.test(src.externalId || '');
+  const canLaunch = (src) => !!(src.installed && (steamId(src) || src.exe || src.launchUri || src.legendaryApp));
+  const canInstall = (src) => (steamId(src) || !!src.installUri || src.launcher === 'EA') && !src.installed;
+  const canUninstall = (src) => !!src.installed && (steamId(src) || src.launcher === 'Epic');
+
+  function playChoice(g) {
+    const i = g.sources.findIndex(canLaunch);
+    if (i >= 0) return { index: i, mode: 'play', label: 'Lancer avec ' + g.sources[i].launcher };
+    const j = g.sources.findIndex(canInstall);
+    if (j >= 0) return { index: j, mode: 'install', label: 'Installer avec ' + g.sources[j].launcher };
+    return null;
+  }
+
+  async function doLaunch(g, index, mode) {
+    const src = g.sources[index];
+    if (mode === 'install' && src && canInstall(src)) {
+      // Pour tous les launchers (Steam, Epic, GOG, Amazon, EA, Battle.net) : le launcher officiel s'ouvre et installe lui-même.
+      if (S.settings.installDialog !== false) {
+        const go = await installDialog(g, src, index);
+        if (!go) return;
+      }
+    }
+    const r = await call('launch', g.id, index, mode);
+    toast(r.message, !r.ok);
+    if (r.ok && mode !== 'install') refresh();
+    return r;
+  }
+
+  // ---------- Stockage : disques, espace libre, place prise par Steam et Epic ----------
+
+  function fmtGo(bytes) {
+    const n = Number(bytes) || 0;
+    if (n > 0 && n < 1073741824) return Math.max(1, Math.round(n / 1048576)) + '\u00A0Mo';
+    const parts = (n / 1073741824).toFixed(1).split('.');
+    return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + ',' + parts[1] + '\u00A0Go';
+  }
+
+  function diskName(d) {
+    if (/^[A-Z]:$/.test(d.id)) return (d.label || 'Disque') + ' (' + d.id + ')';
+    return d.label || d.mount || d.id;
+  }
+
+  function plural(n, one, many) { return n + ' ' + (n > 1 ? many : one); }
+
+  // compact = juste le nom, la barre et la place libre (fenêtre d'installation)
+  function diskRow(d, opts) {
+    const o = opts || {};
+    const pct = (v) => d.total ? Math.max(0, Math.min(100, v / d.total * 100)) : 0;
+    const parts = o.compact
+      ? [['Utilisé', d.used, 'var(--dash)']]
+      : [['Steam', d.steam.bytes, dotColor('Steam')], ['Epic', d.epic.bytes, dotColor('Epic')], ['Autres fichiers', d.other, 'var(--dash)']];
+    const bar = h('div', {
+        class: 'bar', role: 'img',
+        'aria-label': diskName(d) + ' : ' + fmtGo(d.free) + ' libres sur ' + fmtGo(d.total)
+      },
+      parts.filter(p => p[1] > 0).map(p => h('div', { style: 'width:' + pct(p[1]).toFixed(2) + '%;background:' + p[2], title: p[0] + ' : ' + fmtGo(p[1]) })));
+    const head = h('div', { class: 'disk-head' },
+      h('span', { class: 'disk-name' }, diskName(d), o.tag ? h('span', { class: 'disk-tag' }, o.tag) : null),
+      h('span', { class: 'disk-free' }, fmtGo(d.free) + ' libres sur ' + fmtGo(d.total)),
+      o.onPick ? h('span', { class: 'disk-act' }, 'Installer ici ›') : null);
+    const kids = [head, bar];
+    if (!o.compact) {
+      kids.push(h('div', { class: 'disk-legend' },
+        h('span', null, h('span', { class: 'sw', style: 'background:' + dotColor('Steam') }), 'Steam : ' + fmtGo(d.steam.bytes) + (d.steam.games ? ' (' + plural(d.steam.games, 'jeu', 'jeux') + ')' : '')),
+        h('span', null, h('span', { class: 'sw', style: 'background:' + dotColor('Epic') }), 'Epic : ' + fmtGo(d.epic.bytes) + (d.epic.games ? ' (' + plural(d.epic.games, 'jeu', 'jeux') + ')' : '')),
+        h('span', null, h('span', { class: 'sw', style: 'background:var(--dash)' }), 'Autres fichiers : ' + fmtGo(d.other)),
+        h('span', null, h('span', { class: 'sw', style: 'background:var(--sel);border:1px solid var(--border)' }), 'Libre : ' + fmtGo(d.free))));
+    }
+    if (o.note) kids.push(h('div', { class: 'disk-note' }, o.note));
+    else if (!o.compact && d.steam.libraries && d.steam.libraries.length) kids.push(h('div', { class: 'disk-note' }, (d.steam.libraries.length > 1 ? 'Bibliothèques Steam : ' : 'Bibliothèque Steam : ') + d.steam.libraries.join(' · ')));
+    const row = h('div', { class: 'disk-row' + (o.onPick ? ' pick' : '') + (o.off ? ' off' : ''), 'data-disk': d.id }, kids);
+    if (o.off) row.setAttribute('aria-disabled', 'true');
+    if (o.onPick) {
+      row.setAttribute('role', 'button');
+      row.setAttribute('tabindex', '0');
+      row.setAttribute('aria-label', 'Installer sur ' + diskName(d) + ' (' + fmtGo(d.free) + ' libres)');
+      row.addEventListener('click', () => o.onPick(d));
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.onPick(d); } });
+    }
+    return row;
+  }
+
+  // Nom du programme qui s'ouvre pour installer ou lancer un jeu de ce launcher.
+  const LAUNCHER_APP = { Steam: 'Steam', Epic: 'Epic Games', GOG: 'GOG Galaxy', Amazon: 'Amazon Games', EA: 'EA app', Ubisoft: 'Ubisoft Connect', 'Battle.net': 'Battle.net', Xbox: 'Xbox', Rockstar: 'Rockstar Games Launcher' };
+  const launcherApp = name => LAUNCHER_APP[name] || name;
+  // « de Steam », « d'Epic Games », « d'EA app »…
+  const deApp = name => { const n = launcherApp(name); return /^[AEIOUYÉÈ]/i.test(n) ? 'd\'' + n : 'de ' + n; };
+
+  // Fenêtre affichée avant d'installer un jeu (Steam, Epic, GOG…). Résout true si on continue vers le launcher.
+  // La place nécessaire est affichée quand elle est connue ; un disque trop petit est signalé.
+  function installDialog(g, src, index) {
+    return new Promise(resolve => {
+      const isSteam = src.launcher === 'Steam';
+      const box = h('div', { class: 'disk-list', id: 'inst-disks' }, h('div', { class: 'status-line' }, 'Lecture de tes disques…'));
+      const sizeLine = h('p', { class: 'dl-line', id: 'inst-size', style: 'margin:0', 'aria-live': 'polite' }, 'Place nécessaire : calcul en cours…');
+      const skip = h('input', { id: 'inst-skip', type: 'checkbox' });
+      let intro;
+      if (isSteam) intro = 'Steam va s\'ouvrir et te demandera lui-même sur quel disque installer le jeu : Omni Gaming ne peut pas le choisir à sa place. Voici la place disponible sur tes disques. Pour en ajouter un à Steam : Steam › Paramètres › Stockage › Ajouter un disque.';
+      else if (src.launcher === 'Epic') intro = 'Le launcher Epic Games va s\'ouvrir et te proposer d\'installer le jeu. C\'est lui qui choisit le disque, et le jeu sera bien reconnu par le launcher Epic. Voici la place disponible sur tes disques.';
+      else if (src.launcher === 'EA') intro = 'L\'application EA va s\'ouvrir sur ta bibliothèque : trouve « ' + g.title + ' » et clique sur sa flèche de téléchargement. C\'est elle qui choisit l\'endroit. Voici la place disponible sur tes disques.';
+      else intro = launcherApp(src.launcher) + ' va s\'ouvrir et te proposera d\'installer le jeu : c\'est lui qui choisit l\'endroit. Voici la place disponible sur tes disques.';
+      let answered = false;
+      let modalRef = null;
+      let disks = null;   // disques proposés (null = lecture en cours)
+      let diskError = '';
+      let need = null;    // null = calcul en cours, { ok:false } = inconnue
+      const done = (v) => { if (!answered) { answered = true; resolve(v); } };
+      const body = [h('p', { style: 'margin:0;line-height:1.6;color:var(--text2)' }, intro), sizeLine, box];
+      body.push(h('label', { class: 'check' }, skip, h('span', null, 'Ne plus afficher ce rappel (modifiable dans ' + (S.console ? 'Système › Stockage' : 'Options › Système › Stockage') + ')')));
+      const buttons = [{ label: 'Annuler', id: 'inst-cancel', onClick: () => done(false) }];
+      buttons.push({
+        label: 'Ouvrir ' + launcherApp(src.launcher), id: 'inst-go', primary: true,
+        onClick: () => {
+          if (skip.checked) { S.settings.installDialog = false; call('saveSettings', { installDialog: false }); }
+          done(true);
+        }
+      });
+      modalRef = openModal({ title: 'Installer « ' + g.title + ' »', body, buttons, onClose: () => done(false) });
+
+      const paintSize = () => {
+        if (!sizeLine.isConnected) return;
+        if (need === null) { sizeLine.textContent = 'Place nécessaire : calcul en cours…'; return; }
+        if (!need.ok) { sizeLine.textContent = 'Place nécessaire : non indiquée. Vérifie dans la fenêtre ' + deApp(src.launcher) + ' qu\'elle tient dans la place libre.'; return; }
+        sizeLine.textContent = need.kind === 'editeur'
+          ? 'Place nécessaire : environ ' + fmtGo(need.bytes) + ' (indiquée par l\'éditeur sur la page Steam).'
+          : 'Place nécessaire : ' + fmtGo(need.bytes) + (need.downloadBytes ? ' (téléchargement : ' + fmtGo(need.downloadBytes) + ')' : '') + '.';
+      };
+      const paintDisks = () => {
+        if (!box.isConnected) return;
+        clear(box);
+        if (diskError) { box.appendChild(h('div', { class: 'status-line' }, diskError)); return; }
+        if (!disks) { box.appendChild(h('div', { class: 'status-line' }, 'Lecture de tes disques…')); return; }
+        if (!disks.length) { box.appendChild(h('div', { class: 'status-line' }, 'Aucun disque trouvé.')); return; }
+        const needed = need && need.ok ? need.bytes : 0;
+        const fits = (d) => !needed || d.free >= needed;
+        const candidates = disks.filter(fits);
+        const best = candidates.length > 1 ? candidates.reduce((a, c) => (c.free > a.free ? c : a)) : null;
+        for (const d of disks) {
+          const ok = fits(d);
+          box.appendChild(diskRow(d, {
+            compact: true,
+            tag: !ok ? 'Place insuffisante' : (d === best ? 'Le plus de place libre' : ''),
+            note: [!ok ? 'Il manque environ ' + fmtGo(needed - d.free) + ' sur ce disque.' : '', isSteam ? 'Bibliothèque Steam : ' + d.steam.libraries.join(' · ') : ''].filter(Boolean).join(' · '),
+            off: !ok
+          }));
+        }
+        if (isSteam) box.appendChild(h('div', { class: 'status-line' }, 'Seuls les disques déjà ajoutés à Steam sont listés.'));
+      };
+
+      call('storageOverview').then(r => {
+        if (!r || !r.ok) { diskError = (r && r.message) || 'Je n\'ai pas pu lire la liste de tes disques.'; }
+        else {
+          let list = r.disks.filter(d => d.kind !== 'removable');
+          if (isSteam) {
+            const hosting = list.filter(d => d.steam.libraries.length);
+            if (hosting.length) list = hosting;
+          }
+          disks = list;
+        }
+        paintDisks();
+      }).catch(() => { diskError = 'Je n\'ai pas pu lire la liste de tes disques.'; paintDisks(); });
+      call('requiredSpace', g.id, index).then(r => { need = r && r.ok ? r : { ok: false }; paintSize(); paintDisks(); })
+        .catch(() => { need = { ok: false }; paintSize(); paintDisks(); });
+    });
+  }
+
+  // Suivi des téléchargements Steam : gardé seulement pour la fiche « Guide » du mode console (il n'y a plus d'onglet Téléchargements :
+  // les installations et mises à jour se suivent dans les launchers officiels).
+  function onSteamDl(p) {
+    if (!p) return;
+    S.steamDl = p;
+  }
+
+  function onLibraryChanged() { refresh(); }
+
+  // Le panneau « Système » est construit avant d'être posé dans la page : on lui passe donc ses éléments plutôt que de les chercher dans la page.
+  async function loadStorageInto(box, btn) {
+    if (!box) return;
+    if (btn) btn.disabled = true;
+    clear(box);
+    box.appendChild(h('div', { class: 'status-line' }, 'Lecture de tes disques…'));
+    let r;
+    try { r = await call('storageOverview'); } catch (e) { r = null; }
+    if (!box.isConnected) return;
+    if (btn) btn.disabled = false;
+    clear(box);
+    if (!r || !r.ok) {
+      box.appendChild(h('div', { class: 'status-line' }, (r && r.message) || 'Je n\'ai pas pu lire la liste de tes disques.'));
+      return;
+    }
+    if (!r.disks.length) box.appendChild(h('div', { class: 'status-line' }, 'Aucun disque trouvé.'));
+    for (const d of r.disks) box.appendChild(diskRow(d));
+    for (const w of r.warnings || []) box.appendChild(h('div', { class: 'status-line' }, w));
+  }
+
+  async function doUninstall(g, index) {
+    const src = g.sources[index];
+    if (!src) return;
+    if (src.launcher === 'Epic' && !src.legendaryApp) {
+      // Installé par le launcher Epic : on explique plutôt que d'agir (le service répond avec le mode d'emploi).
+      const r = await call('uninstall', g.id, index);
+      openModal({ title: 'Désinstaller « ' + g.title + ' »', body: h('p', { style: 'margin:0;line-height:1.6;color:var(--text2)' }, r.message), buttons: [{ label: 'OK', primary: true }] });
+      return;
+    }
+    const text = src.launcher === 'Steam'
+      ? 'Steam va s\'ouvrir pour désinstaller « ' + g.title + ' » : les fichiers du jeu seront supprimés de ton disque. Tu pourras le réinstaller quand tu veux.'
+      : 'Les fichiers de « ' + g.title + ' » seront supprimés de ton disque' + (src.installPath ? ' (dossier : ' + src.installPath + ')' : '') + '. Si le jeu garde ses sauvegardes dans son dossier, elles seront supprimées aussi. Tu pourras le réinstaller quand tu veux.';
+    const ok = await confirmModal('Désinstaller « ' + g.title + ' » ?', text, 'Désinstaller', true);
+    if (!ok) return;
+    const r = await call('uninstall', g.id, index);
+    toast(r.message, !r.ok);
+    if (r.ok) refresh();
+  }
+
+  // ---------- Structure commune ----------
+
+  function renderChrome() {
+    const nav = $('#nav');
+    clear(nav);
+    const items = S.console && hooks.navItems ? hooks.navItems() : [
+      ['connexion', 'Connexion', 'plug', 'view'],
+      ['library', 'Bibliothèque', 'grid', 'view'],
+      ['collections', 'Collections', 'layers', 'view'],
+      ['what', 'À quoi jouer ?', 'dice', 'action'],
+      ['shops', 'Boutiques', 'shop', 'view'], ['discord', 'Discord', 'chat', 'view'], ['social', 'Social', 'users', 'view'],
+      ['sources', 'Options', 'cog', 'view']
+    ];
+    for (const [id, label, ic, kind, soon] of items) {
+      const current = S.console && hooks.isCurrent ? hooks.isCurrent(id, S.view) : (S.view === id || (S.view === 'game' && id === (S.detailFrom || 'library')));
+      nav.appendChild(h('button', {
+        type: 'button', class: 'nav-item', 'aria-current': current ? 'page' : 'false',
+        'data-nav': id, title: label,
+        onclick: () => {
+          if (kind === 'action') { if (id === 'what') openWhat(); return; }
+          if (S.console && hooks.navigate && hooks.navigate(kind, id)) return;
+          navigate(kind, id);
+        }
+      }, icon(ic), h('span', null, label),
+        soon ? h('span', { class: 'soon' }, typeof soon === 'string' ? soon : 'Bientôt') : null));
+    }
+    const add = $('#btn-add');
+    if (!add.firstChild) {
+      add.appendChild(icon('plus', 18));
+      add.appendChild(h('span', { class: 'lbl' }, 'Ajouter un jeu'));
+      add.title = 'Ajouter un jeu';
+      add.addEventListener('click', openAddModal);
+    }
+    const themeSlot = $('#side-theme');
+    if (themeSlot && !themeSlot.firstChild) themeSlot.appendChild(themeGroup());
+    const side = $('#side-sources');
+    clear(side);
+    const counts = {};
+    for (const g of S.games) for (const l of F.launchersOf(g)) counts[l] = (counts[l] || 0) + 1;
+    const names = LAUNCHERS.filter(n => counts[n]).concat(Object.keys(counts).filter(n => !LAUNCHERS.includes(n)));
+    if (!names.length) side.appendChild(h('div', { class: 'status-line' }, 'Aucune source pour l\'instant.'));
+    for (const n of names) {
+      side.appendChild(h('div', { class: 'src-row' },
+        h('span', { class: 'dot', style: 'background:' + dotColor(n) }),
+        h('span', { class: 'name' }, n),
+        h('span', { class: 'state' }, String(counts[n]))));
+    }
+  }
+
+  async function openDiscord() {
+    const r = await call('openDiscord');
+    toast(r.message, !r.ok);
+    return r;
+  }
+
+  function navigate(kind, id) {
+    if (kind === 'action') { if (id === 'discord') openDiscord(); return; }
+    if (id === 'library') S.visible = PAGE_SIZE;
+    showView(id);
+  }
+
+  // « Ouvrir la page boutique » : la page du jeu s'affiche dans l'onglet Boutiques de l'application (boutique du launcher du jeu),
+  // et non plus dans le navigateur. Une boutique inconnue de l'application s'ouvre dans le navigateur (décidé côté programme).
+  async function openStorePage(g, index) {
+    const r = await call('openStore', g.id, index);
+    if (!r || !r.ok) { toast((r && r.message) || 'Page boutique introuvable.', true); return; }
+    if (!r.shop) return;
+    S.shopId = r.shop;
+    S.shopPage = r.url;   // lu une seule fois par renderShops / updateShopVisibility
+    S.shopQuery = '';
+    showView('shops');
+  }
+
+  function showView(view, opts) {
+    if (isShopView(S.view) && view !== S.view) leaveShops();
+    // Bibliothèque : la page défile (la barre de filtres reste collée en haut) ; on retient où on en était pour y revenir depuis une fiche.
+    if (S.view === 'library') S.libScrollTop = window.scrollY;
+    if (S.fmenu) { S.fmenu = null; S.fmenuQ = ''; }
+    if (S.moreIO) { S.moreIO.disconnect(); S.moreIO = null; }   // le défilement continu ne concerne que la grille affichée
+    const backToLibrary = S.view === 'game' && view === 'library';
+    S.view = view;
+    renderChrome();
+    const main = $('#main');
+    clear(main);
+    // Pages « de réglages » : contenu centré dans la fenêtre (la bibliothèque, elle, prend toute la largeur).
+    main.classList.toggle('page-center', view === 'connexion' || view === 'sources' || view === 'system');
+    main.classList.toggle('page-wide', !S.console && (view === 'sources' || view === 'system'));
+    if (S.console && hooks.view && hooks.view(view)) { /* page du mode console */ }
+    else if (view === 'library') buildLibrary();
+    else if (view === 'collections') renderCollections();
+    else if (view === 'game') renderDetail();
+    else if (view === 'sources') renderSources();
+    else if (view === 'connexion') renderConnexion();
+    else if (view === 'system') renderSystem();
+    else if (view === 'social') renderSocial();
+    else if (isShopView(view)) renderShops(view);
+    else renderSoon(view);
+    window.scrollTo(0, 0);
+    if (backToLibrary && S.libScrollTop > 0) window.scrollTo(0, S.libScrollTop);
+    if (!opts || !opts.silent) main.focus({ preventScroll: true });
+  }
+
+  function renderCurrent() {
+    if (S.console && hooks.update && hooks.update(S.view)) return;
+    if (S.view === 'library') updateLibrary();
+    else if (S.view === 'collections') { const y = window.scrollY; clear($('#main')); renderCollections(); window.scrollTo(0, y); }
+    else if (S.view === 'game') { clear($('#main')); renderDetail(); }
+    else if (S.view === 'sources') { updateSourcesLive(); }
+  }
+
+  // Pastilles de thème (barre du haut) : Noir OLED, Sombre, Clair, et la quatrième pour les thèmes personnalisés.
+  // Un seul thème personnalisé : la pastille le choisit. Plusieurs (0.27) : la pastille ouvre la liste de tes thèmes personnalisés.
+  let themePop = null;
+  function closeThemePop(refocus) {
+    if (!themePop) return;
+    const { el, anchor, off } = themePop;
+    themePop = null;
+    off();
+    el.remove();
+    if (anchor) { anchor.setAttribute('aria-expanded', 'false'); if (refocus && document.contains(anchor)) anchor.focus(); }
+  }
+  function openThemePop(anchor) {
+    if (themePop) { closeThemePop(true); return; }
+    const ids = ['perso'].concat(themeExtras().map(x => x.id));
+    const items = ids.map(id => h('button', {
+      type: 'button', role: 'menuitemradio', class: 'theme-pop-item', 'data-theme': id, 'aria-checked': S.settings.theme === id ? 'true' : 'false',
+      onclick: async () => { closeThemePop(true); await pickTheme(id); }
+    }, h('span', { class: 'swatch', style: 'background:' + swatchOf(id, '') }), h('span', { class: 'tp-name' }, themeName(id)),
+      h('span', { class: 'tp-check', 'aria-hidden': 'true' }, icon('check', 14))));
+    const el = h('div', { class: 'theme-pop', id: 'theme-pop', role: 'menu', 'aria-label': 'Thèmes personnalisés' }, items);
+    document.body.appendChild(el);
+    const r = anchor.getBoundingClientRect();
+    const w = el.getBoundingClientRect().width;
+    el.style.top = Math.round(r.bottom + 8) + 'px';
+    el.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w))) + 'px';
+    anchor.setAttribute('aria-expanded', 'true');
+    const away = (e) => { if (!el.contains(e.target) && !anchor.contains(e.target)) closeThemePop(false); };
+    const keys = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeThemePop(true); return; }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const i = items.indexOf(document.activeElement);
+      items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1) + (i < 0 ? 1 : 0)) % items.length].focus();
+    };
+    document.addEventListener('pointerdown', away, true);
+    document.addEventListener('keydown', keys, true);
+    const onResize = () => closeThemePop(false);
+    window.addEventListener('resize', onResize, { once: true });
+    themePop = { el, anchor, off: () => { document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', keys, true); window.removeEventListener('resize', onResize); } };
+    (items.find(b => b.getAttribute('aria-checked') === 'true') || items[0]).focus();
+  }
+
+  function themeGroup() {
+    const extras = themeExtras();
+    const multi = extras.length > 0;   // plusieurs profils personnalisés : la quatrième pastille ouvre leur liste
+    const cur = isCustomTheme(S.settings.theme) && S.settings.theme !== 'perso' ? S.settings.theme : null;   // un thème ajouté avec « + » prend la place de « Personnalisé » dans la barre
+    return h('div', { class: 'theme-group', role: 'group', 'aria-label': 'Thème de couleur' }, THEMES.map(([id0, label0, sw]) => cur && id0 === 'perso' ? [cur, themeName(cur), sw] : [id0, label0, sw]).map(([id, label, sw]) => {
+      const menu = multi && (id === 'perso' || isCustomTheme(id));
+      if (menu) {
+        return h('button', {
+          type: 'button', class: 'theme-btn', 'data-theme': id, 'data-menu': 'custom', title: 'Thèmes personnalisés (' + (extras.length + 1) + ') : ouvre la liste',
+          'aria-label': 'Thèmes personnalisés : ouvrir la liste', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-pressed': isCustomTheme(S.settings.theme) ? 'true' : 'false',
+          onclick: (e) => openThemePop(e.currentTarget)
+        }, h('span', { class: 'swatch', style: 'background:' + swatchOf(id, sw) }), h('span', { class: 'theme-label' }, 'Personnalisés ▾'));
+      }
+      return h('button', {
+        type: 'button', class: 'theme-btn', 'data-theme': id, title: label, 'aria-label': 'Thème ' + label, 'aria-pressed': S.settings.theme === id ? 'true' : 'false',
+        onclick: () => pickTheme(id)
+      }, h('span', { class: 'swatch', style: 'background:' + swatchOf(id, sw) }), h('span', { class: 'theme-label' }, label));
+    }));
+  }
+
+  function pageHead(title, sub, subId, actions) {
+    return h('header', { class: 'page-head' },
+      h('div', null, h('h1', { class: 'display', text: title }), sub !== null ? h('p', { class: 'sub', id: subId, 'aria-live': 'polite' }, sub) : null),
+      actions && actions.length ? h('div', { class: 'page-actions' }, actions) : null);
+  }
+
+  // ---------- Pages de réglages (Système, Options) : cartes, lignes de réglage, interrupteurs ----------
+
+  function setCard(title, ...kids) {
+    return h('section', { class: 'panel set-card' }, title ? h('h2', { class: 'display' }, title) : null, kids);
+  }
+
+  // Une ligne de réglage : titre et explication à gauche, commande à droite.
+  // Texte explicatif long : la première phrase reste visible, la suite se déplie avec « En savoir plus » (un vrai bouton : clavier et manette).
+  const EXPLAIN_MIN = 150;
+  function splitExplain(text) {
+    const t = String(text == null ? '' : text).trim();
+    if (t.length <= EXPLAIN_MIN) return { head: t, rest: '' };
+    const re = /[.!?…](?=\s)/g;
+    let cut = -1, m;
+    while ((m = re.exec(t))) { if (m.index >= 24) { cut = m.index + 1; break; } }
+    if (cut < 0 || cut > 170) {   // pas de fin de phrase raisonnable : on coupe à un espace
+      const sp = t.lastIndexOf(' ', 110);
+      cut = sp > 40 ? sp : 110;
+      return { head: t.slice(0, cut).trim() + '…', rest: t.slice(cut).trim() };
+    }
+    return { head: t.slice(0, cut).trim(), rest: t.slice(cut).trim() };
+  }
+  function explain(text, tag, props) {
+    const { head, rest } = splitExplain(text);
+    if (!rest) return h(tag || 'div', props, head);
+    return h(tag || 'div', props, head + ' ',
+      h('details', { class: 'more' }, h('summary', null, 'En savoir plus'), h('div', { class: 'more-body' }, rest)));
+  }
+
+  function setRow(title, desc, control, cls) {
+    return h('div', { class: 'set-row' + (cls ? ' ' + cls : '') },
+      h('div', { class: 'set-text' }, h('div', { class: 'set-title' }, title), desc ? explain(desc, 'div', { class: 'set-desc' }) : null),
+      control ? h('div', { class: 'set-ctl' }, control) : null);
+  }
+
+  // Interrupteur : une vraie case à cocher (role « switch »), habillée en interrupteur « Activé / Désactivé ».
+  function switchCtl(id, checked, onchange, name) {
+    const state = h('span', { class: 'sw-state' }, checked ? 'Activé' : 'Désactivé');
+    const input = h('input', { id, type: 'checkbox', role: 'switch', 'aria-label': name, checked: !!checked });
+    input.addEventListener('change', (e) => { state.textContent = e.target.checked ? 'Activé' : 'Désactivé'; if (onchange) onchange(e); });
+    return h('label', { class: 'switch' }, input, h('span', { class: 'sw-track' }, h('span', { class: 'sw-knob' })), state);
+  }
+
+  function switchRow(id, title, desc, checked, onchange) {
+    return setRow(title, desc, switchCtl(id, checked, onchange, title));
+  }
+
+  // Choix parmi quelques valeurs, en boutons côte à côte (même forme que les filtres de la bibliothèque).
+  function segmented(id, choices, value, onpick, name) {
+    const wrap = h('div', { class: 'seg', id, role: 'group', 'aria-label': name });
+    for (const [v, l] of choices) {
+      wrap.appendChild(h('button', {
+        type: 'button', class: 'seg-btn', 'data-value': v, 'aria-pressed': v === value ? 'true' : 'false',
+        onclick: () => {
+          wrap.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.value === v ? 'true' : 'false'));
+          onpick(v);
+        }
+      }, l));
+    }
+    return wrap;
+  }
+
+  // Vignettes des trois thèmes (Options > Apparence).
+  const THEME_PREVIEW = {
+    noir: { bg: '#000000', bar: '#0D0D14', tile: '#14141D', accent: '#A78BFA' },
+    sombre: { bg: '#0B0B14', bar: '#14141F', tile: '#1B1B2A', accent: '#A78BFA' },
+    clair: { bg: '#F4F2FA', bar: '#FFFFFF', tile: '#E3DFF1', accent: '#6D4FD4' }
+  };
+
+  function previewOf(id) {
+    if (!isCustomTheme(id)) return THEME_PREVIEW[id];
+    const v = PAL.derive(paletteOfTheme(id)).vars;
+    return { bg: v['--bg'], bar: v['--surface'], tile: v['--surface2'], accent: v['--accent'] };
+  }
+
+  function previewOfPalette(pal) {
+    const v = PAL.derive(pal).vars;
+    return { bg: v['--bg'], bar: v['--surface'], tile: v['--surface2'], accent: v['--accent'] };
+  }
+
+  // Préréglages montrés comme des thèmes (0.27) : les trois premiers de la liste (Violet, Noir OLED, Clair) ressemblent aux thèmes d'origine,
+  // donc seuls les autres sont proposés en vignette (la palette du thème personnalisé reste réglable à la main).
+  const PRESET_CARDS = () => PAL.PRESETS.filter(p => !['violet', 'noir', 'clair'].includes(p.id));
+
+  // Un clic sur un préréglage remplit le thème personnalisé en cours de réglage (« Personnalisé » par défaut) et le choisit.
+  async function applyPreset(p) {
+    const id = editedTheme();
+    writePalette(id, { bg: p.bg, surface: p.surface, accent: p.accent, text: p.text });
+    S.ctId = id;
+    await pickTheme(id);
+    const ed = $('#custom-theme'); if (ed && ed._paint) ed._paint();
+    await call('saveSettings', id === 'perso' ? { customTheme: S.settings.customTheme } : { themeExtras: S.settings.themeExtras });
+  }
+
+  function themeCard(id, label, p, extra) {
+    return h('button', Object.assign({
+      type: 'button', class: 'theme-card', 'aria-pressed': S.settings.theme === id ? 'true' : 'false', 'aria-label': 'Thème ' + label
+    }, extra || {}),
+      h('span', { class: 'tc-prev', style: 'background:' + p.bg },
+        h('span', { class: 'tc-bar', style: 'background:' + p.bar }, h('span', { class: 'tc-dot', style: 'background:' + p.accent })),
+        h('span', { class: 'tc-tiles' }, h('span', { style: 'background:' + p.tile }), h('span', { style: 'background:' + p.tile }), h('span', { style: 'background:' + p.tile }))),
+      h('span', { class: 'tc-label' }, h('span', { class: 'tc-check', 'aria-hidden': 'true' }, icon('check', 14)), h('span', { class: 'tc-name' }, label)));
+  }
+
+  // Vignettes des thèmes (Options > Apparence) : Noir OLED, Sombre, Clair, puis les préréglages (même vignette), puis tes thèmes personnalisés et « Nouveau ».
+  function themeCards() {
+    const wrap = h('div', { class: 'theme-cards', role: 'group', 'aria-label': 'Thème de couleur', id: 'theme-cards' });
+    const builtin = THEMES.filter(t => t[0] !== 'perso').map(([id, label]) => [id, label]);
+    const mine = [['perso', 'Personnalisé']].concat(themeExtras().map(x => [x.id, x.name]));
+    const add = ([id, label]) => wrap.appendChild(themeCard(id, label, previewOf(id), { 'data-theme': id, onclick: () => pickTheme(id) }));
+    builtin.forEach(add);
+    for (const p of PRESET_CARDS()) {
+      const c = themeCard('preset:' + p.id, p.label, previewOfPalette(p), {
+        id: 'ct-preset-' + p.id, 'data-preset': p.id, class: 'theme-card tc-preset', 'aria-label': 'Préréglage ' + p.label,
+        title: 'Préréglage : remplit ton thème personnalisé avec ces couleurs et le choisit', onclick: () => applyPreset(p)
+      });
+      wrap.appendChild(c);
+    }
+    mine.forEach(add);
+    wrap.appendChild(h('button', {
+      type: 'button', class: 'theme-card tc-add', id: 'theme-add', 'aria-label': 'Ajouter un thème personnalisé', title: 'Ajouter un thème personnalisé',
+      onclick: () => addCustomTheme()
+    }, h('span', { class: 'tc-prev tc-plus' }, h('span', { class: 'tc-plus-sign', 'aria-hidden': 'true' }, '+')), h('span', { class: 'tc-label' }, 'Nouveau')));
+    return wrap;
+  }
+
+  // Ajoute un thème personnalisé (le « + ») : il part des couleurs du thème personnalisé en cours (ou du préréglage donné), puis on le règle à sa guise.
+  async function addCustomTheme(preset) {
+    const base = preset ? { bg: preset.bg, surface: preset.surface, accent: preset.accent, text: preset.text } : paletteOfTheme(editedTheme());
+    const n = themeExtras().reduce((m, x) => Math.max(m, Number(String(x.id).slice(1)) || 0), 0) + 1;
+    const name = preset ? preset.label : 'Personnalisé ' + (themeExtras().length + 2);
+    S.settings.themeExtras = themeExtras().concat([Object.assign({ id: 'x' + n, name }, base)]);
+    S.ctId = 'x' + n;
+    await call('saveSettings', { themeExtras: S.settings.themeExtras });
+    await pickTheme('x' + n);
+    rebuildAppearance();
+    const nm = $('#ct-name'); if (nm) { nm.focus(); nm.select(); }
+  }
+
+  async function deleteCustomTheme(id) {
+    S.settings.themeExtras = themeExtras().filter(x => x.id !== id);
+    const wasActive = S.settings.theme === id;
+    if (S.ctId === id) S.ctId = null;
+    const patch = { themeExtras: S.settings.themeExtras };
+    if (wasActive) { S.settings.theme = 'sombre'; patch.theme = 'sombre'; }
+    await call('saveSettings', patch);
+    applyTheme();
+    rebuildAppearance();
+    renderChrome();
+  }
+
+  // Redessine la carte « Apparence » après l'ajout, le renommage ou la suppression d'un thème (la page reste là où elle est).
+  function rebuildAppearance() {
+    const old = $('#panel-appearance');
+    if (!old) return;
+    const fresh = buildAppearanceCard();
+    fresh.hidden = old.hidden;
+    old.replaceWith(fresh);
+    const dots = $('#side-theme');
+    if (dots) { clear(dots); dots.appendChild(themeGroup()); }
+  }
+
+  async function pickTheme(id) {
+    S.settings.theme = id;
+    if (isCustomTheme(id)) S.ctId = id;
+    applyTheme();
+    const dots = $('#side-theme');
+    if (dots && dots.querySelector('.theme-group')) { clear(dots); dots.appendChild(themeGroup()); }   // la pastille « personnalisé » montre le thème choisi
+    document.querySelectorAll('.theme-btn:not([data-menu]), .theme-card[data-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === id ? 'true' : 'false'));
+    const ed = $('#custom-theme');
+    if (ed) { ed.hidden = !isCustomTheme(id); if (ed._paint) ed._paint(); }
+    await call('saveSettings', { theme: id });
+  }
+
+  // ---------- Thème « Personnalisé » : palette libre (quatre couleurs, le reste en est déduit, lisibilité garantie) ----------
+
+  const CT_ROWS = [['bg', 'Fond', 'La couleur de l\'arrière-plan.'], ['surface', 'Surfaces', 'Cartes, barres, fenêtres et menus.'], ['accent', 'Accent', 'Boutons, sélection et surbrillance.'], ['text', 'Texte', 'Le texte principal.']];
+  const CT_FIX_LABEL = { bg: 'le fond', surface: 'les surfaces', accent: 'l\'accent', text: 'le texte' };
+
+  function customThemeEditor() {
+    const wrap = h('div', { class: 'ct', id: 'custom-theme', hidden: !isCustomTheme(S.settings.theme) });
+    const info = h('p', { class: 'status-line ct-info', id: 'ct-info', 'aria-live': 'polite' }, '');
+    const rows = {};
+    const nameIn = h('input', {
+      id: 'ct-name', class: 'input ct-name', maxlength: 40, autocomplete: 'off', 'aria-label': 'Nom du thème',
+      onchange: async (e) => {
+        const id = editedTheme();
+        if (id === 'perso') return;
+        const v = String(e.target.value).replace(/\s+/g, ' ').trim().slice(0, 40) || 'Personnalisé';
+        S.settings.themeExtras = themeExtras().map(x => x.id === id ? Object.assign({}, x, { name: v }) : x);
+        e.target.value = v;
+        document.querySelectorAll('.theme-card[data-theme="' + id + '"] .tc-name').forEach(el => { el.textContent = v; });
+        document.querySelectorAll('.theme-btn[data-theme="' + id + '"]').forEach(el => { el.title = v; el.setAttribute('aria-label', 'Thème ' + v); });
+        await call('saveSettings', { themeExtras: S.settings.themeExtras });
+      }
+    });
+    const delBtn = h('button', {
+      type: 'button', class: 'btn small danger', id: 'ct-delete',
+      onclick: async () => {
+        const id = editedTheme();
+        if (id === 'perso') return;
+        const ok = await confirmModal('Supprimer le thème « ' + themeName(id) + ' » ?', 'Ses couleurs seront perdues. Les autres thèmes ne changent pas.', 'Supprimer');
+        if (ok) deleteCustomTheme(id);
+      }
+    }, 'Supprimer ce thème');
+    wrap.appendChild(h('div', { class: 'ct-namebar' }, h('label', { for: 'ct-name', class: 'ct-name-lab' }, 'Nom du thème'), nameIn, delBtn));
+    let saveT = 0;
+    const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+
+    function paint() {
+      const c = customColors();
+      for (const [k] of CT_ROWS) {
+        const r = rows[k];
+        const hex = c[k];
+        if (r.pick.value.toUpperCase() !== hex) r.pick.value = hex.toLowerCase();
+        if (document.activeElement !== r.hex) r.hex.value = hex;
+        const [rr, gg, bb] = PAL.hexToRgb(hex), [hh, ss, ll] = PAL.hexToHsl(hex);
+        r.read.textContent = 'RVB ' + rr + ', ' + gg + ', ' + bb + ' · TSL ' + hh + '°, ' + ss + ' %, ' + ll + ' %';
+        r.swatch.style.background = hex;
+      }
+      const d = PAL.derive(c);
+      info.textContent = 'Lisibilité du texte : ' + String(d.ratios.text).replace('.', ',') + ':1 (7:1 minimum garanti).'
+        + (d.fixes.length ? ' Ajusté automatiquement pour rester lisible : ' + d.fixes.map(f => CT_FIX_LABEL[f]).join(', ') + '.' : '');
+      // aperçus : carte du thème et pastille du haut
+      const tid = editedTheme();
+      nameIn.value = themeName(tid); nameIn.disabled = tid === 'perso'; delBtn.hidden = tid === 'perso';
+      const card = document.querySelector('.theme-card[data-theme="' + tid + '"] .tc-prev');
+      if (card) {
+        const p = previewOf(tid);
+        card.style.background = p.bg;
+        const bar = card.querySelector('.tc-bar'); if (bar) bar.style.background = p.bar;
+        const dot = card.querySelector('.tc-dot'); if (dot) dot.style.background = p.accent;
+        card.querySelectorAll('.tc-tiles span').forEach(t => { t.style.background = p.tile; });
+      }
+      const sw = document.querySelector('.theme-btn[data-theme="' + tid + '"] .swatch');
+      if (sw) sw.style.background = swatchOf(tid, '');
+    }
+
+    function commit(patch) {
+      const id = editedTheme();
+      const next = Object.assign({}, paletteOfTheme(id), patch);
+      writePalette(id, next);
+      if (S.settings.theme === id) applyTheme();
+      paint();
+      clearTimeout(saveT);
+      saveT = setTimeout(() => call('saveSettings', id === 'perso' ? { customTheme: next } : { themeExtras: S.settings.themeExtras }), 250);
+    }
+    const stepColor = (k, ch, dir) => {
+      const hsl = PAL.hexToHsl(customColors()[k]);
+      if (ch === 'h') hsl[0] = (hsl[0] + dir * 10 + 360) % 360; else if (ch === 's') hsl[1] = clamp(hsl[1] + dir * 5, 0, 100); else hsl[2] = clamp(hsl[2] + dir * 5, 0, 100);
+      commit({ [k]: PAL.hslToHex(hsl[0], hsl[1], hsl[2]) });
+    };
+
+    for (const [k, label, hint] of CT_ROWS) {
+      const swatch = h('span', { class: 'ct-swatch', 'aria-hidden': 'true' });
+      const pick = h('input', { type: 'color', id: 'ct-' + k + '-pick', class: 'ct-pick', 'aria-label': label + ' : roue de couleurs', value: customColors()[k].toLowerCase(), oninput: (e) => commit({ [k]: PAL.normHex(e.target.value, customColors()[k]) }) });
+      const hex = h('input', {
+        type: 'text', id: 'ct-' + k + '-hex', class: 'ct-hex', maxlength: 7, spellcheck: 'false', autocomplete: 'off', 'aria-label': label + ' : code HEX',
+        oninput: (e) => { const v = PAL.normHex(e.target.value); if (v && /^#?[0-9a-f]{6}$/i.test(e.target.value.trim())) commit({ [k]: v }); },
+        onchange: () => paint()
+      });
+      const read = h('span', { class: 'ct-read', id: 'ct-' + k + '-read' }, '');
+      const fine = h('div', { class: 'ct-fine', role: 'group', 'aria-label': label + ' : réglage fin' },
+        ...[['h', 'Teinte'], ['s', 'Saturation'], ['l', 'Clarté']].map(([ch, name]) => h('span', { class: 'ct-step' },
+          h('button', { type: 'button', class: 'btn small', id: 'ct-' + k + '-' + ch + '-', 'aria-label': name + ' moins', onclick: () => stepColor(k, ch, -1) }, '−'),
+          h('span', { class: 'ct-name' }, name),
+          h('button', { type: 'button', class: 'btn small', id: 'ct-' + k + '-' + ch + '+', 'aria-label': name + ' plus', onclick: () => stepColor(k, ch, 1) }, '+'))));
+      rows[k] = { pick, hex, read, swatch };
+      wrap.appendChild(h('div', { class: 'ct-row', 'data-color': k },
+        h('div', { class: 'ct-head' }, swatch, h('div', { class: 'ct-title' }, h('strong', null, label), h('span', { class: 'ct-hint' }, hint)), pick, hex),
+        read, fine));
+    }
+    wrap.appendChild(info);
+    wrap._paint = paint;
+    paint();
+    return wrap;
+  }
+
+
+  // ---------- Mes catégories (0.27) ----------
+  // Des listes de jeux créées par l'utilisateur (« Coop entre amis », « À finir cet été »…). Elles vivent dans les réglages
+  // ({ id, name, games: [identifiants] }) ; chaque jeu en porte la liste dans g.userCats (voir applyState). Elles servent dans Collections,
+  // dans Favoris et la bibliothèque (filtre « Mes catégories ») et sur la fiche du jeu.
+
+  const userCats = () => F.getUserCats();
+  const newCatId = () => 'c' + Date.now().toString(36) + Math.floor(Math.random() * 36).toString(36);
+  const oneName = (v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, F.USERCAT_NAME_MAX);
+
+  async function saveUserCats(next) {
+    const clean = F.cleanUserCats(next);
+    S.settings.userCats = clean;
+    F.setUserCats(clean, S.games);
+    S.filter.userCats = (S.filter.userCats || []).filter(id => clean.some(c => c.id === id));
+    const r = await call('saveSettings', { userCats: clean });
+    if (r && r.ok === false) toast(r.message || 'Impossible d\'enregistrer les catégories.', true);
+  }
+
+  // Après un changement : on redessine ce qui est à l'écran (sans perdre sa place quand c'est possible).
+  function repaintCats() {
+    if (S.console && hooks.cats) { hooks.cats(); return; }
+    if (S.view === 'library') updateLibrary();
+    else if (S.view === 'collections' || S.view === 'game') showView(S.view, { silent: true });
+  }
+
+  function catNameProblem(raw, exceptId) {
+    const n = oneName(raw);
+    if (!n) return 'Donne un nom à la catégorie.';
+    if (userCats().some(c => c.id !== exceptId && F.fold(c.name) === F.fold(n))) return 'Une catégorie porte déjà ce nom.';
+    if (!exceptId && userCats().length >= F.USERCAT_MAX) return 'Tu as atteint le maximum de ' + F.USERCAT_MAX + ' catégories.';
+    return '';
+  }
+
+  // Fenêtre « nom de la catégorie » (création ou renommage). onDone(nom) est appelé une fois le nom accepté.
+  function askCatName(opts) {
+    const input = h('input', {
+      type: 'text', id: 'cat-name', class: 'input', maxlength: F.USERCAT_NAME_MAX, value: opts.initial || '', autocomplete: 'off', spellcheck: 'false',
+      placeholder: 'Par exemple : Coop entre amis', 'aria-label': 'Nom de la catégorie'
+    });
+    const err = h('p', { id: 'cat-name-err', class: 'cat-err', role: 'alert', hidden: true });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const ok = document.getElementById('cat-name-ok'); if (ok) ok.click(); } });
+    openModal({
+      title: opts.title,
+      body: h('div', { class: 'cat-ask' }, h('label', { for: 'cat-name', class: 'cat-ask-label' }, 'Nom de la catégorie'), input, err),
+      buttons: [
+        { label: 'Annuler', id: 'cat-name-cancel' },
+        {
+          label: opts.ok || 'Créer', id: 'cat-name-ok', primary: true,
+          onClick: async () => {
+            const problem = catNameProblem(input.value, opts.exceptId);
+            if (problem) { err.textContent = problem; err.hidden = false; input.focus(); return true; }
+            await opts.onDone(oneName(input.value));
+          }
+        }
+      ]
+    });
+  }
+
+  function createCatFlow(gameIds, then) {
+    askCatName({
+      title: 'Nouvelle catégorie',
+      onDone: async (name) => {
+        const id = newCatId();
+        await saveUserCats(userCats().concat([{ id, name, games: gameIds || [] }]));
+        toast('Catégorie « ' + name + ' » créée.');
+        if (then) then(id); else repaintCats();
+      }
+    });
+  }
+
+  function renameCatFlow(id) {
+    const c = userCats().find(x => x.id === id);
+    if (!c) return;
+    askCatName({
+      title: 'Renommer la catégorie', initial: c.name, ok: 'Renommer', exceptId: id,
+      onDone: async (name) => {
+        await saveUserCats(userCats().map(x => x.id === id ? { id: x.id, name, games: x.games } : x));
+        toast('Catégorie renommée : « ' + name + ' ».');
+        repaintCats();
+      }
+    });
+  }
+
+  async function deleteCatFlow(id) {
+    const c = userCats().find(x => x.id === id);
+    if (!c) return false;
+    const ok = await confirmModal('Supprimer cette catégorie ?', '« ' + c.name + ' » est supprimée. Les jeux qu\'elle contient ne sont pas touchés : ils restent dans ta bibliothèque.', 'Supprimer', true);
+    if (!ok) return false;
+    await saveUserCats(userCats().filter(x => x.id !== id));
+    toast('Catégorie « ' + c.name + ' » supprimée.');
+    return true;
+  }
+
+  async function toggleGameCat(g, catId) {
+    const c = userCats().find(x => x.id === catId);
+    if (!c) return;
+    const has = c.games.includes(g.id);
+    await saveUserCats(userCats().map(x => x.id === catId ? { id: x.id, name: x.name, games: has ? x.games.filter(i => i !== g.id) : x.games.concat([g.id]) } : x));
+    toast('« ' + g.title + ' » ' + (has ? 'retiré de' : 'ajouté à') + ' « ' + c.name + ' ».');
+    repaintCats();
+  }
+
+  // Choisir d'un coup les jeux d'une catégorie : liste avec recherche et cases à cocher.
+  function openCatPicker(catId) {
+    const cat = userCats().find(c => c.id === catId);
+    if (!cat) return;
+    const chosen = new Set(cat.games);
+    const known = new Set(S.games.map(g => g.id));
+    const sorted = S.games.slice().sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+    let q = '';
+    const list = h('div', { id: 'catpick-list', class: 'catpick-list', role: 'group', 'aria-label': 'Jeux de la bibliothèque' });
+    const count = h('span', { id: 'catpick-n', class: 'catpick-n', 'aria-live': 'polite' });
+    const say = () => { count.textContent = chosen.size + (chosen.size > 1 ? ' jeux choisis' : ' jeu choisi'); };
+    const SHOW_MAX = 300;
+    const paint = () => {
+      const fq = F.fold(q.trim());
+      const rows = sorted.filter(g => !fq || F.fold(g.title).includes(fq));
+      clear(list);
+      rows.slice(0, SHOW_MAX).forEach(g => list.appendChild(h('label', { class: 'catpick-row', 'data-id': g.id },
+        h('input', { type: 'checkbox', checked: chosen.has(g.id), 'aria-label': g.title, onchange: (e) => { if (e.target.checked) chosen.add(g.id); else chosen.delete(g.id); say(); } }),
+        coverNode(g, 'catpick-cover'),
+        h('span', { class: 'catpick-title' }, g.title),
+        h('span', { class: 'catpick-sub' }, F.launchersOf(g).join(' · ')))));
+      if (rows.length > SHOW_MAX) list.appendChild(h('p', { class: 'status-line' }, 'Précise ta recherche pour voir les ' + (rows.length - SHOW_MAX) + ' autres jeux.'));
+      if (!rows.length) list.appendChild(h('p', { class: 'status-line', id: 'catpick-none' }, 'Aucun jeu ne correspond à « ' + q.trim() + ' ».'));
+    };
+    say();
+    paint();
+    openModal({
+      title: 'Jeux de « ' + cat.name + ' »',
+      body: h('div', { class: 'catpick' },
+        h('input', { type: 'search', id: 'catpick-q', class: 'input', placeholder: 'Chercher un jeu…', autocomplete: 'off', 'aria-label': 'Chercher un jeu', oninput: (e) => { q = e.target.value; paint(); } }),
+        list, count),
+      buttons: [
+        { label: 'Annuler', id: 'catpick-cancel' },
+        {
+          label: 'Enregistrer', id: 'catpick-save', primary: true,
+          onClick: async () => {
+            const keepOthers = cat.games.filter(id => !known.has(id));   // jeux retirés de la bibliothèque : on ne les touche pas
+            await saveUserCats(userCats().map(x => x.id === catId ? { id: x.id, name: x.name, games: Array.from(chosen).concat(keepOthers) } : x));
+            toast('« ' + cat.name + ' » : ' + chosen.size + (chosen.size > 1 ? ' jeux.' : ' jeu.'));
+            repaintCats();
+          }
+        }
+      ]
+    });
+  }
+
+  // Petit menu « Mes catégories » sur un jeu (bouton de la jaquette) : cocher / décocher, ou créer une catégorie avec ce jeu dedans.
+  function closeCatPop(focusBack) {
+    const pop = $('#cat-pop');
+    if (!pop) return;
+    const back = pop._opener;
+    pop.remove();
+    if (focusBack && back && document.contains(back)) back.focus({ preventScroll: true });
+  }
+  function openCatPop(g, anchor) {
+    closeCatPop(false);
+    const pop = h('div', { id: 'cat-pop', class: 'cat-pop', role: 'group', 'aria-label': 'Mes catégories : ' + g.title });
+    pop._opener = anchor;
+    const paint = () => {
+      clear(pop);
+      const mine = g.userCats || [];
+      pop.appendChild(h('div', { class: 'cat-pop-head' }, 'Mes catégories'));
+      if (!userCats().length) pop.appendChild(h('p', { class: 'cat-pop-none' }, 'Aucune catégorie pour l\'instant.'));
+      for (const c of userCats()) {
+        pop.appendChild(h('label', { class: 'cat-pop-row', 'data-cat': c.id },
+          h('input', {
+            type: 'checkbox', checked: mine.includes(c.id),
+            onchange: async () => {
+              const has = mine.includes(c.id);
+              await saveUserCats(userCats().map(x => x.id === c.id ? { id: x.id, name: x.name, games: has ? x.games.filter(i => i !== g.id) : x.games.concat([g.id]) } : x));
+              toast('« ' + g.title + ' » ' + (has ? 'retiré de' : 'ajouté à') + ' « ' + c.name + ' ».');
+              if (S.view === 'library' && S.filter.userCats && S.filter.userCats.length) { closeCatPop(false); repaintCats(); return; }
+              paint();
+              const again = pop.querySelector('[data-cat="' + c.id + '"] input');
+              if (again) again.focus({ preventScroll: true });
+              if (S.view === 'collections') repaintCats();
+            }
+          }),
+          h('span', { class: 'cat-pop-name' }, c.name)));
+      }
+      pop.appendChild(h('button', {
+        type: 'button', class: 'cat-pop-new', id: 'cat-pop-new',
+        onclick: () => { closeCatPop(false); createCatFlow([g.id]); }
+      }, '+ Nouvelle catégorie…'));
+    };
+    paint();
+    document.body.appendChild(pop);
+    const r = anchor.getBoundingClientRect();
+    const w = pop.offsetWidth || 240;
+    const hgt = pop.offsetHeight || 200;
+    pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
+    pop.style.top = Math.max(8, Math.min(window.innerHeight - hgt - 8, r.bottom + 6)) + 'px';
+    const first = pop.querySelector('input,button');
+    if (first) first.focus({ preventScroll: true });
+  }
+  document.addEventListener('pointerdown', (e) => { if ($('#cat-pop') && !(e.target.closest && (e.target.closest('#cat-pop') || e.target.closest('.quick-cat')))) closeCatPop(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#cat-pop')) { e.stopPropagation(); closeCatPop(true); } }, true);
+  window.addEventListener('scroll', () => { if ($('#cat-pop')) closeCatPop(false); }, { passive: true, capture: true });
+
+  // Ligne « Mes catégories » de la fiche d'un jeu : une pastille par catégorie (cliquer pour ajouter / retirer) + « Nouvelle catégorie ».
+  function userCatsRow(g) {
+    const mine = g.userCats || [];
+    return h('div', { class: 'pills ucat-row', id: 'ucat-row' }, h('span', { class: 'lbl' }, 'Mes catégories'),
+      userCats().map(c => {
+        const on = mine.includes(c.id);
+        return h('button', {
+          type: 'button', class: 'pill ucat-pill' + (on ? ' on' : ''), 'data-cat': c.id, 'aria-pressed': on ? 'true' : 'false',
+          title: on ? 'Retirer de « ' + c.name + ' »' : 'Ajouter à « ' + c.name + ' »', onclick: () => toggleGameCat(g, c.id)
+        }, (on ? '✓ ' : '+ ') + c.name);
+      }),
+      h('button', { type: 'button', class: 'pill ucat-new', id: 'btn-ucat-new', onclick: () => createCatFlow([g.id]) }, '+ Nouvelle catégorie'));
+  }
+
+  // ---------- Bibliothèque ----------
+
+  function baseGames() {
+    return S.games;
+  }
+
+  // Largeur de la recherche en loupe (0.32) : 46 px (la loupe seule) au repos ; déployée, elle suit la longueur du texte tapé (240 à 560 px).
+  let searchMeasure = null;
+  const SEARCH_SIZE = 42;   // côté de la loupe fermée (px) ; le texte tapé commence juste après
+  function fitSearch(box, input, leaving) {
+    if (!box || !input) return;
+    const open = !!input.value || (!leaving && document.activeElement === input);
+    box.classList.toggle('open', open);
+    let w = SEARCH_SIZE;
+    if (open) {
+      let tw = 0;
+      if (input.value) {
+        try {
+          if (!searchMeasure) searchMeasure = document.createElement('canvas').getContext('2d');
+          const cs = getComputedStyle(input);
+          searchMeasure.font = (cs.fontStyle || 'normal') + ' ' + (cs.fontWeight || '400') + ' ' + (cs.fontSize || '15px') + ' ' + (cs.fontFamily || 'sans-serif');
+          tw = Math.ceil(searchMeasure.measureText(input.value).width);
+        } catch (e) { tw = input.value.length * 9; }
+      }
+      w = Math.max(240, Math.min(560, tw + SEARCH_SIZE + 48));
+    }
+    box.style.width = w + 'px';
+  }
+
+  function buildLibrary() {
+    const main = $('#main');
+    main.appendChild(h('h1', { class: 'sr-only' }, 'Bibliothèque'));
+    main.appendChild(h('div', { id: 'notice-slot' }));
+    main.appendChild(h('div', { id: 'busy-slot' }));
+    main.appendChild(h('div', { id: 'welcome', hidden: true }));
+    const quick = (id, label) => h('button', { type: 'button', id, class: 'seg-btn', 'aria-pressed': 'false' }, h('span', null, label), h('span', { class: 'n', id: id + '-n' }));
+    const toggle = (key, after) => () => { S.filter[key] = !S.filter[key]; if (after) after(); S.visible = PAGE_SIZE; updateLibrary(); };
+    const bind = (el, fn) => { el.addEventListener('click', fn); return el; };
+    // Recherche (0.32) : au repos, seule la loupe est visible ; le champ se déploie quand on clique dessus (ou avec Ctrl + F, « / »), s'élargit
+    // au fil de ce qu'on tape, et se replie quand on le quitte vide. Avec du texte dedans, il reste déployé pour montrer ce qui est cherché.
+    const searchInput = h('input', {
+      id: 'q', type: 'search', placeholder: 'Un jeu, un launcher…', value: S.filter.query, autocomplete: 'off',
+      title: 'Rechercher un jeu ou un launcher (Ctrl + F)',
+      oninput: (e) => { S.filter.query = e.target.value; S.visible = PAGE_SIZE; fitSearch(searchBox, searchInput); updateLibrary(); },
+      onfocus: () => fitSearch(searchBox, searchInput),
+      onblur: () => fitSearch(searchBox, searchInput, true),
+      onkeydown: (e) => {
+        if (e.key !== 'Escape') return;
+        // Échap : efface d'abord ce qui est tapé, puis replie le champ.
+        if (searchInput.value) { e.preventDefault(); e.stopPropagation(); searchInput.value = ''; S.filter.query = ''; S.visible = PAGE_SIZE; fitSearch(searchBox, searchInput); updateLibrary(); }
+        else { e.stopPropagation(); searchInput.blur(); }
+      }
+    });
+    const searchBox = h('div', { class: 'search sx', id: 'q-box' },
+      h('label', { for: 'q', class: 'sr-only' }, 'Rechercher un jeu ou un launcher'),
+      searchInput,
+      icon('search', 20));
+    fitSearch(searchBox, searchInput);
+    const full = h('div', { id: 'lib-full', style: 'display:flex;flex-direction:column;gap:12px' },
+      h('div', { class: 'lib-bar' },
+        // Ligne du haut : ce qu'on affiche (recherche, onglets rapides), puis à droite le nombre de jeux, la taille des jaquettes et « Synchroniser ».
+        h('div', { class: 'lib-row lib-top' },
+          searchBox,
+          h('div', { class: 'seg', role: 'group', 'aria-label': 'Affichage rapide' },
+            bind(quick('btn-all', 'Tous'), () => { Object.assign(S.filter, { dupOnly: false, familyOnly: false, installedOnly: false, favOnly: false, recentOnly: false }); S.visible = PAGE_SIZE; updateLibrary(); }),
+            bind(quick('btn-inst', 'Installés'), toggle('installedOnly')),
+            bind(quick('btn-fav', 'Favoris'), toggle('favOnly')),
+            bind(quick('btn-recent', 'Récemment joués'), () => {
+              S.filter.recentOnly = !S.filter.recentOnly;
+              if (S.filter.recentOnly) S.filter.sort = 'played';
+              else if (S.filter.sort === 'played') S.filter.sort = 'played';
+              S.visible = PAGE_SIZE; updateLibrary();
+            }),
+            bind(quick('btn-dup', 'Doublons'), toggle('dupOnly')),
+            bind(quick('btn-family', 'Steam Famille'), toggle('familyOnly'))),
+          h('div', { class: 'lib-tools' },
+            h('div', { class: 'lib-info' }, h('span', { id: 'summary', 'aria-live': 'polite' }), h('span', { id: 'stats', class: 'sr-only' })),
+            viewModeSeg(),
+            h('button', {
+              type: 'button', id: 'btn-lib-sync', class: 'btn',
+              title: 'Relit tous tes launchers (jeux installés et jeux possédés) puis met la bibliothèque à jour',
+              onclick: doSync
+            }, icon('sync', 18), 'Synchroniser'))),
+        // Ligne du bas : plateformes, puis « Trié par » et les filtres (genres, catégories, studio, temps de jeu) ; les menus se mettent à jour à chaque clic.
+        h('div', { class: 'lib-row lib-filters' },
+          h('span', { class: 'lib-lab', 'aria-hidden': 'true' }, icon('sliders', 16), 'Filtrer'),
+          h('div', { id: 'chips', class: 'chips', role: 'group', 'aria-label': 'Filtrer par launcher' }),
+          h('span', { class: 'lib-sep', 'aria-hidden': 'true' }),
+          h('div', { id: 'fchips', class: 'chips' })),
+        h('div', { id: 'ucats', class: 'chips ucats', role: 'group', 'aria-label': 'Mes catégories', hidden: true }),
+        h('div', { id: 'achips', class: 'achips', role: 'group', 'aria-label': 'Filtres actifs', hidden: true })),
+      h('div', { class: 'lib-body' },
+        h('div', { class: 'lib-grid-wrap', id: 'grid-wrap' })));
+    main.appendChild(full);
+    watchBar();
+    requestAnimationFrame(() => fitSearch(searchBox, searchInput));   // une fois dans la page, la police est connue : largeur exacte si une recherche est déjà tapée
+    updateLibrary();
+  }
+
+  function updateLibrary() {
+    if (S.view !== 'library' || !$('#lib-full')) return;
+    const none = S.games.length === 0;
+    $('#lib-full').hidden = none;
+    const welcome = $('#welcome');
+    welcome.hidden = !none;
+    clear(welcome);
+    if (none) {
+      welcome.appendChild(h('div', { class: 'empty' },
+        h('h2', { class: 'display' }, 'Bienvenue dans Omni Gaming'),
+        h('p', null, 'Ta bibliothèque est vide. Le plus simple pour commencer : te connecter à Steam et à Epic Games (page « Connexion ») pour retrouver tous tes jeux, puis ajouter les autres (GOG, EA…) à la main ou avec ton export Playnite (JSON ou CSV).'),
+        h('div', { class: 'row', style: 'justify-content:center' },
+          h('button', { type: 'button', class: 'btn primary', id: 'btn-welcome-conn', onclick: () => showView('connexion') }, 'Me connecter (Steam, Epic…)'),
+          h('button', { type: 'button', class: 'btn', id: 'btn-welcome-sync', onclick: doSync }, 'Détecter les jeux installés'),
+          h('button', { type: 'button', class: 'btn', onclick: importCsvFlow }, 'Importer un fichier (JSON ou CSV)'),
+          h('button', { type: 'button', class: 'btn', onclick: openAddModal }, 'Ajouter un jeu'))));
+    }
+    renderNotice();
+    renderBusy();
+    if (none) { const s = $('#summary'); if (s) s.textContent = 'Aucun jeu pour l\'instant'; return; }
+
+    const base = baseGames();
+    const list = F.apply(base, S.filter);
+    const f = S.filter;
+    renderSummary(list.length);
+    const seg = (id, on, n) => { const b = $('#' + id); b.setAttribute('aria-pressed', on ? 'true' : 'false'); $('#' + id + '-n').textContent = n === null ? '' : String(n); };
+    seg('btn-all', !(f.dupOnly || f.familyOnly || f.installedOnly || f.favOnly || f.recentOnly), base.length);
+    seg('btn-inst', f.installedOnly, base.filter(F.isInstalled).length);
+    seg('btn-fav', f.favOnly, base.filter(g => g.favorite).length);
+    seg('btn-recent', f.recentOnly, base.filter(g => F.isRecent(g)).length);
+    seg('btn-dup', f.dupOnly, base.filter(g => F.launchersOf(g).length > 1).length);
+    seg('btn-family', f.familyOnly, base.filter(g => F.isFamily(g)).length);
+    const sort = $('#lib-sort');
+    if (sort && sort.value !== f.sort) sort.value = f.sort;
+    paintViewMode();
+    renderChips(base);
+    renderFilterChips();
+    renderUCatStrip(base);
+    renderActiveChips();
+    renderStats();
+    S.lastList = list;
+    renderGrid(list);
+    renderRuler(list);
+    paintDensity();
+    barMetrics();
+  }
+
+  // ---------- Collections (mode bureau) : les mêmes que celles du mode console, rangées par ordre alphabétique dans chaque famille ----------
+
+  const COLL_KIND_LABEL = { perso: 'Ma catégorie', saga: 'Saga', genre: 'Genre', mode: 'Mode de jeu', library: 'Ma bibliothèque', launcher: 'Launcher', era: 'Époque', studio: 'Studio' };
+
+  // « Propriétaire » (fiche) : pour un jeu Steam, à qui appartient la licence. Jeu de la Steam Famille : le pseudo du compte quand ce PC le connaît
+  // (comptes déjà connectés dans le client Steam), sinon la fin de son identifiant ; jeu à toi : « Toi » + ton pseudo si on le connaît.
+  function ownerRow(g, people, ownerId, ownerName) {
+    const steam = (g.sources || []).find(x => x.launcher === 'Steam');
+    if (!steam) return null;
+    let text = '';
+    if (ownerId) text = ownerName || 'Un autre compte de ta famille Steam (…' + ownerId.slice(-4) + ')';
+    else if (steam.origin === 'owned') {
+      const mine = /^\d{17}$/.test(String(steam.ownerId || '')) ? people[steam.ownerId] : '';
+      text = mine ? 'Toi (' + mine + ')' : 'Toi';
+    }
+    if (!text) return null;
+    return h('div', null, h('div', { class: 'k' }, 'Propriétaire'), h('div', { class: 'v', id: 'meta-owner' }, text));
+  }
+
+  function collCard(c) {
+    const pick = c.games.slice().sort((x, y) => (F.isInstalled(y) - F.isInstalled(x)) || (y.favorite - x.favorite) || x.title.localeCompare(y.title, 'fr')).slice(0, 3);
+    return h('button', {
+      type: 'button', class: 'coll-card', 'data-coll': c.id, 'aria-label': c.name + ' — ' + c.count + (c.count > 1 ? ' jeux' : ' jeu') + (c.note ? ' — ' + c.note : ''),
+      onclick: () => { S.collOpen = c.id; S.visible = PAGE_SIZE; showView('collections'); }
+    },
+    h('span', { class: 'coll-covers' }, pick.map(g => coverNode(g, 'coll-cover'))),
+    h('span', { class: 'coll-name' }, c.name),
+    h('span', { class: 'coll-meta' }, h('span', null, c.count + (c.count > 1 ? ' jeux' : ' jeu')), h('span', { class: 'coll-kind' }, COLL_KIND_LABEL[c.kind] || '')));
+  }
+
+  function renderCollections() {
+    const main = $('#main');
+    const all = F.collections(S.games);
+    if (S.collOpen && !all.some(c => c.id === S.collOpen)) S.collOpen = null;
+    const cur = S.collOpen ? all.find(c => c.id === S.collOpen) : null;
+    const kinds = F.COLLECTION_KINDS.filter(([k]) => k === 'perso' || all.some(c => c.kind === k));   // « Mes catégories » est toujours là, même vide
+    if (S.collKind && S.collKind !== 'all' && !kinds.some(([k]) => k === S.collKind)) S.collKind = 'all';
+    const kind = S.collKind || 'all';
+    main.appendChild(h('div', { id: 'notice-slot' }));
+    if (!S.games.length) {
+      main.appendChild(pageHead('Collections', 'Ta bibliothèque est vide pour l\'instant.', 'coll-sub'));
+      main.appendChild(h('div', { class: 'empty' }, h('div', null, 'Synchronise tes launchers pour voir tes jeux rangés automatiquement.'),
+        h('button', { type: 'button', class: 'btn primary', id: 'btn-coll-sync', onclick: doSync }, 'Détecter les jeux installés')));
+      return;
+    }
+    if (cur) {
+      main.appendChild(h('div', { class: 'coll-head' },
+        h('button', { type: 'button', class: 'back', id: 'btn-coll-back', onclick: () => { S.collOpen = null; showView('collections'); } }, icon('back', 18), 'Collections'),
+        h('h1', { class: 'display', id: 'coll-title' }, cur.name),
+        h('p', { class: 'sub', id: 'coll-sub' }, cur.count + (cur.count > 1 ? ' jeux' : ' jeu') + (cur.note ? ' · ' + cur.note : (cur.kind === 'saga' ? ' · rangés par date de sortie' : ' · rangés par ordre alphabétique'))),
+        cur.kind === 'perso' ? h('div', { class: 'row coll-owner', id: 'coll-owner' },
+          h('button', { type: 'button', class: 'btn primary', id: 'btn-cat-pick', onclick: () => openCatPicker(cur.userCat) }, 'Choisir les jeux'),
+          h('button', { type: 'button', class: 'btn', id: 'btn-cat-rename', onclick: () => renameCatFlow(cur.userCat) }, 'Renommer'),
+          h('button', { type: 'button', class: 'btn danger', id: 'btn-cat-delete', onclick: async () => { if (await deleteCatFlow(cur.userCat)) { S.collOpen = null; showView('collections'); } } }, 'Supprimer la catégorie')) : null));
+      // Les sagas sont rangées par date de sortie (puis par numéro) ; les autres collections par titre.
+      const list = cur.kind === 'saga' ? cur.games.slice() : cur.games.slice().sort((x, y) => x.title.localeCompare(y.title, 'fr'));
+      if (!list.length) {
+        main.appendChild(h('div', { class: 'empty', id: 'coll-empty' }, h('div', null, cur.kind === 'perso'
+          ? 'Cette catégorie est vide. « Choisir les jeux » en ajoute plusieurs d\'un coup ; le bouton sur chaque jaquette (ou la fiche du jeu) en ajoute un seul.'
+          : 'Aucun jeu dans cette collection.')));
+        return;
+      }
+      const shown = list.slice(0, S.visible);
+      gameGrid(shown).forEach(n => main.appendChild(n));
+      wireMore(main, list, shown.length);
+      return;
+    }
+    const total = kind === 'all' ? all : all.filter(c => c.kind === kind);
+    main.appendChild(pageHead('Collections', total.length + (total.length > 1 ? ' collections' : ' collection') + ' · rangées automatiquement, par famille, plus tes propres catégories', 'coll-sub'));
+    // Barre : familles (avec leur nombre), recherche par nom, et ordre (A → Z ou plus gros d'abord).
+    main.appendChild(h('div', { class: 'coll-tools' },
+      h('div', { id: 'coll-bar', class: 'chips', role: 'group', 'aria-label': 'Familles de collections' },
+        [['all', 'Toutes']].concat(kinds).map(([id, label]) => h('button', {
+          type: 'button', class: 'chip', 'data-kind': id, 'aria-pressed': kind === id ? 'true' : 'false',
+          onclick: () => { S.collKind = id; showView('collections'); }
+        }, label, h('span', { class: 'n' }, String(id === 'all' ? all.length : all.filter(c => c.kind === id).length))))),
+      h('div', { class: 'coll-find' },
+        h('button', { type: 'button', class: 'btn', id: 'btn-cat-new', onclick: () => createCatFlow([], (id) => { S.collOpen = 'perso:' + id; S.visible = PAGE_SIZE; showView('collections'); }) }, icon('plus', 16), 'Nouvelle catégorie'),
+        h('input', {
+          type: 'search', id: 'coll-q', class: 'input', placeholder: 'Chercher une collection…', autocomplete: 'off', 'aria-label': 'Chercher une collection', value: S.collQ || '',
+          oninput: (e) => { S.collQ = e.target.value; paintColl(); }
+        }),
+        segmented('coll-sort', [['az', 'A → Z'], ['size', 'Plus de jeux']], S.collSort || 'az', (v) => { S.collSort = v; paintColl(); }, 'Ordre des collections'))));
+    const holder = h('div', { id: 'coll-list' });
+    main.appendChild(holder);
+    const PREVIEW = 8;   // dans « Toutes », chaque famille montre ses premières collections ; « Voir tout » ouvre la famille
+    const ordered = (list) => {
+      const q = F.fold(String(S.collQ || '').trim());
+      const kept = q ? list.filter(c => F.fold(c.name).includes(q)) : list.slice();
+      if (list.length && list[0].kind === 'perso') return kept;   // mes catégories : dans l'ordre où je les ai créées
+      if ((S.collSort || 'az') === 'size') kept.sort((x, y) => y.count - x.count || F.fold(x.name).localeCompare(F.fold(y.name), 'fr'));
+      return kept;
+    };
+    function paintColl() {
+      clear(holder);
+      const searching = !!String(S.collQ || '').trim();
+      let shown = 0;
+      if (kind === 'all') {
+        for (const [k, label] of kinds) {
+          const fam = ordered(all.filter(c => c.kind === k));
+          if (!fam.length && !(k === 'perso' && !searching)) continue;
+          if (k === 'perso' && !fam.length) {
+            shown += 1;
+            holder.appendChild(h('div', { class: 'coll-fam-head' }, h('h2', { class: 'coll-family display', 'data-family': k }, label, h('span', { class: 'coll-fam-n' }, '0'))));
+            holder.appendChild(h('p', { class: 'status-line', id: 'coll-perso-empty' }, 'Crée tes propres catégories (« Coop entre amis », « À finir cet été »…) avec « Nouvelle catégorie » : tu y ranges les jeux que tu veux.'));
+            continue;
+          }
+          shown += fam.length;
+          const cut = !searching && fam.length > PREVIEW;
+          holder.appendChild(h('div', { class: 'coll-fam-head' },
+            h('h2', { class: 'coll-family display', 'data-family': k }, label, h('span', { class: 'coll-fam-n' }, String(fam.length))),
+            cut ? h('button', { type: 'button', class: 'link-btn coll-more', 'data-more': k, onclick: () => { S.collKind = k; showView('collections'); } }, 'Voir les ' + fam.length + ' collections') : null));
+          holder.appendChild(h('div', { class: 'coll-grid' }, (cut ? fam.slice(0, PREVIEW) : fam).map(collCard)));
+        }
+      } else {
+        const fam = ordered(total);
+        shown = fam.length;
+        holder.appendChild(h('div', { class: 'coll-grid' }, fam.map(collCard)));
+        if (!fam.length && kind === 'perso' && !searching) { shown = 1; holder.appendChild(h('p', { class: 'status-line', id: 'coll-perso-empty' }, 'Aucune catégorie pour l\'instant. Clique sur « Nouvelle catégorie » pour créer la première.')); }
+      }
+      if (!shown) holder.appendChild(h('p', { class: 'status-line', id: 'coll-none' }, searching ? 'Aucune collection ne correspond à « ' + String(S.collQ).trim() + ' ».' : 'Aucune collection.'));
+    }
+    paintColl();
+    if (!all.some(c => c.kind === 'genre' && c.name !== F.NO_GENRE)) {
+      main.appendChild(h('p', { class: 'status-line' }, 'Les genres arrivent avec la récupération des infos des jeux (Steam…) : elle se fait toute seule après une synchronisation.'));
+    }
+  }
+
+  // ----- Puces des filtres actifs (supprimables une à une) et « Tout effacer » -----
+
+  function activeChipList() {
+    const f = S.filter;
+    const out = [];
+    const arr = (key, kind, label) => (f[key] || []).forEach(v => out.push({ key: kind + ':' + v, label: (label ? label + ' : ' : '') + v, remove: () => { f[key] = f[key].filter(x => x !== v); } }));
+    arr('launchers', 'launcher');
+    arr('genres', 'genre');
+    arr('categories', 'cat');
+    (f.userCats || []).forEach(id => out.push({ key: 'ucat:' + id, label: 'Ma catégorie : ' + (F.userCatName(id) || id), remove: () => { f.userCats = f.userCats.filter(x => x !== id); } }));
+    arr('studios', 'studio');
+    arr('hours', 'hours');
+    arr('tags', 'tag');
+    const flag = (key, label) => { if (f[key]) out.push({ key: 'flag:' + key, label, remove: () => { f[key] = false; } }); };
+    flag('installedOnly', 'Installés');
+    flag('favOnly', 'Favoris');
+    flag('recentOnly', 'Récemment joués');
+    flag('dupOnly', 'Doublons');
+    flag('familyOnly', 'Steam Famille');
+    return out;
+  }
+
+  // Rangée « Mes catégories » : visible dans Favoris (pour classer ses favoris) et dès qu'une catégorie est choisie.
+  function renderUCatStrip(base) {
+    const box = $('#ucats');
+    if (!box) return;
+    const f = S.filter;
+    const chosen = f.userCats || [];
+    const show = !!f.favOnly || chosen.length > 0;
+    box.hidden = !show;
+    clear(box);
+    if (!show) return;
+    const pool = f.favOnly ? base.filter(g => g.favorite) : base;
+    box.appendChild(h('span', { class: 'ucats-lbl' }, f.favOnly ? 'Classer mes favoris :' : 'Mes catégories :'));
+    for (const c of userCats()) {
+      const n = pool.reduce((k, g) => k + ((g.userCats || []).includes(c.id) ? 1 : 0), 0);
+      const on = chosen.includes(c.id);
+      box.appendChild(h('button', {
+        type: 'button', class: 'chip', 'data-ucat': c.id, 'aria-pressed': on ? 'true' : 'false',
+        onclick: () => { toggleKey('userCats', c.id); updateLibrary(); }
+      }, c.name, h('span', { class: 'n' }, String(n))));
+    }
+    box.appendChild(h('button', { type: 'button', class: 'chip ucat-add', id: 'btn-ucat-add', onclick: () => createCatFlow([]) }, '+ Nouvelle catégorie'));
+  }
+
+  function renderActiveChips() {
+    const box = $('#achips');
+    if (!box) return;
+    clear(box);
+    const list = activeChipList();
+    box.hidden = list.length === 0;
+    if (!list.length) return;
+    for (const c of list) {
+      box.appendChild(h('button', {
+        type: 'button', class: 'achip', 'data-achip': c.key, title: 'Retirer ce filtre', 'aria-label': 'Retirer le filtre ' + c.label,
+        onclick: () => { c.remove(); S.visible = PAGE_SIZE; updateLibrary(); }
+      }, h('span', null, c.label), h('span', { class: 'x', 'aria-hidden': 'true' }, '×')));
+    }
+    box.appendChild(h('button', { type: 'button', class: 'link-btn', id: 'btn-clear-all', onclick: clearAllFilters }, 'Tout effacer'));
+  }
+
+  // « Tout effacer » : plus aucun filtre ni recherche ; le tri et la taille des jaquettes restent comme ils sont.
+  function clearAllFilters() {
+    const keep = { sort: S.filter.sort };
+    S.filter = Object.assign(F.blankFilter(), keep);
+    S.visible = PAGE_SIZE;
+    const q = $('#q');
+    if (q) q.value = '';
+    updateLibrary();
+  }
+
+  // ----- Taille des jaquettes : Compact (10 par ligne), Normal (8), Grand (6) -----
+
+  const DENSITIES = [['compact', 'Compact', 10], ['normal', 'Normal', 8], ['large', 'Grand', 6]];
+  const densityId = () => (DENSITIES.some(d => d[0] === S.settings.gridDensity) ? S.settings.gridDensity : 'normal');
+  function paintDensity() {
+    const grid = $('#grid');
+    if (grid) grid.setAttribute('data-dens', densityId());
+    paintViewMode();
+  }
+  function setDensity(id) {
+    if (!DENSITIES.some(d => d[0] === id)) return;
+    S.settings.gridDensity = id;
+    const patch = { gridDensity: id };
+    if (viewModeId() !== 'jaquettes') {   // choisir une taille de jaquettes ramène aux jaquettes
+      S.settings.viewMode = 'jaquettes';
+      patch.viewMode = 'jaquettes';
+      call('saveSettings', patch);
+      if (S.view === 'library') updateLibrary();
+      else if (S.view === 'collections') showView('collections', { silent: true });
+      return;
+    }
+    paintDensity();
+    call('saveSettings', patch);
+  }
+
+  // ----- Façons d'afficher les jeux (comme l'explorateur de fichiers) : jaquettes (3 tailles), icônes, liste, panorama (identifiant « details », 0.33 : liste + grande fiche à droite ; renommé « Panorama » en 0.34) -----
+  const VIEW_MODES = [['jaquettes', 'Jaquettes', 'grid', 'Jaquettes : grandes images (3 tailles)'], ['icones', 'Icônes', 'thumbs', 'Icônes : petites vignettes sur plusieurs colonnes'],
+    ['liste', 'Liste', 'rows', 'Liste : une ligne par jeu'], ['details', 'Panorama', 'split', 'Panorama : la liste des jeux à gauche, la grande fiche du jeu à droite (image, Jouer, à propos, activité, succès)']];
+  const viewModeId = () => (VIEW_MODES.some(v => v[0] === S.settings.viewMode) ? S.settings.viewMode : 'details');   // 0.34 : « Panorama » est la vue par défaut
+
+  // Un seul groupe de boutons, comme l'affichage de l'explorateur : trois tailles de jaquettes, puis icônes, liste, détails.
+  const SIZE_CHOICES = { large: ['grid', 'Grandes jaquettes'], normal: ['tiles', 'Jaquettes moyennes'], compact: ['tiles4', 'Petites jaquettes'] };
+  function viewModeSeg() {
+    const btns = DENSITIES.slice().reverse().map(([id, , cols]) => h('button', {
+      type: 'button', class: 'seg-btn', id: 'dens-' + id, 'data-dens': id, title: SIZE_CHOICES[id][1] + ' (' + cols + ' par ligne au plus)', 'aria-label': SIZE_CHOICES[id][1],
+      'aria-pressed': 'false', onclick: () => setDensity(id)
+    }, icon(SIZE_CHOICES[id][0], 18)));
+    VIEW_MODES.filter(v => v[0] !== 'jaquettes').forEach(([id, label, ic, hint]) => btns.push(h('button', {
+      type: 'button', class: 'seg-btn', id: 'vm-' + id, 'data-vm': id, title: hint, 'aria-label': label, 'aria-pressed': 'false', onclick: () => setViewMode(id)
+    }, icon(ic, 18))));
+    return h('div', { class: 'seg vmodes', id: 'lib-viewmode', role: 'group', 'aria-label': 'Façon d\'afficher les jeux' }, btns);
+  }
+  function paintViewMode() {
+    const cur = viewModeId();
+    const dens = densityId();
+    document.querySelectorAll('#lib-viewmode .seg-btn').forEach(b => {
+      const on = b.dataset.dens ? (cur === 'jaquettes' && b.dataset.dens === dens) : b.dataset.vm === cur;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function setViewMode(id) {
+    if (!VIEW_MODES.some(v => v[0] === id) || viewModeId() === id) return;
+    S.settings.viewMode = id;
+    call('saveSettings', { viewMode: id });
+    if (S.view === 'library') updateLibrary();
+    else if (S.view === 'collections') showView('collections', { silent: true });
+  }
+  // ----- Barre collante (0.34) : toujours la même taille, elle ne bouge plus quand on défile ; hauteur mesurée pour les sauts (règle A–Z, ancres, fiche de droite) -----
+
+  function barMetrics() {
+    const bar = document.querySelector('.lib-bar');
+    const full = $('#lib-full');
+    if (bar && full) full.style.setProperty('--lib-barh', bar.offsetHeight + 'px');
+  }
+  let barObs = null;
+  // La barre peut passer sur plus de lignes quand on réduit la fenêtre : on remesure dès que sa taille change.
+  function watchBar() {
+    if (barObs) { barObs.disconnect(); barObs = null; }
+    const bar = document.querySelector('.lib-bar');
+    if (!bar || typeof ResizeObserver === 'undefined') return;
+    barObs = new ResizeObserver(() => barMetrics());
+    barObs.observe(bar);
+  }
+
+  // ----- Règle alphabétique (tri « Nom (A–Z) ») : un clic saute à la première lettre voulue, même au-delà de ce qui est déjà affiché -----
+
+  const RULER = ['#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
+  function renderRuler(list) {
+    const full = $('#lib-full');
+    let ruler = $('#az-ruler');
+    const on = !!full && S.filter.sort === 'az' && list.length > 24;
+    if (full) full.classList.toggle('has-ruler', on);
+    if (!on) { if (ruler) ruler.remove(); return; }
+    if (!ruler) { ruler = h('nav', { id: 'az-ruler', class: 'az-ruler', 'aria-label': 'Aller à une lettre' }); full.appendChild(ruler); }
+    clear(ruler);
+    const present = new Set(F.lettersOf(list));
+    for (const l of RULER) {
+      ruler.appendChild(h('button', {
+        type: 'button', class: 'az-l', 'data-letter': l, disabled: !present.has(l), title: l === '#' ? 'Chiffres et symboles' : 'Aller à ' + l,
+        'aria-label': l === '#' ? 'Aller aux titres qui commencent par un chiffre ou un symbole' : 'Aller à la lettre ' + l,
+        onclick: () => jumpToLetter(l)
+      }, l));
+    }
+  }
+  function jumpToLetter(letter) {
+    const list = S.lastList || [];
+    const i = F.letterIndex(list, letter);
+    if (i < 0) return;
+    if (i >= S.visible) { S.visible = i + PAGE_SIZE; updateLibrary(); }   // la lettre est plus loin que ce qui est affiché : on affiche jusque-là
+    const id = list[i].id;
+    const el = Array.from(document.querySelectorAll('#grid .card')).find(c => c.dataset.id === id);
+    if (el) el.scrollIntoView({ block: 'start', behavior: 'auto' });   // scroll-margin-top (CSS) laisse la place à la barre collante
+  }
+
+  // ----- Raccourcis : Ctrl + F (ou « / » quand aucun champ n'est actif) place le curseur dans « Rechercher un jeu ou un launcher… » -----
+
+  function focusLibrarySearch() {
+    if (S.console || !S.games.length) return false;
+    if (isShopView(S.view)) return false;
+    if (S.view !== 'library') showView('library', { silent: true });
+    const q = $('#q');
+    if (!q || q.closest('[hidden]')) return false;
+    q.focus({ preventScroll: false });
+    q.select();
+    return true;
+  }
+  window.addEventListener('keydown', (e) => {
+    if (S.console || e.defaultPrevented || e.altKey) return;
+    const ctrlF = (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'f' || e.key === 'F');
+    const slash = e.key === '/' && !e.ctrlKey && !e.metaKey;
+    if (!ctrlF && !slash) return;
+    if (document.querySelector('#modal-root .modal')) return;
+    const ae = document.activeElement;
+    const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
+    if (slash && typing) return;
+    if (focusLibrarySearch()) e.preventDefault();
+  });
+
+  // ----- Menus déroulants des filtres : « Trié par », Genres, Catégories, Studio, Temps de jeu -----
+  // Même principe que « Toutes les plateformes » : un bouton, une liste juste dessous, mise à jour à chaque clic (pas besoin d'aller à droite de l'écran).
+  const FM_SEARCH_MIN = 12;   // au-delà de ce nombre de choix, un champ de recherche apparaît en haut du menu
+
+  function fmDescribe(base, key) {
+    const f = S.filter;
+    if (key === 'sort') {
+      return { title: 'Trier par', radio: true, rows: SORTS.map(([id, label]) => ({ v: id, label, n: null, on: f.sort === id })),
+        pick: (v) => { f.sort = v; S.visible = PAGE_SIZE; }, closeOnPick: true };
+    }
+    if (key === 'genre') {
+      return { title: 'Genres', rows: F.facet(base, g => g.genres || []).map(x => ({ v: x.value, label: x.value, n: x.count, on: f.genres.includes(x.value) })),
+        pick: (v) => toggleKey('genres', v), clear: () => { f.genres = []; }, count: f.genres.length, none: 'Aucun genre pour l\'instant. Ils sont récupérés depuis Steam après la synchronisation.' };
+    }
+    if (key === 'cat') {
+      return { title: 'Catégories', rows: F.facet(base, g => F.categoriesOf(g)).map(x => ({ v: x.value, label: x.value, n: x.count, on: f.categories.includes(x.value) })),
+        pick: (v) => toggleKey('categories', v), clear: () => { f.categories = []; }, count: f.categories.length, none: 'Aucune catégorie pour l\'instant.' };
+    }
+    if (key === 'ucat') {
+      const n = (id) => base.reduce((k, g) => k + ((g.userCats || []).includes(id) ? 1 : 0), 0);
+      return { title: 'Mes catégories', rows: userCats().map(c => ({ v: c.id, label: c.name, n: n(c.id), on: (f.userCats || []).includes(c.id) })),
+        pick: (v) => toggleKey('userCats', v), clear: () => { f.userCats = []; }, count: (f.userCats || []).length, none: 'Aucune catégorie pour l\'instant : crée-en une depuis la page Collections ou avec le bouton de n\'importe quelle jaquette.' };
+    }
+    if (key === 'studio') {
+      const keys = new Set((f.studios || []).map(F.studioKey));
+      return { title: 'Studios', rows: F.studioFacet(base).map(x => ({ v: x.value, label: x.value, n: x.count, on: keys.has(F.studioKey(x.value)) })),
+        pick: (v) => toggleKey('studios', v), clear: () => { f.studios = []; }, count: (f.studios || []).length, none: 'Aucun studio pour l\'instant. Ils sont récupérés depuis Steam après la synchronisation, ou saisis dans la fiche du jeu.' };
+    }
+    return { title: 'Temps de jeu', rows: F.HOURS.map(x => ({ v: x, label: x, n: base.filter(g => F.bucket(F.gameHours(g)) === x).length, on: f.hours.includes(x) })),
+      pick: (v) => toggleKey('hours', v), clear: () => { f.hours = []; }, count: f.hours.length, none: '' };
+  }
+
+  // Coche ou décoche une valeur dans une liste du filtre, sans redessiner (le menu le fait lui-même).
+  function toggleKey(key, value) {
+    const cur = S.filter[key] || [];
+    S.filter[key] = cur.includes(value) ? cur.filter(x => x !== value) : cur.concat([value]);
+    S.visible = PAGE_SIZE;
+  }
+
+  function closeFMenu(focusBtn) {
+    if (!S.fmenu) return;
+    const key = S.fmenu;
+    S.fmenu = null;
+    S.fmenuQ = '';
+    document.querySelectorAll('.fm-menu').forEach(m => m.remove());
+    document.querySelectorAll('[data-fchip]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    if (focusBtn) { const b = document.querySelector('[data-fchip="' + key + '"]'); if (b) b.focus({ preventScroll: true }); }
+  }
+  document.addEventListener('pointerdown', (e) => { if (S.fmenu && !(e.target.closest && e.target.closest('.fm-wrap'))) closeFMenu(false); });
+  document.addEventListener('keydown', (e) => { if (S.fmenu && e.key === 'Escape') { e.stopPropagation(); closeFMenu(true); } }, true);
+
+  function renderFilterChips() {
+    const box = $('#fchips');
+    if (!box) return;
+    const af = document.activeElement;
+    const menuOld = box.querySelector('.fm-list');
+    const keepScroll = menuOld ? menuOld.scrollTop : 0;
+    const keepFocus = af && box.contains(af) ? (af.dataset.fmv !== undefined ? 'v:' + af.dataset.fmv : af.id === 'fm-search' ? 'search' : af.id === 'fm-clear' ? 'clear' : '') : '';
+    clear(box);
+    const f = S.filter;
+    const base = baseGames();
+    const one = (key, label, n, shown) => {
+      const open = S.fmenu === key;
+      const desc = open || key === 'sort' ? fmDescribe(base, key) : null;
+      const wrap = h('div', { class: 'plat-wrap fm-wrap', 'data-fm': key });
+      wrap.appendChild(h('button', {
+        type: 'button', class: 'fchip' + (n ? ' on' : ''), 'data-fchip': key, 'aria-haspopup': 'true', 'aria-expanded': open ? 'true' : 'false',
+        onclick: () => {
+          if (S.platOpen) closePlatforms(false);
+          if (S.fmenu === key) { closeFMenu(true); return; }
+          S.fmenu = key; S.fmenuQ = '';
+          renderFilterChips();
+          const first = box.querySelector('#fm-search') || box.querySelector('.fm-list input');
+          if (first) first.focus({ preventScroll: true });
+        }
+      }, h('span', null, shown || label), n ? h('span', { class: 'c' }, String(n)) : null, icon('chev', 16)));
+      if (open) {
+        const d = desc;
+        const q = (S.fmenuQ || '').trim().toLowerCase();
+        const menu = h('div', { class: 'plat-menu fm-menu', role: 'group', 'aria-label': d.title });
+        menu.appendChild(h('div', { class: 'plat-head' }, h('span', null, d.title),
+          d.clear ? h('button', { type: 'button', class: 'link-btn', id: 'fm-clear', disabled: !d.count, onclick: () => { d.clear(); S.visible = PAGE_SIZE; updateLibrary(); } }, 'Effacer') : null));
+        if (d.rows.length > FM_SEARCH_MIN) {
+          menu.appendChild(h('input', {
+            type: 'search', id: 'fm-search', class: 'input fm-search', placeholder: 'Chercher…', autocomplete: 'off', value: S.fmenuQ || '', 'aria-label': 'Chercher dans ' + d.title.toLowerCase(),
+            oninput: (e) => {
+              S.fmenuQ = e.target.value;
+              const qq = S.fmenuQ.trim().toLowerCase();
+              menu.querySelectorAll('.plat-row').forEach(r => { r.hidden = !!qq && !String(r.dataset.label || '').includes(qq); });
+            }
+          }));
+        }
+        const list = h('div', { class: 'fm-list' });
+        if (!d.rows.length) list.appendChild(h('div', { class: 'f-none' }, d.none || 'Rien à choisir pour l\'instant.'));
+        for (const r of d.rows) {
+          list.appendChild(h('label', { class: 'plat-row', 'data-label': r.label.toLowerCase(), hidden: !!q && !r.label.toLowerCase().includes(q) },
+            h('input', {
+              type: d.radio ? 'radio' : 'checkbox', name: 'fm-' + key, 'data-fmv': r.v, checked: r.on,
+              onchange: () => { d.pick(r.v); if (d.closeOnPick) { S.fmenu = null; S.fmenuQ = ''; } updateLibrary(); if (d.closeOnPick) { const b = document.querySelector('[data-fchip="' + key + '"]'); if (b) b.focus({ preventScroll: true }); } }
+            }),
+            h('span', { class: 'plat-name' }, r.label), r.n === null ? null : h('span', { class: 'n' }, String(r.n))));
+        }
+        menu.appendChild(list);
+        wrap.appendChild(menu);
+      }
+      return wrap;
+    };
+    const sortLabel = (SORTS.find(x => x[0] === f.sort) || SORTS[0])[1];
+    box.appendChild(one('sort', 'Trié par', 0, 'Trié par : ' + sortLabel.replace(/ \(.*\)$/, '')));
+    box.appendChild(one('genre', 'Genres', f.genres.length));
+    box.appendChild(one('cat', 'Catégories', f.categories.length));
+    box.appendChild(one('ucat', 'Mes catégories', (f.userCats || []).length));
+    box.appendChild(one('studio', 'Studio', (f.studios || []).length));
+    box.appendChild(one('hours', 'Temps de jeu', f.hours.length));
+    // le menu ouvert garde son défilement et le focus (on vient de cocher une case) ; il ne dépasse pas de la fenêtre à droite
+    const menu = box.querySelector('.fm-menu');
+    if (menu) {
+      const list = menu.querySelector('.fm-list');
+      if (list) list.scrollTop = keepScroll;
+      const r = menu.getBoundingClientRect();
+      if (r.right > window.innerWidth - 12) { menu.style.left = 'auto'; menu.style.right = '0'; }
+      const el = keepFocus === 'search' ? menu.querySelector('#fm-search') : keepFocus === 'clear' ? menu.querySelector('#fm-clear') : keepFocus.startsWith('v:') ? Array.from(menu.querySelectorAll('input[data-fmv]')).find(i => i.dataset.fmv === keepFocus.slice(2)) : null;
+      if (el && !el.disabled) { el.focus({ preventScroll: true }); if (keepFocus === 'search') { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) { /* champ de recherche */ } } }
+    }
+  }
+
+  function renderSummary(n) {
+    const f = F.activeCount(S.filter);
+    $('#summary').textContent = n + ' jeu' + (n > 1 ? 'x' : '') + ' affiché' + (n > 1 ? 's' : '') +
+      (f ? ' · ' + f + ' filtre' + (f > 1 ? 's' : '') + ' actif' + (f > 1 ? 's' : '') : '');
+  }
+
+  function renderNotice() {
+    const slot = $('#notice-slot');
+    if (!slot) return;
+    clear(slot);
+    if (S.notice) {
+      slot.appendChild(h('div', { class: 'notice', role: 'status' }, S.notice + ' ',
+        h('button', { type: 'button', class: 'link-btn', onclick: async () => { S.notice = null; renderNotice(); } }, 'Compris')));
+    }
+  }
+
+  // Plateformes : un seul bouton qui ouvre une liste à cocher (plusieurs launchers à la fois) au lieu d'une rangée de pastilles.
+  function closePlatforms(focusBtn) {
+    if (!S.platOpen) return;
+    S.platOpen = false;
+    const m = $('#plat-menu');
+    if (m) m.remove();
+    const b = $('#btn-platforms');
+    if (b) { b.setAttribute('aria-expanded', 'false'); if (focusBtn) b.focus({ preventScroll: true }); }
+  }
+  document.addEventListener('pointerdown', (e) => { if (S.platOpen && !(e.target.closest && e.target.closest('#plat-wrap'))) closePlatforms(false); });
+  document.addEventListener('keydown', (e) => { if (S.platOpen && e.key === 'Escape') { e.stopPropagation(); closePlatforms(true); } }, true);
+
+  function renderChips(base) {
+    const chips = $('#chips');
+    const af = document.activeElement;
+    const prevFocus = af && chips.contains(af) ? (af.dataset.launcher || (af.id === 'plat-clear' ? '\u0000clear' : '')) : '';   // la case qu'on vient de cocher garde le focus
+    clear(chips);
+    const counts = {};
+    for (const g of base) for (const l of F.launchersOf(g)) counts[l] = (counts[l] || 0) + 1;
+    const names = LAUNCHERS.filter(n => counts[n]).concat(Object.keys(counts).filter(n => !LAUNCHERS.includes(n)));
+    if (S.filter.launcher !== 'Tous') { if (!S.filter.launchers.includes(S.filter.launcher)) S.filter.launchers = S.filter.launchers.concat([S.filter.launcher]); S.filter.launcher = 'Tous'; }   // ancien filtre à une seule plateforme
+    S.filter.launchers = S.filter.launchers.filter(n => counts[n]);   // une plateforme qui n'a plus aucun jeu ne bloque pas la liste
+    const sel = S.filter.launchers;
+    const label = sel.length === 0 ? 'Toutes les plateformes' : sel.length <= 2 ? sel.join(' + ') : sel.length + ' plateformes';
+    const open = !!S.platOpen;
+    const toggle = () => { if (!S.platOpen) closeFMenu(false); S.platOpen = !S.platOpen; renderChips(base); if (S.platOpen) { const first = document.querySelector('#plat-menu input'); if (first) first.focus({ preventScroll: true }); } else { const b = $('#btn-platforms'); if (b) b.focus({ preventScroll: true }); } };
+    const setSel = (list) => { S.filter.launchers = list; S.visible = PAGE_SIZE; updateLibrary(); };
+    const btn = h('button', {
+      type: 'button', id: 'btn-platforms', class: 'chip plat' + (sel.length ? ' on' : ''), 'aria-haspopup': 'true', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': 'plat-menu',
+      onclick: toggle
+    }, sel.length === 1 ? h('span', { class: 'dot', style: 'background:' + dotColor(sel[0]) }) : icon('grid', 16),
+    h('span', { class: 'plat-label' }, label), sel.length ? h('span', { class: 'n' }, String(sel.length)) : null,
+    (() => { const c = icon('chev', 16); c.setAttribute('class', 'f-chev'); return c; })());
+    const wrap = h('div', { id: 'plat-wrap', class: 'plat-wrap' }, btn);
+    if (open) {
+      wrap.appendChild(h('div', { id: 'plat-menu', class: 'plat-menu', role: 'group', 'aria-label': 'Plateformes' },
+        h('div', { class: 'plat-head' }, h('span', null, 'Plateformes'),
+          h('button', { type: 'button', class: 'link-btn', id: 'plat-clear', disabled: sel.length === 0, onclick: () => { setSel([]); } }, 'Toutes')),
+        names.map(n => h('label', { class: 'plat-row' },
+          h('input', { type: 'checkbox', 'data-launcher': n, checked: sel.includes(n), onchange: (e) => { setSel(e.target.checked ? sel.concat([n]) : sel.filter(x => x !== n)); } }),
+          h('span', { class: 'dot', style: 'background:' + dotColor(n) }), h('span', { class: 'plat-name' }, n), h('span', { class: 'n' }, String(counts[n]))))));
+    }
+    chips.appendChild(wrap);
+    if (prevFocus && open) {
+      const el = prevFocus === '\u0000clear' ? $('#plat-clear') : Array.from(chips.querySelectorAll('input[data-launcher]')).find(i => i.dataset.launcher === prevFocus);
+      if (el && !el.disabled) el.focus({ preventScroll: true });
+    }
+  }
+
+  function renderStats() {
+    const box = $('#stats');
+    clear(box);
+    const total = S.games.length;
+    const dups = S.games.filter(g => F.launchersOf(g).length > 1).length;
+    const hours = S.games.reduce((sum, g) => sum + F.gameHours(g), 0);
+    const txt = plural(total, 'jeu', 'jeux') + ' au total · ' + plural(dups, 'doublon', 'doublons') + ' · ' + fmtHours(hours) + ' de jeu';
+    box.appendChild(document.createTextNode(txt));
+    // 0.32 : la ligne du haut est plus légère ; le détail (total, doublons, heures de jeu) est dans l'infobulle du nombre de jeux affichés.
+    const sum = $('#summary');
+    if (sum) sum.title = txt;
+  }
+
+  function coverNode(g, cls, withInitial) {
+    const tint = typeof g.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(g.color) ? g.color : '#3B4A6B';   // une couleur venue d'une sauvegarde importée n'entre jamais telle quelle dans le style
+    const el = h('div', { class: cls, style: 'background:' + tint, 'aria-hidden': 'true' },
+      h('span', { class: 'initial' }, initial(g.title)));
+    // On essaie les pochettes l'une après l'autre ; si aucune ne charge, la lettre colorée reste.
+    const candidates = [g.cover, g.coverFallback, g.meta && g.meta.header].filter(u => typeof u === 'string' && /^https:\/\//.test(u));
+    if (candidates.length) {
+      let n = 0;
+      const img = h('img', { src: candidates[0], alt: '', loading: 'lazy', decoding: 'async' });
+      img.addEventListener('error', () => {
+        n++;
+        if (n < candidates.length) img.setAttribute('src', candidates[n]);
+        else img.remove();
+      });
+      el.appendChild(img);
+    }
+    return el;
+  }
+
+  // « Mettre à jour » : le launcher du jeu s'ouvre (là où ses mises à jour se lancent) ; Omni Gaming ne télécharge rien lui-même.
+  async function doUpdate(g, index) {
+    const r = await call('launch', g.id, index, 'update');
+    toast(r.message, !r.ok);
+    return r;
+  }
+
+  // Favori depuis la jaquette : mise à jour tout de suite, puis relecture de la bibliothèque.
+  async function setFavorite(g, btn) {
+    const now = !g.favorite;
+    if (btn) { btn.classList.toggle('on', now); btn.setAttribute('aria-pressed', now ? 'true' : 'false'); }
+    const r = await call('updateGame', g.id, { favorite: now });
+    if (r && r.ok === false) { toast(r.message || 'Impossible de modifier le favori.', true); }
+    else toast('« ' + g.title + ' » ' + (now ? 'ajouté aux favoris.' : 'retiré des favoris.'));
+    refresh();
+  }
+
+
+  // Icônes, liste et détails : une ligne par jeu, avec les mêmes actions que la jaquette (favori, catégories, lancer / installer, mettre à jour).
+  function listRow(g, mode) {
+    const launchers = F.launchersOf(g);
+    const choice = playChoice(g);
+    const installed = F.isInstalled(g);
+    const updIdx = installed ? F.updateIndex(g) : -1;
+    const open = () => openGame(g.id);
+    const stop = (fn) => (e) => { e.stopPropagation(); fn(e); };
+    const hours = F.gameHours(g) > 0 ? fmtHours(F.gameHours(g)) : 'Jamais joué';
+    const platforms = h('span', { class: 'lv-plat' }, launchers.map(l => h('span', { class: 'badge' }, h('span', { class: 'dot', style: 'background:' + dotColor(l) }), h('span', null, l))));
+    const actions = h('span', { class: 'lv-actions' },
+      h('button', {
+        type: 'button', class: 'lv-btn lv-fav' + (g.favorite ? ' on' : ''), 'aria-pressed': g.favorite ? 'true' : 'false',
+        title: g.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris', 'aria-label': (g.favorite ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') + g.title,
+        onclick: stop((e) => setFavorite(g, e.currentTarget))
+      }, icon('star', 17)),
+      h('button', {
+        type: 'button', class: 'lv-btn lv-cat' + ((g.userCats || []).length ? ' on' : ''), 'aria-haspopup': 'true', title: 'Mes catégories', 'aria-label': 'Mes catégories : ' + g.title,
+        onclick: stop((e) => openCatPop(g, e.currentTarget))
+      }, icon('layers', 17)),
+      updIdx >= 0 ? h('button', {
+        type: 'button', class: 'lv-btn lv-upd', title: 'Mettre à jour : ouvre ' + g.sources[updIdx].launcher, 'aria-label': 'Mettre à jour ' + g.title + ' (ouvre ' + g.sources[updIdx].launcher + ')',
+        onclick: stop(() => doUpdate(g, updIdx))
+      }, icon('sync', 17)) : h('span', { class: 'lv-slot', 'aria-hidden': 'true' }),
+      choice ? h('button', {
+        type: 'button', class: 'lv-btn lv-go ' + (choice.mode === 'play' ? 'q-play' : 'q-install'), title: choice.label, 'aria-label': (choice.mode === 'play' ? 'Lancer ' : 'Installer ') + g.title,
+        onclick: stop(() => doLaunch(g, choice.index, choice.mode))
+      }, icon(choice.mode === 'play' ? 'play' : 'down', 16)) : h('span', { class: 'lv-slot', 'aria-hidden': 'true' }));
+    const main = h('button', { type: 'button', class: 'lv-main', 'aria-label': g.title, onclick: stop(open) },
+      coverNode(g, 'lv-cover'),
+      h('span', { class: 'lv-text' },
+        h('span', { class: 'lv-title' }, g.title),
+        mode === 'liste' ? h('span', { class: 'lv-sub' }, (g.genres || []).slice(0, 3).join(' · ')) : null,
+        mode === 'icones' ? h('span', { class: 'lv-sub' }, launchers.join(' · ') + (installed ? ' · Installé' : '')) : null));
+    const cls = 'card lv-row lv-' + mode + (installed ? ' installed' : '');
+    if (mode === 'liste') {
+      return h('div', { class: cls, role: 'listitem', 'data-id': g.id, onclick: open },
+        main, platforms,
+        h('span', { class: 'lv-cell lv-hours' }, hours),
+        h('span', { class: 'lv-cell lv-state' }, installed ? 'Installé' : ''),
+        actions);
+    }
+    return h('div', { class: cls, role: 'listitem', 'data-id': g.id, onclick: open }, main, actions);
+  }
+
+  // ----- Vue « Panorama » (identifiant « details », 0.33) : la liste des jeux à gauche, la grande fiche du jeu choisi à droite (façon launcher Epic) -----
+  //
+  // À droite : une grande image, « Jouer » (« Installer » si le jeu n'est pas installé), favori, catégories, « … », puis l'activité (temps de jeu,
+  // succès avec le dernier obtenu, fiche Steam) et les détails. L'image est choisie comme le fond d'écran du mode console (shared/backdrop.js) :
+  // la grande image du jeu, sinon une capture 16:9 de sa fiche Steam, sinon le fond du jeu de base d'une extension / d'un DLC, sinon un dégradé
+  // aux couleurs du thème — jamais une affiche ou une petite vignette agrandie.
+  const MD = { sel: null, token: 0, hero: new Map(), dead: new Set(), shotsAsked: new Set(), heroTimer: 0, achTimer: 0, size: new Map(), sizeTimer: 0 };
+  const BDROP = window.OmniBackdrop;
+  const longDay = (iso) => { const d = iso ? new Date(iso) : null; return d && !isNaN(d.getTime()) ? d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
+  const upFirst = (t) => { const s = String(t || ''); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
+
+  const mdGame = () => S.games.find(x => x.id === MD.sel) || null;
+  // Le jeu choisi : celui d'avant s'il est encore dans la liste affichée, sinon le premier.
+  function mdEnsureSel() {
+    const list = S.lastList || [];
+    if (!list.length) { MD.sel = null; return null; }
+    if (!list.some(g => g.id === MD.sel)) MD.sel = list[0].id;
+    return list.find(g => g.id === MD.sel) || null;
+  }
+
+  // Une ligne de la liste de gauche : petite pochette, titre, pastilles des launchers.
+  function mdRow(g) {
+    const on = MD.sel === g.id;
+    const installed = F.isInstalled(g);
+    const launchers = F.launchersOf(g);
+    return h('button', {
+      type: 'button', class: 'card md-row' + (on ? ' sel' : '') + (installed ? ' installed' : ''), role: 'option', 'data-id': g.id,
+      'aria-selected': on ? 'true' : 'false', tabindex: on ? '0' : '-1', title: g.title + (installed ? ' (installé)' : ''),
+      onclick: () => mdSelect(g.id), ondblclick: () => openGame(g.id)
+    }, coverNode(g, 'md-thumb'), h('span', { class: 'md-name' }, g.title),
+    h('span', { class: 'md-dots', 'aria-hidden': 'true' }, launchers.map(l => h('span', { class: 'md-dot', style: 'background:' + dotColor(l), title: l }))));
+  }
+
+  function mdSelect(id) {
+    if (MD.sel === id && $('#md-pane')) return;
+    MD.sel = id;
+    document.querySelectorAll('#grid .md-row').forEach(r => {
+      const on = r.dataset.id === id;
+      r.classList.toggle('sel', on);
+      r.setAttribute('aria-selected', on ? 'true' : 'false');
+      r.tabIndex = on ? 0 : -1;
+    });
+    mdFill($('#md-side'));
+  }
+
+  // Flèches, Début / Fin, Page précédente / suivante : changent de jeu (la fiche de droite suit) ; Entrée ouvre la fiche complète.
+  function mdListKey(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const rows = Array.from(document.querySelectorAll('#grid .md-row'));
+    if (!rows.length) return;
+    const cur = Math.max(0, rows.findIndex(r => r.dataset.id === MD.sel));
+    let to;
+    if (e.key === 'ArrowDown') to = Math.min(rows.length - 1, cur + 1);
+    else if (e.key === 'ArrowUp') to = Math.max(0, cur - 1);
+    else if (e.key === 'PageDown') to = Math.min(rows.length - 1, cur + 10);
+    else if (e.key === 'PageUp') to = Math.max(0, cur - 10);
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = rows.length - 1;
+    else if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('md-row')) { e.preventDefault(); openGame(e.target.dataset.id); return; }
+    else return;
+    e.preventDefault();
+    mdSelect(rows[to].dataset.id);
+    rows[to].focus({ preventScroll: true });
+    rows[to].scrollIntoView({ block: 'nearest' });
+  }
+
+  // 0.33.1 : les flèches Haut / Bas changent aussi de jeu quand le curseur n'est PAS dans la liste (clic dans la fiche, sur un bouton, sur la page…).
+  // Seulement dans la vue « Panorama » de la Bibliothèque ; ailleurs les flèches font défiler la page comme avant.
+  function mdUiBusy() {
+    return !!(document.querySelector('#modal-root .modal') || S.fmenu || S.platOpen || $('#cat-pop') || $('#md-menu') || $('#theme-pop') || document.querySelector('[role="menu"], [role="dialog"]'));
+  }
+  function mdPageKey(e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    if (S.console || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    if (S.view !== 'library' || viewModeId() !== 'details' || !$('#md-layout')) return;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;   // on écrit : les flèches restent au champ
+    if (ae && ae.closest && ae.closest('#md-layout #grid')) return;   // le curseur est dans la liste : mdListKey s'en occupe
+    if (mdUiBusy()) return;
+    const rows = Array.from(document.querySelectorAll('#grid .md-row'));
+    if (!rows.length) return;
+    const cur = Math.max(0, rows.findIndex(r => r.dataset.id === MD.sel));
+    const down = e.key === 'ArrowDown';
+    e.preventDefault();
+    const go = (list, i) => {
+      const r = list[i];
+      if (!r) return;
+      mdSelect(r.dataset.id);
+      r.scrollIntoView({ block: 'nearest' });
+    };
+    if (!down) { go(rows, Math.max(0, cur - 1)); return; }
+    if (cur < rows.length - 1) { go(rows, cur + 1); return; }
+    // Dernière ligne affichée : on amène le bas de la liste à l'écran, ce qui charge la suite ; puis on passe au jeu suivant s'il est arrivé.
+    const sentinel = document.getElementById('grid-sentinel');
+    if (!sentinel) return;
+    sentinel.scrollIntoView({ block: 'end' });
+    setTimeout(() => {
+      const now = Array.from(document.querySelectorAll('#grid .md-row'));
+      if (now.length > rows.length && MD.sel === rows[cur].dataset.id) go(now, cur + 1);
+    }, 160);
+  }
+  window.addEventListener('keydown', mdPageKey);
+
+  function mdLayout(items) {
+    mdEnsureSel();
+    const side = h('aside', { class: 'md-side', id: 'md-side', 'aria-label': 'Fiche rapide du jeu' });
+    const list = h('div', { class: 'grid md-list', id: 'grid', 'data-vm': 'details', role: 'listbox', 'aria-label': 'Jeux', onkeydown: mdListKey }, items.map(mdRow));
+    mdFill(side);
+    return h('div', { class: 'md-layout', id: 'md-layout' }, list, side);
+  }
+
+  // (Re)dessine la fiche de droite pour le jeu choisi.
+  function mdFill(side) {
+    if (!side) return;
+    const g = mdGame();
+    const same = side.dataset.id === (g && g.id);
+    const keep = same ? side.scrollTop : 0;
+    clear(side);
+    if (!g) { side.dataset.id = ''; return; }
+    side.dataset.id = g.id;
+    side.appendChild(mdPane(g));
+    side.scrollTop = keep;
+    mdLoadHero(g, side.querySelector('#md-hero'));
+    mdWatchAch(g);
+    mdWatchSize(g);
+  }
+  function mdRepaintIf(gameId) {
+    if (S.view === 'library' && MD.sel === gameId && $('#md-side') && $('#md-pane')) mdFill($('#md-side'));
+  }
+
+  // ----- La grande image : même méthode que le fond d'écran du mode console -----
+  function mdProbe(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = 'async';
+      let over = false;
+      const end = (v) => { if (over) return; over = true; clearTimeout(tm); resolve(v); };
+      const tm = setTimeout(() => { img.onload = img.onerror = null; end(null); }, 8000);   // trop lente : abandonnée (on pourra réessayer plus tard)
+      img.onerror = () => { MD.dead.add(url); end(null); };                                // adresse morte : on ne l'essaie plus
+      img.onload = () => end(img);
+      img.src = url;
+    });
+  }
+  const mdNeedsShots = (x) => !!x && !MD.shotsAsked.has(x.id) && !(x.meta && (x.meta.shotsTried || (x.meta.shots && x.meta.shots.length))) && BDROP.steamIdsOf(x).length > 0;
+  // Un jeu lu avant la 0.26 n'a pas gardé les captures de sa fiche Steam : on les demande UNE fois (pour lui et son jeu de base).
+  async function mdFetchShots(g) {
+    const par = BDROP.parentInfo(g, S.games);
+    let changed = false;
+    for (const x of [g, par && par.game]) {
+      if (!mdNeedsShots(x)) continue;
+      MD.shotsAsked.add(x.id);
+      const r = await call('ensureStoreImages', x.id);
+      if (!r || !r.ok || !r.meta) continue;
+      x.meta = x.meta || {};
+      for (const k of ['shots', 'header', 'parentSteamId', 'shotsTried']) {
+        if (r.meta[k] !== undefined && JSON.stringify(r.meta[k]) !== JSON.stringify(x.meta[k])) { x.meta[k] = r.meta[k]; changed = true; }
+      }
+    }
+    return changed;
+  }
+  // 0.34 : « mise à l'échelle adaptative » — l'image remplit le cadre si elle s'y prête (bandeau), sinon elle est montrée en entier sur un fond flou (BDROP.fit).
+  const HERO_GOOD = 1080;   // une image qui remplit le cadre en perdant au plus 20 % d'elle-même : on s'arrête là
+  async function mdTryHero(g, W, H) {
+    const urls = BDROP.candidates(g, BDROP.steamIdsOf(g), BDROP.parentInfo(g, S.games)).filter(u => !MD.dead.has(u));
+    let best = null;
+    for (const url of urls) {
+      const img = await mdProbe(url);
+      if (!img) continue;
+      const p = BDROP.fit(img.naturalWidth, img.naturalHeight, W, H);
+      if (p.mode === 'none') continue;
+      if (!best || p.score > best.p.score) best = { url, p };
+      if (p.score >= HERO_GOOD) break;
+    }
+    return best ? { url: best.url, mode: best.p.mode, kind: best.p.mode === 'cover' && best.p.hero ? 'hero' : 'cover', score: best.p.score } : null;
+  }
+  async function mdResolveHero(g, W, H) {
+    let found = await mdTryHero(g, W, H);
+    if (found && found.score >= HERO_GOOD) return found;
+    const par = BDROP.parentInfo(g, S.games);
+    if (mdNeedsShots(g) || (par && mdNeedsShots(par.game))) {
+      try { if (await mdFetchShots(g)) found = (await mdTryHero(g, W, H)) || found; } catch (e) { /* on garde ce qu'on a */ }
+    }
+    return found;
+  }
+  function mdLoadHero(g, box) {
+    clearTimeout(MD.heroTimer);
+    if (!box || !BDROP) { if (box) box.dataset.bg = 'none'; return; }
+    const token = ++MD.token;
+    const show = (found) => {
+      if (token !== MD.token || !box.isConnected) return;
+      if (!found || !found.url) { box.dataset.bg = 'none'; return; }
+      const fitted = found.mode === 'fit';   // image montrée en entier, sur une copie floue d'elle-même qui remplit les bords
+      box.dataset.fit = fitted ? '1' : '';
+      const img = h('img', { class: 'md-hero-img', src: found.url, alt: '', decoding: 'async' });
+      const on = () => { if (box.isConnected) box.dataset.bg = found.kind === 'hero' ? 'hero' : 'cover'; };   // hero : bandeau qui remplit le cadre ; cover : l'image large, un peu petite ou montrée en entier
+      if (img.complete && img.naturalWidth) on(); else img.addEventListener('load', on);
+      img.addEventListener('error', () => { MD.dead.add(found.url); MD.hero.delete(g.id); if (box.isConnected) { box.dataset.bg = 'none'; box.dataset.fit = ''; } img.remove(); const bl = box.querySelector('.md-hero-blur'); if (bl) bl.remove(); });
+      box.insertBefore(img, box.firstChild);
+      if (fitted) box.insertBefore(h('img', { class: 'md-hero-blur', src: found.url, alt: '', decoding: 'async', 'aria-hidden': 'true' }), box.firstChild);
+    };
+    const hit = MD.hero.get(g.id);
+    if (hit && (hit.url || Date.now() - hit.at < 60000)) {   // « rien trouvé » n'est gardé qu'une minute
+      box.classList.add('md-nofade');   // déjà vue : pas de nouveau fondu
+      queueMicrotask(() => show(hit));  // la fiche n'est pas encore posée dans la page à cet instant
+      return;
+    }
+    box.dataset.bg = 'none';
+    MD.heroTimer = setTimeout(() => {   // en parcourant vite la liste, on ne cherche que l'image du jeu où l'on s'arrête
+      if (token !== MD.token) return;
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.round((box.clientWidth || 1000) * dpr), H = Math.round((box.clientHeight || 420) * dpr);
+      mdResolveHero(g, W, H).then(found => {
+        MD.hero.set(g.id, found ? { url: found.url, kind: found.kind, mode: found.mode, score: found.score, at: Date.now() } : { url: '', kind: 'none', at: Date.now() });
+        show(found);
+      }, () => show(null));
+    }, 120);
+  }
+
+  // « Taille sur le disque » (0.34) : calculée par le programme à la demande (lecture des tailles seulement), pour le jeu où l'on s'arrête, puis gardée 10 minutes.
+  function fmtDisk(b) {
+    const n = Number(b) || 0;
+    if (n < 1048576) return (n ? Math.max(1, Math.round(n / 1024)) : 0) + '\u00A0' + (n ? 'Ko' : 'Mo');
+    if (n < 1073741824) return Math.round(n / 1048576) + '\u00A0Mo';
+    const g = n / 1073741824;
+    return (g >= 100 ? Math.round(g) : Math.round(g * 10) / 10).toString().replace('.', ',') + '\u00A0Go';
+  }
+  function mdWatchSize(g) {
+    clearTimeout(MD.sizeTimer);
+    if (S.console || !F.isInstalled(g)) return;
+    const hit = MD.size.get(g.id);
+    if (hit && Date.now() - hit.at < 600000) return;
+    MD.sizeTimer = setTimeout(async () => {
+      if (MD.sel !== g.id || S.view !== 'library' || !$('#md-pane')) return;
+      let r = null;
+      try { r = await call('installSize', g.id); } catch (e) { r = null; }
+      const ok = !!(r && r.ok && !r.none && Number.isFinite(r.bytes));
+      const v = ok
+        ? { at: Date.now(), text: (r.partial ? '≥\u00A0' : '') + fmtDisk(r.bytes), title: r.partial ? 'Dossier très gros : le calcul s\'est arrêté avant la fin, la taille réelle est plus grande.' : '' }
+        : { at: Date.now() - 570000, text: '—', title: '' };   // échec : on réessaiera dans 30 secondes seulement
+      MD.size.set(g.id, v);
+      const el = MD.sel === g.id ? $('#md-s-size') : null;
+      if (el) { el.textContent = v.text; el.title = v.title; }
+    }, 450);
+  }
+  // ----- Succès : chargés tout seuls (Steam), une fois par jour, pour le jeu où l'on s'arrête -----
+  function mdWatchAch(g) {
+    clearTimeout(MD.achTimer);
+    if (S.console) return;
+    const a = achState(g);
+    if (!a.stale || a.st) return;
+    MD.achTimer = setTimeout(() => { if (MD.sel === g.id && S.view === 'library' && $('#md-pane')) loadSteamAchievements(g.id, a.steamIdx, false, true); }, 700);
+  }
+  // Le succès obtenu le plus récemment (la liste détaillée donne la date de chacun).
+  function lastAchievement(g) {
+    let best = null;
+    for (const s of g.sources) {
+      const a = s.achievements;
+      if (!a || !Array.isArray(a.list)) continue;
+      for (const x of a.list) if (x && x.done && x.at && (!best || x.at > best.at)) best = { name: x.name, at: x.at, launcher: s.launcher };
+    }
+    return best;
+  }
+
+  // ----- Menu « … » -----
+  function closeMdMenu(focusBack) {
+    const m = $('#md-menu');
+    if (!m) return;
+    const o = m._opener;
+    m.remove();
+    if (focusBack && o && document.contains(o)) o.focus({ preventScroll: true });
+  }
+  function openMdMenu(g, anchor) {
+    if ($('#md-menu')) { closeMdMenu(true); return; }
+    const items = [['Ouvrir la fiche complète', () => openGame(g.id), 'md-m-full'], ['Modifier les infos', () => openEditModal(g), 'md-m-edit']];
+    const storeIdx = g.sources.findIndex(s => steamId(s) || !!s.storeUrl);
+    if (storeIdx >= 0) items.push(['Ouvrir la page boutique', () => openStorePage(g, storeIdx), 'md-m-store']);
+    const updIdx = F.isInstalled(g) ? F.updateIndex(g) : -1;
+    g.sources.forEach((src, i) => {
+      if (canLaunch(src)) items.push(['Lancer avec ' + src.launcher, () => doLaunch(g, i, 'play')]);
+      if (canInstall(src)) items.push(['Installer avec ' + src.launcher, () => doLaunch(g, i, 'install')]);
+      if (i === updIdx) items.push(['Mettre à jour (ouvre ' + src.launcher + ')', () => doUpdate(g, i)]);
+      if (canUninstall(src)) items.push(['Désinstaller (' + src.launcher + ')', () => doUninstall(g, i)]);
+    });
+    const as = achState(g);
+    if (as.steamSrc && !as.noneMark) items.push(['Actualiser les succès', () => loadSteamAchievements(g.id, as.steamIdx, true, true), 'md-m-ach']);
+    const menu = h('div', { id: 'md-menu', class: 'md-menu', role: 'menu', 'aria-label': 'Actions : ' + g.title },
+      items.map(([label, fn, cls]) => h('button', { type: 'button', role: 'menuitem', class: 'md-menu-item' + (cls ? ' ' + cls : ''), onclick: () => { closeMdMenu(false); fn(); } }, label)));
+    menu._opener = anchor;
+    document.body.appendChild(menu);
+    const r = anchor.getBoundingClientRect();
+    const w = menu.offsetWidth || 260, hgt = menu.offsetHeight || 200;
+    menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
+    menu.style.top = Math.max(8, Math.min(window.innerHeight - hgt - 8, r.bottom + 6)) + 'px';
+    menu.addEventListener('keydown', (e) => {
+      const btns = Array.from(menu.querySelectorAll('button'));
+      const i = btns.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); btns[(i + 1) % btns.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); btns[(i - 1 + btns.length) % btns.length].focus(); }
+    });
+    const first = menu.querySelector('button');
+    if (first) first.focus({ preventScroll: true });
+  }
+  document.addEventListener('pointerdown', (e) => { if ($('#md-menu') && !(e.target.closest && (e.target.closest('#md-menu') || e.target.closest('#md-more')))) closeMdMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#md-menu')) { e.stopPropagation(); closeMdMenu(true); } }, true);
+  window.addEventListener('scroll', (e) => { if ($('#md-menu') && !(e.target && e.target.closest && e.target.closest('#md-menu'))) closeMdMenu(false); }, { passive: true, capture: true });
+
+  // ----- La fiche rapide -----
+  function mdActRow(ic, title, id, body, side) {
+    return h('div', { class: 'md-act', id },
+      h('span', { class: 'md-act-ico', 'aria-hidden': 'true' }, icon(ic, 22)),
+      h('div', { class: 'md-act-txt' }, h('div', { class: 'md-act-t' }, title), body),
+      side && side.childNodes.length ? side : null);
+  }
+
+  function mdAchRow(g) {
+    const { steamIdx, noneMark, steamSrc, st, withAch, loading } = achState(g);
+    const body = h('div', { class: 'md-act-body' });
+    const side = h('div', { class: 'md-act-side' });
+    if (withAch.length) {
+      for (const s of withAch) {
+        const a = s.achievements;
+        const pct = Math.round(a.unlocked / a.total * 100);
+        body.appendChild(h('div', { class: 'md-act-s', 'data-ach': s.launcher }, (withAch.length > 1 ? s.launcher + ' · ' : '') + a.unlocked + ' / ' + a.total + ' (' + pct + ' %)'));
+        body.appendChild(h('div', { class: 'md-bar', role: 'img', 'aria-label': 'Succès ' + s.launcher + ' : ' + pct + ' %' }, h('div', { style: 'width:' + pct + '%;background:' + dotColor(s.launcher) })));
+      }
+      const last = lastAchievement(g);
+      body.appendChild(h('div', { class: 'md-act-s md-last', id: 'md-ach-last' }, last
+        ? ['Dernier obtenu : ', h('b', null, last.name), ' · ' + longDay(new Date(last.at * 1000).toISOString())]
+        : 'Dernier obtenu : pas encore connu (la liste détaillée n\'est pas chargée).'));
+      side.appendChild(h('button', { type: 'button', class: 'btn small', id: 'md-ach-all', onclick: () => openGame(g.id) }, 'Tous les succès'));
+    } else if (loading) {
+      body.appendChild(h('div', { class: 'md-act-s', id: 'md-ach-state', 'aria-live': 'polite' }, 'Chargement des succès depuis Steam…'));
+    } else if (st && st.state === 'failed') {
+      body.appendChild(h('div', { class: 'md-act-s', id: 'md-ach-state' }, st.message));
+      side.appendChild(h('button', { type: 'button', class: 'btn small', id: 'md-ach-retry', onclick: () => loadSteamAchievements(g.id, steamIdx, true, true) }, 'Réessayer'));
+    } else {
+      body.appendChild(h('div', { class: 'md-act-s', id: 'md-ach-state' }, noneMark ? 'Ce jeu n\'a pas de succès.' : (steamSrc ? 'Succès pas encore lus.' : 'Aucun succès connu pour ce jeu.')));
+    }
+    return mdActRow('trophy', 'Succès', 'md-ach', body, side);
+  }
+
+  function mdSteamRow(g) {
+    const fromSteam = g.sources.some(steamId);
+    const linked = fromSteam ? String((g.sources.find(steamId) || {}).externalId || '') : String((g.meta && g.meta.matchedSteamId) || '');
+    const storeIdx = g.sources.findIndex(s => steamId(s) || !!s.storeUrl);
+    const status = linked
+      ? 'Numéro Steam : ' + linked + (fromSteam ? ' (ce jeu vient de Steam)' : ' (trouvée automatiquement)')
+      : 'Pas encore reliée à une fiche Steam.';
+    const side = h('div', { class: 'md-act-side' });
+    if (storeIdx >= 0) side.appendChild(h('button', { type: 'button', class: 'btn small', id: 'md-steam-store', onclick: () => openStorePage(g, storeIdx) }, 'Page boutique'));
+    if (linked) side.appendChild(h('button', {
+      type: 'button', class: 'btn small', id: 'md-steam-db',
+      onclick: async () => { const r = await call('openSteamDb', g.id); if (r && r.ok === false) toast(r.message || 'Impossible d\'ouvrir SteamDB.', true); }
+    }, 'SteamDB'));
+    if (!fromSteam) side.appendChild(h('button', { type: 'button', class: 'btn small', id: 'md-steam-link', title: 'Relier ou changer la fiche Steam dans la fiche complète', onclick: () => openGame(g.id) }, linked ? 'Changer' : 'Relier'));
+    return mdActRow('link', 'Fiche Steam', 'md-steam', h('div', { class: 'md-act-s', id: 'md-steam-status' }, status), side);
+  }
+
+  function mdPane(g) {
+    const launchers = F.launchersOf(g);
+    const choice = playChoice(g);
+    const installed = F.isInstalled(g);
+    const updIdx = installed ? F.updateIndex(g) : -1;
+    const total = F.gameHours(g);
+    const last = F.lastPlayedAt(g);
+    const people = (S.settings && S.settings.steamPeople) || {};
+    const ownerId = F.familyOwnerOf(g);
+    const ownerName = ownerId ? (people[ownerId] || '') : '';
+    const sg = F.sagaInfo(S.games, g);
+    const saga = sg && (sg.collection || g.sagaName) ? sg : null;
+    const upd = installed && F.updateAvailable(g);
+
+    // 1. la grande image, avec le titre et les pastilles dessus
+    const badges = launchers.map(l => h('span', { class: 'badge' }, h('span', { class: 'dot', style: 'background:' + dotColor(l) }), h('span', null, l)));
+    if (installed) badges.push(h('span', { class: 'pill ok', id: 'md-b-inst' }, 'Installé'));
+    if (upd) badges.push(h('span', { class: 'pill update', id: 'md-b-upd' }, 'Mise à jour disponible'));
+    if (F.isFamily(g)) badges.push(h('span', { class: 'pill family', id: 'md-b-family' }, 'Steam Famille' + (ownerName ? ' · ' + ownerName : '')));
+    const hero = h('div', { class: 'md-hero', id: 'md-hero', 'data-bg': 'none', role: 'img', 'aria-label': 'Image de ' + g.title },
+      h('div', { class: 'md-hero-shade' }),
+      h('div', { class: 'md-hero-text' }, h('h2', { class: 'md-hero-title display', id: 'md-title' }, g.title), h('div', { class: 'md-hero-badges' }, badges)));
+
+    // 2. Jouer / Installer, favori, catégories, « … », et trois repères à droite
+    const play = choice
+      ? h('button', { type: 'button', class: 'md-play' + (choice.mode === 'play' ? '' : ' install'), id: 'md-play', title: choice.label, onclick: () => doLaunch(g, choice.index, choice.mode) },
+        icon(choice.mode === 'play' ? 'play' : 'down', 18), choice.mode === 'play' ? 'Jouer' : 'Installer')
+      : h('button', { type: 'button', class: 'md-play none', id: 'md-play', disabled: true, title: 'Indique le fichier à lancer avec « Modifier les infos ».' }, 'Lancement non configuré');
+    const stat = (k, v, id, title) => h('div', { class: 'md-stat' }, h('div', { class: 'md-stat-k' }, k), h('div', { class: 'md-stat-v', id, title: title || null }, v));
+    const sizeHit = installed ? MD.size.get(g.id) : null;
+    const actions = h('div', { class: 'md-actions' },
+      play,
+      updIdx >= 0 ? h('button', { type: 'button', class: 'md-ico md-upd', id: 'md-upd', title: 'Mettre à jour : ouvre ' + g.sources[updIdx].launcher, 'aria-label': 'Mettre à jour ' + g.title + ' (ouvre ' + g.sources[updIdx].launcher + ')', onclick: () => doUpdate(g, updIdx) }, icon('sync', 20)) : null,
+      h('button', {
+        type: 'button', class: 'md-ico md-fav' + (g.favorite ? ' on' : ''), id: 'md-fav', 'aria-pressed': g.favorite ? 'true' : 'false',
+        title: g.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris', 'aria-label': (g.favorite ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') + g.title,
+        onclick: (e) => setFavorite(g, e.currentTarget)
+      }, icon('star', 20)),
+      h('button', {
+        type: 'button', class: 'md-ico md-cat' + ((g.userCats || []).length ? ' on' : ''), id: 'md-cat', 'aria-haspopup': 'true', title: 'Mes catégories', 'aria-label': 'Mes catégories : ' + g.title,
+        onclick: (e) => openCatPop(g, e.currentTarget)
+      }, icon('layers', 20)),
+      h('button', { type: 'button', class: 'md-ico', id: 'md-more', 'aria-haspopup': 'menu', title: 'Plus d\'actions', 'aria-label': 'Plus d\'actions : ' + g.title, onclick: (e) => openMdMenu(g, e.currentTarget) }, icon('dots', 20)),
+      h('div', { class: 'md-stats' },
+        stat('État', installed ? (upd ? 'Mise à jour disponible' : 'Installé') : 'Non installé', 'md-s-state'),
+        stat('Dernière partie', last ? upFirst(ago(last)) : 'Jamais', 'md-s-last'),
+        stat('Taille sur le disque', installed ? (sizeHit ? sizeHit.text : 'calcul…') : '—', 'md-s-size', sizeHit ? sizeHit.title : '')));
+
+    // 3. Activité : temps de jeu, succès (progression + dernier obtenu), fiche Steam
+    const played = g.sources.filter(s => F.sourceHours(s) > 0);
+    const timeBody = h('div', { class: 'md-act-body' },
+      h('div', { class: 'md-act-s', id: 'md-time' }, icon('clock', 14), total > 0 ? fmtHours(total) : 'Jamais joué',
+        played.length > 1 ? ' (' + played.map(s => s.launcher + ' ' + fmtHours(F.sourceHours(s))).join(' · ') + ')' : null),
+      last ? h('div', { class: 'md-act-s' }, 'Dernière partie : ' + ago(last)) : null);
+    const activity = h('section', { class: 'md-sec md-activity', 'aria-labelledby': 'md-h-act' },
+      h('h3', { class: 'md-h', id: 'md-h-act' }, 'Activité'),
+      h('div', { class: 'md-card' }, mdActRow('pad', 'Temps de jeu total', 'md-act-time', timeBody), mdAchRow(g), mdSteamRow(g)));
+
+    // 4. Détails
+    const kv = (k, v, id) => (v ? h('div', { class: 'md-kv' }, h('span', { class: 'md-k' }, k), h('span', { class: 'md-v', id }, v)) : null);
+    const details = h('section', { class: 'md-sec md-details', 'aria-labelledby': 'md-h-det' },
+      h('h3', { class: 'md-h', id: 'md-h-det' }, 'Détails'),
+      h('div', { class: 'md-card' },
+        kv('Plateformes', launchers.join(', '), 'md-d-plat'),
+        kv('Développeur', (g.developers || []).join(', ') || '—', 'md-d-dev'),
+        kv('Éditeur', (g.publishers || []).join(', '), 'md-d-pub'),
+        kv('Date de sortie', g.releaseDate || '—', 'md-d-rel'),
+        kv('Genres', (g.genres || []).join(', '), 'md-d-genres'),
+        kv('Saga', saga ? saga.name + (saga.collection ? ' (' + saga.position + ' sur ' + saga.of + ')' : '') : '', 'md-d-saga'),
+        kv('Catégories', F.categoriesOf(g).join(', '), 'md-d-cats')));
+
+    const about = g.description ? h('section', { class: 'md-sec md-about', 'aria-labelledby': 'md-h-about' },
+      h('h3', { class: 'md-h', id: 'md-h-about' }, 'À propos'),
+      h('p', { class: 'md-about-txt', id: 'md-about' }, g.description),
+      h('button', { type: 'button', class: 'link-btn', id: 'md-full', onclick: () => openGame(g.id) }, 'Ouvrir la fiche complète')) : null;
+
+    return h('div', { class: 'md-pane', id: 'md-pane', 'data-id': g.id }, hero, actions, about, h('div', { class: 'md-cols' }, activity, details));
+  }
+
+  // L'élément d'un jeu selon la façon d'afficher choisie, et la grille complète.
+  // « Panorama » : la liste + grande fiche dans la Bibliothèque ; dans les Collections (pas de place pour une fiche à côté), les lignes de la « Liste ».
+  const itemFor = (g) => {
+    const vm = viewModeId();
+    if (vm === 'jaquettes') return card(g);
+    if (vm === 'details') return S.view === 'library' ? mdRow(g) : listRow(g, 'liste');
+    return listRow(g, vm);
+  };
+  function gameGrid(items) {
+    const vm = viewModeId();
+    if (vm === 'details' && S.view === 'library') return [mdLayout(items)];
+    const shown = vm === 'details' ? 'liste' : vm;
+    return [h('div', { class: 'grid', id: 'grid', 'data-dens': densityId(), 'data-vm': shown, role: vm === 'jaquettes' ? null : 'list', 'aria-label': vm === 'jaquettes' ? null : 'Jeux' }, items.map(itemFor))];
+  }
+
+  function card(g) {
+    const launchers = F.launchersOf(g);
+    const choice = playChoice(g);
+    const installed = F.isInstalled(g);
+    const updIdx = installed ? F.updateIndex(g) : -1;   // bouton « Mettre à jour » : seulement un jeu installé dont le launcher sait s'ouvrir
+    const cover = coverNode(g, 'cover');
+    if (launchers.length > 1) cover.appendChild(h('span', { class: 'badge-dup' }, 'Sur ' + launchers.length + ' launchers'));
+    if (installed) cover.appendChild(h('span', { class: 'inst-dot', title: 'Installé', role: 'img', 'aria-label': 'Installé' }));
+    if (installed && F.updateAvailable(g)) cover.appendChild(h('span', { class: 'upd-dot', title: 'Mise à jour disponible : à télécharger et à installer', role: 'img', 'aria-label': 'Mise à jour disponible' }, icon('down', 14)));
+    const open = () => openGame(g.id);
+    const favBtn = h('button', {
+      type: 'button', class: 'fav-star' + (g.favorite ? ' on' : ''), 'aria-pressed': g.favorite ? 'true' : 'false',
+      title: g.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
+      'aria-label': (g.favorite ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') + g.title,
+      onclick: (e) => { e.stopPropagation(); setFavorite(g, e.currentTarget); }
+    }, icon('star', 18));
+    return h('div', { class: 'card' + (installed ? ' installed' : ''), 'data-id': g.id },
+      h('div', { style: 'position:relative' },
+        h('button', { type: 'button', class: 'card-open', 'aria-label': g.title, onclick: open }, cover),
+        favBtn,
+        h('button', {
+          type: 'button', class: 'quick-cat' + ((g.userCats || []).length ? ' on' : ''), 'aria-haspopup': 'true',
+          title: 'Mes catégories', 'aria-label': 'Mes catégories : ' + g.title,
+          onclick: (e) => { e.stopPropagation(); openCatPop(g, e.currentTarget); }
+        }, icon('layers', 17)),
+        choice ? h('button', {
+          type: 'button', class: 'quick-act ' + (choice.mode === 'play' ? 'q-play' : 'q-install') + (updIdx >= 0 ? ' has-upd' : ''), 'aria-label': (choice.mode === 'play' ? 'Lancer ' : 'Installer ') + g.title,
+          onclick: (e) => { e.stopPropagation(); doLaunch(g, choice.index, choice.mode); }
+        }, icon(choice.mode === 'play' ? 'play' : 'down', 16), h('span', null, choice.mode === 'play' ? 'Lancer' : 'Installer')) : null,
+        updIdx >= 0 ? h('button', {
+          type: 'button', class: 'quick-upd', 'aria-label': 'Mettre à jour ' + g.title + ' (ouvre ' + g.sources[updIdx].launcher + ')',
+          title: 'Mettre à jour : ouvre ' + g.sources[updIdx].launcher,
+          onclick: (e) => { e.stopPropagation(); doUpdate(g, updIdx); }
+        }, icon('sync', 16)) : null),
+      h('div', { style: 'display:flex;flex-direction:column;gap:6px;cursor:pointer', onclick: open },
+        h('div', { class: 'card-title' }, g.title),
+        h('div', { class: 'card-genres' }, (g.genres || []).slice(0, 3).join(' · ')),
+        h('div', { class: 'badges' }, launchers.map(l => h('span', { class: 'badge' }, h('span', { class: 'dot', style: 'background:' + dotColor(l) }), h('span', null, l)))),
+        h('div', { class: 'card-meta' },
+          g.favorite ? h('span', { 'aria-label': 'Favori', style: 'color:var(--accent-text)' }, '★') : null,
+          h('span', null, F.gameHours(g) > 0 ? fmtHours(F.gameHours(g)) : 'Jamais joué'),
+          installed ? h('span', null, '· Installé') : null)));
+  }
+
+  function renderGrid(list) {
+    const wrap = $('#grid-wrap');
+    clear(wrap);
+    if (!list.length) {
+      let msg = 'Aucun jeu ne correspond à ces filtres.';
+      if (S.filter.favOnly && !S.games.some(g => g.favorite)) {
+        msg = 'Aucun favori pour l\'instant. Ouvre la fiche d\'un jeu et appuie sur « Ajouter aux favoris ».';
+      } else if (S.filter.recentOnly && !S.games.some(g => F.isRecent(g))) {
+        msg = 'Aucun jeu installé déjà lancé pour l\'instant. La date de dernière partie vient de Steam, de ton import Playnite, ou de tes lancements depuis l\'application ; un jeu désinstallé n\'apparaît plus ici.';
+      }
+      wrap.appendChild(h('div', { class: 'empty' }, h('div', null, msg),
+        F.activeCount(S.filter) || S.filter.query ? h('button', { type: 'button', class: 'btn', onclick: resetFilters }, 'Réinitialiser les filtres') : null));
+      return;
+    }
+    const shown = list.slice(0, S.visible);
+    gameGrid(shown).forEach(n => wrap.appendChild(n));
+    wireMore(wrap, list, shown.length);
+  }
+
+  // Défilement continu : la grille n'affiche d'abord que PAGE_SIZE jeux ; quand on approche de la fin (environ deux écrans avant),
+  // les suivants sont ajoutés à la suite, sans redessiner ceux qui sont déjà là. Les jaquettes d'après sont chargées en avance, au calme.
+  const PRELOAD_NEXT = 24;
+  function scrollRootOf(el) {
+    for (let p = el && el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const o = getComputedStyle(p).overflowY;
+      if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p;
+    }
+    return null;
+  }
+  function wireMore(host, list, shownCount) {
+    if (S.moreIO) { S.moreIO.disconnect(); S.moreIO = null; }
+    const old = host.querySelector('.more-sentinel');
+    if (old) old.remove();
+    if (list.length <= shownCount) return;
+    const sentinel = h('div', { class: 'more-sentinel', id: 'grid-sentinel', 'aria-hidden': 'true' },
+      h('span', { class: 'more-count' }, (list.length - shownCount) + ' jeux de plus en défilant…'));
+    host.appendChild(sentinel);
+    const warm = (from) => {   // jaquettes des jeux suivants : on les charge pendant que le processeur est libre
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+      idle(() => {
+        for (const g of list.slice(from, from + PRELOAD_NEXT)) {
+          const u = [g.cover, g.coverFallback, g.meta && g.meta.header].find(x => typeof x === 'string' && /^https:\/\//.test(x));
+          if (u) { const im = new Image(); im.decoding = 'async'; im.src = u; }
+        }
+      });
+    };
+    const more = () => {
+      const grid = host.querySelector('#grid');
+      if (!grid) return false;
+      const have = grid.children.length;
+      if (have >= list.length) return false;
+      const frag = document.createDocumentFragment();
+      list.slice(have, have + PAGE_SIZE).forEach(g => frag.appendChild(itemFor(g)));
+      grid.appendChild(frag);
+      S.visible = grid.children.length;
+      if (S.visible >= list.length) { sentinel.remove(); if (S.moreIO) { S.moreIO.disconnect(); S.moreIO = null; } return false; }
+      sentinel.firstChild.textContent = (list.length - S.visible) + ' jeux de plus en défilant…';
+      warm(S.visible);
+      return true;
+    };
+    if (typeof IntersectionObserver !== 'function') {   // filet de sécurité (ne devrait pas arriver sous Electron)
+      sentinel.appendChild(h('button', { type: 'button', class: 'btn', id: 'btn-more', onclick: () => { if (!more()) sentinel.remove(); } }, 'Afficher plus'));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      if (more() && S.moreIO === io) { io.unobserve(sentinel); io.observe(sentinel); }   // l'écran est grand : on revérifie tout de suite s'il en faut encore
+    }, { root: scrollRootOf(sentinel), rootMargin: '0px 0px 1400px 0px' });
+    S.moreIO = io;
+    io.observe(sentinel);
+    warm(shownCount);
+  }
+
+  function resetFilters() {
+    S.filter = F.blankFilter();
+    S.visible = PAGE_SIZE;
+    const q = $('#q');
+    if (q) q.value = '';
+    updateLibrary();
+  }
+
+  // ----- Les tris -----
+
+  const SORTS = [['played', 'Lancés récemment'], ['az', 'Nom (A–Z)'], ['long', 'Temps de jeu (décroissant)'],
+    ['release', 'Date de sortie (récents d\'abord)'], ['releaseasc', 'Date de sortie (anciens d\'abord)'], ['added', 'Ajoutés récemment']];
+
+  // ---------- Fiche d'un jeu ----------
+
+  function openGame(id) {
+    S.detailId = id;
+    S.detailFrom = S.view === 'collections' ? 'collections' : 'library';   // le bouton « Retour » de la fiche revient d'où on vient
+    showView('game');
+  }
+
+  function renderDetail() {
+    const main = $('#main');
+    const g = S.games.find(x => x.id === S.detailId);
+    if (!g) { showView('library', { silent: true }); return; }
+    const launchers = F.launchersOf(g);
+    const choice = playChoice(g);
+    const storeIdx = g.sources.findIndex(s => steamId(s) || !!s.storeUrl);
+    const total = F.gameHours(g);
+
+    main.appendChild(h('div', { class: 'row', style: 'justify-content:space-between' },
+      h('button', { type: 'button', class: 'back', id: 'btn-back', onclick: () => showView(S.detailFrom || 'library') }, icon('back', 18), S.detailFrom === 'collections' ? 'Collections' : 'Bibliothèque')));
+
+    const sub = [(g.developers || []).join(', '), g.releaseDate, (g.genres || []).join(', ')].filter(Boolean).join(' · ');
+    main.appendChild(h('section', { class: 'detail-top' },
+      coverNode(g, 'detail-cover'),
+      h('div', { class: 'detail-info' },
+        h('div', null, h('h1', { class: 'display', id: 'game-title' }, g.title),
+          sub ? h('p', { class: 'sub', style: 'font-size:15px;margin-top:6px' }, sub) : null),
+        h('div', { class: 'row' },
+          choice
+            ? h('button', { type: 'button', class: 'btn primary', id: 'btn-play', onclick: () => doLaunch(g, choice.index, choice.mode) }, choice.label)
+            : h('button', { type: 'button', class: 'btn', disabled: true, title: 'Indique le fichier à lancer avec « Modifier les infos ».' }, 'Lancement non configuré'),
+          storeIdx >= 0 ? h('button', { type: 'button', class: 'btn', id: 'btn-store', onclick: () => openStorePage(g, storeIdx) }, 'Ouvrir la page boutique') : null,
+          h('button', { type: 'button', class: 'btn', id: 'btn-edit', onclick: () => openEditModal(g) }, 'Modifier les infos'),
+          h('button', {
+            type: 'button', class: 'btn' + (g.favorite ? ' soft-on' : ''), id: 'btn-fav', 'aria-pressed': g.favorite ? 'true' : 'false',
+            onclick: async () => { await call('updateGame', g.id, { favorite: !g.favorite }); await refresh(); }
+          }, g.favorite ? '★ Dans mes favoris' : '☆ Ajouter aux favoris')),
+        launchers.length > 1 ? h('div', { class: 'dup-banner' }, 'Doublon détecté · présent sur ' + launchers.length + ' launchers') : null,
+        h('div', { class: 'pills' }, h('span', { class: 'lbl' }, 'Catégories'),
+          F.categoriesOf(g).length ? F.categoriesOf(g).map(c => h('span', { class: 'pill' }, c)) : h('span', { class: 'status-line' }, 'Aucune')),
+        userCatsRow(g),
+        h('div', { class: 'sources' }, g.sources.map((src, i) => sourceRow(g, src, i))))));
+
+    const meta = (k, v, id) => h('div', null, h('div', { class: 'k' }, k), h('div', Object.assign({ class: 'v' }, id ? { id } : {}), v || '—'));
+    const dayFr = (iso) => { const d = iso ? new Date(iso) : null; return d && !isNaN(d.getTime()) ? d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
+    // Pastilles sous « À propos » : provenance Steam Famille, saga.
+    const badges = [];
+    const people = (S.settings && S.settings.steamPeople) || {};
+    const ownerId = F.familyOwnerOf(g);
+    const ownerName = ownerId ? (people[ownerId] || '') : '';
+    if (F.updateAvailable(g)) badges.push(h('span', { class: 'pill update', id: 'badge-update', title: 'Steam a une nouvelle version de ce jeu : elle se télécharge depuis Steam (détecté d\'après les fichiers de Steam sur ce PC).' }, 'Mise à jour disponible'));
+    if (F.isFamily(g)) badges.push(h('span', { class: 'pill family', id: 'badge-family', title: 'Jeu partagé par la bibliothèque familiale Steam : tu y joues sans le posséder.' }, 'Steam Famille' + (ownerName ? ' · ' + ownerName : '')));
+    // Saga : saisie à la main, ou reconnue toute seule (liste intégrée / titre) quand elle réunit au moins deux jeux de la bibliothèque.
+    const sg = F.sagaInfo(S.games, g);
+    const sagaShown = sg && (sg.collection || g.sagaName) ? sg : null;
+    const sagaText = !sagaShown ? '' : sagaShown.name + (sagaShown.collection ? ' · ' + sagaShown.position + ' / ' + sagaShown.of : '');
+    if (sagaShown) badges.push(h('span', { class: 'pill saga', id: 'badge-saga', title: sagaShown.source === 'manuel' ? 'Saga choisie par toi.' : 'Saga reconnue automatiquement (modifiable dans « Modifier »).' }, 'Saga : ' + sagaText));
+    main.appendChild(h('section', { class: 'detail-cols' },
+      h('div', { class: 'detail-main' },
+        h('div', { class: 'about' }, h('h2', { class: 'display' }, 'À propos'),
+          badges.length ? h('div', { class: 'pills about-badges' }, badges) : null,
+          h('p', null, g.description || 'Pas de description pour l\'instant. Elle sera récupérée depuis Steam après une synchronisation, ou tu peux l\'écrire toi-même (« Modifier les infos »).')),
+        achievementsPanel(g),
+        g.notes ? h('div', { class: 'panel' }, h('h2', { class: 'display' }, 'Mes notes'), h('p', { class: 'note', style: 'font-size:14px;color:var(--text2);white-space:pre-wrap' }, g.notes)) : null,
+        h('p', { class: 'note' }, 'Tout est modifiable à la main. Les informations viennent de ta bibliothèque et de la boutique Steam.')),
+      h('div', { class: 'detail-side' },
+        h('div', { class: 'panel' },
+          h('h2', { class: 'display' }, 'Temps de jeu'),
+          h('div', { class: 'bigtime display' }, fmtHours(total)),
+          total > 0 ? h('div', { class: 'bar', role: 'img', 'aria-label': 'Répartition du temps de jeu par launcher' },
+            g.sources.filter(s => F.sourceHours(s) > 0).map(s => h('div', { style: 'width:' + (F.sourceHours(s) / total * 100).toFixed(1) + '%;background:' + dotColor(s.launcher) }))) : null,
+          h('div', { class: 'legend' }, g.sources.map(s => h('span', null, s.launcher + ' · ' + fmtHours(F.sourceHours(s))))),
+          h('div', { class: 'status-line' }, F.lastPlayedAt(g) ? 'Dernière partie : ' + ago(F.lastPlayedAt(g)) : 'Pas encore joué.')),
+        h('div', { class: 'panel', id: 'info-panel' }, h('h2', { class: 'display' }, 'Informations'), h('div', { class: 'meta-grid meta-side' },
+          meta('Développeur', (g.developers || []).join(', ')), meta('Éditeur', (g.publishers || []).join(', ')),
+          meta('Sortie', g.releaseDate),
+          meta('Acheté le', dayFr(g.purchasedAt), 'meta-purchased'),
+          meta('Ajouté le', dayFr(F.acquiredOf(g)), 'meta-added'),   // date d'ajout chez le launcher ; « — » quand il ne la donne pas
+          ownerRow(g, people, ownerId, ownerName),
+          meta('Genres', (g.genres || []).join(', ')),
+          sagaShown ? meta('Saga', sagaShown.name + (sagaShown.collection ? ' (' + sagaShown.position + ' sur ' + sagaShown.of + ')' : '')) : null)),
+        steamLinkPanel(g),
+        h('button', {
+          type: 'button', class: 'btn danger', id: 'btn-delete',
+          onclick: async () => {
+            const ok = await confirmModal('Retirer ce jeu de la bibliothèque ?', '« ' + g.title + ' » disparaît d’Omni Gaming. Le jeu n\'est pas désinstallé de ton ordinateur et reste dans ton launcher.', 'Retirer', true);
+            if (!ok) return;
+            await call('removeGame', g.id);
+            await refresh();
+            showView('library', { silent: true });
+            toast('« ' + g.title + ' » retiré de la bibliothèque.');
+          }
+        }, 'Retirer de la bibliothèque'))));
+  }
+
+  // Fiche Steam du jeu : les infos (image, genres, modes) d'un jeu qui ne vient pas de Steam sont cherchées dans la boutique Steam
+  // (la même source que SteamDB, sans l'aspirer). Quand le nom diffère trop, on colle ici le numéro ou le lien SteamDB / Steam du jeu.
+  function steamLinkPanel(g) {
+    const fromSteam = g.sources.some(steamId);
+    const linked = fromSteam ? String((g.sources.find(steamId) || {}).externalId || '') : String((g.meta && g.meta.matchedSteamId) || '');
+    const input = h('input', { id: 'steam-link', class: 'input', value: fromSteam ? '' : linked, placeholder: 'Numéro (39210) ou lien SteamDB / Steam', autocomplete: 'off', 'aria-label': 'Fiche Steam du jeu' });
+    const apply = async () => {
+      btn.disabled = true;
+      const r = await call('linkSteamApp', g.id, input.value);
+      btn.disabled = false;
+      toast(r.message || (r.ok ? 'Fait.' : 'Impossible.'), !r.ok);
+      if (r.ok) await refresh();
+    };
+    const btn = h('button', { type: 'button', class: 'btn', id: 'steam-link-apply', onclick: apply }, linked ? 'Mettre à jour' : 'Lier');
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+    return h('div', { class: 'panel', id: 'steam-panel' },
+      h('h2', { class: 'display' }, 'Fiche Steam'),
+      h('div', { class: 'status-line', id: 'steam-status' }, linked ? 'Numéro Steam : ' + linked + (fromSteam ? ' (ce jeu vient de Steam)' : '') : 'Pas encore reliée : la recherche automatique n\'a rien trouvé de sûr (ou n\'a pas encore tourné).'),
+      fromSteam ? null : h('div', { class: 'input-row' }, input, btn),
+      fromSteam ? null : h('div', { class: 'hint note' }, 'Image, genres, modes de jeu et description viennent de cette fiche. Tes sources et tes modifications ne bougent pas. Champ vide + « Mettre à jour » : retire le lien.'),
+      linked ? h('button', {
+        type: 'button', class: 'btn', id: 'btn-steamdb',
+        onclick: async () => { const r = await call('openSteamDb', g.id); if (!r.ok) toast(r.message, true); }
+      }, 'Voir sur SteamDB') : null);
+  }
+
+  // Succès, affichés d'office dans la fiche. Steam : chargés tout seuls à l'ouverture (puis une fois par jour), avec la liste détaillée
+  // (obtenus / non obtenus, comme dans Steam). les autres launchers : nombres repris tels quels s'ils existent déjà dans la bibliothèque.
+  const ACH_DAY = 24 * 3600 * 1000;
+
+  // quiet : pour la fiche rapide de la Bibliothèque — on relit l'état sans redessiner toute la liste, puis on redessine seulement la fiche de droite.
+  async function loadSteamAchievements(gameId, idx, manual, quiet) {
+    const key = gameId + ':' + idx;
+    if (S.ach[key] && S.ach[key].state === 'loading') return;
+    S.ach[key] = { state: 'loading' };
+    if (manual) { rerenderAch(gameId); mdRepaintIf(gameId); }
+    let r;
+    try { r = await call('loadAchievements', gameId, idx); } catch (e) { r = { ok: false, message: 'Succès indisponibles.' }; }
+    if (r && r.ok) delete S.ach[key];
+    else if (r && r.none) delete S.ach[key];   // le jeu n'a pas de succès : noté côté données, rien à afficher
+    else S.ach[key] = { state: 'failed', message: (r && r.message) || 'Succès indisponibles.' };
+    if (quiet && S.view === 'library') { applyState(await call('getState')); mdRepaintIf(gameId); return; }
+    await refresh();
+  }
+
+  function rerenderAch(gameId) {
+    if (S.view !== 'game' || S.detailId !== gameId) return;
+    const old = $('#ach-panel');
+    const g = S.games.find(x => x.id === gameId);
+    const fresh = g ? achievementsPanel(g, true) : null;
+    if (old && fresh) old.replaceWith(fresh);
+  }
+
+  // « Comment le débloquer » : pour un succès pas encore obtenu, la description (qui dit comment l'obtenir) est floue tant qu'on n'a pas
+  // cliqué dessus (spoiler). Un vrai bouton, donc aussi utilisable à la manette (A / Entrée / Espace).
+  function spoilerTip(text) {
+    const hint = h('span', { class: 'ach-hint', 'aria-hidden': 'true' }, 'Comment le débloquer ? (spoiler)');
+    const desc = h('span', { class: 'ach-desc' }, text);
+    const b = h('button', { type: 'button', class: 'ach-tip', 'aria-expanded': 'false', 'aria-label': 'Astuce masquée : appuyer pour voir comment débloquer ce succès' }, desc, hint);
+    const set = (on) => {
+      b.classList.toggle('revealed', on);
+      b.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', 'Astuce masquée : appuyer pour voir comment débloquer ce succès');
+    };
+    b.addEventListener('click', () => set(!b.classList.contains('revealed')));
+    b._set = set;
+    return b;
+  }
+
+  function achievementItem(x) {
+    const when = x.done && x.at ? new Date(x.at * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    let desc;
+    if (x.done) desc = h('div', { class: 'ach-desc' }, x.desc || '');
+    else if (x.desc) desc = spoilerTip(x.desc);
+    else desc = h('div', { class: 'ach-desc' }, 'Succès caché : Steam n\'en donne pas la description tant qu\'il n\'est pas obtenu.');
+    return h('li', { class: 'ach-item' + (x.done ? ' on' : ''), 'data-done': x.done ? '1' : '0' },
+      x.icon ? h('img', { src: x.icon, alt: '', width: 48, height: 48, loading: 'lazy', onerror: (e) => e.target.replaceWith(h('span', { class: 'ach-ph', 'aria-hidden': 'true' })) }) : h('span', { class: 'ach-ph', 'aria-hidden': 'true' }),
+      h('div', { class: 'ach-txt' },
+        h('div', { class: 'ach-name' }, x.name),
+        desc,
+        when ? h('div', { class: 'ach-when' }, 'Obtenu le ' + when) : null));
+  }
+
+  function achievementList(a) {
+    const done = a.list.filter(x => x.done);
+    const todo = a.list.filter(x => !x.done);
+    const todoUl = todo.length ? h('ul', { class: 'ach-list', id: 'ach-todo' }, todo.map(achievementItem)) : null;
+    let all = false;
+    const toggle = h('button', { type: 'button', class: 'btn small', id: 'ach-reveal-all' }, 'Tout révéler');
+    toggle.addEventListener('click', () => {
+      all = !all;
+      todoUl.querySelectorAll('.ach-tip').forEach(b => b._set(all));
+      toggle.textContent = all ? 'Tout masquer' : 'Tout révéler';
+    });
+    const hasTips = todo.some(x => x.desc);
+    return h('div', { class: 'ach-lists' },
+      done.length ? h('h3', { class: 'ach-h' }, 'Obtenus (' + done.length + ')') : null,
+      done.length ? h('ul', { class: 'ach-list', id: 'ach-done' }, done.map(achievementItem)) : null,
+      todo.length ? h('div', { class: 'ach-head' }, h('h3', { class: 'ach-h' }, 'Non obtenus (' + todo.length + ')'), hasTips ? toggle : null) : null,
+      todoUl,
+      a.list.length < a.total ? h('div', { class: 'status-line' }, 'Liste limitée aux ' + a.list.length + ' premiers succès sur ' + a.total + '.') : null);
+  }
+
+  // État des succès d'un jeu (partagé avec la fiche du mode console) : sources qui en ont, chargement Steam en cours / échoué, données à rafraîchir.
+  function achState(g) {
+    const steamIdx = g.sources.findIndex(s => s.launcher === 'Steam' && /^\d+$/.test(String(s.externalId || '')));
+    const steamSrc = steamIdx >= 0 ? g.sources[steamIdx] : null;
+    const sa = steamSrc && steamSrc.achievements;
+    const age = sa && sa.fetchedAt ? Date.now() - sa.fetchedAt : Infinity;
+    const noneMark = !!(sa && sa.total === 0 && age < 7 * ACH_DAY);          // vérifié : ce jeu n'a pas de succès
+    const stale = !!steamSrc && !noneMark && !(sa && sa.total > 0 && age < ACH_DAY && sa.lang === 'fr');   // sans la marque « fr » : lus avant la 0.24, peut-être en anglais
+    const key = g.id + ':' + steamIdx;
+    const st = S.ach[key];
+    const withAch = g.sources.filter(s => s.achievements && s.achievements.total > 0);
+    const loading = !!steamSrc && stale && (!st || st.state === 'loading');
+    return { steamIdx, steamSrc, noneMark, stale, key, st, withAch, loading };
+  }
+
+  function achievementsPanel(g, noAuto) {
+    const { steamIdx, steamSrc, noneMark, stale, st, withAch, loading } = achState(g);
+    if (stale && !st && !noAuto && !S.console) setTimeout(() => loadSteamAchievements(g.id, steamIdx, false), 0);
+    if (!withAch.length && (noneMark || !steamSrc)) return null;
+    const blocks = withAch.map(s => {
+      const a = s.achievements;
+      const pct = Math.round(a.unlocked / a.total * 100);
+      return h('div', { class: 'ach-row', 'data-ach': s.launcher },
+        h('div', { class: 'ach-line' }, h('span', null, withAch.length > 1 || !a.list ? s.launcher : 'Progression'), h('span', { class: 'ach-count' }, a.unlocked + ' / ' + a.total + ' (' + pct + ' %)')),
+        h('div', { class: 'bar', role: 'img', 'aria-label': 'Succès ' + s.launcher + ' : ' + pct + ' %' }, h('div', { style: 'width:' + pct + '%;background:' + dotColor(s.launcher) })),
+        a.totalScore ? h('div', { class: 'status-line' }, 'Gamerscore ' + a.score + ' / ' + a.totalScore) : null,
+        a.list && a.list.length ? achievementList(a) : null);
+    });
+    let note = null;
+    if (!withAch.length && loading) note = h('div', { class: 'status-line', id: 'ach-state', 'aria-live': 'polite' }, 'Chargement des succès depuis Steam…');
+    else if (!withAch.length && st && st.state === 'failed') note = h('div', { class: 'status-line', id: 'ach-state', 'aria-live': 'polite' }, st.message);
+    const more = steamSrc && !noneMark && !(loading && !withAch.length) && (st && st.state === 'failed' || withAch.some(s => s.launcher === 'Steam'))
+      ? h('div', { class: 'row' }, h('button', {
+        type: 'button', class: 'link-btn', id: 'btn-ach-load', disabled: !!(st && st.state === 'loading'),
+        onclick: (e) => { e.currentTarget.disabled = true; loadSteamAchievements(g.id, steamIdx, true); }
+      }, st && st.state === 'failed' && !withAch.length ? 'Réessayer' : 'Actualiser les succès'))
+      : null;
+    return h('div', { class: 'panel', id: 'ach-panel' }, h('h2', { class: 'display' }, 'Succès'), note, blocks, st && st.state === 'failed' && withAch.length ? h('div', { class: 'status-line' }, 'Mise à jour impossible : ' + st.message) : null, more);
+  }
+
+  function sourceRow(g, src, i) {
+    const status = [F.sourceHours(src) > 0 ? fmtHours(F.sourceHours(src)) + ' de jeu' : 'Jamais joué', src.installed ? 'Installé' : 'Non installé'].join(' · ');
+    return h('div', { class: 'source' },
+      h('span', { class: 'dot', style: 'background:' + dotColor(src.launcher) }),
+      h('span', { class: 'nm' }, src.launcher),
+      h('span', { class: 'st' }, status),
+      canLaunch(src) ? h('button', { type: 'button', class: 'btn small', onclick: () => doLaunch(g, i, 'play') }, 'Lancer') : null,
+      canInstall(src) ? h('button', { type: 'button', class: 'btn small', onclick: () => doLaunch(g, i, 'install') }, 'Installer') : null,
+      canUninstall(src) ? h('button', { type: 'button', class: 'btn small', onclick: () => doUninstall(g, i) }, 'Désinstaller') : null,
+      h('button', {
+        type: 'button', class: 'link-btn',
+        onclick: async () => {
+          const ok = await confirmModal('Retirer cette source ?', 'La ligne « ' + src.launcher + ' » est retirée de ce jeu. Rien n\'est désinstallé.', 'Retirer', true);
+          if (!ok) return;
+          await call('removeSource', g.id, i);
+          await refresh();
+        }
+      }, 'Retirer'));
+  }
+
+  function field(label, control, hint, forId) {
+    return h('div', { class: 'field' }, h('label', { for: forId }, label), control, hint ? h('div', { class: 'hint' }, hint) : null);
+  }
+
+  function openEditModal(g) {
+    const inp = (id, value, ph) => h('input', { id, class: 'input', value: value || '', placeholder: ph || '', autocomplete: 'off' });
+    const title = inp('e-title', g.title);
+    const genres = inp('e-genres', (g.genres || []).join(', '));
+    const cats = inp('e-cats', (g.categories || []).join(', '));
+    const desc = h('textarea', { id: 'e-desc', class: 'textarea', value: g.description || '' });
+    const notes = h('textarea', { id: 'e-notes', class: 'textarea', value: g.notes || '', placeholder: 'Pense-bête personnel…' });
+    const devs = inp('e-devs', (g.developers || []).join(', '), 'Studio(s)');
+    const pubs = inp('e-pubs', (g.publishers || []).join(', '));
+    const release = inp('e-release', g.releaseDate || '', 'Par exemple : 12 mars 2026');
+    const purchased = h('input', { id: 'e-purchased', class: 'input', type: 'date', value: g.purchasedAt || '' });
+    const detected = F.sagaInfo(S.games, g);
+    const saga = inp('e-saga', g.sagaName || '', detected && detected.collection && detected.source !== 'manuel' ? 'Reconnue : ' + detected.name : 'Par exemple : The Legend of Zelda');
+    const srcEls = g.sources.map((src, i) => {
+      const hours = h('input', { id: 'e-hours-' + i, class: 'input', value: String(src.hours || 0), inputmode: 'decimal' });
+      const exe = h('input', { id: 'e-exe-' + i, class: 'input', value: src.exe || '', placeholder: steamId(src) ? 'Géré par Steam (rien à indiquer)' : 'Chemin du fichier à lancer' });
+      const args = h('input', { id: 'e-args-' + i, class: 'input', value: src.args || '', placeholder: 'Options de lancement (facultatif)' });
+      const browse = h('button', {
+        type: 'button', class: 'btn small', id: 'e-browse-' + i,
+        onclick: async () => { const r = await call('pickExe'); if (r.ok) exe.value = r.path; }
+      }, 'Parcourir…');
+      // Provenance (Steam) : « Automatique » suit la détection ; les deux autres choix sont définitifs jusqu'à ce que tu repasses sur Automatique.
+      const originVal = src.originManual ? (src.origin === 'family' ? 'family' : 'owned') : '';
+      const origin = steamId(src) ? h('select', { id: 'e-origin-' + i, class: 'select' },
+        h('option', { value: '' }, 'Automatique (' + (src.origin === 'family' ? 'Steam Famille' : 'jeu que tu possèdes') + ')'),
+        h('option', { value: 'owned' }, 'Jeu que je possède'),
+        h('option', { value: 'family' }, 'Steam Famille (prêté par un proche)')) : null;
+      if (origin) origin.value = originVal;
+      return { src, i, hours, exe, args, origin, originVal, node: h('div', { class: 'src-edit' },
+        h('div', { style: 'font-weight:600;display:flex;align-items:center;gap:8px' }, h('span', { class: 'dot', style: 'background:' + dotColor(src.launcher) }), src.launcher),
+        h('div', { class: 'field' }, h('label', { for: 'e-hours-' + i }, 'Heures de jeu'), hours),
+        origin ? h('div', { class: 'field' }, h('label', { for: 'e-origin-' + i }, 'Provenance'), origin) : null,
+        steamId(src) ? null : h('div', { class: 'field' }, h('label', { for: 'e-exe-' + i }, 'Fichier à lancer'), h('div', { class: 'input-row' }, exe, browse)),
+        steamId(src) ? null : h('div', { class: 'field' }, h('label', { for: 'e-args-' + i }, 'Options de lancement'), args)) };
+    });
+    openModal({
+      title: 'Modifier les infos',
+      body: [
+        field('Nom du jeu', title, null, 'e-title'),
+        field('Genres', genres, 'Sépare-les par des virgules.', 'e-genres'),
+        field('Catégories', cats, 'Par exemple : Solo, Coop, En cours, À faire, Terminé.', 'e-cats'),
+        field('Studio (développeur)', devs, 'Sépare-les par des virgules. Sert au filtre « Studio ».', 'e-devs'),
+        field('Éditeur', pubs, null, 'e-pubs'),
+        field('Date de sortie', release, 'Sert au tri par date de sortie.', 'e-release'),
+        field('Acheté le', purchased, 'Facultatif. Vide = inconnu.', 'e-purchased'),
+        field('Saga', saga, 'Facultatif. Omni Gaming reconnaît les sagas tout seul (d\'après le titre) et les range ensemble (Collections « Sagas », rangées par date de sortie). Écris un nom ici pour choisir toi-même, ou un tiret (-) pour ne classer ce jeu dans aucune saga.', 'e-saga'),
+        field('Description', desc, null, 'e-desc'),
+        field('Mes notes', notes, null, 'e-notes'),
+        srcEls.map(x => x.node)
+      ],
+      buttons: [
+        { label: 'Annuler' },
+        // Si tu as modifié des infos venues des boutiques (genres, description…), on peut revenir à l'original.
+        Object.keys(g.user || {}).length ? {
+          label: 'Rétablir les infos d\'origine', id: 'e-reset-meta',
+          onClick: async () => {
+            await call('updateGame', g.id, { reset: Object.keys(g.user) });
+            await refresh();
+            toast('Infos d\'origine rétablies (celles des boutiques).');
+          }
+        } : null,
+        {
+          label: 'Enregistrer', primary: true, id: 'e-save',
+          onClick: async () => {
+            const patch = {};
+            const same = (a, text) => a.join(', ') === text.split(/[;,|]/).map(s => s.trim()).filter(Boolean).join(', ');
+            if (title.value.trim() && title.value.trim() !== g.title) patch.title = title.value.trim();
+            if (!same(g.genres || [], genres.value)) patch.genres = genres.value;
+            if (!same(g.categories || [], cats.value)) patch.categories = cats.value;
+            if (desc.value !== (g.description || '')) patch.description = desc.value;
+            if (notes.value !== (g.notes || '')) patch.notes = notes.value;
+            if (!same(g.developers || [], devs.value)) patch.developers = devs.value;
+            if (!same(g.publishers || [], pubs.value)) patch.publishers = pubs.value;
+            if (release.value.trim() !== (g.releaseDate || '')) patch.releaseDate = release.value.trim();
+            if (purchased.value !== (g.purchasedAt || '')) patch.purchasedAt = purchased.value;
+            if (saga.value.trim() !== (g.sagaName || '')) patch.sagaName = saga.value;
+            if (Object.keys(patch).length) await call('updateGame', g.id, patch);
+            for (const x of srcEls) {
+              const sp = {};
+              if (String(x.hours.value).trim() !== String(x.src.hours || 0)) sp.hours = x.hours.value;
+              if (x.origin && x.origin.value !== x.originVal) sp.origin = x.origin.value;
+              if (!steamId(x.src)) {
+                if (x.exe.value.trim() !== (x.src.exe || '')) sp.exe = x.exe.value;
+                if (x.args.value !== (x.src.args || '')) sp.args = x.args.value;
+              }
+              if (Object.keys(sp).length) await call('updateSource', g.id, x.i, sp);
+            }
+            await refresh();
+            toast('Modifications enregistrées.');
+          }
+        }
+      ]
+    });
+  }
+
+  // ---------- Ajouter un jeu ----------
+
+  function openAddModal(prefill) {
+    const pre = prefill && typeof prefill.exe === 'string' ? prefill : {};   // (appelée aussi comme gestionnaire de clic : l'événement n'a pas de « exe »)
+    const baseName = (path) => String(path || '').split(/[\\/]/).pop().replace(/\.[^.]+$/, '');
+    const title = h('input', { id: 'a-title', class: 'input', placeholder: 'Nom du jeu', autocomplete: 'off' });
+    const launcher = h('select', { id: 'a-launcher', class: 'select' }, LAUNCHERS.map(l => h('option', { value: l }, l === 'Manuel' ? 'Autre / sans launcher' : l)));
+    const exe = h('input', { id: 'a-exe', class: 'input', placeholder: 'Chemin du fichier à lancer' });
+    const setExe = (path) => { exe.value = path; if (!title.value.trim()) title.value = baseName(path); };
+    const browse = h('button', { type: 'button', class: 'btn small', id: 'a-browse', onclick: async () => {
+      const r = await call('pickExe');
+      if (r.ok) setExe(r.path);
+    } }, 'Parcourir…');
+    const hours = h('input', { id: 'a-hours', class: 'input', placeholder: '0', inputmode: 'decimal' });
+    const genres = h('input', { id: 'a-genres', class: 'input', placeholder: 'Action, RPG…' });
+    if (pre.exe) setExe(pre.exe);
+    const m = openModal({
+      title: 'Ajouter un jeu',
+      body: [
+        field('Fichier à lancer', h('div', { class: 'input-row' }, exe, browse), 'Le .exe du jeu (ou un raccourci .lnk) : clique sur « Parcourir… » ou glisse-le sur la fenêtre. Le nom se remplit tout seul.', 'a-exe'),
+        field('Nom du jeu', title, null, 'a-title'),
+        field('Où le possèdes-tu ?', launcher, 'Pour un jeu sans launcher (jeu indépendant, émulateur…), choisis « Autre ».', 'a-launcher'),
+        h('div', { class: 'two' }, field('Heures de jeu', hours, null, 'a-hours'), field('Genres', genres, 'Sépare-les par des virgules.', 'a-genres')),
+        h('button', { type: 'button', class: 'link-btn', style: 'align-self:flex-start', id: 'a-csv', onclick: () => { m.close(); importCsvFlow(); } }, 'Ou importer plusieurs jeux depuis un fichier JSON ou CSV…')
+      ],
+      buttons: [
+        { label: 'Annuler' },
+        {
+          label: 'Ajouter', primary: true, id: 'a-save',
+          onClick: async () => {
+            const r = await call('addManual', { title: title.value, launcher: launcher.value, exe: exe.value, hours: hours.value, genres: genres.value });
+            if (!r.ok) { toast(r.message, true); return true; }
+            await refresh();
+            toast(r.message);
+            return false;
+          }
+        }
+      ]
+    });
+    if (pre.exe) setTimeout(() => { const t = $('#a-title'); if (t) t.focus(); }, 0);
+  }
+
+  // Glisser un .exe (ou un raccourci) sur la fenêtre : la fenêtre « Ajouter un jeu » s'ouvre, déjà remplie. Mode bureau seulement.
+  const DROP_EXT = /\.(exe|lnk|bat|cmd|sh|appimage)$/i;
+  function setupDrop() {
+    const hasFiles = (e) => !!(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0);
+    const off = () => document.body.classList.remove('dropping');
+    // Un jeu, une jaquette ou un lien ne se « prend » pas à la souris dans Omni (inutile, et cela déclenchait la zone de dépôt) :
+    // le glisser-déposer qui part d'Omni est bloqué ; celui qui vient de l'extérieur (un .exe depuis l'Explorateur) ne passe pas par ici.
+    window.addEventListener('dragstart', (e) => { e.preventDefault(); }, true);
+    window.addEventListener('dragenter', (e) => { if (hasFiles(e) && !S.console) document.body.classList.add('dropping'); });
+    window.addEventListener('dragover', (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();   // sans cela, la page tenterait d'ouvrir le fichier
+      e.dataTransfer.dropEffect = S.console ? 'none' : 'copy';
+    });
+    window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) off(); });
+    window.addEventListener('drop', (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      off();
+      if (S.console) return;
+      const files = Array.prototype.slice.call(e.dataTransfer.files || []);
+      if (!files.length) return;
+      const path = String(window.api.pathForFile ? window.api.pathForFile(files[0]) : '');
+      if (!path || !DROP_EXT.test(path)) { toast('Dépose le fichier .exe du jeu (ou son raccourci .lnk).', true); return; }
+      if (files.length > 1) toast('Un seul jeu à la fois : j\'ai pris « ' + files[0].name + ' ».');
+      const open = $('#a-exe');
+      if (open) {   // la fenêtre « Ajouter un jeu » est déjà ouverte : on la remplit
+        open.value = path;
+        const t = $('#a-title');
+        if (t && !t.value.trim()) t.value = path.split(/[\\/]/).pop().replace(/\.[^.]+$/, '');
+        return;
+      }
+      if ($('#modal-root .modal')) return;   // une autre fenêtre est ouverte : on n'y touche pas
+      openAddModal({ exe: path });
+    });
+  }
+
+  // ---------- Import CSV ----------
+
+  async function importCsvFlow() {
+    const p = await call('csvPick');
+    if (p.canceled) return;
+    if (!p.ok) { toast(p.message || 'Import impossible.', true); return; }
+    const NONE = '';
+    const sel = (id, headers, current, allowNone) => {
+      const s = h('select', { id, class: 'select' },
+        allowNone ? h('option', { value: NONE }, '— ne pas importer —') : null,
+        headers.map(x => h('option', { value: x }, x)));
+      if (!current && !allowNone) s.insertBefore(h('option', { value: '' }, '— choisis la colonne du nom —'), s.firstChild);
+      s.value = current || '';
+      return s;
+    };
+    const map = p.mapping || {};
+    const fields = [['title', 'Nom du jeu', false], ['launcher', 'Launcher', true], ['hours', 'Temps de jeu', true], ['genres', 'Genres', true], ['categories', 'Catégories', true]];
+    const selects = {};
+    const rows = fields.map(([key, label, opt]) => {
+      selects[key] = sel('m-' + key, p.headers, map[key], opt);
+      return h('div', { class: 'map-row' }, h('label', { for: 'm-' + key, style: 'font-weight:600' }, label), selects[key]);
+    });
+    const unit = h('select', { id: 'm-unit', class: 'select' },
+      h('option', { value: 'seconds' }, 'secondes (export Playnite)'), h('option', { value: 'minutes' }, 'minutes'), h('option', { value: 'hours' }, 'heures'));
+    unit.value = p.playtimeUnit || 'seconds';
+    const defLauncher = h('select', { id: 'm-default', class: 'select' }, LAUNCHERS.map(l => h('option', { value: l }, l === 'Manuel' ? 'Autre / sans launcher' : l)));
+    const preferred = ['title', 'launcher', 'hours', 'genres'].map(k => map[k]).filter(Boolean);
+    const cols = (preferred.length ? preferred : p.headers.slice(0, 5)).filter((c, i, a) => a.indexOf(c) === i);
+    const sample = h('div', { class: 'sample-wrap' }, h('table', { class: 'sample' },
+      h('thead', null, h('tr', null, cols.map(c => h('th', null, c)))),
+      h('tbody', null, p.sample.map(r => h('tr', null, cols.map(c => h('td', null, r[c] || '')))))));
+    openModal({
+      title: 'Importer un fichier ' + p.format,
+      body: [
+        h('p', { style: 'margin:0;color:var(--text2);line-height:1.6' }, p.total + ' jeu' + (p.total > 1 ? 'x' : '') + ' trouvé' + (p.total > 1 ? 's' : '') + ' dans « ' + p.fileName + ' ». Vérifie que chaque colonne correspond bien.'),
+        sample,
+        rows,
+        field('Unité du temps de jeu', unit, 'Un export Playnite est en secondes.', 'm-unit'),
+        field('Launcher par défaut', defLauncher, 'Utilisé quand le fichier n\'indique pas le launcher.', 'm-default'),
+        h('p', { class: 'note' }, 'Les jeux déjà présents (même nom) ne sont pas dupliqués : ils sont rattachés au jeu existant, ce qui révèle les doublons entre launchers.')
+      ],
+      buttons: [
+        { label: 'Annuler' },
+        {
+          label: 'Importer', primary: true, id: 'm-go',
+          onClick: async () => {
+            const mapping = Object.assign({}, p.mapping); // garde aussi les colonnes détectées seules (identifiant Steam, description, date…)
+            for (const [key] of fields) { if (selects[key].value) mapping[key] = selects[key].value; else delete mapping[key]; }
+            delete mapping.tags;   // les tags ne sont plus affichés nulle part : inutile de les importer
+            if (!mapping.title) { toast('Choisis d\'abord la colonne qui contient le nom des jeux.', true); return true; }
+            const r = await call('csvCommit', p.token, mapping, { playtimeUnit: unit.value, defaultLauncher: defLauncher.value });
+            if (!r.ok) { toast(r.message, true); return true; }
+            await refresh();
+            toast('Import terminé : ' + r.message);
+            return false;
+          }
+        }
+      ]
+    });
+  }
+
+  // ---------- Synchronisation et enrichissement Steam ----------
+
+  // opts.silent : synchronisation automatique (démarrage, ou toutes les X minutes) : aucun message sauf s'il y a du nouveau,
+  // et rien du tout si l'utilisateur est en train de faire autre chose (une récupération d'infos en cours, une fenêtre ouverte).
+  async function doSync(opts) {
+    const silent = !!(opts && opts.silent);
+    if (silent && (S.busy || document.querySelector('#modal-root .modal') || isShopView(S.view))) return;
+    // Synchronisation silencieuse : on attend que la personne ait fini de naviguer (quelques secondes sans touche ni clic).
+    if (silent && Date.now() - (S.lastInput || 0) < 5000) {
+      clearTimeout(autoSync.retry);
+      autoSync.retry = setTimeout(() => doSync(opts), 5000);
+      return;
+    }
+    // Une récupération d'infos est en cours (elle peut durer) : on l'arrête, elle reprendra juste après la synchronisation.
+    if (S.busy === 'enrich') {
+      await call('cancelEnrich');
+      for (let i = 0; i < 100 && S.busy === 'enrich'; i++) await new Promise(r => setTimeout(r, 100));
+    }
+    if (S.busy) return;
+    S.busy = 'sync';
+    renderBusy();
+    updateSourcesLive();
+    const r = await call('syncAll');
+    S.busy = null;
+    const changed = await refresh({ ifChanged: silent });
+    if (!changed) renderBusy();
+    const extra = r.warnings && r.warnings.length ? ' ' + r.warnings.join(' ') : '';
+    if (!silent) toast((r.message || '') + (r.ok ? extra : ''), !r.ok);
+    else if (r.ok && r.added > 0) toast(r.added > 1 ? r.added + ' nouveaux jeux trouvés.' : '1 nouveau jeu trouvé.');
+    else if (!r.ok) call('log', 'Synchronisation automatique : ' + (r.message || 'échec'));
+    if (r.ok && S.settings.autoEnrich) startEnrich();
+  }
+
+  // Synchronisation automatique : une fois au démarrage (quelques secondes après l'ouverture), puis toutes les X minutes si demandé.
+  const autoSync = { start: 0, every: 0, retry: 0 };
+
+  function scheduleAutoSync(atBoot) {
+    clearTimeout(autoSync.start);
+    clearTimeout(autoSync.retry);
+    clearInterval(autoSync.every);
+    autoSync.start = 0;
+    autoSync.every = 0;
+    if (atBoot && S.settings.autoSyncStart !== false) autoSync.start = setTimeout(() => doSync({ silent: true }), 6000);
+    const min = Number(S.settings.autoSyncEvery) || 0;
+    if (min > 0) autoSync.every = setInterval(() => doSync({ silent: true }), min * 60 * 1000);
+  }
+
+  async function startEnrich() {
+    if (S.busy) return;
+    S.busy = 'enrich';
+    renderBusy();
+    updateSourcesLive();
+    const r = await call('enrichSteam');
+    S.busy = null;
+    await refresh();
+    renderBusy();
+    if (r && r.message) toast(r.message, !r.ok);
+  }
+
+  // « Réparer les métadonnées » : relance la récupération pour les jeux qui n'ont toujours ni description ni genre.
+  async function repairMeta() {
+    if (S.busy) return;
+    S.busy = 'enrich';
+    renderBusy();
+    updateSourcesLive();
+    const r = await call('repairMetadata');
+    S.busy = null;
+    await refresh();
+    renderBusy();
+    if (r && r.message) toast(r.message, !r.ok);
+  }
+
+  function onEnrich(p) {
+    S.enrich = p;
+    renderBusy();
+    updateSourcesLive();
+    if (p.state !== 'running') { refresh(); return; }
+    if (!(p.done % 10 === 0 && p.done > 0)) return;
+    if (S.console) {
+      // Mode console : pendant la récupération des infos, on met les données à jour sans reconstruire l'écran, au plus toutes les 30 s ; l'écran se refait à la fin.
+      const now = Date.now();
+      if (now - (S.enrichSync || 0) < 30000) return;
+      S.enrichSync = now;
+      call('getState').then(applyState);
+      return;
+    }
+    refresh();
+  }
+
+  function busyBar() {
+    if (!S.busy) return null;
+    if (S.busy === 'sync') {
+      return h('div', { class: 'busy-bar', role: 'status' }, h('span', null, 'Synchronisation en cours…'), h('div', { class: 'progress' }, h('div', { style: 'width:40%' })));
+    }
+    const e = S.enrich || { done: 0, total: 0 };
+    const pct = e.total ? Math.round(e.done / e.total * 100) : 0;
+    const left = Math.max(0, (e.total || 0) - (e.done || 0));
+    const eta = left > 5 ? ' · environ ' + (left * 1.7 >= 3600 ? Math.round(left * 1.7 / 360) / 10 + ' h' : Math.max(1, Math.round(left * 1.7 / 60)) + ' min') + ' restantes' : '';
+    const waiting = e.state === 'waiting' && e.resumeAt;
+    const label = waiting
+      ? 'Steam demande de ralentir : reprise automatique vers ' + new Date(e.resumeAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' (' + e.done + ' / ' + e.total + ')'
+      : 'Récupération des infos Steam (genres, descriptions)… ' + e.done + ' / ' + e.total + eta;
+    return h('div', { class: 'busy-bar', role: 'status' },
+      h('span', null, label),
+      h('div', { class: 'progress' }, h('div', { style: 'width:' + pct + '%' })),
+      h('button', { type: 'button', class: 'btn small', id: 'btn-cancel-enrich', onclick: () => call('cancelEnrich') }, 'Arrêter'));
+  }
+
+  function renderBusy() {
+    const sb = $('#btn-lib-sync');
+    if (sb) { sb.disabled = S.busy === 'sync'; sb.textContent = S.busy === 'sync' ? 'Synchronisation…' : 'Synchroniser'; }
+    const slot = $('#busy-slot');
+    if (!slot) return;
+    clear(slot);
+    const b = busyBar();
+    if (b) slot.appendChild(b);
+  }
+
+  // ---------- Options ----------
+
+  function renderSources() {
+    const main = $('#main');
+    main.appendChild(pageHead('Options', S.console ? 'Apparence, démarrage, comptes, mode console, données et outils.' : 'Apparence, démarrage, comptes, mode console, outils, système (écrans, fluidité, configuration du PC) et données.'));
+    main.appendChild(h('div', { id: 'busy-slot' }));
+    const s = S.settings;
+    const save = async (patch) => { Object.assign(S.settings, patch); await call('saveSettings', patch); };
+
+    const key = h('input', { id: 's-key', class: 'input', type: 'password', value: s.steamApiKey || '', placeholder: 'Facultatif', autocomplete: 'off', onchange: (e) => save({ steamApiKey: e.target.value }) });
+    const sid = h('input', { id: 's-id', class: 'input', value: s.steamId || '', placeholder: 'Inutile si tu es connecté à Steam', autocomplete: 'off', onchange: (e) => save({ steamId: e.target.value }) });
+    const dir = h('input', { id: 's-dir', class: 'input', value: s.steamDir || '', placeholder: 'Automatique (rien à faire dans la plupart des cas)', autocomplete: 'off', onchange: (e) => save({ steamDir: e.target.value }) });
+    const browse = h('button', { type: 'button', class: 'btn small', id: 's-browse', onclick: async () => { const r = await call('pickSteamDir'); if (r.ok) { dir.value = r.path; save({ steamDir: r.path }); } } }, 'Parcourir…');
+
+    // « Descriptions et images » : l'ancienne carte « Steam » n'existe plus ; il reste ce réglage-là (qui sert aussi aux autres launchers).
+    const descCard = setCard('Descriptions et images',
+      switchRow('s-auto', 'Compléter les descriptions et images', 'Récupère automatiquement genres, descriptions et images depuis Steam après chaque synchronisation (pour les jeux des autres launchers : retrouvés par leur titre dans la boutique Steam, jamais en devinant entre deux jeux voisins ; sinon tu peux coller le numéro Steam dans la fiche du jeu).', !!s.autoEnrich, (e) => save({ autoEnrich: e.target.checked })),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'btn', id: 'btn-enrich', onclick: startEnrich }, 'Récupérer les infos des jeux'),
+        h('button', { type: 'button', class: 'btn', id: 'btn-repair', onclick: repairMeta, title: 'Retente les jeux qui n\'ont toujours ni description ni genre (fiche absente, erreur, recherche sans résultat).' }, 'Réparer les métadonnées')),
+      h('div', { id: 'sync-status', class: 'status-line' }),
+      h('div', { id: 'enrich-report', class: 'status-line' }));
+    descCard.id = 'panel-desc';
+
+    // Réglages de Steam pour les cas particuliers (rien à faire dans la plupart des cas) : repliés, rangés dans l'onglet « Comptes ».
+    const steamAdv = h('details', { class: 'more steam-adv', id: 'steam-adv' },
+      h('summary', null, 'Réglages avancés de Steam (clé API, identifiant, dossier)'),
+      h('div', { class: 'more-body' },
+        h('p', { class: 'status-line', style: 'margin:0 0 10px' }, 'Les jeux installés sur cet ordinateur sont détectés tout seuls. Steam ne garde aucune liste des autres sur ton PC : pour les voir aussi, connecte-toi à Steam (page « Connexion »). Une clé API personnelle est une autre possibilité, et c\'est elle qui donne le plus sûrement les heures de jeu.'),
+        field('Clé API Steam', key, 'Gratuite et personnelle. Elle reste sur ton ordinateur.', 's-key'),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'link-btn', id: 'link-key', onclick: () => call('openLink', 'https://steamcommunity.com/dev/apikey') }, 'Obtenir une clé API'),
+          h('button', { type: 'button', class: 'link-btn', id: 'link-priv', onclick: () => call('openLink', 'https://steamcommunity.com/my/edit/settings?snapshot_privacy') }, 'Rendre mes jeux visibles (Détails des jeux : public)')),
+        field('Identifiant Steam (seulement avec une clé API)', sid, 'Inutile si tu es connecté. Avec une clé API : l\'identifiant à 17 chiffres, ou l\'adresse de ton profil.', 's-id'),
+        field('Dossier de Steam', h('div', { class: 'input-row' }, dir, browse), null, 's-dir')));
+    if (s.steamApiKey || s.steamId || s.steamDir) steamAdv.open = true;   // déjà réglé : on le montre
+    const steamCard = setCard('Steam', steamAdv);
+    steamCard.id = 'panel-steam';
+
+    // Démarrage avec Windows : une entrée dans les programmes de démarrage de l'utilisateur (Windows seulement).
+    const startCard = /Windows/i.test(navigator.userAgent || '')
+      ? setCard('Démarrage et fermeture',
+        switchRow('s-autostart', 'Démarrer Omni Gaming au démarrage du PC', 'Omni Gaming s\'ouvre tout seul quand tu ouvres ta session Windows (sans droits administrateur). Tu peux le retirer ici à tout moment ; l\'entrée est aussi visible dans Windows : Paramètres > Applications > Démarrage.', !!s.autoStartOs, (e) => save({ autoStartOs: e.target.checked })),
+        switchRow('s-closetray', 'Réduire dans la zone de notification quand je ferme la fenêtre', 'La croix ne ferme plus Omni Gaming : il reste actif près de l\'horloge (icône en bas à droite), pour que Discord et les synchronisations continuent. Clic sur l\'icône pour le rouvrir ; clic droit sur l\'icône puis « Quitter Omni Gaming » pour le fermer pour de bon. Décoché : la croix ferme tout, comme avant. Ne change rien au mode console.', s.closeToTray !== false, (e) => save({ closeToTray: e.target.checked })))
+      : null;
+    if (startCard) startCard.id = 'panel-startup';
+
+    const importCard = setCard('Import et jeux ajoutés à la main',
+      h('p', { class: 'status-line', style: 'margin:0' }, 'Pour tout ce que la détection et les connexions ne couvrent pas (Riot, un jeu indépendant, un jeu Ubisoft ou Rockstar non installé, un launcher non pris en charge), tu peux regrouper tes jeux ici.'),
+      setRow('Importer un fichier', 'Un fichier JSON ou CSV, par exemple un export de Playnite ou d\'un tableur.',
+        h('button', { type: 'button', class: 'btn', id: 'btn-csv', onclick: importCsvFlow }, 'Importer (JSON ou CSV)')),
+      setRow('Ajouter un jeu', 'À la main, avec son fichier de lancement.',
+        h('button', { type: 'button', class: 'btn', id: 'btn-add-manual', onclick: openAddModal }, 'Ajouter un jeu')));
+    importCard.id = 'panel-import';
+
+    const dataCard = setCard('Mes données',
+      h('p', { class: 'status-line', style: 'margin:0' }, 'Ta bibliothèque et tes réglages sont rangés sur ton ordinateur, dans Documents\\Omni\\Mes Données. Une copie de sécurité de ta bibliothèque est faite automatiquement. Omni Gaming ne touche à aucune protection (DRM) et ne modifie aucun fichier de jeu. Il ne supprime les fichiers d\'un jeu que si tu lui demandes de le désinstaller.'),
+      h('p', { class: 'status-line', id: 'data-where', style: 'margin:0' }),
+      setRow('Dossier des données', 'Ouvre le dossier où tout est rangé.',
+        h('button', { type: 'button', class: 'btn', id: 'btn-data', onclick: async () => { const r = await call('openDataFolder'); if (!r.ok) toast(r.message, true); } }, 'Ouvrir le dossier')),
+      setRow('Vider la bibliothèque', 'Retire tous les jeux d\'Omni Gaming. Tes réglages sont gardés et rien n\'est désinstallé.',
+        h('button', {
+          type: 'button', class: 'btn danger', id: 'btn-reset',
+          onclick: async () => {
+            const ok = await confirmModal('Vider toute la bibliothèque ?', 'Tous les jeux d’Omni Gaming seront retirés (tes réglages sont gardés). Rien n\'est désinstallé de ton ordinateur, et tu pourras réimporter ou resynchroniser ensuite.', 'Tout vider', true);
+            if (!ok) return;
+            const r = await call('resetLibrary');
+            await refresh();
+            toast(r.ok ? 'Bibliothèque vidée (' + r.count + ' jeux retirés).' : 'Impossible de vider la bibliothèque.', !r.ok);
+          }
+        }, 'Vider la bibliothèque')));
+    dataCard.id = 'panel-data';
+    call('dataInfo').then(r => {
+      const el = dataCard.querySelector('#data-where');
+      if (!el || !r || !r.dir) return;
+      let t = 'Dossier actuel : ' + r.dir + '.';
+      if (r.state === 'migre') t += ' Tes données viennent d\'être copiées ici ; l\'ancien dossier est conservé (tu pourras le supprimer une fois que tu auras vérifié que tout est en place).';
+      else if (r.state === 'ancien' || r.state === 'repli') t += ' Le déplacement vers Documents\\Omni\\Mes Données n\'a pas pu se faire : rien n\'est perdu, tout continue de fonctionner ici (détails dans le journal).';
+      t += ' Si ton dossier Documents est synchronisé avec OneDrive, ta bibliothèque et tes réglages (clé API Steam comprise) le sont aussi.';
+      el.textContent = t;
+    }).catch(() => { /* information facultative */ });
+
+    const cols = (left, right) => h('div', { class: 'page-cols opts' }, h('div', { class: 'page-col' }, left.filter(Boolean)), right && right.filter(Boolean).length ? h('div', { class: 'page-col' }, right.filter(Boolean)) : null);
+    // « Rapport de synchronisation » : ce que chaque launcher a donné la dernière fois (et ce qu'a donné la récupération des descriptions).
+    const reportCard = setCard('Rapport de synchronisation',
+      h('p', { class: 'status-line', style: 'margin:0 0 8px' }, 'Pour comprendre ce qui a marché, ce qui manque et pourquoi. Aucune donnée personnelle (ni mot de passe, ni jeton) n\'y figure.'),
+      h('div', { id: 'report-body', class: 'sync-report', 'aria-live': 'polite' }),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'btn small', id: 'report-copy', onclick: async () => {
+          const c = await call('copyText', window.OmniSyncReport.toText(S.settings.syncReport, (iso) => new Date(iso).toLocaleString('fr-FR')));
+          toast(c && c.ok === false ? 'Copie impossible.' : 'Rapport copié : tu peux le coller dans un message.');
+        } }, 'Copier le rapport')));
+    reportCard.id = 'panel-report';
+    paintReport(reportCard);
+    // Ordre des onglets (0.27) : Général, Apparence, Compte, Mode console, Outils, Données.
+    const TABS = [
+      ['general', 'Général', 'Démarrage, synchronisation, descriptions et images', () => cols([startCard, buildAutoSyncCard()], [descCard, reportCard])],
+      ['apparence', 'Apparence', 'Thèmes, couleurs, taille de l\'interface', () => cols([buildAppearanceCard()])],
+      ['comptes', 'Compte', 'Connexions, boutiques et Steam', () => cols([buildSignInPanel(), steamCard], [buildShopsCard()])],
+      ['console', 'Mode console', 'Plein écran, manette, sons', () => cols([buildConsoleCard()])],
+      ['outils', 'Outils', 'Outils intégrés et mises à jour', () => cols([buildToolsPanel()])],
+      ['donnees', 'Données', 'Sauvegardes de jeux, import, export', () => cols([buildSavesCard(), buildBackupPanel()], [importCard, dataCard])]
+    ];
+    // Mode bureau (0.32) : « Système » (écrans, fluidité, configuration du PC, stockage) est un onglet d'Options, juste avant « Données ».
+    // Il se construit à son premier affichage : la lecture du PC et la mesure de fluidité ne partent pas à chaque ouverture des Options.
+    if (!S.console) TABS.splice(TABS.findIndex(t => t[0] === 'donnees'), 0, ['systeme', 'Système', 'Écrans, fluidité, configuration du PC, stockage', () => buildSystemPanel(true), true]);
+    if (!TABS.some(t => t[0] === S.optsTab)) S.optsTab = TABS[0][0];
+    const bar = h('div', { class: 'opts-tabs', role: 'tablist', 'aria-label': 'Catégories d\'options', id: 'opts-tabs' });
+    const holder = h('div', { class: 'opts-panels', id: 'opts-panels' });
+    const panels = {};
+    const showTab = (id, focus) => {
+      S.optsTab = id;
+      const lazyTab = TABS.find(t => t[0] === id);
+      if (lazyTab && lazyTab[4] && !panels[id].firstChild) panels[id].appendChild(lazyTab[3]());
+      for (const [tid] of TABS) {
+        const btn = $('#opts-tab-' + tid, bar);
+        const on = tid === id;
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
+        panels[tid].hidden = !on;
+      }
+      if (focus) $('#opts-tab-' + id, bar).focus();
+    };
+    for (const [id, label, hint, build, lazy] of TABS) {
+      bar.appendChild(h('button', {
+        type: 'button', class: 'opts-tab', id: 'opts-tab-' + id, role: 'tab', title: hint, 'aria-controls': 'opts-panel-' + id, 'aria-selected': 'false',
+        onclick: () => showTab(id, false),
+        onkeydown: (e) => {
+          const i = TABS.findIndex(t => t[0] === id);
+          const to = e.key === 'ArrowRight' ? TABS[(i + 1) % TABS.length] : e.key === 'ArrowLeft' ? TABS[(i + TABS.length - 1) % TABS.length] : e.key === 'Home' ? TABS[0] : e.key === 'End' ? TABS[TABS.length - 1] : null;
+          if (to) { e.preventDefault(); showTab(to[0], true); }
+        }
+      }, label));
+      panels[id] = h('div', { class: 'opts-panel', id: 'opts-panel-' + id, role: 'tabpanel', 'aria-labelledby': 'opts-tab-' + id, hidden: true }, lazy ? null : build());
+      holder.appendChild(panels[id]);
+    }
+    main.appendChild(bar);
+    main.appendChild(holder);
+    showTab(S.optsTab, false);
+    updateSourcesLive();
+  }
+
+
+  // ---------- Sauvegardes de jeux (Options) : retrouver, copier, versionner, restaurer ----------
+  // Le travail est fait dans le processus principal (core/saves/) ; ici, seulement l'écran. Même carte en mode bureau et en mode console.
+
+  const fmtSize = (n) => {
+    const b = Number(n) || 0;
+    if (b < 1024) return b + ' o';
+    if (b < 1048576) return Math.round(b / 1024) + ' Ko';
+    if (b < 1073741824) return (Math.round(b / 104857.6) / 10).toString().replace('.', ',') + ' Mo';
+    return (Math.round(b / 107374182.4) / 10).toString().replace('.', ',') + ' Go';
+  };
+  const REASONS = { auto: 'automatique', manuel: 'manuelle' };
+
+  // « Restaurer… » : liste les jeux de la bibliothèque qui ont une sauvegarde dans le dossier, on coche, on confirme.
+  // Rien n'est écrit avant la confirmation ; l'état actuel de chaque jeu est mis de côté (retour arrière possible jeu par jeu).
+  async function openRestoreAll(onDone) {
+    const plan = await call('savesRestorePlan');
+    if (!plan || !plan.ok) { toast((plan && plan.message) || 'Impossible de lire les sauvegardes.', true); return; }
+    const body = h('div', { class: 'sv-modal', id: 'rs-modal' });
+    const result = h('div', { class: 'status-line', id: 'rs-result', role: 'status', 'aria-live': 'polite' });
+    if (!plan.items.length) {
+      body.appendChild(h('p', { class: 'status-line', id: 'rs-empty' }, plan.notInLibrary
+        ? 'Aucune sauvegarde ne correspond à un jeu de ta bibliothèque pour l\'instant. Synchronise d\'abord tes launchers : ' + plural(plan.notInLibrary, 'jeu du dossier n\'y est', 'jeux du dossier n\'y sont') + ' pas encore.'
+        : 'Le dossier de sauvegardes est vide : sauvegarde tes jeux, ou importe le dossier d\'un autre PC (bouton « Importer… »).'));
+      openModal({ title: 'Restaurer les sauvegardes', body, buttons: [{ label: 'Fermer', id: 'rs-close' }] });
+      return;
+    }
+    const boxes = [];
+    const list = h('div', { class: 'part-list', id: 'rs-list' }, plan.items.map(it => {
+      const box = h('input', { type: 'checkbox', id: 'rs-' + it.id, 'data-id': it.id, checked: !it.running, disabled: it.running });
+      boxes.push(box);
+      const meta = [fmtDateFr(it.last), plural(it.files, 'fichier', 'fichiers') + ' · ' + fmtSize(it.bytes)].filter(Boolean).join(' · ');
+      return h('label', { class: 'part-row' + (it.running ? ' off' : '') }, box,
+        h('span', { class: 'part-text' }, h('span', { class: 'part-label' }, it.title), h('span', { class: 'part-desc' }, it.running ? 'Jeu ouvert : ferme-le d\'abord.' : 'Version la plus récente : ' + meta)));
+    }));
+    const count = () => boxes.filter(b => b.checked && !b.disabled).length;
+    const goBtn = h('button', { type: 'button', class: 'btn primary', id: 'rs-go' });
+    const paintGo = () => { const n = count(); goBtn.textContent = n ? 'Restaurer ' + plural(n, 'jeu', 'jeux') : 'Rien de coché'; goBtn.disabled = !n; };
+    for (const b of boxes) b.addEventListener('change', paintGo);
+    paintGo();
+    const all = h('button', { type: 'button', class: 'link-btn', id: 'rs-all', onclick: () => { const on = count() < boxes.filter(b => !b.disabled).length; for (const b of boxes) if (!b.disabled) b.checked = on; paintGo(); } }, 'Tout cocher / décocher');
+    body.appendChild(h('p', { class: 'status-line', style: 'margin:0' }, 'Remet la version la plus récente et lisible de chaque jeu coché à son emplacement d\'origine. Ce qui s\'y trouve maintenant est d\'abord mis de côté : tu pourras annuler jeu par jeu (« Versions… » > « Annuler la dernière restauration »).'));
+    if (plan.notInLibrary) body.appendChild(h('p', { class: 'status-line', id: 'rs-missing', style: 'margin:0' }, plural(plan.notInLibrary, 'jeu du dossier n\'est', 'jeux du dossier ne sont') + ' pas dans ta bibliothèque (synchronise tes launchers pour les voir ici) : ' + plan.notInLibraryTitles.slice(0, 5).join(', ') + (plan.notInLibrary > 5 ? '…' : '') + '.'));
+    body.appendChild(h('div', { class: 'row' }, all));
+    body.appendChild(list);
+    body.appendChild(result);
+    const prev = S.savesUi;
+    const m = openModal({ title: 'Restaurer les sauvegardes', body, buttons: [{ label: 'Fermer', id: 'rs-close' }], onClose: () => { S.savesUi = prev; } });
+    S.savesUi = (p) => {
+      if (p && p.kind === 'restore' && !p.finished) result.textContent = 'Restauration… ' + (p.done + 1) + ' / ' + p.total + (p.title ? ' (' + p.title + ')' : '');
+      else if (prev) prev(p);
+    };
+    goBtn.onclick = async () => {
+      const ids = boxes.filter(b => b.checked && !b.disabled).map(b => b.getAttribute('data-id'));
+      if (!ids.length) return;
+      goBtn.disabled = true; all.disabled = true; for (const b of boxes) b.disabled = true;
+      result.classList.remove('err');
+      result.textContent = 'Restauration en cours…';
+      const r = await call('savesRestoreAll', ids);
+      result.textContent = (r && r.message) || (r && r.ok ? 'Restauré.' : 'La restauration a échoué.');
+      result.classList.toggle('err', !(r && r.ok));
+      const bad = ((r && r.results) || []).filter(x => !x.ok && !x.skipped).slice(0, 3);
+      if (bad.length) result.textContent += ' ' + bad.map(x => x.title + ' : ' + x.message).join(' · ');
+      toast((r && r.message) || 'Terminé.', !(r && r.ok));
+      if (onDone) await onDone(r);
+    };
+    body.appendChild(h('div', { class: 'row' }, goBtn));
+    setTimeout(() => { const f = body.querySelector('#rs-go:not([disabled])') || body.querySelector('input:not([disabled])'); if (f) f.focus(); }, 0);
+    return m;
+  }
+
+  async function openSaveVersions(id, title) {
+    const body = h('div', { class: 'sv-modal', id: 'sv-modal' });
+    openModal({ title: 'Sauvegardes de « ' + title + ' »', body, buttons: [{ label: 'Fermer', id: 'sv-close' }] });
+    const result = h('div', { class: 'status-line', id: 'sv-result', role: 'status', 'aria-live': 'polite' });
+    let pending = null;      // version dont la restauration attend une confirmation
+
+    async function paint() {
+      const r = await call('savesVersions', id);
+      clear(body);
+      if (!r || !r.ok) { body.appendChild(h('p', { class: 'status-line' }, (r && r.message) || 'Impossible de lire les sauvegardes.')); return; }
+      body.appendChild(h('p', { class: 'status-line', style: 'margin:0' }, 'Restaurer remet les fichiers à leur emplacement d\'origine. Ce qui s\'y trouve maintenant est d\'abord mis de côté : tu peux annuler la restauration juste après. Les 5 dernières versions sont gardées.'));
+      if (r.running) body.appendChild(h('p', { class: 'status-line', id: 'sv-running', style: 'margin:0;color:var(--danger)' }, 'Le jeu est ouvert : ferme-le avant de restaurer une sauvegarde.'));
+      const list = h('div', { class: 'sv-versions', id: 'sv-versions' });
+      for (const v of r.versions) {
+        const row = h('div', { class: 'sv-ver' + (v.ok ? '' : ' bad'), 'data-version': v.id });
+        const info = h('div', { class: 'sv-ver-info' },
+          h('div', { class: 'sv-ver-date' }, fmtDateFr(v.createdAt) || v.id),
+          h('div', { class: 'sv-ver-meta' }, v.ok ? plural(v.files, 'fichier', 'fichiers') + ' · ' + fmtSize(v.bytes) + (REASONS[v.reason] ? ' · ' + REASONS[v.reason] : '') : 'Version abîmée (illisible) : elle ne peut pas être restaurée'));
+        const acts = h('div', { class: 'sv-ver-acts' });
+        if (!v.ok) acts.appendChild(h('span', { class: 'sv-badge' }, 'Abîmée'));
+        else if (pending === v.id) {
+          acts.appendChild(h('button', { type: 'button', class: 'btn primary small sv-yes', onclick: () => doRestore(v.id) }, 'Oui, restaurer'));
+          acts.appendChild(h('button', { type: 'button', class: 'btn small sv-no', onclick: () => { pending = null; paint(); } }, 'Annuler'));
+        } else acts.appendChild(h('button', { type: 'button', class: 'btn small sv-restore', disabled: !!r.running, onclick: () => { pending = v.id; paint(); } }, 'Restaurer'));
+        row.appendChild(info); row.appendChild(acts);
+        list.appendChild(row);
+      }
+      if (!r.versions.length) list.appendChild(h('p', { class: 'status-line' }, 'Aucune version pour ce jeu.'));
+      body.appendChild(list);
+      const tools = h('div', { class: 'row' });
+      if (r.versions.some(v => v.ok)) tools.appendChild(h('button', { type: 'button', class: 'btn small', id: 'sv-latest', disabled: !!r.running, onclick: () => doRestore(undefined) }, 'Restaurer la plus récente'));
+      tools.appendChild(h('button', { type: 'button', class: 'btn small', id: 'sv-undo', disabled: !!r.running, onclick: doUndo }, 'Annuler la dernière restauration'));
+      body.appendChild(tools);
+      body.appendChild(result);
+      const first = body.querySelector('.sv-yes, .sv-restore:not([disabled]), #sv-latest, #sv-undo');
+      if (first && pending) first.focus();
+    }
+
+    async function doRestore(versionId) {
+      pending = null;
+      result.textContent = 'Restauration en cours…';
+      const r = await call('savesRestore', id, versionId);
+      await paint();
+      const out = body.querySelector('#sv-result');
+      if (out) { out.textContent = r.message || (r.ok ? 'Restauré.' : 'La restauration a échoué.'); out.classList.toggle('err', !r.ok); }
+      if (r.ok) toast(r.message);
+      else toast(r.message, true);
+    }
+
+    async function doUndo() {
+      const r = await call('savesUndo', id);
+      const out = body.querySelector('#sv-result');
+      if (out) { out.textContent = r.message || ''; out.classList.toggle('err', !r.ok); }
+      toast(r.message, !r.ok);
+    }
+    await paint();
+  }
+
+  function buildSavesCard() {
+    const s = S.settings;
+    const save = async (patch) => { Object.assign(S.settings, patch); await call('saveSettings', patch); };
+    const st = { status: null, list: null, scan: null, all: false };
+    const statusEl = h('p', { class: 'status-line', id: 'saves-status', style: 'margin:0' }, 'Lecture de l\'état…');
+    const progress = h('div', { class: 'status-line', id: 'saves-progress', role: 'status', 'aria-live': 'polite' });
+    const listEl = h('div', { class: 'sv-list', id: 'saves-list' });
+    const busyBtns = [];
+    const mkBtn = (id, label, fn, primary) => { const b = h('button', { type: 'button', class: 'btn' + (primary ? ' primary' : ''), id, onclick: fn }, label); busyBtns.push(b); return b; };
+    const setBusy = (on, text) => { for (const b of busyBtns) b.disabled = !!on; if (text !== undefined) progress.textContent = text; };
+
+    const btnDl = mkBtn('saves-dl', 'Télécharger la base de règles', async () => {
+      setBusy(true, 'Téléchargement de la base de règles (quelques secondes)…');
+      const r = await call('savesDownload', {});
+      setBusy(false, r.message || '');
+      progress.classList.toggle('err', !r.ok);
+      await reload();
+    }, true);
+    const btnScan = mkBtn('saves-scan', 'Détecter les sauvegardes', async () => {
+      setBusy(true, 'Recherche des sauvegardes sur ce PC…');
+      const r = await call('savesScan');
+      progress.classList.toggle('err', !r.ok);
+      if (r.ok) { st.scan = r; setBusy(false, plural(r.rows.length, 'jeu a', 'jeux ont') + ' des sauvegardes sur ce PC (sur ' + plural(r.matched, 'jeu reconnu', 'jeux reconnus') + ').'); }
+      else setBusy(false, r.message || 'La recherche a échoué.');
+      paintList();
+    });
+    const btnAll = mkBtn('saves-all', 'Tout sauvegarder maintenant', async () => {
+      setBusy(true, 'Sauvegarde en cours…');
+      const r = await call('savesBackup', null);
+      let t = r.message || '';
+      if (r.errors && r.errors.length) t += ' ' + r.errors.slice(0, 3).map(e => e.title + ' : ' + e.message).join(' · ');
+      setBusy(false, t);
+      progress.classList.toggle('err', !r.ok);
+      toast(r.message || 'Terminé.', !r.ok);
+      await reload();
+    }, true);
+    const btnExport = mkBtn('saves-export', 'Exporter…', async () => {
+      setBusy(true, 'Export en cours…');
+      const r = await call('savesExport');
+      if (r.canceled) { setBusy(false, ''); return; }
+      setBusy(false, r.message || (r.ok ? 'Exporté.' : 'L\'export a échoué.'));
+      progress.classList.toggle('err', !r.ok || (r.errors && r.errors.length > 0));
+      toast(r.message || 'Terminé.', !r.ok);
+    });
+    const btnImport = mkBtn('saves-import', 'Importer…', async () => {
+      setBusy(true, 'Import en cours…');
+      const r = await call('savesImport');
+      if (r.canceled) { setBusy(false, ''); return; }
+      setBusy(false, r.message || (r.ok ? 'Importé.' : 'L\'import a échoué.'));
+      progress.classList.toggle('err', !r.ok);
+      toast(r.message || 'Terminé.', !r.ok);
+      await reload();
+    });
+
+    // Restaurer : remet les sauvegardes du dossier (par exemple tout juste importées) à l'emplacement d'origine de chaque jeu de la bibliothèque.
+    const btnRestore = mkBtn('saves-restore-all', 'Restaurer…', () => openRestoreAll(async (r) => {
+      setBusy(false, r && r.message ? r.message : '');
+      progress.classList.toggle('err', !!(r && !r.ok));
+      await reload();
+    }));
+
+    function paintStatus() {
+      const x0 = st.status;
+      if (!x0) return;
+      const x = Object.assign({}, x0, { manifest: x0.manifest || {}, vault: x0.vault || {} });   // réponse incomplète : on n'affiche rien de faux et on ne plante pas
+      let t = '';
+      if (!x.supported) t = 'Les sauvegardes de jeux ne sont pas encore prises en charge sur ce système.';
+      else if (!x.manifest.present) t = 'La base de règles n\'est pas encore téléchargée : c\'est elle qui dit où chaque jeu range ses sauvegardes. Elle est récupérée sur GitHub (quelques Mo), une seule fois, quand tu cliques sur le bouton.';
+      else t = 'Base de règles : ' + plural(x.manifest.entries, 'jeu connu', 'jeux connus') + ', mise à jour le ' + (fmtDateFr(x.manifest.fetchedAt) || '?') + (x.manifest.stale ? ' (ancienne : une mise à jour est conseillée).' : '.');
+      if (x.vault.games) t += ' Dossier de sauvegardes : ' + plural(x.vault.games, 'jeu', 'jeux') + ', ' + plural(x.vault.versions, 'version', 'versions') + (x.vault.last ? ', dernière le ' + fmtDateFr(x.vault.last) : '') + (x.vault.corrupted ? ' · ' + plural(x.vault.corrupted, 'version abîmée', 'versions abîmées') : '') + '.';
+      statusEl.textContent = t;
+      btnDl.textContent = x.manifest.present ? 'Mettre à jour la base de règles' : 'Télécharger la base de règles';
+      btnDl.classList.toggle('primary', !x.manifest.present || x.manifest.stale);
+      for (const b of [btnScan, btnAll]) b.disabled = !x.supported || !x.manifest.present;
+      btnDl.disabled = !x.supported;
+    }
+
+    function rows() {
+      const map = new Map();
+      for (const g of (st.list && st.list.games) || []) map.set(g.key, { key: g.key, title: g.title, id: g.id, versions: g.versions, corrupted: g.corrupted, last: g.last, bytes: g.bytes, files: g.files });
+      for (const r of (st.scan && st.scan.rows) || []) {
+        const e = map.get(r.key) || { key: r.key, title: r.title, id: r.id, versions: 0, corrupted: 0, last: '', bytes: 0, files: 0 };
+        Object.assign(e, { id: r.id, local: true, localFiles: r.files, localBytes: r.bytes, truncated: r.truncated });
+        map.set(r.key, e);
+      }
+      return Array.from(map.values()).sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+    }
+
+    function paintList() {
+      clear(listEl);
+      const all = rows();
+      if (!all.length) {
+        listEl.appendChild(h('p', { class: 'status-line', id: 'saves-empty', style: 'margin:0' }, st.status && st.status.manifest && st.status.manifest.present
+          ? 'Aucune sauvegarde pour l\'instant. Clique sur « Détecter les sauvegardes » pour voir ce qu\'Omni Gaming retrouve sur ce PC, puis sur « Tout sauvegarder maintenant ».'
+          : 'La liste des jeux sauvegardés apparaîtra ici.'));
+        return;
+      }
+      const shown = st.all ? all : all.slice(0, 30);
+      for (const e of shown) {
+        const meta = [];
+        if (e.versions) meta.push(plural(e.versions, 'version', 'versions') + ', dernière le ' + (fmtDateFr(e.last) || '?') + (e.bytes ? ' (' + fmtSize(e.bytes) + ')' : ''));
+        else meta.push('Pas encore sauvegardé');
+        if (e.local) meta.push(e.truncated ? 'trop volumineux : non sauvegardé' : plural(e.localFiles, 'fichier', 'fichiers') + ' sur ce PC (' + fmtSize(e.localBytes) + ')');
+        if (e.corrupted) meta.push(plural(e.corrupted, 'version abîmée', 'versions abîmées'));
+        const row = h('div', { class: 'sv-row', 'data-key': e.key },
+          h('div', { class: 'sv-row-info' }, h('div', { class: 'sv-row-title' }, e.title), h('div', { class: 'sv-row-meta' }, meta.join(' · '))),
+          h('div', { class: 'sv-row-acts' },
+            e.id && !e.truncated ? h('button', { type: 'button', class: 'btn small sv-save', onclick: async (ev) => {
+              const b = ev.currentTarget; b.disabled = true;
+              const r = await call('savesBackup', [e.id]);
+              b.disabled = false;
+              toast(r.message || 'Terminé.', !r.ok || (r.errors && r.errors.length > 0));
+              await reload();
+            } }, 'Sauvegarder') : null,
+            e.versions ? h('button', { type: 'button', class: 'btn small sv-versions-btn', disabled: !e.id, title: e.id ? '' : 'Ce jeu n\'est plus dans ta bibliothèque : ses sauvegardes restent dans le dossier.', onclick: () => openSaveVersions(e.id, e.title) }, 'Versions…') : null));
+        listEl.appendChild(row);
+      }
+      if (all.length > shown.length) listEl.appendChild(h('button', { type: 'button', class: 'btn small', id: 'saves-more', onclick: () => { st.all = true; paintList(); } }, 'Afficher les ' + (all.length - shown.length) + ' autres'));
+    }
+
+    async function reload() {
+      try {
+        st.status = await call('savesStatus');
+        st.list = await call('savesList');
+      } catch (e) { /* page quittée */ }
+      if (!document.getElementById('panel-saves')) return;
+      paintStatus(); paintList();
+    }
+
+    // Événements du processus principal : progression, et sauvegarde automatique terminée.
+    S.savesUi = (p) => {
+      if (!p || !document.getElementById('panel-saves')) return;
+      if (p.kind === 'scan' && !p.finished) progress.textContent = 'Recherche… ' + p.done + ' / ' + p.total + (p.title ? ' (' + p.title + ')' : '');
+      else if (p.kind === 'backup' && !p.finished) progress.textContent = 'Sauvegarde… ' + p.done + ' / ' + p.total + (p.title ? ' (' + p.title + ')' : '');
+      else if (p.kind === 'manifest') progress.textContent = p.step === 'index' ? 'Lecture de la base de règles…' : 'Téléchargement de la base de règles…';
+      else if (p.kind === 'auto') reload();
+    };
+
+    const card = setCard('Sauvegardes de jeux',
+      h('p', { class: 'status-line', style: 'margin:0' }, 'Omni Gaming retrouve où tes jeux rangent leurs sauvegardes et en garde une copie dans Documents\\Omni\\Sauvegarde jeux : les 5 dernières versions de chaque jeu, vérifiées. Si une sauvegarde est abîmée, la version précédente intacte est utilisée. Après une réinstallation de Windows, tu peux tout remettre exactement à sa place. Aucune protection (DRM) n\'est touchée et le registre Windows n\'est pas lu.'),
+      statusEl,
+      setRow('Base de règles', 'Liste communautaire des emplacements de sauvegarde (Ludusavi, issue de PCGamingWiki). Elle est téléchargée sur ton PC, jamais fournie avec l\'application, et mise à jour de temps en temps si tu l\'as déjà téléchargée une fois.', btnDl),
+      switchRow('s-saves-auto', 'Sauvegarder automatiquement à la fin d\'une partie', 'Quelques secondes après la fermeture d\'un jeu lancé depuis Omni Gaming, ses sauvegardes sont copiées si elles ont changé (nécessite la base de règles).', s.savesAuto !== false, (e) => save({ savesAuto: e.target.checked })),
+      setRow('Détecter et sauvegarder', 'La recherche ne copie rien. « Tout sauvegarder » copie les jeux dont les sauvegardes ont changé ; un jeu ouvert est ignoré.', h('div', { class: 'row' }, btnScan, btnAll)),
+      progress,
+      listEl,
+      setRow('Changer de PC, réinstaller Windows', 'Exporter copie tout le dossier de sauvegardes (clé USB, disque, OneDrive…). Après la réinstallation : installe Omni Gaming, télécharge la base de règles, importe le dossier, puis « Restaurer… » remet les sauvegardes à leur place (tous les jeux d\'un coup, ou un seul depuis « Versions… »).', h('div', { class: 'row' }, btnExport, btnImport, btnRestore)),
+      setRow('Dossier des sauvegardes', 'Ouvre le dossier dans l\'explorateur de fichiers.', h('button', { type: 'button', class: 'btn', id: 'saves-folder', onclick: async () => { const r = await call('savesOpenFolder'); if (!r.ok) toast(r.message || 'Impossible d\'ouvrir le dossier.', true); } }, 'Ouvrir le dossier')),
+      h('p', { class: 'status-line sv-credit', style: 'margin:0' }, 'Données : ',
+        h('button', { type: 'button', class: 'link-btn', id: 'link-pcgw', onclick: () => call('openLink', 'https://www.pcgamingwiki.com/') }, 'PCGamingWiki'),
+        ' (licence ',
+        h('button', { type: 'button', class: 'link-btn', id: 'link-ccbyncsa', onclick: () => call('openLink', 'https://creativecommons.org/licenses/by-nc-sa/3.0/deed.fr') }, 'CC BY-NC-SA 3.0'),
+        '), via ',
+        h('button', { type: 'button', class: 'link-btn', id: 'link-ludusavi', onclick: () => call('openLink', 'https://github.com/mtkennerly/ludusavi-manifest') }, 'Ludusavi')));
+    card.id = 'panel-saves';
+    setTimeout(reload, 0);
+    return card;
+  }
+
+  // Synchronisation automatique : au démarrage, et toutes les X minutes ou heures.
+  const SYNC_EVERY_CHOICES = [[0, 'Jamais'], [15, '15 min'], [30, '30 min'], [60, '1 h'], [120, '2 h'], [240, '4 h'], [480, '8 h']];
+
+  function buildAutoSyncCard() {
+    const s = S.settings;
+    const save = async (patch) => { Object.assign(S.settings, patch); const r = await call('saveSettings', patch); scheduleAutoSync(false); return r; };
+    const every = segmented('s-syncevery', SYNC_EVERY_CHOICES.map(([v, l]) => [String(v), l]), String(s.autoSyncEvery == null ? 60 : s.autoSyncEvery), (v) => save({ autoSyncEvery: Number(v) }), 'Synchroniser toutes les');
+    const card = setCard('Synchronisation automatique',
+      h('p', { class: 'status-line', style: 'margin:0' }, 'Omni Gaming relit tes launchers (jeux installés, nouveaux jeux) tout seul, sans te déranger : un message n\'apparaît que s\'il y a du nouveau.'),
+      switchRow('s-syncstart', 'Synchroniser à chaque démarrage', 'Quelques secondes après l\'ouverture de l\'application.', s.autoSyncStart !== false, (e) => save({ autoSyncStart: e.target.checked })),
+      setRow('Synchroniser ensuite toutes les…', 'Aucune synchronisation automatique pendant que tu es dans une boutique ou qu\'une fenêtre est ouverte.', every, 'stack'));
+    card.id = 'panel-autosync';
+    return card;
+  }
+
+  // Fenêtres de connexion : clés d'accès (passkeys). Certains sites (Amazon, Microsoft…) ouvrent d'eux-mêmes la fenêtre
+  // de sécurité de Windows ; par défaut Omni Gaming leur dit que les clés d'accès ne sont pas disponibles, ils proposent alors le mot de passe.
+  function buildSignInPanel() {
+    const s = S.settings;
+    const save = async (patch) => { Object.assign(S.settings, patch); return call('saveSettings', patch); };
+    const card = setCard('Fenêtres de connexion',
+      switchRow('s-passkeys', 'Bloquer l\'invite « Choisir une clé d\'accès » de Windows',
+        'Quand un site de connexion (Amazon, par exemple) ouvre la fenêtre de sécurité de Windows pour une clé d\'accès ou un téléphone, Omni Gaming lui répond que ce n\'est pas disponible : le site propose alors le mot de passe. Désactive seulement si ton compte n\'a pas de mot de passe et se connecte uniquement par clé d\'accès. Le changement s\'applique à la prochaine page ouverte.',
+        s.blockPasskeys !== false, (e) => save({ blockPasskeys: e.target.checked })));
+    card.id = 'panel-signin';
+    return card;
+  }
+
+  // Boutiques : bloqueur de publicités et de traqueurs intégré (uBlock Origin Lite ne fonctionne pas dans Electron).
+  function buildShopsCard() {
+    const s = S.settings;
+    const save = async (patch) => { Object.assign(S.settings, patch); return call('saveSettings', patch); };
+    const count = h('span', { id: 's-adblock-count' }, 'Aucun pour l\'instant.');
+    const card = setCard('Boutiques',
+      switchRow('s-adblock', 'Bloquer les publicités et les traqueurs',
+        'Dans les pages Boutiques et Instant Gaming (jamais dans Discord), Omni Gaming refuse les régies publicitaires et les traqueurs connus, et masque les cases laissées vides. Les pages des boutiques, la connexion et le paiement ne sont pas touchés. Si une page s\'affiche mal, désactive ce réglage puis recharge la page.',
+        s.adblock !== false, (e) => save({ adblock: e.target.checked })),
+      setRow('Éléments refusés', count));
+    call('adblockStats').then(r => { if (r && typeof r.blocked === 'number') count.textContent = r.blocked + ' élément(s) refusé(s) depuis le démarrage d\'Omni Gaming.'; }).catch(() => {});
+    card.id = 'panel-shops';
+    return card;
+  }
+
+  // Texte du réglage « Taille de l'interface » : il dépend de la méthode de mise à l'échelle de cette version (A ou B, voir la page Système).
+  function scaleHelp() {
+    const tail = ' Pour une télé vue de loin, choisis « Grande » ou « Très grande » ; « Très petite » et « Petite » mettent plus de jeux à l\'écran. La valeur calculée est visible dans ' + (S.console ? 'la page Système' : 'Options › Système') + '.';
+    if (S.scaleMethod === 'A') {
+      return 'Version « échelle de Windows » : en mode bureau, Auto garde la taille choisie par Windows (Paramètres > Affichage > Échelle : 100 %, 125 %, 150 %…), comme les autres programmes ; ce réglage s\'ajoute par-dessus (de ×0,7 à ×1,3). En mode console, la taille suit la fenêtre : la même place à l\'écran en 1080p, 1440p ou 4K, sur les écrans larges aussi.' + tail;
+    }
+    return 'Auto : l\'interface prend la même place à l\'écran en 1080p, 1440p ou 4K (1080p = taille normale, 1440p = ×1,33, 4K = ×2), y compris sur les écrans larges 21:9 et 32:9, où la page gagne de la largeur sans rien étirer. Le réglage d\'échelle de Windows n\'a pas d\'effet ici.' + tail;
+  }
+
+  // « Taille de l'interface » : une miniature de la fenêtre (voir shared/uipreview.js) montre ce que donne chaque choix, sans toucher à la vraie
+  // interface et sans rien attendre. Elle suit le survol, le clavier (Tab, flèches) et la manette ; dès qu'on quitte les boutons, elle revient
+  // au choix enregistré. Un clic enregistre le choix.
+  function scaleControl(scaleChoices, s, save) {
+    const UP = window.OmniUiPreview;
+    const labelOf = (v) => (scaleChoices.find(c => c[0] === v) || [v, v])[1];
+    const base = { w: 0, h: 0, saved: s.uiScale || 'auto' };   // taille de la page (pixels de page) avec la taille enregistrée
+    const measure = () => { base.w = document.documentElement.clientWidth || window.innerWidth || 1920; base.h = window.innerHeight || 1080; base.saved = S.settings.uiScale || 'auto'; };
+    measure();
+    const frame = h('div', { class: 'ui-prev-frame', id: 's-uiscale-frame', 'aria-hidden': 'true' });
+    const cap = h('p', { class: 'ui-prev-cap', id: 's-uiscale-cap', role: 'status', 'aria-live': 'polite' }, '');
+    const box = h('div', { class: 'ui-prev', id: 's-uiscale-prev' }, frame, cap);
+    function paint(pref) {
+      if (!UP) return;
+      const lay = UP.layout({ pref, saved: base.saved, viewW: base.w, viewH: base.h, frameW: 340 });
+      const px = n => n.toFixed(1) + 'px';
+      clear(frame);
+      frame.style.width = lay.frameW + 'px';
+      frame.style.height = lay.frameH + 'px';
+      frame.dataset.cols = String(lay.cols);
+      frame.dataset.pct = String(lay.pct);
+      frame.appendChild(h('div', { class: 'ui-prev-bar', style: 'height:' + px(lay.bar.h) }));
+      for (const pl of lay.bar.pills) frame.appendChild(h('div', { class: 'ui-prev-pill', style: 'left:' + px(pl.x) + ';top:' + px(pl.y) + ';width:' + px(pl.w) + ';height:' + px(pl.h) }));
+      frame.appendChild(h('div', { class: 'ui-prev-title', style: 'left:' + px(lay.title.x) + ';top:' + px(lay.title.y) + ';width:' + px(lay.title.w) + ';height:' + px(lay.title.h) }));
+      for (let i = 0; i < lay.chips.n; i++) {
+        frame.appendChild(h('div', { class: 'ui-prev-chip', style: 'left:' + px(lay.chips.x + i * (lay.chips.w + lay.chips.gap)) + ';top:' + px(lay.chips.y) + ';width:' + px(lay.chips.w) + ';height:' + px(lay.chips.h) }));
+      }
+      for (const c of lay.cards) {
+        frame.appendChild(h('div', { class: 'ui-prev-card', style: 'left:' + px(c.x) + ';top:' + px(c.y) + ';width:' + px(c.w) + ';height:' + px(c.h) }));
+        if (c.cap.y < lay.frameH) frame.appendChild(h('div', { class: 'ui-prev-line', style: 'left:' + px(c.x) + ';top:' + px(c.cap.y) + ';width:' + px(c.cap.w) + ';height:' + px(c.cap.h) }));
+      }
+      cap.textContent = UP.caption(labelOf(pref), lay, pref === base.saved);
+    }
+    const seg = segmented('s-uiscale', scaleChoices, s.uiScale || 'auto', (v) => {
+      // le choix est enregistré : la page va changer de taille ; la miniature prend déjà cette taille comme référence
+      if (UP && UP.PREFS[v] && UP.PREFS[base.saved]) {
+        const r = UP.PREFS[base.saved] / UP.PREFS[v];
+        base.w *= r; base.h *= r;
+      }
+      base.saved = v;
+      save({ uiScale: v });
+      paint(v);
+    }, 'Taille de l\'interface');
+    const btnOf = (e) => (e.target && e.target.closest ? e.target.closest('.seg-btn') : null);
+    const rest = () => paint(base.saved);
+    seg.addEventListener('mouseover', (e) => { const b = btnOf(e); if (b) paint(b.dataset.value); });
+    seg.addEventListener('focusin', (e) => { const b = btnOf(e); if (b) paint(b.dataset.value); });
+    seg.addEventListener('mouseleave', rest);
+    seg.addEventListener('focusout', (e) => { if (!e.relatedTarget || !seg.contains(e.relatedTarget)) rest(); });
+    // la page change vraiment de taille (choix enregistré, fenêtre agrandie, autre écran) : la référence est mesurée de nouveau
+    let timer = 0;
+    const onResize = () => {
+      if (!box.isConnected) { window.removeEventListener('resize', onResize); clearTimeout(timer); return; }
+      clearTimeout(timer);
+      timer = setTimeout(() => { measure(); rest(); }, 300);
+    };
+    window.addEventListener('resize', onResize);
+    paint(base.saved);
+    return h('div', { class: 'scale-ctl' }, seg, box);
+  }
+
+  // Apparence : thème (trois vignettes) et taille de l'interface.
+  function buildAppearanceCard() {
+    const s = S.settings;
+    const save = async (patch) => { Object.assign(S.settings, patch); return call('saveSettings', patch); };
+    const scaleChoices = [['tiny', 'Très petite'], ['small', 'Petite'], ['auto', 'Auto'], ['large', 'Grande'], ['xlarge', 'Très grande']];
+    const card = setCard('Apparence',
+      themeCards(),
+      customThemeEditor(),
+      switchRow('s-themedots', 'Pastilles de thème dans la barre du haut', 'Les petits ronds en haut à droite pour changer de thème d\'un clic (ils ne sont qu\'un raccourci : les mêmes thèmes sont ici). Décoche pour les masquer.',
+        s.themeDots !== false, (e) => { save({ themeDots: e.target.checked }); const d = $('#side-theme'); if (d) d.hidden = !e.target.checked; }),
+      setRow('Taille de l\'interface',
+        scaleHelp() + ' La miniature montre ce que donne chaque taille (survole ou choisis un bouton) : rien ne change tant que tu n\'as pas cliqué.',
+        scaleControl(scaleChoices, s, save), 'stack'));
+    card.id = 'panel-appearance';
+    return card;
+  }
+
+  const SOUND_CHOICES = [['off', 'Désactivés'], ['low', 'Faibles'], ['medium', 'Moyens'], ['high', 'Forts']];
+  const STICK_CHOICES = [['normal', 'Normal'], ['inverted', 'Inversé'], ['off', 'Désactivé']];
+  const GLYPH_CHOICES = [['auto', 'Auto'], ['xbox', 'Xbox'], ['playstation', 'PlayStation'], ['nintendo', 'Nintendo']];
+
+  // Mode console : démarrage automatique, animation, sons, bouton pour y passer.
+  function buildConsoleCard() {
+    const s = S.settings;
+    const save = async (patch) => { Object.assign(S.settings, patch); return call('saveSettings', patch); };
+    const soundSel = segmented('s-consolesound', SOUND_CHOICES, s.consoleSound || 'medium', async (v) => { await save({ consoleSound: v }); if (hooks.sound) hooks.sound('ok'); }, 'Sons du mode console');   // petit aperçu du volume choisi
+    const glyphSel = segmented('s-consoleglyphs', GLYPH_CHOICES, s.consoleGlyphs || 'auto', async (v) => { await save({ consoleGlyphs: v }); if (hooks.glyphs) hooks.glyphs(); }, 'Icônes des boutons de la manette');
+    const stickSel = segmented('s-consolestick', STICK_CHOICES, s.consoleStick || 'normal', (v) => save({ consoleStick: v }), 'Défilement avec le stick droit');
+    const card = setCard('Mode console',
+      h('p', { class: 'status-line', style: 'margin:0' }, 'Le mode console passe l\'application en plein écran, avec une grande interface pensée pour une télé : tout se pilote à la manette (ou au clavier). Dans les deux modes, l\'interface s\'adapte toute seule à la résolution de l\'écran, de 720p à 4K.'),
+      switchRow('s-consoleauto', 'Ouvrir en mode console au démarrage', null, !!s.consoleAutoStart, (e) => save({ consoleAutoStart: e.target.checked })),
+      switchRow('s-minlaunch', 'Mettre Omni Gaming au second plan quand un jeu se lance', 'La fenêtre d\'Omni Gaming se réduit pour laisser la place au jeu, et revient devant à la fin de la partie (si le jeu est reconnu).', s.minimizeOnLaunch !== false, (e) => save({ minimizeOnLaunch: e.target.checked })),
+      switchRow('s-modeanim', 'Animation entre le mode bureau et le mode console', 'Une petite transition quand tu passes d\'un mode à l\'autre.', s.modeTransition !== false, (e) => save({ modeTransition: e.target.checked })),
+      setRow('Sons du mode console', 'Petits sons quand tu te déplaces, valides ou reviens en arrière avec la manette ou le clavier, et au changement de mode. Un aperçu est joué quand tu changes le volume.', soundSel, 'stack'),
+      setRow('Défilement avec le stick droit', 'Pousse le stick droit pour faire défiler une page. « Normal » : stick vers le bas = la page descend. « Inversé » : stick vers le bas = la page remonte.', stickSel, 'stack'),
+      setRow('Icônes de la manette', '« Auto » reconnaît ta manette (Xbox, PlayStation, Nintendo) et affiche ses boutons dans l\'aide en bas de l\'écran et dans le Menu. Choisis une famille pour la forcer.', glyphSel, 'stack'),
+      switchRow('s-bgblur', 'Flou d\'arrière-plan', 'Le fond du mode console montre l\'image large du jeu, nette, avec des dégradés sombres pour garder le texte lisible. Active cette option pour l\'adoucir (ancien rendu flou).', !!s.consoleBgBlur, async (e) => { await save({ consoleBgBlur: e.target.checked }); if (hooks.bgStyle) hooks.bgStyle(); }),
+      h('div', { class: 'row' }, S.console
+        ? h('button', { type: 'button', class: 'btn', id: 'btn-desktop-now', onclick: () => setConsole(false) }, 'Passer en mode bureau')
+        : h('button', { type: 'button', class: 'btn primary', id: 'btn-console-now', onclick: () => setConsole(true) }, 'Passer en mode console maintenant')));
+    card.id = 'panel-display';
+    return card;
+  }
+
+  // Affichage (Réglages du mode console) : mêmes cartes que Options > Apparence et Options > Mode console.
+  const UI_SCALES = [['tiny', 'Très petite'], ['small', 'Petite'], ['auto', 'Auto'], ['large', 'Grande'], ['xlarge', 'Très grande']];
+
+  function buildDisplayPanel() {
+    return h('div', { class: 'page-col' }, buildAppearanceCard(), buildConsoleCard());
+  }
+
+  // Mode console : plein écran + grande interface (console.js). Le mode bureau remet la fenêtre comme avant.
+  async function setConsole(on, opts) {
+    if (S.console === !!on) return;
+    if (!hooks.enter) { toast('Le mode console n\'est pas disponible ici.', true); return; }
+    await hooks.enter(!!on, opts);
+  }
+
+  // Remplit le rapport de synchronisation (Options > Général) à partir des réglages : une ligne par launcher, puis les descriptions et images.
+  function paintReport(root) {
+    const body = (root || document).querySelector('#report-body');
+    if (!body) return;
+    clear(body);
+    const rep = window.OmniSyncReport.clean(S.settings && S.settings.syncReport);
+    if (!rep.steps.length && !rep.enrich) { body.appendChild(h('p', { class: 'status-line' }, 'Aucune synchronisation n\'a encore eu lieu.')); return; }
+    if (rep.at) body.appendChild(h('p', { class: 'status-line', style: 'margin:0 0 6px' }, 'Dernière mise à jour : ' + (ago(rep.at) || '') + '.'));
+    const line = (cls, label, text, extra) => h('div', { class: 'rep-line ' + cls }, h('span', { class: 'rep-dot', 'aria-hidden': 'true' }), h('div', { class: 'rep-main' }, h('div', { class: 'rep-title' }, label), text ? h('div', { class: 'rep-text' }, text) : null, extra || null));
+    for (const st of rep.steps) {
+      const warn = st.warnings.length ? h('ul', { class: 'rep-warn' }, st.warnings.map(w => h('li', null, w))) : null;
+      const text = st.message ? (st.message.startsWith(st.name) ? st.message.slice(st.name.length).replace(/^\s*:\s*/, '') : st.message) : (st.status === 'skipped' ? 'Rien à synchroniser (pas connecté, ou rien trouvé).' : '');
+      body.appendChild(line(st.status, st.name, text, warn));
+    }
+    if (rep.enrich) {
+      const e = rep.enrich;
+      const probs = e.problems.length ? h('ul', { class: 'rep-warn' }, e.problems.map(w => h('li', null, w))) : null;
+      body.appendChild(line(e.state === 'done' && !e.failed ? 'ok' : 'skipped', 'Descriptions et images', window.OmniSyncReport.enrichLine(e), probs));
+    }
+  }
+
+  function updateSourcesLive() {
+    if (S.view !== 'sources' && S.view !== 'connexion') return;
+    renderBusy();
+    const sync = $('#btn-sync');
+    if (sync) sync.disabled = !!S.busy;
+    const en = $('#btn-enrich');
+    if (en) en.disabled = !!S.busy;
+    paintReport();
+    const rp = $('#btn-repair');
+    if (rp) rp.disabled = !!S.busy;
+    const er = $('#enrich-report');
+    if (er) {
+      const lack = S.games.filter(g => !String(g.description || '').trim() || !(g.genres && g.genres.length)).length;
+      er.textContent = S.games.length ? (lack ? plural(lack, 'jeu n\'a ni description ni genre', 'jeux n\'ont ni description ni genre') + ' pour l\'instant.' : 'Tous les jeux ont une description et des genres.') : '';
+    }
+    const st = $('#sync-status');
+    if (st) {
+      const total = S.games.length;
+      const withInfo = S.games.filter(g => g.meta && (g.meta.steamChecked || g.meta.titleChecked)).length;
+      st.textContent = total ? total + ' jeu' + (total > 1 ? 'x' : '') + ' dans la bibliothèque · infos récupérées pour ' + withInfo + '.' : 'Aucun jeu dans la bibliothèque pour l\'instant.';
+    }
+  }
+
+  // ---------- Export / import (sauvegarde complète, au choix) ----------
+
+  function partChecklist(parts, opts) {
+    const o = opts || {};
+    const boxes = [];
+    const list = h('div', { class: 'part-list' }, parts.map(p => {
+      const off = p.available === false;
+      const box = h('input', {
+        type: 'checkbox', id: (o.prefix || 'part') + '-' + p.id, 'data-part': p.id,
+        checked: !off && (o.checkedIds ? o.checkedIds.includes(p.id) : !!p.defaultOn), disabled: off
+      });
+      boxes.push(box);
+      return h('label', { class: 'part-row' + (off ? ' off' : '') + (p.sensitive ? ' sensitive' : '') },
+        box,
+        h('span', { class: 'part-text' },
+          h('span', { class: 'part-label' }, p.label + (p.count !== undefined ? ' (' + p.count + ')' : '')),
+          h('span', { class: 'part-desc' }, p.description)));
+    }));
+    return { list, selected: () => boxes.filter(b => b.checked && !b.disabled).map(b => b.getAttribute('data-part')) };
+  }
+
+  function fmtDateFr(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const p = n => String(n).padStart(2, '0');
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' à ' + p(d.getHours()) + ' h ' + p(d.getMinutes());
+  }
+
+  async function openExportModal() {
+    const info = await call('backupInfo');
+    if (!info || !info.ok) { toast('L\'export n\'est pas disponible.', true); return; }
+    let folder = info.folder;
+    let loginAsked = false;
+    const checks = partChecklist(info.parts, { prefix: 'exp' });
+    const folderInput = h('input', { id: 'exp-folder', class: 'input', value: folder, readonly: 'readonly', 'aria-label': 'Dossier de destination' });
+    const nameLine = h('div', { class: 'status-line', id: 'exp-name' }, 'Nom du fichier : ' + info.fileName);
+    const msg = h('div', { class: 'status-line', id: 'exp-msg', 'aria-live': 'polite' });
+    const body = h('div', { class: 'export-body' },
+      h('p', { class: 'status-line', style: 'margin:0 0 8px' }, 'Choisis ce que tu veux mettre dans la sauvegarde. Tu pourras la remettre sur ce PC ou sur un autre avec « Importer ».'),
+      checks.list,
+      field('Dossier de destination', h('div', { class: 'input-row' }, folderInput,
+        h('button', { type: 'button', class: 'btn small', id: 'exp-browse', onclick: async () => { const r = await call('backupPickFolder'); if (r && r.ok) { folder = r.path; folderInput.value = r.path; } } }, 'Parcourir…')),
+        'Par défaut : le Bureau.', 'exp-folder'),
+      nameLine, msg);
+    openModal({
+      title: 'Exporter ma ludothèque', body,
+      buttons: [
+        { label: 'Fermer', id: 'exp-close' },
+        {
+          label: 'Exporter', primary: true, id: 'exp-go',
+          onClick: async () => {
+            const parts = checks.selected();
+            if (!parts.length) { msg.textContent = 'Coche au moins une partie à exporter.'; return true; }
+            // Les connexions donnent accès aux comptes : on demande une seconde fois, dans la même fenêtre.
+            if (parts.includes('login') && !loginAsked) {
+              loginAsked = true;
+              msg.textContent = 'Attention : avec « Connexion aux boutiques », ce fichier donne accès à tes comptes. Ne le partage avec personne. Clique encore sur « Exporter » pour confirmer, ou décoche cette partie.';
+              return true;
+            }
+            msg.textContent = 'Export en cours…';
+            const r = await call('backupExport', { parts, folder });
+            msg.textContent = r.message || '';
+            if (r.ok) { S.settings.backupDir = r.folder; toast(r.message); call('backupShowFile', r.path); return false; }
+            return true;
+          }
+        }
+      ]
+    });
+  }
+
+  async function openImportFlow() {
+    const r = await call('backupPickFile');
+    if (!r || r.canceled) return;
+    if (!r.ok) { toast(r.message || 'Sauvegarde illisible.', true); return; }
+    const checks = partChecklist(r.parts.map(p => Object.assign({ defaultOn: !p.sensitive }, p)), { prefix: 'imp' });
+    const msg = h('div', { class: 'status-line', id: 'imp-msg', 'aria-live': 'polite' });
+    const body = h('div', { class: 'export-body' },
+      h('p', { class: 'status-line', style: 'margin:0 0 8px', id: 'imp-intro' },
+        'Sauvegarde du ' + (fmtDateFr(r.exportedAt) || 'jour inconnu') + (r.appVersion ? ' (version ' + r.appVersion + ')' : '') +
+        '. Coche ce que tu veux reprendre : rien n\'est supprimé, les informations de la sauvegarde sont ajoutées ou remplacent celles des mêmes jeux.'),
+      checks.list, msg);
+    openModal({
+      title: 'Importer une sauvegarde', body,
+      buttons: [
+        { label: 'Annuler', id: 'imp-cancel' },
+        {
+          label: 'Importer', primary: true, id: 'imp-go',
+          onClick: async () => {
+            const parts = checks.selected();
+            if (!parts.length) { msg.textContent = 'Coche au moins une partie à importer.'; return true; }
+            msg.textContent = 'Import en cours…';
+            const res = await call('backupApply', parts);
+            msg.textContent = res.message || '';
+            if (res.ok) { await refresh(); toast(res.message); return false; }
+            return true;
+          }
+        }
+      ]
+    });
+  }
+
+  function buildBackupPanel() {
+    const card = setCard('Sauvegarde et transfert',
+      h('p', { class: 'status-line', style: 'margin:0' }, 'Exporte ta ludothèque dans un fichier .zip pour la garder en sécurité ou la reprendre sur un autre PC, au choix : paramètres, temps de jeu, catégories, jeux ajoutés à la main… Tu choisis ce qui est dedans, aussi bien à l\'export qu\'à l\'import.'),
+      setRow('Exporter mes réglages et ma bibliothèque', 'Crée un fichier .zip, sur le Bureau par défaut.',
+        h('button', { type: 'button', class: 'btn primary', id: 'btn-export', onclick: openExportModal }, 'Exporter…')),
+      setRow('Importer une sauvegarde', 'Reprends tout ou partie d\'un fichier .zip.',
+        h('button', { type: 'button', class: 'btn', id: 'btn-import', onclick: openImportFlow }, 'Importer…')));
+    card.id = 'panel-backup';
+    return card;
+  }
+
+  // ---------- Outils de connexion (Legendary, gogdl, Nile) : dans Options ----------
+
+  function buildToolsPanel() {
+    const toolList = h('div', { class: 'conn-list', id: 'tools-list' });
+    const toolMsg = h('div', { class: 'status-line', id: 'tools-msg', 'aria-live': 'polite' });
+    let toolBusy = false;
+    const toolAction = async (fn, working) => {
+      if (toolBusy) return;
+      toolBusy = true;
+      toolMsg.textContent = working;
+      drawTools(S.toolsCache || []);
+      const res = await fn();
+      toolBusy = false;
+      if (res && res.tools) S.toolsCache = res.tools;
+      toolMsg.textContent = res && res.message ? res.message : '';
+      if (toolList.isConnected) drawTools(S.toolsCache || []);
+    };
+    function toolText(t) {
+      if (t.state === 'unsupported') return 'Pas disponible pour ce système.';
+      if (t.state === 'absent') {
+        return 'Pas encore installé. Version prévue : ' + (t.target || t.validated) + '.' +
+          (t.pending ? ' Une version plus récente (' + t.pending + ') existe, mais elle n\'est pas encore validée.' : '');
+      }
+      if (t.state === 'update') return 'Version ' + t.installed + ' installée · la version ' + t.target + ' est prête à être installée.';
+      if (t.state === 'pending') return 'Version ' + t.installed + ' installée · la version ' + t.pending + ' existe, mais elle n\'est pas encore validée : elle attendra une mise à jour d’Omni Gaming.';
+      return 'Version ' + t.installed + ' installée · à jour.';
+    }
+    function drawTools(tools) {
+      clear(toolList);
+      for (const t of tools) {
+        const info = h('div', { class: 'conn-info' },
+          h('div', { class: 'conn-name' }, t.label + ' — ' + t.usedFor),
+          h('div', { class: 'status-line', 'data-tool-state': t.state }, toolText(t)));
+        if (t.lastError) info.appendChild(h('div', { class: 'status-line' }, 'Dernier message : ' + t.lastError));
+        const actions = h('div', { class: 'conn-actions' });
+        if (t.installable) {
+          actions.appendChild(h('button', {
+            type: 'button', class: 'btn primary tool-install', disabled: toolBusy,
+            onclick: () => toolAction(() => call('toolsInstall', t.name), 'Téléchargement et vérification de ' + t.label + '…')
+          }, t.installed ? 'Mettre à jour' : 'Installer'));
+        }
+        if (t.previous) {
+          actions.appendChild(h('button', {
+            type: 'button', class: 'btn tool-rollback', disabled: toolBusy,
+            onclick: () => toolAction(() => call('toolsRollback', t.name), 'Retour à la version précédente…')
+          }, 'Revenir à la version ' + t.previous));
+        }
+        toolList.appendChild(h('div', { class: 'tool-row', 'data-tool': t.name }, info, actions));
+      }
+    }
+    // Moteur de l'application : Electron, qui contient Chromium. La mise à jour est préparée ici et installée au prochain lancement par Demarrer.bat.
+    const elBox = h('div', { class: 'tool-row', id: 'electron-row' });
+    const elMsg = h('div', { class: 'status-line', id: 'electron-msg', 'aria-live': 'polite' });
+    let elBusy = false;
+    function electronText(st) {
+      if (!st) return 'Lecture de la version…';
+      if (!st.supported) return 'Cette installation ne peut pas mettre Electron à jour toute seule (elle n\'est pas lancée avec Demarrer.bat).';
+      if (st.pending) return 'Mise à jour vers Electron ' + st.pending + ' préparée : elle s\'installera au prochain lancement avec Demarrer.bat (quelques minutes, une seule fois).';
+      if (st.available) return 'Electron ' + st.available + ' est disponible (Chromium se met à jour avec).';
+      if (st.newerMajor && st.checked) return 'À jour pour la série ' + String(st.installed).split('.')[0] + '. Une série plus récente existe (Electron ' + st.newerMajor + ') : elle peut changer des comportements, elle n\'est donc pas installée automatiquement.';
+      if (st.checked) return 'À jour (dernière version de la série ' + String(st.installed).split('.')[0] + ').';
+      return 'Pas encore vérifié. Clique sur « Vérifier les mises à jour ».';
+    }
+    function drawElectron(st) {
+      S.electronCache = st || S.electronCache;
+      clear(elBox);
+      const cur = S.electronCache;
+      const info = h('div', { class: 'conn-info' },
+        h('div', { class: 'conn-name' }, 'Electron et Chromium — le moteur d\'affichage de l\'application'),
+        h('div', { class: 'status-line', id: 'electron-versions' }, cur ? 'Electron ' + cur.installed + ' · Chromium ' + (cur.chrome || '?') : ''),
+        h('div', { class: 'status-line', id: 'electron-state', 'data-electron-state': !cur ? 'loading' : cur.pending ? 'pending' : cur.available ? 'available' : cur.checked ? 'uptodate' : 'unknown' }, electronText(cur)));
+      if (cur && cur.lastError) info.appendChild(h('div', { class: 'status-line' }, 'Dernier message : ' + cur.lastError));
+      const actions = h('div', { class: 'conn-actions' });
+      if (cur && cur.supported && cur.available && !cur.pending) {
+        actions.appendChild(h('button', { type: 'button', class: 'btn primary', id: 'btn-electron-schedule', disabled: elBusy,
+          onclick: () => elAction(() => call('electronSchedule'), 'Préparation…') }, 'Préparer la mise à jour'));
+      }
+      if (cur && cur.pending) {
+        actions.appendChild(h('button', { type: 'button', class: 'btn', id: 'btn-electron-cancel', disabled: elBusy,
+          onclick: () => elAction(() => call('electronCancel'), 'Annulation…') }, 'Annuler la mise à jour'));
+      }
+      elBox.appendChild(info);
+      elBox.appendChild(actions);
+    }
+    async function elAction(fn, working) {
+      if (elBusy) return;
+      elBusy = true;
+      elMsg.textContent = working;
+      drawElectron();
+      let res = null;
+      try { res = await fn(); } catch (e) { res = { ok: false, message: 'Erreur : ' + (e && e.message ? e.message : e) }; }
+      elBusy = false;
+      if (res && res.electron) S.electronCache = res.electron;
+      elMsg.textContent = res && res.message ? res.message : '';
+      if (elBox.isConnected) drawElectron();
+    }
+    // Omni Gaming lui-même : flux https configuré dans les réglages ; téléchargé et vérifié en arrière-plan, mis en place au prochain lancement.
+    const appBox = h('div', { class: 'tool-row', id: 'app-row' });
+    function appText(st) {
+      if (!st) return 'Lecture de la version…';
+      if (st.mode === 'exe') {
+        // Application installée avec l'installateur .exe : les versions viennent de la page « Releases » du projet sur GitHub.
+        if (st.pending) return 'La version ' + st.pending + ' est téléchargée et vérifiée : elle s\'installe quand tu fermes Omni Gaming, ou tout de suite avec le bouton ci-dessous.';
+        if (st.available) return 'La version ' + st.available + ' est disponible' + (st.busy || st.progress ? ' : téléchargement en cours' + (st.progress ? ' (' + st.progress + ' %)' : '') + '…' : '.');
+        if (st.lastError) return 'La dernière vérification n\'a pas abouti : ' + st.lastError.replace(/^vérification impossible \(|\)$/g, '') + '.';
+        if (st.checked) return 'À jour. Les nouvelles versions sont téléchargées toutes seules depuis GitHub.';
+        return 'Pas encore vérifié. Clique sur « Vérifier les mises à jour ».';
+      }
+      if (!st.supported) return 'Cette installation ne peut pas se mettre à jour toute seule (elle n\'est pas lancée avec Demarrer.bat).';
+      if (st.pending) return 'La version ' + st.pending + ' est téléchargée et vérifiée : elle se met en place toute seule au prochain démarrage, en quelques secondes.';
+      if (!st.feed) return 'Aucune adresse de mise à jour indiquée (voir ci-dessous). Sans elle, il n\'y a rien à télécharger.';
+      if (st.available) return 'La version ' + st.available + ' est disponible' + (st.busy ? ' : téléchargement en cours…' : '.');
+      if (st.checked) return 'À jour.';
+      return 'Pas encore vérifié. Clique sur « Vérifier les mises à jour ».';
+    }
+    let feedRow = null;
+    function drawApp(st) {
+      S.appCache = st || S.appCache;
+      clear(appBox);
+      const cur = S.appCache;
+      const info = h('div', { class: 'conn-info' },
+        h('div', { class: 'conn-name' }, 'Omni Gaming — l\'application elle-même'),
+        h('div', { class: 'status-line', id: 'app-version' }, cur ? 'Version ' + cur.installed : ''),
+        h('div', { class: 'status-line', id: 'app-state', 'data-app-state': !cur ? 'loading' : cur.pending ? 'pending' : cur.available ? 'available' : cur.checked ? 'uptodate' : 'unknown' }, appText(cur)));
+      if (cur && cur.lastError && cur.mode !== 'exe') info.appendChild(h('div', { class: 'status-line' }, 'Dernier message : ' + cur.lastError));
+      appBox.appendChild(info);
+      // Seule l'application installée (.exe) a ce bouton, et seulement quand la nouvelle version est déjà téléchargée et vérifiée.
+      if (cur && cur.mode === 'exe' && cur.pending) {
+        appBox.appendChild(h('div', { class: 'conn-actions' },
+          h('button', { type: 'button', class: 'btn primary', id: 'btn-app-install',
+            onclick: async () => { const r = await call('appInstallNow'); if (r && r.message) feedMsg.textContent = r.message; if (r && r.app && appBox.isConnected) drawApp(r.app); } },
+            'Redémarrer et installer')));
+      }
+      // L'adresse de flux ne sert qu'à la version « dossier » : avec l'installateur, tout passe par GitHub.
+      const exe = !!(cur && cur.mode === 'exe');
+      for (const el of [feedRow, feedMsg]) if (el) el.style.display = exe ? 'none' : '';
+    }
+    const feedInput = h('input', {
+      type: 'url', id: 'update-feed', class: 'input', value: S.settings.updateFeedUrl || '', placeholder: 'https://…/omni-gaming.json', spellcheck: 'false', autocomplete: 'off', style: 'min-width:260px;flex:1'
+    });
+    const feedMsg = h('div', { class: 'status-line', id: 'update-feed-msg', 'aria-live': 'polite' });
+    const saveFeed = async () => {
+      const wanted = feedInput.value.trim();
+      const res = await call('saveSettings', { updateFeedUrl: wanted });
+      const saved = res && typeof res.updateFeedUrl === 'string' ? res.updateFeedUrl : (res && res.settings && typeof res.settings.updateFeedUrl === 'string' ? res.settings.updateFeedUrl : '');
+      S.settings.updateFeedUrl = saved;
+      feedInput.value = saved;
+      feedMsg.textContent = saved ? 'Adresse enregistrée.' : (wanted ? 'Adresse refusée : seules les adresses https sont acceptées.' : 'Adresse effacée.');
+      call('appUpdateStatus').then(r => { if (r && r.app && appBox.isConnected) drawApp(r.app); });
+    };
+    const panel = setCard('Outils et connexion',
+        h('p', { class: 'status-line', style: 'margin:0' }, 'Epic, GOG et Amazon passent par de petits programmes libres (les mêmes que dans Heroic). Ils s\'installent tout seuls au premier démarrage (téléchargés depuis leur site officiel, vérifiés, testés), puis sont gardés à jour. Seules les petites corrections s\'installent toutes seules ; une version plus récente attend d\'être validée, et l\'ancienne reste disponible au cas où.'),
+        toolList,
+        elBox,
+        appBox,
+        switchRow('app-auto', 'Mettre à jour Omni Gaming automatiquement', 'Télécharge et vérifie la nouvelle version en arrière-plan (empreinte SHA-256), sans rien te demander. Elle se met en place à la fermeture ou au prochain démarrage d\'Omni Gaming ; si quelque chose échoue, l\'ancienne version est remise.', S.settings.appAutoUpdate !== false,
+          (e) => { S.settings.appAutoUpdate = e.target.checked; call('saveSettings', { appAutoUpdate: e.target.checked }); }),
+        feedRow = setRow('Adresse du flux de mise à jour d\'Omni Gaming', 'Adresse https d\'un petit fichier .json qui annonce la dernière version (version, adresse du .zip, empreinte SHA-256). Laisse vide si tu n\'en as pas.',
+          h('div', { class: 'row', style: 'gap:8px;flex:1;align-items:center' }, feedInput,
+            h('button', { type: 'button', class: 'btn', id: 'btn-feed-save', onclick: saveFeed }, 'Enregistrer')), 'stack'),
+        feedMsg,
+        switchRow('electron-auto', 'Mettre à jour Electron automatiquement', 'Télécharge à l\'avance les petites mises à jour d\'Electron et de Chromium (même série) pendant que l\'application tourne ; elles se mettent en place au lancement suivant, en quelques secondes.', S.settings.electronAutoUpdate !== false,
+          (e) => { S.settings.electronAutoUpdate = e.target.checked; call('saveSettings', { electronAutoUpdate: e.target.checked }); }),
+        switchRow('tools-ensure', 'Installer les outils manquants au démarrage', null, S.settings.toolsAutoInstall !== false,
+          (e) => { S.settings.toolsAutoInstall = e.target.checked; call('saveSettings', { toolsAutoInstall: e.target.checked }); }),
+        switchRow('tools-auto', 'Installer les petites corrections automatiquement', 'Une vérification par jour.', S.settings.toolsAutoUpdate !== false,
+          (e) => { S.settings.toolsAutoUpdate = e.target.checked; call('saveSettings', { toolsAutoUpdate: e.target.checked }); }),
+        h('div', { class: 'row' },
+          h('button', {
+            type: 'button', class: 'btn primary', id: 'btn-tools-check',
+            onclick: async () => {
+              // Tout en un : vérifie, télécharge et prépare ce qui est plus récent (outils, Electron, Omni Gaming). L'application reste utilisable.
+              if (toolBusy || elBusy) return;
+              toolBusy = true; elBusy = true;
+              elMsg.textContent = '';
+              toolMsg.textContent = 'Vérification, téléchargement et préparation des mises à jour en cours… tu peux continuer à utiliser Omni Gaming.';
+              drawTools(S.toolsCache || []); drawElectron(); drawApp();
+              let res = null;
+              try { res = await call('updatesRun'); } catch (e) { res = { ok: false, message: 'Erreur : ' + (e && e.message ? e.message : e) }; }
+              toolBusy = false; elBusy = false;
+              if (res && res.tools) S.toolsCache = res.tools;
+              if (res && res.electron) S.electronCache = res.electron;
+              if (res && res.app) S.appCache = res.app;
+              toolMsg.textContent = res && res.message ? res.message : '';
+              if (toolList.isConnected) { drawTools(S.toolsCache || []); drawElectron(); drawApp(); }
+            }
+          }, icon('sync', 18), 'Vérifier les mises à jour'),
+          toolMsg, elMsg));
+    panel.id = 'panel-tools';
+    drawTools(S.toolsCache || []);
+    drawElectron(S.electronCache);
+    drawApp(S.appCache);
+    call('appUpdateStatus').then(res => {
+      if (res && res.app && appBox.isConnected) drawApp(res.app);
+    });
+    call('electronStatus').then(res => {
+      if (res && res.electron && elBox.isConnected) drawElectron(res.electron);
+    });
+    call('toolsStatus').then(res => {
+      if (res && res.tools) S.toolsCache = res.tools;
+      if (toolList.isConnected) drawTools(S.toolsCache || []);
+    });
+    return panel;
+  }
+
+  // ---------- Système : configuration du PC (lecture seule) ----------
+
+  function fmtBytesGo(b) {
+    const n = Number(b) || 0;
+    if (!n) return '';
+    const g = n / 1073741824;
+    return (g >= 10 ? Math.round(g) : Math.round(g * 10) / 10).toString().replace('.', ',') + '\u00A0Go';
+  }
+
+  // Combien d'images par seconde l'application peut-elle afficher ? (compte les rafraîchissements de la page pendant ~1 s)
+  function measureRefresh(ms) {
+    return new Promise(resolve => {
+      let n = 0, t0 = 0, last = 0, finished = false, paced = 0;
+      const gaps = [];
+      // « Cadence d'Omni » : combien de ces rafraîchissements Omni utilise vraiment pour ses animations (la fréquence de l'écran où se trouve la fenêtre).
+      const mine = window.OmniFps ? window.OmniFps.createPacer({ getHz: () => S.displayHz }) : null;
+      const end = v => { if (!finished) { finished = true; resolve(v); } };
+      const timer = setTimeout(() => end(0), ms + 2500);   // fenêtre cachée : le navigateur suspend les rafraîchissements
+      function frame(t) {
+        if (finished) return;
+        if (!t0) t0 = t; else { n++; gaps.push(t - last); if (!mine || mine.due(t)) paced++; }
+        last = t;
+        if (t - t0 >= ms) {
+          clearTimeout(timer);
+          // Cadence « de pointe » : les 10 % d'images les plus rapprochées (sans les pauses dues au chargement de la page).
+          const sorted = gaps.slice().sort((a, b) => a - b);
+          const fast = sorted.slice(0, Math.max(1, Math.floor(sorted.length / 10)));
+          const mean = fast.reduce((a, b) => a + b, 0) / fast.length;
+          S.measuredPeak = mean > 0 ? Math.round(1000 / mean) : 0;
+          S.measuredPaced = Math.round(paced * 1000 / (t - t0));
+          end(Math.round(n * 1000 / (t - t0)));
+        } else requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  // « DDR5-6000 (profil XMP / EXPO actif) » : même texte que la copie de la configuration (core/sysinfo.js).
+  function ramLabelFr(m) {
+    if (!m || !m.speed) return '';
+    const note = m.profile === 'actif' ? ' (profil XMP / EXPO actif)'
+      : m.profile === 'probable' ? ' (profil XMP / EXPO probablement actif)'
+      : m.profile === 'inactif' ? ' (les barrettes sont prévues pour ' + m.ratedSpeed + ' : profil XMP / EXPO peut-être non activé dans le BIOS)'
+      : '';
+    return ' · ' + (m.type ? m.type + '-' : '') + m.speed + note;
+  }
+
+  // Page « Système » : en mode console, c'est une page à part (comme avant) ; en mode bureau (0.32), c'est l'onglet « Système » des Options.
+  function renderSystem() {
+    const main = $('#main');
+    main.appendChild(pageHead('Système', 'La configuration de ce PC, pour savoir ce que tes jeux peuvent demander. Rien n\'est modifié.', undefined, [systemLogButton()]));
+    main.appendChild(buildSystemPanel());
+  }
+  function systemLogButton() {
+    return h('button', {
+      type: 'button', class: 'btn', id: 'btn-open-log',
+      onclick: async () => { const r = await call('openLog'); if (r && !r.ok) toast(r.message || 'Impossible d\'ouvrir le journal.', true); }
+    }, 'Voir le journal');
+  }
+  // Le contenu de la page Système (écrans, fluidité, machine, stockage) dans un conteneur, prêt à être posé dans une page ou un onglet.
+  function buildSystemPanel(withIntro) {
+    const main = h('div', { class: 'sys-panel', id: 'sys-panel' });
+    if (withIntro) main.appendChild(h('div', { class: 'sys-intro' },
+      h('p', { class: 'status-line', style: 'margin:0' }, 'La configuration de ce PC, pour savoir ce que tes jeux peuvent demander. Rien n\'est modifié.'),
+      systemLogButton()));
+    const save = async (patch) => { Object.assign(S.settings, patch); return call('saveSettings', patch); };
+    const loading = () => h('div', { class: 'status-line' }, 'Lecture de la configuration…');
+
+    // Cartes : deux colonnes. Les données du PC arrivent un peu après (lecture du système), les cartes sont déjà là.
+    const screensBody = h('div', { class: 'screen-list', id: 'sys-screens' }, loading());
+    const fluidBody = h('div', { class: 'fluid-body' }, loading());
+    const machineBody = h('div', { class: 'kv', id: 'sys-machine' }, loading());
+    const machineFoot = h('div', { class: 'machine-foot' });
+    const storageList = h('div', { id: 'storage-list', class: 'disk-list', 'aria-live': 'polite' });
+    const storageBtn = h('button', { type: 'button', class: 'btn', id: 'btn-storage', onclick: () => loadStorageInto(storageList, storageBtn) }, 'Actualiser');
+    // Stockage (déplacé depuis Options en 0.18) : disques, espace libre, place prise par les jeux Steam et Epic, rappel avant installation.
+    const storageCard = setCard('Stockage',
+      explain('Tes disques, leur espace libre, et la place prise par les jeux Steam et Epic installés. Pour tous les launchers (Steam, Epic, GOG, Amazon, EA, Battle.net), c\'est le launcher du jeu qui s\'ouvre et te demande le disque : Omni Gaming te montre juste avant la place disponible.', 'p', { class: 'status-line', style: 'margin:0' }),
+      storageList,
+      switchRow('s-instdlg', 'Rappeler l\'espace disponible avant d\'installer un jeu', null, S.settings.installDialog !== false, (e) => save({ installDialog: e.target.checked })),
+      h('div', { class: 'row' }, storageBtn));
+    storageCard.id = 'panel-storage';
+    const screensCard = setCard('Écrans', screensBody);
+    screensCard.id = 'panel-screens';
+    const fluidCard = setCard('Fluidité', fluidBody);
+    fluidCard.id = 'panel-fluid';
+    const machineCard = setCard('Machine', machineBody, machineFoot);
+    machineCard.id = 'panel-machine';
+    main.appendChild(h('div', { class: 'page-cols two', id: 'sys-box' },
+      h('div', { class: 'page-col' }, screensCard, fluidCard),
+      h('div', { class: 'page-col' }, machineCard, storageCard)));
+    loadStorageInto(storageList, storageBtn);
+
+    call('systemInfo').then(r => {
+      if (!screensBody.isConnected) return;
+      clear(screensBody); clear(fluidBody); clear(machineBody);
+      if (!r || !r.ok) {
+        const msg = (r && r.message) || 'Configuration illisible.';
+        screensBody.appendChild(h('div', { class: 'status-line' }, msg));
+        fluidBody.appendChild(h('div', { class: 'status-line' }, msg));
+        machineBody.appendChild(h('div', { class: 'status-line' }, msg));
+        return;
+      }
+      const i = r.info;
+
+      // Écrans : un par moniteur, avec une pastille sur celui où se trouve la fenêtre.
+      const here = i.app && i.app.windowScreen && i.app.windowScreen.index;
+      if (!i.screens.length) screensBody.appendChild(h('div', { class: 'status-line' }, 'Aucun écran détecté.'));
+      i.screens.forEach((sc, n) => {
+        const scaleTxt = sc.scale && sc.scale !== 1 ? 'Échelle de Windows : ' + Math.round(sc.scale * 100) + ' %' : 'Échelle de Windows : 100 %';
+        screensBody.appendChild(h('div', { class: 'screen-row', 'data-screen': String(n + 1) },
+          h('span', { class: 'screen-num', 'aria-hidden': 'true' }, String(n + 1)),
+          h('div', { class: 'set-text' },
+            h('div', { class: 'set-title', id: 'sys-screen-' + n }, sc.width + '×' + sc.height + (sc.hz > 0 ? ' · ' + sc.hz + ' Hz' : '')),
+            h('div', { class: 'set-desc' }, (i.screens.length > 1 ? 'Écran ' + (n + 1) + ' · ' : '') + scaleTxt)),
+          here === n + 1 ? h('span', { class: 'chip-ok', 'data-here': '1' }, 'Fenêtre ici') : null));
+      });
+
+      // Fluidité : la mesure compte les rafraîchissements de la page ; elle dépend de l'écran où se trouve la fenêtre.
+      const fps = h('div', { class: 'fps-num display', id: 'sys-fps', 'aria-hidden': 'true' }, '…');
+      const hzEl = h('div', { class: 'set-desc', id: 'sys-hz', style: 'margin:0' }, 'Mesure en cours…');
+      const runMeasure = async () => {
+        hzEl.textContent = 'Mesure en cours…';
+        fps.textContent = '…';
+        const hz = await measureRefresh(1500);
+        if (!hzEl.isConnected) return;
+        let cur = i.app && i.app.windowScreen;
+        try { const f = await call('systemInfo'); if (f && f.ok && f.info.app && f.info.app.windowScreen) cur = f.info.app.windowScreen; } catch (e) { /* on garde l'écran lu au départ */ }
+        S.measuredHz = hz;
+        S.measuredScreen = cur;
+        const scr = cur && cur.index ? ' sur l\'écran ' + cur.index + (cur.hz ? ' (' + cur.hz + ' Hz)' : '') : '';
+        const wanted = cur && cur.hz ? cur.hz : Math.max.apply(null, [0].concat(i.screens.map(sc => sc.hz || 0)));
+        const mine = S.measuredPaced || 0;
+        fps.textContent = hz ? String(mine || hz) : '—';
+        if (!hz) { hzEl.textContent = 'Mesure impossible (la fenêtre doit être au premier plan).'; return; }
+        // Deux chiffres, dits simplement : ce que fait Omni (il suit l'écran) et ce que fait le moteur d'affichage de Windows (qu'Omni ne règle pas).
+        hzEl.textContent = 'Fenêtre' + scr + ' : Omni redessine ses animations à environ ' + (mine || hz) + ' images par seconde, la fréquence de cet écran.'
+          + (mine && hz > mine * 1.2 ? ' Le moteur d\'affichage de Windows, lui, tourne à ' + hz + ' images par seconde (il suit l\'écran le plus rapide du PC) : Omni n\'a pas de réglage pour ça, mais il n\'en utilise que ' + mine + '.' : '')
+          + (wanted && hz < wanted * 0.8 ? ' L\'écran est réglé sur ' + wanted + ' Hz : le moteur d\'affichage n\'en profite pas entièrement, ou la fenêtre n\'était pas au premier plan.' : '');
+      };
+      fluidBody.appendChild(h('div', { class: 'fps-box' }, fps, h('div', { class: 'fps-text' }, h('div', { class: 'set-title' }, 'Images par seconde'), hzEl)));
+      // Cadence suivie : les animations d'Omni Gaming (boucle de la manette…) se règlent toutes seules sur l'écran où se trouve la fenêtre.
+      const follow = h('div', { class: 'set-desc', id: 'sys-follow', style: 'margin:8px 0 0' });
+      const paintFollow = () => {
+        const w = i.app && i.app.windowScreen;
+        const hz = S.displayHz || (w && w.hz) || 0;
+        const where = w && w.index ? ' (écran ' + w.index + (w.count > 1 ? ' sur ' + w.count : '') + ')' : '';
+        follow.textContent = hz
+          ? 'Cadence suivie automatiquement : ' + hz + ' Hz, la fréquence de l\'écran où se trouve la fenêtre' + where + '. Elle change toute seule quand tu déplaces la fenêtre sur un autre écran ou que tu changes d\'écran.'
+          : 'Fréquence de l\'écran inconnue : 60 images par seconde par défaut.';
+      };
+      paintFollow();
+      hooks.display = () => { if (follow.isConnected) paintFollow(); };
+      fluidBody.appendChild(follow);
+      fluidBody.appendChild(switchRow('s-vsyncoff', 'Désactiver la synchronisation verticale (avancé)',
+        'À essayer si la fluidité change d\'un lancement à l\'autre avec plusieurs écrans de fréquences différentes. Peut provoquer des déchirures d\'image et chauffer davantage ; prend effet au prochain démarrage.',
+        S.settings.vsyncOff === true,
+        async (e) => { S.settings.vsyncOff = e.target.checked; await call('saveSettings', { vsyncOff: e.target.checked }); toast('Réglage enregistré : ferme puis relance Omni Gaming pour qu\'il s\'applique.'); }));
+      fluidBody.appendChild(h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'btn primary', id: 'btn-remeasure', onclick: runMeasure }, icon('sync', 18), 'Mesurer à nouveau'),
+        h('button', {
+          type: 'button', class: 'btn', id: 'btn-diag-copy',
+          onclick: async () => { const c = await call('copyDiagnostic'); toast(c && c.ok ? 'Diagnostic copié (version, affichage et dernières lignes du journal, sans mot de passe ni code) : tu peux le coller dans un message.' : 'Copie impossible.', !(c && c.ok)); }
+        }, 'Copier le diagnostic')));
+      setTimeout(runMeasure, 600);
+
+      // Machine : la configuration, ligne par ligne.
+      const kv = (label, value, id) => { if (value) machineBody.appendChild(h('div', { class: 'kv-row' }, h('div', { class: 'kv-k' }, label), h('div', { class: 'kv-v', id }, value))); };
+      if (i.machine && (i.machine.model || i.machine.kind)) kv('Ordinateur', [i.machine.model, i.machine.kind && (i.machine.kind === 'portable' ? 'PC portable' : 'PC fixe')].filter(Boolean).join(' — '), 'sys-model');
+      kv('Système', [i.os.name, i.os.display, i.os.version && 'version ' + i.os.version, i.os.build && 'build ' + i.os.build, i.os.arch].filter(Boolean).join(' · '), 'sys-os');
+      if (i.cpu) kv('Processeur', i.cpu.name + (i.cpu.cores ? ' — ' + i.cpu.cores + ' cœurs, ' + i.cpu.threads + ' threads' : ' — ' + i.cpu.threads + ' threads'), 'sys-cpu');
+      kv('Mémoire', fmtBytesGo(i.memory.installedBytes || i.memory.totalBytes) + (i.memory.sticks > 1 ? ' (' + i.memory.sticks + ' barrettes' + (i.memory.slots ? ' sur ' + i.memory.slots + ' emplacements' : '') + ')' : (i.memory.sticks === 1 && i.memory.slots > 1 ? ' (1 barrette sur ' + i.memory.slots + ' emplacements)' : '')) + ramLabelFr(i.memory), 'sys-ram');
+      i.gpus.forEach((g, n) => kv((i.gpus.length > 1 ? 'Carte graphique ' + (n + 1) : 'Carte graphique') + (g.integrated ? ' (intégrée)' : ''), g.name + (g.vramBytes ? ' — ' + fmtBytesGo(g.vramBytes) : (g.vramSource === 'plafonne' ? ' — 4 Go ou plus' : (g.integrated ? ' — mémoire partagée avec l\'ordinateur' : ''))) + (g.driver ? ' — pilote ' + g.driver : ''), 'sys-gpu-' + n));
+      (i.disks || []).forEach((k, n) => kv(i.disks.length > 1 ? 'Disque ' + (n + 1) : 'Disque', k.name + (k.kind ? ' — ' + k.kind : '') + ' — ' + fmtBytesGo(k.bytes), 'sys-disk-' + n));
+      if (i.hags === true || i.hags === false) kv('Planification GPU matérielle', i.hags ? 'activée (Windows)' : 'désactivée (Windows)', 'sys-hags');
+      kv('Carte mère', i.board, 'sys-board');
+      if (i.app && i.app.uiScale && i.app.uiScale.physical) {
+        const u = i.app.uiScale;
+        const x = (r) => r.width + '×' + r.height;
+        kv('Écran de la fenêtre', x(u.physical) + ' pixels réels · ' + x(u.logical) + ' pixels pour Windows (échelle Windows ' + Math.round((u.windowsScale || 1) * 100) + ' %)', 'sys-screen');
+      }
+      if (i.app && i.app.gpu) kv('Affichage de l\'application', i.app.gpu, 'sys-gpu');
+      kv('Omni Gaming', i.app && i.app.version ? 'version ' + i.app.version + ' · Electron ' + (i.app.electron || '?') + ' · Chromium ' + (i.app.chrome || '?') : '', 'sys-app');
+      for (const n of i.notes || []) machineBody.appendChild(h('div', { class: 'status-line' }, n));
+      machineFoot.appendChild(h('div', { class: 'row' },
+        h('button', {
+          type: 'button', class: 'btn', id: 'btn-sys-copy',
+          onclick: async () => { const c = await call('copyText', r.text + (S.measuredHz ? '\nFluidité mesurée par l\'application : ' + S.measuredHz + ' images/s (moteur) ; Omni en utilise ' + (S.measuredPaced || '?') + ' (écran : ' + (S.displayHz || '?') + ' Hz)' + (S.measuredScreen && S.measuredScreen.index ? ' (fenêtre sur l\'écran ' + S.measuredScreen.index + ')' : '') : '')); toast(c && c.ok ? 'Configuration copiée : tu peux la coller dans un message.' : 'Copie impossible.', !(c && c.ok)); }
+        }, 'Copier la configuration')));
+      machineFoot.appendChild(h('div', { class: 'status-line' }, 'Le nom de l\'ordinateur, ton nom d\'utilisateur et les numéros de série ne sont jamais lus.'));
+    });
+    return main;
+  }
+
+  // ---------- Connexion (liste des plateformes, comme dans Heroic) ----------
+
+  const CONNECT_ROWS = [
+    { name: 'Steam', label: 'Steam', ready: true, hint: 'Connexion sur le site officiel de Steam, dans une fenêtre à part. Donne accès à tous tes jeux, installés ou non.' },
+    { name: 'Epic', label: 'Epic Games', ready: true, hint: 'Connexion sur le site officiel d\'Epic, dans une fenêtre à part. Les jeux installés avec le launcher Epic sont détectés même sans connexion.' },
+    { name: 'GOG', label: 'GOG', ready: true, hint: 'Connexion sur le site officiel de GOG, dans une fenêtre à part. Les jeux installés avec GOG Galaxy sont détectés même sans connexion.' },
+    { name: 'Amazon', label: 'Amazon Games', ready: true, hint: 'Connexion sur le site officiel d\'Amazon, dans une fenêtre à part. Donne accès aux jeux de ton compte (dont ceux offerts avec Prime Gaming).' },
+    { name: 'Battle.net', label: 'Battle.net', ready: true, hint: 'Connexion sur le site officiel de Blizzard, dans une fenêtre à part. Donne la liste des jeux de ton compte ; les jeux installés sont détectés même sans connexion.' },
+    { name: 'EA', label: 'EA app', ready: true, hint: 'Connexion sur le site officiel d\'EA, dans une fenêtre à part (essai : EA ne documente pas cet accès). Les jeux installés sont détectés même sans connexion.' }
+  ];
+  // Launchers sans connexion dans l'application : Omni Gaming lit seulement ce qui est installé sur le PC.
+  const DETECT_ROWS = [
+    { name: 'Ubisoft', label: 'Ubisoft Connect', hint: 'Les jeux installés avec Ubisoft Connect sont détectés tout seuls. Pas de connexion à ton compte : le site d\'Ubisoft est protégé par un système anti-robot (DataDome) qui refuse les fenêtres intégrées aux applications, donc la liste des jeux non installés n\'est pas lisible. Pour un jeu Ubisoft non installé, utilise « Ajouter un jeu ».' },
+    { name: 'Xbox', label: 'Xbox / Microsoft Store', hint: 'Installe tes jeux avec l\'application Xbox : ils sont détectés tout seuls (dossiers « XboxGames » et applications Windows). Pas de connexion à ton compte.' },
+    { name: 'Rockstar', label: 'Rockstar Games Launcher', hint: 'Les jeux installés avec le Rockstar Games Launcher sont détectés tout seuls. Pas de connexion à ton compte : Rockstar retire peu à peu son Social Club (le site renvoie maintenant vers rockstargames.com) et la liste des jeux n\'est plus lisible, même connecté.' }
+  ];
+  const NO_LOGIN = ['Riot'];
+
+  function connBadge(name) {
+    return h('span', { class: 'conn-badge', style: 'background:' + dotColor(name), 'aria-hidden': 'true' }, initial(name));
+  }
+
+  function renderConnexion() {
+    const main = $('#main');
+    main.appendChild(pageHead('Connexion', 'Relie tes plateformes pour retrouver tous tes jeux. Tu peux en relier plusieurs.'));
+    main.appendChild(h('div', { id: 'busy-slot' }));
+    const list = h('div', { class: 'conn-list', id: 'conn-list' });
+    const others = h('div', { class: 'conn-others', id: 'conn-others' });
+    const detected = h('div', { class: 'conn-list', id: 'detect-list' });
+    main.appendChild(h('div', { class: 'conn-wrap' },
+      h('section', { class: 'panel' }, list),
+      h('section', { class: 'panel' },
+        h('h2', { class: 'display', style: 'font-size:18px' }, 'Jeux installés sur ce PC'),
+        explain('Même sans connexion, Omni Gaming regarde à chaque « Synchroniser » ce qui est installé sur ton PC (en lecture seule, rien n\'est modifié). Si un jeu manque, tu peux l\'ajouter à la main.', 'p', { class: 'status-line', style: 'margin:0' }),
+        detected,
+        h('p', { class: 'status-line', style: 'margin:8px 0 0' }, 'Pas encore pris en charge (import Playnite ou ajout à la main) :'),
+        others)));
+    for (const n of NO_LOGIN) others.appendChild(h('span', { class: 'conn-chip' }, h('span', { class: 'dot', style: 'background:' + dotColor(n) }), n));
+
+    let steamSt = null;
+    let epicSt = null;
+    let epicWorking = '';
+
+    function steamRow(r, info, actions) {
+      const st = steamSt;
+      if (!st) { info.appendChild(h('div', { class: 'status-line', id: 'steam-conn-state' }, 'Vérification…')); return; }
+      if (!st.available) {
+        info.appendChild(h('div', { class: 'status-line', id: 'steam-conn-state' }, 'La connexion à Steam n\'est pas disponible dans cette version.'));
+      } else if (st.loggedIn) {
+        info.appendChild(h('div', { class: 'status-line conn-ok', id: 'steam-conn-state' }, 'Connecté'));
+        actions.appendChild(h('button', { type: 'button', class: 'btn primary', id: 'btn-conn-sync', disabled: !!S.busy, onclick: doSync }, 'Synchroniser mes jeux'));
+        actions.appendChild(h('button', { type: 'button', class: 'btn', id: 'btn-steam-logout', onclick: async () => { await call('steamLogout'); toast('Déconnecté de Steam.'); await refreshRows(); } }, 'Se déconnecter'));
+      } else {
+        info.appendChild(explain('Non connecté. ' + r.hint + ' Omni Gaming ne voit jamais ton mot de passe.', 'div', { class: 'status-line', id: 'steam-conn-state' }));
+        actions.appendChild(h('button', {
+          type: 'button', class: 'btn primary', id: 'btn-steam-login',
+          onclick: async (e) => {
+            e.currentTarget.disabled = true;
+            const res = await call('steamLogin');
+            if (res.ok) toast('Connecté à Steam. Je récupère tes jeux…'); else if (!res.canceled) toast(res.message, true);
+            await refreshRows();
+            if (res.ok) doSync();
+          }
+        }, 'Connexion à Steam'));
+      }
+    }
+
+    function epicRow(r, info, actions) {
+      const st = epicSt;
+      const line = (text, cls) => info.appendChild(explain(text, 'div', { class: 'status-line' + (cls ? ' ' + cls : ''), id: 'epic-conn-state' }));
+      if (epicWorking) {
+        line(epicWorking);
+        actions.appendChild(h('button', { type: 'button', class: 'btn primary', id: 'btn-epic-login', disabled: true }, 'Connexion en cours…'));
+        return;
+      }
+      if (!st) { line('Vérification…'); return; }
+      if (!st.available) { line('La connexion à Epic n\'est pas disponible dans cette version.'); return; }
+      if (st.loggedIn) {
+        line('Connecté', 'conn-ok');
+        actions.appendChild(h('button', { type: 'button', class: 'btn primary', id: 'btn-epic-sync', disabled: !!S.busy, onclick: doSync }, 'Synchroniser mes jeux'));
+        actions.appendChild(h('button', {
+          type: 'button', class: 'btn', id: 'btn-epic-logout',
+          onclick: async () => { await call('epicLogout'); toast('Déconnecté d\'Epic Games.'); await refreshRows(true); }
+        }, 'Se déconnecter'));
+        return;
+      }
+      line('Non connecté. ' + r.hint + (st.toolReady ? '' : ' Au premier clic, l\'outil Legendary est installé (vérifié, voir plus bas).') + ' Omni Gaming ne voit jamais ton mot de passe.');
+      actions.appendChild(h('button', {
+        type: 'button', class: 'btn primary', id: 'btn-epic-login',
+        onclick: async () => {
+          epicWorking = st.toolReady ? 'La fenêtre de connexion d\'Epic est ouverte…' : 'Installation de Legendary, puis ouverture de la page d\'Epic…';
+          drawRows();
+          const res = await call('epicLogin');
+          epicWorking = '';
+          if (res.ok) toast('Connecté à Epic Games. Je récupère tes jeux…'); else if (!res.canceled) toast(res.message, true);
+          await refreshRows(true);
+          call('toolsStatus').then(t => { if (t && t.tools) S.toolsCache = t.tools; });
+          if (res.ok) doSync();
+        }
+      }, 'Connexion à Epic Games'));
+    }
+
+    // Lignes GOG et Amazon : même fonctionnement qu'Epic (l'outil libre est installé au premier clic).
+    const ACCOUNTS = {
+      GOG: { id: 'gog', label: 'GOG', tool: 'gogdl', status: 'gogStatus', login: 'gogLogin', logout: 'gogLogout', where: 'GOG', manual: 'gogLoginManual', manualHelp: 'GOG vérifie que tu es humain et cette vérification échoue parfois dans une fenêtre intégrée. Ton navigateur habituel, lui, passe.', manualUrl: 'https://embed.gog.com/on_login_success…' },
+      Amazon: { id: 'amazon', label: 'Amazon Games', tool: 'Nile', status: 'amazonStatus', login: 'amazonLogin', logout: 'amazonLogout', where: 'Amazon', manual: 'amazonLoginManual', manualHelp: 'Dans ton navigateur habituel, tu peux utiliser ta clé d\'accès ou ton téléphone si tu préfères.', manualUrl: 'https://www.amazon…/ap/maplanding?openid.oa2.authorization_code=…' },
+      // Battle.net et EA : pas d'outil à installer, la liste est relue avec la session de connexion (lecture seule).
+      'Battle.net': { id: 'battlenet', label: 'Battle.net', web: true, where: 'Battle.net' },
+      EA: { id: 'ea', label: 'EA', web: true, where: 'EA' }
+    };
+    const accSt = {};
+    const accWorking = {};
+    const manualOpen = {};
+
+    // Connexion de secours : la page de connexion s'ouvre dans le navigateur habituel ; on colle ensuite l'adresse de la dernière page.
+    function manualPanel(r, c, info) {
+      const ta = h('input', {
+        type: 'text', class: 'input', id: c.id + '-manual-input', autocomplete: 'off', spellcheck: false,
+        placeholder: 'Colle ici l\'adresse de la dernière page (' + c.manualUrl + ')',
+        onkeydown: e => { if (e.key === 'Enter') validate(); }
+      });
+      const msg = h('div', { class: 'status-line', id: c.id + '-manual-msg', 'aria-live': 'polite' }, '');
+      async function validate() {
+        const text = ta.value.trim();
+        if (!text) { msg.textContent = 'Colle d\'abord l\'adresse de la page.'; return; }
+        msg.textContent = 'Connexion en cours…';
+        const res = await call(c.manual, 'finish', text);
+        if (res && res.ok) {
+          manualOpen[r.name] = false;
+          toast('Connecté à ' + c.label + '. Je récupère tes jeux…');
+          await refreshRows(true);
+          doSync();
+        } else {
+          msg.textContent = (res && res.message) || 'Connexion impossible.';
+        }
+      }
+      info.appendChild(h('div', { class: 'conn-manual', id: c.id + '-manual' },
+        h('p', { class: 'status-line', style: 'margin:0' }, c.manualHelp),
+        h('ol', { class: 'list-simple' },
+          h('li', null, 'Clique sur « Ouvrir la page dans mon navigateur » et connecte-toi normalement.'),
+          h('li', null, 'Quand la connexion est faite, la page peut sembler vide ou afficher une erreur : c\'est normal.'),
+          h('li', null, 'Copie l\'adresse de cette dernière page (barre d\'adresse du navigateur) et colle-la ci-dessous.')),
+        h('div', { class: 'row' }, h('button', {
+          type: 'button', class: 'btn', id: 'btn-' + c.id + '-manual-open',
+          onclick: async () => {
+            msg.textContent = 'Ouverture du navigateur…';
+            const res = await call(c.manual, 'start');
+            msg.textContent = res && res.ok ? res.message + ' Une fois connecté, colle l\'adresse de la dernière page ci-dessous.' : ((res && res.message) || 'Impossible d\'ouvrir le navigateur.');
+            ta.focus();
+          }
+        }, 'Ouvrir la page dans mon navigateur')),
+        ta,
+        h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn primary', id: 'btn-' + c.id + '-manual-ok', onclick: validate }, 'Valider')),
+        msg));
+    }
+
+    function accountRow(r, info, actions) {
+      const c = ACCOUNTS[r.name];
+      const st = accSt[r.name];
+      const line = (text, cls) => info.appendChild(explain(text, 'div', { class: 'status-line' + (cls ? ' ' + cls : ''), id: c.id + '-conn-state' }));
+      if (accWorking[r.name]) {
+        line(accWorking[r.name]);
+        actions.appendChild(h('button', { type: 'button', class: 'btn primary', id: 'btn-' + c.id + '-login', disabled: true }, 'Connexion en cours…'));
+        return;
+      }
+      if (!st) { line('Vérification…'); return; }
+      if (!st.available) { line('La connexion à ' + c.label + ' n\'est pas disponible dans cette version.'); return; }
+      const callFor = what => (c.web ? call(what === 'logout' ? 'webLogout' : 'webLogin', r.name) : call(what === 'logout' ? c.logout : c.login));
+      if (st.loggedIn) {
+        line('Connecté', 'conn-ok');
+        actions.appendChild(h('button', { type: 'button', class: 'btn primary', id: 'btn-' + c.id + '-sync', disabled: !!S.busy, onclick: doSync }, 'Synchroniser mes jeux'));
+        actions.appendChild(h('button', {
+          type: 'button', class: 'btn', id: 'btn-' + c.id + '-logout',
+          onclick: async () => { await callFor('logout'); toast('Déconnecté de ' + c.label + '.'); await refreshRows(true); }
+        }, 'Se déconnecter'));
+        return;
+      }
+      line('Non connecté. ' + r.hint + (st.toolReady ? '' : ' Au premier clic, l\'outil ' + c.tool + ' est installé (vérifié, voir plus bas).') + ' Omni Gaming ne voit jamais ton mot de passe.');
+      if (c.web && st.message) info.appendChild(h('div', { class: 'status-line conn-warn', id: c.id + '-conn-note' }, 'Dernier essai : ' + st.message));
+      actions.appendChild(h('button', {
+        type: 'button', class: 'btn primary', id: 'btn-' + c.id + '-login',
+        onclick: async () => {
+          accWorking[r.name] = st.toolReady ? 'La fenêtre de connexion de ' + c.where + ' est ouverte…' : 'Installation de ' + c.tool + ', puis ouverture de la page de ' + c.where + '…';
+          drawRows();
+          const res = await callFor('login');
+          accWorking[r.name] = '';
+          if (res.ok) toast('Connecté à ' + c.label + '. Je récupère tes jeux…'); else if (!res.canceled) toast(res.message, true);
+          await refreshRows(true);
+          call('toolsStatus').then(t => { if (t && t.tools) S.toolsCache = t.tools; });
+          if (res.ok) doSync();
+        }
+      }, 'Connexion à ' + c.label));
+      if (c.manual) {
+        actions.appendChild(h('button', {
+          type: 'button', class: 'link-btn', id: 'btn-' + c.id + '-manual-toggle', 'aria-expanded': manualOpen[r.name] ? 'true' : 'false',
+          onclick: () => { manualOpen[r.name] = !manualOpen[r.name]; drawRows(); }
+        }, manualOpen[r.name] ? 'Masquer' : 'Ça ne marche pas ? Me connecter avec mon navigateur'));
+        if (manualOpen[r.name]) manualPanel(r, c, info);
+      }
+    }
+
+    function drawDetected() {
+      if (S.view !== 'connexion') return;
+      clear(detected);
+      for (const r of DETECT_ROWS) {
+        let n = 0;
+        for (const g of S.games) for (const src of g.sources) if (src.launcher === r.name && src.installed) { n++; break; }
+        const info = h('div', { class: 'conn-info' },
+          h('div', { class: 'conn-name' }, r.label),
+          h('div', { class: 'status-line' + (n ? ' conn-ok' : ''), 'data-detect-state': r.name },
+            n ? plural(n, 'jeu installé détecté', 'jeux installés détectés') + '.' : 'Aucun jeu détecté pour l\'instant.'),
+          explain(r.hint, 'div', { class: 'status-line', 'data-detect-hint': r.name }));
+        detected.appendChild(h('div', { class: 'conn-row', 'data-detect': r.name }, connBadge(r.name), info));
+      }
+    }
+
+    function drawRows() {
+      if (S.view !== 'connexion') return;
+      drawDetected();
+      clear(list);
+      for (const r of CONNECT_ROWS) {
+        const row = h('div', { class: 'conn-row', 'data-launcher': r.name });
+        const info = h('div', { class: 'conn-info' }, h('div', { class: 'conn-name' }, r.label));
+        const actions = h('div', { class: 'conn-actions' });
+        if (r.name === 'Steam') steamRow(r, info, actions);
+        else if (r.name === 'Epic') epicRow(r, info, actions);
+        else if (ACCOUNTS[r.name]) accountRow(r, info, actions);
+        else {
+          info.appendChild(explain(r.hint, 'div', { class: 'status-line' }));
+          actions.appendChild(h('button', { type: 'button', class: 'btn', disabled: true, 'data-soon': r.name }, 'Connexion à ' + r.label));
+          actions.appendChild(h('span', { class: 'tag-soon' }, 'Bientôt'));
+        }
+        row.appendChild(connBadge(r.name));
+        row.appendChild(info);
+        row.appendChild(actions);
+        list.appendChild(row);
+      }
+    }
+
+    // Battle.net et EA : à l'ouverture de la page l'état est toujours relu (une connexion faite depuis la boutique ne doit pas rester « Non connecté »).
+    async function refreshRows(forceEpic, forceWeb) {
+      const fw = !!(forceEpic || forceWeb);
+      const [a, b, g, am, bn, ea] = await Promise.all([call('steamStatus'), call('epicStatus', !!forceEpic), call('gogStatus', !!forceEpic), call('amazonStatus', !!forceEpic), call('webStatus', 'Battle.net', fw), call('webStatus', 'EA', fw)]);
+      steamSt = a;
+      epicSt = b;
+      accSt.GOG = g;
+      accSt.Amazon = am;
+      accSt['Battle.net'] = bn;
+      accSt.EA = ea;
+      drawRows();
+    }
+    drawRows();
+    refreshRows(false, true);
+    updateSourcesLive();
+  }
+
+  function renderSoon(view) {
+    const main = $('#main');
+    main.appendChild(pageHead('Bientôt', null));
+    main.appendChild(h('div', { class: 'cards' }, h('section', { class: 'panel' },
+      h('span', { class: 'tag-soon', style: 'align-self:flex-start' }, 'Bientôt'),
+      h('p', { style: 'margin:0;line-height:1.6;color:var(--text2)' }, 'Cette page n\'existe pas encore.'))));
+  }
+
+  // ---------- Boutiques : les sites officiels, dans la fenêtre (comme Heroic) ----------
+  // Chaque boutique est une page web séparée (session de connexion à part) posée par le programme sur la zone
+  // « #shop-frame » : l'interface ne fait qu'indiquer où, et piloter précédent / suivant / actualiser.
+
+  let shopObserver = null;
+  let shopOff = null;
+  let shopSlow = null;
+
+  function shopFrameRect() {
+    const f = $('#shop-frame');
+    if (!f) return null;
+    const r = f.getBoundingClientRect();
+    return { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) };
+  }
+
+  const isShopView = v => v === 'shops' || v === 'instant' || v === 'discord' || v === 'social';
+
+  // La vue d'une boutique est une fenêtre native posée PAR-DESSUS la page : le Menu, les fenêtres de confirmation, etc. passeraient derrière.
+  // On la retire donc tant qu'un Menu ou une fenêtre est ouvert, et on la remet après (la page garde où elle en était, rien n'est rechargé).
+  let shopOn = false;
+  function updateShopVisibility() {
+    const covered = !!document.querySelector('#modal-root .modal') || !!document.querySelector('#c-guide');
+    const want = isShopView(S.view) && !!S.shopId && !covered;
+    if (want === shopOn) return;
+    if (!want) { if (shopOn) { shopOn = false; call('shopHide'); } return; }
+    const r = shopFrameRect();
+    if (!r) return;
+    shopOn = true;
+    const page = S.shopPage || ''; S.shopPage = '';
+    call('shopShow', S.shopId, '', r, page).then(res => { if (res && !res.ok) { shopOn = false; toast(res.message, true); } });
+  }
+
+  function leaveShops() {
+    if (shopObserver) { shopObserver.disconnect(); shopObserver = null; }
+    if (shopOff) { shopOff(); shopOff = null; }
+    if (shopSlow) { clearTimeout(shopSlow); shopSlow = null; }
+    window.removeEventListener('resize', sendShopBounds);
+    $('#main').classList.remove('shop-mode');
+    shopOn = false;
+    call('shopHide');
+  }
+
+  let shopRaf = 0;
+  function sendShopBounds() {
+    if (shopRaf) return;
+    shopRaf = requestAnimationFrame(() => {
+      shopRaf = 0;
+      const r = isShopView(S.view) ? shopFrameRect() : null;
+      if (r && r.width > 0 && r.height > 0) call('shopBounds', r);
+    });
+  }
+
+  // Partage d'écran de Discord : la page de Discord demande à partager, Omni Gaming montre ici son propre choix (écrans et fenêtres, avec une vignette),
+  // puis répond à la page. Rien n'est capturé avant « Partager ». Le son de l'ordinateur est en option (Windows) : il contient tout ce qui sort des
+  // haut-parleurs, donc aussi la voix des autres dans Discord.
+  let screenPick = null;   // { token, close }
+  function openScreenPicker(p) {
+    if (!p || !Array.isArray(p.sources)) return;
+    if (screenPick && screenPick.close) { const old = screenPick; screenPick = null; old.answered = true; old.close(); }
+    const state = { token: p.token, answered: false, chosen: '', close: null };
+    screenPick = state;
+    const answer = (id, audio) => { if (state.answered) return; state.answered = true; if (screenPick === state) screenPick = null; call('screenPick', p.token, id || '', !!audio); };
+    const audioBox = p.audio ? h('input', { type: 'checkbox', id: 'sp-audio', checked: p.audioDefault !== false }) : null;
+    const cards = [];
+    const section = (kind, title) => {
+      const list = p.sources.filter(s => s.kind === kind);
+      if (!list.length) return null;
+      return h('div', null, h('h3', { class: 'sp-title' }, title),
+        h('div', { class: 'sp-grid', role: 'group', 'aria-label': title }, list.map(s => {
+          const b = h('button', { type: 'button', class: 'sp-card', 'data-source': s.id, 'aria-pressed': 'false', title: s.name,
+            onclick: () => { state.chosen = s.id; cards.forEach(c => c.setAttribute('aria-pressed', c === b ? 'true' : 'false')); } },
+            s.thumb ? h('img', { class: 'sp-thumb', src: s.thumb, alt: '' }) : h('div', { class: 'sp-thumb none' }, 'Pas d\'aperçu'),
+            h('span', { class: 'sp-name' }, s.name));
+          cards.push(b);
+          return b;
+        })));
+    };
+    const body = h('div', { id: 'sp-body' },
+      h('p', { class: 'sp-intro' }, 'Discord veut partager ton écran. Choisis ce qui sera montré : rien n\'est envoyé avant que tu cliques sur « Partager ».'),
+      section('screen', 'Écrans'), section('window', 'Fenêtres'),
+      audioBox ? h('label', { class: 'sp-audio', for: 'sp-audio' }, audioBox,
+        h('span', null, 'Partager aussi le son de l\'ordinateur',
+          h('small', null, 'Tout ce qui sort des haut-parleurs est envoyé, y compris la voix des autres dans Discord : ils risquent de s\'entendre en écho. Décoche si tu ne veux montrer que l\'image.'),
+          p.audioNote === 'failed' ? h('small', { id: 'sp-audio-failed' }, 'Le dernier partage avec le son a échoué : la case est décochée par précaution (tu peux la recocher). Si le son ne démarre pas, Omni lance le partage sans le son.') : null)) : null);
+    const m = openModal({
+      title: 'Partager sur Discord', body,
+      buttons: [
+        { label: 'Annuler', id: 'sp-cancel', onClick: () => { answer('', false); } },
+        { label: 'Partager', id: 'sp-go', primary: true, onClick: () => { if (!state.chosen) { toast('Choisis d\'abord un écran ou une fenêtre.', true); return true; } answer(state.chosen, audioBox ? audioBox.checked : false); } }
+      ],
+      onClose: () => answer('', false)
+    });
+    state.close = m && m.close;
+  }
+  function closeScreenPicker(token) {
+    if (screenPick && screenPick.token === token) { const s = screenPick; screenPick = null; s.answered = true; if (s.close) s.close(); }
+  }
+
+  function buildDiscordBar() {
+    const prefs = { mic: S.settings.discordMic !== false, audio: S.settings.discordAudio !== false, screen: S.settings.discordScreen !== false, zoom: Number(S.settings.discordZoom) || 1 };
+    const pct = () => Math.round(prefs.zoom * 100) + ' %';
+    const zoomMid = h('button', { type: 'button', class: 'btn', id: 'shop-discord-zoom', title: 'Revenir à 100 %', 'aria-label': 'Zoom, revenir à 100 %', onclick: () => apply({ zoomStep: 0 }) }, pct());
+    const zoomOut = h('button', { type: 'button', class: 'btn', id: 'shop-discord-zoom-out', title: 'Réduire le zoom', 'aria-label': 'Réduire le zoom', onclick: () => apply({ zoomStep: -1 }) }, '−');
+    const zoomIn = h('button', { type: 'button', class: 'btn', id: 'shop-discord-zoom-in', title: 'Agrandir le zoom', 'aria-label': 'Agrandir le zoom', onclick: () => apply({ zoomStep: 1 }) }, '+');
+    const hint = h('p', { class: 'status-line', id: 'shop-discord-hint', hidden: true }, 'Micro coupé : Discord n\'entend plus rien. Si le micro ne revient pas après réactivation, recharge la page (↻).');
+    const paint = () => {
+      zoomMid.textContent = pct();
+      zoomOut.disabled = prefs.zoom <= 0.5;
+      zoomIn.disabled = prefs.zoom >= 2;
+      hint.hidden = prefs.mic;
+    };
+    async function apply(patch) {
+      const r = await call('discordSet', patch);
+      if (r && r.prefs) {
+        Object.assign(prefs, r.prefs);
+        Object.assign(S.settings, { discordMic: prefs.mic, discordAudio: prefs.audio, discordScreen: prefs.screen, discordZoom: prefs.zoom });
+        const m = document.getElementById('shop-discord-mic'); if (m) m.checked = prefs.mic;
+        const a = document.getElementById('shop-discord-audio'); if (a) a.checked = prefs.audio;
+        const sc = document.getElementById('shop-discord-screen'); if (sc) sc.checked = prefs.screen;
+        for (const [id, on] of [['shop-discord-mic', prefs.mic], ['shop-discord-audio', prefs.audio], ['shop-discord-screen', prefs.screen]]) {
+          const st = document.querySelector('#' + id + ' + .sw-track + .sw-state'); if (st) st.textContent = on ? 'Activé' : 'Désactivé';
+        }
+      }
+      paint();
+    }
+    const grp = (label, ...kids) => h('div', { class: 'dbar-grp' }, h('span', { class: 'dbar-lab' }, label), ...kids);
+    const bar = h('div', { class: 'discord-bar', id: 'discord-bar', role: 'group', 'aria-label': 'Accès rapides Discord' },
+      grp('Accès micro', switchCtl('shop-discord-mic', prefs.mic, e => apply({ mic: e.target.checked }), 'Accès micro')),
+      grp('Accès sortie audio', switchCtl('shop-discord-audio', prefs.audio, e => apply({ audio: e.target.checked }), 'Accès sortie audio')),
+      grp('Partage d\'écran', switchCtl('shop-discord-screen', prefs.screen, e => apply({ screen: e.target.checked }), 'Partage d\'écran')),
+      grp('Zoom', zoomOut, zoomMid, zoomIn),
+      hint);
+    paint();
+    return bar;
+  }
+
+  function renderShops(page) {
+    const main = $('#main');
+    main.classList.add('shop-mode');
+    const solo = page !== 'shops';   // Instant Gaming et Discord ont chacun leur page ; « Boutiques » regroupe les launchers
+    const HEADS = {
+      instant: ['Instant Gaming', 'Des clés de jeux à prix réduit, à activer ensuite dans le launcher du jeu. Lien partenaire : un achat soutient le développeur d\'Omni Gaming.'],
+      discord: ['Discord', null],
+      shops: ['Boutiques', 'Les boutiques officielles et Instant Gaming (clés à prix réduit), directement ici. Chacune garde sa propre connexion, séparée de celle des autres.']
+    };
+    main.appendChild(pageHead(HEADS[page][0], HEADS[page][1]));
+    // Instant Gaming est un onglet de la page Boutiques (0.32 : en mode bureau aussi), placé juste après Steam.
+    const shops = (S.shops || []).filter(x => solo ? x.id === page : (!x.standalone || x.id === 'instant'));
+    if (!solo) {
+      const ig = shops.findIndex(x => x.id === 'instant');
+      const st = shops.findIndex(x => x.id === 'steam');
+      if (ig >= 0 && st >= 0 && ig !== st + 1) { const [it] = shops.splice(ig, 1); shops.splice(shops.findIndex(x => x.id === 'steam') + 1, 0, it); }
+    }
+    if (!shops.some(x => x.id === S.shopId)) S.shopId = shops.length ? shops[0].id : '';
+    const tabs = h('div', { class: 'shop-tabs', id: 'shop-tabs', role: 'tablist', 'aria-label': 'Boutiques' });
+    if (solo) tabs.hidden = true;
+    const back = h('button', { type: 'button', class: 'btn', id: 'shop-back', title: 'Page précédente', 'aria-label': 'Page précédente', onclick: () => call('shopNav', 'back') }, '‹');
+    const fwd = h('button', { type: 'button', class: 'btn', id: 'shop-fwd', title: 'Page suivante', 'aria-label': 'Page suivante', onclick: () => call('shopNav', 'forward') }, '›');
+    const reload = h('button', { type: 'button', class: 'btn', id: 'shop-reload', title: 'Actualiser', 'aria-label': 'Actualiser', onclick: () => call('shopNav', 'reload') }, '↻');
+    const home = h('button', { type: 'button', class: 'btn', id: 'shop-home', title: 'Accueil de la boutique (reconstruit la page si elle est bloquée ; ta connexion est gardée)', 'aria-label': 'Accueil de la boutique', onclick: () => call('shopNav', 'home') }, '⌂');
+    const where = h('div', { class: 'shop-where', id: 'shop-where', 'aria-live': 'polite' }, '');
+    const browser = h('button', {
+      type: 'button', class: 'btn', id: 'shop-browser',
+      onclick: async () => { const r = await call('shopNav', 'browser'); if (r && !r.ok) toast(r.message, true); }
+    }, 'Ouvrir dans le navigateur');
+    const discordApp = page === 'discord' ? h('button', { type: 'button', class: 'btn', id: 'shop-discord-app', onclick: () => openDiscord() }, 'Ouvrir l\'application Discord') : null;
+    // Discord : accès rapides dans l'en-tête de la page : micro, sortie audio, zoom (appliqués tout de suite, sans recharger, et enregistrés).
+    const dbar = page === 'discord' ? buildDiscordBar() : null;
+    const input = h('input', {
+      type: 'search', id: 'shop-query', placeholder: 'Chercher un jeu dans cette boutique…', autocomplete: 'off', maxlength: 100, value: S.shopQuery,
+      oninput: e => { S.shopQuery = e.target.value; },
+      onkeydown: e => { if (e.key === 'Enter') doSearch(); }
+    });
+    const searchBtn = h('button', { type: 'button', class: 'btn', id: 'shop-search-btn', onclick: () => doSearch() }, 'Chercher');
+    const searchBox = h('div', { class: 'search shop-search', id: 'shop-search' },
+      h('label', { for: 'shop-query', class: 'sr-only' }, 'Chercher un jeu dans cette boutique'), input, icon('search', 20));
+    const frame = h('div', { class: 'shop-frame', id: 'shop-frame' }, h('p', { class: 'status-line', id: 'shop-loading' }, 'Chargement de la boutique…'));
+    const moreRow = h('div', { class: 'shop-tabs shop-more', id: 'shop-more-row', role: 'tablist', 'aria-label': 'Autres boutiques' });
+    moreRow.hidden = true;
+    // Instant Gaming (lien partenaire) : la mention reste visible tant que son onglet est affiché.
+    const affiliate = h('p', { class: 'status-line shop-note', id: 'shop-affiliate', hidden: true }, 'Instant Gaming : des clés de jeux à prix réduit, à activer ensuite dans le launcher du jeu. Lien partenaire : un achat soutient le développeur d\'Omni Gaming.');
+    // Une seule barre de navigation web : ‹ › ↻, le titre de la page, la recherche dans la boutique et « Ouvrir dans le navigateur ».
+    main.appendChild(h('div', { class: 'shop-page' },
+      tabs,
+      moreRow,
+      affiliate,
+      h('div', { class: 'shop-bar' }, back, fwd, reload, home, where,
+        searchBox, searchBtn, discordApp, browser),
+      dbar,
+      frame));
+
+    function current() { return shops.find(x => x.id === S.shopId); }
+    // Onglets : les boutiques de tes launchers (ceux où tu as au moins un jeu) et les trois grandes restent visibles ;
+    // les autres, rarement utiles, sont rangées sous « Autres boutiques ».
+    const tabBtn = (sh) => h('button', {
+      type: 'button', role: 'tab', class: 'btn' + (sh.id === S.shopId ? ' primary' : ''), 'data-shop-tab': sh.id,
+      'aria-selected': sh.id === S.shopId ? 'true' : 'false',
+      onclick: () => open(sh.id, '')
+    }, sh.label);
+    function paintTabs() {
+      clear(tabs);
+      clear(moreRow);
+      affiliate.hidden = solo || S.shopId !== 'instant';
+      const owned = new Set();
+      for (const g of S.games) for (const l of F.launchersOf(g)) owned.add(l);
+      const main3 = new Set(['steam', 'epic', 'gog', 'rockstar']);
+      const usual = shops.filter(sh => sh.standalone || main3.has(sh.id) || (sh.launcher && owned.has(sh.launcher)) || sh.id === S.shopId);
+      const rare = shops.filter(sh => !usual.includes(sh));
+      for (const sh of usual) tabs.appendChild(tabBtn(sh));
+      if (rare.length) {
+        const open2 = !!S.shopMoreOpen || rare.some(sh => sh.id === S.shopId);
+        S.shopMoreOpen = open2;
+        tabs.appendChild(h('button', {
+          type: 'button', class: 'btn', id: 'shop-more', 'aria-expanded': open2 ? 'true' : 'false', 'aria-controls': 'shop-more-row',
+          title: 'Boutiques où tu n\'as encore aucun jeu',
+          onclick: () => { S.shopMoreOpen = !S.shopMoreOpen; paintTabs(); }
+        }, 'Autres boutiques ' + (open2 ? '▴' : '▾')));
+        for (const sh of rare) moreRow.appendChild(tabBtn(sh));
+        moreRow.hidden = !open2 || solo;
+      } else moreRow.hidden = true;
+      paintSearch();
+    }
+    // La barre de recherche n'existe que pour la page affichée qui a une recherche à brancher (Steam, Epic, GOG, Ubisoft, Instant Gaming…).
+    // Pour les autres (Discord, Rockstar, Amazon, EA, Battle.net, Xbox), la page a sa propre recherche : on ne montre ni champ grisé ni bouton inutile.
+    function paintSearch() {
+      const c = current();
+      const can = !!(c && c.canSearch);
+      searchBox.hidden = !can;
+      searchBtn.hidden = !can;
+      input.disabled = !can;
+      searchBtn.disabled = !can;
+      input.placeholder = can ? 'Chercher un jeu dans ' + (c.label || 'cette boutique') + '…' : '';
+    }
+    async function open(id, query, page) {
+      S.shopId = id;
+      paintTabs();
+      const r = shopFrameRect();
+      const res = await call('shopShow', id, query || '', r, page || '');
+      shopOn = !!(res && res.ok);
+      if (res && !res.ok) toast(res.message, true);
+      updateShopVisibility();   // un Menu ou une fenêtre s'est peut-être ouvert entre-temps
+    }
+    function doSearch() {
+      const q = S.shopQuery.trim();
+      if (!q) return;
+      const c = current();
+      if (!c || !c.canSearch) { toast('Cette boutique n\'a pas de recherche : utilise la sienne.', true); return; }
+      open(c.id, q);
+    }
+    function paintInfo(info) {
+      if (!info || info.id !== S.shopId) return;
+      back.disabled = !info.canGoBack;
+      fwd.disabled = !info.canGoForward;
+      where.textContent = (info.loading ? 'Chargement… ' : '') + (info.title || info.url || '')
+        + (info.stuck ? ' — la page ne répond plus : clique sur ⌂ (Accueil) pour la relancer.' : info.failed ? ' — page non chargée (' + info.failed + ') : essaie ↻, puis ⌂ (Accueil).' : '');
+      where.title = info.url || '';
+      const l = $('#shop-loading');
+      if (l && info.url) l.remove();
+    }
+    // Une page qui ne démarre jamais : un message clair au lieu d'un « Chargement… » sans fin.
+    if (shopSlow) clearTimeout(shopSlow);
+    shopSlow = setTimeout(() => {
+      shopSlow = null;
+      const l = $('#shop-loading');
+      if (l && isShopView(S.view)) l.textContent = 'Cette boutique met du temps à répondre. Essaie ↻ (actualiser) ou ⌂ (accueil), ou « Ouvrir dans le navigateur ».';
+    }, 12000);
+
+    paintTabs();
+    back.disabled = true;
+    fwd.disabled = true;
+    shopOff = window.api && window.api.onShop ? window.api.onShop(paintInfo) : null;
+    window.addEventListener('resize', sendShopBounds);
+    if (typeof ResizeObserver === 'function') {
+      shopObserver = new ResizeObserver(sendShopBounds);
+      shopObserver.observe(frame);
+    }
+    // La mise en page doit être terminée avant de mesurer la zone.
+    requestAnimationFrame(() => { if (isShopView(S.view) && S.shopId) { const page = S.shopPage || ''; S.shopPage = ''; open(S.shopId, '', page); } });
+  }
+
+  // ---------- Social : discussions Steam et autres launchers ----------
+  // Onglet « Chat Steam » : la page officielle du chat Steam, posée dans la fenêtre comme les boutiques (avec la connexion de la boutique Steam).
+  // Onglet « Autres launchers » : Epic, Ubisoft, EA et Battle.net gardent leurs amis dans leur application (Omni Gaming peut l'ouvrir) ;
+  // GOG, Xbox et Rockstar : indiqués comme non disponibles.
+
+  function renderSocial() {
+    const main = $('#main');
+    main.classList.add('shop-mode');
+    main.appendChild(pageHead('Social', 'Le chat Steam, dans la fenêtre (ta connexion reste dans la page, Omni Gaming ne la voit pas). Les autres launchers gardent leurs amis dans leur propre application : voir « Autres launchers ».'));
+    const TABS = (S.social || []).map(x => ({ id: x.id, label: x.id === 'soc-steam' ? 'Chat Steam' : x.label, web: true }))
+      .concat([{ id: 'apps', label: 'Autres launchers' }]);
+    if (!TABS.some(t => t.id === S.socialTab)) S.socialTab = TABS[0].id;
+    const isWeb = id => !!TABS.find(t => t.id === id && t.web);
+
+    const tabs = h('div', { class: 'shop-tabs', id: 'social-tabs', role: 'tablist', 'aria-label': 'Social' });
+    const native = h('div', { class: 'social-native', id: 'social-native' });
+    // Mode console : la manette ne peut pas écrire dans la page du chat.
+    const keyboardNote = S.console ? h('p', { class: 'status-line', id: 'social-keyboard-note' }, 'Pour écrire un message, il faut un clavier : la manette ne peut pas écrire dans la page du chat. Branche un clavier, ou repasse en mode bureau.') : null;
+    const back = h('button', { type: 'button', class: 'btn', id: 'shop-back', title: 'Page précédente', 'aria-label': 'Page précédente', onclick: () => call('shopNav', 'back') }, '‹');
+    const fwd = h('button', { type: 'button', class: 'btn', id: 'shop-fwd', title: 'Page suivante', 'aria-label': 'Page suivante', onclick: () => call('shopNav', 'forward') }, '›');
+    const reload = h('button', { type: 'button', class: 'btn', id: 'shop-reload', title: 'Actualiser', 'aria-label': 'Actualiser', onclick: () => call('shopNav', 'reload') }, '↻');
+    const home = h('button', { type: 'button', class: 'btn', id: 'shop-home', title: 'Accueil de cette page (reconstruit la page si elle est bloquée ; ta connexion est gardée)', 'aria-label': 'Accueil de la page', onclick: () => call('shopNav', 'home') }, '⌂');
+    const where = h('div', { class: 'shop-where', id: 'shop-where', 'aria-live': 'polite' }, '');
+    const browser = h('button', { type: 'button', class: 'btn', id: 'shop-browser', onclick: async () => { const r = await call('shopNav', 'browser'); if (r && !r.ok) toast(r.message, true); } }, 'Ouvrir dans le navigateur');
+    const bar = h('div', { class: 'shop-bar', id: 'social-bar' }, back, fwd, reload, home, where, browser);
+    const frame = h('div', { class: 'shop-frame', id: 'shop-frame' }, h('p', { class: 'status-line', id: 'shop-loading' }, 'Chargement de la page…'));
+    main.appendChild(h('div', { class: 'shop-page' }, tabs, keyboardNote, native, bar, frame));
+
+    function paintTabs() {
+      clear(tabs);
+      for (const t of TABS) {
+        tabs.appendChild(h('button', {
+          type: 'button', role: 'tab', class: 'btn' + (t.id === S.socialTab ? ' primary' : ''), 'data-social-tab': t.id,
+          'aria-selected': t.id === S.socialTab ? 'true' : 'false', onclick: () => pick(t.id)
+        }, t.label));
+      }
+    }
+
+    async function pick(id) {
+      S.socialTab = id;
+      const web = isWeb(id);
+      S.shopId = web ? id : '';
+      paintTabs();
+      native.hidden = web;
+      bar.hidden = !web;
+      frame.hidden = !web;
+      if (keyboardNote) keyboardNote.hidden = !web;
+      if (!web) {
+        updateShopVisibility();   // retire la page web posée par-dessus
+        paintApps();
+        return;
+      }
+      back.disabled = true;
+      fwd.disabled = true;
+      where.textContent = '';
+      await new Promise(r => requestAnimationFrame(r));   // la mise en page doit être finie avant de mesurer la zone
+      if (S.socialTab !== id || !isShopView(S.view)) return;
+      const res = await call('shopShow', id, '', shopFrameRect(), '');
+      shopOn = !!(res && res.ok);
+      if (res && !res.ok) toast(res.message, true);
+      updateShopVisibility();   // un Menu ou une fenêtre s'est peut-être ouvert entre-temps
+    }
+
+    // ----- Autres launchers -----
+    function paintApps() {
+      clear(native);
+      native.appendChild(h('p', { class: 'status-line' }, 'Ces launchers gardent leurs amis et leurs discussions dans leur propre application (pas de page web). Omni Gaming peut ouvrir l\'application pour toi quand elle existe.'));
+      const cards = (S.socialApps || []).map(a => h('section', { class: 'panel soc-app' + (a.unavailable ? ' soc-off' : ''), 'data-app': a.launcher },
+        h('h2', { class: 'display' }, a.label),
+        h('p', { class: 'status-line' }, a.note),
+        a.unavailable ? null : h('button', {
+          type: 'button', class: 'btn primary', 'data-app-open': a.launcher,
+          onclick: async () => { const r = await call('socialApp', a.launcher); if (r && r.message) toast(r.message, !r.ok); }
+        }, 'Ouvrir l\'application')));
+      native.appendChild(h('div', { class: 'cards soc-apps', id: 'soc-apps' }, cards));
+    }
+
+    function paintInfo(info) {
+      if (!info || info.id !== S.shopId) return;
+      back.disabled = !info.canGoBack;
+      fwd.disabled = !info.canGoForward;
+      where.textContent = (info.loading ? 'Chargement… ' : '') + (info.title || info.url || '')
+        + (info.stuck ? ' — la page ne répond plus : clique sur ⌂ (Accueil) pour la relancer.' : info.failed ? ' — page non chargée (' + info.failed + ') : essaie ↻, puis ⌂ (Accueil).' : '');
+      where.title = info.url || '';
+      const l = $('#shop-loading');
+      if (l && info.url) l.remove();
+    }
+    if (shopSlow) clearTimeout(shopSlow);
+    shopSlow = setTimeout(() => {
+      shopSlow = null;
+      const l = $('#shop-loading');
+      if (l && isShopView(S.view) && isWeb(S.socialTab)) l.textContent = 'Cette page met du temps à répondre. Essaie ↻ (actualiser) ou ⌂ (accueil), ou « Ouvrir dans le navigateur ».';
+    }, 12000);
+    shopOff = window.api && window.api.onShop ? window.api.onShop(paintInfo) : null;
+    window.addEventListener('resize', sendShopBounds);
+    if (typeof ResizeObserver === 'function') {
+      shopObserver = new ResizeObserver(sendShopBounds);
+      shopObserver.observe(frame);
+    }
+    pick(S.socialTab);
+  }
+
+  // Cadence des animations d'Omni Gaming : la fréquence de l'écran où se trouve la fenêtre (60 Hz → 60 par seconde, 144 Hz → 144…).
+  const Fps = window.OmniFps;
+  const pacer = Fps.createPacer({ getHz: () => S.displayHz });
+
+  // ---------- Démarrage ----------
+
+  async function boot() {
+    window.addEventListener('error', (e) => { call('log', 'Erreur interface : ' + e.message + ' (' + (e.filename || '') + ':' + (e.lineno || '') + ')'); });
+    window.addEventListener('unhandledrejection', (e) => { call('log', 'Promesse rejetée : ' + (e.reason && e.reason.message ? e.reason.message : e.reason)); });
+    // console.js se charge juste après ce fichier : on attend la fin du chargement de la page avant de démarrer.
+    if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+    applyState(await call('getState'));
+    applyTheme();
+    setupDrop();
+    for (const ev of ['keydown', 'pointerdown', 'wheel']) window.addEventListener(ev, () => { S.lastInput = Date.now(); }, { capture: true, passive: true });
+    if (window.api && window.api.onScreenPick) window.api.onScreenPick((p) => { if (p && p.notice) toast(String(p.notice)); else if (p && p.close) closeScreenPicker(p.token); else openScreenPicker(p); });
+    if (window.api && window.api.onDisplay) window.api.onDisplay((p) => { S.displayHz = Number(p && p.hz) || 0; pacer.reset(); if (hooks.display) hooks.display(S.displayHz); });
+    if (window.api && window.api.onEnrich) window.api.onEnrich(onEnrich);
+    if (window.api && window.api.onSaves) window.api.onSaves((p) => { if (S.savesUi) S.savesUi(p); if (p && p.kind === 'auto' && p.title) toast('Sauvegarde de « ' + p.title + ' » faite.'); });
+    if (window.api && window.api.onSteamDl) window.api.onSteamDl(onSteamDl);
+    if (window.api && window.api.onLibrary) window.api.onLibrary(onLibraryChanged);
+    // Jeu lancé depuis Omni qui démarre / se ferme, et fenêtre devant ou non : la console ignore la manette en conséquence (inputguard.js).
+    if (window.api && window.api.onGame) window.api.onGame((p) => { S.running = Array.isArray(p && p.running) ? p.running : []; if (hooks.game) hooks.game(); });
+    if (window.api && window.api.onFocus) window.api.onFocus((p) => { S.winFocused = !(p && p.focused === false); if (hooks.focus) hooks.focus(); });
+    if ((S.settings.consoleAutoStart || S.startConsole) && hooks.enter) await setConsole(true, { instant: true });   // démarrage automatique en mode console (réglage, ou redémarrage demandé depuis le Menu)
+    else showView('library', { silent: true });
+    scheduleAutoSync(true);
+  }
+
+  // Interface interne pour console.js (même page, rien n'est exposé à l'extérieur).
+
+  // ---------- « À quoi jouer ? » : quelques questions, puis 1 à 3 jeux de la bibliothèque ----------
+  // Même fenêtre en mode bureau (souris, clavier) et en mode console (manette : toutes les réponses sont de gros boutons en colonne).
+  // La logique (banque de questions, notes, choix des jeux) est dans shared/whattoplay.js.
+
+  function playOrOpen(g) {
+    if (S.console && hooks.activate) { hooks.activate(g); return; }
+    const c = playChoice(g);
+    if (c && (c.mode === 'play' || c.mode === 'install')) doLaunch(g, c.index, c.mode);
+    else openGame(g.id);
+  }
+
+  function openWhat() {
+    const W = window.OmniWhat;
+    if (!W) return;
+    if (document.querySelector('#modal-root .modal')) return;
+    if (!S.games.length) { toast('Ta bibliothèque est vide : synchronise d\'abord tes jeux, puis reviens ici.'); return; }
+    const st = { answers: [], q: null, picks: [], shown: [] };
+    const body = h('div', { class: 'wz', id: 'wz' });
+    const m = openModal({ title: 'À quoi jouer ?', body });
+    const close = m.close;
+
+    const focusFirst = () => {
+      const el = body.querySelector('.wz-opt, .wz-play, .btn.primary, .btn');
+      if (el) el.focus({ preventScroll: true });
+    };
+    const askNext = () => {
+      st.q = W.nextQuestion(S.games, st.answers);
+      st.picks = [];
+      if (st.q) paintQuestion(); else paintResult(false);
+    };
+    const answer = (picks) => {
+      st.answers.push({ q: st.q.id, picks });
+      askNext();
+    };
+    // Récapitulatif : tes réponses sous forme de puces ; un clic sur une puce la retire (on peut décocher une réponse à tout moment).
+    const recap = () => {
+      const chips = [];
+      st.answers.forEach((a, i) => {
+        const labs = W.optionsFor(a.q, a.picks).filter(o => !o.any).map(o => o.label);
+        if (!labs.length) return;
+        chips.push(h('button', {
+          type: 'button', class: 'wz-ans', 'data-ans': a.q, title: 'Retirer cette réponse', 'aria-label': 'Retirer la réponse : ' + labs.join(', '),
+          onclick: () => { st.answers.splice(i, 1); st.shown = []; askNext(); }
+        }, h('span', { class: 'wz-ans-t' }, labs.join(' + ')), h('span', { class: 'wz-ans-x', 'aria-hidden': 'true' }, '✕')));
+      });
+      return chips.length ? h('div', { class: 'wz-recap', id: 'wz-recap', role: 'group', 'aria-label': 'Tes réponses' }, h('span', { class: 'wz-recap-lab' }, 'Tes réponses :'), chips) : null;
+    };
+    const goBack = () => {
+      if (!st.answers.length) return;
+      const last = st.answers.pop();
+      const q = W.QUESTIONS.find(x => x.id === last.q);
+      st.q = q;
+      st.picks = last.picks.slice();
+      paintQuestion();
+    };
+
+    function paintQuestion() {
+      const q = st.q;
+      const n = st.answers.length + 1;
+      clear(body);
+      body.appendChild(h('div', { class: 'wz-step' }, 'Question ' + n + ' sur ' + (n < W.MIN_Q ? W.MIN_Q + ' à ' + W.MAX_Q : W.MAX_Q + ' au plus')));
+      body.appendChild(h('h3', { class: 'wz-q', id: 'wz-q' }, q.text));
+      if (!st.answers.length) body.appendChild(h('p', { class: 'wz-intro' }, 'Réponds à quelques questions : je te propose ensuite 1 à 3 jeux de ta bibliothèque.'));
+      else { const rc = recap(); if (rc) body.appendChild(rc); }
+      const list = h('div', { class: 'wz-opts', role: q.multi ? 'group' : 'list' });
+      for (const o of q.options) {
+        const on = st.picks.includes(o.id);
+        const b = h('button', {
+          type: 'button', class: 'wz-opt' + (on ? ' on' : '') + (o.any ? ' any' : ''), 'data-opt': o.id,
+          'aria-pressed': q.multi ? String(on) : null,
+          onclick: () => {
+            const isOn = st.picks.includes(o.id);   // état d'à présent (pas celui du moment où le bouton a été dessiné : c'était la cause du « impossible de décocher »)
+            if (!q.multi) {   // choix unique : un clic répond et passe à la suite (même sur la réponse gardée en revenant en arrière) ; pour retirer une réponse : sa puce « ✕ » ou « Passer »
+              answer([o.id]);
+              return;
+            }
+            if (o.any) st.picks = isOn ? [] : [o.id];
+            else {
+              st.picks = st.picks.filter(x => x !== 'any');
+              st.picks = isOn ? st.picks.filter(x => x !== o.id) : st.picks.concat(o.id);
+            }
+            for (const e of list.querySelectorAll('.wz-opt')) {
+              const sel = st.picks.includes(e.getAttribute('data-opt'));
+              e.classList.toggle('on', sel);
+              e.setAttribute('aria-pressed', String(sel));
+            }
+            const go = body.querySelector('#wz-next');
+            if (go) go.textContent = st.picks.length ? 'Continuer' : 'Peu importe, continuer';
+          }
+        }, h('span', { class: 'wz-tick', 'aria-hidden': 'true' }, q.multi ? (on ? '✓' : '') : ''), h('span', { class: 'wz-lab' }, o.label));
+        list.appendChild(b);
+      }
+      body.appendChild(list);
+      // « Continuer » juste sous les réponses : à la manette, un appui vers le bas l'atteint tout de suite.
+      if (q.multi) body.appendChild(h('button', { type: 'button', class: 'btn primary wz-next', id: 'wz-next', onclick: () => answer(st.picks.length ? st.picks.slice() : ['any']) }, st.picks.length ? 'Continuer' : 'Peu importe, continuer'));
+      const foot = h('div', { class: 'wz-foot' });
+      if (st.answers.length) foot.appendChild(h('button', { type: 'button', class: 'btn', id: 'wz-prev', onclick: goBack }, 'Question précédente'));
+      if (!q.multi) foot.appendChild(h('button', { type: 'button', class: 'btn', id: 'wz-skip', onclick: () => answer(['any']) }, 'Passer cette question'));
+      foot.appendChild(h('button', { type: 'button', class: 'btn', id: 'wz-close', onclick: close }, 'Fermer'));
+      body.appendChild(foot);
+      focusFirst();
+    }
+
+    function paintResult(more) {
+      clear(body);
+      const r = W.suggest(S.games, st.answers, { exclude: more ? st.shown : [] });
+      let res = r;
+      if (more && !r.picks.length) { st.shown = []; res = W.suggest(S.games, st.answers); }   // tout a été proposé : on repart de zéro
+      for (const p of res.picks) st.shown.push(p.game.id);
+      if (!res.picks.length) {
+        body.appendChild(h('h3', { class: 'wz-q' }, 'Je n\'ai rien à te proposer'));
+        body.appendChild(h('p', { class: 'wz-intro' }, 'Aucun jeu de la bibliothèque ne ressort. Synchronise tes jeux puis réessaie.'));
+      } else {
+        body.appendChild(h('div', { class: 'wz-step' }, res.picks.length > 1 ? 'Voici ' + res.picks.length + ' idées' : 'Voici ma proposition'));
+        const rc = recap(); if (rc) body.appendChild(rc);
+        body.appendChild(h('h3', { class: 'wz-q', id: 'wz-q' }, res.picks.length > 1 ? 'Ce soir, tu pourrais jouer à…' : 'Ce soir, joue à…'));
+        if (res.relaxed) body.appendChild(h('p', { class: 'wz-intro' }, 'Aucun jeu ne correspondait exactement à ton choix d\'installation : j\'ai élargi la recherche à toute la bibliothèque.'));
+        const cards = h('div', { class: 'wz-cards' });
+        for (const p of res.picks) {
+          const g = p.game;
+          const c = playChoice(g);
+          const verb = !c ? 'Voir la fiche' : c.mode === 'install' ? 'Installer' : 'Jouer';
+          cards.appendChild(h('div', { class: 'wz-card', 'data-game': g.id },
+            coverNode(g, 'wz-cover', true),
+            h('div', { class: 'wz-info' },
+              h('div', { class: 'wz-title' }, g.title),
+              h('div', { class: 'wz-sub' }, [F.launchersOf(g).join(' · '), (g.genres || []).slice(0, 3).join(', ')].filter(Boolean).join(' — ')),
+              h('div', { class: 'wz-why' }, p.reasons.slice(0, 4).map(t => h('span', { class: 'wz-chip' }, t)))),
+            h('div', { class: 'wz-acts' },
+              h('button', { type: 'button', class: 'btn primary wz-play', onclick: () => { close(); playOrOpen(g); } }, verb),
+              c ? h('button', { type: 'button', class: 'btn wz-fiche', onclick: () => { close(); openGame(g.id); } }, 'Voir la fiche') : null)));
+        }
+        body.appendChild(cards);
+      }
+      const foot = h('div', { class: 'wz-foot' });
+      if (res.picks.length) foot.appendChild(h('button', { type: 'button', class: 'btn', id: 'wz-more', onclick: () => paintResult(true) }, 'Une autre proposition'));
+      foot.appendChild(h('button', { type: 'button', class: 'btn', id: 'wz-again', onclick: () => { st.answers = []; st.shown = []; askNext(); } }, 'Recommencer'));
+      if (st.answers.length) foot.appendChild(h('button', { type: 'button', class: 'btn', id: 'wz-prev', onclick: goBack }, 'Modifier ma réponse'));
+      foot.appendChild(h('button', { type: 'button', class: 'btn', id: 'wz-close', onclick: close }, 'Fermer'));
+      body.appendChild(foot);
+      focusFirst();
+    }
+
+    askNext();
+  }
+
+  window.LudoApp = {
+    S, F, h, icon, $, clear, call, toast, hooks, coverNode, dotColor, fmtHours, ago, playChoice, canLaunch, canInstall, steamId, launcherApp,
+    doLaunch, openGame, openStorePage, clearAllFilters, focusLibrarySearch, jumpToLetter, setFavorite, showView, refresh, renderChrome, openModal, confirmModal, doSync, openDiscord, updateShopVisibility, setConsole, SOUND_CHOICES, STICK_CHOICES, buildDisplayPanel, applyTheme,
+    THEMES, PAGE_SIZE, themeGroup, UI_SCALES, explain, splitExplain, openWhat, pacer,
+    achState, achievementList, loadSteamAchievements, userCats, toggleGameCat
+  };
+
+  boot();
+})();

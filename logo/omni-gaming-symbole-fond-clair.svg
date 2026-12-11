@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <defs>
+    <linearGradient id="g1a" gradientUnits="userSpaceOnUse" x1="20" y1="22" x2="80" y2="78">
+      <stop offset="0" stop-color="#22D3EE"/><stop offset=".55" stop-color="#6366F1"/><stop offset="1" stop-color="#C026D3"/>
+    </linearGradient>
+    <clipPath id="c1"><rect x="0" y="50" width="100" height="50"/></clipPath>
+  </defs>
+  <g transform="rotate(-28 50 50)"><ellipse cx="50" cy="50" rx="46" ry="17" fill="none" stroke="#0A0F1F" stroke-width="3.4"/></g>
+  <rect x="24" y="24" width="52" height="52" rx="19" fill="none" stroke="url(#g1a)" stroke-width="12" transform="rotate(-12 50 50)"/>
+  <g transform="rotate(-28 50 50)"><ellipse cx="50" cy="50" rx="46" ry="17" fill="none" stroke="#0A0F1F" stroke-width="3.4" clip-path="url(#c1)"/><circle cx="72" cy="64.7" r="5.4" fill="#0A0F1F"/></g>
+</svg>

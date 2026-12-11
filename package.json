@@ -1,0 +1,83 @@
+{
+  "name": "omni-gaming",
+  "productName": "Omni Gaming",
+  "version": "0.35.0",
+  "description": "Omni Gaming : tous mes jeux de tous mes launchers au même endroit",
+  "main": "src/main.js",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "exe": "electron-builder --win --x64",
+    "appimage": "electron-builder --linux AppImage --x64"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "electron": "^45.3.3"
+  },
+  "author": "Omni Gaming",
+  "build": {
+    "appId": "fr.omnigaming.app",
+    "productName": "Omni Gaming",
+    "copyright": "Omni Gaming",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "scale-method.txt",
+      "!**/*.bak",
+      "!**/*.map"
+    ],
+    "asar": true,
+    "afterPack": "build/linux-afterpack.js",
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Game",
+      "icon": "build/icon.png",
+      "executableName": "omni-gaming",
+      "artifactName": "OmniGaming-${version}-x86_64.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "OmniGaming-${version}-${target}.${ext}",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Omni Gaming",
+      "artifactName": "OmniGaming-${version}-installateur.${ext}",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false
+    },
+    "compression": "maximum",
+    "electronLanguages": [
+      "fr",
+      "en-US"
+    ]
+  }
+}

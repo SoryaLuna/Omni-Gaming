@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://*.gog-statics.com https://*.gog.com https://*.media-amazon.com https://*.ssl-images-amazon.com; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omni Gaming</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="mosaique.css">
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="omni-g" gradientUnits="userSpaceOnUse" x1="20" y1="22" x2="80" y2="78"><stop offset="0" stop-color="#22D3EE"/><stop offset=".55" stop-color="#6366F1"/><stop offset="1" stop-color="#C026D3"/></linearGradient>
+    <clipPath id="omni-front"><rect x="0" y="50" width="100" height="50"/></clipPath>
+    <!-- Logo « Orbite » : l'orbite et le satellite prennent la couleur du texte (« color »), claire sur les thèmes sombres, foncée sur le thème clair. -->
+    <symbol id="omni-mark" viewBox="0 0 100 100">
+      <g transform="rotate(-28 50 50)"><ellipse cx="50" cy="50" rx="46" ry="17" fill="none" stroke="currentColor" stroke-width="3.4"/></g>
+      <rect x="24" y="24" width="52" height="52" rx="19" fill="none" stroke="url(#omni-g)" stroke-width="12" transform="rotate(-12 50 50)"/>
+      <g transform="rotate(-28 50 50)"><ellipse cx="50" cy="50" rx="46" ry="17" fill="none" stroke="currentColor" stroke-width="3.4" clip-path="url(#omni-front)"/><circle cx="72" cy="64.7" r="5.4" fill="currentColor"/></g>
+    </symbol>
+  </defs>
+</svg>
+<div id="c-bg" aria-hidden="true"><canvas class="bg-layer" width="160" height="90"></canvas><canvas class="bg-layer" width="160" height="90"></canvas><canvas class="bg-layer" width="160" height="90"></canvas><div class="bg-shade"></div></div>
+<div id="app">
+  <aside id="side" aria-label="Menu">
+    <div class="brand"><svg class="logo-mark" width="34" height="34" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#omni-mark"/></svg><span class="brand-name">Omni Gaming</span></div>
+    <nav id="nav" aria-label="Navigation principale"></nav>
+    <div id="c-top-right"></div>
+    <button type="button" id="btn-add" class="btn-dashed"></button>
+    <div class="side-sources">
+      <div class="side-title">Sources</div>
+      <div id="side-sources"></div>
+    </div>
+    <div id="side-theme" class="side-theme"></div>
+    <button type="button" id="btn-console" class="btn-dashed"><span class="lbl-long">Passer en mode console</span><span class="lbl-short" aria-hidden="true">Console</span></button>
+    <button type="button" id="btn-desktop" class="btn-dashed" hidden>Passer en mode bureau</button>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="c-hints" hidden></div>
+<script src="../shared/sagas.js"></script>
+<script src="../shared/filter.js"></script>
+<script src="../shared/syncreport.js"></script>
+<script src="../shared/whattoplay.js"></script>
+<script src="../shared/palette.js"></script>
+<script src="../shared/inputguard.js"></script>
+<script src="../shared/glyphs.js"></script>
+<script src="../shared/vkeys.js"></script>
+<script src="../shared/padfilter.js"></script>
+<script src="../shared/spatial.js"></script>
+<script src="../shared/backdrop.js"></script>
+<script src="../shared/uipreview.js"></script>
+<script src="../shared/sound.js"></script>
+  <script src="../shared/framerate.js"></script>
+<script src="app.js"></script>
+<script src="console.js"></script>
+</body>
+</html>

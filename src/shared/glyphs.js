@@ -1,0 +1,61 @@
+'use strict';
+// Icônes de boutons de manette : Xbox (A B X Y), PlayStation (✕ ○ □ △), Nintendo (B A Y X : les lettres sont à la place physique).
+// La famille est reconnue au numéro de fabricant / produit, puis au nom que donne la manette ; un réglage permet de la forcer.
+// Module pur, chargé par la page et testé par Node.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.OmniGlyphs = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  const FAMILIES = ['xbox', 'playstation', 'nintendo'];
+  const CHOICES = ['auto', 'xbox', 'playstation', 'nintendo'];
+  const NAMES = { xbox: 'Xbox', playstation: 'PlayStation', nintendo: 'Nintendo' };
+
+  // Fabricants : Microsoft 045e, Sony 054c, Nintendo 057e. (8BitDo 2dc8, Logitech 046d, etc. : nom de la manette, sinon disposition Xbox.)
+  const VENDORS = { '045e': 'xbox', '054c': 'playstation', '057e': 'nintendo' };
+
+  // « id » est la chaîne donnée par le navigateur, par exemple « Xbox 360 Controller (XInput STANDARD GAMEPAD) »,
+  // « Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc) » (c'est le nom d'une DualShock 4 / DualSense) ou « Pro Controller (… Vendor: 057e …) ».
+  function detect(pad) {
+    const id = String(pad && typeof pad === 'object' ? pad.id : pad || '');
+    const vendor = String(pad && typeof pad === 'object' && pad.vendorId ? pad.vendorId : ((/vendor:\s*([0-9a-f]{4})/i.exec(id) || [])[1] || '')).toLowerCase().padStart(4, '0');
+    if (VENDORS[vendor]) return VENDORS[vendor];
+    const n = id.toLowerCase();
+    if (/xbox|xinput|microsoft/.test(n)) return 'xbox';
+    if (/dualshock|dualsense|playstation|\bps[2345]\b|sony|wireless controller/.test(n)) return 'playstation';
+    if (/nintendo|switch|joy-?con|pro controller|\bsnes\b|\bnes\b/.test(n)) return 'nintendo';
+    return '';
+  }
+
+  // Famille à afficher : le choix manuel s'il y en a un, sinon la manette reconnue, sinon Xbox (la disposition la plus répandue).
+  function resolve(choice, pad) {
+    if (FAMILIES.includes(choice)) return choice;
+    return detect(pad) || 'xbox';
+  }
+
+  const SETS = {
+    xbox:        { ok: 'A', back: 'B', x: 'X', y: 'Y', lt: 'LT·RT', lbrb: 'LB·RB', menu: '≡', rs: 'Stick D' },
+    playstation: { ok: '✕', back: '○', x: '□', y: '△', lt: 'L2·R2', lbrb: 'L1·R1', menu: 'Options', rs: 'Stick D' },
+    // Disposition Nintendo : le bouton du bas s'appelle B, celui de droite A, celui de gauche Y, celui du haut X.
+    nintendo:    { ok: 'B', back: 'A', x: 'Y', y: 'X', lt: 'ZL·ZR', lbrb: 'L·R', menu: '+', rs: 'Stick D' }
+  };
+
+  function label(family, key) {
+    const set = SETS[family] || SETS.xbox;
+    return set[key] !== undefined ? set[key] : String(key);
+  }
+
+  // Texte du réglage : « Auto (PlayStation) », « Xbox »…
+  function describe(choice, pad) {
+    if (FAMILIES.includes(choice)) return NAMES[choice];
+    const f = detect(pad);
+    return 'Auto' + (f ? ' (' + NAMES[f] + ')' : '');
+  }
+
+  // Choix suivant dans la liste (auto → xbox → playstation → nintendo → auto).
+  function next(choice) {
+    const i = CHOICES.indexOf(choice);
+    return CHOICES[(i + 1) % CHOICES.length];
+  }
+
+  return { FAMILIES, CHOICES, NAMES, detect, resolve, label, describe, next, SETS };
+});

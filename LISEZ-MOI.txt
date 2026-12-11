@@ -1,0 +1,1934 @@
+﻿﻿OMNI GAMING – version 0.35.0
+============================
+
+Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
+une recherche, des filtres en temps réel, la détection des doublons.
+
+Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
+(DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
+désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
+(Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+
+
+NOUVEAUTÉS DE LA 0.35.0
+-----------------------
+(Mode bureau seulement : le mode console n'a pas bougé du tout.)
+
+GITHUB, INSTALLATEUR .EXE ET MISES À JOUR AUTOMATIQUES
+- Le projet est prêt à être mis en ligne sur GitHub, en logiciel libre (licence GPL-3.0-or-later, fichier LICENSE). Un fichier README.md (la page d'accueil du
+  projet) et un fichier notes-de-version.md (le texte affiché sur la page de chaque version) sont ajoutés.
+- Fabrication automatique du .exe : le fichier .github/workflows/release.yml demande à GitHub de lancer les tests, puis de fabriquer l'installateur Windows et
+  de le publier sur la page « Releases », dès que le numéro de version change dans package.json. Tu n'as rien à fabriquer toi-même.
+- Omni Gaming INSTALLÉ avec l'installateur .exe se met à jour tout seul : il regarde les versions publiées sur GitHub (au démarrage, puis toutes les 6 heures),
+  télécharge la nouvelle en arrière-plan, vérifie son empreinte, et l'installe quand tu fermes Omni Gaming. Dans Options › Outils et connexion, la carte
+  « Omni Gaming » dit où on en est, et un bouton « Redémarrer et installer » apparaît quand une version est prête. L'interrupteur « Mettre à jour Omni Gaming
+  automatiquement » commande aussi ce téléchargement (coupé : la version est annoncée, et « Vérifier les mises à jour » la télécharge).
+- La version « dossier » (zip + Demarrer.bat) garde son ancienne méthode de mise à jour, sans changement. Les deux méthodes ne se mélangent jamais.
+- L'installateur ne contient plus de version « portable » : une version portable ne peut pas se mettre à jour toute seule. Creer-exe.bat fabrique l'installateur.
+- Tes jeux et tes réglages (Documents › Omni › Mes Données) ne sont jamais touchés par une installation, une mise à jour ou une désinstallation.
+- Windows peut afficher « Windows a protégé votre PC » : le programme n'est pas signé numériquement. Clique sur « Informations complémentaires », puis
+  « Exécuter quand même ».
+
+DISCORD : PARTAGE D'ÉCRAN AVEC LE SON
+- Quand la capture du son de l'ordinateur est refusée (erreur « Could not start audio source », vue avec certains casques 7.1 / surround), Omni essaie maintenant
+  plusieurs méthodes l'une après l'autre, sans que tu aies à refaire le partage, et le journal dit laquelle a été utilisée. En dernier recours, le partage se
+  fait sans le son, avec un message qui explique comment régler le casque en stéréo 2 canaux (Windows › Son › ton casque › Propriétés › Avancé).
+
+STEAM : SYNCHRONISATION
+- Omni cherche d'abord le « jeton web » dans la session Steam déjà ouverte dans Omni (cookie de connexion de steamcommunity.com / steampowered.com ; jamais ton
+  mot de passe, jamais écrit dans le journal), et s'en sert pour demander à Steam toute ta bibliothèque, tes heures de jeu et tes succès. Si Steam le refuse,
+  la route par la boutique (comme avant) reste là, et le journal explique ce qui a été refusé (code HTTP, code Steam).
+- Les réponses de Steam qui sont de simples pages web ne sont plus prises pour une demande de connexion.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.35.0)
+- Rien de tout cela n'a été essayé sur le vrai GitHub ni sur un vrai Windows : je n'ai pas Internet dans mon atelier. La mise à jour automatique est vérifiée avec
+  une fausse pièce qui imite le module officiel (electron-updater), pas avec le vrai. À essayer : mettre en ligne une version, l'installer, mettre en ligne une
+  version plus haute, et voir si l'application installée la propose (Options › Outils et connexion).
+- Steam : la méthode du jeton de session est écrite d'après la documentation de la communauté ; je ne peux pas savoir si Steam l'accepte tant qu'elle n'est pas
+  essayée avec un vrai compte. Le journal le dira.
+- Discord : toujours pas essayé avec un vrai casque 7.1.
+
+
+NOUVEAUTÉS DE LA 0.34.0
+-----------------------
+(Mode bureau seulement : le mode console n'a pas bougé du tout.)
+
+BIBLIOTHÈQUE : L'EN-TÊTE EST FIXE
+- La barre du haut (recherche, onglets, affichage, filtres) ne bouge plus quand tu fais défiler les jeux. Avant, elle était posée un peu plus bas au
+  départ, puis « remontait » d'un coup de 26 points dès que tu défilais, et elle rétrécissait encore plus loin. Maintenant elle est collée sous le menu
+  dès le départ, avec la même taille tout le temps, et l'espace vide a été réduit (elle mesure environ 103 points de haut sur un grand écran, au lieu de
+  plus de 114). Je l'ai faite « comme sur ta capture, pas au pixel près ». Sur une petite fenêtre, les filtres passent sur une deuxième ligne et la
+  barre grandit un peu : c'est normal.
+
+BIBLIOTHÈQUE : FILTRES
+- « Trié par » est maintenant à gauche de « Genres » (il était tout à droite).
+- « Tous les filtres » et son volet de recherche à droite sont supprimés. Rien n'est perdu : chaque filtre du volet existait déjà dans les menus de la
+  barre (plateformes, genres, catégories, studio, temps de jeu…), et « Tout effacer » apparaît dès qu'un filtre est actif.
+
+BIBLIOTHÈQUE : LA VUE « DÉTAILS » S'APPELLE MAINTENANT « PANORAMA », ET ELLE EST CELLE DU DÉPART
+- Nouveau nom : « Panorama » (liste à gauche, grande fiche du jeu à droite).
+- C'est la vue par défaut. ATTENTION : pour que tu la voies tout de suite, tout le monde passe UNE FOIS en Panorama au premier lancement de la 0.34.0,
+  même si tu avais choisi une autre vue. Ensuite, ton choix (jaquettes, icônes, liste…) est gardé comme avant.
+- « Ajouté le » est remplacé par « TAILLE SUR LE DISQUE » : Omni additionne la taille des fichiers du dossier d'installation du jeu (Steam, Epic, GOG,
+  Ubisoft… quand le dossier est connu). Il ne fait que LIRE les tailles, jamais le contenu des fichiers, et ne suit pas les raccourcis. Le calcul se
+  fait pour le jeu où tu t'arrêtes, puis le résultat est gardé 10 minutes. Un très gros dossier peut afficher « ≥ 85 Go » (au moins) si le calcul
+  dépasse 12 secondes ou 300 000 fichiers. Jeu non installé, ou dossier introuvable : « — ».
+- « À PROPOS » est maintenant AU-DESSUS de « Activité » (le bloc n'apparaît que si le jeu a une description).
+- L'IMAGE S'ADAPTE À L'ÉCRAN (essai de mise à l'échelle) : l'image est regardée avec la taille réelle du cadre.
+  * Si elle peut remplir le cadre en perdant au plus environ un quart d'elle-même (bandeau Steam 1920 × 620 dans un cadre large), elle remplit le cadre,
+    nette, comme avant.
+  * Sinon (capture 16:9 ou image Epic dans un cadre très large), elle est montrée EN ENTIER, centrée, sans être coupée, avec derrière elle une copie
+    floue et assombrie d'elle-même qui remplit les bords : plus de visages coupés ni de grosse image pixelisée.
+  * Une image n'est jamais agrandie de plus de ×2, et une affiche en hauteur ou une vignette trop petite n'est jamais utilisée (dégradé à la place).
+  Le mode console garde son fond comme avant. Dis-moi si c'est bien ce que tu imaginais par « méthode de mise à l'échelle » : sinon je change.
+
+BIBLIOTHÈQUE : LA RÈGLE A–Z EST À GAUCHE
+- Quand tu tries par « Nom », la règle des lettres est maintenant sur le bord GAUCHE de la fenêtre, dans tous les modes d'affichage (elle ne recouvre
+  pas les jeux).
+
+LA CROIX RÉDUIT OMNI GAMING DANS LA ZONE DE NOTIFICATION (Windows)
+- Par défaut, cliquer sur la croix ne ferme plus Omni Gaming : il se cache et reste actif près de l'horloge (petite icône en bas à droite), pour que
+  Discord et les synchronisations continuent.
+  * Pour le rouvrir : un clic sur l'icône (ou un clic droit › « Ouvrir Omni Gaming »). Relancer Omni Gaming le rouvre aussi.
+  * Pour le fermer pour de bon : clic droit sur l'icône › « Quitter Omni Gaming ».
+  * La première fois, une petite bulle de Windows te l'explique (une seule fois).
+  * Windows 11 peut ranger l'icône sous la petite flèche « ^ » : glisse-la vers la barre pour l'avoir toujours sous les yeux.
+- Pour garder l'ancien comportement (la croix ferme tout) : Options › Général › « Démarrage et fermeture » › décoche « Réduire dans la zone de
+  notification quand je ferme la fenêtre ».
+- Le mode console n'est pas concerné : il se ferme comme avant (bouton « Quitter », ou Alt + F4). L'arrêt de Windows, une mise à jour d'Omni et le
+  bouton « Quitter » ferment toujours vraiment l'application. Si l'icône ne peut pas être créée, la croix ferme vraiment (jamais de fenêtre cachée sans
+  moyen de la rouvrir).
+- Discord : sa page n'est plus endormie par Windows quand Omni est réduit (pour garder le micro et les appels en route).
+- Sous Linux, cette option n'existe pas (l'icône peut ne pas s'afficher selon le bureau) : la croix ferme normalement.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.34.0)
+- La zone de notification : je n'ai pas Windows dans mon atelier. Le code est vérifié avec de fausses pièces (la croix cache la fenêtre, l'icône la
+  rouvre, « Quitter » quitte, mode console / réglage coupé / Linux / icône impossible = fermeture normale), mais je n'ai pas vu la vraie icône, le vrai menu
+  ni la vraie bulle. À essayer chez toi : croix › l'icône apparaît › clic › la fenêtre revient › clic droit › Quitter.
+- Les images : je n'ai pas tes vraies images de jeux, seulement des images d'essai aux tailles habituelles (bandeau 1920 × 620, capture 1920 × 1080,
+  image Epic 2560 × 1440, pochette, vignette). Le rendu exact sur ton écran 2560 × 1440 est à confirmer par toi.
+- La taille sur le disque : essayée sur de faux dossiers, pas sur une vraie bibliothèque. Un gros jeu (100 Go, beaucoup de fichiers) peut mettre quelques
+  secondes à afficher sa taille.
+- Le son du partage d'écran Discord : toujours pas résolu (voir 0.33.1). Dis-moi quelle sortie son tu utilises (casque USB, haut-parleurs, écran…).
+
+
+NOUVEAUTÉS DE LA 0.33.1
+-----------------------
+(Mode bureau seulement : le mode console n'a pas bougé.)
+
+BIBLIOTHÈQUE, VUE « DÉTAILS »
+- LA GRANDE IMAGE EST PLUS GRANDE, comme ton cadre rouge : plus haute (environ les deux tiers de la place libre sous les filtres, au lieu d'un bandeau
+  plat) et plus large (elle va jusque près du bord droit de la fenêtre). Sur un écran de 2560 × 1440 elle mesure environ 2130 × 800 points ; sur un petit
+  écran elle se réduit en gardant la même proportion. Les boutons « Jouer », favori, etc. sont juste en dessous, puis « Activité » et « Détails » ;
+  si la fenêtre est basse, la fiche de droite défile sur elle-même.
+- LES FLÈCHES HAUT / BAS CHANGENT DE JEU dans cette vue, même si tu n'as pas cliqué dans la liste (par exemple après avoir cliqué dans la fiche ou sur un
+  bouton du haut) : la fiche suit, la ligne choisie reste visible, la page ne défile plus toute seule. Arrivé en bas de la liste affichée, la flèche Bas
+  charge la suite et passe au jeu suivant. Elles ne font rien de spécial (et la page défile comme avant) dans les autres vues, quand tu écris dans la
+  recherche, ou quand un menu ou une fenêtre est ouvert(e).
+
+DISCORD : CE QUE DIT TON JOURNAL SUR LE SON DU PARTAGE
+- Dans ton journal, à chaque partage AVEC le son (écran entier ou fenêtre, plusieurs essais), la même chose se passe : Windows / Electron répond
+  « Could not start audio source » (« impossible de démarrer la source de son »), environ un dixième de seconde après ton choix, AVANT que le partage
+  commence. Omni relance alors le partage sans le son (c'est pour ça que l'image part et le son non). Les trois mesures de la 0.33.0 (niveau du son,
+  piste branchée, octets envoyés) ne se sont donc jamais déclenchées : il n'y avait pas de son à mesurer. Donc le problème n'est ni Discord ni l'envoi :
+  c'est la prise du son de l'ordinateur elle-même.
+- Ce que je ne peux pas savoir d'ici : POURQUOI Windows refuse. Ce même message a été signalé chez d'autres personnes avec Electron, surtout quand la
+  sortie son de Windows est un casque ou une carte son USB (avec son logiciel : Logitech G HUB, Razer Synapse, SteelSeries Sonar, Nahimic, iCUE…). La
+  cause n'a jamais été confirmée : ce sont des pistes, pas une certitude. À essayer, dans cet ordre, en refaisant un partage avec le son après chaque
+  essai :
+  1. Dans Windows (Paramètres › Système › Son), choisis une AUTRE sortie son par défaut (haut-parleurs de l'écran ou de la carte son) ;
+  2. ferme le logiciel de ton casque / de ta carte son (G HUB, Synapse, Sonar…), puis relance Omni Gaming ;
+  3. Panneau de configuration › Son › ta sortie › Propriétés › Avancé : décoche « Autoriser les applications à prendre le contrôle exclusif de cet
+     appareil ».
+  Si l'un de ces essais fait marcher le son, dis-moi lequel : ce sera la cause.
+- Ce que j'ai ajouté : quand le son de l'ordinateur ne démarre pas, le journal note maintenant les noms des sorties son que la page voit (celle par
+  défaut de Windows en premier : une ligne « sorties son vues par la page »). Seulement des noms d'appareils, rien d'autre. Ça me dira quel appareil
+  pose problème. (Le journal garde aussi un peu plus de lignes de mesure par ouverture : 36 au lieu de 24.)
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.33.1)
+- Le son Discord : je n'ai ni Windows ni Discord ni ta sortie son dans mon atelier. Je n'ai donc pas pu reproduire l'erreur ni tester une vraie correction ;
+  je n'ai rien changé à la façon de prendre le son, faute de preuve de ce qui marcherait.
+- Le cadre rouge de ta capture : je l'ai compris comme « la grande image doit prendre cette place » (environ 2127 × 772 points), boutons dessous. Mesuré
+  dans mon banc d'essai à 2560 × 1440 : 2128 pixels de large, hauteur proportionnelle à la fenêtre. Je n'ai pas pu voir de vraies images de tes jeux.
+
+
+NOUVEAUTÉS DE LA 0.33.0
+-----------------------
+(Mode bureau seulement : le mode console n'a pas bougé.)
+
+BIBLIOTHÈQUE : LA NOUVELLE VUE « DÉTAILS » (d'après la capture du launcher Epic que tu m'as montrée)
+- Le bouton « Détails » (le dernier des boutons d'affichage) ne montre plus un tableau. Il montre, comme le launcher Epic : la liste de tes jeux à
+  gauche (petite pochette, titre, pastilles des launchers, barre verte si le jeu est installé) et, à droite, la fiche rapide du jeu choisi.
+  Clique sur un jeu (ou utilise les flèches Haut / Bas, Début, Fin, Page précédente / suivante) : la fiche de droite change tout de suite. Double-clic
+  ou Entrée : la fiche complète du jeu. La liste défile avec la page ; la fiche de droite reste en place. Les filtres, la recherche et le tri du haut
+  agissent sur la liste comme avant.
+- La fiche rapide, de haut en bas :
+  * Une grande image avec le titre et les pastilles (launchers, Installé, Mise à jour disponible, Steam Famille).
+  * Le bouton « Jouer » (si le jeu est installé) ou « Installer » (s'il ne l'est pas), puis Mettre à jour (si besoin), Favori, Mes catégories et « … »
+    (fiche complète, modifier les infos, page boutique, lancer / installer / désinstaller avec un autre launcher, actualiser les succès).
+    À droite : l'état (Installé / Non installé), la dernière partie et la date d'ajout.
+  * « Activité » : le temps de jeu total ; les SUCCÈS avec leur progression (par exemple 12 / 50, 24 %) et le DERNIER OBTENU (nom et date) ; la FICHE
+    STEAM (numéro, boutons « Page boutique » et « SteamDB » ; pour un jeu qui ne vient pas de Steam, « Relier » ou « Changer » ouvre la fiche complète).
+  * « Détails » : plateformes, développeur, éditeur, date de sortie, genres, saga, catégories ; puis « À propos » (le début de la description).
+- Les succès d'un jeu Steam se lisent tout seuls quand tu t'arrêtes dessus (une fois par jour au plus) ; en passant vite d'un jeu à l'autre, seul le
+  jeu où tu t'arrêtes est interrogé. La liste ne se redessine pas pendant ce temps.
+- LES IMAGES SUIVENT LA MÊME RÈGLE QUE LE MODE CONSOLE : 1. la grande image du jeu ; 2. sinon une capture d'écran 16:9 de sa fiche Steam ; 3. pour une
+  extension / un DLC, l'image du jeu de base s'il est dans ta bibliothèque ; 4. sinon un fond dégradé aux couleurs du thème. Jamais une affiche ou
+  une petite vignette agrandie. Un jeu sans image connue demande ses captures UNE fois à la fiche Steam.
+- Dans « Collections », ce même bouton « Détails » montre la liste simple (il n'y a pas de place pour une fiche à côté).
+- L'ancien tableau « Détails » (colonnes, tri par colonne) est retiré. Le tri reste dans « Trié par » (tout à droite de la barre).
+
+DISCORD : LE SON DU PARTAGE D'ÉCRAN (toujours pas résolu : de quoi mieux comprendre)
+- Tu m'as dit : le partage se lance mais le son ne fonctionne pas. Je ne peux pas voir ça d'ici (pas de Windows ni de Discord dans mon atelier).
+  J'ai donc ajouté TROIS MESURES dans le journal, pour savoir où le son se perd. Elles n'écrivent que des nombres, jamais de contenu, et l'écoute
+  locale n'est branchée sur aucun haut-parleur (aucun écho) :
+  1. « niveau du son de l'ordinateur reçu » : une crête de 0 à 1000 mesurée au début du partage et vers 10 secondes. 0 = silence reçu (rien ne
+     jouait, ou le son de l'ordinateur n'arrive pas jusqu'à Omni). Pour que ce soit parlant : fais jouer un jeu ou une vidéo pendant le test.
+  2. « la page a branché la piste son sur une connexion » : dit si Discord utilise bien le son reçu.
+  3. « son envoyé vers Discord » : le nombre d'octets de son partis 6 secondes plus tard (0 = RIEN n'est envoyé).
+  Avec ces trois lignes, je saurai si le problème vient de Windows / Electron (silence reçu), de Discord (le son n'est pas branché) ou de l'envoi.
+- Ces mesures ne se mettent en route qu'après un partage AVEC le son ; le reste de Discord (voix, appels) n'est pas touché.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.33.0)
+- Le son Discord (voir plus haut). Si ça ne marche toujours pas : envoie-moi les lignes du journal qui commencent par « Discord », surtout celles qui
+  parlent du « niveau du son », de « la piste son » et du « son envoyé vers Discord ».
+- La vue « Détails » a été vérifiée dans mon banc d'essai (navigateur simulé, fausses images) : la mise en page peut différer un peu chez toi. Je n'ai pas
+  pu voir de vraies images de tes jeux ni de vrais succès.
+
+
+NOUVEAUTÉS DE LA 0.32.0
+-----------------------
+On garde l'interface actuelle et on l'améliore (mode bureau seulement : le mode console n'a pas bougé).
+
+RECHERCHE EN LOUPE
+- Dans la Bibliothèque, seule la loupe est visible. Clique dessus (ou Ctrl + F, ou la touche « / ») : le champ s'ouvre et s'élargit au fur et à
+  mesure que tu tapes (jusqu'à environ 560 pixels). Vide et que tu cliques ailleurs : il se referme. Avec du texte dedans : il reste ouvert pour
+  montrer ce qui est cherché. Échap efface le texte, un deuxième Échap referme le champ.
+
+BARRE DE LA BIBLIOTHÈQUE PLUS ORDONNÉE
+- Ligne du haut : la loupe, les onglets rapides (Tous, Installés, Favoris, Récemment joués, Doublons, Steam Famille), puis tout à droite le nombre
+  de jeux affichés, la taille des jaquettes et « Synchroniser ». Le détail (jeux au total, doublons, heures de jeu) est dans la bulle qui s'affiche
+  quand tu laisses la souris sur le nombre de jeux.
+- Ligne du bas : à gauche « Filtrer » avec Plateformes, Genres, Catégories, Mes catégories, Studio, Temps de jeu et « Tous les filtres » ; tout à
+  droite « Trié par ». Sur une fenêtre plus étroite, les filtres passent à la ligne un par un (plus de ligne coupée ni de bouton seul en bas).
+
+INSTANT GAMING ET SYSTÈME RANGÉS AILLEURS
+- Instant Gaming n'est plus dans le menu : c'est un onglet de « Boutiques », juste après Steam. La mention « lien partenaire » s'affiche quand son
+  onglet est ouvert.
+- Système n'est plus dans le menu : c'est un onglet des Options, juste avant « Données » (écrans, fluidité, configuration du PC, stockage, bouton
+  « Voir le journal »). Il ne se charge qu'à l'ouverture de l'onglet.
+- Le menu passe de 10 à 8 entrées : Connexion, Bibliothèque, Collections, À quoi jouer ?, Boutiques, Discord, Social, Options.
+
+DISCORD
+- Le texte sous le titre (« Messages et salons vocaux, dans une page à part… ») est retiré.
+- PARTAGE D'ÉCRAN AVEC LE SON : tu m'as dit que le partage marche sans le son mais pas avec. Ce que j'ai fait, avec ce que je sais et ce que je suppose :
+  * Piste (non prouvée) : depuis Electron 43.4, quand Discord demande une option « sans écho », Electron choisit une autre méthode de capture du son
+    de l'ordinateur, qui peut échouer sur certains PC. Omni retire maintenant ces options avant de demander le partage : le son est alors celui de
+    TOUT l'ordinateur (les autres participants risquent de s'entendre en écho, la fenêtre de choix le rappelle déjà).
+  * Si le son ne démarre quand même pas : Omni relance tout seul le MÊME partage (même écran ou fenêtre, sans te le redemander) mais sans le son, et te
+    le dit dans un message. Tu as donc au moins l'image. À la fenêtre de choix suivante, la case « son » est décochée (avec un mot qui l'explique).
+  * La case « Partager aussi le son de l'ordinateur » est de nouveau cochée au départ.
+  * Le journal dit maintenant quelles options du son la page de Discord demande, et quel essai a marché (« essai sans les options sans écho », « essai
+    SANS le son »).
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.32.0)
+- Le son du partage Discord : pas de Windows ni de compte Discord dans mon atelier, donc aucun vrai son capté. Le comportement est vérifié par des
+  tests avec de fausses pages et un faux Electron, pas avec un vrai partage. Si le son ne marche toujours pas : envoie les lignes du journal qui
+  commencent par « Discord » (surtout celles qui disent « ERREUR » et le nom de l'erreur).
+- Les captures d'écran de la nouvelle barre ont été faites dans mon banc d'essai (navigateur simulé) : la mise en page peut différer un peu chez toi.
+
+
+NOUVEAUTÉS DE LA 0.31.1
+-----------------------
+COIN « SOCIAL » SIMPLIFIÉ (d'après ton retour)
+- Retirés : l'onglet « Amis Steam » (avec tout ce qui lisait ta liste d'amis) et les onglets GOG, Xbox et Rockstar.
+- Il reste deux onglets. « Chat Steam » : la page du chat Steam, dans la fenêtre. « Autres launchers » : un bouton « Ouvrir l'application » pour
+  Steam, Epic, Ubisoft Connect, EA et Battle.net (leurs amis sont dans leur application). GOG, Xbox et Rockstar y sont indiqués « Pas disponible
+  dans Omni Gaming » (carte grisée, sans bouton). Discord n'y est plus : il garde sa propre page.
+- Mode console : un message précise qu'il faut un clavier pour écrire dans le chat (la manette ne peut pas écrire dans une page web).
+- Bureau et console : même contenu.
+
+DISCORD : LE PARTAGE D'ÉCRAN (toujours pas trouvé, deux nouvelles pistes)
+- Je n'ai toujours pas pu voir pourquoi le partage ne démarre pas. Piste 1 : pendant le choix de l'écran, Omni RETIRAIT la page de Discord de la
+  fenêtre : pour le moteur, la page devenait « cachée » pendant que sa demande de partage attendait (un navigateur ordinaire ne fait jamais ça).
+  Maintenant la page reste dans la fenêtre, simplement poussée hors de l'écran le temps du choix, puis elle revient à sa place avec le clavier.
+- Piste 2 : la case « Partager aussi le son de l'ordinateur » est DÉCOCHÉE au départ (un partage sans le son est le plus simple à réussir). Si
+  ça marche sans le son, coche la case pour essayer avec le son et dis-moi si ça marche aussi.
+- Le journal en dit plus : « la page demande le flux (page visible / CACHÉE, au premier plan ou non) », et les lignes que Discord écrit lui-même
+  sur la voix et le partage (« Discord (page) : … »), sans adresses ni identifiants ni suites de caractères longues.
+- Pour m'aider : lance un partage (une fois sans le son, une fois avec), attends 10 secondes, ferme Omni, puis envoie le journal (toutes les lignes
+  qui commencent par « Discord »).
+- En attendant, l'application Discord officielle (bouton « Ouvrir l'application Discord » sur la page Discord) partage l'écran normalement.
+
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.31.1)
+- Discord : toujours pas de vrai compte ni de vrai partage ici. Les deux pistes sont des hypothèses : rien ne prouve encore qu'elles soient la cause.
+  Je ne dis pas que c'est réparé.
+- Chat Steam : page non essayée avec un vrai compte Steam (aucun accès à internet depuis mon atelier).
+
+
+NOUVEAUTÉS DE LA 0.31.0
+-----------------------
+DISCORD : TU RESTES CONNECTÉ (cette fois, la cause est trouvée)
+- Cause : la page de Discord regarde toutes les demi-secondes si sa zone est plus petite que la fenêtre (c'est sa façon de deviner que les
+  « outils de développeur » sont ouverts à côté). Dans Omni, la page de Discord est plus petite que la fenêtre (le menu est à gauche) : Discord
+  croyait donc qu'on l'espionnait et EFFAÇAIT elle-même ta connexion de son stockage (elle ne la remet qu'en se fermant). En plus, le « signal de
+  fermeture » envoyé par la 0.29.1 était un faux signal, que Discord ignore volontairement.
+- Correction : Omni dit à la page de Discord (et seulement à elle) que sa fenêtre a la même taille que sa zone. Discord ne s'efface plus la
+  connexion : elle reste écrite sur le disque en permanence, même si le programme est arrêté de force. À la fermeture d'Omni (et quand tu reconstruis
+  la page avec ⌂), la page de Discord est fermée pour de vrai, puis le stockage est écrit.
+- IMPORTANT : après cette mise à jour, connecte-toi à Discord UNE fois de plus, puis ferme Omni normalement, puis rouvre-le. Le journal doit dire
+  « Discord : page connectée, la connexion est dans le stockage de la page (oui) ». Si tu es quand même déconnecté, envoie-moi les lignes
+  qui commencent par « Discord : » (seulement oui/non et des tailles, jamais ta connexion).
+
+DISCORD : PARTAGE D'ÉCRAN QUI NE DÉMARRAIT PAS
+- Ton journal montrait que le choix d'écran marchait et qu'Omni répondait bien à Discord, mais rien ne démarrait. Je n'ai pas pu voir pourquoi.
+  Pendant que la fenêtre de choix était ouverte, la page de Discord était cachée derrière : Omni répond maintenant un instant APRÈS que la page est
+  revenue devant (et lui rend le clavier). Si le partage AVEC le son échoue, la case « son » est décochée au partage suivant, avec un petit mot.
+- Le journal note maintenant ce que la page de Discord a reçu (« partage d'écran : la page a reçu le flux » ou « ERREUR … » avec le nom de
+  l'erreur, « le flux s'est arrêté après … s »). Si ça ne démarre toujours pas, envoie ces lignes : elles diront où ça coince.
+
+COIN « SOCIAL » (nouveau : entrée « Social » dans le menu, et dans le Menu du mode console)
+(Mis à jour en 0.31.1 : l'onglet « Amis Steam » et les pages GOG, Xbox et Rockstar décrits ci-dessous ont été RETIRÉS, voir plus haut.)
+Tu as demandé les deux versions : elles sont dans la même page, en onglets.
+- Version B, onglet « Amis Steam » : la liste de tes amis Steam, dessinée par Omni (photo, pseudo, « En jeu : … », « En ligne », « Absent »,
+  « Hors ligne · vu il y a … »), classée en jeu / en ligne / absents / hors ligne, avec une recherche (par ami ou par jeu) et « Actualiser »
+  (elle se relit aussi toute seule chaque minute). Boutons : « Écrire » (ouvre la discussion dans Steam), « Profil » et « Regarder » (ton navigateur),
+  « Rejoindre » (seulement si Steam indique une partie à rejoindre).
+  Comment Omni lit la liste : avec ta clé API Steam + ton identifiant (Options) si tu les as mis, sinon avec ta connexion Steam de la page
+  « Connexion ». Si ta liste d'amis est privée, Steam ne la donne pas : un message te dit quoi changer. C'est en LECTURE SEULE : Omni n'écrit à
+  personne et n'invite personne à ta place ; les boutons ouvrent Steam ou ton navigateur. Le journal ne note que des nombres (« 12 ami(s) Steam
+  lus… »), jamais un pseudo ni ta clé.
+- Version A, onglets « Chat Steam », « GOG », « Xbox » et « Rockstar » : les pages officielles des amis et des discussions, dans la fenêtre comme
+  les Boutiques. Chacune utilise la connexion de la boutique du même nom (tu ne te connectes qu'une fois). Omni ne voit jamais ton mot de passe.
+- Onglet « Autres launchers » : Epic, Ubisoft Connect, EA et Battle.net gardent leurs amis dans leur application (pas de page web), donc Omni
+  peut seulement l'ouvrir pour toi. Discord a déjà sa page.
+- Limites : on ne peut pas inviter un ami à jouer depuis Omni (seul « Rejoindre », quand Steam le permet), et les amis d'Epic, Ubisoft, EA et
+  Battle.net ne peuvent pas être lus par Omni.
+
+STEAM FAMILLE (pas encore corrigé)
+- Ton journal montrait « 0 nom(s) trouvé(s) … HTTP 429 » : Steam a refusé trop de demandes d'un coup. Je ne l'ai pas encore changé dans cette
+  version.
+
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.31.0)
+- Discord : toujours pas de vrai compte. La correction de la connexion est faite d'après ce que fait réellement la page de Discord (trouvé dans
+  des recherches), mais je n'ai pas pu la voir tourner. Le partage d'écran : cause toujours inconnue, seulement des outils pour la trouver.
+- Social : aucun vrai Steam, GOG, Xbox ni Rockstar à essayer ici (pas d'accès internet depuis mon atelier). Les adresses des pages GOG, Xbox et
+  Rockstar sont celles que je connais, je ne les ai pas vérifiées : si une page affiche une erreur, dis-moi laquelle. La lecture de la page
+  « amis » de Steam suit la forme que je connais de cette page : avec une clé API, la lecture est plus sûre. Les liens des applications
+  (Epic, Ubisoft, EA, Battle.net) n'ont pas été essayés non plus ; EA est le plus incertain.
+- Ton testeur : rien à faire pour l'instant, j'attends son journal (lignes « Succès Steam », « Métadonnées », « Discord : »).
+
+
+NOUVEAUTÉS DE LA 0.30.0 (retours de ton testeur)
+-------------------------------------------------
+MODE CONSOLE : OMNI NE REVENAIT PAS APRÈS UN JEU, ET « QUITTER » ÉTAIT BLOQUÉ
+- Cause trouvée : depuis la 0.25, la fonction « Omni se met au second plan quand un jeu se lance, puis revient devant à la fin » était
+  branchée au mauvais endroit dans le programme. Elle ne se déclenchait donc jamais. Elle est maintenant branchée là où il faut.
+- Le retour est aussi plus solide : même si Windows avait déjà réduit Omni (jeu en plein écran), Omni revient devant à la fin de la partie.
+  Il passe un instant « toujours au-dessus » (Windows refuse parfois qu'un programme prenne la place), puis vérifie qu'il est bien devant
+  et réessaie une fois sinon. Le journal le dit (« Fenêtre : Omni Gaming revient devant… »).
+- La fin d'une partie est reconnue plus vite : contrôle toutes les 10 secondes au lieu de 30 (donc 10 à 20 secondes après la fermeture du jeu,
+  au lieu de 30 à 60). Deux petits programmes d'aide qui restent parfois ouverts après un jeu (BEService, EasyAntiCheat, rapports de plantage)
+  ne comptent plus comme « le jeu tourne ».
+- « Quitter Omni Gaming » et « Quitter le mode console » ne sont plus grisés pendant un jeu. Omni demande : « Annuler », « Le jeu est fermé »
+  (Omni oublie la partie, la manette redevient utilisable, tu restes dans Omni) ou « Quitter quand même » (le jeu, lui, reste ouvert).
+- La manette ne reste plus morte : si Omni reste devant plus de 6 secondes alors qu'il croit encore qu'un jeu tourne, la manette
+  redevient utilisable dans Omni (pendant le démarrage du jeu, elle reste en pause comme avant).
+- Limite : un jeu dont Omni ne connaît ni le programme ni le dossier ne peut pas être suivi (il ne peut pas deviner quand il se ferme).
+  Pour ces jeux-là, Omni ne se met plus au second plan du tout (avant, il partait et ne revenait jamais). Le journal le dit
+  (« Fenêtre : ce jeu n'est pas suivi… »). Ce passage au second plan ne se fait que sous Windows.
+
+PARTAGE D'ÉCRAN DE DISCORD, AVEC LE SON
+- Nouvel interrupteur « Partage d'écran » (activé) dans la barre de la page Discord. Quand tu lances un partage dans Discord, une fenêtre
+  d'Omni te montre tes écrans et tes fenêtres (avec une vignette) : tu choisis, puis « Partager ». Rien n'est capturé avant ce clic.
+- Case « Partager aussi le son de l'ordinateur » (Windows). ATTENTION : c'est tout le son de l'ordinateur, y compris la voix des autres dans
+  Discord, qui risquent donc de s'entendre en écho. Omni ne peut pas séparer le son d'un seul programme. Décoche la case pour ne montrer
+  que l'image. Seule la page de Discord peut demander un partage ; la caméra reste refusée.
+
+STEAM FAMILLE : LE NOM DE QUI PARTAGE LE JEU
+- Avant, le nom ne s'affichait que si ce compte s'était déjà connecté à Steam sur ce PC. Maintenant, après la synchronisation, Omni demande le
+  pseudo à Steam (profil public du compte, sans clé ni mot de passe) et l'affiche dans la fiche (« Propriétaire ») et sur la pastille
+  « Steam Famille ». Si Steam ne le donne pas, l'ancien texte (« Un autre compte de ta famille Steam (…1234) ») reste.
+
+SUCCÈS ET MÉTADONNÉES QUI NE SE SYNCHRONISENT PAS SUR UN AUTRE PC
+- Je n'ai pas pu trouver la cause : chez moi tout dépend de ce que Steam répond, et la réponse change selon le compte (profil privé, session
+  expirée, trop de demandes). Le journal dit maintenant, en un mot, ce que Steam a répondu (« réponse : private / login / nostats… ») et si Omni
+  était connecté à Steam (oui/non seulement), jamais d'identifiant. Les messages à l'écran disent quoi faire : « ton profil Steam est privé »,
+  « Steam demande de te reconnecter », « Steam a demandé de ralentir (HTTP 403/429) ».
+- Pour comprendre : demande à ton testeur d'envoyer les lignes du journal qui commencent par « Succès Steam », « Métadonnées » et « Steam ».
+
+DISCORD (« Essaie de te reconnecter » après une mise à jour ou une fermeture)
+- Je ne peux pas savoir si ton testeur avait déjà la 0.29.1 ni s'il s'était reconnecté une fois (c'est nécessaire, voir 0.29.1). Le journal
+  répond maintenant à deux questions : « après l'enregistrement, la connexion est-elle dans le stockage de la page ? (oui/non) » et « 8 s après
+  l'ouverture, la page est-elle connectée ou sur l'écran de connexion ? ». Jamais la valeur de la connexion, seulement oui/non.
+
+FLUIDITÉ
+- « Fluidité maximale » est supprimée (le réglage, la case, et la coupure automatique). Ton testeur avait raison : elle ne servait à rien.
+  La « synchronisation verticale » (avancé) reste.
+- Page Système : la mesure montre maintenant la cadence qu'Omni utilise (celle de l'écran où est la fenêtre : 144 Hz → 144) et, à côté, ce que
+  fait le moteur d'affichage de Windows (qui suit l'écran le plus rapide du PC, par exemple 360 Hz). Ce deuxième chiffre est choisi par Windows et
+  par le moteur d'Omni : aucun réglage d'Omni ne peut le changer. Les animations d'Omni (la manette, etc.) suivent bien l'écran de la fenêtre.
+
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.30.0)
+- Aucun essai sur un vrai Windows avec un vrai jeu : le retour d'Omni devant (restauration, « toujours au-dessus », focus) est testé avec une
+  fausse fenêtre. Si Omni ne revient toujours pas, envoie le journal (lignes « Fenêtre : … »).
+- Partage d'écran Discord : testé avec de fausses sources et une fausse page, pas avec le vrai Discord. Le partage du son de l'ordinateur dépend de
+  Windows et de la version d'Electron.
+- Pseudos Steam Famille : aucun accès à internet depuis mon atelier, donc la lecture du profil Steam n'a été testée qu'avec de fausses réponses.
+- Succès / métadonnées sur l'autre PC : cause inconnue, seulement des outils pour la trouver.
+- Discord : toujours pas de vrai compte pour essayer ; seulement des outils de diagnostic en plus.
+- Coin « Social » (amis, discuter, inviter) : pas fait dans cette version, voir mon message (je te pose la question).
+
+
+NOUVEAUTÉS DE LA 0.29.1
+-----------------------
+DISCORD (« Essaie de te reconnecter » à chaque démarrage)
+- Cause très probable : la page de Discord retire ta connexion de son stockage PENDANT qu'elle tourne (elle la garde en mémoire) et ne la
+  réécrit qu'au moment où la page se ferme. Omni fermait la page sans lui laisser ce moment : la connexion n'était donc jamais sur le disque,
+  même si les fichiers de session étaient bien là (ton journal le montrait). Maintenant Omni lui laisse ce moment avant de quitter, avant de
+  refaire la page, et toutes les 5 minutes pendant l'utilisation (si le programme est arrêté de force, la connexion y est déjà).
+- IMPORTANT : après cette mise à jour, il faut te connecter à Discord UNE dernière fois (l'ancienne connexion n'a jamais été écrite), puis
+  fermer Omni normalement. Au prochain démarrage, tu devrais rester connecté. Le journal dira « Discord : la page a enregistré sa connexion
+  avant la fermeture ».
+
+INSTANT GAMING
+- Barre de défilement disparue : le site bloque le défilement de la page pendant que sa petite fenêtre est ouverte, et ne le rend qu'en la fermant.
+  Omni cachait la fenêtre sans passer par là, donc le blocage restait. Omni rend maintenant le défilement (dans les secondes qui suivent l'avis
+  caché seulement : un blocage voulu par le site, comme une fenêtre de connexion, n'est jamais touché).
+- Second défaut corrigé : si la phrase se trouvait seulement dans le code de la page (textes de traduction), Omni pouvait cacher un bloc de contenu
+  à tort. Il ne regarde plus que le texte réellement affiché, et ne cache jamais un gros bloc ni la page entière.
+- Le journal note maintenant quel élément a été caché et ce qui a été rétabli (balise et noms de classes, jamais le texte de la page).
+
+GOG DANS LA PAGE BOUTIQUES (Cloudflare)
+- Nouvelle piste, mesurée par d'autres projets Electron : la vérification Cloudflare tourne dans un cadre à part dans la page, et ce cadre lit
+  son identité de navigateur ailleurs que ce que je réglais. Il se présentait encore comme « Electron / Omni Gaming » alors que la page se disait
+  Chrome, et la vérification tournait en boucle. Omni règle maintenant cette identité à la source, avant l'ouverture de la moindre page.
+- Retiré : le réglage d'identité par le « débogueur » (0.27) qui ne répondait jamais chez toi (« n'a pas répondu à temps » dans ton journal), et
+  les en-têtes ajoutés en 0.29.0. Il n'y a plus ces lignes dans le journal, et les boutiques s'ouvrent sans attente.
+- Cela devrait aussi aider les fenêtres de connexion qui passent par Cloudflare.
+
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.29.1)
+- GOG : aucun accès à internet depuis mon atelier, donc impossible de passer la vraie vérification Cloudflare. C'est une piste sérieuse, pas une
+  certitude. Si ça bloque encore : dis-moi ce que montre l'écran (case à cocher qui recommence, « Just a moment… » sans fin, ou « accès refusé »).
+- Discord : essayé avec une page qui imite le comportement décrit, pas avec ton vrai compte.
+- Instant Gaming : essayé avec des pages imitant les différents blocages de défilement, pas sur le vrai site.
+
+
+NOUVEAUTÉS DE LA 0.29.0
+-----------------------
+INSTANT GAMING
+- Le message « Votre lien d'affiliation est correct, vous pouvez le partager ! » est maintenant caché (message, petite fenêtre et fond
+  grisé compris), et la page reste utilisable. Ton lien partenaire, lui, n'a pas bougé : il est toujours ajouté aux pages du site.
+  Je n'ai pas pu voir la vraie page du site depuis ici : le masquage repose sur le texte du message, pas sur sa forme exacte.
+
+DISCORD (« Essaie de te reconnecter. »)
+- Je n'ai pas pu trouver la cause exacte. Ce que j'ai renforcé : la connexion est écrite sur le disque 4 secondes après chaque page chargée,
+  et Omni attend (2,5 secondes au plus) que ce soit fini avant de se fermer. Le journal note maintenant, au démarrage et à la fermeture,
+  combien de fichiers de connexion Discord existent (jamais leur contenu). Avec deux journaux de suite, on verra si la connexion
+  disparaît pendant que Omni est fermé, ou seulement après une mise à jour.
+
+GOG DANS LA PAGE BOUTIQUES (Cloudflare)
+- (Remplacé en 0.29.1, voir plus haut.) Omni se présente maintenant à GOG comme un vrai Chrome jusque dans les en-têtes envoyés avec chaque demande (marque, version complète,
+  système), ce qui n'était pas le cas. C'est mon hypothèse la plus probable (Cloudflare compare ces informations), pas une certitude. Le réglage de « l'identité » n'attend plus
+  1,2 seconde avant d'ouvrir la page (il ne répondait jamais, d'après ton journal) : il est renvoyé dès que la page démarre.
+- Si la vérification bloque encore, le journal dira où : cadre de vérification qui ne charge pas, message d'erreur de la vérification
+  (jamais d'adresse complète ni de code). Dans Connexion, « Connexion GOG par le navigateur » reste disponible et marche déjà chez toi.
+
+FOND D'ÉCRAN DU MODE CONSOLE (nouvelles règles)
+- Plus aucune image étirée ni floue. Soit une vraie grande image nette en plein écran, soit un dégradé sombre aux couleurs du thème.
+  Ordre : 1) grande image officielle du jeu, 2) première capture d'écran HD de la fiche Steam, 3) pour une extension (ex. « Forza Horizon 6
+  Expansion 1 »), le fond du jeu de base de ta bibliothèque, 4) dégradé aux couleurs du thème. Les affiches verticales, pochettes et
+  petits en-têtes ne servent plus jamais de fond.
+- Si un jeu n'a pas encore ses captures (jeux ajoutés avant la 0.26), Omni les demande à Steam au moment où tu arrives dessus, une
+  seule fois, puis les garde. Rien n'est demandé tant qu'il y a déjà une grande image.
+- Seuls les dégradés sombres à gauche et en bas restent par-dessus l'image, comme sur PS5. L'option « Flou d'arrière-plan » reste
+  disponible dans les Réglages (éteinte par défaut).
+- Corrigé : la file de préchargement des fonds pouvait rester bloquée si une demande ne revenait jamais.
+
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.29.0)
+- GOG et Cloudflare : aucune vérification possible ici (pas d'accès à internet depuis mon atelier). La correction suit ce que fait un vrai
+  Chrome ; si GOG bloque encore, copie-moi le journal (Système > Voir le journal) : il contient maintenant les indices.
+- Discord : cause de la déconnexion non confirmée (voir plus haut).
+- Instant Gaming : essayé sur des pages de test qui imitent le message (bandeau, petite fenêtre, alert), pas sur le vrai site.
+- Captures Steam à la demande : essayé avec des réponses simulées, pas avec ton vrai compte Steam.
+
+
+NOUVEAUTÉS DE LA 0.28.0
+-----------------------
+BOUTIQUES (Instant Gaming, Discord, toutes les autres)
+- Cause probable du « Chargement de la boutique… » sans fin : avant d'ouvrir une page, Omni attendait que le navigateur interne confirme son
+  « identité » (réglage ajouté en 0.27.0), sans limite de temps. Si cette confirmation ne venait jamais, plus aucune boutique ne s'ouvrait.
+  Omni attend maintenant 1,2 seconde au plus, puis ouvre la page quand même (une ligne est écrite dans le journal).
+- Si une page met vraiment longtemps (12 secondes), le message devient « Cette boutique met du temps à répondre » avec quoi faire :
+  ↻ actualiser, ⌂ accueil, ou « Ouvrir dans le navigateur ».
+
+INSTALLER DEPUIS LA BIBLIOTHÈQUE
+- EA : le message « Vous n'avez pas accès à ceci… » venait du type de numéro envoyé à l'application EA (celui de ton compte n'est pas
+  celui qu'elle attend pour lancer un téléchargement). Le bouton « Installer » ouvre donc maintenant la bibliothèque de l'application EA :
+  tu cliques sur le jeu, puis sur sa flèche de téléchargement. L'explication s'affiche dans la fenêtre d'installation.
+- Amazon : Omni démarre d'abord Amazon Games comme le ferait un double-clic, attend qu'il ait fini sa « Recherche de mises à jour »
+  (12 secondes), puis seulement lui envoie la demande d'installation. Avant, la demande partait trop tôt et restait bloquée.
+
+FOND D'ÉCRAN DU MODE CONSOLE (FINAL FANTASY RESONANCE et les jeux semblables)
+- Il y a toujours une vraie image du jeu en plein écran, jamais un aplat flou. Ordre de recherche : grande image officielle, puis autre
+  image large, capture d'écran, illustration, puis la jaquette agrandie avec un dégradé sombre. Le même rendu net que sur PS5, sans cadre
+  flottant ni gros flou. Les jeux qui s'affichaient déjà bien ne changent pas. Les voisins sont préchargés pour des transitions fluides.
+
+OPTIONS > APPARENCE : TAILLE DE L'INTERFACE
+- Fini le survol de 0,3 seconde sur les boutons. Une miniature de l'application s'affiche à côté des choix (Très petite, Petite,
+  Auto, Grande, Très grande) : elle change instantanément quand tu passes la souris (ou le clavier) sur un choix, et revient à ton
+  choix actuel quand tu t'en vas. Un clic applique la taille. Les cartes de thèmes n'ont pas changé.
+
+NETTOYAGE ET SÉCURITÉ (audit du code, sans rien casser de ce qui marche)
+- Retiré : 8 commandes internes jamais appelées, 2 fonctions mortes, 14 règles de style inutilisées, la prévisualisation de taille en
+  direct (remplacée par la miniature), des liens « ouvrir la boutique » et « téléchargements Steam » devenus sans usage.
+- Une couleur de jaquette lue dans une sauvegarde importée est maintenant vérifiée avant d'être utilisée à l'écran (comme en mode console).
+- Un écouteur de redimensionnement du petit menu des thèmes est maintenant bien retiré à la fermeture.
+- Vérifié sans rien trouver à corriger : aucun contenu externe n'est inséré comme du code dans les pages (titres, descriptions, métadonnées
+  restent du texte), fenêtres et navigateurs internes isolés, permissions refusées sauf le micro (et la sortie audio) de la page Discord,
+  liens externes limités à des listes d'adresses autorisées, programmes lancés sans saisie de l'utilisateur dans la ligne de commande.
+- La mise à jour d'Omni lui-même (flux https + empreinte SHA-256) est conservée : elle pourra servir pour des mises à jour via GitHub.
+  Les vrais essais de mise à jour se feront quand on sera proche de la 1.0.
+
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.28.0)
+- Les boutiques : je n'ai pas pu reproduire le blocage dans un vrai Electron ici. La correction vise la cause la plus probable ; si une
+  boutique reste bloquée, copie-moi le journal (Système > Voir le journal).
+- Amazon Games et l'application EA : essais faits avec des simulations, pas avec tes vrais comptes. À confirmer sur ton PC.
+- Le fond du mode console : vérifié par des captures d'écran et des mesures sur des images de test, pas avec ta bibliothèque entière.
+- Succès en anglais : toujours affichés tels que Steam les donne. Je n'ajoute pas de traduction automatique sans ton accord
+  (elle passerait par un service extérieur).
+
+
+NOUVEAUTÉS DE LA 0.27.0
+-----------------------
+MES CATÉGORIES (bureau, et lecture / cases à cocher en mode console)
+- Tu crées tes propres catégories (« Coop entre amis », « À finir cet été »…) : page Collections > « Nouvelle catégorie » (ou le bouton
+  « + Nouvelle catégorie » de la fiche d'un jeu, de la rangée de Favoris, ou du petit menu de chaque jaquette). Elles apparaissent en premier
+  dans Collections, famille « Mes catégories », même vides. Dans une catégorie ouverte : « Choisir les jeux » (liste avec recherche et cases
+  à cocher), « Renommer », « Supprimer la catégorie » (les jeux ne sont jamais touchés).
+- Un jeu peut être dans plusieurs catégories. Pour l'y mettre : le bouton « Mes catégories » (icône de piles) qui apparaît sur la jaquette au
+  survol ou au clavier, les pastilles « Mes catégories » de la fiche du jeu, ou « Choisir les jeux ».
+- Favoris : quand « Favoris » est actif, une rangée « Classer mes favoris » propose tes catégories (avec le nombre de favoris dedans) :
+  un clic filtre. Le filtre « Mes catégories » existe aussi dans la barre des filtres, dans « Tous les filtres » et dans les puces des filtres actifs.
+- Elles sont enregistrées dans tes réglages et incluses dans l'export / la sauvegarde. Maximum 60 catégories, 40 caractères par nom.
+- Mode console : la fiche d'un jeu a une zone « Mes catégories » (cases à cocher à la manette) et la page Collections affiche « Mes catégories ».
+  Pour CRÉER une catégorie, il faut le mode bureau (la saisie de texte à la manette n'existe que pour la recherche).
+
+FAÇONS D'AFFICHER LA BIBLIOTHÈQUE (comme l'explorateur de fichiers de Windows)
+- Une seule rangée de boutons à icônes : trois tailles de jaquettes (grandes, moyennes, petites), Icônes (petites vignettes sur plusieurs
+  colonnes), Liste (une ligne par jeu) et Détails (tableau : plateformes, genres, temps de jeu, dernière partie, date d'ajout, état).
+- En « Détails », les en-têtes Titre, Temps de jeu, Dernière partie et Ajouté le sont cliquables pour trier ; l'en-tête reste collé en haut.
+- Chaque ligne garde les actions de la jaquette : favori, catégories, mettre à jour, lancer / installer. Le défilement continu et la règle A–Z
+  fonctionnent dans tous les modes. Le choix est mémorisé (et sert aussi à l'intérieur d'une collection).
+
+BOUTON « METTRE À JOUR » (jeux installés seulement)
+- Au survol d'une jaquette installée (ou sur sa ligne), un bouton « Mettre à jour » ouvre le bon endroit du launcher : Steam (page des
+  téléchargements), Epic, GOG Galaxy (page du jeu), Amazon Games, EA, Ubisoft Connect, Battle.net, Xbox (Microsoft Store > téléchargements
+  et mises à jour). Omni Gaming ne télécharge rien lui-même : c'est ton launcher qui met à jour.
+
+LANCEURS
+- Amazon Games : si le launcher n'est pas encore ouvert, il s'ouvre d'abord (il affiche « recherche de mises à jour »), puis Omni Gaming
+  renvoie la demande d'installation une fois qu'il est prêt.
+- EA : les jeux ont maintenant un bouton « Installer » (même principe que Steam, Epic et GOG).
+
+BOUTIQUES
+- Rockstar : le lien mène à « store.rockstargames.com/fr/view-all-games ».
+- GOG, Instant Gaming, Ubisoft, Rockstar : les protections « passkeys » d'Omni Gaming ne s'appliquent plus à ces boutiques (elles modifient
+  la page et peuvent faire échouer une connexion protégée par Cloudflare), et le navigateur intégré se présente avec l'identité complète
+  d'un Chrome (en-têtes « client hints »), ce que demande ce genre de contrôle.
+- Instant Gaming : le paramètre de parrainage n'est plus ajouté sur les pages de connexion, de compte, de panier ni de paiement
+  (probable cause du « Email ou mot de passe incorrect »). Les liens vers les pages de jeux le gardent.
+- Ubisoft : nouveau bouton « ⌂ Accueil » dans la barre de la boutique (repart de zéro si la page est bloquée) ; « Actualiser » recharge
+  vraiment la page (sans cache) après un échec et revient à l'accueil si la page est vide ; les erreurs réseau passagères sont retentées une
+  fois toutes seules ; une page qui ne répond plus ou dont le processus a planté est signalée dans la barre.
+- Battle.net : l'état « connecté » est relu dès que les cookies de la boutique changent, et à chaque ouverture de la page Connexion
+  (avant, une ancienne réponse pouvait rester 5 minutes).
+
+SYSTÈME
+- Meilleure détection de la machine : modèle de l'ordinateur et type (portable / fixe), version de Windows (ex. 24H2), mémoire avec nombre
+  d'emplacements, carte graphique (« intégrée » le cas échéant), disques (nom, SSD / HDD / NVMe, taille) et « planification GPU
+  matérielle ». Aucun numéro de série n'est lu.
+- Les lignes « Méthode de taille » et « Taille de l'interface » ont disparu de la page Système.
+- Fréquence d'images : l'application suit maintenant l'écran où se trouve la fenêtre (60 Hz → 60 images par seconde, 180 Hz → 180…) au lieu
+  de viser 360 en permanence, et s'adapte quand tu changes la fenêtre d'écran.
+- « Fluidité maximale (avancé) » : le réglage donnait l'effet inverse chez toi (moins d'images au lieu de plus). Son texte est clarifié, et
+  Omni Gaming mesure la cadence au démarrage : si elle tombe sous 70 % de celle de l'écran, il désactive tout seul le réglage et te le dit.
+  Le réactiver à la main remet la mesure à zéro.
+
+OPTIONS ET THÈMES
+- Ordre des onglets : Général · Apparence · Compte · Mode console · Outils · Données.
+- Onglet Données : « Import et jeux ajoutés à la main » est maintenant au-dessus de « Mes données ».
+- Thèmes : les préréglages (Océan, Forêt, Braise, Rose) sont des cartes comme Noir OLED, Sombre et Clair, juste à côté d'eux, avec la même
+  vignette. Les préréglages Violet, Noir OLED et Clair ne sont plus proposés en double. La rangée de boutons « Préréglages » a disparu.
+- Pastilles de thème en haut à droite : s'il existe des thèmes personnalisés, la 4e pastille ouvre la liste de tes profils personnalisés.
+
+MODE CONSOLE
+- Bibliothèque et Collections : défilement continu comme sur le bureau (plus de bouton « Afficher plus ») ; à la manette, « bas » en fin de
+  liste charge la suite avant d'arriver au bout.
+- Fiche d'un jeu : sous les actions, quatre zones lisibles de loin : « Mes catégories », « Temps de jeu » (par launcher), « Informations »
+  (développeur, éditeur, sortie, genres, saga, plateformes) et « Succès » (progression, puis « Voir la liste des succès » ; les astuces des
+  succès non obtenus restent cachées jusqu'à « Révéler les astuces »). Les succès Steam se chargent tout seuls (une fois par jour).
+- Réglages : la barre « Réglages · Connexion · Système · Options » reste affichée sur ces trois pages (avant, les grosses tuiles
+  disparaissaient dès qu'on en ouvrait une) ; la page d'accueil des réglages les range sur une ligne, dans cet ordre.
+- Fond de l'accueil : jamais d'affiche encadrée à droite. Sans bonne image large, c'est un dégradé plein écran tiré des couleurs dominantes de
+  la jaquette (sombre à gauche et en bas, sans flou lourd).
+
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.27.0)
+- Tout ce qui touche le réseau et les vrais comptes : connexion GOG (Cloudflare), Instant Gaming, Ubisoft, Battle.net, installation EA,
+  ouverture d'Amazon Games. Je n'ai pas pu reproduire ces blocages ici : ce sont des corrections de causes probables, à confirmer chez toi.
+  Si GOG ou Instant Gaming refusent encore la connexion, copie-moi le journal (Système > Voir le journal).
+- La fréquence d'images selon l'écran, et la désactivation automatique de « Fluidité maximale » : testées avec des mesures simulées, pas avec
+  plusieurs écrans réels. Chromium ne permet pas de plafonner la fréquence à l'écran près : Omni Gaming règle donc sa propre cadence.
+- Détection de la machine : la lecture (PowerShell / Windows) est testée avec des réponses reconstituées, pas sur ton PC.
+- Boutons « Mettre à jour » : les adresses de chaque launcher sont celles qu'ils publient ; je n'ai pas pu les ouvrir pour de vrai.
+- Mode console : le défilement continu, la fiche et la barre des réglages sont testés au clavier et avec une manette simulée, pas avec ta manette.
+- Succès : toujours affichés tels que Steam les donne (anglais si l'éditeur n'a pas traduit). Je n'ajoute pas de traduction automatique
+  sans ton accord, car elle passerait par un service extérieur.
+
+
+NOUVEAUTÉS DE LA 0.26.1
+-----------------------
+FOND D'ÉCRAN DE L'ACCUEIL DU MODE CONSOLE (style PS5)
+- Le fond prend en priorité une grande image LARGE du jeu : la « library_hero » de Steam, la grande image d'Epic, une capture d'écran
+  officielle de Steam, ou, pour un jeu Epic/GOG relié à sa fiche Steam par son titre, l'image Steam de ce jeu. Elle reste NETTE (aucun
+  flou par défaut). Une affiche en hauteur n'est plus jamais étirée ni coupée en plein écran.
+- Des dégradés sombres protègent le texte : forts à gauche (sous le titre), forts en bas (sous la ligne de jeux), légers en haut (sous la
+  barre). L'image reste bien visible au centre et à droite.
+- Sans bonne image large (affiche en hauteur, petite image, aucune image) : un dégradé plein écran tiré des couleurs de la jaquette, jamais une
+  affiche encadrée ni étirée (changé en 0.27.0).
+- Transition : fondu enchaîné d'environ 0,3 s avec un très léger zoom arrière, plus de coupure sèche. Si Windows demande « moins
+  d'animations », il n'y a ni fondu ni zoom.
+- Navigation : le fond suit le jeu sélectionné sur toute la rangée (jusqu'à 200 jeux), même en maintenant la flèche (il suit pendant
+  le défilement au lieu d'attendre l'arrêt). Les jeux voisins (3 suivants, le précédent…) sont préparés à l'avance, en commençant par le côté où tu avances.
+  Si une image est trop lente (plus de 1,4 s), le dégradé du jeu s'affiche à la place de l'ancien fond, puis l'image arrive en fondu.
+- Nouveau réglage « Flou d'arrière-plan » (Réglages > Mode console), désactivé par défaut : il adoucit le fond comme avant.
+- Côté données : Epic garde maintenant la grande image de chaque jeu (à chaque synchronisation) ; Steam garde 3 captures d'écran quand la
+  fiche d'un jeu est récupérée. Les jeux déjà complétés avant la 0.26.1 n'ont pas ces captures : la « library_hero » les remplace.
+
+
+NOUVEAUTÉS DE LA 0.26.0
+-----------------------
+MÉTADONNÉES ET SYNCHRONISATION (la suite de tes journaux)
+- Steam : quand la méthode « jeton » est refusée (c'était ton cas : « API avec le jeton refusée, HTTP 401 »), Omni Gaming ne la retente plus
+  à chaque synchronisation. Elle faisait perdre environ une minute pour rien. Elle est sautée pendant 24 h, puis retentée ; une nouvelle
+  connexion à Steam la remet en jeu tout de suite. La liste de tes jeux vient alors directement de la boutique de Steam.
+- Applications « inconnues de la boutique » (retirées de la vente, masquées…) : tes 122 applications Steam donnaient 57 jeux, 40 DLC et 25
+  inconnues. Omni Gaming interroge maintenant la fiche de chacune de ces 25 (au plus 30 par synchronisation) : un vrai jeu est ajouté, le
+  reste (DLC, outils, fiches supprimées) est ignoré. Leurs numéros sont écrits dans le journal pour qu'on puisse vérifier.
+- Rapport de synchronisation (Options > Général) : une ligne par launcher (Steam, Epic, GOG, Amazon, EA, Ubisoft, Rockstar…) avec ce qui a
+  été trouvé et les avertissements, puis le résultat de la récupération des descriptions et images (fiches récupérées, jeux sans fiche sur
+  Steam, erreurs). Le bouton « Copier le rapport » met ce texte dans le presse-papiers : tu peux me le coller. Il ne contient aucun mot de
+  passe, jeton ni cookie. Une étape qui plante n'arrête plus les autres.
+- « Réparer les métadonnées » (Options > Général) : remet en file les jeux qui n'ont toujours ni description ni genre, retente leur fiche
+  (y compris comme depuis les États-Unis, pour les fiches fermées dans ta région) et dit combien il en reste. Pour un jeu qui n'est pas
+  sur Steam, tu peux coller son lien Steam ou SteamDB dans sa fiche.
+- La reprise automatique quand Steam demande de ralentir existait déjà (on attend 5 minutes, jusqu'à 12 fois) ; le rapport dit combien de
+  fois cela s'est produit.
+
+BIBLIOTHÈQUE (MODE BUREAU)
+- Barre du haut fixe ; les boutons « Ajouter un jeu » et « Console » ne bougent plus quand tu masques les pastilles de thème.
+- Filtres en menus déroulants, comme « Toutes les plateformes » : « Trié par » (à gauche), Genres, Catégories, Studio, Temps de jeu, puis
+  « Tous les filtres ». Cocher une case filtre tout de suite sans fermer le menu ; Échap ou un clic ailleurs le ferme.
+- Défilement continu : 60 jeux au départ, la suite arrive en descendant. Plus de bouton « Afficher plus ».
+- Retraits : l'onglet « Pour toi », la bannière « Reprendre », la rangée « derniers jeux lancés » en haut de la bibliothèque et le tri
+  « Chronologie / Saga ». Il reste le tri par date de sortie. Les sagas restent des collections.
+- Glisser-déposer : faire glisser un jeu de la bibliothèque est bloqué (ça n'avait aucun effet utile) ; déposer un fichier venu de
+  l'extérieur (un .exe, par exemple) ouvre toujours « Ajouter un jeu ».
+- Fiche d'un jeu : « Ajouté le » donne la date où le jeu est entré dans la bibliothèque DU LAUNCHER (quand le launcher la donne), sinon « - » ;
+  pour un jeu prêté par la Steam Famille, le nom du propriétaire (lu sur ce PC) ; une pastille « Mise à jour disponible » sur les jeux Steam
+  installés dont Steam attend une mise à jour (sur la pochette et dans la fiche).
+- Collections plus lisibles : recherche par nom, ordre « A → Z » ou « Plus de jeux », les 8 premières de chaque famille puis « Voir les N
+  collections » pour ouvrir la famille entière.
+- « À quoi jouer ? » : quand plusieurs réponses sont possibles, un second clic décoche ; « Tes réponses » s'affiche en puces dont on
+  peut retirer une avec la croix, ou on peut « Passer cette question » ; nouvelle question sur le dernier lancement (joué récemment
+  ou laissé de côté).
+
+OPTIONS
+- Réorganisées en six onglets : Apparence, Général, Comptes, Mode console, Données, Outils. La carte « Steam » à part n'existe plus : « Compléter
+  les descriptions et images » est dans Général ; la clé API, l'identifiant et le dossier de Steam sont repliés sous Comptes.
+- Nouvelle option « Démarrer Omni Gaming au démarrage du PC » (Général). Elle ne fait que l'inscrire dans le démarrage de Windows.
+- Thèmes : Noir OLED, Sombre, Clair et Personnalisé, puis un « + » qui crée autant de thèmes personnalisés que tu veux (nom, quatre couleurs ;
+  on peut les renommer et les supprimer) ; les préréglages de couleurs sont juste dessous. Les pastilles du haut montrent le thème choisi.
+- « Taille de l'interface » : laisse la souris 0,3 s sur un choix et toute l'interface prend cette taille en aperçu ; un clic la garde,
+  sortir de la carte la remet comme avant.
+
+MODE CONSOLE
+- « À quoi jouer ? » fait partie du cycle L1 / R1 (entre Favoris et Réglages), et se pilote entièrement à la manette.
+- Icônes de manette : si tu passes d'une manette Xbox à une Sony puis à une Switch, dans n'importe quel ordre, les touches affichées
+  (A / ✕ / B…) suivent la dernière manette utilisée, tout de suite.
+- Image de fond de l'accueil : plus jamais agrandie à plus de 1,5 fois ; quand il faut tout de même agrandir une petite image, elle est
+  adoucie au lieu d'être pixelisée, et une image Steam plus grande est essayée en premier.
+
+SAUVEGARDES DE JEUX
+- Nouveau bouton « Restaurer… » (Options > Données, à côté d'Exporter et Importer) : après un import (changement de PC, réinstallation), il
+  remet la version la plus récente de chaque jeu coché à son emplacement d'origine, en une fois. Rien n'est écrit avant que tu confirmes ;
+  un jeu ouvert est ignoré ; l'état actuel de chaque jeu est d'abord mis de côté, donc « Versions… » > « Annuler la dernière restauration »
+  fonctionne jeu par jeu.
+- Mention de PCGamingWiki et de Ludusavi : OUI, elle est nécessaire. Les emplacements de sauvegarde viennent de PCGamingWiki (licence
+  Creative Commons CC BY-NC-SA 3.0, qui demande de citer la source), compilés par Ludusavi. Elle est donc gardée, en une ligne discrète au
+  bas de la carte « Sauvegardes de jeux », avec un lien vers la licence. La base est téléchargée sur ton PC, jamais fournie avec Omni Gaming.
+  Attention à la clause « NC » (pas d'usage commercial) si un jour Omni Gaming devenait payant : ce n'est pas un avis juridique.
+
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.26.1)
+- Le rendu du fond est vérifié avec des images factices de toutes formes (bandeau, capture 16:9, affiche, petite image, aucune image) et
+  des fenêtres 16:9 et 21:9, pas avec les vraies images de Steam ou d'Epic, que je ne peux pas télécharger d'où je travaille.
+- Toutes les images n'existent pas : les anciens jeux Steam n'ont souvent pas de « library_hero ». Ils retombent alors sur la capture (si
+  elle est enregistrée), puis sur la grande affiche, puis sur l'en-tête, avec un fond propre mais moins spectaculaire.
+- GOG, Amazon, EA, Ubisoft : je ne connais pas d'adresse sûre d'une grande image large ; ces jeux utilisent leur pochette (ou l'image
+  Steam si le jeu est relié à sa fiche Steam).
+- Le fond est dessiné au plus à 1920 px de large, même sur un écran 4K (c'est ce qui garde la navigation fluide). La fluidité sur ton PC
+  et la mémoire utilisée (environ 100 Mo pour les fonds préparés à l'avance) sont à confirmer par toi.
+
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ SUR UN VRAI PC WINDOWS (0.26.0)
+- Tout ce qui parle à Steam, GOG, Amazon, EA… (réseau) : je n'ai pas d'accès à ces services là où j'ai construit l'application. La logique est
+  testée avec de fausses réponses reconstituées d'après tes journaux, pas avec les vrais serveurs. Le rapport de synchronisation te dira
+  exactement ce qui s'est passé : copie-le moi si quelque chose manque.
+- Les heures de jeu Steam : la méthode « boutique » ne les donne pas. Elles viennent des fichiers de Steam sur ce PC (ou d'une clé API Steam,
+  dans Options > Comptes > Réglages avancés de Steam, qui reste la méthode la plus fiable).
+- « Ajouté le » : GOG, Amazon et EA/Ubisoft/Rockstar donnent une date quand leur service la fournit (non vérifié avec de vrais comptes).
+  Steam et Epic ne donnent aucune date d'ajout : le champ affiche « - ».
+- La pastille de mise à jour ne marche que pour Steam (lue dans les fichiers de Steam). Epic et GOG ne disent pas, sur le PC, qu'une mise à
+  jour attend.
+- « Démarrer avec Windows » et l'aperçu de la taille de l'interface : testés avec une fenêtre simulée ; à essayer pour de vrai.
+- Les « Succès » restent affichés tels que Steam les donne : il n'y a pas de traduction automatique de l'anglais, car je n'en ajoute pas
+  sans ton accord (Steam ne traduit que ce que l'éditeur a lui-même traduit).
+
+
+NOUVEAUTÉS DE LA 0.25.0
+-----------------------
+« À QUOI JOUER ? » (bureau et console)
+- Nouvelle entrée « À quoi jouer ? » dans la barre du haut, pour les soirs où tu as envie de jouer sans arriver à choisir. Omni Gaming
+  te pose de 5 à 10 questions (déjà installé / rapide à télécharger / gros jeu, ambiance, durée de la partie, autres envies…), puis te
+  propose 1 à 3 jeux de TA bibliothèque, avec la raison de chaque choix. Les questions sont tirées d'une banque plus grande : elles
+  changent d'une fois à l'autre, et « Une autre proposition » ou « Recommencer » donnent un autre résultat.
+- Au clavier comme à la manette : A choisit une réponse, B revient en arrière ou ferme. Sur une question à choix multiples, « Continuer »
+  est juste sous les réponses.
+- Le filtre « rapide » / « gros » est une estimation d'après le genre et l'année du jeu : aucun éditeur ne donne la taille exacte à l'avance.
+
+SAGAS ET CHRONOLOGIE
+- Omni Gaming reconnaît les sagas tout seul, sans internet, d'après le titre (Borderlands, Borderlands 2, Borderlands: The Pre-Sequel
+  vont ensemble) et grâce à une liste intégrée de séries connues, avec l'ordre de leur histoire quand il diffère de l'ordre de sortie.
+  Une saga n'existe qu'à partir de deux jeux dans ta bibliothèque.
+- Si un jeu est mal rangé : fiche du jeu > Modifier > champ « Saga » (écris un nom, ou un tiret « - » pour ne classer ce jeu dans aucune
+  saga) et, si tu veux, son numéro d'ordre.
+- Les collections de sagas sont maintenant dans le mode bureau comme dans le mode console, rangées par ordre alphabétique, chaque saga
+  dans l'ordre chronologique de son histoire. Le tri « Saga / ordre chronologique » de la bibliothèque suit la même règle.
+- Les sites de chronologie (Chronologeek, ChronoCanon, PlayInOrder) n'offrent ni interface ouverte ni conditions de réutilisation :
+  Omni Gaming ne les interroge pas et n'en copie rien.
+
+SAUVEGARDES DE JEUX (Options > « Sauvegardes de jeux »)
+- Omni Gaming retrouve où chaque jeu range ses sauvegardes grâce à la base communautaire de Ludusavi (issue de PCGamingWiki, que l'on
+  doit citer : c'est fait dans l'écran). Cette base est téléchargée sur TON PC, quand tu cliques sur « Télécharger la base de règles »
+  (la première fois), puis elle se met à jour en silence environ une fois par mois. Elle n'est pas fournie avec l'application.
+- « Détecter les sauvegardes » montre les jeux reconnus sur ce PC sans rien copier. « Tout sauvegarder maintenant » (ou « Sauvegarder »
+  sur une ligne) copie les fichiers dans Documents\Omni\Sauvegarde jeux, un dossier par jeu. Chaque sauvegarde est une VERSION
+  datée (5 par jeu, la plus ancienne disparaît ensuite) ; chaque copie est vérifiée par empreinte SHA-256 avant d'être validée. Une
+  version abîmée est signalée, mise de côté, et n'efface jamais une bonne version.
+- Automatique : quelques secondes après la fermeture d'un jeu lancé depuis Omni Gaming, ses sauvegardes sont copiées si elles ont changé
+  (interrupteur « Sauvegarder automatiquement à la fin d'une partie », activé par défaut).
+- « Versions… » liste les versions d'un jeu. « Restaurer » remet les fichiers EXACTEMENT à leur emplacement d'origine, après une
+  confirmation. Avant chaque restauration, l'état actuel est mis de côté : « Annuler la dernière restauration » le remet. Sans choix
+  de version, « Restaurer la plus récente » prend la dernière version intacte, et saute les versions abîmées. Omni Gaming refuse de
+  restaurer un jeu qui est ouvert.
+- Changer de PC ou réinstaller Windows : « Exporter » copie tout le dossier de sauvegardes là où tu veux (clé USB, disque, OneDrive…) ;
+  sur le nouveau PC, « Importer » le fusionne avec vérification. Puis « Restaurer » remet les fichiers à leur place.
+- Sécurité : la base de Windows (registre) n'est jamais lue ; les dossiers sensibles (clés SSH, mots de passe, profils de navigateur…)
+  sont toujours refusés, ainsi que les règles trop larges (ton dossier personnel, Documents ou AppData pris tels quels). Omni Gaming ne touche pas
+  aux fichiers de jeu eux-mêmes ni à aucune protection (DRM) : il ne copie que les fichiers de sauvegarde et de réglages.
+
+MES DONNÉES
+- Ta bibliothèque, tes réglages et le journal sont maintenant dans Documents\Omni\Mes Données (facile à trouver et à sauvegarder).
+  Le déplacement se fait tout seul, avec copie vérifiée avant toute chose ; l'ancien dossier N'EST PAS supprimé : il reste en place avec
+  un petit fichier DEPLACE.txt qui l'explique. Au moindre doute, Omni Gaming continue avec l'ancien dossier, sans rien perdre.
+- Restent là où ils sont (dans AppData) : les connexions à tes comptes, les sessions des fenêtres de boutiques et les outils
+  (Legendary, gogdl, Nile). Si ton dossier Documents est synchronisé par OneDrive, ta bibliothèque l'est aussi : c'est voulu pour
+  la sauvegarde, mais n'ouvre pas Omni Gaming sur deux PC en même temps avec le même dossier.
+
+MODE CONSOLE
+- Bibliothèque : bouton « Rechercher un jeu » (ou la touche « / » au clavier) qui ouvre un clavier AZERTY à l'écran, utilisable à la
+  manette, avec une recherche en direct.
+- « Mettre Omni Gaming au second plan quand un jeu se lance » (Options, activé par défaut) : la fenêtre se réduit au lancement d'un jeu pour
+  laisser la place au jeu, et revient devant à la fin de la partie. Le cas où Omni restait devant le jeu est corrigé.
+
+FICHIERS .BAT
+- Demarrer.bat et Creer-exe.bat vérifient maintenant que Node.js est installé (version 18 ou plus). Sinon, une copie portable officielle
+  (nodejs.org, empreinte SHA-256 vérifiée) est installée toute seule dans le dossier « node-portable » d'Omni Gaming : environ 30 Mo,
+  une minute, sans droits administrateur et sans rien installer dans Windows. Supprimer ce dossier retire tout. Si l'installation
+  automatique échoue, la page de téléchargement de Node.js s'ouvre avec les trois étapes à suivre.
+
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ SUR UN VRAI PC WINDOWS (0.25.0)
+- Les sauvegardes de jeux : la vraie base de règles de Ludusavi n'a pas pu être téléchargée là où j'ai construit l'application. Le lecteur
+  est testé sur des fichiers écrits dans le format documenté ; le vrai fichier peut révéler un cas particulier. Si le téléchargement
+  échoue ou si le fichier reçu n'est pas plausible, l'ancienne base est gardée. Les chemins Windows sont testés avec un disque simulé, pas
+  sur un vrai Windows : essaie d'abord avec un jeu dont tu ne crains pas de perdre la sauvegarde, puis dis-moi ce qui se passe.
+- Limites connues : Windows d'abord ; sur Linux, seulement les emplacements natifs (pas les préfixes Proton) ; les sauvegardes qui ne vivent
+  que dans le registre de Windows sont ignorées (volontairement) ; une sauvegarde Steam Cloud n'est pas lue en ligne ; l'export/import copie
+  un dossier (pas de .zip).
+- L'installation automatique de Node.js (PowerShell) et la réduction/restauration de la fenêtre au lancement d'un jeu : le code et les
+  tests sont là, mais je ne peux pas les faire tourner sous Windows ici. Si Omni reste devant un jeu, dis-moi lequel et comment il est lancé.
+- Les sagas : la reconnaissance par le titre peut manquer certaines séries (ou en regrouper à tort) ; le champ « Saga » de la fiche sert
+  alors à corriger.
+
+
+NOUVEAUTÉS DE LA 0.24.0
+-----------------------
+SUCCÈS EN FRANÇAIS
+- Les succès Steam (nom et description) sont demandés en français. Ceux déjà enregistrés en anglais sont rechargés tout seuls la
+  prochaine fois que tu ouvres la fiche du jeu. Si un jeu n'a pas de traduction française chez son éditeur, Steam renvoie l'anglais :
+  Omni Gaming ne peut pas inventer la traduction.
+
+BOUTIQUES
+- « Ouvrir la page boutique » (fiche d'un jeu, mode bureau comme console) ouvre maintenant l'onglet « Boutiques » de l'application,
+  directement sur la page du jeu dans sa boutique (par exemple Euro Truck Simulator 2 > page Steam d'Euro Truck Simulator 2). Seules les
+  pages en https du site de la boutique concernée (Steam, Epic, GOG) sont acceptées.
+- « Rockstar Games Store » est de nouveau dans la barre principale (plus rangé sous « Autres boutiques »).
+- Instant Gaming : chaque page ouverte dans Omni Gaming porte « ?igr=SoryaLuna » à la fin de son adresse, pour que le lien partenaire
+  s'applique vraiment. Si une adresse porte déjà un identifiant « igr », elle n'est jamais modifiée. Seul le lien change, rien d'autre.
+- La barre de recherche des boutiques suit la page affichée : elle n'apparaît que pour les boutiques où Omni Gaming sait chercher
+  (Steam, Epic, GOG, Ubisoft, Instant Gaming). Sur Discord, Rockstar, Amazon, EA, Battle.net, Xbox, plus de champ grisé ni de message
+  « pas de recherche » : la page a sa propre recherche.
+- Discord : les boutons « Aller à » (Messages privés, Accueil Discord) sont supprimés, en mode bureau comme en mode console.
+
+BIBLIOTHÈQUE (MODE BUREAU)
+- « Pour toi » est un simple onglet de la barre rapide (Tous | Installés | Pour toi | Favoris | Récemment joués…). La rangée de petites
+  jaquettes sous le grand bandeau a disparu. L'onglet montre les jeux jamais lancés des genres auxquels tu joues le plus.
+- Filtres actifs : chaque filtre apparaît en petite puce supprimable (Steam ×, Action ×…), à côté de « Tout effacer ». « Tout effacer »
+  retire les filtres et la recherche mais garde ton tri.
+- Ctrl + F place le curseur dans « Rechercher un jeu ou un launcher… » (depuis n'importe quelle page de l'application, sauf une page de
+  boutique). La touche « / » fait pareil quand aucun champ n'est actif.
+- La barre de recherche, de tri et de filtres reste collée en haut quand tu défiles, et se compacte pour prendre moins de place.
+- Le bandeau « Reprendre » (jeux lancés récemment) reste affiché pendant une recherche, un filtre ou un tri.
+- Au survol d'une jaquette : bouton « Lancer » (ou « Installer ») et petite étoile Favori en haut à droite. Un point vert marque les
+  jeux installés.
+- Taille des jaquettes : Compact (10 par ligne), Normal (8), Grand (6) — « au plus » : une fenêtre étroite en affiche moins plutôt que des
+  jaquettes minuscules. Ton choix est retenu.
+- Tri « Nom (A–Z) » : une règle alphabétique (# A … Z) apparaît sur le bord droit pour sauter à une lettre, même si le jeu cherché
+  n'est pas encore affiché. Les lettres sans jeu sont grisées.
+- Collections (affichées dans le mode console) : nouvelle famille « Sagas » (au moins 2 jeux, dans l'ordre chronologique de
+  l'histoire). Toutes les collections sont rangées par ordre alphabétique.
+
+MODE CONSOLE
+- Casques et autres appareils qui se déclarent « manette » à Windows (le Sony INZONE H9 II, interface « Chat », par exemple) sont ignorés :
+  plus de passage en mode manette en touchant le casque, et plus de faux nom de manette affiché.
+- Le périphérique suit ce que tu touches : clavier ou souris (touche, vrai mouvement de souris, clic, molette) → mode « Clavier / souris »
+  avec les touches du clavier ; n'importe quel bouton ou stick de la manette → mode « Manette » avec ses boutons (A, B, X, Y…).
+- Plus d'onglets « Récents » ni « Installés » : la barre du haut est Menu – Bibliothèque – Collections – Favoris. Les jeux installés sont
+  affichés en bas de l'écran d'accueil, les derniers joués en premier. Le Menu garde « Accueil » pour y revenir.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ SUR UN VRAI PC WINDOWS (0.24.0)
+J'ai testé avec le vrai navigateur de test et des manettes simulées, mais pas : ton casque INZONE réel (le filtre repose sur son nom et
+sur sa forme — il doit avoir moins de 4 boutons ou un nom de casque —, dis-moi si Windows le présente autrement), les succès français
+sur ton compte Steam (certains jeux n'ont pas de traduction), et le fait qu'Instant Gaming compte bien le lien partenaire sur son
+site. Si l'un d'eux ne se comporte pas comme décrit, dis-le-moi avec une capture.
+
+
+NOUVEAUTÉS DE LA 0.23.0
+-----------------------
+TAILLE DE L'INTERFACE : méthode A retenue
+- Il n'y a plus qu'un seul dossier : la méthode A « échelle de Windows » (celle de la 0.22) est gardée, la B est abandonnée. Le fichier
+  scale-method.txt contient « A » ; ne le modifie pas.
+
+MISES À JOUR SILENCIEUSES (Options > Outils et connexion > « Vérifier les mises à jour »)
+- Un seul bouton fait tout : il vérifie Legendary, gogdl et Nile, Electron/Chromium et Omni Gaming, puis TÉLÉCHARGE et PRÉPARE ce
+  qui est plus récent, sans te poser de question. Pendant ce temps Omni Gaming reste utilisable : rien n'est remplacé en cours de route.
+- Les mises à jour d'Electron (le moteur, avec Chromium) sont téléchargées en arrière-plan, dans un dossier à part. Au prochain
+  lancement avec Demarrer.bat, elles se mettent en place en quelques secondes (au lieu de plusieurs minutes). Si le nouveau moteur
+  ne démarre pas, l'ancien est remis automatiquement. L'option « Mettre à jour Electron automatiquement » est maintenant ACTIVÉE par défaut
+  (même série seulement : une série plus récente n'est jamais installée toute seule). Décoche-la si tu préfères la désactiver.
+- Omni Gaming lui-même : la nouvelle version est téléchargée, vérifiée (empreinte SHA-256, chemins de fichiers contrôlés, jamais tes
+  données ni tes connexions) et rangée dans le dossier maj-omni. Au prochain lancement avec Demarrer.bat, elle est mise en place
+  en quelques secondes ; une copie de sécurité de l'ancienne version est gardée et remise en cas de problème.
+- Omni Gaming ne redémarre JAMAIS tout seul : tu continues à jouer, et la mise à jour se fait quand tu relances l'application.
+- Demarrer.bat lui-même n'est pas remplacé par une mise à jour automatique (il est en cours d'exécution pendant la mise en place) :
+  si une version future le change, je te le dirai et tu le remplaceras à la main.
+- IMPORTANT : pour qu'Omni Gaming puisse se mettre à jour, il faut une adresse https vers un petit fichier .json qui annonce la
+  dernière version (version, adresse du .zip, empreinte SHA-256). Tu la colles dans « Adresse du flux de mise à jour d'Omni Gaming »
+  (Options > Outils et connexion). Tant qu'aucune adresse n'est indiquée, il n'y a rien à télécharger : seuls les outils et Electron
+  se mettent à jour. Je te donnerai le modèle du fichier quand tu voudras publier une version.
+- Vérification automatique : 20 secondes après le démarrage, puis toutes les 6 heures (réglable avec les interrupteurs).
+
+BIBLIOTHÈQUE ET FICHES
+- Steam Famille : les jeux prêtés par la bibliothèque familiale sont repérés (pastille « Steam Famille », filtre rapide) ; si
+  Omni se trompe, tu peux corriger la provenance dans la fiche (Modifier).
+- Fiche d'un jeu : date d'achat, saga et ordre chronologique, développeurs et éditeurs modifiables ; textes longs repliables.
+- Nouveaux tris : date de sortie (récents ou anciens d'abord), « Saga / ordre chronologique ». Nouveau filtre « Studio ».
+- Manette : les jeux qui gèrent la manette en partie sont distingués (« Manette partielle »).
+- « Plateformes » : un menu déroulant regroupe les launchers ; un jeu présent sur plusieurs plateformes se retrouve dans chacune.
+- « Récemment lancés » ne montre plus les jeux désinstallés.
+- Les connexions (Steam, Epic, GOG, Amazon…) sont conservées d'un lancement à l'autre sans te redemander de te reconnecter.
+- Succès : les descriptions des succès cachés restent masquées (pas de spoiler) ; Steam n'en donne pas pour les succès cachés.
+- Suggestions de jeux dans l'accueil.
+
+BOUTIQUES
+- Une seule barre pour toutes les boutiques, avec un onglet « Autres boutiques » pour les moins utilisées.
+- Blocage des publicités et des traqueurs intégré à Omni Gaming (réglable dans Options). uBlock Origin Lite ne peut pas être
+  installé dans Electron (il lui manque une fonction de Chromium), j'ai donc fait un blocage intégré à la place.
+
+DISCORD
+- Interrupteurs micro et audio, zoom réglable, liens rapides.
+
+THÈMES
+- Éditeur de palette libre (thème « Personnalisé ») : fond, surfaces, accent et texte au choix. Les pastilles de thème en haut à droite
+  sont conservées, avec une pastille « Personnalisé » ; l'interrupteur « Pastilles de thème dans la barre du haut » (Options > Apparence) les affiche ou les masque.
+
+MODE CONSOLE
+- Pendant qu'un jeu tourne (ou quand Omni Gaming n'a plus le focus), la manette n'agit plus sur Omni : ce que tu fais dans le jeu ne
+  déplace plus rien dans la bibliothèque. Les boutons restent ignorés encore une demi-seconde au retour, et les options de sortie
+  sont verrouillées pendant le jeu (éteindre/redémarrer restent disponibles).
+- Icônes de la manette : Auto, Xbox, PlayStation ou Nintendo, dans la barre d'aide en bas et dans le Menu (Options > Mode console).
+  Pour Nintendo, les libellés suivent la position physique des boutons (le bouton du bas s'appelle « B »).
+- Fond d'écran plus fluide : préchargement des pochettes voisines et fondu enchaîné entre deux jeux.
+- Accueil : « Continuer à jouer » en premier. Saut alphabétique par lettre dans la liste. Barre d'aide plus stricte (seulement les
+  actions vraiment possibles). Bouton Favoris vide expliqué. Contraste amélioré.
+- Fiche d'un jeu : temps de jeu à côté du dernier jeu, pastilles, dates, pastille « jouable à la manette ».
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ SUR UN VRAI PC WINDOWS
+J'ai testé tout ce qui peut l'être sans ton PC (tests automatiques, faux launchers, vrai navigateur de test), mais pas ceci :
+la lecture des fichiers appinfo.vdf de Steam, la détection de Steam Famille, le micro et l'audio de Discord, le blocage des pubs,
+la surveillance des processus de jeu, la suspension de la manette pendant un jeu, et la mise en place des mises à jour par Demarrer.bat
+(copie des fichiers, remplacement d'Electron, retour arrière). Si l'un d'eux ne se comporte pas comme décrit, dis-le-moi avec une capture.
+
+NOUVEAUTÉS DE LA 0.22.0
+-----------------------
+DEUX VERSIONS À COMPARER : A ET B (mise à l'échelle de l'interface)
+Tu as reçu deux dossiers identiques en tout point sauf la taille de l'interface. Le nom du fichier .zip dit laquelle est laquelle,
+et la page Système (ligne « Méthode de taille ») l'affiche aussi.
+- Version A « échelle de Windows » : en MODE BUREAU, l'interface a la taille choisie par Windows pour chaque écran
+  (Paramètres > Système > Affichage > Échelle : 100 %, 125 %, 150 %…), comme n'importe quel autre programme. Le réglage
+  « Taille de l'interface » (Options > Apparence) s'ajoute par-dessus, de ×0,7 à ×1,3. En MODE CONSOLE, la taille suit la
+  fenêtre : la même place à l'écran en 1080p, 1440p ou 4K, y compris sur les écrans larges.
+- Version B « plan de référence 1080p » (celle de la 0.19 à la 0.21) : l'interface est dessinée sur un plan de 1920×1080 et
+  agrandie pour tenir dans l'écran, en mode bureau comme en mode console : même proportions partout (×1 en 1080p, ×1,33 en
+  1440p, ×2 en 4K). Le réglage d'échelle de Windows n'entre pas dans le calcul.
+- Les deux utilisent le même programme ; seule diffère une lettre (A ou B) dans le fichier scale-method.txt. Tu peux donc
+  aussi passer de l'une à l'autre en changeant cette lettre (ferme puis relance Omni Gaming).
+- La page Système (en mode bureau et en mode console) affiche maintenant l'écran de la fenêtre : résolution RÉELLE en pixels,
+  résolution vue par Windows, échelle Windows, zoom appliqué et taille de la page.
+- Comment choisir : déplace la fenêtre sur tes trois écrans (1440p 360 Hz, 1080p 240 Hz, 4K 120 Hz) avec chaque version et garde
+  celle dont la taille te convient en bureau ; dis-moi laquelle, je supprime l'autre.
+
+INFOS DES JEUX HORS STEAM (pochette, catégories, genres, modes, description)
+- Pour un jeu d'un autre launcher (Final Fantasy XIV, The Division, Epic, GOG, Ubisoft, EA…), Omni Gaming cherche tout seul sa
+  fiche dans la boutique de Steam après chaque synchronisation (réglage « Compléter les descriptions et images »), puis charge la
+  pochette, les genres, les catégories (Solo, Coop, Manette, Écran partagé, VR…) et la description. C'est la même source que
+  SteamDB (SteamDB lit les données de Steam). Je ne lis pas SteamDB lui-même : son aide indique qu'il n'a pas d'API et que
+  l'aspiration automatique de ses pages n'est pas permise.
+- La recherche est plus souple : « Final Fantasy XIV (XIVLauncher) » retrouve FINAL FANTASY XIV (fiche 39210), « The Division »
+  retrouve Tom Clancy's The Division (365590), « Elden Ring » retrouve ELDEN RING Deluxe Edition… En cas de doute (deux fiches
+  possibles, ou un autre jeu du même nom : Portal / Portal 2), rien n'est choisi : jamais de mauvaise pochette.
+- Les jeux déjà vérifiés sans résultat avant cette version sont revérifiés une fois, automatiquement.
+- Si un jeu reste introuvable : ouvre sa fiche, panneau « Fiche Steam » à droite : colle le numéro (par exemple 39210) ou l'adresse de
+  sa page SteamDB ou Steam, puis « Lier ». « Voir sur SteamDB » ouvre la page du jeu dans ton navigateur.
+- Les catégories Manette, Écran partagé, VR et MMO sont nouvelles : elles n'apparaissent que pour les jeux dont les infos sont
+  (re)récupérées après cette version.
+
+MODE CONSOLE
+- MANETTE SUR LES OPTIONS : les interrupteurs « Ouvrir en mode console au démarrage » et « Animation entre le mode bureau et le
+  mode console » (et tous les autres réglages) sont maintenant accessibles à la manette : haut / bas pour changer de ligne,
+  gauche / droite pour passer de l'interrupteur à ses voisins, A pour changer.
+- COLLECTIONS : beaucoup plus de familles, avec des boutons pour filtrer : genres, modes de jeu (solo, coop, manette…), statut
+  (installés, jamais lancés, favoris…), launchers, époques (années 2010, 2020…) et studios.
+- INSTANT GAMING avait été oublié : c'est maintenant un onglet de la page Boutiques en mode console, avec un raccourci dans le Menu.
+- MENU PAR-DESSUS LES BOUTIQUES : sur la page d'une boutique (page web), le bouton Menu passait derrière. La boutique est
+  maintenant masquée tant que le Menu ou une fenêtre est ouvert, et revient ensuite.
+- FOND D'ÉCRAN : l'image du jeu n'est plus rognée ni agrandie : elle est affichée entière (grande image Steam en haut sur toute la
+  largeur, jaquette à droite), avec un fond flou assorti autour et des bords fondus. Valable pour tous les jeux et toutes les
+  formes de fenêtre (16:9, 21:9, 16:10, 4:3).
+- DISCORD : une vraie page web dans la fenêtre, comme les boutiques (Menu > Discord, ou le bouton Discord en mode bureau).
+  Le micro est autorisé pour la voix ; la caméra, la localisation et le reste restent refusés. En mode console, la manette
+  navigue dans le programme (barre du haut de la page, Menu), mais DANS la page Discord il faut la souris ou le clavier.
+  Une manette qui pilote le contenu de la page (curseur virtuel, stick pour défiler) est la suite possible. Le bouton « Ouvrir l'application Discord » reste disponible.
+
+À TESTER SUR TON PC (je ne peux pas les voir d'ici)
+- Les deux versions sur tes trois écrans, en mode bureau et en mode console.
+- La manette sur Options, Collections et la page Boutiques (Instant Gaming, Menu par-dessus).
+- Discord : connexion, vocal avec micro. La découverte des fiches Steam pour FFXIV et The Division (plusieurs minutes après une
+  synchronisation) et le panneau « Fiche Steam ».
+- Les fonds d'écran sur tes vraies images.
+
+
+NOUVEAUTÉS DE LA 0.21.0
+-----------------------
+MODE CONSOLE : CORRECTIONS
+- MANETTE BLOQUÉE AU RETOUR DE LA BOUTIQUE : la boutique est une page web posée par-dessus la fenêtre ; en la quittant,
+  la fenêtre principale ne reprenait pas le « focus » : la manette jouait les sons mais rien ne s'allumait à l'écran.
+  Le programme redonne maintenant le focus à la fenêtre en quittant la boutique, et à chaque premier appui de la
+  manette si la fenêtre l'avait perdu. (Correction de cause probable, voir « À tester » plus bas.)
+- BIBLIOTHÈQUE, « HAUT » : on remonte maintenant les jeux un par un, et ce n'est qu'après la première rangée qu'on
+  passe aux filtres (Steam, Ubisoft…), puis au bouton Synchroniser, puis à la barre du haut. « Bas » fait le chemin inverse.
+- BOUTON « SYNCHRONISER » dans la Bibliothèque (en haut à droite) : relit tes launchers.
+- BOUTON RÉGLAGES (la roue en haut à droite) : LB / RB y mènent maintenant. Ordre : Installés → Bibliothèque →
+  Collections → Favoris → Récents → Réglages → retour aux Installés (LB dans l'autre sens).
+- RÉGLAGES À LA MANETTE : les noms des thèmes n'apparaissaient que dans le thème clair, et la taille de l'interface et
+  les sons étaient des listes déroulantes inatteignables à la manette. Tout le style des pages Options / Réglages
+  était réservé au mode bureau : en mode console, vignettes, interrupteurs et listes s'affichaient « nus ». Les
+  pages sont maintenant dessinées en grand pour la manette, et « Taille de l'interface » et « Sons du mode console »
+  sont des rangées de boutons (flèches gauche / droite, puis A).
+- DÉFILEMENT AU STICK DROIT : le stick droit fait défiler les pages longues (Réglages, Options, Bibliothèque…).
+  Réglage « Défilement avec le stick droit » : Normal (stick vers le bas = la page descend), Inversé, ou Désactivé.
+  LT / RT font défiler d'une page sur les pages de réglages.
+- FOND D'ÉCRAN : l'image a maintenant exactement la forme de la fenêtre (16:9, 21:9, 16:10…). La grande image Steam est
+  cadrée sur le haut de l'image au lieu d'être coupée au centre, et les jaquettes (portrait) ne sont plus agrandies
+  de force. Si la fenêtre change de forme, le fond est repeint.
+NOUVEAUTÉS DU MODE CONSOLE
+- ONGLET « COLLECTIONS » (dans la barre du haut) : tes jeux rangés automatiquement par genre (Action, Aventure,
+  Indépendant, Puzzle…), les plus grosses collections d'abord. Un jeu peut être dans plusieurs collections. Les genres
+  viennent des infos récupérées (Steam…) : un jeu sans genre connu va dans « Sans genre » en fin de liste.
+  « Énigme » et « Réflexion » sont rangés dans « Puzzle ».
+- MENU : cinq nouveaux boutons d'alimentation, toujours avec une confirmation : Éteindre le système, Redémarrer le
+  système, Redémarrer en mode console, Quitter le mode console, Quitter Omni Gaming. « Redémarrer en mode console »
+  demande à Windows de rouvrir Omni Gaming, une seule fois, à la prochaine ouverture de ta session (clé « RunOnce »
+  de ton compte, sans droits d'administrateur) ; si tu as un mot de passe Windows, il faudra donc te connecter.
+  Le Menu a aussi un raccourci Discord et Collections ; « Téléchargements » en a disparu.
+- ACCUEIL : Échap (B à la manette) ouvre maintenant le Menu, à la place de la touche M (qui marche toujours). Dans
+  Favoris ou Récents, il ramène d'abord aux Installés.
+- ANIMATION DE LANCEMENT : quand tu lances un jeu, sa jaquette s'affiche un instant avec « Lancement en cours… »
+  (anneau et barre qui avance). Elle disparaît toute seule, ou tout de suite si le lancement échoue. B la ferme.
+NOUVEAUTÉS DU MODE BUREAU
+- « AJOUTÉS RÉCEMMENT » devient « LANCÉS RÉCEMMENT » : le tri par défaut de la Bibliothèque met en premier les jeux
+  lancés le plus récemment ; les jeux jamais lancés suivent, du plus récemment ajouté au plus ancien.
+- SYNCHRONISATION AUTOMATIQUE (Options) : à chaque démarrage (quelques secondes après l'ouverture), puis toutes les
+  15 min, 30 min, 1 h, 2 h, 4 h ou 8 h (ou jamais). Un message n'apparaît que s'il y a du nouveau, et rien ne se
+  lance pendant que tu es dans une boutique ou qu'une fenêtre est ouverte.
+- BOUTIQUE XBOX : nouvelle adresse (jeux PC, Cloud Gaming, Xbox Play Anywhere).
+- PAGE « INSTANT GAMING » dans la barre de gauche (clés de jeux à prix réduit). Le lien contient l'identifiant
+  partenaire de l'auteur d'Omni Gaming : un achat le soutient. C'est écrit en haut de la page.
+- ONGLET « TÉLÉCHARGEMENTS » retiré : les installations passent par les launchers officiels.
+- DISCORD (barre de gauche, et Menu du mode console) : ouvre l'application Discord déjà installée sur ton PC (comme
+  son raccourci), sinon la version web dans ton navigateur. Voir « Ce qui n'est pas fait » plus bas.
+- XIVLAUNCHER : si XIVLauncher est installé (dossier habituel de ton compte Windows), il apparaît dans la
+  bibliothèque comme « Final Fantasy XIV (XIVLauncher) » après une synchronisation, et se lance d'un clic en mode
+  bureau comme en mode console. Omni Gaming ne fait que lancer son programme : il ne touche ni au jeu ni à XIVLauncher.
+- TES PROPRES JEUX EN .EXE : le bouton « Ajouter un jeu » demande maintenant le fichier d'abord (« Parcourir… »
+  remplit le nom tout seul), et tu peux aussi GLISSER un .exe (ou un raccourci .lnk) sur la fenêtre. Le choix d'un
+  fichier demande la souris : en mode console, ajoute-le depuis le mode bureau.
+FLUIDITÉ
+- La synchronisation automatique ne gèle plus l'écran : elle attend 5 secondes sans touche ni clic avant de partir,
+  et ne reconstruit l'affichage que si ta bibliothèque a vraiment changé (mesuré ici : un gel d'environ 0,4 seconde
+  quand elle partait pendant qu'on faisait défiler les jeux, désormais disparu).
+- En mode console, pendant la récupération des infos des jeux (genres, descriptions), l'écran n'est plus reconstruit
+  toutes les 10 jeux : les données sont mises à jour en arrière-plan (au plus toutes les 30 secondes), et l'écran est
+  refait à la fin. Les genres des Collections arrivent donc à la fin de la récupération.
+- Dans la Bibliothèque et les Collections, on se déplace de case en case par calcul direct, plus « au plus proche à
+  l'écran » : plus rapide et sans à-coup sur une grande bibliothèque.
+- Le fond d'écran est dessiné une fois par jeu à la bonne forme, puis gardé en mémoire (les jeux déjà vus s'affichent
+  instantanément).
+CE QUI N'EST PAS FAIT
+- MISE À L'ÉCHELLE (DPI) : fait en 0.22.0 (versions A et B, voir plus haut).
+- DISCORD DANS LA FENÊTRE : non en 0.21.0 (fait en 0.22.0, voir plus haut). raisons d'alors : la voix, le micro et les notifications n'y fonctionneraient pas (les pages web
+  d'Omni Gaming n'ont aucune permission, par sécurité), une page web ne se pilote pas à la manette, et Discord
+  n'apprécie pas les connexions faites dans des logiciels tiers. L'application Discord officielle reste donc celle qui
+  sert ; Omni Gaming la lance, et c'est tout (il ne lit ni ton compte, ni tes messages, ni ton jeton).
+À TESTER SUR TON PC (impossible à vérifier ici)
+- La manette après un passage par la Boutique (le correctif du focus).
+- Éteindre / Redémarrer / Redémarrer en mode console : ces commandes sont vérifiées par les tests, mais jamais lancées pour de vrai ici.
+- XIVLauncher, Discord et l'ajout d'un .exe par glisser-déposer.
+- Le fond d'écran avec de vraies images Steam, sur tes trois écrans.
+- La fluidité sur ton matériel (mesurée ici sans carte graphique).
+
+
+NOUVEAUTÉS DE LA 0.20.1
+-----------------------
+- MODE CONSOLE, FOND D'ÉCRAN : la cause trouvée. Le conteneur principal avait un fond plein qui cachait l'image
+  placée derrière lui : le fond d'écran n'apparaissait jamais, quel que soit le jeu. Il est maintenant transparent
+  en mode console. La grande image Steam du jeu est utilisée si elle existe, sinon la pochette floutée, sinon un
+  dégradé de la couleur du jeu.
+- MODE CONSOLE, FLUIDITÉ : le déplacement dans la ligne de jeux a été refait pour ne plus rien recalculer à chaque
+  appui. La ligne glisse maintenant par la carte graphique (au lieu du défilement lissé du navigateur, qui repartait
+  de zéro à chaque flèche), le jeu choisi est agrandi sans changer la mise en page, les pochettes proches sont
+  chargées et décodées à l'avance, et le fond d'écran est réduit une seule fois dans une petite image au lieu d'un
+  flou plein écran refait à chaque image. Le saut de dix jeux (LT / RT) a une glissade un peu plus longue.
+- MODE CONSOLE, LB / RB : ils passent maintenant d'une section à l'autre, comme la barre du haut :
+  Installés → Bibliothèque → Favoris → Récents, puis retour aux Installés (LB va dans l'autre sens). Depuis la barre
+  du haut, le focus y reste. Dans la Bibliothèque, les filtres par launcher se choisissent donc sur la rangée du haut
+  (flèche haut, puis gauche / droite, A).
+- MODE CONSOLE : la fenêtre « Quitter ? » du Guide s'affiche maintenant devant le Guide (elle passait derrière).
+- LES TEXTES D'AIDE : « Changer de section » remplace « Filtres » en bas de la Bibliothèque et apparaît sur l'accueil.
+
+NOUVEAUTÉS DE LA 0.20.0
+-----------------------
+- MODE CONSOLE REFAIT, À LA PLAYSTATION 5. Au démarrage du mode console tu arrives sur l'ACCUEIL : le jeu
+  sélectionné en grand (titre, boutons Jouer / Favori / Détails, dernière partie, temps de jeu, launchers)
+  et, en bas, la ligne de tes jeux INSTALLÉS. Gauche / droite change de jeu ; le fond d'écran suit le jeu
+  choisi (image large de Steam si elle existe, sinon sa jaquette floutée, sinon un dégradé).
+- BARRE DU HAUT : Menu · Bibliothèque · Favoris · Récents, avec l'heure, l'état de la manette et les
+  réglages. Favoris et Récents changent la ligne de l'accueil ; Bibliothèque ouvre la grille complète
+  avec ses filtres par launcher.
+- MENU = GUIDE. Le bouton Menu de la manette (ou la touche M) ouvre le Guide : synchronisation, téléchargement
+  en cours, état de la manette, et des raccourcis vers Accueil, Bibliothèque, Boutiques, Synchroniser,
+  Téléchargements, Connexions et Réglages, plus « Passer en mode bureau » et « Quitter Omni Gaming ».
+- INSTALLATION : pour un jeu pas encore installé, le bouton dit « Installer via Steam / Epic… » et une
+  ligne rappelle que l'installation se fait dans le launcher officiel et demande la souris.
+- TOUCHES (clavier / manette) : A = Jouer ou Installer, B = Retour, X = Détails, Y = Favori, LB / RB = filtres
+  ou onglets, LT / RT = 10 jeux d'un coup, Menu = Guide. La barre d'aide en bas s'adapte à ce qui est branché.
+- PAS ENCORE FAIT : la recherche au clavier à l'écran en mode console. Les écrans Connexions,
+  Téléchargements et Réglages gardent leur disposition actuelle sous la nouvelle barre du haut.
+- MODE BUREAU : les pages SYSTÈME et OPTIONS reprennent enfin la mise en page des maquettes : deux colonnes
+  de cartes, interrupteurs « Activé / Désactivé », choix de la taille en boutons, thèmes en cartes avec
+  aperçu, écrans détectés avec leur fréquence, bouton « Voir le journal ». Rien n'a changé dans ce que font
+  les réglages, seulement leur présentation.
+- STEAM : confirmé par toi, la liste des jeux possédés revient bien (corrigé en 0.19.4).
+
+NOUVEAUTÉS DE LA 0.19.4
+-----------------------
+- STEAM : LA CAUSE TROUVÉE. Ton journal de la 0.19.3 montrait que les pages de la boutique contiennent bien
+  la configuration « store_user_config » où Steam met le jeton de lecture, mais que le programme ne le
+  reconnaissait pas : il cherchait un jeton commençant par « eyJ », alors que ceux de Steam commencent par
+  « eyAi ». Le jeton est maintenant lu dans cette configuration (la source que Playnite utilise aussi),
+  avec la boutique lue en premier.
+- STEAM : SECOURS PAR LA BOUTIQUE. Si aucun jeton n'est accepté, le programme demande à la boutique de
+  Steam, avec ta session, la liste des applications que tu possèdes, puis leurs noms et leurs types (une
+  information publique). Seuls les JEUX sont gardés : pas de DLC, de bande-son ni d'outil. Dans ce cas les
+  heures de jeu sont inconnues (elles ne viennent que de l'API avec jeton).
+- JOURNAL : quand un jeton est refusé, journal.txt note le code d'erreur (HTTP 401 ou 403) et « à qui il
+  est destiné » (champ « aud » du jeton), jamais sa valeur. Les titres de page ne contiennent plus de nom :
+  « Compte de <ton identifiant> » devient « Compte … » et tout ce qui suit « :: » est retiré. Ton journal
+  de la 0.19.3 contenait ton identifiant et ton pseudo Steam dans ces titres ; c'est corrigé.
+
+NOUVEAUTÉS DE LA 0.19.3
+-----------------------
+- STEAM : NOUVEAUX ENDROITS POUR LE JETON. Ton journal de la 0.19.2 le prouve : tu es bien connecté
+  (les pages de Steam affichent ton compte), mais l'adresse « pointssummary/ajaxgetasyncconfig »,
+  qui donnait le jeton de lecture de ta liste de jeux, renvoie désormais ta page « Compte » : Valve l'a
+  retirée ou déplacée. Le programme cherche donc le jeton ailleurs, dans l'ordre : l'ancienne adresse,
+  « clientjstoken » de la communauté Steam, le code des pages de la boutique (« Steam Store », « Points
+  Shop », ton profil), puis les mêmes essais depuis une page de Steam ouverte en cachette, et enfin le
+  renouvellement de la session. Chaque jeton trouvé est essayé auprès de l'API officielle ; s'il est
+  refusé, le suivant est essayé. Aucune clé API n'est nécessaire (Steam la réserve aux comptes avec
+  Steam Guard sur mobile).
+- JOURNAL : plus aucun texte de page n'est enregistré (nom du compte, portefeuille…). Seulement le
+  TITRE de la page, la taille de la réponse et les NOMS des champs de configuration de la page.
+
+NOUVEAUTÉS DE LA 0.19.2
+-----------------------
+- STEAM, SUITE. Ton journal de la 0.19.1 montre que ta session Steam est valide (cookies valables 24 h,
+  jeton de renouvellement présent) mais que la page de Steam qui donne le « jeton » de lecture répond
+  maintenant par une page web au lieu de données. Le programme essaie donc, dans l'ordre : la requête
+  directe, UNE REQUÊTE INTERNE faite depuis une page de Steam ouverte en cachette (exactement comme le
+  site de Steam le fait lui-même ; c'est la nouveauté), la lecture de la page, puis le renouvellement
+  de la session. Si le jeton arrive, tes jeux possédés sont importés comme avant.
+- JOURNAL PLUS PARLANT : quand Steam répond par une page au lieu de données, journal.txt note le TITRE
+  de la page. Jamais de jeton, de cookie ni de mot de passe.
+- Supprimer le dossier « donnees » ne fait que remettre à zéro la bibliothèque, les réglages et le
+  journal ; ce n'est pas la cause du problème. Il faudra juste te reconnecter aux launchers.
+
+NOUVEAUTÉS DE LA 0.19.1
+-----------------------
+- STEAM : JEUX POSSÉDÉS DE NOUVEAU IMPORTÉS. Ton journal du 2 décembre montrait qu'après la connexion à
+  Steam, le programme ne recevait plus le « jeton » qui lui permet de lire ta liste de jeux (« jeton ...
+  absent » sur les deux sites de Steam), alors que la veille il le recevait. Il ne gardait donc que les
+  jeux installés. Désormais, si la requête directe ne donne rien, il lit ce jeton depuis une VRAIE page
+  de Steam ouverte dans une fenêtre cachée (avec ta session, comme dans un navigateur), puis, si besoin,
+  laisse le site de Steam renouveler ta session (elle dure environ 24 h) et réessaie. Aucun mot de passe
+  n'intervient, rien ne s'affiche à l'écran.
+- Si ça échoue encore, le message dit clairement de te reconnecter à Steam (page « Connexion »), et
+  journal.txt note l'état de ta session (durée de validité de chaque cookie de connexion, jamais leur
+  valeur) et la forme de la réponse de Steam. Envoie-moi alors ce journal.
+- Plan B toujours possible : une clé API Steam personnelle (« Options ») pour lire la liste sans
+  passer par la connexion.
+
+
+NOUVEAUTÉS DE LA 0.19
+---------------------
+- NOUVELLE INTERFACE « MOSAÏQUE » (mode bureau). Le menu n'est plus à gauche : il passe en haut de
+  la fenêtre (Connexion, Bibliothèque, Boutiques, Téléchargements, Système, Options), avec les trois
+  thèmes en pastilles à droite et les boutons « Ajouter un jeu » et « Console ». Le violet remplace
+  l'ancien jaune. Sous la barre étroite (petite fenêtre), les noms du menu se réduisent aux icônes.
+- BIBLIOTHÈQUE : en haut, le jeu à reprendre (le dernier joué, avec « Lancer » et « Fiche du jeu »)
+  et quatre autres jeux récents. Dès que tu cherches ou que tu filtres, cet accueil s'efface pour
+  laisser la place aux résultats. Dessous, une barre qui RESTE EN HAUT quand tu fais défiler la
+  page : recherche, affichage rapide (Tous, Installés, Favoris, Récemment joués, Doublons), tri,
+  « Synchroniser », puces des launchers, et menus « Genres », « Catégories », « Temps de jeu ».
+  « Tous les filtres » ouvre le panneau complet sur le côté (Échap ou clic à côté pour le fermer ;
+  « Afficher N jeux » le referme). La page entière défile, plus seulement la grille.
+- NOUVELLE MISE À L'ÉCHELLE (bureau ET console), à partir de 3 repères au lieu de la 720p :
+      1080p (1920×1080)  → ×1     (taille normale)
+      1440p (2560×1440)  → ×1,33
+      4K UHD (3840×2160) → ×2
+  Les résolutions intermédiaires suivent en continu (1600×900 donne ×0,83 ; 3200×1800 donne ×1,67).
+  ÉCRANS LARGES : un 21:9 (3440×1440, 2560×1080…) ou un 32:9 (5120×1440…) prend le MÊME zoom
+  qu'un 16:9 de même hauteur ; l'écran gagne simplement de la largeur, rien n'est étiré
+  (3440×1440 : ×1,33, page de 2586×1083 ; 5120×1440 : ×1,33, page de 3850×1083). Les écrans
+  presque carrés (16:10, 4:3, 5:4) sont réglés sur la largeur. Le réglage d'échelle de Windows
+  (125 %, 150 %…) n'entre plus en compte : seule compte la résolution. La page « Système » affiche
+  le repère reconnu, le format, le zoom et la taille de page obtenue, et le recopie dans le rapport.
+  Sur ton écran 2560×1440, l'interface est donc comme sur un 1080p ×1,33 ; sur ton 4K ×2.
+- LA CONSOLE « CINÉMA » arrive dans la 0.20 (grand jeu en vedette et ruban de pochettes, sans les
+  lettres, LT/RT pour sauter de 10 jeux, barre de position « Jeu 3 sur 187 »). Dans la 0.19, le mode
+  console garde sa mise en page actuelle, avec la nouvelle échelle.
+- À essayer sur ton PC : le mode bureau sur tes trois écrans (change de moniteur en déplaçant la
+  fenêtre), « Tous les filtres », la barre qui reste en haut, la page Système (ligne « Taille de
+  l'interface »), et dis-moi ce qui te gêne dans la nouvelle présentation.
+
+
+NOUVEAUTÉS DE LA 0.18
+---------------------
+- UBISOFT ET ROCKSTAR : MIS DE CÔTÉ. Ton journal a montré pourquoi la connexion échouait :
+  le site d'Ubisoft est protégé par un système anti-robot (DataDome) qui refuse toute fenêtre
+  intégrée à une application (réponse 403), et Rockstar est en train de retirer son Social Club
+  (réponse 401 ; la page qui s'ouvrait chez toi est la page d'accueil de Rockstar). Je ne contourne
+  aucune protection : ces deux launchers restent donc en « détection seule ». Leurs jeux INSTALLÉS
+  sont détectés tout seuls (page « Connexion », « Jeux installés sur ce PC »), sans connexion,
+  avec l'explication affichée. Les jeux non installés : onglet « Boutiques », ajout à la main ou
+  import Playnite. Il n'y a plus de bouton de connexion pour eux (ni de fenêtre qui s'ouvre).
+- BATTLE.NET ET « LE MOT DE PASSE CONSERVÉ » : Omni Gaming ne voit, ne lit et ne garde jamais ton
+  mot de passe (il n'a aucun gestionnaire de mots de passe). Ce qui est gardé, comme dans un
+  navigateur, c'est la SESSION ouverte sur le site de Blizzard (30 jours, voir 0.15). Si le
+  formulaire se remplit tout seul, c'est la case « Rester connecté » du site de Blizzard. « Se
+  déconnecter » efface cette session.
+- STOCKAGE : tout est maintenant dans la page « Système » (disques, place libre, place prise par
+  les jeux Steam et Epic, et la case du rappel de l'espace disponible avant d'installer, cochée
+  par défaut). Il n'y a plus de « Stockage » dans « Options », ni de liste de disques en double.
+- EPIC : plus d'installation depuis Omni Gaming. « Installer » ouvre le launcher Epic officiel
+  (après le rappel de place), comme pour GOG, Amazon, EA et Battle.net. Retirés : la case
+  « Installer les jeux Epic depuis Omni Gaming », l'enregistrement dans le launcher Epic (case et
+  bouton) et les téléchargements Epic dans l'onglet « Téléchargements » (qui ne montre plus que
+  ceux de Steam). Legendary ne sert plus qu'à la connexion, à la liste de tes jeux Epic, et à lancer
+  ou désinstaller les jeux installés autrefois par Omni Gaming.
+- BOUTON « SYNCHRONISER » dans la Bibliothèque (en haut, à côté de la recherche) ; il est grisé
+  pendant la synchronisation. Dans le mode console : « Synchroniser la bibliothèque » dans Réglages.
+- RÉCUPÉRATION DES INFOS (description, genres…) avec beaucoup de jeux : HONNÊTEMENT, on ne peut pas
+  aller beaucoup plus vite. Steam n'accepte qu'environ 200 fiches par tranche de 5 minutes, soit
+  environ 1,6 seconde par jeu : 2200 jeux demandent environ une heure, UNE SEULE FOIS (les jeux déjà
+  faits ne sont jamais refaits), pendant que tu continues à utiliser l'application. Ce qui change :
+  - l'ordre : tes FAVORIS d'abord, puis les jeux joués récemment, puis les plus joués ; le reste
+    suit. Les jeux que tu regardes ont donc leurs infos en premier ;
+  - quand Steam demande de ralentir, l'application ATTEND puis REPREND TOUTE SEULE (jusqu'à une heure
+    d'attente en tout) au lieu de s'arrêter ; la barre indique l'heure de reprise ;
+  - la barre affiche le nombre de fiches faites et une estimation du temps restant ;
+  - « Arrêter » fonctionne à tout moment, y compris pendant une attente.
+- FLUIDITÉ (essai, la cause n'est pas encore connue) : ta mesure change d'un lancement à l'autre
+  (58, 77, 152 images par seconde sur un écran de 360 Hz). Avec trois écrans de fréquences
+  différentes (360, 240 et 120 Hz), Windows et le moteur d'affichage ne suivent pas forcément le
+  même écran à chaque lancement ; la mesure de la page « Système » ne montre en plus que la cadence
+  de la page au repos, pas la fluidité d'un défilement. Pour y voir clair :
+  - la mesure indique maintenant SUR QUEL ÉCRAN se trouve la fenêtre (numéro, fréquence), et le
+    bouton « Mesurer à nouveau » permet de comparer en déplaçant la fenêtre d'un écran à l'autre ;
+  - « Copier la configuration » et « Copier le diagnostic » indiquent aussi l'écran de la fenêtre ;
+  - nouveau réglage avancé « Désactiver la synchronisation verticale » (page « Système », décoché
+    par défaut, pris en compte au démarrage suivant) : à essayer si la fluidité change d'un
+    lancement à l'autre. Peut provoquer des déchirures d'image.
+  JE N'AI PAS PU L'ESSAYER (je n'ai pas tes écrans). Dis-moi : l'écran de la fenêtre, la mesure,
+  avec et sans « Fluidité maximale » et sans synchronisation verticale.
+- « OUTILS ET CONNEXION » (ex-« Outils de connexion », dans « Options ») : nouveau bloc « Electron et
+  Chromium ». Electron est le moteur de l'application, et il contient Chromium (le moteur
+  d'affichage des pages, y compris des fenêtres de connexion) : mettre l'un à jour met l'autre à
+  jour.
+  - « Vérifier les mises à jour » interroge le registre officiel de npm (registry.npmjs.org).
+    Seules les mises à jour de la MÊME SÉRIE (par exemple 45.5.0 vers 45.6.0) sont proposées. Une
+    série plus récente (46…) est seulement signalée : elle peut changer des comportements et n'est
+    pas essayée avec cette version d'Omni Gaming.
+  - « Préparer la mise à jour » : l'application ne peut pas se remplacer elle-même pendant qu'elle
+    tourne (Windows verrouille ses fichiers). Elle écrit un petit fichier « maj-electron.txt » à côté de
+    « Demarrer.bat » ; au prochain lancement avec « Demarrer.bat », la nouvelle version est
+    téléchargée (environ 100 Mo, quelques minutes, une seule fois) AVANT l'ouverture de
+    l'application. Si le téléchargement échoue, « Demarrer.bat » remet la version prévue et
+    l'application s'ouvre quand même. « Annuler la mise à jour » efface le fichier.
+  - Case « Préparer automatiquement les mises à jour d'Electron et de Chromium » (décochée par
+    défaut) : vérification au démarrage puis toutes les 6 heures environ ; si une version de la
+    même série existe, elle est préparée toute seule, et s'installe au lancement suivant.
+  - Pas disponible pour une application empaquetée en .exe (plus tard) : le bloc l'explique.
+  JE N'AI PAS PU ESSAYER le téléchargement d'Electron par npm sur ton PC : la préparation, le
+  fichier et le script sont testés, pas le téléchargement lui-même. Si « Demarrer.bat » affiche
+  une erreur, copie le message.
+- MAQUETTES de la nouvelle interface : dans un document à part (lien donné dans la conversation) ;
+  rien n'est encore changé dans le programme.
+
+
+NOUVEAUTÉS DE LA 0.17
+---------------------
+- Transition bureau / console plus longue et plus douce : le voile apparaît en un peu moins d'une
+  demi-seconde, le logo reste lisible un instant, puis la nouvelle disposition apparaît en
+  douceur (environ 1,7 seconde au total, contre moins d'une seconde avant).
+- « Installer » fait maintenant la même chose pour tous les launchers (comme pour GOG) : le
+  launcher officiel s'ouvre et installe le jeu lui-même, au bon endroit, et le reconnaît ensuite.
+  - EPIC : le launcher Epic s'ouvre (au lieu d'installer avec Legendary, ce qui n'était pas
+    reconnu par le launcher Epic). L'ancienne méthode reste possible : « Options » > « Stockage »
+    > case « Installer les jeux Epic depuis Omni Gaming » (décochée par défaut).
+  - EA et BATTLE.NET : il y a maintenant un bouton « Installer » sur les jeux possédés (liste
+    du compte). Il ouvre l'application EA ou Battle.net sur le jeu. ESSAI : ces liens ne sont pas
+    documentés officiellement par EA et Blizzard ; si l'application s'ouvre sans montrer le jeu,
+    cherche-le dans sa bibliothèque, et dis-le-moi.
+- Barres de défilement : une seule apparence, fine, arrondie, aux couleurs du thème, identique en
+  mode bureau et en mode console (et agrandie avec l'interface).
+- Mode console : vraie mise à l'échelle adaptative. L'interface suit la taille réelle de la fenêtre
+  (et plus seulement celle de l'écran), au centième près (avant : par paliers de 5 %), et se
+  réajuste en direct si la fenêtre change de taille. Un écran 1366×768 donne ×0,71, 2560×1440 donne
+  ×1,33, 3840×2160 donne ×2.
+- Fluidité : la mesure de la page « Système » est plus fiable (elle attend la fin du chargement,
+  dure 1,5 seconde et indique aussi la cadence de pointe), et la page indique si l'affichage de
+  l'application est accéléré par la carte graphique. Nouveau réglage avancé « Fluidité maximale »
+  (page « Système », décoché par défaut) : retire la limite d'images par seconde du moteur
+  d'affichage, utile sur un écran à très haute fréquence ; il s'applique au démarrage suivant.
+  JE N'AI PAS PU L'ESSAYER sur un écran 144 Hz ou plus : dis-moi ce que la mesure donne avec et sans.
+- Ubisoft et Rockstar : bouton « Copier le diagnostic » (page « Système ») : copie la version, l'état
+  de l'affichage et les dernières lignes du journal, nettoyées (jamais de mot de passe ni de code),
+  à coller dans un message. Après un essai de connexion qui échoue, c'est tout ce qu'il me faut.
+- Le .exe est mis de côté : on reste sur « Demarrer.bat » (voir 1).
+
+
+NOUVEAUTÉS DE LA 0.16
+---------------------
+- Le logiciel s'appelle maintenant « OMNI GAMING » (avant : « Ma Ludothèque »), avec son logo
+  « Orbite » : un anneau en dégradé cyan et violet, entouré d'une orbite et d'un petit satellite.
+  Le logo est dans le menu de gauche, sur l'écran de transition bureau / console, et en icône :
+  celle de la fenêtre et de la barre des tâches, et celle du .exe (icône Windows en 7 tailles,
+  16 à 256 pixels, avec une version plus simple pour les petites tailles).
+- TES DONNÉES NE BOUGENT PAS : bibliothèque, réglages, connexions (Steam, Epic, GOG, Amazon,
+  Battle.net, EA, Ubisoft, Rockstar) et sauvegardes restent exactement où elles étaient. Le
+  dossier des données garde son ancien nom (« Ma Ludotheque », dans le dossier AppData de
+  Windows) tant qu'il existe : le nom du logiciel a changé, pas l'endroit où il range tes affaires.
+  Une toute nouvelle installation utilise un dossier « Omni Gaming ».
+- Les anciennes sauvegardes (.zip faites avec « Ma Ludothèque », versions 0.11 à 0.15) sont
+  toujours acceptées à l'import. Les nouvelles s'appellent « Omni Gaming JJ-MM-AAAA-HH-MM.zip ».
+- Les fichiers du .exe s'appellent maintenant « OmniGaming-0.16.0-portable.exe » et
+  « OmniGaming-0.16.0-installateur.exe » (0.18.0 à partir de la 0.18).
+- Le dossier « logo » (à côté de LISEZ-MOI.txt) contient le logo en SVG et en PNG, pour fond sombre
+  et pour fond clair, ainsi que l'icône dans toutes les tailles : tu peux les utiliser ailleurs.
+
+
+NOUVEAUTÉS DE LA 0.15
+---------------------
+- Transition entre le mode bureau et le mode console, comme dans Steam : un court voile annonce
+  « Mode console » ou « Mode bureau » pendant que l'interface se met en place (moins d'une
+  seconde). Au démarrage automatique en console, il n'y a aucune animation. Si Windows est réglé
+  pour réduire les animations, elle n'a pas lieu non plus.
+- Petits sons de navigation en mode console : un « tic » à chaque déplacement, un son différent
+  pour valider, revenir en arrière, changer d'onglet, et pour entrer ou sortir du mode console.
+  Aucun fichier son : ils sont fabriqués par l'application. Contre un bord de la grille (là où on
+  ne peut plus avancer), il n'y a pas de son.
+- Deux réglages dans « Options » > « Affichage et mode console » (et dans les « Réglages » du mode
+  console) : « Sons du mode console » (Désactivés, Faibles, Moyens, Forts ; Moyens par défaut ;
+  choisir un volume joue un exemple) et « Animation de transition entre les modes » (cochée par
+  défaut). Ces deux réglages sont aussi dans la sauvegarde / l'export.
+- Pas de mise à jour automatique « sur place » : pour mettre à jour, voir 5) TES DONNÉES.
+- Le .exe n'est pas signé numériquement : Windows affichera un avertissement au premier lancement,
+  c'est normal et expliqué en 1).
+
+
+NOUVEAUTÉS DE LA 0.14 (0.14.0 et 0.14.1)
+----------------------------------------
+- Battle.net, Steam et les autres sites : tu n'as plus à retaper ton mot de passe à chaque
+  démarrage. Le moteur de l'application « oubliait » les sessions sans date de fin au moment de
+  fermer ; elles sont maintenant gardées 30 jours. Une seule reconnexion est nécessaire après
+  cette mise à jour (les anciennes sessions avaient déjà été oubliées).
+- La bibliothèque défile toute seule : la barre de recherche et les filtres restent à leur place,
+  plus besoin de remonter tout en haut. En revenant d'une fiche, tu retrouves le jeu où tu étais.
+- Les « tags » sont supprimés (filtre, fiche, modification, ajout, import CSV) : ils n'affichaient rien.
+- Fiche d'un jeu Steam : les succès se chargent tout seuls à l'ouverture et s'affichent comme dans
+  Steam : « Obtenus » (avec la date) puis « Non obtenus » (avec leur description ; « Succès caché »
+  quand Steam la cache). Un bouton « Actualiser les succès » les relit ; sinon ils sont relus
+  au plus une fois par jour.
+- Rockstar et Ubisoft : essais de connexion de l'époque, MIS DE CÔTÉ depuis la 0.18 (voir plus haut).
+- Xbox : la connexion au compte est RETIRÉE (0.14.1). Microsoft ne la permet plus simplement à une
+  application personnelle (compte Azure, carte bancaire, et sans garantie que cela marche). Les jeux
+  Xbox INSTALLÉS sur ton PC sont toujours détectés tout seuls, comme avant (voir 3 quater).
+  Si tu avais commencé la connexion, l'ancienne session est effacée au démarrage.
+
+
+1) INSTALLATION (une seule fois)
+--------------------------------
+a. Installe Node.js : va sur https://nodejs.org/fr/download, clique sur la version
+   « LTS », puis installe-la (Suivant, Suivant, Terminer). C'est gratuit.
+b. Dézippe ce dossier où tu veux (par exemple dans Documents).
+   Ne lance pas le programme depuis l'intérieur du fichier zip.
+c. Double-clique sur « Demarrer.bat ».
+   - Windows peut afficher « Windows a protégé votre ordinateur » : clique sur
+     « Informations complémentaires » puis « Exécuter quand même ».
+   - La première fois, des composants se téléchargent, puis Electron, le moteur de
+     l'application (environ 100 Mo). Cela prend quelques minutes, et aucune fenêtre
+     n'apparaît pendant ce temps : c'est normal, patiente.
+   - Une fenêtre noire reste ouverte pendant qu'Omni Gaming tourne : c'est
+     normal, tu peux la réduire. La fermer ferme aussi l'application.
+
+(Sur Linux : ouvre un terminal dans le dossier et tape ./demarrer.sh)
+
+VERSION « .EXE » (POUR PLUS TARD : pour l'instant, utilise « Demarrer.bat ») :
+Un vrai programme Windows, sans Demarrer.bat. Double-clique sur « Creer-exe.bat ». Il télécharge les outils de fabrication (environ
+300 Mo, 5 à 10 minutes la première fois) puis crée, dans un dossier « dist » :
+  OmniGaming-0.19.3-portable.exe        se lance d'un double-clic, rien à installer
+  OmniGaming-0.19.3-installateur.exe    installe le logiciel avec un raccourci
+Tes données restent les mêmes (même dossier que la version Demarrer.bat).
+- Windows affichera « Windows a protégé votre ordinateur » (SmartScreen) au premier lancement :
+  clique sur « Informations complémentaires » puis « Exécuter quand même ». C'est normal : le
+  programme n'est pas signé numériquement (un certificat de signature coûte de l'argent chaque
+  année, et n'a pas de sens pour un logiciel personnel). Cela ne veut pas dire que le programme
+  est dangereux ; les sources sont dans le dossier « src », lisibles par tous. Certains
+  antivirus peuvent aussi poser la question : autorise le programme, ou dis-le-moi.
+- La version portable met quelques secondes de plus à démarrer (elle se déballe d'abord).
+- POIDS : ne compte pas sur 20 Mo. Un programme Electron embarque le moteur de navigateur
+  Chromium, qui pèse à lui seul plus de 100 Mo décompressé. Le .exe fait environ 70 à 90 Mo
+  (langues inutiles retirées, compression maximale). Pour l'envoyer à quelqu'un : un lien
+  (Drive, WeTransfer…) plutôt qu'un e-mail. Un .exe de moins de 20 Mo demanderait de refaire
+  tout le programme avec une autre technique (Tauri) : possible, mais c'est un autre projet.
+- ATTENTION : la fabrication du .exe n'a pas pu être essayée ici (il faut Windows). Si
+  elle échoue, copie le message de la fenêtre noire et envoie-le moi.
+
+
+2) PREMIERS PAS
+---------------
+- Clique sur « Détecter mes jeux Steam ». Les jeux installés sur ton PC apparaissent.
+- Les jeux Steam que tu possèdes mais qui ne sont pas installés : Steam n'en garde
+  aucune liste sur ton PC, il faut donc te connecter. Va dans la page « Connexion »
+  (tout en haut du menu) et clique sur « Connexion à Steam ». Une fenêtre s'ouvre sur le vrai site de
+  Steam : connecte-toi comme d'habitude (code Steam Guard compris). Omni Gaming ne
+  voit jamais ton mot de passe, il garde seulement la session, sur ton ordinateur.
+  La fenêtre se ferme toute seule (elle attend quelques secondes que Steam termine) et
+  tes jeux se synchronisent. « Se déconnecter »
+  efface la session.
+  Si la connexion ne marche pas : un message l'explique et journal.txt contient les
+  détails à m'envoyer. Deux solutions de secours : importer ton fichier Playnite
+  (voir plus bas), ou ajouter une clé API Steam gratuite dans « Options ».
+- Epic Games : les jeux installés avec le launcher Epic sont détectés tout seuls,
+  sans connexion. Pour voir aussi les autres, page « Connexion » > « Connexion à
+  Epic Games ». Au premier clic, l'outil Legendary est installé (vérifié, voir 3 bis),
+  puis une fenêtre s'ouvre sur le vrai site d'Epic : connecte-toi comme d'habitude.
+  Omni Gaming ne voit jamais ton mot de passe ; la session est gardée par
+  Legendary, sur ton ordinateur. Les jeux Epic se lancent et s'installent par le
+  launcher Epic officiel (il doit être installé sur le PC).
+- GOG : les jeux installés avec GOG Galaxy sont détectés tout seuls. Pour voir aussi
+  les jeux que tu possèdes sur GOG sans les avoir installés : page « Connexion » >
+  « Connexion à GOG ». Au premier clic, l'outil gogdl est installé (vérifié, voir
+  3 bis), puis une fenêtre s'ouvre sur le vrai site de GOG. Omni Gaming ne voit
+  jamais ton mot de passe. Pour un jeu GOG pas encore installé, « Installer » ouvre
+  GOG Galaxy sur la fiche du jeu.
+- Amazon Games : page « Connexion » > « Connexion à Amazon Games ». Même principe
+  avec l'outil Nile : une fenêtre s'ouvre sur le vrai site d'Amazon (ton mot de passe
+  n'est jamais vu) et tes jeux du compte (dont ceux offerts avec Prime Gaming)
+  s'ajoutent à la bibliothèque.
+- Battle.net : page « Connexion » > « Connexion à Battle.net ». Une fenêtre s'ouvre sur
+  le vrai site de Blizzard (aucun outil à installer, ton mot de passe n'est jamais vu).
+  Dès que tu es connecté, la fenêtre se ferme et la liste des jeux de ton compte est lue
+  (lecture seule). Les jeux installés sont détectés même sans connexion.
+- EA : même principe, « Connexion à EA » (c'est un ESSAI : EA ne documente pas cet accès,
+  il peut ne pas marcher ; voir « Ce que je n'ai pas pu essayer »).
+- Ta page « Connexion » indique seulement « Connecté » : ni numéro de compte ni pseudo n'y
+  sont affichés (confidentialité).
+- Ubisoft Connect et Rockstar Games : PAS DE CONNEXION depuis la 0.18 (anti-robot d'Ubisoft,
+  Social Club de Rockstar en cours de retrait) : seuls leurs jeux installés sont détectés (voir 3 octies).
+- Xbox : pas de connexion au compte. Les jeux installés avec l'application Xbox sont détectés tout
+  seuls (voir 3 quater) ; pour les autres, l'onglet « Boutiques » ou l'ajout à la main.
+- Dans tous les cas, à chaque « Synchroniser », Omni Gaming regarde aussi ce qui est installé
+  sur ton PC (en lecture seule) et ajoute ces jeux (ils se lancent si leur fichier a été
+  trouvé). La page « Connexion » indique combien de jeux ont été trouvés pour chaque launcher.
+  Les jeux pas encore installés se trouvent dans l'onglet « Boutiques ».
+- Une fenêtre de connexion qui ne marche pas (la vérification « Vérifiez que vous êtes humain »
+  de GOG, une demande de clé d'accès d'Amazon) : voir 3 octies, il y a une solution.
+- Boutiques : l'onglet « Boutiques » affiche le site officiel de chaque launcher DANS la
+  fenêtre d'Omni Gaming, comme dans Heroic (voir 3 quinquies). Chaque boutique garde sa propre
+  session de connexion.
+- Ensuite, genres et descriptions sont récupérés automatiquement depuis Steam.
+  Cela se fait doucement, environ un jeu toutes les 1,5 seconde, pour respecter les
+  limites de Steam : sur une grosse bibliothèque, laisse tourner quelques minutes.
+  Tu peux continuer à utiliser l'application pendant ce temps.
+
+
+3) CE QUE TU PEUX FAIRE
+-----------------------
+- Rechercher un jeu : la liste se met à jour à chaque lettre.
+- Filtrer par launcher, genre, catégories, temps de jeu : à chaque clic.
+- Voir les doublons (un même jeu sur plusieurs launchers) : bouton « Doublons seulement »
+  au-dessus de la grille, combinable avec la recherche et les autres filtres.
+- Retrouver tes favoris ou les jeux joués récemment : boutons « Favoris » et
+  « Récemment joués » au-dessus de la grille (ils se combinent avec le reste).
+- Parcourir les boutiques sans quitter l'application : onglet « Boutiques » (3 quinquies).
+- Lancer un jeu : bouton rond au survol d'une pochette, ou bouton « Lancer » dans
+  la fiche du jeu. « Installer » ouvre le launcher du jeu (Steam, Epic, GOG, Amazon, EA,
+  Battle.net) qui fait l'installation lui-même (voir 3 ter).
+- Ajouter un jeu à la main (bouton « Ajouter un jeu ») : un jeu que la détection
+  n'a pas trouvé, un jeu indépendant… avec le fichier .exe pour pouvoir le lancer.
+- Importer ton export Playnite, en JSON (ou CSV, ou tout tableur enregistré en CSV) :
+  bouton « Importer un fichier » dans « Options ». Tu récupères ainsi
+  les jeux possédés de tous tes launchers, sans te connecter à rien dans
+  Omni Gaming. Les jeux Steam sont reliés à leur numéro Steam (pochette,
+  lancement, installation). Les jeux déjà présents ne sont pas dupliqués : ils sont
+  rattachés, ce qui fait apparaître les doublons entre launchers.
+  Les fichiers HTML ne sont pas lisibles : utilise le JSON.
+  Les genres anglais sont traduits, les favoris et la date de dernière partie sont
+  repris, et les jeux masqués dans Playnite sont ignorés.
+- Voir tes disques : « Système » > « Stockage » montre chaque disque (nom, lettre,
+  espace libre et total) et la place prise par les jeux Steam et Epic installés.
+  Le bouton « Actualiser » relit tout.
+- Désinstaller un jeu installé (Steam ou Epic) : bouton « Désinstaller » sur la ligne du
+  launcher, dans la fiche du jeu, avec une confirmation (voir 3 ter).
+- Installer / suivre les téléchargements : l'onglet « Téléchargements » a été retiré en 0.21.0 ;
+  tout se passe dans les launchers officiels (Steam, Epic, GOG, Amazon, EA, Battle.net…).
+- Repartir de zéro : « Options » > « Vider la bibliothèque ».
+- Favoris, notes personnelles et genres modifiables à la main.
+- Trois thèmes : Noir OLED, Sombre, Clair, par les trois boutons en bas de la barre de gauche.
+- Voir la configuration de ton PC (page « Système ») et sauvegarder ou transférer ta
+  ludothèque (« Options » > « Sauvegarde et transfert ») : voir 3 sexies.
+- Voir le temps de jeu et les infos (genres, description) de TOUS les jeux, pas seulement
+  ceux de Steam : voir 3 sexies.
+
+
+3 bis) LES OUTILS DE CONNEXION (page « Options »)
+--------------------------------------------------
+Pour Epic, GOG et Amazon, Omni Gaming s'appuie sur trois petits programmes
+libres, les mêmes que ceux de Heroic Games Launcher : Legendary (Epic), gogdl (GOG)
+et Nile (Amazon).
+- Ils sont installés AUTOMATIQUEMENT, une seule fois, au démarrage de l'application, et
+  uniquement depuis leur page officielle sur GitHub. Si tu préfères décider toi-même,
+  décoche « Installer automatiquement les outils manquants » dans « Options » : ils
+  s'installent alors seulement quand tu cliques sur « Installer » ou sur « Connexion à … ».
+- Chaque fichier est vérifié (taille et empreinte SHA-256 publiée par GitHub), puis
+  testé (le programme doit démarrer) avant d'être adopté. Sinon il est jeté et
+  l'ancienne version reste en place.
+- Une fois installés, ils sont vérifiés une fois par jour et les petites corrections
+  (par exemple 0.21.1 vers 0.21.2) s'installent toutes seules. Tu peux couper cela
+  avec la case « Installer automatiquement les petites corrections ».
+- Une version plus grosse (par exemple 0.22.0) est seulement annoncée : elle attend
+  d'être validée dans une prochaine version d'Omni Gaming.
+- L'ancienne version est gardée : « Revenir à la version … » la remet en un clic.
+- Limites à connaître : Windows ou ton antivirus peuvent se méfier de ces
+  programmes (ce sont des .exe inconnus) ; l'empreinte protège contre un fichier
+  abîmé ou modifié en route, pas contre un problème chez l'éditeur lui-même.
+
+
+3 ter) INSTALLER, SUIVRE ET DÉSINSTALLER UN JEU
+-----------------------------------------------
+LA PLACE NÉCESSAIRE s'affiche en haut de la fenêtre « Installer » quand elle est connue,
+et les disques trop petits sont signalés (« Place insuffisante », avec ce qu'il manque).
+- Steam : le chiffre est celui que l'éditeur indique sur la page du jeu, dans la
+  configuration requise (« Stockage : 60 Go d'espace disponible »). C'est un ordre de
+  grandeur : certains jeux n'en indiquent pas, et il peut différer un peu de la réalité.
+  Il ne bloque rien : Steam a le dernier mot.
+- Epic (connecté) : le chiffre vient de Legendary (taille installée et taille à
+  télécharger) ; un disque trop petit est signalé. La lecture peut prendre quelques secondes.
+- Si la taille n'est pas connue, la fenêtre le dit et rien n'est bloqué.
+
+EPIC GAMES (depuis la 0.18) : « Installer » affiche le rappel de place, puis ouvre le launcher Epic,
+qui installe le jeu lui-même, au bon endroit, et le reconnaît ensuite (comme pour GOG). Omni Gaming
+n'installe plus de jeu Epic et n'écrit plus rien dans le launcher Epic. Les versions 0.5 à 0.17
+proposaient une installation par Legendary et un enregistrement dans le launcher : retirés, car le
+launcher Epic ne reconnaissait pas bien ces jeux. Un jeu installé autrefois par Omni Gaming reste
+géré : il se lance toujours avec Legendary (« Lancer avec Epic ») et se désinstalle depuis la fiche.
+(Les petits fichiers que les anciennes versions avaient écrits dans le dossier du launcher Epic
+restent en place ; Omni Gaming n'en écrit plus.)
+
+STEAM : Steam ne propose aucun moyen officiel de choisir le disque depuis un autre
+logiciel, et Omni Gaming ne contourne rien. « Installer » affiche donc la place libre
+de tes disques, puis ouvre Steam, qui te demande le disque.
+- Seuls les disques déjà ajoutés à Steam sont listés. Pour en ajouter un :
+  Steam > Paramètres > Stockage > Ajouter un disque (le libellé peut varier selon la
+  version de Steam).
+- Pour que Steam présélectionne un disque, cherche dans ce même écran « Stockage » de
+  Steam l'option qui définit un disque par défaut. Son nom exact change d'une version
+  de Steam à l'autre : je ne peux pas te le garantir ici.
+- Tu peux couper ce rappel avec « Ne plus afficher » dans la fenêtre, ou avec la case
+  de « Système » > « Stockage ».
+
+SUIVRE LES TÉLÉCHARGEMENTS STEAM (RETIRÉ EN 0.21.0 : l'onglet n'existe plus ; ce qui suit décrit
+les versions précédentes) : l'onglet « Téléchargements » affichait les jeux que Steam
+est en train d'installer ou de mettre à jour : nom, disque, pourcentage, quantité
+téléchargée, débit et temps restant, avec le pourcentage dans le menu. C'est une
+LECTURE SEULE : Omni Gaming lit les fichiers où Steam note son avancement, il ne
+pilote pas Steam. La pause, l'ordre et l'annulation se font donc dans Steam ; le bouton
+« Ouvrir les téléchargements de Steam » t'y emmène.
+- Steam met cet avancement à jour à son rythme : la barre peut avancer par à-coups, et le
+  débit est une estimation. Je n'ai pas pu vérifier la fréquence réelle sur un vrai Steam.
+- Une mise à jour qui n'a pas encore commencé n'est pas listée.
+
+DÉSINSTALLER (bouton « Désinstaller » dans la fiche du jeu, après confirmation) :
+- Steam : Omni Gaming ouvre Steam sur la désinstallation du jeu (lien officiel
+  steam://uninstall), Steam se charge de supprimer les fichiers. La bibliothèque se met
+  à jour toute seule quand Steam a terminé. Si tu annules dans Steam, rien ne change.
+- Epic, jeu installé autrefois par Omni Gaming : Legendary supprime le dossier du jeu sur ton
+  disque. Si le jeu garde ses sauvegardes dans son propre dossier, elles sont supprimées
+  aussi : sauvegarde-les avant si elles comptent. Le programme de désinstallation propre
+  au jeu n'est pas lancé.
+- Epic, jeu installé par le launcher Epic : Omni Gaming n'y touche pas et te dit de le
+  désinstaller depuis la bibliothèque du launcher Epic ; la liste se met à jour à la
+  synchronisation suivante.
+- GOG, Amazon et les autres launchers : pas encore possible depuis Omni Gaming.
+- Rien n'a pu être essayé ici avec un vrai Steam ou un vrai Epic : si un message d'erreur
+  s'affiche, envoie-moi journal.txt.
+
+Dans tous les cas, la lecture des disques est seulement une lecture (PowerShell sous
+Windows) : rien n'est déplacé ni supprimé.
+
+
+3 quater) LES JEUX INSTALLÉS SUR TON PC (EA, Ubisoft, Battle.net, Xbox, Rockstar, GOG Galaxy)
+------------------------------------------------------------------------------------------------
+Sous Windows, à chaque « Synchroniser », Omni Gaming cherche les jeux installés par
+ces launchers. Il LIT seulement : le registre de Windows (un appel PowerShell en
+lecture seule, et un second pour la liste des applications Windows, pour les jeux Xbox),
+les fichiers où GOG Galaxy et Ubisoft Connect notent leurs jeux, et quelques dossiers
+d'installation habituels. Rien n'est modifié, aucun launcher n'est démarré.
+- GOG Galaxy : les jeux installés par Galaxy, lancés par Galaxy.
+- Ubisoft Connect : les jeux installés, lancés par Ubisoft Connect.
+- Battle.net : les jeux Blizzard installés (Diablo, Overwatch, World of Warcraft…).
+- EA app : les jeux trouvés dans les dossiers d'installation habituels d'EA (un dossier
+  « EA Games » ou « Origin Games » à la racine d'un disque ou dans Program Files) et ceux
+  qu'EA inscrit dans le registre de Windows. Un jeu installé ailleurs et non inscrit ne
+  sera pas vu.
+- Rockstar : les jeux inscrits dans le registre par le Rockstar Games Launcher (GTA V, Red
+  Dead Redemption 2, Max Payne 3…), lancés par leur fichier .exe quand il est reconnu.
+- Xbox : les jeux installés dans un dossier « XboxGames », plus ceux que Windows connaît
+  comme jeux Xbox (paquets contenant un fichier MicrosoftGame.config) même rangés ailleurs.
+  Les applications du dossier protégé « WindowsApps » ne sont pas lues.
+- Pour voir AUSSI les jeux de ton compte qui ne sont pas installés (Ubisoft, Rockstar) :
+  connexion dans la page « Connexion », voir 3 octies. Sans connexion, les jeux pas encore
+  installés se parcourent dans l'onglet « Boutiques », et tout jeu peut être ajouté à la main
+  ou par l'import Playnite.
+- Un jeu qui n'est plus trouvé à la synchronisation suivante n'est plus marqué « installé »
+  (il reste dans ta bibliothèque). Si la lecture d'un launcher échoue, rien n'est changé
+  pour lui.
+- Le journal (journal.txt) contient une ligne par launcher (« Détection EA : … ») qui dit
+  ce qui a été trouvé ou pourquoi rien ne l'a été : envoie-la moi si un jeu manque.
+- ATTENTION : ces lectures n'ont pas pu être essayées sur un vrai PC Windows avec de vrais
+  launchers (je les ai testées avec des faux fichiers). Certains jeux peuvent manquer ou
+  avoir un nom approximatif (pour Ubisoft, le nom vient de la liste des programmes
+  installés de Windows, sinon du nom du dossier).
+- L'installation et la désinstallation de ces jeux depuis Omni Gaming ne sont pas encore
+  possibles : « Installer » ouvre le launcher concerné (GOG Galaxy, Amazon Games, EA app,
+  Battle.net…), qui installe le jeu lui-même.
+
+
+3 quinquies) LES BOUTIQUES DANS L'APPLICATION ET LES COMPTES BATTLE.NET / EA
+-----------------------------------------------------------------------------
+BOUTIQUES : chaque onglet affiche le vrai site de la boutique (Steam, Epic, GOG, Amazon,
+EA, Ubisoft, Battle.net, Rockstar, Xbox) à l'intérieur de la fenêtre, avec « précédent »,
+« suivant », « actualiser » et « ouvrir dans le navigateur ». Tu peux t'y connecter : la
+session de chaque boutique est gardée à part, sur ton ordinateur, comme dans un navigateur.
+- Seules les pages https s'affichent ; les téléchargements de fichiers et les demandes
+  d'autorisation (caméra, micro, notifications…) sont refusés.
+- Les messages de l'application (en bas) passent DERRIÈRE la page de la boutique.
+- Une connexion avec « Google » ou « Facebook » ouvre parfois une fenêtre supplémentaire :
+  elle est refusée ici. Dans ce cas, utilise l'identifiant et le mot de passe de la boutique
+  ou « Ouvrir dans le navigateur ».
+- Se déconnecter de Battle.net ou d'EA dans la page « Connexion » efface aussi la session de
+  leur boutique.
+
+COMPTES BATTLE.NET ET EA : la connexion se fait sur le site officiel, dans une fenêtre de
+l'application. Ensuite Omni Gaming relit, avec cette session et en lecture seule, la liste
+des jeux de ton compte. Aucun mot de passe n'est vu, rien n'est modifié sur ton compte.
+- Ces adresses ne sont pas des interfaces officielles : elles peuvent changer sans prévenir.
+  Chaque étape écrit une ligne dans journal.txt (état HTTP, noms des champs reçus, jamais de
+  jeton ni de contenu personnel) pour que je puisse corriger précisément.
+- Battle.net : la liste est lue sur account.battle.net (jeux possédés).
+- EA : l'ancienne adresse d'Origin (« droits du compte ») répondait HTTP 404 : elle n'existe plus.
+  La liste est maintenant demandée au service de l'application EA (« Juno », GraphQL), avec la
+  requête utilisée par l'extension EA de GOG Galaxy. Seuls les jeux complets pour PC sont
+  gardés (pas les extensions, ni ceux qui sont seulement accessibles par Xbox Game Pass). Si
+  EA refuse, journal.txt note la raison exacte (HTTP, message d'EA) et l'ancienne méthode est
+  essayée en secours.
+- Si la connexion réussit mais que la liste n'est pas lisible, la page « Connexion » affiche
+  « Dernier essai : … » au lieu de faire croire que tout va bien.
+
+3 septies) MODE CONSOLE ET TAILLE DE L'INTERFACE
+------------------------------------------------
+MODE CONSOLE : « Passer en mode console » (en bas du menu de gauche, ou « Options » >
+« Affichage et mode console »). La fenêtre passe en PLEIN ÉCRAN avec une grande interface en
+grille, pensée pour une télé : à gauche Bibliothèque, Collections, Boutiques et Réglages (depuis la 0.21.0) ;
+à droite les jeux en grille (une pochette par jeu, son launcher, « Installé » / « À installer »),
+des onglets de filtre (Tous, Installés, Favoris, Récents, puis un onglet par launcher), un bandeau
+qui décrit le jeu sélectionné, et l'aide des touches en bas de l'écran.
+- À LA MANETTE (type Xbox) : croix ou stick gauche pour se déplacer ; A lance le jeu (ou ouvre
+  sa fiche s'il n'est pas installé) ; B revient en arrière ; X ajoute ou retire des favoris ;
+  Y ouvre la fiche ; LB va au menu de gauche ; RB passe à l'onglet suivant.
+- AU CLAVIER : flèches pour se déplacer, Entrée pour valider, Échap pour revenir, F pour les
+  favoris, D pour la fiche, Q pour le menu, E pour l'onglet suivant. L'aide en bas affiche les
+  touches de la manette ou du clavier selon ce que tu viens d'utiliser.
+- Les fenêtres de confirmation se pilotent de la même façon (A / B). Les « Réglages » du mode
+  console regroupent Connexion, Système, Options, le thème, l'affichage, l'état de la manette
+  et « Quitter l'application ». « Passer en mode bureau » (menu de gauche) remet tout comme avant.
+- DÉMARRAGE AUTOMATIQUE : case « Démarrer automatiquement en mode console » (Options >
+  Affichage et mode console, ou Réglages en mode console). Cochée, l'application s'ouvre
+  directement en plein écran, en mode console. Décochée (par défaut), elle s'ouvre en mode bureau.
+- SONS ET ANIMATION (0.15) : un petit « tic » accompagne chaque déplacement, d'autres sons la
+  validation, le retour, le changement d'onglet et l'entrée / la sortie du mode console ; un court
+  voile marque le passage d'un mode à l'autre. Le volume (Désactivés / Faibles / Moyens / Forts) et
+  l'animation se règlent dans « Options » > « Affichage et mode console » ou dans les « Réglages »
+  du mode console. Les sons sont joués par Windows comme n'importe quel son : si tu n'entends rien,
+  vérifie d'abord le volume de Windows et la sortie audio de ta télé (HDMI).
+- LIMITES : la saisie de texte (recherche, ajout d'un jeu à la main, clé API) se fait au
+  clavier. Dans « Boutiques », la page web est un vrai navigateur : souris et clavier (la
+  manette n'y fonctionne pas) ; pour en sortir, clique sur un autre élément du menu.
+
+TAILLE DE L'INTERFACE (depuis la 0.19 : plan de 1920×1080, de 720p à 8K, paysage, portrait, 21:9 et 32:9) :
+l'interface s'adapte toute seule à l'écran, dans les deux modes, sans rien faire.
+- Repères : 1080p ×1 ; 1440p ×1,33 ; 4K UHD ×2 ; entre les deux, le zoom varie en continu (720p ×0,66).
+  Il est calculé sur la taille de l'écran (mode bureau) ou de la fenêtre (mode console), jamais sur le
+  réglage d'échelle de Windows.
+- Écrans larges : un 21:9 ou un 32:9 prend le zoom du 16:9 de même hauteur et gagne de la largeur
+  (la page devient plus large, les jeux plus nombreux par ligne). En mode bureau, le contenu reste
+  centré et ne s'étire pas au-delà d'environ 2 560 points de large.
+- Écrans presque carrés (16:10, 4:3, 5:4) : c'est la largeur qui décide. Portrait : l'écran est
+  traité comme un 1080×1920.
+- La fenêtre prend la même proportion. Si tu changes d'écran ou de résolution en cours
+  d'utilisation, tout se réajuste.
+- Si tout te paraît trop petit ou trop grand : « Options » > « Affichage et mode console » >
+  « Taille de l'interface » (Très petite ×0,7 ; Plus petite ×0,85 ; Automatique ; Plus grande
+  ×1,15 ; Très grande ×1,3, par rapport à la taille automatique). Le réglage s'applique tout de
+  suite, aussi dans les « Réglages » du mode console. La page « Système » montre la valeur obtenue.
+- FLUIDITÉ (360 Hz, 240 Hz, 144 Hz…) : la page « Système » montre le taux annoncé par Windows pour
+  chaque écran, la « Fluidité » mesurée par l'application (images par seconde réellement
+  obtenues, avec la cadence de pointe) et si l'affichage de l'application est accéléré par la
+  carte graphique. Windows doit être réglé sur la bonne fréquence (Paramètres > Système >
+  Affichage > Affichage avancé). Le moteur d'affichage de l'application (Chromium) peut limiter
+  la cadence : la case « Fluidité maximale (avancé) » de la page « Système » retire cette limite
+  (au prochain démarrage). Décoche-la en cas de saccades ou de déchirures d'image. Je n'ai pas pu
+  essayer un écran à haute fréquence : envoie-moi la mesure avec et sans (« Copier la configuration »).
+
+3 octies) CONNEXIONS : CLÉS D'ACCÈS, « AVEC MON NAVIGATEUR », UBISOFT, ROCKSTAR, SUCCÈS
+-----------------------------------------------------------------------------------------
+CLÉS D'ACCÈS (PASSKEYS) : certains sites de connexion (Amazon, Microsoft…) ouvrent d'eux-mêmes la
+fenêtre de sécurité de Windows « Choisir une clé d'accès » (téléphone, clé de sécurité). Dans les
+fenêtres de connexion et de boutiques d'Omni Gaming, ce choix est maintenant bloqué : le site
+apprend que les clés d'accès ne sont pas disponibles et propose le mot de passe.
+- Case « Bloquer l'invite « Choisir une clé d'accès » de Windows » : « Options » > « Fenêtres de
+  connexion », cochée par défaut. Le changement s'applique à la prochaine page ouverte.
+- Décoche-la seulement si ton compte n'a PAS de mot de passe (clé d'accès uniquement) ; ou utilise
+  plutôt « avec mon navigateur » ci-dessous. Cela ne touche ni ton navigateur ni Windows.
+- Je n'ai pas pu l'essayer sur un vrai site : si l'invite apparaît encore, dis-moi sur quel site.
+
+GOG ET AMAZON « AVEC MON NAVIGATEUR » : sous le bouton de connexion de GOG et d'Amazon, le lien
+« Ça ne marche pas ? Me connecter avec mon navigateur » ouvre la page officielle de connexion dans
+ton navigateur habituel, où la vérification « Vérifiez que vous êtes humain » de GOG passe et où
+la clé d'accès ou le téléphone d'Amazon sont possibles.
+1) « Ouvrir la page dans mon navigateur » ; connecte-toi normalement.
+2) À la fin, la page peut sembler vide ou afficher une erreur : c'est normal.
+3) Copie l'adresse de cette dernière page (barre d'adresse) et colle-la dans Omni Gaming, puis
+   « Valider ». Seul le code contenu dans l'adresse est utilisé (il est confié à gogdl ou à Nile,
+   comme dans la connexion normale). Ton mot de passe n'est jamais vu.
+- Seules les pages officielles de connexion (GOG, Amazon) peuvent être
+  ouvertes ainsi.
+- Honnêtement : la vérification de GOG n'est PAS réparée dans la fenêtre intégrée (j'ai retiré
+  de l'identité du navigateur la mention « Electron » que le site voyait, sans garantie). Le
+  navigateur habituel est la solution fiable.
+
+UBISOFT CONNECT ET ROCKSTAR GAMES : MIS DE CÔTÉ DEPUIS LA 0.18. Il n'y a plus de connexion ni de fenêtre
+pour eux : leurs jeux installés sont détectés (voir 3 quater). Ce qui suit est l'historique des essais,
+gardé pour mémoire. Pourquoi : le site d'Ubisoft est protégé par DataDome, un système anti-robot
+qui refuse les fenêtres intégrées à une application (réponse 403, visible dans ton journal) ; le
+Social Club de Rockstar est retiré peu à peu (réponse 401). Les contourner reviendrait à
+déjouer une protection, ce que je ne fais pas. Si l'un d'eux ouvre un jour un accès officiel, je
+le rebrancherai.
+Historique des essais (0.14 à 0.17) :
+- Ubisoft : l'application lit les données de session que le site d'Ubisoft garde dans la fenêtre,
+  puis demande à « ubiservices » la liste des jeux du compte (jeux PC seulement). Ubisoft ne
+  documente pas cet accès, et les identifiants d'application qu'il utilise changent parfois :
+  si cela casse, journal.txt dit à quelle étape.
+- Rockstar : la fenêtre s'ouvre sur le Social Club (et non plus sur le Rockstar Games Launcher, qui
+  ne donnait pas de page de connexion exploitable) ; clique sur « Se connecter » dans la page. La
+  fenêtre est censée se fermer toute seule dès que la session est reconnue ; si elle reste ouverte,
+  ferme-la toi-même une fois connecté : l'application vérifie alors la session et écrit dans
+  journal.txt les NOMS (jamais les valeurs) des cookies trouvés et les requêtes de la fenêtre, pour
+  que je comprenne ce qui manque. Envoie-moi journal.txt dans ce cas.
+- Rockstar : la liste est lue sur le Social Club (jeux possédés, reconnus par un code interne que
+  l'application traduit en titre : GTA V, Red Dead Redemption 2…). Un jeu dont le code est
+  inconnu est ignoré, et son code est écrit dans journal.txt : envoie-le-moi pour que je l'ajoute.
+- Ubisoft : le formulaire affichait « Une erreur s'est produite lors de la tentative d'envoi de
+  votre requête ». Mon hypothèse : le site détecte le blocage de l'invite « clé d'accès » (voir
+  1) et refuse la requête. J'ai rendu ce blocage beaucoup plus discret et je l'ai retiré pour
+  Ubisoft et Rockstar. Si l'erreur revient, journal.txt contient maintenant les requêtes de la
+  fenêtre (adresse et code de réponse seulement) : envoie-le-moi.
+- Ubisoft et Rockstar (0.17) : si l'erreur persiste, fais un essai de connexion, ferme la fenêtre,
+  puis « Système » > « Copier le diagnostic » et colle le résultat dans un message : il contient
+  les requêtes refusées par le site (adresse et code de réponse seulement), sans mot de passe.
+- Comme pour EA et Battle.net : si la connexion réussit mais que la liste n'est pas lisible, la
+  page « Connexion » affiche « Dernier essai : … » au lieu de faire croire que tout va bien.
+
+XBOX : PAS DE CONNEXION AU COMPTE. Microsoft ne laisse lire l'historique d'un compte qu'aux applications
+enregistrées chez lui ; depuis 2024 une application personnelle doit en plus être rangée dans un compte
+Azure (carte bancaire demandée), et un développeur rapporte que l'accès Xbox Live reste refusé à ce
+type d'application. J'ai donc retiré la connexion plutôt que de te faire payer une carte pour rien.
+Ce qui reste, sans connexion : les jeux installés (dossiers « XboxGames » et applications Windows,
+voir 3 quater), lançables depuis Omni Gaming ; pochette et infos via la boutique de Steam si le
+même titre y existe ; temps de jeu compté quand tu lances le jeu DEPUIS Omni Gaming.
+Le service tiers OpenXBL (clé gratuite, 150 requêtes par heure) pourrait redonner l'historique et les
+succès, mais tes données Xbox passeraient par son serveur : je ne l'ai PAS mis en place.
+
+CE QUI EST POSSIBLE PAR LAUNCHER (temps de jeu, pochette, succès) :
+- Steam : temps de jeu et dernière partie du compte ; pochette et infos de la boutique Steam ;
+  succès à la demande (voir plus bas).
+- Xbox : seulement les jeux installés sur le PC (détection), sans temps de jeu du compte ni succès.
+- Epic, GOG, Amazon : pochette et infos quand le launcher les donne (liste du compte). Pas de
+  temps de jeu ni de succès : ces launchers ne proposent pas d'accès public à ces données.
+- EA, Ubisoft, Battle.net, Rockstar : la liste des jeux du compte, sans pochette ni temps de jeu
+  ni succès (pas d'accès public à ces données).
+- Pour tous les launchers sans pochette ou sans infos : « Récupérer les infos des jeux » cherche
+  le MÊME TITRE dans la boutique de Steam (voir 3 sexies). Le temps de jeu des autres launchers
+  est compté quand tu lances le jeu DEPUIS Omni Gaming (voir 3 sexies).
+- SUCCÈS STEAM : dans la fiche d'un jeu Steam, la zone « Succès » se remplit toute seule à
+  l'ouverture (un jeu à la fois, pour ne pas surcharger Steam) : une barre de progression, puis
+  la liste « Obtenus » (icône, nom, description, date) et « Non obtenus », comme dans Steam. Cela
+  marche si tu es connecté à Steam dans l'application (page « Connexion »), ou si ton profil Steam
+  est public (« Détails des jeux » public). Si Steam ne répond pas, un message l'explique avec
+  « Réessayer ». Un jeu qui n'a pas de succès n'affiche pas la zone. Le résultat est gardé dans ta
+  bibliothèque et relu au plus une fois par jour (ou avec « Actualiser les succès »). La liste est
+  limitée aux 400 premiers succès pour les jeux qui en ont beaucoup (les totaux restent exacts).
+
+
+3 sexies) SYSTÈME, SAUVEGARDE ET INFORMATIONS DES JEUX
+------------------------------------------------------
+PAGE « SYSTÈME » : elle affiche ton système (Windows et version), ton processeur, ta
+mémoire (quantité et vitesse), ta carte graphique (mémoire vidéo et pilote), ton écran
+(résolution réelle, échelle), ta carte mère et tes disques. C'est une LECTURE SEULE
+(PowerShell sous Windows). Le nom de l'ordinateur, ton nom d'utilisateur, les numéros de
+série, les adresses réseau ne sont jamais lus. Le bouton « Copier la configuration » met
+le tout en texte, à coller dans un message ou sur un forum. Si la lecture échoue, la page
+affiche ce qu'elle sait et le dit.
+- MÉMOIRE VIDÉO : la valeur donnée par Windows (« AdapterRAM ») s'arrête à 4 Go, même pour
+  une carte de 8 ou 24 Go. Omni Gaming lit donc la vraie valeur ailleurs : d'abord
+  nvidia-smi (cartes NVIDIA, s'il est installé avec le pilote), sinon le registre des pilotes
+  d'affichage (valeur sur 64 bits, pour NVIDIA, AMD et Intel). Si aucune des deux ne répond,
+  la page écrit « 4 Go ou plus » plutôt qu'un chiffre faux.
+- MÉMOIRE (RAM) : la page affiche la vitesse RÉELLEMENT utilisée par les barrettes
+  (« ConfiguredClockSpeed »), et non la vitesse de base de la norme (4800 en DDR5), ainsi que
+  le type (DDR4 / DDR5). Elle la compare à la vitesse annoncée par la barrette : plus rapide =
+  « profil XMP / EXPO actif » ; plus lente = « profil XMP / EXPO peut-être non activé dans le
+  BIOS ». Windows ne dit pas « XMP actif » : c'est donc une déduction, indiquée comme telle
+  (« probablement actif » quand la vitesse dépasse seulement celle de la norme).
+
+SAUVEGARDE ET TRANSFERT (« Options » > « Sauvegarde et transfert ») : « Exporter… » crée un
+fichier .zip dans le dossier de ton choix (par défaut : le Bureau). Son nom est
+« Omni Gaming JJ-MM-AAAA-HH-MM.zip » (jour-mois-année-heure-minute). Tu coches ce que tu veux
+y mettre :
+- Paramètres généraux : thème et cases d'« Options ».
+- Paramètres des jeux : favoris, notes, tes modifications d'infos, fichier à lancer et options.
+- Temps de jeu et historique : heures jouées et dernière partie.
+- Connexion aux boutiques : sessions Epic, GOG, Amazon et clé API Steam. DÉCOCHÉ d'office :
+  ce fichier donne accès à tes comptes, ne le partage jamais ; l'application te le redit
+  avant d'écrire. Les sessions des sites (Steam, Battle.net, EA, boutiques) ne se transportent
+  pas : il faudra s'y reconnecter. Même pour Epic, GOG et Amazon, une session peut ne plus
+  marcher sur un autre PC ; reconnecte-toi alors.
+- Jeux installés et bibliothèque : ta liste de jeux et leurs infos (ils sont ajoutés « pas
+  installés » et redétectés à la synchronisation suivante).
+- Jeux ajoutés à la main : les jeux que tu as ajoutés toi-même, avec leur .exe.
+- Versions Wine / Proton : sans objet sous Windows (case grisée).
+- Catégories personnalisées : les catégories que tu as données à tes jeux.
+« Importer… » ouvre une sauvegarde et te laisse choisir ce que tu reprends. RIEN N'EST
+SUPPRIMÉ : les jeux absents sont ajoutés (si tu coches « Jeux installés et bibliothèque »),
+les jeux déjà présents reçoivent les infos de la sauvegarde, les heures de jeu gardent la
+plus grande des deux valeurs. Une sauvegarde d'une version plus récente, abîmée, ou qui n'est
+pas d'Omni Gaming est refusée avec un message clair sans rien modifier.
+
+INFOS DES JEUX, ET TES MODIFICATIONS : deux couches séparées. Les infos qui viennent des boutiques
+(genres, description, date, développeurs…) sont l'« original » : elles se mettent à jour à
+chaque synchronisation. Ce que TU modifies à la main est gardé à part et n'est JAMAIS écrasé.
+Dans la fenêtre de modification, « Rétablir les infos d'origine » supprime tes changements et
+fait revenir l'original. Tes anciennes modifications sont reconnues et conservées.
+
+INFOS ET TEMPS DE JEU DES JEUX HORS STEAM :
+- Infos : pour un jeu Epic, GOG, EA… Omni Gaming cherche le MÊME TITRE dans la boutique de
+  Steam (genres, description, image) et ne l'utilise que si le titre est exactement le même
+  (accents et majuscules mis à part). Il ne devine jamais : un titre un peu différent n'est
+  pas relié, et l'information reste celle du launcher d'origine.
+- Temps de jeu : Steam donne ses heures lui-même. Pour les autres, quand tu lances un jeu
+  DEPUIS Omni Gaming, il regarde toutes les 30 secondes environ (lecture seule de la liste
+  des programmes en cours) si le .exe du jeu tourne, et ajoute le temps passé à la fiche
+  quand il se ferme (au moins 1 minute). LIMITES : il faut que le fichier .exe du jeu soit
+  connu ; un jeu lancé directement depuis son launcher n'est pas compté ; si le programme
+  porte un autre nom que celui prévu, rien n'est compté (une ligne dans journal.txt le dit).
+
+
+4) PAS ENCORE DISPONIBLE (prévu dans les prochaines versions)
+-------------------------------------------------------------
+- Le temps de jeu, les succès et les pochettes de tous les launchers sans accès public (Epic,
+  GOG, Amazon, EA, Ubisoft, Battle.net, Rockstar) : je n'en connais pas de source officielle.
+  Pour GOG, le composant Comet (succès) fait partie des pistes ci-dessous.
+- L'overlay Epic (EOS Overlay) et Comet (succès et multijoueur GOG), installés par défaut.
+- gogdl 1.4.0 et les nouvelles versions de Heroic 3.0.0 : à valider avant de les adopter.
+- Installer et désinstaller depuis Omni Gaming les jeux GOG et Amazon (pour l'instant,
+  « Installer » ouvre GOG Galaxy ou Amazon Games).
+- Riot et les launchers non listés (ajout à la main ou import CSV).
+- Compatibilité Linux (ProtonDB).
+
+CE QUE JE N'AI PAS PU ESSAYER (envoie-moi journal.txt si quelque chose ne va pas) :
+- Les boutiques dans la fenêtre (l'affichage a été testé avec de faux composants, pas dans un
+  vrai Electron) : si une boutique reste blanche ou se place mal, dis-le moi.
+- La lecture de la liste EA par le nouveau service (voir 3 quinquies) : la requête vient de
+  l'extension EA de GOG Galaxy, mais EA n'est pas joignable depuis mon environnement. Teste
+  « Connexion » > EA > « Synchroniser » et envoie-moi journal.txt s'il y a un message d'erreur.
+- Le mode console sur un vrai PC (testé ici dans un vrai navigateur avec une manette simulée,
+  des écrans de 720p à 4K, en paysage et en portrait) : plein écran réel, zoom de la fenêtre,
+  vraie manette. Si une touche ne répond pas ou si l'affichage est mal calé sur ta télé, dis-moi
+  quel écran et quelle manette.
+- La mémoire vidéo et la vitesse de la RAM sur ton PC (voir 3 sexies) : envoie-moi la page
+  « Système » (« Copier la configuration ») si une valeur reste fausse.
+- La page « Système » et l'export / import sur ton vrai PC (testés ici avec de fausses réponses
+  Windows et de faux dossiers) : si une valeur est fausse ou absente, envoie-moi journal.txt.
+- La fabrication du .exe (voir 1).
+- Les connexions Battle.net et EA : je n'ai pas pu me connecter à ces services d'ici. Le
+  format des réponses est supposé (il est lu avec tolérance et noté dans journal.txt). EA est le
+  plus incertain : s'il échoue, le message l'explique et rien d'autre n'est touché.
+- La détection de Rockstar et d'EA par le registre (je n'ai pas vu les vraies clés).
+- La détection sur un vrai PC Windows (voir 3 quater) : elle a été confirmée chez toi pour
+  GOG, Ubisoft, EA, Battle.net et Xbox ; Rockstar est nouveau.
+- La connexion GOG et la lecture de ta liste de jeux GOG : les outils répondent bien,
+  mais les serveurs de GOG et d'Amazon ne sont pas joignables depuis mon environnement.
+- La connexion Amazon et la lecture de la bibliothèque Nile (format du fichier non
+  vérifié avec un vrai compte), et le lien « amazon-games:// » utilisé pour lancer ou
+  installer un jeu Amazon (s'il ne fait rien, dis-le moi : j'essaierai autre chose).
+- Les fenêtres de connexion de GOG, d'Amazon, de Battle.net et d'EA (elles ressemblent à celle
+  d'Epic, mais ces sites peuvent demander une vérification supplémentaire).
+- NOUVEAU DANS LA 0.18, non essayé sur ton PC : le téléchargement d'Electron par « Demarrer.bat » ;
+  la reprise automatique quand Steam demande de ralentir (testée avec de fausses réponses de Steam) ;
+  le comportement de « Désactiver la synchronisation verticale » sur tes trois écrans ; l'ouverture du
+  launcher Epic au clic sur « Installer » (le lien est le même que pour les autres versions).
+- NOUVEAU DANS LES VERSIONS PRÉCÉDENTES, rien de tout cela n'a pu être essayé avec de vrais comptes (mes
+  tests utilisent de faux services) : la conservation des sessions 30 jours (Battle.net, Steam…) ;
+  la connexion Rockstar depuis le Social Club ; la correction Ubisoft ; le chargement automatique
+  des succès Steam et leur liste ; la suppression de la connexion Xbox. Les essais précédents
+  restent à confirmer : le blocage de l'invite « clé d'accès » ; la connexion GOG / Amazon « avec
+  mon navigateur » ; la liste des jeux Ubisoft et Rockstar ; la mesure de fluidité sur un écran à
+  très haute fréquence ; la taille du mode console sur ta télé. Ubisoft et Rockstar sont des
+  ESSAIS : chaque étape écrit une ligne dans journal.txt (jamais de jeton ni de mot de passe).
+  S'il y a un message d'erreur, envoie-moi journal.txt.
+
+
+5) TES DONNÉES
+--------------
+Tout reste sur ton ordinateur. Dans « Options », le bouton « Ouvrir le
+dossier des données » t'y emmène. Tu y trouves :
+  bibliotheque.json   ta bibliothèque (une copie .bak est faite automatiquement)
+  reglages.json       tes réglages (la clé API Steam y est stockée : ne la partage pas)
+  journal.txt         le journal des erreurs
+Ce dossier s'appelle « Ma Ludotheque » chez toi (dans %APPDATA%) : il a gardé son nom d'avant le
+changement de nom (0.16), pour que rien ne soit perdu. Ne le renomme pas.
+Les sessions Epic (Legendary), GOG (gogdl) et Amazon (Nile) sont rangées à part, dans
+les dossiers « legendary », « gog » et « nile » à côté de « donnees » : tu peux donc
+m'envoyer journal.txt sans risque. Ne partage jamais ces dossiers. (Les sessions des fenêtres
+de connexion et de boutiques — Steam, Battle.net, EA, Ubisoft, Rockstar… — sont gardées par
+l'application elle-même, comme dans un navigateur, et sont effacées par « Se déconnecter ».)
+Hors de ce dossier, Omni Gaming n'écrit plus rien (depuis la 0.18, il n'écrit plus dans le
+launcher Epic), sauf le petit fichier « maj-electron.txt » à côté de « Demarrer.bat », qui n'existe
+que le temps d'une mise à jour d'Electron que tu as demandée.
+Il lit aussi, sans les modifier, les fichiers où Steam et Epic notent leurs jeux
+installés et l'avancement des téléchargements, ainsi que le registre de Windows et les
+dossiers des autres launchers pour détecter leurs jeux (voir 3 quater).
+Pour tout sauvegarder, copie simplement ce dossier, ou utilise « Options » > « Sauvegarde et
+transfert » (voir 3 sexies), qui range ce que tu choisis dans un seul fichier .zip.
+
+METTRE À JOUR L'APPLICATION : il n'y a pas de mise à jour automatique (elle demanderait un
+programme signé et un serveur de mises à jour : ce n'est pas prévu). Quand je te donne une
+nouvelle version :
+  - Version Demarrer.bat : dézippe la nouvelle version, ferme Omni Gaming, puis remplace le
+    dossier du programme par le nouveau (ou dézippe par-dessus l'ancien, en acceptant de
+    remplacer les fichiers). Tes données (dossier « donnees », « legendary », « gog », « nile »)
+    ne sont pas dans le programme : elles sont conservées.
+  - Version .exe : ferme Omni Gaming, remplace l'ancien .exe portable par le nouveau, ou lance
+    le nouvel installateur par-dessus l'ancien (il garde tes données).
+  Avant une grosse mise à jour, tu peux faire un export dans « Options » > « Sauvegarde et
+  transfert » : c'est une copie de sûreté de plus.
+
+
+6) SI QUELQUE CHOSE NE MARCHE PAS
+---------------------------------
+- Copie le message d'erreur affiché dans la fenêtre noire, ou le contenu de
+  journal.txt, et envoie-le moi : je corrige.
+- Dans l'application, F12 ouvre les outils de diagnostic : l'onglet « Console »
+  montre les erreurs éventuelles.
+

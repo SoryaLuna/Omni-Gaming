@@ -1,0 +1,750 @@
+'use strict';
+// Boutiques affichées dans la fenêtre de l'application (comme dans Heroic) : chaque boutique est une vraie page web
+// dans une vue séparée posée sur la zone de la page « Boutiques », avec sa propre session de connexion (cookies à part),
+// sans accès à Omni Gaming ni à Node. Seul https est permis ; rien n'est téléchargé ; aucune permission n'est accordée.
+// Les dépendances d'Electron sont passées en paramètre (voir main.js) pour pouvoir tester sans Electron.
+const shops = require('./core/shops');
+const adblock = require('./core/adblock');
+const discordCore = require('./core/discordpage');
+const storageDiag = require('./core/storagediag');
+
+const NAV_ACTIONS = ['back', 'forward', 'reload', 'stop', 'home', 'browser'];
+const FLUSH_AFTER_MS = 4000;   // après un chargement ou un changement de page, la connexion est écrite sur le disque 4 s plus tard (Discord la garde dans le stockage de la page)
+
+// Discord (page web) garde sa connexion dans le stockage de la page (« token »). Deux faits, tirés du journal d'un testeur (0.30) et de la page de Discord :
+//  - Elle l'EFFACE de ce stockage dès qu'elle croit que les outils de développement sont ouverts (elle compare la taille de la fenêtre et celle de la
+//    page : au-delà de 160 pixels d'écart, c'est « ouvert »). Dans Omni Gaming la page est plus petite que la fenêtre (menu à gauche) : Discord se
+//    trompait, effaçait sa connexion, et ne la remettait qu'à la fermeture. Le petit script discord-preload.js rend à la page une taille de fenêtre
+//    égale à la sienne : la connexion reste dans le stockage, donc sur le disque (même si le programme est tué).
+//  - Elle ne remet sa connexion qu'au « beforeunload » VRAI (event.isTrusted) : un événement fabriqué par un script est ignoré. C'est pourquoi
+//    l'ancien envoi d'un faux « beforeunload » (0.29 / 0.30) ne servait à rien. Avant de quitter, on ferme donc la page pour de vrai (navigation vers
+//    une page vide), puis on écrit le stockage sur le disque.
+// La connexion est-elle dans le stockage de la page ? Réponse « vrai / faux / inconnu » SEULEMENT : la valeur
+// ne quitte jamais la page. (Discord retire « localStorage » de sa propre page : on lit celui d'un cadre vide du même site, qui partage le même stockage.)
+const TOKEN_PRESENT_JS = '(function(){try{var f=document.createElement("iframe");f.style.display="none";document.body.appendChild(f);var v=f.contentWindow.localStorage.getItem("token");f.parentNode.removeChild(f);return v!==null&&v!==undefined&&String(v).length>0;}catch(e){return null;}})()';
+const DISCORD_NOTE_DELAY_MS = 8000;
+const SAVE_LOGIN_EVERY_MS = 5 * 60 * 1000;
+const UNLOAD_WAIT_MS = 1200;       // fermeture « pour de vrai » de la page de Discord avant de quitter : on attend 1,2 s au plus
+const DIAG_PREFIX = '[omni-diag] ';
+// Secours si le script de démarrage n'a pas pu s'exécuter : même correction de taille, appliquée dès que le document est prêt.
+const PAGE_SIZE_FIX_JS = '(function(){try{["Width","Height"].forEach(function(k){Object.defineProperty(window,"outer"+k,{configurable:true,enumerable:true,get:function(){return window["inner"+k];},set:function(){}});});}catch(e){}return true;})()';
+
+// Ligne de mesure écrite par discord-preload.js (« [omni-diag] gdm ok {...} ») -> phrase pour le journal. Rien d'autre n'est accepté.
+function describeDiag(text) {
+  const t = String(text == null ? '' : text);
+  if (!t.startsWith(DIAG_PREFIX)) return null;
+  const m = /^(win|gdm call|gdm ok|gdm error|gdm ended|gdm state|gdm level|gdm send|gdm devices) (\{.*\})$/.exec(t.slice(DIAG_PREFIX.length));
+  if (!m) return null;
+  let o;
+  try { o = JSON.parse(m[2]); } catch (e) { return null; }
+  if (!o || typeof o !== 'object') return null;
+  const n = v => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : '?');
+  const w = v => String(v == null ? '' : v).replace(/[^A-Za-z0-9 _.:,()\-]/g, '').slice(0, 100);
+  if (m[1] === 'win') return { kind: 'win', text: 'Discord : écart de taille vu par la page entre la fenêtre et la page : ' + n(o.w) + ' × ' + n(o.h) + ' px (Discord croit « outils de développement ouverts » au-delà de 160 : ' + (n(o.w) > 160 || n(o.h) > 160 ? 'sans la correction d\'Omni, la connexion aurait été effacée' : 'pas de risque') + ').' };
+  const seen = o2 => (o2.vis ? ' ; page ' + (o2.vis === 'visible' ? 'visible' : 'CACHÉE') + (o2.foc === true ? ', au premier plan' : o2.foc === false ? ', sans le focus' : '') : '');
+  // Quel essai (0.32) : A = la demande telle quelle ; B = sans les options « sans écho » ; C = sans le son ; R (0.34) = avec le son, autre méthode de capture.
+  const stage = v => (v === 'B' ? ', essai sans les options « sans écho »' : v === 'C' ? ', essai SANS le son' : v === 'R' ? ', nouvel essai avec le son (autre méthode)' : '');
+  const keys = v => String(v == null ? '' : v).replace(/[^A-Za-z,:]/g, '').slice(0, 120);
+  if (m[1] === 'gdm call') return { kind: 'call', text: 'Discord : partage d\'écran, la page demande le flux (demande ' + w(o.want) + (keys(o.ak) ? ', options du son : ' + keys(o.ak) : '') + (Number(o.strip) === 1 ? ' ; Omni retire les options « sans écho »' : '') + ')' + seen(o) + '.' };
+  if (m[1] === 'gdm ok') return { kind: 'ok', audio: Number(o.a) > 0, wantsAudio: /a[o1]$/.test(String(o.want || '')), text: 'Discord : partage d\'écran, la page a reçu le flux (demande ' + w(o.want) + stage(o.st) + ', vidéo : ' + n(o.v) + ', son : ' + n(o.a) + ', ' + n(o.w) + '×' + n(o.h) + ', ' + n(o.fps) + ' images/s, type « ' + w(o.surface) + ' »' + (n(o.a) > 0 && o.al ? ', piste son « ' + w(o.al) + ' »' + (Number(o.am) === 1 ? ' muette' : '') : '') + ')' + seen(o) + '.' };
+  if (m[1] === 'gdm error') return { kind: 'error', wantsAudio: /a[o1]$/.test(String(o.want || '')), retry: Number(o.retry) === 1, text: 'Discord : partage d\'écran, la page a reçu une ERREUR (demande ' + w(o.want) + stage(o.st) + ') : ' + w(o.name) + ' — ' + w(o.msg) + '.' };
+  if (m[1] === 'gdm ended') return { kind: 'ended', text: 'Discord : partage d\'écran, la piste « ' + w(o.kind) + ' » s\'est arrêtée au bout de ' + n(o.after) + ' s.' };
+  // 0.33 : où le son se perd-il ? niveau reçu de l'ordinateur (0 à 1000, silence = 0), piste branchée par la page, octets de son envoyés.
+  if (m[1] === 'gdm level') {
+    if (o.err) return { kind: 'level', text: 'Discord : partage d\'écran, mesure du son impossible (' + w(o.err) + ').' };
+    if (o.peak === undefined) return { kind: 'level', text: 'Discord : partage d\'écran, mesure du son impossible (piste « ' + w(o.live) + ' »).' };
+    return { kind: 'level', peak: n(o.peak), text: 'Discord : partage d\'écran, niveau du son de l\'ordinateur reçu (' + (Number(o.t) >= 10 ? 'vers 10 s' : 'au début') + ') : crête ' + n(o.peak) + ' sur 1000, moyenne ' + n(o.avg) + ' (' + n(o.n) + ' mesures, piste « ' + w(o.live) + ' »)' + (n(o.peak) === 0 ? ' : SILENCE reçu (rien ne jouait, ou le son n\'arrive pas)' : '') + '.' };
+  }
+  // 0.33.1 : sorties son vues par la page quand le son de l'ordinateur n'a pas pu démarrer (d = sortie par défaut de Windows, c = sortie « communications »).
+  if (m[1] === 'gdm devices') {
+    const outs = Array.isArray(o.out) ? o.out.slice(0, 6) : [];
+    const one = x => ((x && x.d === 'd') ? 'PAR DÉFAUT' : (x && x.d === 'c') ? 'communications' : 'autre') + ' « ' + w(x && x.l) + ' »';
+    return { kind: 'devices', text: 'Discord : partage d\'écran, sorties son vues par la page : ' + n(o.n) + (outs.length ? ' (' + outs.map(one).join(' ; ') + ')' : ' (noms cachés par Windows ou par la page)') + ', entrées (micros) : ' + n(o.i) + '.' };
+  }
+  if (m[1] === 'gdm send') {
+    if (o.ev) return { kind: 'send', text: 'Discord : partage d\'écran, la page a branché la piste son sur une connexion (' + w(o.ev) + (Number(o.sender) === 1 ? '' : ', sans émetteur lisible') + ').' };
+    return { kind: 'send', bytes: n(o.bytes), text: 'Discord : partage d\'écran, son envoyé vers Discord ' + n(o.after) + ' s plus tard : ' + n(o.bytes) + ' octets, ' + n(o.packets) + ' paquets' + (n(o.bytes) <= 0 ? ' (RIEN n\'est envoyé)' : '') + '.' };
+  }
+  return { kind: 'state', text: 'Discord : partage d\'écran, ' + n(o.after) + ' s après le début : piste vidéo « ' + w(o.v) + ' »' + (o.muted === true ? ' (sans image reçue)' : '') + ', piste son « ' + w(o.a) + ' »' + (Number(o.am) === 1 ? ' (muette : aucun son reçu pour l\'instant)' : '') + '.' };
+}
+
+// Lignes que la page de Discord écrit elle-même dans sa console au sujet de la voix et du partage (état de la connexion, erreurs du flux) :
+// seulement celles qui parlent de ces sujets, sans adresses, sans nombres longs ni suites de lettres longues (identifiants, jetons), 110 signes au plus.
+const PAGE_LOG_TOPIC = /rtc|voice|stream|screen ?share|go ?live|display ?media|capture|\b(?:ice|dtls|sdp)\b/i;
+function describePageLog(text, level) {
+  let t = String(text == null ? '' : text);
+  if (t.startsWith(DIAG_PREFIX) || !PAGE_LOG_TOPIC.test(t) || /token|authorization|password|cookie/i.test(t)) return null;
+  t = t.replace(/https?:\/\/([^\/\s:?#]+)[^\s]*/gi, '$1')
+    .replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, 'x.x.x.x')
+    .replace(/[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){3,7}/gi, 'ipv6')
+    .replace(/[A-Za-z0-9_+\/=-]{16,}/g, '…')
+    .replace(/\d{6,}/g, '#')
+    .replace(/%c/g, '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110);
+  if (!t) return null;
+  const lv = level === 3 || level === 'error' ? 'erreur' : (level === 2 || level === 'warning' ? 'avertissement' : '');
+  return 'Discord (page' + (lv ? ', ' + lv : '') + ') : ' + t;
+}
+
+// Où en est la page de Discord, en un mot (début du chemin seulement, jamais l'adresse entière) : pour comprendre d'après le journal si elle est
+// connectée ou revenue sur l'écran de connexion.
+function discordPageKind(url) {
+  let seg = '';
+  try { seg = String(new URL(String(url)).pathname.split('/')[1] || ''); } catch (e) { return 'illisible'; }
+  if (seg === 'login' || seg === 'register') return 'sur l\'écran de connexion (non connectée)';
+  if (seg === 'channels' || seg === 'app' || seg === 'activity' || seg === 'discovery') return 'connectée (' + seg + ')';
+  return /^[a-z-]{1,20}$/.test(seg) ? 'sur « /' + seg + ' »' : 'sur la page d\'accueil';
+}
+const SAVE_LOGIN_SETTLE_MS = 250;   // la page écrit le stockage, puis le moteur le transmet : on lui laisse ce court instant avant l'écriture sur disque
+
+// Écrit sur le disque les cookies et le stockage de la page d'une session (rien ne se perd si le programme se ferme juste après).
+async function flushSession(ses) {
+  try {
+    if (!ses) return;
+    if (typeof ses.flushStorageData === 'function') ses.flushStorageData();
+    if (ses.cookies && typeof ses.cookies.flushStore === 'function') await ses.cookies.flushStore();
+  } catch (e) { /* sans gravité : la prochaine écriture suivra */ }
+}
+
+function isHttps(url) {
+  try { return new URL(String(url)).protocol === 'https:'; } catch (e) { return false; }
+}
+
+// La page doit se présenter comme un navigateur ordinaire : certains sites refusent un agent « Electron ».
+function browserAgent(ua) {
+  return String(ua || '').replace(/\s?Electron\/\S+/i, '').replace(/\s?(?:ma-ludotheque|omni-?gaming)\/\S+/i, '').trim();
+}
+
+// Erreurs réseau passagères (connexion coupée, délai, protocole) : la page est rechargée une fois toute seule.
+const TRANSIENT = new Set([-7, -100, -101, -102, -103, -104, -105, -106, -109, -118, -324, -337, -355]);
+
+// La page appartient-elle au site de cette boutique (https, même domaine ou sous-domaine) ?
+function sameSite(shop, url) {
+  if (!isHttps(url)) return false;
+  let host;
+  try { host = new URL(String(url)).hostname; } catch (e) { return false; }
+  let home;
+  try { home = new URL(shop.home).hostname; } catch (e) { return false; }
+  return host === home || host.endsWith('.' + home);
+}
+
+// Le micro (« media » en audio seulement) pour la boutique qui le demande dans sa définition ; tout le reste est refusé.
+function micAllowed(allowMic, shop, perm, url, types) {
+  if (!allowMic || perm !== 'media' || !sameSite(shop, url)) return false;
+  const list = Array.isArray(types) ? types : [];
+  return list.every(t => t === 'audio' || t === 'unknown');
+}
+
+// Permissions de la page Discord, selon les interrupteurs de la page (micro, sortie audio, partage d'écran) : le micro (« media » en audio
+// seulement) si « Accès micro » est actif, le choix de la sortie audio (« speaker-selection ») si « Accès sortie audio » est actif, et la capture
+// d'écran (« display-capture ») si « Partage d'écran » est actif. Seulement pour une page https du site de Discord ; tout le reste (caméra,
+// notifications…) reste refusé. Pour le partage d'écran, le choix de la source se fait dans Omni Gaming, jamais dans la page.
+function discordAllowed(prefs, shop, perm, url, types) {
+  const p = discordCore.cleanPrefs(prefs);
+  if (perm === 'media') return micAllowed(p.mic, shop, perm, url, types);
+  if (perm === 'speaker-selection') return p.audio && micAllowed(true, shop, 'media', url, ['audio']);
+  if (perm === 'display-capture') return p.screen && sameSite(shop, url);
+  return false;
+}
+
+function cleanRect(r) {
+  const n = v => Math.max(0, Math.min(20000, Math.round(Number(v) || 0)));
+  const o = r && typeof r === 'object' ? r : {};
+  return { x: n(o.x), y: n(o.y), width: n(o.width), height: n(o.height) };
+}
+
+// deps : { WebContentsView, session, getWindow, openExternal(url), emit(channel, payload), log }
+function createShopView(deps) {
+  const d = deps || {};
+  const log = d.log || (() => {});
+  const emit = d.emit || (() => {});
+  const views = new Map();   // id de boutique -> { view, loaded }
+  let discordNow = null;     // réglages Discord (micro, sortie audio, zoom) ; lus dans les réglages de l'utilisateur au premier besoin
+  const discordPrefs = () => {
+    if (!discordNow) discordNow = discordCore.cleanPrefs(typeof d.getDiscordPrefs === 'function' ? d.getDiscordPrefs() : null);
+    return discordNow;
+  };
+  let current = null;        // id de la boutique affichée
+  let parked = false;        // vue de Discord poussée hors de l'écran pendant le choix du partage d'écran (voir park)
+  let rect = { x: 0, y: 0, width: 0, height: 0 };
+
+  // ---- Partage d'écran (Discord) ----
+  // La page demande « getDisplayMedia » : on liste les écrans et fenêtres, on envoie la liste à la fenêtre d'Omni (qui montre son propre choix),
+  // puis on répond à la page avec la source choisie. Rien n'est capturé avant ce choix. Le son de l'ordinateur ne se capte qu'en entier
+  // (« loopback », Windows) : il contient donc aussi la voix des autres dans Discord.
+  const PICK_TIMEOUT_MS = Number.isFinite(d.screenPickTimeoutMs) ? d.screenPickTimeoutMs : 120000;
+  let pick = null;      // demande en attente : { token, callback, sources, timer, answerTimer }
+  let pickSeq = 0;
+  let audioFailed = false;   // le dernier partage AVEC le son a échoué côté page : la case « son » est décochée la fois suivante
+  let lastShare = null;      // dernier partage lancé AVEC le son : { src, at, retried, used } ; sert à le relancer sans le son s'il échoue (0.32)
+  const RETRY_WINDOW_MS = Number.isFinite(d.screenRetryWindowMs) ? d.screenRetryWindowMs : 10000;
+  // Son de l'ordinateur (0.34). Windows sait capter le son de deux façons :
+  //  - « loopback » : toute la sortie son de la carte audio par défaut. Échoue (« Could not start audio source ») sur certains casques / cartes qui
+  //    annoncent un son surround (7.1) : Chromium ouvre alors la capture en stéréo et Windows la refuse ;
+  //  - « loopbackWithoutChrome » : le son de toutes les applications SAUF celui d'Omni Gaming (donc sans la voix des autres dans Discord : pas d'écho
+  //    chez ceux qui regardent). Windows convertit lui-même le format, donc le surround ne gêne pas. Demande Windows 11 (build 20348 et plus).
+  // On essaie d'abord la méthode par application quand Windows la permet, puis la sortie entière, puis (en dernier) le partage sans le son.
+  const winBuild = Number.isFinite(d.winBuild) ? d.winBuild : 0;   // 10.0.22631 -> 22631 ; 0 = inconnu
+  const AUDIO_PROCESS = 'loopbackWithoutChrome';
+  const AUDIO_DEVICE = 'loopback';
+  const audioModes = () => ((d.platform || process.platform) !== 'win32' ? [] : (winBuild >= 20348 ? [AUDIO_PROCESS, AUDIO_DEVICE] : [AUDIO_DEVICE]));
+  const modeName = m => (m === AUDIO_PROCESS ? 'son des applications sans celui d\'Omni' : 'toute la sortie son');
+  // Ce que la page répond à sa demande (voir discord-preload.js) : sert à décocher le son après un échec, et le journal le raconte.
+  // Son de l'ordinateur impossible (0.32) : la page garde sa demande en attente quelques secondes (info.retry) ; Omni lui redonne alors un geste
+  // de l'utilisateur (executeJavaScript avec « userGesture ») pour qu'elle relance le même partage SANS le son. Le choix de l'écran n'est pas reposé.
+  function screenNote(info, wc) {
+    if (!info) return;
+    const soon = !!lastShare && !lastShare.retried && Date.now() - lastShare.at < RETRY_WINDOW_MS;
+    const canRetry = info.kind === 'error' && info.retry && soon && wc && typeof wc.executeJavaScript === 'function';
+    // Une autre méthode de capture du son reste à essayer ? (0.34) Dans ce cas l'échec n'est pas encore définitif.
+    const nextMode = canRetry && Array.isArray(lastShare.modes) ? lastShare.modes[lastShare.idx + 1] : '';
+    if (info.kind === 'error' && info.wantsAudio && !nextMode && !audioFailed) { audioFailed = true; log('Discord : le partage avec le son de l\'ordinateur a échoué : la case « son » sera décochée la prochaine fois.'); }
+    if (canRetry && nextMode) {
+      const before = lastShare.modes[lastShare.idx];
+      lastShare.idx++;
+      lastShare.again = true;
+      lastShare.at = Date.now();
+      log('Discord : la méthode « ' + modeName(before) + ' » n\'a pas démarré : nouvel essai du son avec la méthode « ' + modeName(nextMode) + ' » (même écran ou fenêtre).');
+      try { Promise.resolve(wc.executeJavaScript('(function(){try{if(window.__omniRetry)window.__omniRetry(true);}catch(e){}})()', true)).catch(() => {}); } catch (e) { /* page fermée */ }
+    } else if (canRetry) {
+      lastShare.retried = true;
+      lastShare.again = false;
+      lastShare.at = Date.now();
+      log('Discord : le son de l\'ordinateur n\'a pas démarré : nouvel essai du partage sans le son (même écran ou fenêtre).');
+      try { Promise.resolve(wc.executeJavaScript('(function(){try{if(window.__omniRetry)window.__omniRetry();}catch(e){}})()', true)).catch(() => {}); } catch (e) { /* page fermée */ }
+    }
+    if (info.kind === 'ok') {
+      if (info.audio) {
+        audioFailed = false;
+        if (lastShare && Array.isArray(lastShare.modes) && lastShare.modes[lastShare.idx]) log('Discord : le son de l\'ordinateur est partagé (méthode « ' + modeName(lastShare.modes[lastShare.idx]) + ' »).');
+      }
+      if (!lastShare || !lastShare.retried) lastShare = null;
+    }
+  }
+  // Nouvelle demande de la page, avec le son, juste après l'échec d'une méthode : on répond tout de suite avec la méthode suivante, même source.
+  function retryWithNextMode(callback) {
+    const prev = lastShare;
+    prev.again = false;
+    const mode = prev.modes[prev.idx];
+    try {
+      callback({ video: prev.src, audio: mode });
+      prev.at = Date.now();
+      log('Discord : partage d\'écran relancé avec le son (méthode « ' + modeName(mode) + ' »).');
+    } catch (e) {
+      log('Discord : nouvel essai du son impossible (' + clipName(e && e.message || e) + ') : partage sans le son.');
+      lastShare = { src: prev.src, at: Date.now(), retried: true, modes: [], idx: 0 };
+      try { callback({ video: prev.src }); lastShare = null; } catch (e2) { refuse(callback); }
+    }
+  }
+  // Nouvelle demande de la page juste après un échec du son : on répond tout de suite, sans le son, avec la même source.
+  function retryWithoutSound(callback) {
+    const prev = lastShare;
+    lastShare = null;
+    try {
+      callback({ video: prev.src });
+      log('Discord : partage d\'écran relancé SANS le son de l\'ordinateur.');
+      try { emit('screenpick', { notice: 'Le son de l\'ordinateur n\'a pas pu être partagé (Windows ou le pilote audio l\'a refusé, même avec la deuxième méthode). L\'image est partagée sans le son. Si ton casque est réglé en surround (7.1), essaie le mode stéréo dans les réglages de son de Windows ; le détail est dans le journal.' }); } catch (e) { /* fenêtre en fermeture */ }
+    } catch (e) { log('Discord : nouvel essai sans le son impossible (' + clipName(e && e.message || e) + ').'); refuse(callback); }
+  }
+  const clipName = t => String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  function refuse(callback) { try { callback({}); } catch (e) { try { callback(null); } catch (e2) { /* déjà répondu */ } } }
+  function endPick(reason) {
+    if (!pick) return;
+    const p = pick; pick = null;
+    clearTimeout(p.timer);
+    clearTimeout(p.answerTimer);
+    refuse(p.callback);
+    log('Discord : partage d\'écran ' + (reason || 'annulé') + '.');
+    try { emit('screenpick', { token: p.token, close: true }); } catch (e) { /* fenêtre en fermeture */ }
+  }
+  function thumbOf(img) {
+    try {
+      if (!img || (typeof img.isEmpty === 'function' && img.isEmpty())) return '';
+      if (typeof img.toJPEG === 'function') return 'data:image/jpeg;base64,' + img.toJPEG(60).toString('base64');
+      return typeof img.toDataURL === 'function' ? img.toDataURL() : '';
+    } catch (e) { return ''; }
+  }
+  function onDisplayRequest(shop, request, callback) {
+    const origin = request && (request.securityOrigin || (request.frame && request.frame.url)) || '';
+    if (!discordPrefs().screen) { log('Discord : partage d\'écran refusé (interrupteur « Partage d\'écran » coupé).'); refuse(callback); return; }
+    if (!sameSite(shop, origin)) { log('Discord : partage d\'écran refusé (page hors Discord).'); refuse(callback); return; }
+    if (!d.desktopCapturer || typeof d.desktopCapturer.getSources !== 'function') { log('Discord : partage d\'écran impossible (liste des écrans indisponible).'); refuse(callback); return; }
+    if (lastShare && lastShare.retried && Date.now() - lastShare.at < RETRY_WINDOW_MS && request && request.audioRequested === false) { retryWithoutSound(callback); return; }
+    if (lastShare && lastShare.again && Date.now() - lastShare.at < RETRY_WINDOW_MS && request && request.audioRequested !== false) { retryWithNextMode(callback); return; }
+    endPick('remplacé par une nouvelle demande');
+    const token = ++pickSeq;
+    pick = { token, callback, sources: [], timer: null };
+    Promise.resolve(d.desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 320, height: 180 }, fetchWindowIcons: false })).then(list => {
+      if (!pick || pick.token !== token) return;
+      const sources = (Array.isArray(list) ? list : []).filter(x => x && typeof x.id === 'string' && (x.id.startsWith('screen:') || clipName(x.name))).slice(0, 30);
+      if (!sources.length) { log('Discord : partage d\'écran : aucun écran ni fenêtre trouvé.'); endPick('annulé (rien à partager)'); return; }
+      pick.sources = sources;
+      pick.timer = setTimeout(() => endPick('annulé (pas de choix au bout de 2 minutes)'), PICK_TIMEOUT_MS);
+      if (pick.timer && typeof pick.timer.unref === 'function') pick.timer.unref();
+      const audioOk = (d.platform || process.platform) === 'win32' && !(request && request.audioRequested === false);
+      log('Discord : partage d\'écran demandé (' + sources.length + ' source(s) proposée(s)).');
+      emit('screenpick', {
+        // 0.32 : la case « son » est de nouveau cochée au départ (si le son n'a pas pu démarrer, Omni relance le partage sans le son) ; décochée après un échec.
+        token, audio: audioOk, audioDefault: !audioFailed, audioNote: audioFailed ? 'failed' : '',
+        sources: sources.map(x => ({ id: x.id, kind: x.id.startsWith('screen:') ? 'screen' : 'window', name: clipName(x.name) || (x.id.startsWith('screen:') ? 'Écran' : 'Fenêtre'), thumb: thumbOf(x.thumbnail) }))
+      });
+    }).catch(e => { log('Discord : liste des écrans illisible (' + clipName(e && e.message || e) + ').'); endPick('annulé (liste des écrans illisible)'); });
+  }
+  // Réponse de la fenêtre d'Omni : sourceId = identifiant choisi (ou rien pour annuler), withAudio = partager aussi le son de l'ordinateur.
+  // La réponse à la page part un court instant APRÈS le clic : pendant le choix, la vue de Discord était retirée (la fenêtre de choix passe par-dessus) ;
+  // on la laisse revenir au premier plan avant de lui donner le flux, comme dans un navigateur où la page reste visible pendant le partage.
+  function resolveScreenPick(token, sourceId, withAudio) {
+    if (!pick || pick.token !== Number(token) || pick.chosen) return { ok: false };
+    if (!sourceId) { endPick('annulé par l\'utilisateur'); return { ok: true, cancelled: true }; }
+    const src = pick.sources.find(x => x.id === String(sourceId));
+    if (!src) { endPick('annulé (source introuvable)'); return { ok: false }; }
+    const p = pick;
+    p.chosen = true;
+    clearTimeout(p.timer);
+    const modes = withAudio ? audioModes() : [];
+    const loop = modes.length > 0;
+    const answer = () => {
+      if (pick !== p) return;
+      pick = null;
+      const what = src.id.startsWith('screen:') ? 'un écran' : 'une fenêtre';
+      try {
+        p.callback(loop ? { video: src, audio: modes[0] } : { video: src });
+        log('Discord : partage d\'écran lancé (' + what + ', son de l\'ordinateur : ' + (loop ? 'oui' : 'non') + ')' + (loop ? ' ; méthode « ' + modeName(modes[0]) + ' »' + (winBuild ? ', Windows build ' + winBuild : '') : '') + '.');
+        lastShare = loop ? { src, at: Date.now(), retried: false, modes, idx: 0, again: false } : null;
+      } catch (e) {
+        log('Discord : partage d\'écran impossible (' + clipName(e && e.message || e) + ')' + (loop ? ' : nouvel essai sans le son.' : '.'));
+        // Electron refuse la demande avec le son : on donne quand même l'image ; sinon la page resterait à attendre sans fin.
+        try {
+          if (loop) { p.callback({ video: src }); lastShare = null; audioFailed = true; try { emit('screenpick', { notice: 'Le son de l\'ordinateur n\'a pas pu être partagé. L\'image est partagée sans le son : le détail est dans le journal.' }); } catch (e3) { /* fenêtre en fermeture */ } }
+          else refuse(p.callback);
+        } catch (e2) { log('Discord : partage d\'écran impossible (' + clipName(e2 && e2.message || e2) + ').'); refuse(p.callback); }
+      }
+    };
+    const delay = Number.isFinite(d.screenAnswerDelayMs) ? d.screenAnswerDelayMs : 450;
+    if (delay <= 0) answer();
+    else { p.answerTimer = setTimeout(answer, delay); if (p.answerTimer && typeof p.answerTimer.unref === 'function') p.answerTimer.unref(); }
+    return { ok: true, audio: loop };
+  }
+
+  function history(wc) {
+    const h = wc.navigationHistory;
+    return {
+      back: h && typeof h.canGoBack === 'function' ? h.canGoBack() : !!(wc.canGoBack && wc.canGoBack()),
+      forward: h && typeof h.canGoForward === 'function' ? h.canGoForward() : !!(wc.canGoForward && wc.canGoForward())
+    };
+  }
+
+  function snapshot() {
+    if (!current) return { id: null };
+    const entry = views.get(current);
+    const wc = entry.view.webContents;
+    const h = history(wc);
+    return {
+      id: current, url: String(wc.getURL() || ''), title: String(wc.getTitle() || ''),
+      loading: !!wc.isLoading(), canGoBack: h.back, canGoForward: h.forward,
+      failed: entry.failed || '', stuck: !!entry.stuck
+    };
+  }
+  const push = () => { try { emit('shop', snapshot()); } catch (e) { /* la fenêtre se ferme */ } };
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // Attend la promesse au plus ms millisecondes ; rend fallback si elle est trop longue (le minuteur est toujours arrêté).
+  const withTimeout = (promise, ms, fallback) => new Promise(resolve => {
+    const t = setTimeout(() => resolve(fallback), ms);
+    Promise.resolve(promise).then(v => { clearTimeout(t); resolve(v); }, () => { clearTimeout(t); resolve(fallback); });
+  });
+  const isAlive = wc => !!wc && !(typeof wc.isDestroyed === 'function' && wc.isDestroyed());
+  const onDiscordSite = wc => { try { const h = new URL(String(wc.getURL())).hostname; return h === 'discord.com' || h.endsWith('.discord.com'); } catch (e) { return false; } };
+
+  // La connexion est-elle dans le stockage de la page ? vrai / faux / inconnu (null) : jamais la valeur.
+  async function probeToken(wc) {
+    try {
+      if (!isAlive(wc) || typeof wc.executeJavaScript !== 'function' || !onDiscordSite(wc)) return null;
+      const t = await withTimeout(wc.executeJavaScript(TOKEN_PRESENT_JS, true), 1000, null);
+      return t === true || t === false ? t : null;
+    } catch (e) { return null; }
+  }
+  const tokenWords = t => (t === true ? 'est dans le stockage de la page (oui)' : t === false ? 'n\'est PAS dans le stockage de la page (non)' : 'n\'a pas pu être vérifiée');
+
+  // Enregistre la session de Discord. opts.unload : ferme d'abord la page POUR DE VRAI (navigation vers une page vide : Discord reçoit alors un vrai
+  // « beforeunload » et remet sa connexion dans son stockage), à ne faire qu'avant de quitter ou de refaire la page. Sans cela, on ne fait que
+  // vérifier (oui / non) et écrire sur le disque. Rend true si la page était bien sur le site de Discord.
+  async function saveLogin(entry, opts) {
+    const o = opts || {};
+    let wc = null;
+    let onSite = false;
+    try {
+      wc = entry && entry.view && entry.view.webContents;
+      if (isAlive(wc) && onDiscordSite(wc)) {
+        onSite = true;
+        const tok = await probeToken(wc);
+        if (o.unload || tok !== entry.tokenNote) {
+          entry.tokenNote = tok;
+          log('Discord : la connexion ' + tokenWords(tok) + (o.unload ? ' (avant de fermer la page)' : '') + '.');
+        }
+        if (o.unload && typeof wc.loadURL === 'function') {
+          await withTimeout(wc.loadURL('about:blank'), Number(d.unloadWaitMs) >= 0 ? Number(d.unloadWaitMs) : UNLOAD_WAIT_MS, null);
+          await sleep(Math.max(0, Number(d.saveLoginSettleMs) >= 0 ? Number(d.saveLoginSettleMs) : SAVE_LOGIN_SETTLE_MS));
+        }
+      }
+    } catch (e) { /* page fermée entre-temps : sans gravité */ }
+    if (entry) await flushSession(entry.ses);
+    return onSite;
+  }
+
+  // Journal : ce que la session de Discord a sur le disque (nombres seulement, aucune valeur) ; voir core/storagediag.js.
+  function noteStorage(when, ses) {
+    Promise.resolve(storageDiag.summarize(ses, { fs: d.fs })).then(t => log('Discord : session sur le disque ' + when + ' — ' + t + '.')).catch(() => {});
+  }
+
+  const configuredSessions = new WeakSet();   // une page sociale partage la session de la boutique du même launcher : réglée une seule fois
+
+  function create(id) {
+    const partition = shops.partitionOf(id);
+    const ses = d.session.fromPartition(partition);
+    const shop = shops.findShop(id) || {};
+    if (!configuredSessions.has(ses)) {
+      configuredSessions.add(ses);
+      // Aucune permission, sauf (pour Discord seulement) le micro, et seulement pour une page https du site de cette boutique.
+      const allowMic = Array.isArray(shop.permissions) && shop.permissions.includes('microphone');
+      const allow = (perm, url, types) => (allowMic ? discordAllowed(discordPrefs(), shop, perm, url, types) : false);
+      ses.setPermissionRequestHandler((_wc, perm, cb, details) => cb(allow(perm, details && details.requestingUrl, details && details.mediaTypes)));
+      if (ses.setPermissionCheckHandler) ses.setPermissionCheckHandler((_wc, perm, origin, details) => allow(perm, (details && details.requestingUrl) || origin, details && details.mediaType ? [details.mediaType] : null));
+      // Partage d'écran : seulement pour une boutique qui le demande dans sa définition (Discord) ; la page ne choisit jamais la source elle-même.
+      if (Array.isArray(shop.permissions) && shop.permissions.includes('screen') && typeof ses.setDisplayMediaRequestHandler === 'function') {
+        try { ses.setDisplayMediaRequestHandler((request, callback) => onDisplayRequest(shop, request, callback), { useSystemPicker: false }); } catch (e) { log('Discord : partage d\'écran non branché (' + clipName(e && e.message || e) + ').'); }
+      }
+      ses.on('will-download', e => { e.preventDefault(); log('Boutique ' + id + ' : un téléchargement a été refusé.'); });
+      try { ses.setUserAgent(browserAgent(ses.getUserAgent())); } catch (e) { /* agent par défaut */ }
+    }
+    const prefsWeb = { partition, contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, spellcheck: false };
+    // Discord seulement : petit script de démarrage (taille de fenêtre vue par la page, mesures du partage d'écran) : voir discord-preload.js.
+    // Il n'ouvre aucun accès à l'application : il ne fait qu'exécuter du code dans la page.
+    if (id === 'discord' && d.discordPreload) prefsWeb.preload = d.discordPreload;
+    if (id === 'discord') prefsWeb.backgroundThrottling = false;   // 0.34 : Discord garde son micro et ses appels vivants quand Omni est réduit dans la zone de notification
+    const view = new d.WebContentsView({ webPreferences: prefsWeb });
+    const wc = view.webContents;
+    // Bloqueur de publicités et de traqueurs (jamais pour Discord, dont les appels doivent rester intacts) : seulement les requêtes de CETTE vue.
+    // Instant Gaming : chaque page ouverte ici porte le lien partenaire (« igr=… » à la fin de l'adresse). Une page qui nous renverrait
+    // aussitôt vers la même adresse sans le lien ne provoque jamais de boucle : on ne réécrit pas deux fois la même adresse en 5 secondes.
+    let rewrite = null;
+    if (id === 'instant') {
+      const recent = new Map();
+      rewrite = (url) => {
+        const to = shops.withAffiliate(url);
+        if (to === url) return null;
+        const now = Date.now();
+        const last = recent.get(url);
+        if (last && now - last < 5000) return null;
+        if (recent.size > 50) recent.clear();
+        recent.set(url, now);
+        return to;
+      };
+    }
+    // (pas de bloqueur sur une page sociale : elle partage la session d'une boutique, et une session n'accepte qu'un seul bloqueur)
+    if (id !== 'discord' && !shop.social && (typeof d.adblockEnabled === 'function' || rewrite)) {
+      try {
+        const ownHosts = shops.HOSTS.slice();
+        adblock.attach(ses, { enabled: d.adblockEnabled || (() => false), isTarget: wcId => wcId === wc.id, ownHosts, onBlock: d.onAdBlocked, rewrite });
+        if (typeof d.adblockEnabled === 'function') wc.on('did-finish-load', () => { adblock.hideSlots(wc, d.adblockEnabled); });
+      } catch (e) { log('Boutique ' + id + ' : bloqueur non branché (' + (e && e.message ? e.message : e) + ').'); }
+    }
+    if (id === 'discord') {
+      // micro, son et zoom sont rétablis à chaque chargement de la page (Chromium remet le zoom et le micro à zéro à chaque rechargement)
+      for (const ev of ['dom-ready', 'did-finish-load']) wc.on(ev, () => applyDiscord());
+      // Secours de la correction de taille (le script de démarrage fait déjà la même chose, avant la page).
+      wc.on('dom-ready', () => {
+        try { if (onDiscordSite(wc) && typeof wc.executeJavaScript === 'function') Promise.resolve(wc.executeJavaScript(PAGE_SIZE_FIX_JS, true)).catch(() => {}); } catch (e) { /* page pas prête */ }
+      });
+      // Mesures écrites par la page (écart de taille, partage d'écran) : notées dans le journal, 36 lignes au plus par ouverture d'Omni.
+      let diagCount = 0;
+      let pageLogCount = 0;
+      const pageSeen = new Set();
+      wc.on('console-message', (ev, level, message) => {
+        const text = ev && typeof ev.message === 'string' ? ev.message : message;   // Electron récent : un seul objet ; ancien : (niveau, message)
+        const lvl = ev && typeof ev.message === 'string' ? ev.level : level;
+        const info = describeDiag(text);
+        if (info) {
+          if (diagCount >= 60) return;
+          diagCount++;
+          log(info.text);
+          screenNote(info, wc);
+          return;
+        }
+        // Ce que la page dit elle-même de la voix et du partage : 40 lignes différentes au plus par ouverture d'Omni.
+        if (pageLogCount >= 40) return;
+        const line = describePageLog(text, lvl);
+        if (!line || pageSeen.has(line)) return;
+        pageSeen.add(line);
+        pageLogCount++;
+        log(line);
+      });
+    }
+    // Une nouvelle fenêtre demandée par la page s'ouvre dans la même vue (https seulement).
+    wc.setWindowOpenHandler(({ url }) => {
+      if (isHttps(url)) { Promise.resolve(wc.loadURL(url)).catch(() => {}); }
+      return { action: 'deny' };
+    });
+    const guard = (e, url) => { if (!isHttps(url)) { e.preventDefault(); log('Boutique ' + id + ' : navigation refusée (pas en https).'); } };
+    wc.on('will-navigate', guard);
+    wc.on('will-redirect', guard);
+    for (const ev of ['did-start-loading', 'did-stop-loading', 'did-navigate', 'did-navigate-in-page', 'page-title-updated']) {
+      wc.on(ev, () => { if (current === id) push(); });
+    }
+    // Vérification anti-robot (Cloudflare…) : ce qui coince est noté dans le journal (hôtes et motifs seulement, jamais d'adresse complète ni de jeton),
+    // au plus 12 lignes par boutique, pour qu'un blocage puisse être compris d'après le journal.
+    let diagLines = 0;
+    const diag = (text) => { if (diagLines >= 12) return; diagLines++; log('Boutique ' + id + ' : ' + text); };
+    const hostOf = (u) => { try { return new URL(String(u)).hostname; } catch (e) { return '?'; } };
+    wc.on('did-fail-load', (_e, code, desc, url, isMain) => {
+      if (isMain || code === -3) return;
+      diag('un cadre de la page n\'a pas chargé (' + hostOf(url) + ', ' + (desc || code) + ').');
+    });
+    wc.on('console-message', (ev, lvl, msg) => {
+      // Electron récent : un seul objet { level: 'warning', message } ; ancien : (niveau 0 à 3, message)
+      const modern = ev && typeof ev.message === 'string';
+      const rawLevel = modern ? ev.level : lvl;
+      const level = typeof rawLevel === 'string' ? ({ debug: 0, info: 1, warning: 2, error: 3 }[rawLevel] ?? 1) : Number(rawLevel);
+      if (level < 2) return;   // avertissements et erreurs seulement
+      const text = String(modern ? ev.message : (msg == null ? '' : msg));
+      if (!/cloudflare|turnstile|challenge|captcha/i.test(text)) return;
+      diag('message de la vérification : ' + text.replace(/[A-Za-z0-9_\-.]{24,}/g, '…').replace(/\s+/g, ' ').slice(0, 140));
+    });
+    wc.on('did-fail-load', (_e, code, desc, url, isMain) => {
+      if (!isMain || code === -3) return;
+      log('Boutique ' + id + ' : page non chargée (' + desc + ', ' + code + ').');
+      const e = views.get(id);
+      if (!e) return;
+      e.failed = desc ? String(desc).replace(/^ERR_/, '').toLowerCase().replace(/_/g, ' ') : 'erreur ' + code;
+      // erreur passagère : une seule nouvelle tentative automatique, après un court délai
+      if (TRANSIENT.has(code) && e.retried < 1) {
+        e.retried++;
+        setTimeout(() => { try { if (views.get(id) === e && !e.view.webContents.isDestroyed()) e.view.webContents.reload(); } catch (err) { /* page fermée entre-temps */ } }, 1500);
+      }
+      if (current === id) push();
+    });
+    const entry = { view, loaded: false, failed: '', stuck: false, retried: 0, ses };
+    // Connexion gardée d'un démarrage à l'autre : cookies ET stockage de la page (là où Discord garde sa connexion) sont écrits sur le disque peu après
+    // chaque chargement / changement de page, au lieu d'attendre l'écriture périodique (une fermeture rapide perdait la connexion).
+    let flushTimer = null;
+    const flushSoon = () => {
+      clearTimeout(flushTimer);
+      flushTimer = setTimeout(() => { flushTimer = null; flushSession(ses); }, Math.max(0, Number(d.flushAfterMs) >= 0 ? Number(d.flushAfterMs) : FLUSH_AFTER_MS));
+      if (flushTimer && typeof flushTimer.unref === 'function') flushTimer.unref();
+    };
+    for (const ev of ['did-finish-load', 'did-navigate', 'did-navigate-in-page']) wc.on(ev, flushSoon);
+    // Page qui ne répond plus ou dont le processus s'est arrêté : l'état est gardé pour que « Accueil » reconstruise la page à neuf.
+    wc.on('unresponsive', () => { entry.stuck = true; log('Boutique ' + id + ' : la page ne répond plus.'); if (current === id) push(); });
+    wc.on('responsive', () => { entry.stuck = false; if (current === id) push(); });
+    wc.on('render-process-gone', (_e, details) => {
+      entry.stuck = true;
+      log('Boutique ' + id + ' : le processus de la page s\'est arrêté (' + (details && details.reason ? details.reason : '?') + ').');
+      if (current === id) push();
+    });
+    // Un refus du site (403, 429, 503 : vérification anti-robot, trop de demandes) est noté dans le journal, sans adresse complète.
+    wc.on('did-frame-navigate', (_e, url, code, _text, isMain) => {
+      if (!isMain) return;
+      if (code === 403 || code === 429 || code === 503) log('Boutique ' + id + ' : le site a répondu HTTP ' + code + ' (' + (isHttps(url) ? new URL(url).hostname : '?') + ') : vérification anti-robot ou trop de demandes.');
+    });
+    wc.on('did-start-navigation', (_e, _url, _inPlace, isMain) => { if (isMain && entry.failed) { entry.failed = ''; } });
+    wc.on('did-finish-load', () => { entry.retried = 0; });
+    if (id === 'discord') {
+      // Journal : 8 s après chaque chargement complet, la page est-elle connectée ou sur l'écran de connexion ? (6 lignes au plus)
+      let pageNotes = 0;
+      let pageTimer = null;
+      wc.on('did-finish-load', () => {
+        clearTimeout(pageTimer);
+        pageTimer = setTimeout(() => {
+          pageTimer = null;
+          if (pageNotes >= 6 || (typeof wc.isDestroyed === 'function' && wc.isDestroyed())) return;
+          pageNotes++;
+          const kind = discordPageKind(wc.getURL());
+          log('Discord : ' + Math.round((Number(d.pageNoteDelayMs) >= 0 ? Number(d.pageNoteDelayMs) : DISCORD_NOTE_DELAY_MS) / 1000) + ' s après le chargement, la page est ' + kind + '.');
+          // Page connectée : la connexion doit être dans le stockage de la page (c'est ce qui la garde d'un démarrage à l'autre).
+          if (/^connectée/.test(kind)) probeToken(wc).then(t => { entry.tokenNote = t; log('Discord : page connectée, la connexion ' + tokenWords(t) + '.'); }).catch(() => {});
+        }, Number(d.pageNoteDelayMs) >= 0 ? Number(d.pageNoteDelayMs) : DISCORD_NOTE_DELAY_MS);
+        if (pageTimer && typeof pageTimer.unref === 'function') pageTimer.unref();
+      });
+      noteStorage('au démarrage', ses);
+      entry.saver = setInterval(() => { saveLogin(entry); }, Math.max(1, Number(d.saveLoginEveryMs) > 0 ? Number(d.saveLoginEveryMs) : SAVE_LOGIN_EVERY_MS));
+      if (entry.saver && typeof entry.saver.unref === 'function') entry.saver.unref();
+    }
+    views.set(id, entry);
+    return entry;
+  }
+
+  function detach() {
+    if (!current) return;
+    const win = d.getWindow();
+    const entry = views.get(current);
+    try { if (win && entry) win.contentView.removeChildView(entry.view); } catch (e) { /* déjà retirée */ }
+    current = null;
+    parked = false;
+  }
+
+  // pageUrl (facultatif) : une page précise de CETTE boutique (la fiche d'un jeu), acceptée seulement si elle est en https sur le site de la boutique.
+  function show(id, query, r, pageUrl) {
+    const win = d.getWindow();
+    if (!win) return { ok: false, message: 'La fenêtre n\'est pas prête.' };
+    const shop = shops.findShop(id);
+    if (!shop) return { ok: false, message: 'Boutique inconnue.' };
+    const entry = views.get(id) || create(id);
+    const wasAttached = current === id;
+    const wasParked = parked && wasAttached;
+    parked = false;
+    if (!wasAttached) {
+      detach();
+      win.contentView.addChildView(entry.view);
+      current = id;
+    }
+    setBounds(r);
+    // Discord : la page reprend le focus quand elle revient (après la fenêtre de choix du partage d'écran, par exemple).
+    if (id === 'discord' && (!wasAttached || wasParked)) { try { if (typeof entry.view.webContents.focus === 'function') entry.view.webContents.focus(); } catch (e) { /* sans gravité */ } }
+    const q = String(query == null ? '' : query).trim();
+    const go = pageUrl && shops.pageAllowed(id, pageUrl) ? String(pageUrl) : '';
+    if (!entry.loaded || q || go) {
+      entry.loaded = true;
+      load(entry, id, go || shops.shopUrl(id, q));
+    }
+    push();
+    return { ok: true, info: snapshot() };
+  }
+
+  // Charge une adresse dans la vue.
+  function load(entry, id, url) {
+    return Promise.resolve(entry.view.webContents.loadURL(url)).catch(e => {
+      if (e && (e.code === 'ERR_ABORTED' || e.errno === -3)) return;
+      log('Boutique ' + id + ' : ouverture impossible (' + (e && e.message ? e.message : e) + ').');
+    });
+  }
+
+  function setBounds(r) {
+    rect = cleanRect(r);
+    if (current && !parked) views.get(current).view.setBounds(rect);
+    return { ok: true };
+  }
+
+  // Pendant le choix du partage d'écran, la fenêtre de choix d'Omni passe par-dessus la vue de Discord. Avant, la vue était RETIRÉE de la fenêtre :
+  // pour Chromium la page devenait « cachée » pendant que sa demande de partage attendait (un navigateur ordinaire ne cache jamais la page à ce
+  // moment-là). Maintenant la vue reste dans la fenêtre, simplement poussée hors de l'écran (« garée »), et revient au même endroit après le choix.
+  function park(entry) {
+    parked = true;
+    try { entry.view.setBounds({ x: -30000, y: 0, width: Math.max(rect.width, 300), height: Math.max(rect.height, 300) }); } catch (e) { /* sans gravité */ }
+    // le clavier doit aller à la fenêtre de choix, pas à la page de Discord
+    try { const win = d.getWindow(); if (win && win.webContents && typeof win.webContents.focus === 'function') win.webContents.focus(); } catch (e) { /* sans gravité */ }
+  }
+  function hide() {
+    const entry = current && views.get(current);
+    if (entry && current === 'discord' && pick && !pick.chosen) { park(entry); return { ok: true, parked: true }; }
+    parked = false;
+    detach();
+    return { ok: true };
+  }
+
+  async function nav(action) {
+    if (!NAV_ACTIONS.includes(action)) return { ok: false, message: 'Action inconnue.' };
+    if (!current) return { ok: false, message: 'Aucune boutique n\'est affichée.' };
+    const wc = views.get(current).view.webContents;
+    if (action === 'back') { if (history(wc).back) (wc.navigationHistory ? wc.navigationHistory.goBack() : wc.goBack()); }
+    else if (action === 'forward') { if (history(wc).forward) (wc.navigationHistory ? wc.navigationHistory.goForward() : wc.goForward()); }
+    else if (action === 'reload') {
+      const entry = views.get(current);
+      const url = String(wc.getURL() || '');
+      // Page vide ou jamais arrivée : « actualiser » repart de l'accueil ; deuxième essai de suite sur une page en échec : sans le cache.
+      if (!url || url === 'about:blank') load(entry, current, shops.shopUrl(current, ''));
+      else if (entry.failed && typeof wc.reloadIgnoringCache === 'function') wc.reloadIgnoringCache();
+      else wc.reload();
+    }
+    else if (action === 'stop') wc.stop();
+    else if (action === 'home') {
+      // Toujours possible de repartir de l'accueil de la boutique (la connexion est gardée). Si la page ne répond plus ou si son processus
+      // s'est arrêté, la vue est reconstruite à neuf (même session, donc même connexion).
+      const entry = views.get(current);
+      if (entry.stuck) return rebuild(current);
+      entry.failed = '';
+      load(entry, current, shops.shopUrl(current, ''));
+    }
+    else if (action === 'browser') {
+      // La page en cours si elle est sur un site de boutique connu, sinon l'accueil de la boutique.
+      let url = String(wc.getURL() || '');
+      let ok = false;
+      try { ok = isHttps(url) && shops.HOSTS.includes(new URL(url).hostname); } catch (e) { ok = false; }
+      if (!ok) url = shops.shopUrl(current, '');
+      try { await d.openExternal(url); } catch (e) { return { ok: false, message: 'Je n\'ai pas pu ouvrir le navigateur : ' + (e && e.message ? e.message : e) }; }
+    }
+    push();
+    return { ok: true };
+  }
+
+  // Remplace la vue d'une boutique par une neuve (même session de connexion) et affiche l'accueil.
+  async function rebuild(id) {
+    const win = d.getWindow();
+    const old = views.get(id);
+    if (!win || !old) return { ok: false, message: 'La fenêtre n\'est pas prête.' };
+    const r = rect;
+    detach();
+    try { win.contentView.removeChildView(old.view); } catch (e) { /* déjà retirée */ }
+    if (old.saver) clearInterval(old.saver);
+    views.delete(id);
+    // Discord : l'ancienne page est fermée pour de vrai (elle remet sa connexion dans le stockage) AVANT que la nouvelle ne s'ouvre : la nouvelle
+    // partage la même session et lirait sinon un stockage encore vide.
+    if (id === 'discord') { try { await saveLogin(old, { unload: true }); } catch (e) { /* sans gravité */ } }
+    try { old.view.webContents.close(); } catch (e) { /* déjà fermée */ }
+    log('Boutique ' + id + ' : page reconstruite.');
+    return show(id, '', r, '');
+  }
+
+  // Applique les réglages Discord à la page (sans la recharger) : son coupé ou non, zoom, micro en sourdine ou non.
+  function applyDiscord() {
+    const entry = views.get('discord');
+    if (!entry) return false;
+    const wc = entry.view.webContents;
+    const p = discordPrefs();
+    try { if (typeof wc.setAudioMuted === 'function') wc.setAudioMuted(!p.audio); } catch (e) { /* sans gravité */ }
+    try { if (typeof wc.setZoomFactor === 'function') wc.setZoomFactor(p.zoom); } catch (e) { /* sans gravité */ }
+    try { if (typeof wc.executeJavaScript === 'function') Promise.resolve(wc.executeJavaScript(discordCore.micScript(p.mic))).catch(() => {}); } catch (e) { /* page pas prête */ }
+    return true;
+  }
+
+  // patch : { mic?, audio?, screen?, zoom?, zoomStep? (+1, -1, ou 0 pour revenir à 100 %) }. Renvoie les réglages en vigueur.
+  function setDiscord(patch) {
+    const cur = discordPrefs();
+    const o = patch && typeof patch === 'object' ? patch : {};
+    const next = Object.assign({}, cur);
+    if (typeof o.mic === 'boolean') next.mic = o.mic;
+    if (typeof o.audio === 'boolean') next.audio = o.audio;
+    if (typeof o.screen === 'boolean') next.screen = o.screen;
+    if (o.zoom != null) next.zoom = discordCore.cleanZoom(o.zoom);
+    if (o.zoomStep != null) next.zoom = discordCore.stepZoom(cur.zoom, Math.sign(Number(o.zoomStep)) || 0);
+    discordNow = discordCore.cleanPrefs(next);
+    if (!discordNow.screen) endPick('annulé (interrupteur coupé)');
+    applyDiscord();
+    return Object.assign({}, discordNow);
+  }
+
+  // Écrit sur le disque les cookies et le stockage de chaque boutique ouverte (appelé avant de quitter).
+  async function flushAll() {
+    const out = [];
+    for (const [id, entry] of views.entries()) {
+      if (id === 'discord') out.push(saveLogin(entry, { unload: true }).then(done => { log('Discord : ' + (done ? 'la page a été fermée proprement (elle remet sa connexion dans son stockage)' : 'rien à fermer (page non ouverte sur Discord)') + ' avant la fermeture.'); }));
+      else out.push(flushSession(entry.ses));
+    }
+    await Promise.all(out);
+    const dis = views.get('discord');
+    if (dis) { await sleep(150); try { log('Discord : session sur le disque avant la fermeture — ' + await storageDiag.summarize(dis.ses, { fs: d.fs }) + '.'); } catch (e) { /* sans gravité */ } }
+  }
+
+  function destroy() {
+    endPick('annulé (fermeture)');
+    detach();
+    for (const entry of views.values()) {
+      if (entry.saver) clearInterval(entry.saver);
+      try { entry.view.webContents.close(); } catch (e) { /* déjà fermée */ }
+    }
+    views.clear();
+  }
+
+  return { show, setBounds, hide, nav, destroy, flushAll, snapshot, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
+}
+
+module.exports = { createShopView, browserAgent, cleanRect, isHttps, sameSite, discordPageKind, describeDiag, describePageLog, PAGE_SIZE_FIX_JS, TOKEN_PRESENT_JS, micAllowed, discordAllowed, NAV_ACTIONS };

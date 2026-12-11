@@ -1,0 +1,206 @@
+'use strict';
+// Détection des disques de l'ordinateur (nom, espace total, espace libre) et répartition de ce que prennent
+// les jeux Steam et Epic. Lecture seule : rien n'est écrit, aucun fichier de jeu n'est touché.
+//
+// Windows : PowerShell (Win32_LogicalDisk) pour avoir le nom du disque ; à défaut, on essaie chaque lettre.
+// Linux : /proc/self/mounts. macOS : la commande « df ».
+
+const path = require('path');
+const fsp = require('fs/promises');
+const { execFile } = require('child_process');
+
+const MIN_DISK_BYTES = 1024 * 1024 * 1024; // on ignore les mini-partitions (EFI, récupération...)
+const LINUX_NETWORK_FS = new Set(['nfs', 'nfs4', 'cifs', 'smb3', 'smbfs']);
+const LINUX_DISK_FS = new Set(['ext2', 'ext3', 'ext4', 'btrfs', 'xfs', 'f2fs', 'ntfs', 'ntfs3', 'fuseblk', 'exfat', 'vfat', 'zfs', 'bcachefs', 'jfs']);
+
+function defaultExec(file, args, opts) {
+  return new Promise(resolve => {
+    execFile(file, args, { timeout: (opts && opts.timeout) || 15000, windowsHide: true, maxBuffer: 4 * 1024 * 1024 }, (err, stdout) => {
+      resolve({ code: err ? (typeof err.code === 'number' ? err.code : -1) : 0, stdout: String(stdout || '') });
+    });
+  });
+}
+
+const num = v => {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? n : 0;
+};
+
+function makeDisk(id, mount, label, total, free, kind) {
+  const t = num(total);
+  const f = Math.min(num(free), t);
+  return { id, mount, label: String(label || '').trim(), total: t, free: f, used: t - f, kind: kind || 'fixed' };
+}
+
+// ---------- Windows ----------
+
+function parseWindowsJson(text) {
+  let data;
+  try { data = JSON.parse(String(text || '').replace(/^﻿/, '').trim()); } catch (e) { return null; }
+  const list = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : null);
+  if (!list) return null;
+  const out = [];
+  for (const d of list) {
+    if (!d || !/^[A-Za-z]:$/.test(String(d.DeviceID || ''))) continue;
+    const total = num(d.Size);
+    if (!total) continue; // lecteur vide (lecteur de cartes...)
+    const letter = d.DeviceID.toUpperCase();
+    const kind = Number(d.DriveType) === 4 ? 'network' : (Number(d.DriveType) === 2 ? 'removable' : 'fixed');
+    out.push(makeDisk(letter, letter + '\\', d.VolumeName, total, d.FreeSpace, kind));
+  }
+  return out;
+}
+
+async function listWindows(o) {
+  const script = '[Console]::OutputEncoding=[Text.Encoding]::UTF8; ' +
+    'Get-CimInstance Win32_LogicalDisk | Where-Object { $_.DriveType -in 2,3,4 } | ' +
+    'Select-Object DeviceID,VolumeName,Size,FreeSpace,DriveType | ConvertTo-Json -Compress';
+  try {
+    const r = await o.exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { timeout: 20000 });
+    if (r.code === 0) {
+      const disks = parseWindowsJson(r.stdout);
+      if (disks && disks.length) return disks;
+    }
+  } catch (e) { /* on tente les lettres */ }
+  // Secours : sans nom de disque, mais l'espace est lu directement.
+  const out = [];
+  await Promise.all('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(async letter => {
+    try {
+      const s = await o.statfs(letter + ':\\');
+      const total = num(s.blocks) * num(s.bsize);
+      if (total) out.push(makeDisk(letter + ':', letter + ':\\', '', total, num(s.bavail) * num(s.bsize), 'fixed'));
+    } catch (e) { /* lettre inutilisée */ }
+  }));
+  return out.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+// ---------- Linux / macOS ----------
+
+function unescapeMount(s) {
+  return String(s).replace(/\\([0-7]{3})/g, (_m, oct) => String.fromCharCode(parseInt(oct, 8)));
+}
+
+function parseProcMounts(text) {
+  const out = [];
+  for (const line of String(text || '').split('\n')) {
+    const parts = line.split(' ');
+    if (parts.length < 3) continue;
+    const dev = unescapeMount(parts[0]);
+    const mount = unescapeMount(parts[1]);
+    const fs = parts[2];
+    const isDev = dev.startsWith('/dev/') && !/^\/dev\/(loop|ram|zram)/.test(dev);
+    const network = LINUX_NETWORK_FS.has(fs);
+    if (!(isDev || network || (LINUX_DISK_FS.has(fs) && dev.startsWith('/')))) continue;
+    if (/^\/(snap|boot\/efi|var\/lib\/(docker|flatpak|snapd)|sys|proc|run\/(user|snapd))(\/|$)/.test(mount)) continue;
+    out.push({ dev, mount, fs, network });
+  }
+  return out;
+}
+
+function labelFromMount(mount) {
+  if (mount === '/') return 'Système (/)';
+  return path.posix.basename(mount) || mount;
+}
+
+async function listLinux(o) {
+  let text;
+  try { text = await o.readFile('/proc/self/mounts'); } catch (e) { return null; }
+  const seen = new Set();
+  const entries = parseProcMounts(text).sort((a, b) => a.mount.length - b.mount.length);
+  const out = [];
+  for (const e of entries) {
+    if (seen.has(e.dev)) continue; // même disque monté plusieurs fois (sous-volumes, montages liés)
+    let s;
+    try { s = await o.statfs(e.mount); } catch (err) { continue; }
+    const total = num(s.blocks) * num(s.bsize);
+    if (total < MIN_DISK_BYTES) continue;
+    seen.add(e.dev);
+    out.push(makeDisk(e.mount, e.mount, labelFromMount(e.mount), total, num(s.bavail) * num(s.bsize), e.network ? 'network' : 'fixed'));
+  }
+  return out;
+}
+
+function parseDf(text) {
+  const out = [];
+  const lines = String(text || '').split('\n').slice(1);
+  for (const line of lines) {
+    const m = /^(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+\S+\s+(\/.*)$/.exec(line.trim());
+    if (!m || !m[1].startsWith('/dev/')) continue;
+    const total = Number(m[2]) * 1024;
+    if (total < MIN_DISK_BYTES) continue;
+    if (/^\/System\/Volumes\/(VM|Preboot|Update|xarts|iSCPreboot|Hardware)/.test(m[5])) continue;
+    out.push(makeDisk(m[5], m[5], labelFromMount(m[5]), total, Number(m[4]) * 1024, 'fixed'));
+  }
+  return out;
+}
+
+async function listPosixDf(o) {
+  const r = await o.exec('df', ['-kP'], { timeout: 15000 });
+  return r.code === 0 ? parseDf(r.stdout) : [];
+}
+
+async function listDisks(opts) {
+  const o = Object.assign({
+    platform: process.platform,
+    exec: defaultExec,
+    statfs: (p) => fsp.statfs(p),
+    readFile: (p) => fsp.readFile(p, 'utf8')
+  }, opts || {});
+  if (o.platform === 'win32') return listWindows(o);
+  if (o.platform === 'linux') {
+    const l = await listLinux(o);
+    if (l) return l;
+  }
+  return listPosixDf(o);
+}
+
+// ---------- À quel disque appartient un dossier ? ----------
+
+function diskFor(disks, filePath, platform) {
+  const p = String(filePath || '');
+  if (!p) return null;
+  if ((platform || process.platform) === 'win32') {
+    const m = /^([A-Za-z]):/.exec(p);
+    if (!m) return null;
+    return disks.find(d => d.id === m[1].toUpperCase() + ':') || null;
+  }
+  let best = null;
+  for (const d of disks) {
+    const mount = d.mount.endsWith('/') ? d.mount : d.mount + '/';
+    if ((p + '/').startsWith(mount) && (!best || d.mount.length > best.mount.length)) best = d;
+  }
+  return best;
+}
+
+// ---------- Vue d'ensemble : disques + ce que prennent Steam et Epic ----------
+// steamLibraries : [{ path, games: [{ sizeOnDisk }] }]   epicGames : [{ installPath, installSize }]
+
+function buildOverview(input) {
+  const platform = input.platform || process.platform;
+  const disks = (input.disks || []).map(d => Object.assign({}, d, {
+    steam: { bytes: 0, games: 0, libraries: [] }, epic: { bytes: 0, games: 0 }
+  }));
+  const libraries = [];
+  for (const lib of input.steamLibraries || []) {
+    const d = diskFor(disks, lib.path, platform);
+    const bytes = (lib.games || []).reduce((n, g) => n + num(g.sizeOnDisk), 0);
+    libraries.push({ path: lib.path, diskId: d ? d.id : '', games: (lib.games || []).length, bytes });
+    if (d) {
+      d.steam.bytes += bytes;
+      d.steam.games += (lib.games || []).length;
+      d.steam.libraries.push(lib.path);
+    }
+  }
+  for (const g of input.epicGames || []) {
+    const d = diskFor(disks, g.installPath, platform);
+    if (!d) continue;
+    d.epic.bytes += num(g.installSize);
+    d.epic.games += 1;
+  }
+  for (const d of disks) d.other = Math.max(0, d.used - d.steam.bytes - d.epic.bytes);
+  return { disks, steamLibraries: libraries };
+}
+
+module.exports = {
+  listDisks, parseWindowsJson, parseProcMounts, parseDf, diskFor, buildOverview, labelFromMount, makeDisk
+};

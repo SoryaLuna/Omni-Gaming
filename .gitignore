@@ -1,0 +1,13 @@
+# Fichiers qui ne doivent jamais partir sur GitHub (ils sont refabriqués ou personnels).
+node_modules/
+dist/
+maj-omni/
+maj-electron-prep/
+node-portable/
+*.log
+*.bak
+.DS_Store
+Thumbs.db
+# Données personnelles d'Omni Gaming (si tu lances le programme depuis ce dossier)
+donnees/
+Mes Données/
