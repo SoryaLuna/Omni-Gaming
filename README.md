@@ -12,19 +12,19 @@ Pour lancer un jeu, Omni Gaming demande simplement à ton launcher officiel de l
 
 **La bibliothèque** (mode bureau) : recherche, filtres, fiche détaillée de chaque jeu.
 
-![La bibliothèque d'Omni Gaming](captures/bibliotheque.jpg)
+![La bibliothèque d'Omni Gaming](Captures/bibliotheque.jpg)
 
 **Les collections** : rangées automatiquement (sagas, genres, modes de jeu, launchers…), plus tes propres catégories.
 
-![Les collections](captures/collections.jpg)
+![Les collections](Captures/collections.jpg)
 
 **La connexion** aux launchers : tu te connectes sur le vrai site de chaque service, Omni Gaming ne voit jamais tes mots de passe.
 
-![La page de connexion aux launchers](captures/connexion.jpg)
+![La page de connexion aux launchers](Captures/connexion.jpg)
 
 **Le mode console** : plein écran, pensé pour la manette.
 
-![Le mode console](captures/mode-console.jpg)
+![Le mode console](Captures/mode-console.jpg)
 
 *Les jaquettes et images de jeux visibles sur ces captures appartiennent à leurs propriétaires.*
 
