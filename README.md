@@ -8,6 +8,26 @@ des thèmes, la sauvegarde de tes sauvegardes de jeux, une page de boutiques, Di
 
 Pour lancer un jeu, Omni Gaming demande simplement à ton launcher officiel de le faire, comme si tu cliquais toi-même dans Steam.
 
+## Captures d'écran
+
+**La bibliothèque** (mode bureau) : recherche, filtres, fiche détaillée de chaque jeu.
+
+![La bibliothèque d'Omni Gaming](captures/bibliotheque.jpg)
+
+**Les collections** : rangées automatiquement (sagas, genres, modes de jeu, launchers…), plus tes propres catégories.
+
+![Les collections](captures/collections.jpg)
+
+**La connexion** aux launchers : tu te connectes sur le vrai site de chaque service, Omni Gaming ne voit jamais tes mots de passe.
+
+![La page de connexion aux launchers](captures/connexion.jpg)
+
+**Le mode console** : plein écran, pensé pour la manette.
+
+![Le mode console](captures/mode-console.jpg)
+
+*Les jaquettes et images de jeux visibles sur ces captures appartiennent à leurs propriétaires.*
+
 ## À propos de ce projet
 
 **Omni Gaming est entièrement codé par [Claude](https://www.anthropic.com/claude), l'intelligence artificielle d'Anthropic.**
