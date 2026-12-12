@@ -15,14 +15,33 @@ function safeDir(p) {
   return d;
 }
 
+// 0.38.2 (Linux) : dossier d'installation absolu, jamais trop large (« /home/moi » ou « /opt » contiendraient d'autres programmes).
+function safePosixDir(p) {
+  const d = String(p || '').trim().replace(/\/+$/, '');
+  if (!d.startsWith('/') || /[\u0000-\u001f"<>|*?\\]/.test(d)) return '';
+  const parts = d.split('/').filter(Boolean);
+  if (parts.length < 4) return '';                           // /home/moi/Jeux, /mnt/disque/Games : une bibliothèque entière, pas un jeu
+  if (parts.includes('..') || parts.includes('.')) return '';
+  if (parts[0] === 'run' && parts[1] === 'media' && parts.length < 5) return '';   // /run/media/moi/DISQUE : tout un disque
+  // Dossier « de rangement » (et non d'un jeu) : jamais surveillé, sinon le moindre programme qui s'y trouve ferait croire qu'un jeu tourne.
+  if (/^(bin|sbin|lib|lib64|usr|etc|var|tmp|proc|sys|dev|run|boot|root|home|mnt|media|opt|share|local|\.local|games?|jeux|steam|steamapps|common|downloads|documents|desktop|applications|appimages?|flatpak|snap)$/i.test(parts[parts.length - 1])) return '';
+  return d;
+}
+
 // Comment reconnaître le programme d'une source : son fichier .exe (nom) et/ou son dossier d'installation. null = suivi impossible.
+// 0.38.2 : « appid » (jeu Steam : Steam sait lui-même quel jeu tourne) et « posixDir » (dossier d'installation sous Linux) s'ajoutent quand ils existent.
 function watchTarget(src) {
   if (!src) return null;
   const name = String(src.exe || '').split(/[\\/]/).pop();
   const exe = EXE_RE.test(name) ? name : '';
   const dir = safeDir(src.installPath) || (exe && /[\\/]/.test(String(src.exe)) ? safeDir(String(src.exe).replace(/[\\/][^\\/]*$/, '')) : '');
-  if (!exe && !dir) return null;
-  return { exe, dir };
+  const appid = src.launcher === 'Steam' && /^\d+$/.test(String(src.externalId || '')) ? String(src.externalId) : '';
+  const posixDir = safePosixDir(src.installPath) || (String(src.exe || '').startsWith('/') ? safePosixDir(String(src.exe).replace(/\/[^/]*$/, '')) : '');
+  if (!exe && !dir && !appid && !posixDir) return null;
+  const out = { exe, dir };
+  if (appid) out.appid = appid;
+  if (posixDir) out.posixDir = posixDir;
+  return out;
 }
 
 // Un processus (nom, chemin) appartient-il au dossier d'un jeu ?
@@ -37,4 +56,4 @@ function inDir(procPath, dir) {
 const HELPER_RE = /^(unins\d*|uninstall|setup|vcredist.*|dxsetup|dotnetfx.*|oalinst|crashreport.*|crashhandler.*|crashpad.*|unitycrashhandler.*|ue4prereq.*|installer|redist.*|beservice.*|easyanticheat.*)\.exe$/i;
 const isHelper = name => HELPER_RE.test(String(name || ''));
 
-module.exports = { EXE_RE, safeDir, watchTarget, inDir, isHelper };
+module.exports = { EXE_RE, safeDir, safePosixDir, watchTarget, inDir, isHelper };

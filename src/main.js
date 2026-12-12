@@ -38,6 +38,8 @@ const palette = require('./shared/palette');
 const datadir = require('./core/datadir');
 const datamove = require('./core/datamove');
 const gamewindow = require('./core/gamewindow');
+const windowstate = require('./core/windowstate');
+const nouveautes = require('./core/nouveautes');
 const savesCore = require('./core/saves/manager');
 const logtail = require('./core/logtail');
 const power = require('./core/power');
@@ -566,7 +568,16 @@ async function start() {
     sessionKeeper.start();
   } catch (e) { log('Sessions : gardien non démarré (' + (e && e.message ? e.message : e) + ').'); }
 
-  gameWindow = gamewindow.createGameWindow({ getWin: () => win, enabled: () => process.platform === 'win32' && (!service || service.settings.minimizeOnLaunch !== false), afterFront: () => focusMain(), log });
+  // 0.38.2 : aussi sous Linux (le suivi des parties y lit /proc). Si Omni est sur un écran secondaire, il reste affiché pendant le jeu (le jeu s'ouvre sur l'écran principal).
+  const onSecondaryScreen = () => {
+    try {
+      if (!win || win.isDestroyed() || !screen.getAllDisplays || screen.getAllDisplays().length < 2) return '';
+      const here = screen.getDisplayMatching(win.getBounds());
+      const main = screen.getPrimaryDisplay();
+      return here && main && here.id !== main.id ? 'il est sur un écran secondaire' : '';
+    } catch (e) { return ''; }
+  };
+  gameWindow = gamewindow.createGameWindow({ getWin: () => win, enabled: () => (process.platform === 'win32' || process.platform === 'linux') && (!service || service.settings.minimizeOnLaunch !== false), keepVisible: onSecondaryScreen, afterFront: () => focusMain(), log });
   service = new Service({
     enrichRateRetries: 12,   // Steam limite à environ 200 fiches par 5 minutes : on attend puis on reprend tout seul (jusqu'à 1 h)
     libraryFile: new JsonFile(path.join(dataDir, 'bibliotheque.json'), emptyLibrary),
@@ -594,6 +605,7 @@ async function start() {
     // Lecture seule : le programme est-il en cours d'exécution ? (« tasklist » de Windows)
     isProcessRunning: name => procwatch.exeRunning(name, defaultExec),
     isPathRunning: dir => procwatch.pathRunning(dir, defaultExec),
+    isSteamAppRunning: appid => procwatch.steamAppRunning(appid, defaultExec),
     backup: {
       desktopDir: app.getPath('desktop'),
       mkdir: dir => fsp.mkdir(dir, { recursive: true }),
@@ -730,12 +742,47 @@ function scaleInfo() {
   } catch (e) { return null; }
 }
 
+function displayInfo(d) {
+  return { width: d.size.width, height: d.size.height, dsf: d.scaleFactor || 1, work: d.workAreaSize || d.size };
+}
+
 function currentDisplay() {
   try {
     const d = win && !win.isDestroyed() && screen.getDisplayMatching ? screen.getDisplayMatching(win.getBounds()) : (screen.getPrimaryDisplay ? screen.getPrimaryDisplay() : null);
-    if (d && d.size) return { width: d.size.width, height: d.size.height, dsf: d.scaleFactor || 1, work: d.workAreaSize || d.size };
+    if (d && d.size) return displayInfo(d);
   } catch (e) { /* écran inconnu : valeurs par défaut */ }
   return { width: 1920, height: 1080, dsf: 1, work: { width: 1920, height: 1080 } };
+}
+
+// 0.38.2 : dernière position de la fenêtre, si elle est encore visible sur un écran branché (sinon rien : ouverture habituelle, au centre).
+// Pas en mode console (plein écran, comme avant).
+function restoredWindowPlace(mode) {
+  try {
+    if (mode === 'console' || !service || !service.settings.windowState) return null;
+    const all = screen.getAllDisplays().map(d => ({ id: d.id, bounds: d.bounds, workArea: d.workArea }));
+    const p = windowstate.pick(service.settings.windowState, all);
+    if (!p) { log('Fenêtre : la dernière position n\'est plus visible sur les écrans branchés, ouverture au centre.'); return null; }
+    const d = screen.getAllDisplays().find(x => x.id === p.displayId);
+    return d && d.size ? { bounds: p.bounds, maximized: p.maximized, display: displayInfo(d) } : null;
+  } catch (e) { return null; }
+}
+
+// Enregistre la position et la taille (jamais en plein écran, réduite ou fermée) ; seulement si ça a changé.
+let placeTimer = null;
+function rememberWindowPlace() {
+  try {
+    if (!win || win.isDestroyed() || !service) return;
+    if (!windowstate.shouldSave({ destroyed: false, fullScreen: win.isFullScreen(), minimized: win.isMinimized(), console: uiMode === 'console' })) return;
+    const snap = windowstate.snapshot({ maximized: win.isMaximized(), bounds: win.getBounds(), normalBounds: win.getNormalBounds() });
+    if (!snap) return;
+    const old = service.settings.windowState;
+    if (old && old.x === snap.x && old.y === snap.y && old.width === snap.width && old.height === snap.height && old.maximized === snap.maximized) return;
+    service.saveSettings({ windowState: snap }).catch(() => { /* pas grave : on réessaiera au prochain déplacement */ });
+  } catch (e) { /* fenêtre en fermeture */ }
+}
+function rememberWindowPlaceSoon() {
+  clearTimeout(placeTimer);
+  placeTimer = setTimeout(rememberWindowPlace, 700);
 }
 
 function scaleFor(display, prefOverride) {
@@ -829,11 +876,12 @@ function toWindowRect(r) {
 function createWindow() {
   const theme = service.settings.theme;
   uiMode = service.settings.consoleAutoStart || FORCE_CONSOLE ? 'console' : 'bureau';
-  const first = currentDisplay();
+  const place = restoredWindowPlace(uiMode);   // 0.38.2 : { bounds, maximized, display } ou null
+  const first = place ? place.display : currentDisplay();
   uiZoom = scaleFor(first);
-  const width = Math.min(Math.round(1440 * uiZoom), first.work.width);
-  const height = Math.min(Math.round(900 * uiZoom), first.work.height);
-  win = new BrowserWindow({
+  const width = place ? place.bounds.width : Math.min(Math.round(1440 * uiZoom), first.work.width);
+  const height = place ? place.bounds.height : Math.min(Math.round(900 * uiZoom), first.work.height);
+  win = new BrowserWindow(Object.assign({
     width, height, minWidth: Math.min(Math.round(940 * uiZoom), first.work.width), minHeight: Math.min(Math.round(640 * uiZoom), first.work.height),
     fullscreen: uiMode === 'console',
     show: false,
@@ -849,8 +897,11 @@ function createWindow() {
       webSecurity: true,
       autoplayPolicy: 'no-user-gesture-required'   // les petits sons du mode console doivent marcher à la manette, sans clic préalable
     }
-  });
+  }, place ? { x: place.bounds.x, y: place.bounds.y } : {}));
+  if (place) log('Fenêtre : dernière position reprise (' + place.bounds.width + '×' + place.bounds.height + ' en ' + place.bounds.x + ', ' + place.bounds.y + (place.maximized ? ', agrandie' : '') + ').');
+  if (place && place.maximized) { try { win.maximize(); } catch (e) { /* tant pis : taille normale */ } }
   win.once('ready-to-show', () => win.show());
+  for (const ev of ['move', 'resize', 'maximize', 'unmaximize']) win.on(ev, rememberWindowPlaceSoon);   // 0.38.2 : mémoire de la position
   win.webContents.on('did-finish-load', applyUiScale);
   win.webContents.on('did-finish-load', () => sendDisplay(true));
   let resizeTimer = null;
@@ -878,9 +929,10 @@ function createWindow() {
     }
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  win.on('close', () => { rememberWindowPlace(); });   // 0.38.2 : dernière position, avant que la fenêtre se ferme ou se cache
   win.on('close', e => { trayMode.onWindowClose(e); });
   win.on('session-end', () => trayMode.markQuitting());   // arrêt ou fermeture de session Windows : ne rien retenir
-  win.on('closed', () => { win = null; clearTimeout(resizeTimer); clearTimeout(moveTimer); });
+  win.on('closed', () => { win = null; clearTimeout(resizeTimer); clearTimeout(moveTimer); clearTimeout(placeTimer); });
 }
 
 function registerIpc(dataDir, dataState) {
@@ -909,6 +961,14 @@ function registerIpc(dataDir, dataState) {
     return r;
   });
   on('loadAchievements', (id, index) => service.loadAchievements(String(id), Number(index)));
+  on('achievementsDiagnose', (id) => service.achievementsDiagnose(id ? String(id) : ''));
+  // Pop-up « Nouveautés » (0.38.2) : force = true pour le rouvrir à la demande (Options › Outils) ; sinon seulement ce qui n'a pas encore été vu.
+  on('whatsNew', (force) => {
+    const version = app.getVersion();
+    const seen = service.settings.whatsNewSeen || '';
+    return { ok: true, version, seen, notes: force === true ? nouveautes.latest(version, nouveautes.MAX_SHOWN) : nouveautes.pending(seen, version) };
+  });
+  on('whatsNewSeen', async () => { await service.saveSettings({ whatsNewSeen: app.getVersion() }); return { ok: true }; });
   on('ensureStoreImages', id => service.ensureStoreImages(String(id)));
   on('installSize', id => service.installSize(String(id)));
   on('syncAll', () => service.syncAll());

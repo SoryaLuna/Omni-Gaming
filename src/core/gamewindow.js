@@ -19,7 +19,10 @@ function createGameWindow(opts) {
   const setT = o.setTimeout || setTimeout;
   const clearT = o.clearTimeout || clearTimeout;
   const afterFront = typeof o.afterFront === 'function' ? o.afterFront : () => {};
+  // 0.38.2 : keepVisible() renvoie un motif (texte) quand Omni ne doit PAS se réduire (par exemple : il est sur un écran secondaire, le jeu s'ouvrira sur l'autre) ; '' sinon.
+  const keepVisible = typeof o.keepVisible === 'function' ? o.keepVisible : () => '';
   let minimizedByUs = false;
+  let keptVisible = false;     // pour cette partie, Omni est resté affiché exprès : à la fin, rien à ramener
   let session = false;        // une partie lancée depuis Omni est en cours (ou vient de se terminer sans retour)
   let timer = null;
   let checkTimer = null;
@@ -35,6 +38,13 @@ function createGameWindow(opts) {
     if (!alive(w)) return false;
     try {
       if (w.isMinimized()) return false;   // déjà réduite (ou rien à faire)
+      let keep = '';
+      try { keep = keepVisible() || ''; } catch (e) { keep = ''; }
+      if (keep) {
+        if (!keptVisible) log('Fenêtre : Omni Gaming reste affiché (' + keep + ').');
+        keptVisible = true;
+        return false;
+      }
       if (typeof w.setAlwaysOnTop === 'function') w.setAlwaysOnTop(false);
       w.minimize();
       minimizedByUs = true;
@@ -61,10 +71,14 @@ function createGameWindow(opts) {
 
   function bringBack(why) {
     const wasByUs = minimizedByUs;
+    const kept = keptVisible;
     minimizedByUs = false;
+    keptVisible = false;
     if (!enabled()) return false;
     const w = getWin();
     if (!alive(w)) return false;
+    // Omni est resté affiché exprès (autre écran) et personne ne l'a réduit depuis : il n'y a rien à ramener, on ne vole pas le focus pour rien.
+    try { if (kept && !wasByUs && !w.isMinimized()) { log('Fenêtre : fin de la partie, Omni Gaming était resté affiché : rien à faire.'); return false; } } catch (e) { /* on continue */ }
     try {
       front(w, true);
       log('Fenêtre : Omni Gaming revient devant (' + (why || 'fin de la partie') + (wasByUs ? '' : ' ; elle n\'avait pas été réduite par Omni') + ').');
@@ -115,11 +129,12 @@ function createGameWindow(opts) {
       if (sawRunning && (session || minimizedByUs)) bringBack('fin de la partie');
       sawRunning = false;
       session = false;
+      keptVisible = false;
     }
   }
 
   function dispose() { clearT(timer); timer = null; clearT(checkTimer); checkTimer = null; }
-  function state() { return { minimizedByUs, sawRunning, session }; }
+  function state() { return { minimizedByUs, sawRunning, session, keptVisible }; }
   return { launched, onRunning, sendBack, bringBack, dispose, state };
 }
 

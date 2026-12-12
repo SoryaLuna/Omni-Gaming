@@ -1,10 +1,10 @@
-OMNI GAMING 0.38.1 – VERSION LINUX (AppImage)
+OMNI GAMING 0.38.2 – VERSION LINUX (AppImage)
 =============================================
 
 Omni Gaming existe sous Linux sous la forme d'un seul fichier, une AppImage, publiée sur la page « Releases » du projet sur GitHub avec la
 version Windows et LE MÊME NUMÉRO DE VERSION :
 
-  OmniGaming-0.38.1-x86_64.AppImage
+  OmniGaming-0.38.2-x86_64.AppImage
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -17,6 +17,18 @@ L'environnement où le programme est écrit n'a pas Internet pour installer Elec
 sur une vraie distribution avant cette version. Elle est fabriquée par GitHub (sur un PC Linux de GitHub) en même temps que le .exe.
 Plus de 800 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
 précisément ce qu'il reste à essayer. Si quelque chose ne va pas, c'est normal à ce stade : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉS DE LA 0.38.2
+-----------------------
+- Omni Gaming se réduit maintenant aussi au lancement d'un jeu sous Linux, et revient devant à la fin de la partie. Pour un jeu Steam, il demande
+  à Steam quel jeu tourne ; il reconnaît aussi un programme lancé depuis le dossier du jeu (y compris un jeu Windows lancé par Wine / Proton).
+  S'il est sur un écran secondaire, il reste affiché. Cette détection n'a été essayée qu'avec de faux processus et un petit programme de test,
+  pas avec un vrai jeu Steam (Flatpak, Proton…) : si Omni ne se réduit pas ou ne revient pas, envoie-moi journal.txt (lignes « Fenêtre : »).
+- Omni Gaming se souvient de sa position et de sa taille d'une fois sur l'autre. Sous Wayland, un programme ne peut pas toujours choisir sa
+  position : dans ce cas la taille est reprise et la position est celle que choisit ton bureau.
+- Succès Steam : nouvelle lecture de la progression de tous les jeux, et un bouton « Tester la lecture des succès » (page « Connexion », à côté de
+  Steam) dont le rapport peut être copié et envoyé.
+- Un pop-up « Nouveautés » s'affiche une fois après chaque mise à jour (rouvrable : Options › Outils).
 
 NOUVEAUTÉ DE LA 0.38.1
 ----------------------
@@ -48,7 +60,7 @@ Puis double-clique dessus (ou lance-le dans un terminal, pratique pour lire les 
 2. L'OUVRIR, DISTRIBUTION PAR DISTRIBUTION
 ------------------------------------------
 Une AppImage a besoin de « FUSE 2 » pour s'ouvrir. Selon la distribution, il est déjà là ou non. Un secours qui marche partout, sans rien installer :
-  ./OmniGaming-0.38.1-x86_64.AppImage --appimage-extract-and-run
+  ./OmniGaming-0.38.2-x86_64.AppImage --appimage-extract-and-run
 (l'AppImage se déballe alors dans un dossier temporaire à chaque ouverture : un peu plus lent, mais sans FUSE.)
 
 CachyOS et distributions basées sur Arch
@@ -80,7 +92,7 @@ GLF-OS et distributions basées sur Nix (NixOS)
     l'endroit exact où GLF-OS range ses réglages personnels : si tu ne le trouves pas, demande sur le Discord de GLF-OS « où ajouter ma
     configuration NixOS personnalisée ».
   - Ensuite, double-clique sur l'AppImage ou lance-la au terminal (« binfmt » la fait passer par appimage-run tout seul).
-  - Sans cette configuration, tu peux quand même l'ouvrir avec :   nix-shell -p appimage-run --run "appimage-run ~/Applications/OmniGaming-0.38.1-x86_64.AppImage"
+  - Sans cette configuration, tu peux quand même l'ouvrir avec :   nix-shell -p appimage-run --run "appimage-run ~/Applications/OmniGaming-0.38.2-x86_64.AppImage"
     (ou, depuis le dossier du projet : bash lancer-appimage.sh).
   - Les outils d'Epic et de GOG (Legendary et gogdl) sont de petits programmes Python. GLF-OS et NixOS n'ont pas « python3 » d'office : depuis la
     0.38.1, Omni Gaming télécharge tout seul son propre Python (environ 20 Mo, une seule fois, vérifié, rangé dans son dossier d'outils, rien
@@ -131,7 +143,6 @@ Ce qui ne peut PAS être identique, parce que ces programmes n'existent que sous
   - lancer un jeu Windows ajouté à la main (.exe) ;
   - suivi automatique du temps de jeu par surveillance des programmes ouverts (le temps de jeu Steam, lui, vient de Steam) ;
   - réduire dans la zone de notification en fermant la fenêtre (sous Linux, la croix ferme le programme) ;
-  - réduire la fenêtre d'Omni au lancement d'un jeu ;
   - son par application dans les boutiques intégrées (Windows seulement) ;
   - « Redémarrer en mode console » (Windows seulement) ;
   - page Système : la carte graphique n'est pas lue sous Linux.
@@ -160,7 +171,7 @@ Windows, copier le fichier, importer sous Linux.
 7. OPTIONS DE SECOURS ET PROBLÈMES FRÉQUENTS
 --------------------------------------------
 À mettre devant la commande, dans un terminal :
-  OMNI_SANS_SANDBOX=1 ./OmniGaming-0.38.1-x86_64.AppImage   retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur)
+  OMNI_SANS_SANDBOX=1 ./OmniGaming-0.38.2-x86_64.AppImage   retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur)
   OMNI_X11=1 ./OmniGaming-…AppImage                         force X11 / XWayland (si la fenêtre, le plein écran ou le choix de l'écran se comporte mal sous Wayland)
   OMNI_SANS_GPU=1 ./OmniGaming-…AppImage                    coupe l'accélération graphique (si la fenêtre reste noire ; l'affichage sera lent)
 Par défaut, le bac à sable est gardé quand ton système le permet ; si le programme se ferme aussitôt, il se relance une fois sans, en l'écrivant
@@ -202,7 +213,7 @@ dans le terminal. (Sous NixOS, remplace « ./OmniGaming-… » par « appimage-r
 --------------------------------------------------------------
 Réservé aux curieux : l'AppImage officielle est fabriquée par GitHub, tu n'as pas besoin de ça.
 Depuis le dossier du projet (le zip décompressé), dans un terminal :
-  bash construire-appimage.sh     fabrique dist/OmniGaming-0.38.1-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
+  bash construire-appimage.sh     fabrique dist/OmniGaming-0.38.2-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
                                   environ 300 Mo téléchargés, 5 à 10 minutes ; cette copie n'a pas de mise à jour automatique)
   bash lancer-appimage.sh         ouvre l'AppImage fabriquée (sous NixOS, par appimage-run)
   bash lancer-nixos.sh            ouvre Omni Gaming directement depuis les fichiers du dossier, sans AppImage (premier lancement : téléchargement d'Electron,

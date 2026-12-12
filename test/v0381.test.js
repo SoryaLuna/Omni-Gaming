@@ -533,13 +533,13 @@ test('0.38.1 : une ligne de journal identique n\'est pas répétée pendant 10 m
 test('0.38.1 : version, notes de version, guide GLF-OS, journal : cohérents', () => {
   const root = path.join(__dirname, '..');
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '0.38.1');
+  assert.ok(/^0\.38\.\d+$/.test(pkg.version), pkg.version);   // 0.38.2 : la version a avancé ; les notes de la 0.38.1 restent dans les documents
   const notes = fs.readFileSync(path.join(root, 'notes-de-version.md'), 'utf8');
-  assert.ok(/0\.38\.1/.test(notes.split('\n').slice(0, 6).join('\n')), 'notes : la 0.38.1 en tête');
+  assert.ok(/## Omni Gaming 0\.38\.1/.test(notes), 'notes : la 0.38.1 y figure toujours');
   const guide = fs.readFileSync(path.join(root, 'GUIDE-LINUX-NIXOS.txt'), 'utf8');
   assert.ok(/0\.38\.1/.test(guide) && /Python/.test(guide) && /GLF-OS/.test(guide));
   const lisez = fs.readFileSync(path.join(root, 'LISEZ-MOI.txt'), 'utf8');
-  assert.ok(/version 0\.38\.1/.test(lisez.slice(0, 600)) && /0\.38\.1/.test(lisez));
+  assert.ok(/version 0\.38\.\d+/.test(lisez.slice(0, 600)) && /NOUVEAUTÉS DE LA 0\.38\.1/.test(lisez));
   const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
   assert.ok(/new PythonRuntime\(/.test(main) && /\bpython,\n/.test(main), 'main.js donne Python aux outils');
   const app = fs.readFileSync(path.join(root, 'src', 'renderer', 'app.js'), 'utf8');

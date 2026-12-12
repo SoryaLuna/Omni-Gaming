@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 0.38.1
+﻿﻿OMNI GAMING – version 0.38.2
 ============================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -8,6 +8,30 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+
+
+NOUVEAUTÉS DE LA 0.38.2
+-----------------------
+SUCCÈS STEAM
+- Nouvelle lecture « progression » : le nombre de succès obtenus de tous
+  tes jeux est demandé d'un coup à Steam (100 jeux par demande), avec le jeton
+  « communauté » de ta session essayé en premier.
+- Nouveau bouton « Tester la lecture des succès » (page « Connexion », à
+  côté de Steam) : il dit en français ce que Steam répond, sans aucun mot
+  de passe ni jeton. « Copier le rapport » pour l'envoyer.
+- Pas pu être vérifié ici (pas d'accès à Steam) : la cause exacte du défaut
+  « ça ne marche que chez moi » n'est pas prouvée. Après la mise à jour,
+  envoie le rapport du bouton et journal.txt d'un testeur.
+FENÊTRE
+- Omni Gaming se souvient de sa position et de sa taille (même sur un
+  deuxième écran). Écran débranché : il s'ouvre au centre, jamais hors de vue.
+- Il ne se réduit plus s'il est sur un écran secondaire pendant un jeu.
+- Réduction au lancement d'un jeu et retour à la fin : aussi sous Linux.
+  Détection plus fiable du jeu en cours (Steam dit quel jeu tourne).
+POP-UP « NOUVEAUTÉS »
+- Après une installation ou une mise à jour, un pop-up résume ce qui a changé
+  (une fois par version). Rouvrable : Options > Outils > « Voir les
+  nouveautés de cette version ».
 
 
 NOUVEAUTÉS DE LA 0.38.1
@@ -1957,6 +1981,14 @@ INFOS ET TEMPS DE JEU DES JEUX HORS STEAM :
   quand il se ferme (au moins 1 minute). LIMITES : il faut que le fichier .exe du jeu soit
   connu ; un jeu lancé directement depuis son launcher n'est pas compté ; si le programme
   porte un autre nom que celui prévu, rien n'est compté (une ligne dans journal.txt le dit).
+- Reconnaître qu'un jeu tourne (0.38.2) : toujours en LECTURE SEULE, rien n'est conservé ni
+  envoyé. Pour un jeu Steam, Omni demande à Steam quel jeu tourne : sous Windows, il lit la
+  valeur « RunningAppID » du registre de Steam ; sous Linux, il regarde si un programme
+  lancé par Steam porte « SteamGameId = numéro du jeu » (il ne cherche que cette mention, il
+  ne lit ni ne garde le reste de l'environnement). Sous Linux, il regarde aussi le nom du
+  fichier lancé et le début de la ligne de commande des programmes en cours (dossier /proc),
+  pour reconnaître un programme lancé depuis le dossier du jeu. Cela sert à réduire Omni
+  pendant le jeu et à le ramener à la fin.
 
 
 4) PAS ENCORE DISPONIBLE (prévu dans les prochaines versions)

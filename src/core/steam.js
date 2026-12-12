@@ -377,6 +377,59 @@ async function readErrorBody(res) {
   return '';
 }
 
+// 0.38.2 : décrit un refus de l'API Steam (état HTTP + ce que Steam a répondu, sans jamais écrire le jeton), pour le journal et le diagnostic.
+async function describeApiRefusal(res, accessToken, what) {
+  const raw = await readErrorBody(res);
+  let said = '';
+  try { const b = JSON.parse(raw); said = String(b && b.playerstats && b.playerstats.error || b && b.error || ''); } catch (e) { /* pas du JSON */ }
+  let eresult = '';
+  try { const hd = res.headers && typeof res.headers.get === 'function' ? String(res.headers.get('x-eresult') || '') : ''; if (/^\d{1,3}$/.test(hd)) eresult = hd; } catch (e) { /* en-tête illisible */ }
+  const detail = (said || raw).replace(/<[^>]*>/g, ' ').replace(/[^\w .,:'()\/-]/g, ' ').replace(/\s+/g, ' ').trim().split(accessToken).join('…').slice(0, 100);
+  const err = new Error('Steam a répondu HTTP ' + res.status + ' pour ' + what + (detail ? ' (« ' + detail + ' »)' : '') + (eresult ? ' [code Steam ' + eresult + ']' : '') + '.');
+  err.status = res.status;
+  err.detail = detail;
+  err.said = said;
+  if (eresult) err.eresult = eresult;
+  err.code = res.status === 401 || res.status === 403 ? 'login' : 'http';
+  return err;
+}
+
+// 0.38.2 : les jetons de la session, celui de la COMMUNAUTÉ d'abord (« web:community »), puis les autres. Les succès sont des données de la
+// communauté Steam : le jeton de la boutique ou de l'aide peut être refusé (erreur 400) alors que celui de la communauté passe. Même ordre
+// sinon (le tri est stable). Ne lit que l'audience du jeton, jamais sa valeur.
+function preferCommunityTokens(tokens) {
+  const rank = t => { const a = tokenInfo(t).aud; return a.includes('web:community') ? 0 : (a.includes('web') ? 1 : 2); };
+  return (Array.isArray(tokens) ? tokens : []).map((t, i) => ({ t, i, r: rank(t) })).sort((x, y) => x.r - y.r || x.i - y.i).map(x => x.t);
+}
+
+// 0.38.2 : progression des succès (obtenus / total) de PLUSIEURS jeux en une seule demande, par l'API officielle et le jeton de la session
+// (c'est la méthode que Steam emploie pour sa propre page de succès). Ne donne que des nombres : pas la liste des succès. Renvoie
+// { byApp: { appid: { unlocked, total } }, asked, got } ; les jeux sans succès sont simplement absents. Lève une erreur sinon (avec .status).
+const PROGRESS_BATCH = 100;
+async function fetchAchievementsProgress(opts) {
+  const { accessToken, steamId, appids, fetchImpl, language } = opts;
+  const ids = Array.from(new Set((appids || []).map(String).filter(x => /^\d+$/.test(x)))).slice(0, PROGRESS_BATCH);
+  if (!accessToken || !/^\d{17}$/.test(String(steamId || '')) || !ids.length) throw new Error('paramètres de progression incomplets');
+  const q = new URLSearchParams({ access_token: accessToken, steamid: steamId, language: language || 'french', include_unvetted_apps: 'true', format: 'json' });
+  ids.forEach((id, i) => q.append('appids[' + i + ']', id));
+  const res = await fetchImpl('https://api.steampowered.com/IPlayerService/GetAchievementsProgress/v1/?' + q.toString());
+  if (!res.ok) throw await describeApiRefusal(res, accessToken, 'la progression des succès');
+  const body = await res.json();
+  const resp = body && body.response;
+  if (!resp || typeof resp !== 'object') throw new Error('réponse de progression illisible (champs : ' + Object.keys(body || {}).slice(0, 6).join(',') + ')');
+  const list = Array.isArray(resp.achievement_progress) ? resp.achievement_progress : [];
+  const byApp = {};
+  for (const it of list) {
+    if (!it || typeof it !== 'object') continue;
+    const appid = String(it.appid);
+    const unlocked = Math.round(Number(it.unlocked));
+    const total = Math.round(Number(it.total));
+    if (!/^\d+$/.test(appid) || !ids.includes(appid) || !Number.isFinite(unlocked) || !Number.isFinite(total) || total <= 0 || unlocked < 0 || unlocked > total) continue;
+    byApp[appid] = { unlocked, total };
+  }
+  return { byApp, asked: ids.length, got: Object.keys(byApp).length };
+}
+
 async function fetchAchievementsViaToken(opts) {
   const { accessToken, steamId, appid, fetchImpl, language } = opts;
   if (!accessToken || !/^\d{17}$/.test(String(steamId || '')) || !/^\d+$/.test(String(appid || ''))) throw new Error('paramètres des succès incomplets');
@@ -385,16 +438,9 @@ async function fetchAchievementsViaToken(opts) {
   if (!res.ok) {
     // 400 = « Requested app has no stats » pour un jeu sans succès ; 401/403 = jeton refusé.
     // 0.38.1 : on lit aussi ce que Steam répond (sans le jeton) pour que le journal dise POURQUOI, au lieu d'un simple « HTTP 400 ».
-    const raw = await readErrorBody(res);
-    let said = '';
-    try { const b = JSON.parse(raw); said = String(b && b.playerstats && b.playerstats.error || ''); } catch (e) { /* pas du JSON */ }
-    if (res.status === 400 && /no stats|no achievements|not have stats/i.test(said)) return { none: true };
     // Le jeton ne contient que des lettres, chiffres, « . », « - » et « _ » : il survit au nettoyage et est ensuite remplacé en entier.
-    const detail = (said || raw).replace(/<[^>]*>/g, ' ').replace(/[^\w .,:'()\/-]/g, ' ').replace(/\s+/g, ' ').trim().split(accessToken).join('…').slice(0, 100);
-    const err = new Error('Steam a répondu HTTP ' + res.status + ' pour les succès' + (detail ? ' (« ' + detail + ' »)' : '') + '.');
-    err.status = res.status;
-    err.detail = detail;
-    err.code = res.status === 401 || res.status === 403 ? 'login' : 'http';
+    const err = await describeApiRefusal(res, accessToken, 'les succès');
+    if (res.status === 400 && /no stats|no achievements|not have stats/i.test(err.said || '')) return { none: true };
     throw err;
   }
   const body = await res.json();
@@ -1162,7 +1208,7 @@ async function readDownloads(steamDir, cache) {
   return { items, libraries };
 }
 
-module.exports = { updatePending, tokenFromCookie, cookieTokens, describeToken, fetchAchievementsViaToken,
+module.exports = { updatePending, tokenFromCookie, cookieTokens, describeToken, fetchAchievementsViaToken, fetchAchievementsProgress, preferCommunityTokens, describeApiRefusal, PROGRESS_BATCH,
   parseSteamAchievements,
   classifyStatsResponse, parseProfileName, fetchPersonaNames,
   parseStorageBytes, fetchStoreRequirements, readDownloads, downloadFromManifest,

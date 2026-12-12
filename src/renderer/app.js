@@ -2815,7 +2815,7 @@
     const sa = steamSrc && steamSrc.achievements;
     const age = sa && sa.fetchedAt ? Date.now() - sa.fetchedAt : Infinity;
     const noneMark = !!(sa && sa.total === 0 && age < 7 * ACH_DAY);          // vérifié : ce jeu n'a pas de succès
-    const stale = !!steamSrc && !noneMark && !(sa && sa.total > 0 && age < ACH_FRESH && sa.lang === 'fr');   // sans la marque « fr » : lus avant la 0.24, peut-être en anglais
+    const stale = !!steamSrc && !noneMark && !(sa && sa.total > 0 && age < ACH_FRESH && sa.lang === 'fr' && !sa.countOnly);   // sans la marque « fr » : lus avant la 0.24, peut-être en anglais ; « countOnly » (0.38.2) : seuls les nombres sont connus, la liste est lue à l'ouverture de la fiche
     const key = g.id + ':' + steamIdx;
     const st = S.ach[key];
     const withAch = g.sources.filter(s => s.achievements && s.achievements.total > 0);
@@ -4286,6 +4286,8 @@
         appBox.appendChild(h('div', { class: 'conn-actions' },
           h('button', { type: 'button', class: 'btn primary', id: 'btn-app-download', onclick: () => updAct('download-install') }, 'Télécharger et installer')));
       }
+      appBox.appendChild(h('div', { class: 'conn-actions' },
+        h('button', { type: 'button', class: 'btn', id: 'btn-whatsnew', onclick: () => openWhatsNew(true) }, 'Voir les nouveautés de cette version')));
       // L'adresse de flux ne sert qu'à la version « dossier » : avec l'installateur, tout passe par GitHub.
       const exe = !!(cur && cur.mode === 'exe');
       for (const el of [feedRow, feedMsg]) if (el) el.style.display = exe ? 'none' : '';
@@ -4613,6 +4615,29 @@
     let epicSt = null;
     let epicWorking = '';
 
+    // 0.38.2 : essaie chaque méthode de lecture des succès sur un jeu et montre ce que Steam a répondu (à copier pour un message d'aide).
+    async function runAchTest(e) {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = 'Test en cours…';
+      let r;
+      try { r = await call('achievementsDiagnose'); } catch (err) { r = { ok: false, lines: ['Test impossible : ' + (err && err.message ? err.message : err)] }; }
+      btn.disabled = false;
+      btn.textContent = 'Tester la lecture des succès';
+      const text = ((r && r.lines) || ['Pas de réponse.']).join('\n');
+      openModal({
+        title: 'Lecture des succès Steam',
+        body: [
+          h('p', { class: 'status-line', style: 'margin-top:0' }, 'Voici ce que Steam a répondu pour un de tes jeux. Aucun mot de passe, jeton ni cookie n\'apparaît ici. Les mêmes lignes sont notées dans le journal.'),
+          h('pre', { id: 'ach-diag-text', style: 'white-space:pre-wrap;user-select:text;font-size:12px;line-height:1.5;max-height:50vh;overflow:auto;margin:0' }, text)
+        ],
+        buttons: [
+          { label: 'Fermer' },
+          { label: 'Copier le rapport', primary: true, id: 'ach-diag-copy', onClick: async () => { const c = await call('copyText', text); toast(c && c.ok ? 'Rapport copié : tu peux le coller dans un message.' : 'Copie impossible.', !(c && c.ok)); return true; } }
+        ]
+      });
+    }
+
     function steamRow(r, info, actions) {
       const st = steamSt;
       if (!st) { info.appendChild(h('div', { class: 'status-line', id: 'steam-conn-state' }, 'Vérification…')); return; }
@@ -4621,6 +4646,7 @@
       } else if (st.loggedIn) {
         info.appendChild(h('div', { class: 'status-line conn-ok', id: 'steam-conn-state' }, 'Connecté'));
         actions.appendChild(h('button', { type: 'button', class: 'btn primary', id: 'btn-conn-sync', disabled: !!S.busy, onclick: doSync }, 'Synchroniser mes jeux'));
+        actions.appendChild(h('button', { type: 'button', class: 'btn', id: 'btn-steam-ach-test', onclick: runAchTest }, 'Tester la lecture des succès'));
         actions.appendChild(h('button', { type: 'button', class: 'btn', id: 'btn-steam-logout', onclick: async () => { await call('steamLogout'); toast('Déconnecté de Steam.'); await refreshRows(); } }, 'Se déconnecter'));
       } else {
         info.appendChild(explain('Non connecté. ' + r.hint + ' Omni Gaming ne voit jamais ton mot de passe.', 'div', { class: 'status-line', id: 'steam-conn-state' }));
@@ -5234,6 +5260,38 @@
 
   // ---------- Démarrage ----------
 
+  // ---------- Pop-up « Nouveautés » (0.38.2) ----------
+  // Montré une seule fois après une installation ou une mise à jour (mode bureau), puis à la demande (Options › Outils). Le texte vient de core/nouveautes.js.
+  async function openWhatsNew(force) {
+    if (!window.api || typeof window.api.whatsNew !== 'function') return false;
+    const r = await call('whatsNew', force === true);
+    const notes = r && r.ok && Array.isArray(r.notes) ? r.notes : [];
+    if (!notes.length) { if (force) toast('Il n\'y a pas de nouveautés à afficher.'); return false; }
+    const body = h('div', { class: 'wn', id: 'wn' },
+      h('p', { class: 'wn-intro' }, notes.length > 1 ? 'Voici ce qui a changé depuis la dernière fois :' : 'Voici ce qui a changé dans cette version :'),
+      notes.map(n => h('section', { class: 'wn-note', 'data-version': n.version },
+        h('h3', { class: 'wn-title' }, 'Version ' + n.version + ' — ' + n.title),
+        h('ul', { class: 'wn-list' }, (n.items || []).map(t => h('li', null, String(t)))))));
+    openModal({
+      title: 'Nouveautés d\'Omni Gaming ' + (r.version || ''),
+      body,
+      buttons: [{ label: 'Compris', primary: true, id: 'wn-ok' }],
+      onClose: () => { if (force !== true) call('whatsNewSeen'); }   // vu : on ne le remontre pas avant la prochaine version
+    });
+    return true;
+  }
+
+  // Au démarrage, en mode bureau seulement : on attend qu'aucune autre fenêtre ne soit ouverte (quelques essais), sans jamais gêner la manette.
+  function scheduleWhatsNew() {
+    let tries = 0;
+    const attempt = () => {
+      if (S.console) return;                       // mode console : on ne dérange pas (rendez-vous au prochain démarrage en mode bureau)
+      if (document.querySelector('#modal-root .modal')) { if (++tries <= 8) setTimeout(attempt, 4000); return; }
+      openWhatsNew(false);
+    };
+    setTimeout(attempt, 1800);
+  }
+
   async function boot() {
     window.addEventListener('error', (e) => { call('log', 'Erreur interface : ' + e.message + ' (' + (e.filename || '') + ':' + (e.lineno || '') + ')'); });
     window.addEventListener('unhandledrejection', (e) => { call('log', 'Promesse rejetée : ' + (e.reason && e.reason.message ? e.reason.message : e.reason)); });
@@ -5256,6 +5314,7 @@
     if ((S.settings.consoleAutoStart || S.startConsole) && hooks.enter) await setConsole(true, { instant: true });   // démarrage automatique en mode console (réglage, ou redémarrage demandé depuis le Menu)
     else showView('library', { silent: true });
     scheduleAutoSync(true);
+    scheduleWhatsNew();
   }
 
   // Interface interne pour console.js (même page, rien n'est exposé à l'extérieur).

@@ -13,6 +13,8 @@ const { normalizeTitle } = require('./normalize');
 const backupCore = require('./backup');
 const folderSize = require('./foldersize');
 const uiscale = require('./uiscale');
+const windowstate = require('./windowstate');
+const nouveautes = require('./nouveautes');
 const discordCore = require('./discordpage');
 const appUpdateCore = require('./appupdate');
 const updateSchedule = require('./updateschedule');
@@ -73,7 +75,7 @@ function noteStoreImages(g, data) {
 const STORE_IMAGES_COOLDOWN_MS = 10 * 60 * 1000;   // une fiche qui n'a pas répondu (erreur, limite de Steam) n'est pas redemandée avant 10 minutes
 
 const VIEW_MODES = ['jaquettes', 'icones', 'liste', 'details'];   // façons d'afficher la bibliothèque (comme l'explorateur de fichiers)
-const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true };
+const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '' };
 const STICK_MODES = ['normal', 'inverted', 'off'];
 const GLYPH_CHOICES = ['auto', 'xbox', 'playstation', 'nintendo'];
 const SYNC_EVERY = [0, 15, 30, 60, 120, 240, 480];   // minutes ; 0 = jamais (en dehors du démarrage)
@@ -110,6 +112,7 @@ class Service {
     this.disks = deps.disks || null; // { list: async () => [disques] } : voir core/disks.js
     this.isProcessRunning = deps.isProcessRunning || null; // async (nom.exe) => booléen ; lecture seule
     this.isPathRunning = deps.isPathRunning || null;       // async (dossier) => booléen : un programme de ce dossier tourne-t-il ? lecture seule
+    this.isSteamAppRunning = deps.isSteamAppRunning || null;   // 0.38.2 : async (numéro Steam) => booléen : ce jeu Steam tourne-t-il ? lecture seule
     this.running = new Map();                              // jeux lancés d'ici et en cours : id -> { id, title, launcher, state: 'starting' | 'running' }
     this.trackEntries = new Map();                         // suivi du temps de jeu en cours : clé -> { id, stop } (stop : « le jeu est fermé », demandé à la main)
     // Détection des autres launchers installés : { scan: async () => résultat de core/scan.js }
@@ -187,6 +190,8 @@ class Service {
     this.settings.minimizeOnLaunch = this.settings.minimizeOnLaunch !== false;
     this.settings.closeToTray = this.settings.closeToTray !== false;   // 0.34 : oui par défaut
     this.settings.trayHintShown = this.settings.trayHintShown === true;
+    this.settings.windowState = windowstate.clean(this.settings.windowState);   // 0.38.2 : dernière position de la fenêtre (null = jamais enregistrée)
+    this.settings.whatsNewSeen = nouveautes.cleanSeen(this.settings.whatsNewSeen);   // 0.38.2 : dernière version dont le pop-up « Nouveautés » a été vu
     // 0.34 : la vue « Panorama » (identifiant « details ») devient la vue par défaut, une seule fois pour tout le monde (ensuite le choix de chacun est gardé).
     if (this.settings.viewModeV034 !== true) { this.settings.viewMode = 'details'; this.settings.viewModeV034 = true; }
     delete this.settings.highRefresh; delete this.settings.highRefreshBlocked;   // 0.30 : réglage « Fluidité maximale » supprimé
@@ -252,6 +257,8 @@ class Service {
     if (typeof p.menuEntry === 'boolean') s.menuEntry = p.menuEntry;   // 0.38 : raccourci dans le menu des applications (Linux, AppImage) : permet d'épingler Omni Gaming à la barre des tâches
     if (typeof p.closeToTray === 'boolean') s.closeToTray = p.closeToTray;   // 0.34 : la croix réduit dans la zone de notification
     if (typeof p.trayHintShown === 'boolean') s.trayHintShown = p.trayHintShown;
+    if (p.windowState !== undefined) s.windowState = windowstate.clean(p.windowState);
+    if (typeof p.whatsNewSeen === 'string') s.whatsNewSeen = nouveautes.cleanSeen(p.whatsNewSeen);
     if (typeof p.uiScale === 'string' && uiscale.PREF_IDS.includes(p.uiScale)) s.uiScale = p.uiScale;
     if (typeof p.blockPasskeys === 'boolean') s.blockPasskeys = p.blockPasskeys;
     if (typeof p.adblock === 'boolean') s.adblock = p.adblock;
@@ -1628,7 +1635,8 @@ class Service {
       let tokens = [];
       try { tokens = await this.steamSession.cookieTokens(); } catch (e) { /* pas de jeton lisible : page XML */ }
       let apiNote = '';
-      for (const token of tokens.slice(0, 2)) {
+      // 0.38.2 : le jeton de la communauté d'abord (la boutique ou l'aide peuvent le refuser avec une erreur 400), jusqu'à 3 jetons.
+      for (const token of steam.preferCommunityTokens(tokens).slice(0, 3)) {
         try {
           const r = await steam.fetchAchievementsViaToken({ accessToken: token, steamId, appid: src.externalId, fetchImpl: this.fetchImpl, language: 'french' });
           this._achApiOk();
@@ -1727,6 +1735,151 @@ class Service {
     return a;
   }
 
+  // 0.38.2 : progression des succès de TOUS les jeux Steam de la bibliothèque, en quelques demandes (100 jeux par demande) avec l'API officielle et
+  // le jeton de la session. C'est ce que Steam emploie pour sa propre page de succès : elle marche même quand le profil est privé et quand la lecture
+  // d'un jeu à la fois est refusée. Ne donne que des nombres (obtenus / total) : la liste détaillée d'un jeu est lue à l'ouverture de sa fiche.
+  // Renvoie { ok, asked, got, filled, changed, reread: [{ id, index }] } ; ne lève jamais d'exception.
+  async _achievementProgressPass() {
+    const out = { ok: false, asked: 0, got: 0, filled: 0, changed: 0, reread: [] };
+    try {
+      if (!this.steamSession || typeof this.steamSession.cookieTokens !== 'function' || this._progPaused()) return out;
+      let steamId = '';
+      try { const st = await this.steamSession.status(); if (st && st.loggedIn && /^\d{17}$/.test(String(st.steamId))) steamId = st.steamId; } catch (e) { /* pas connecté */ }
+      if (!steamId) return out;
+      let tokens = [];
+      try { tokens = steam.preferCommunityTokens(await this.steamSession.cookieTokens()).slice(0, 3); } catch (e) { /* pas de jeton lisible */ }
+      if (!tokens.length) return out;
+      const byApp = new Map();
+      this.library.games.forEach(g => g.sources.forEach((src, index) => {
+        if (src.launcher !== 'Steam' || !/^\d+$/.test(String(src.externalId || ''))) return;
+        const id = String(src.externalId);
+        if (!byApp.has(id)) byApp.set(id, []);
+        byApp.get(id).push({ g, src, index });
+      }));
+      const ids = Array.from(byApp.keys());
+      if (!ids.length) return out;
+      for (let i = 0; i < ids.length; i += steam.PROGRESS_BATCH) {
+        if (this.achCancel) break;
+        const batch = ids.slice(i, i + steam.PROGRESS_BATCH);
+        let r = null;
+        let lastErr = null;
+        for (const token of tokens) {
+          try { r = await steam.fetchAchievementsProgress({ accessToken: token, steamId, appids: batch, fetchImpl: this.fetchImpl, language: 'french' }); break; }
+          catch (e) { lastErr = e; if (!(e && (e.status === 400 || e.status === 401 || e.status === 403))) break; }   // un jeton refusé : on essaie le suivant ; autre panne : inutile d'insister
+        }
+        if (!r) {
+          this._progFailed(String(lastErr && lastErr.message || lastErr || 'pas de réponse').replace(/access_token=[^&\s]+/gi, 'access_token=…').slice(0, 160));
+          break;
+        }
+        this._progOk();
+        out.ok = true;
+        out.asked += r.asked;
+        out.got += r.got;
+        for (const appid of Object.keys(r.byApp)) {
+          const p = r.byApp[appid];
+          for (const { g, src, index } of byApp.get(appid) || []) {
+            const a = src.achievements;
+            if (!a || !(a.total > 0)) {
+              src.achievements = this._stampAchievements(src, { unlocked: p.unlocked, total: p.total, countOnly: true });
+              out.filled++;
+            } else if (a.unlocked !== p.unlocked || a.total !== p.total) {
+              const hadList = !!(a.list && a.list.length);
+              if (hadList) out.reread.push({ id: g.id, index, title: g.title });
+              src.achievements = this._stampAchievements(src, { unlocked: p.unlocked, total: p.total, countOnly: true });   // l'ancienne liste ne correspond plus : écartée
+              out.changed++;
+              this._noteAchievements(src, a.unlocked, src.achievements, 'progression', true);
+            } else {
+              this._stampAchievements(src, a);   // inchangé : relu à l'instant, repères remis à jour
+            }
+          }
+        }
+        if (i + steam.PROGRESS_BATCH < ids.length) await this.sleep(Math.min(this.achDelayMs, 400));
+      }
+      if (out.ok) this.log('Succès Steam : progression lue pour ' + plural(out.asked, 'jeu', 'jeux') + ' (' + out.got + ' avec succès, ' + out.filled + ' nouveau(x), ' + out.changed + ' changé(s)).');
+    } catch (e) {
+      this.log('Succès Steam : progression impossible (' + clipText(e && e.message || 'erreur') + ').');
+    }
+    return out;
+  }
+
+  // 0.38.2 : « Tester la lecture des succès » (Options > Connexion) : essaie, sur UN jeu, chaque méthode avec chaque jeton de la session et dit en
+  // français ce que Steam a répondu. Lecture seule ; ni jeton, ni cookie, ni identifiant de compte dans le rapport (copié dans le journal).
+  async achievementsDiagnose(gameId) {
+    const lines = [];
+    const say = t => { lines.push(t); this.log('Diagnostic succès Steam : ' + t); };
+    const out = { ok: true, lines, progress: false, perGame: false, page: false, owned: false };
+    const s = this.settings;
+    let session = { loggedIn: false, steamId: '' };
+    if (this.steamSession) { try { session = await this.steamSession.status(); } catch (e) { /* pas de session */ } }
+    const steamId = session.loggedIn && /^\d{17}$/.test(String(session.steamId)) ? session.steamId : (/^\d{17}$/.test(String(s.steamId || '')) ? s.steamId : '');
+    say('Connexion à Steam dans Omni : ' + (session.loggedIn ? 'oui' : 'non') + ' ; identifiant renseigné : ' + (steamId ? 'oui' : 'non') + ' ; clé API personnelle : ' + (s.steamApiKey ? 'oui' : 'non') + '.');
+    if (!steamId) { say('Résultat : connecte-toi à Steam (page « Connexion ») puis recommence ce test.'); out.ok = false; return out; }
+    // Le jeu testé : celui qu'on demande, sinon celui qui a des succès connus et le plus d'heures, sinon le plus joué.
+    const cands = [];
+    for (const g of this.library.games) g.sources.forEach((src, index) => {
+      if (src.launcher === 'Steam' && /^\d+$/.test(String(src.externalId || ''))) cands.push({ g, src, index, hours: Number(src.hours) || 0, ach: !!(src.achievements && src.achievements.total > 0) });
+    });
+    let pick = gameId ? cands.find(c => c.g.id === gameId) : null;
+    if (!pick) pick = cands.filter(c => c.ach).sort((a, b) => b.hours - a.hours)[0] || cands.sort((a, b) => b.hours - a.hours)[0];
+    if (!pick) { say('Résultat : aucun jeu Steam dans la bibliothèque : synchronise d\'abord.'); out.ok = false; return out; }
+    const appid = String(pick.src.externalId);
+    say('Jeu testé : ' + clipText(pick.g.title) + ' (numéro Steam ' + appid + ').');
+    let tokens = [];
+    if (this.steamSession && typeof this.steamSession.cookieTokens === 'function') { try { tokens = steam.preferCommunityTokens(await this.steamSession.cookieTokens()); } catch (e) { /* aucun */ } }
+    const audOf = t => { const a = steam.tokenInfo(t).aud; return a.length ? a.join('+') : 'audience illisible'; };
+    say(tokens.length ? tokens.length + ' jeton(s) de connexion : ' + tokens.map(audOf).join(' ; ') + '.' : 'Aucun jeton de connexion valide dans la session (reconnecte-toi à Steam).');
+    const dead = cleanTokenDead(s.steamTokenDead);
+    if (dead && dead.steamId === steamId) say('Synchronisation : la méthode par jeton a été refusée lors d\'une synchronisation récente ; elle est sautée pendant 24 h (la liste des jeux vient alors de la boutique, sans les heures de jeu), puis retentée.');
+    const clean = e => String(e && e.message || e).replace(/access_token=[^&\s]+/gi, 'access_token=…').slice(0, 170);
+    for (const token of tokens.slice(0, 4)) {
+      const label = 'jeton ' + audOf(token);
+      try {
+        const games = await steam.fetchOwnedGames({ accessToken: token, steamId, fetchImpl: this.fetchImpl });
+        out.owned = true;
+        say('Liste des jeux et heures de jeu (API) avec le ' + label + ' : OK, ' + plural(games.length, 'jeu', 'jeux') + ', ' + games.filter(g => g.hours > 0).length + ' avec des heures.');
+      } catch (e) { say('Liste des jeux et heures de jeu (API) avec le ' + label + ' : refusée -> ' + clean(e) + (e && e.status ? ' (HTTP ' + e.status + ')' : '')); }
+      try {
+        const r = await steam.fetchAchievementsProgress({ accessToken: token, steamId, appids: [appid], fetchImpl: this.fetchImpl, language: 'french' });
+        const p = r.byApp[appid];
+        out.progress = true;
+        say('Progression (API) avec le ' + label + ' : OK, ' + (p ? p.unlocked + ' sur ' + p.total + ' succès obtenus.' : 'ce jeu n\'est pas dans la réponse (sans succès, ou non listé).'));
+      } catch (e) { say('Progression (API) avec le ' + label + ' : refusée -> ' + clean(e)); }
+      try {
+        const r = await steam.fetchAchievementsViaToken({ accessToken: token, steamId, appid, fetchImpl: this.fetchImpl, language: 'french' });
+        out.perGame = true;
+        say('Succès du jeu (API) avec le ' + label + ' : OK, ' + (r.none ? 'ce jeu n\'a pas de succès.' : r.unlocked + ' sur ' + r.total + ' succès obtenus.'));
+      } catch (e) { say('Succès du jeu (API) avec le ' + label + ' : refusée -> ' + clean(e)); }
+    }
+    try {
+      const url = 'https://steamcommunity.com/profiles/' + steamId + '/stats/' + appid + '/?xml=1&l=french&t=' + this.clock();
+      const text = session.loggedIn && this.steamSession && typeof this.steamSession.fetchText === 'function'
+        ? (await this.steamSession.fetchText(url, { language: 'french' })).text
+        : await (await this.fetchImpl(url, { headers: { 'Accept-Language': 'fr-FR,fr;q=0.9', Cookie: 'Steam_Language=french' } })).text();
+      const a = steam.parseSteamAchievements(text);
+      const kind = steam.classifyStatsResponse(text);
+      if (a) { out.page = true; say('Page de la communauté : OK, ' + a.unlocked + ' sur ' + a.total + ' succès obtenus.'); }
+      else say('Page de la communauté : pas de succès lisibles (Steam a répondu : ' + ({ html: 'une page web au lieu des données', private: 'profil privé', nostats: 'jeu sans statistiques', login: 'demande de connexion', empty: 'réponse vide' }[kind] || 'autre chose') + ').');
+    } catch (e) { say('Page de la communauté : pas de réponse -> ' + clean(e)); }
+    say((out.progress || out.perGame || out.page
+      ? 'Résultat : au moins une méthode de lecture des succès fonctionne (' + [out.progress ? 'progression' : '', out.perGame ? 'jeu par jeu' : '', out.page ? 'page de la communauté' : ''].filter(Boolean).join(', ') + ').'
+      : 'Résultat : aucune méthode de lecture des succès ne fonctionne pour ce compte. Envoie ce rapport (bouton « Copier le rapport ») pour que le problème soit corrigé.')
+      + (out.owned ? ' La liste des jeux avec les heures de jeu se lit.' : ' La liste des jeux avec les heures de jeu ne se lit pas par les jetons : les heures peuvent manquer ou ne pas bouger.'));
+    return out;
+  }
+
+  _progPaused() { const a = this._progApi; return !!(a && a.pausedUntil && this.clock() < a.pausedUntil); }
+  _progOk() { if (this._progApi) { this._progApi.fails = 0; this._progApi.lastLogged = ''; this._progApi.pausedUntil = 0; } }
+  _progFailed(note) {
+    const a = this._progApi = this._progApi || { fails: 0, pausedUntil: 0, lastLogged: '' };
+    a.fails++;
+    if (note !== a.lastLogged) { this.log('Succès Steam : la progression (API avec le jeton) n\'a pas répondu -> ' + note + '.'); a.lastLogged = note; }
+    if (a.fails >= 2) {
+      a.pausedUntil = this.clock() + 30 * 60 * 1000;
+      a.fails = 0;
+      this.log('Succès Steam : la progression est refusée deux fois de suite : elle sera réessayée dans 30 minutes (les succès sont lus jeu par jeu en attendant).');
+    }
+  }
+
   // Une ligne de journal quand le nombre de succès obtenus change (ou à la demande de l'utilisateur) : sans jeton ni identifiant de compte.
   _noteAchievements(src, before, a, route, silent) {
     if (before !== null && before !== a.unlocked) this.log('Succès Steam (jeu ' + src.externalId + ', via ' + route + ') : ' + before + ' -> ' + a.unlocked + ' obtenus sur ' + a.total + '.');
@@ -1767,7 +1920,13 @@ class Service {
     const limit = (opts && opts.limit) || 150;
     const job = (async () => {
       const res = { checked: 0, changed: 0, failed: 0, newly: 0, stopped: '' };
-      const list = this._achievementCandidates().slice(0, limit);
+      // 0.38.2 : d'abord la progression de tous les jeux d'un coup ; les jeux dont les nombres ont bougé (et qui avaient une liste) sont relus en détail.
+      const prog = await this._achievementProgressPass();
+      if (prog.ok) { res.progress = { asked: prog.asked, got: prog.got, filled: prog.filled, changed: prog.changed }; res.changed += prog.changed; }
+      if (prog.ok && (prog.filled || prog.changed)) { await this.persist(); this.emit('library', { reason: 'achievements' }); }
+      const list = this._achievementCandidates();
+      for (const x of prog.reread.slice(0, 25)) if (!list.some(c => c.id === x.id && c.index === x.index)) list.unshift({ id: x.id, index: x.index, prio: 1, last: '', title: x.title });
+      list.splice(limit);
       if (!list.length) return res;
       this.log('Succès Steam : ' + plural(list.length, 'jeu à relire', 'jeux à relire') + ' (heures ou dernière partie changées, ou jamais lus).');
       let fails = 0;
@@ -1955,14 +2114,17 @@ class Service {
   }
 
   async _isRunning(target) {
+    // 0.38.2 : pour un jeu Steam, Steam dit lui-même quel jeu tourne (registre sous Windows, environnement des programmes sous Linux) : le repère le plus sûr.
+    if (target.appid && this.isSteamAppRunning && await this.isSteamAppRunning(target.appid).catch(() => false)) return true;
     if (target.exe && this.isProcessRunning && await this.isProcessRunning(target.exe)) return true;
     if (target.dir && this.isPathRunning && await this.isPathRunning(target.dir)) return true;
+    if (target.posixDir && this.isPathRunning && await this.isPathRunning(target.posixDir)) return true;
     return false;
   }
 
   _trackPlaytime(g, src) {
     const target = playsession.watchTarget(src);
-    const canWatch = !!target && ((target.exe && this.isProcessRunning) || (target.dir && this.isPathRunning));
+    const canWatch = !!target && ((target.exe && this.isProcessRunning) || (target.dir && this.isPathRunning) || (target.posixDir && this.isPathRunning) || (target.appid && this.isSteamAppRunning));
     if (!canWatch) {
       // Rien à surveiller : le jeu est tout de même « en cours » un moment (pause de la manette le temps que la fenêtre du jeu apparaisse).
       this._setRunning(g, src, 'starting');
@@ -1996,7 +2158,7 @@ class Service {
         await this.sleep(t.startPollMs);
       }
       if (entry.stop) return;
-      if (!started) { this.log('Temps de jeu : « ' + (target.exe || target.dir) + ' » n\'a pas démarré (ou porte un autre nom) : rien n\'est compté.'); return; }
+      if (!started) { this.log('Temps de jeu : « ' + (target.exe || target.dir || target.posixDir || ('jeu Steam ' + target.appid)) + ' » n\'a pas démarré (ou porte un autre nom) : rien n\'est compté.'); return; }
       this._setRunning(g, src, 'running');
       ran = true;
       let misses = 0;

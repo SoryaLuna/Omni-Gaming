@@ -1,0 +1,80 @@
+'use strict';
+// Pop-up « Nouveautés » (0.38.2) : à la première ouverture après une installation ou une mise à jour, Omni Gaming montre en français simple ce qui a changé,
+// pour que celles et ceux qui ne vont jamais sur GitHub le sachent quand même.
+//
+// Les notes sont écrites à la main ici (dans src/, donc dans l'application installée : notes-de-version.md, lui, n'y est pas). À chaque nouvelle version,
+// on ajoute UNE entrée EN HAUT de NOTES (un test vérifie que la première entrée est bien la version du programme).
+// Fonctions pures (testées) : le processus principal fournit la version installée et la dernière version déjà vue.
+
+const NOTES = [
+  {
+    version: '0.38.2',
+    title: 'Omni Gaming retrouve sa place et revient après le jeu',
+    items: [
+      'Omni Gaming se souvient de sa position et de sa taille : au démarrage, il se remet là où tu l\'avais laissé, y compris sur un deuxième écran. Si cet écran n\'est plus branché, il s\'ouvre au centre comme avant.',
+      'Quand tu lances un jeu, Omni Gaming se réduit puis revient devant quand tu fermes le jeu. Ça marche maintenant aussi sous Linux, et la détection du jeu en cours est plus fiable (pour un jeu Steam, c\'est Steam qui dit quel jeu tourne).',
+      'Si Omni Gaming est sur un écran secondaire, il reste affiché pendant que tu joues, puisque le jeu s\'ouvre sur l\'écran principal.',
+      'Succès Steam : une nouvelle façon, plus rapide, de lire le nombre de succès débloqués de tous tes jeux d\'un coup, et un bouton « Tester la lecture des succès » sur la page Connexion, à côté de Steam. Il affiche un rapport sans aucun mot de passe ni jeton, que tu peux copier et envoyer si les succès ne se mettent pas à jour.',
+      'Ce pop-up : les nouveautés s\'affichent une fois à chaque nouvelle version. Tu peux les relire à tout moment dans Options › Outils.'
+    ]
+  },
+  {
+    version: '0.38.1',
+    title: 'Linux : Epic et GOG sans Python, Steam mieux trouvé',
+    items: [
+      'Sous Linux, Epic et GOG fonctionnent aussi quand le système n\'a pas Python (GLF-OS, NixOS…) : Omni Gaming télécharge tout seul un Python autonome, une seule fois, et le garde dans son propre dossier.',
+      'Les messages d\'erreur des outils disent ce que le système a vraiment répondu, ce qui aide à comprendre un problème.',
+      'Linux : plus d\'endroits où chercher Steam (dossier personnalisé, Debian/Ubuntu, paquet Snap, Flatpak).',
+      'Succès Steam : le journal est beaucoup moins bavard.',
+      'Les vérifications automatiques de la publication sont devenues plus fiables.'
+    ]
+  },
+  {
+    version: '0.38.0',
+    title: 'Omni Gaming existe sous Linux',
+    items: [
+      'Version Linux (AppImage) avec le même numéro de version que Windows : même interface, mode console, thèmes, filtres, boutiques et succès.',
+      'Mises à jour automatiques de l\'AppImage, raccourci dans le menu des applications pour l\'épingler à la barre des tâches, et démarrage avec le PC.',
+      'Nouveaux thèmes prédéfinis (Océan, Forêt, Braise, Rose) et thème personnalisé avec « Annuler » / « Rétablir ».',
+      'Nouvelles couleurs de plateformes, plus faciles à distinguer.'
+    ]
+  }
+];
+
+const VERSION_RE = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/;
+const MAX_SHOWN = 3;   // jamais plus de trois versions d'un coup : un pop-up, pas un roman
+
+// Dernière version vue, telle qu'enregistrée : « 0.38.2 » ou rien.
+function cleanSeen(v) {
+  const s = typeof v === 'string' ? v.trim() : '';
+  return VERSION_RE.test(s) ? s : '';
+}
+
+// -1, 0, 1 ; une version illisible vaut 0.0.0.
+function compare(a, b) {
+  const p = v => { const m = VERSION_RE.exec(String(v || '').trim()); return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0]; };
+  const x = p(a), y = p(b);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+  return 0;
+}
+
+const copyNote = n => ({ version: n.version, title: n.title, items: n.items.slice() });
+
+// Les dernières notes (de la plus récente à la plus ancienne), sans dépasser la version installée.
+function latest(current, count) {
+  const cur = cleanSeen(current);
+  return NOTES.filter(n => !cur || compare(n.version, cur) <= 0).slice(0, Math.max(1, count || MAX_SHOWN)).map(copyNote);
+}
+
+// Notes à montrer maintenant : celles de toutes les versions plus récentes que la dernière vue, jusqu'à la version installée.
+// Rien d'enregistré (première installation, ou première fois avec cette fonction) : seulement la version installée.
+function pending(seen, current) {
+  const cur = cleanSeen(current);
+  if (!cur) return [];
+  const last = cleanSeen(seen);
+  if (last && compare(last, cur) >= 0) return [];   // déjà vue (ou version plus ancienne qu'avant : retour en arrière, rien à annoncer)
+  if (!last) return latest(cur, 1);
+  return NOTES.filter(n => compare(n.version, last) > 0 && compare(n.version, cur) <= 0).slice(0, MAX_SHOWN).map(copyNote);
+}
+
+module.exports = { NOTES, MAX_SHOWN, cleanSeen, compare, latest, pending };
