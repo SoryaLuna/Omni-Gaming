@@ -60,7 +60,18 @@ dans *Options*). Tu peux couper cela dans *Options › Outils et connexion*.
 
 Tes jeux et tes réglages restent dans ton dossier *Documents › Omni › Mes Données* : installer, mettre à jour ou désinstaller Omni Gaming n'y touche pas.
 
-> Linux : une version AppImage est prévue plus tard.
+## Installer (Linux)
+
+Omni Gaming existe aussi sous Linux, en fichier **AppImage**, publié sur la même page avec le même numéro de version :
+CachyOS et basées sur Arch, Bazzite, Nobara et basées sur Fedora, GLF-OS et basées sur Nix.
+
+1. Sur la page **[Releases](../../releases/latest)**, télécharge `OmniGaming-…-x86_64.AppImage`.
+2. Rends-le exécutable (clic droit › Propriétés › Permissions › « Autoriser l'exécution », ou `chmod +x OmniGaming-*.AppImage`) puis ouvre-le.
+3. Selon ta distribution, il peut falloir installer un petit composant (FUSE) ou activer les AppImage : tout est expliqué, distribution par
+   distribution, dans le fichier `GUIDE-LINUX-NIXOS.txt` du projet.
+
+Il se met à jour tout seul comme la version Windows, et se laisse épingler à la barre des tâches avec son logo. Quelques fonctions Windows n'existent pas
+sous Linux (détection locale d'EA app, Ubisoft Connect, Battle.net et Xbox) : la liste complète est dans le guide.
 
 ## Signaler un problème
 

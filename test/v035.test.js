@@ -170,7 +170,7 @@ test('0.35 : le bouton « Redémarrer et installer » est relié (écran, canal,
 
 test('0.35 : le module electron-updater n\'est chargé que dans l\'application installée, dans un try, jamais au démarrage de la version « dossier »', () => {
   const main = read('src/main.js');
-  assert.ok(/if \(app\.isPackaged && process\.platform === 'win32'\) \{\s*try \{ autoUpdaterModule = require\('electron-updater'\)\.autoUpdater; \}/.test(main));
+  assert.ok(/if \(app\.isPackaged && \(process\.platform === 'win32' \|\| \(process\.platform === 'linux' && appImagePath\)\)\) \{\s*try \{ autoUpdaterModule = require\('electron-updater'\)\.autoUpdater; \}/.test(main))   // 0.38 : + AppImage Linux;
   for (const f of ['src/main.js', 'src/core/exeupdate.js', 'src/core/service.js']) {
     assert.ok(!/^(const|let|var) .*require\('electron-updater'\)/m.test(read(f)), f + ' : chargement au démarrage interdit');
   }
@@ -329,7 +329,7 @@ test('0.35 : une notification « mise à jour prête » n\'est envoyée qu\'une 
   const st = await b.up.check();
   assert.strictEqual(st.pending, '0.36.0');
   const m = read('src/main.js');
-  assert.ok(/onReady: v => \{\s*if \(Notification\.isSupported\(\)\)/.test(m));
+  assert.ok(/onReady: v => \{[^]*?if \(Notification\.isSupported\(\)\)/.test(m));
 });
 
 test('0.35 : .gitattributes : aucune conversion de fins de ligne (les .bat et LISEZ-MOI.txt restent en fins de ligne Windows sur GitHub)', () => {

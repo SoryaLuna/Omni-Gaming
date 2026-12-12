@@ -1,18 +1,18 @@
-## Omni Gaming 0.37.0
+## Omni Gaming 0.38.0
 
-### Succès et synchronisations
-- **Les nouveaux succès Steam se mettent maintenant à jour.** Avant, ils n'étaient relus que 24 h après la dernière lecture et seulement en ouvrant la fiche d'un jeu, et Windows pouvait servir une ancienne réponse gardée en mémoire. Désormais : à chaque synchronisation Steam, Omni relit les succès des jeux dont le temps de jeu a changé (et ceux jamais lus), tranquillement, un jeu à la fois ; 45 secondes après la fermeture d'un jeu Steam, ses succès sont relus ; ouvrir la fiche relit si la dernière lecture date de plus de 30 minutes. Le journal note « Succès Steam (jeu …) : 12 -> 14 obtenus sur 40 ».
-- Les lectures Steam, EA, Battle.net, Rockstar et Ubisoft demandent toujours des données fraîches (plus de réponse gardée en mémoire) : temps de jeu, liste des jeux et succès sont à jour.
+### Version Linux (AppImage) — nouveau
+- **Omni Gaming existe maintenant sous Linux**, en fichier **AppImage**, publié sur cette page avec la version Windows, **avec le même numéro de version** (`OmniGaming-0.38.0-x86_64.AppImage`). Visé : CachyOS et les distributions basées sur Arch, Bazzite, Nobara et les basées sur Fedora, GLF-OS et les basées sur Nix. Le guide `GUIDE-LINUX-NIXOS.txt` explique l'ouverture, distribution par distribution.
+- Même interface bureau et mode console, mêmes thèmes, mêmes filtres, même Social, mêmes boutiques, mêmes succès ; Steam est détecté (dossier classique ou Flatpak), ses jeux se lancent et s'installent par Steam ; Epic, GOG et Amazon passent par leurs petits outils Linux ; sauvegardes, disques, système et extinction/redémarrage depuis le mode console fonctionnent.
+- **Mises à jour automatiques de l'AppImage**, comme le .exe sous Windows (même barre de progression, même fenêtre d'annonce, mêmes réglages « toutes les 1 jour / 1 semaine / 1 mois »).
+- **Épinglable à la barre des tâches** (KDE Plasma, GNOME, Xfce…) avec le logo d'Omni Gaming : au premier lancement, Omni Gaming ajoute un raccourci « Omni Gaming » (avec son logo) à ton menu d'applications. Interrupteur dans Options › Général › Démarrage et fermeture.
+- **« Démarrer Omni Gaming au démarrage du PC »** existe aussi sous Linux (petit fichier dans `~/.config/autostart`).
+- Ce qui ne peut pas être identique (ces launchers n'existent que sous Windows) : détection locale d'EA app, Ubisoft Connect, Battle.net et Xbox ; lancement des jeux Windows hors Steam ; suivi du temps de jeu par surveillance des programmes ; réduction dans la zone de notification ; minimisation de la fenêtre au lancement d'un jeu.
 
-### Bibliothèque (mode Panorama)
-- Un jeu installé affiche « Taille sur le disque » ; un jeu non installé affiche « Espace requis » : la place demandée par l'éditeur (lue sur la fiche Steam du jeu, ou donnée par Epic).
+### Apparence
+- **Les thèmes prédéfinis (Océan, Forêt, Braise, Rose) sont de vrais thèmes à part**, comme Noir OLED, Sombre et Clair : en choisir un n'écrase plus ton thème « Personnalisé » et il apparaît bien coché. Un bouton « Créer un thème personnalisé à partir de celui-ci » en fait une copie à régler soi-même.
+- **Thème personnalisé : « Annuler », « Rétablir » et « Réinitialiser les couleurs »** (retour aux couleurs d'origine, annulable). Chaque thème a son historique ; faire glisser la roue de couleurs ne compte que pour une étape ; Ctrl+Z / Ctrl+Y fonctionnent.
 
-### Social
-- **Discord est maintenant dans la page Social**, avant « Chat Steam ». Il garde ses accès rapides (micro, sortie audio, partage d'écran, zoom).
-- **Nouveau : Element** (messagerie ouverte Matrix, app.element.io), avant « Chat Steam ». Connexion gardée d'un démarrage à l'autre, sans micro ni caméra.
-- Le mode console n'a pas changé.
-
-### Mises à jour d'Omni Gaming
-- **Barre de progression** dans Options › Outils et connexion : téléchargement (pourcentage, taille, vitesse), vérification, puis installation (barre « en cours » : Windows ne donne pas de pourcentage pendant l'installation elle-même).
-- **« Rechercher les mises à jour toutes les… » 1 jour / 1 semaine / 1 mois**, et **« Rechercher aussi à chaque démarrage »** (coché par défaut).
-- **Fenêtre d'annonce** quand une version est trouvée : numéro, nouveautés, « Télécharger et installer » (ou « Plus tard »), avec la progression, puis « Redémarrer et installer » quand tout est prêt.
+### Bibliothèque
+- Les pastilles « Installé » (coche verte) et « Mise à jour disponible » (flèche orange) ont maintenant **exactement la même taille**.
+- **Nouvelles couleurs des plateformes**, inspirées de la couleur principale de chaque launcher et choisies pour ne plus se confondre : Steam bleu acier, Battle.net bleu ciel vif, Ubisoft indigo, GOG pourpre, EA orange-rouge, Riot rouge cramoisi, Amazon orange, Rockstar jaune, Xbox vert, XIVLauncher turquoise. Les pastilles de plateforme sont un peu plus grandes.
+- Le mode d'affichage **Panorama passe avant Icônes**.

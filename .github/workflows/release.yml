@@ -1,15 +1,17 @@
-# Fabrication automatique du .exe d'installation et publication sur GitHub (page « Releases »).
+# Fabrication automatique du .exe d'installation (Windows) ET de l'AppImage (Linux), puis publication sur GitHub (page « Releases »).
 #
 # Ce que tu as à faire : changer le numéro de « version » dans package.json, puis envoyer (Commit + Push) avec GitHub Desktop.
 # GitHub fait le reste tout seul :
 #   1. il lance les tests (si un test échoue, rien n'est publié) ;
-#   2. il regarde si cette version est déjà publiée (si oui, il s'arrête : tu peux donc envoyer d'autres changements sans rien casser) ;
-#   3. sinon, il fabrique le .exe d'installation sur un PC Windows de GitHub et le publie dans « Releases »
-#      (le .exe est d'abord déposé dans un brouillon, puis scripts/publier-release.sh le publie) ;
-#   4. les Omni Gaming installés trouvent la nouvelle version tout seuls et la téléchargent.
+#   2. il regarde si cette version est déjà publiée (si oui, il ne refabrique que ce qui manque : tu peux donc envoyer d'autres changements sans rien casser) ;
+#   3. sinon, il fabrique le .exe sur un PC Windows de GitHub, puis l'AppImage sur un PC Linux de GitHub, avec le MÊME numéro de version ;
+#      les deux sont d'abord déposés dans un brouillon, puis scripts/publier-release.sh publie le tout d'un coup ;
+#   4. les Omni Gaming installés (Windows .exe ou Linux AppImage) trouvent la nouvelle version tout seuls et la téléchargent.
+# Si la fabrication Linux échoue, la version Windows est publiée quand même (la page Actions le signale) ; relancer ensuite
+# « Run workflow » ajoute l'AppImage à la version déjà publiée, sans changer de numéro.
 # Les notes affichées sur la page de la version viennent du fichier notes-de-version.md (s'il existe).
 
-name: Fabriquer le .exe
+name: Fabriquer le .exe et l'AppImage
 
 on:
   push:
@@ -47,11 +49,14 @@ jobs:
         run: node --test test/*.test.js
 
   exe:
-    name: Fabriquer et publier le .exe
+    name: Fabriquer le .exe (Windows)
     needs: tests
     if: ${{ always() && (needs.tests.result == 'success' || needs.tests.result == 'skipped') }}
     runs-on: windows-latest
     timeout-minutes: 40
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_REPO: ${{ github.repository }}
@@ -90,7 +95,104 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --win --x64 --publish always
 
-      - name: Publier sur GitHub (page Releases)
+  appimage:
+    name: Fabriquer l'AppImage (Linux)
+    needs: exe
+    if: ${{ always() && needs.exe.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # Un échec ici ne bloque pas la publication de la version Windows (voir le job « publier »), mais le signale en rouge.
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Lire la version et le dépôt
+        id: v
+        run: node scripts/preparer-release.js
+
+      - name: L'AppImage de cette version est-elle déjà publiée ?
+        id: deja
+        run: |
+          if gh release view "${{ steps.v.outputs.tag }}" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null | grep -qx 'latest-linux.yml'; then
+            echo "publiee=oui" >> "$GITHUB_OUTPUT"
+            echo "L'AppImage ${{ steps.v.outputs.version }} est déjà publiée : rien à fabriquer."
+          else
+            echo "publiee=non" >> "$GITHUB_OUTPUT"
+            echo "L'AppImage ${{ steps.v.outputs.version }} n'est pas encore publiée : fabrication."
+          fi
+
+      - name: Installer les composants
         if: steps.deja.outputs.publiee == 'non'
-        shell: bash
-        run: bash scripts/publier-release.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}"
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund electron-builder@26
+
+      - name: Fabriquer l'AppImage
+        if: steps.deja.outputs.publiee == 'non'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --linux AppImage --x64 --publish never -c.compression=normal
+
+      - name: Vérifier les fichiers Linux (et écrire latest-linux.yml s'il manque)
+        if: steps.deja.outputs.publiee == 'non'
+        run: |
+          ls -la dist
+          if [ -f dist/linux-unpacked/resources/app-update.yml ]; then
+            echo "L'adresse de mise à jour (GitHub) est bien inscrite dans l'AppImage."
+          else
+            echo "::warning::app-update.yml est absent de l'AppImage : cette AppImage ne pourra pas chercher ses mises à jour toute seule."
+          fi
+          node scripts/latest-linux.js dist
+
+      - name: Déposer l'AppImage dans la version
+        if: steps.deja.outputs.publiee == 'non'
+        run: |
+          TAG="${{ steps.v.outputs.tag }}"
+          VER="${{ steps.v.outputs.version }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Pas encore de version ${TAG} : création d'un brouillon."
+            gh release create "$TAG" --draft --title "Omni Gaming ${VER}" --notes "Omni Gaming ${VER}" --target "$GITHUB_SHA"
+          fi
+          FICHIERS=("dist/OmniGaming-${VER}-x86_64.AppImage" "dist/latest-linux.yml")
+          if [ -f "dist/OmniGaming-${VER}-x86_64.AppImage.blockmap" ]; then FICHIERS+=("dist/OmniGaming-${VER}-x86_64.AppImage.blockmap"); fi
+          gh release upload "$TAG" "${FICHIERS[@]}" --clobber
+          echo "Déposé dans ${TAG} :"
+          gh release view "$TAG" --json assets --jq '.assets[].name'
+
+  publier:
+    name: Publier sur GitHub (page Releases)
+    needs: [exe, appimage]
+    # Publie dès que le .exe est prêt, même si l'AppImage a échoué (le manque est alors signalé dans le journal).
+    if: ${{ always() && needs.exe.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Lire la version
+        id: v
+        run: node scripts/preparer-release.js
+
+      - name: Publier la version
+        run: |
+          TAG="${{ steps.v.outputs.tag }}"
+          if gh release view "$TAG" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null | grep -qx 'latest.yml'; then
+            echo "La version ${TAG} est déjà publiée : rien à faire."
+            gh release view "$TAG" --json assets --jq '.assets[].name'
+          else
+            bash scripts/publier-release.sh "$TAG" "${{ steps.v.outputs.version }}"
+          fi
+
+      - name: Signaler une AppImage manquante
+        if: ${{ needs.appimage.result != 'success' }}
+        run: |
+          echo "::warning::La fabrication de l'AppImage (Linux) n'a pas abouti : la version Windows est publiée sans AppImage. Ouvre le job « Fabriquer l'AppImage » pour voir pourquoi, puis relance « Run workflow »."

@@ -106,6 +106,15 @@
     { id: 'braise', label: 'Braise', bg: '#140C0A', surface: '#22140F', accent: '#FF8A4C', text: '#F8EDE6' },
     { id: 'rose', label: 'Rose', bg: '#160B14', surface: '#24121F', accent: '#F472B6', text: '#FBEAF4' }
   ];
+  // Couleurs des pastilles de plateforme (0.38) : chacune s'inspire de la couleur principale du lanceur, avec des teintes assez écartées pour ne jamais se confondre
+  // (Steam bleu acier, Battle.net cyan vif, Ubisoft indigo, GOG pourpre…). Epic et « Manuel » suivent le thème (voir app.js). Le test v038 mesure l'écart entre chaque paire.
+  const LAUNCHER_COLORS = {
+    Steam: '#3F7AB5', GOG: '#C05AD6', EA: '#FF6E45', Ubisoft: '#6C70FF', 'Battle.net': '#25C3FF', Xbox: '#3DBE5C',
+    Amazon: '#FF9418', Rockstar: '#F2D12E', Riot: '#D9314A', XIVLauncher: '#1FB8A5'
+  };
+  // Thèmes prédéfinis proposés en vignette à côté de Noir OLED, Sombre et Clair (les trois premiers préréglages leur ressemblent : on ne les double pas).
+  // Ce sont de vrais thèmes à part (identifiants « ocean », « foret »…) : en choisir un ne touche jamais au thème « Personnalisé ».
+  const THEME_PRESETS = PRESETS.filter(p => !['violet', 'noir', 'clair'].includes(p.id));
   const DEFAULT_CUSTOM = { bg: PRESETS[0].bg, surface: PRESETS[0].surface, accent: PRESETS[0].accent, text: PRESETS[0].text };
 
   // Nettoie un thème personnalisé venu des réglages : quatre couleurs « #RRGGBB » (valeurs par défaut sinon).
@@ -158,5 +167,5 @@
     };
   }
 
-  return { PRESETS, DEFAULT_CUSTOM, normHex, hexToRgb, rgbToHex, rgbToHsl, hslToRgb, hslToHex, hexToHsl, luminance, contrast, mix, shiftL, isDark, ensureContrast, normalizeCustom, derive };
+  return { PRESETS, THEME_PRESETS, LAUNCHER_COLORS, DEFAULT_CUSTOM, normHex, hexToRgb, rgbToHex, rgbToHsl, hslToRgb, hslToHex, hexToHsl, luminance, contrast, mix, shiftL, isDark, ensureContrast, normalizeCustom, derive };
 });

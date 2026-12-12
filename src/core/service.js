@@ -23,7 +23,7 @@ const playsession = require('./playsession');
 const steamlocal = require('./steamlocal');
 const discord = require('./discord');
 
-const THEMES = ['noir', 'sombre', 'clair', 'perso'];
+const THEMES = ['noir', 'sombre', 'clair', 'perso'].concat(palette.THEME_PRESETS.map(p => p.id));   // 0.38 : + les thèmes prédéfinis (Océan, Forêt, Braise, Rose), thèmes à part entière
 
 // Thèmes personnalisés supplémentaires (« + » dans Options > Apparence) : autant qu'on veut. Chacun a un identifiant « x » + numéro, un nom et quatre couleurs.
 function cleanThemeExtras(list) {
@@ -73,7 +73,7 @@ function noteStoreImages(g, data) {
 const STORE_IMAGES_COOLDOWN_MS = 10 * 60 * 1000;   // une fiche qui n'a pas répondu (erreur, limite de Steam) n'est pas redemandée avant 10 minutes
 
 const VIEW_MODES = ['jaquettes', 'icones', 'liste', 'details'];   // façons d'afficher la bibliothèque (comme l'explorateur de fichiers)
-const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, themeExtras: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true };
+const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true };
 const STICK_MODES = ['normal', 'inverted', 'off'];
 const GLYPH_CHOICES = ['auto', 'xbox', 'playstation', 'nintendo'];
 const SYNC_EVERY = [0, 15, 30, 60, 120, 240, 480];   // minutes ; 0 = jamais (en dehors du démarrage)
@@ -249,6 +249,7 @@ class Service {
     if (typeof p.minimizeOnLaunch === 'boolean') s.minimizeOnLaunch = p.minimizeOnLaunch;
     if (typeof p.savesAuto === 'boolean') s.savesAuto = p.savesAuto;
     if (typeof p.autoStartOs === 'boolean') s.autoStartOs = p.autoStartOs;
+    if (typeof p.menuEntry === 'boolean') s.menuEntry = p.menuEntry;   // 0.38 : raccourci dans le menu des applications (Linux, AppImage) : permet d'épingler Omni Gaming à la barre des tâches
     if (typeof p.closeToTray === 'boolean') s.closeToTray = p.closeToTray;   // 0.34 : la croix réduit dans la zone de notification
     if (typeof p.trayHintShown === 'boolean') s.trayHintShown = p.trayHintShown;
     if (typeof p.uiScale === 'string' && uiscale.PREF_IDS.includes(p.uiScale)) s.uiScale = p.uiScale;

@@ -100,7 +100,7 @@ h1,h2,h3{margin:0}
 .card-genres{font-size:12px;color:var(--muted)}
 .badges{display:flex;flex-wrap:wrap;gap:6px}
 .badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-size:11px;font-weight:500}
-.badge .dot{width:7px;height:7px;flex:0 0 7px}
+.badge .dot{width:9px;height:9px;flex:0 0 9px}
 .card-meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .empty{border:1px dashed var(--dash);border-radius:12px;padding:48px 24px;text-align:center;color:var(--muted);font-size:15px;display:flex;flex-direction:column;align-items:center;gap:16px}
 .empty h2{color:var(--text);font-size:22px}
@@ -458,6 +458,11 @@ img,a,svg{-webkit-user-drag:none;user-drag:none}
 .ct-namebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ct-name-lab{font-size:13px;color:var(--text2)}
 .ct-name{flex:1 1 160px;min-width:140px;max-width:280px}
+.ct-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ct-tools .btn.small{min-height:36px}
+.ct-presetnote{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:2px 0 4px}
+.ct-presetnote[hidden]{display:none}
+.ct-presetnote .status-line{margin:0;flex:1 1 260px}
 .ui-prev{margin:12px 0 0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .ui-prev-frame{position:relative;overflow:hidden;max-width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg);box-sizing:content-box}
 .ui-prev-bar{position:absolute;left:0;right:0;top:0;background:var(--surface);border-bottom:1px solid var(--border)}
@@ -498,7 +503,7 @@ img,a,svg{-webkit-user-drag:none;user-drag:none}
 .coll-name{font-size:17px}
 
 /* 0.26 : pastille « mise à jour disponible » sur la pochette d'un jeu installé */
-.upd-dot{position:absolute;right:8px;bottom:8px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F59E0B;color:#1a1200;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4)}
+.upd-dot{position:absolute;right:8px;bottom:8px;width:24px;height:24px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F59E0B;color:#1a1200;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4)}
 .pill.update{background:rgba(245,158,11,.18);color:var(--text);border:1px solid #F59E0B}
 
 /* 0.26 : rapport de synchronisation (Options > Général) */

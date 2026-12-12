@@ -39,6 +39,7 @@ class ExeUpdater {
     this.autoUpdater = deps.autoUpdater || null;
     this.isPackaged = !!deps.isPackaged;
     this.platform = deps.platform || process.platform;
+    this.appImage = String(deps.appImage || '');   // 0.38 : chemin du fichier .AppImage en cours (Linux) ; vide partout ailleurs
     this.installed = cleanVersion(deps.installed) || String(deps.installed || '');
     this.log = deps.log || (() => {});
     this.getAuto = deps.getAuto || (() => true);
@@ -66,9 +67,12 @@ class ExeUpdater {
     this._wired = false;
   }
 
+  // Windows (installé avec le .exe) ou Linux (lancé depuis une AppImage) : les deux lisent les « Releases » de GitHub.
   supported() {
-    return !!this.autoUpdater && this.isPackaged && this.platform === 'win32';
+    return !!this.autoUpdater && this.isPackaged && (this.platform === 'win32' || (this.platform === 'linux' && !!this.appImage));
   }
+
+  kind() { return this.platform === 'linux' ? 'appimage' : 'exe'; }
 
   // Branche les événements du module une seule fois, et règle ses options : on journalise nous-mêmes, jamais de version préliminaire, jamais de retour en arrière.
   init() {
@@ -148,7 +152,7 @@ class ExeUpdater {
   // Même contenu que status(), sans attendre (sert aussi aux messages envoyés à la fenêtre pendant le téléchargement).
   snapshot() {
     return {
-      mode: this.mode, supported: this.supported(), feed: this.supported(), installed: this.installed,
+      mode: this.mode, kind: this.kind(), supported: this.supported(), feed: this.supported(), installed: this.installed,
       checked: this.checked, checkedAt: this.checkedAt, available: this.available && compareVersions(this.available, this.installed) > 0 ? this.available : null,
       notes: this.notes, pending: this.pendingVersion, auto: !!this.getAuto(), busy: this.busy, lastError: this.lastError, progress: this.progress,
       phase: this.phase(), transferred: this.transferred, total: this.total, speed: this.speed, installAfter: this.installAfter

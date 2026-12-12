@@ -24,6 +24,8 @@ const shopsCore = require('./core/shops');
 const { defaultExec } = require('./core/exec');
 const { AppUpdater } = require('./core/appupdate');
 const { ExeUpdater } = require('./core/exeupdate');
+const autostart = require('./core/autostart');
+const desktopentry = require('./core/desktopentry');
 const updateSchedule = require('./core/updateschedule');
 const procwatch = require('./core/procwatch');
 const { createShopView, browserAgent } = require('./shop-view');
@@ -76,6 +78,8 @@ try {
 // montrait encore « Electron » et le nom d'Omni, et la vérification tournait en boucle (cause mesurée et décrite par d'autres projets Electron).
 try { if (typeof app.userAgentFallback === 'string' && app.userAgentFallback) app.userAgentFallback = browserAgent(app.userAgentFallback); } catch (e) { /* agent par défaut */ }
 try { if (process.platform === 'win32' && typeof app.setAppUserModelId === 'function') app.setAppUserModelId('fr.omnigaming.app'); } catch (e) { /* sans importance */ }
+// Linux (0.38) : nom du fichier .desktop d'Omni Gaming ; la barre des tâches (KDE, GNOME…) s'en sert pour relier la fenêtre à son icône et à son épinglage.
+try { if (process.platform === 'linux' && typeof app.setDesktopName === 'function') app.setDesktopName(desktopentry.DESKTOP_NAME); } catch (e) { /* sans importance */ }
 
 let win = null;
 let service = null;
@@ -370,22 +374,26 @@ async function start() {
 
   // Installation faite avec l'installateur .exe (0.35) : la mise à jour passe par les « Releases » GitHub, avec le module standard electron-updater.
   // Le module n'est chargé que dans l'application installée (jamais avec Demarrer.bat) ; s'il manquait, tout continuerait sans lui.
+  // 0.38 : l'AppImage Linux se met à jour de la même façon (fichier latest-linux.yml de la même page « Releases »).
+  const appImagePath = process.platform === 'linux' ? String(process.env.APPIMAGE || '') : '';
   let autoUpdaterModule = null;
-  if (app.isPackaged && process.platform === 'win32') {
+  if (app.isPackaged && (process.platform === 'win32' || (process.platform === 'linux' && appImagePath))) {
     try { autoUpdaterModule = require('electron-updater').autoUpdater; } catch (e) { log('Mise à jour par GitHub indisponible (module absent) : ' + (e && e.message ? e.message : e)); }
   }
   exeUpdater = new ExeUpdater({
     autoUpdater: autoUpdaterModule,
     isPackaged: app.isPackaged,
     platform: process.platform,
+    appImage: appImagePath,
     installed: app.getVersion(),
     log,
     getAuto: () => !service || service.settings.appAutoUpdate !== false,
     // 0.37 : chaque étape (version trouvée, octets reçus, vérifiée, installation) est envoyée à la fenêtre : barre de progression et fenêtre d'annonce.
     onChange: () => pushAppUpdate(),
-    // Une petite notification Windows, une seule fois par version : sans elle, personne ne saurait que la mise à jour attend la vraie fermeture.
+    // Une petite notification du système, une seule fois par version : sans elle, personne ne saurait que la mise à jour attend la vraie fermeture.
     onReady: v => {
-      if (Notification.isSupported()) new Notification({ title: 'Omni Gaming ' + v + ' est prêt', body: 'La mise à jour s\'installe quand tu quittes Omni Gaming (clic droit sur l\'icône près de l\'horloge › Quitter), ou tout de suite avec « Redémarrer et installer » dans Options.', silent: true }).show();
+      const quit = process.platform === 'win32' ? 'clic droit sur l\'icône près de l\'horloge › Quitter' : 'ferme la fenêtre d\'Omni Gaming';
+      if (Notification.isSupported()) new Notification({ title: 'Omni Gaming ' + v + ' est prêt', body: 'La mise à jour s\'installe quand tu quittes Omni Gaming (' + quit + '), ou tout de suite avec « Redémarrer et installer » dans Options.', silent: true }).show();
     }
   });
 
@@ -618,6 +626,7 @@ async function start() {
     log
   });
   await service.init();
+  applyMenuEntry();   // Linux : raccourci du menu (avant la fenêtre, pour que la barre des tâches la relie tout de suite à son icône)
   if (service.settings && service.settings.autoStartOs) applyAutostart();   // le dossier d'Omni a pu changer de place : on remet l'entrée de démarrage à jour
   service.startDownloadWatch();
   saves = new savesCore.SaveManager({
@@ -736,6 +745,18 @@ function scaleFor(display, prefOverride) {
 // « Démarrer Omni Gaming avec Windows » : une entrée dans la liste des programmes de démarrage de CET utilisateur (aucun droit administrateur).
 // Version installée : on lance l'exécutable ; version « Demarrer.bat » : on lance Electron avec le dossier de l'application.
 function applyAutostart() {
+  if (process.platform === 'linux') {   // 0.38 : Linux, un fichier .desktop dans ~/.config/autostart (voir core/autostart.js)
+    try {
+      const want = !!(service && service.settings && service.settings.autoStartOs);
+      const info = { env: process.env, home: os.homedir(), execPath: process.execPath, appPath: app.getAppPath(), isPackaged: app.isPackaged, appImage: process.env.APPIMAGE || '' };
+      const plan = autostart.plan(info);
+      const r = autostart.apply(want ? plan : Object.assign({}, plan, plan.file ? {} : autostart.fileOnly(info)), want, fs);
+      log('Démarrage avec le système : ' + (want ? 'activé' : 'désactivé') + (r.changed ? ' (fichier ' + (want ? 'écrit' : 'retiré') + ').' : '.'));
+    } catch (e) {
+      log('Démarrage avec le système : impossible de modifier (' + (e && e.message ? e.message : e) + ').');
+    }
+    return;
+  }
   if (process.platform !== 'win32' || typeof app.setLoginItemSettings !== 'function') return;
   try {
     const want = !!(service && service.settings && service.settings.autoStartOs);
@@ -743,6 +764,26 @@ function applyAutostart() {
     log('Démarrage avec Windows : ' + (want ? 'activé' : 'désactivé') + '.');
   } catch (e) {
     log('Démarrage avec Windows : impossible de modifier (' + (e && e.message ? e.message : e) + ').');
+  }
+}
+
+// Linux, lancé depuis une AppImage (0.38) : raccourci « Omni Gaming » dans le menu des applications, avec le logo. C'est ce qui permet de l'épingler à la barre des tâches.
+// Réglage « menuEntry » (activé par défaut) ; décoché, on retire nos deux fichiers.
+function applyMenuEntry() {
+  if (process.platform !== 'linux') return;
+  try {
+    const want = !service || !service.settings || service.settings.menuEntry !== false;
+    const info = { env: process.env, home: os.homedir(), appImage: process.env.APPIMAGE || '', iconSource: path.join(__dirname, 'assets', 'icon.png') };
+    if (want) {
+      if (!info.appImage) return;   // lancé autrement (dossier + demarrer.sh) : pas d'AppImage à viser
+      const r = desktopentry.apply(desktopentry.plan(info), true, fs);
+      if (r.changed) log('Menu des applications : raccourci Omni Gaming mis à jour (épinglable à la barre des tâches).');
+    } else {
+      const r = desktopentry.apply(desktopentry.paths(info) || {}, false, fs);
+      if (r.changed) log('Menu des applications : raccourci Omni Gaming retiré.');
+    }
+  } catch (e) {
+    log('Menu des applications : impossible de modifier (' + (e && e.message ? e.message : e) + ').');
   }
 }
 
@@ -791,7 +832,7 @@ function createWindow() {
     width, height, minWidth: Math.min(Math.round(940 * uiZoom), first.work.width), minHeight: Math.min(Math.round(640 * uiZoom), first.work.height),
     fullscreen: uiMode === 'console',
     show: false,
-    backgroundColor: (theme === 'perso' || /^x\d+$/.test(String(theme))) ? palette.derive(theme === 'perso' ? service.settings.customTheme : ((service.settings.themeExtras || []).find(x => x.id === theme) || {})).vars['--bg'] : (theme === 'clair' ? '#F3F4F8' : (theme === 'noir' ? '#000000' : '#0E1014')),
+    backgroundColor: (theme === 'perso' || /^x\d+$/.test(String(theme)) || palette.THEME_PRESETS.some(p => p.id === theme)) ? palette.derive(theme === 'perso' ? service.settings.customTheme : (palette.THEME_PRESETS.find(p => p.id === theme) || (service.settings.themeExtras || []).find(x => x.id === theme) || {})).vars['--bg'] : (theme === 'clair' ? '#F3F4F8' : (theme === 'noir' ? '#000000' : '#0E1014')),
     title: 'Omni Gaming',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     autoHideMenuBar: true,
@@ -856,6 +897,7 @@ function registerIpc(dataDir, dataState) {
   on('saveSettings', async p => {
     const r = await service.saveSettings(p);
     if (p && typeof p === 'object' && p.autoStartOs !== undefined) applyAutostart();   // « Démarrer avec Windows »
+    if (p && typeof p === 'object' && p.menuEntry !== undefined) applyMenuEntry();
     trayMode.onSettingsSaved(p);   // réglage coupé : plus d'icône inutile
     if (p && typeof p === 'object' && p.uiScale !== undefined) applyUiScale();   // « Taille de l'interface » : effet immédiat
     if (p && typeof p === 'object' && p.blockPasskeys !== undefined) reapplyPasskeyPolicy();   // s'applique au prochain chargement de page

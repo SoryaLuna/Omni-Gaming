@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 0.37.0
+﻿﻿OMNI GAMING – version 0.38.0
 ============================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -8,6 +8,57 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+
+
+NOUVEAUTÉS DE LA 0.38.0
+-----------------------
+Version Windows (.exe) et version Linux (AppImage) sortent ensemble, avec le
+même numéro.
+
+VERSION LINUX (APPIMAGE)
+- Omni Gaming existe maintenant sous Linux, en un seul fichier :
+  OmniGaming-0.38.0-x86_64.AppImage, publié sur la page « Releases » de GitHub
+  avec le .exe. Visé : CachyOS et les distributions basées sur Arch ; Bazzite,
+  Nobara et les basées sur Fedora ; GLF-OS et les basées sur Nix.
+  Le guide GUIDE-LINUX-NIXOS.txt explique l'ouverture distribution par
+  distribution (FUSE, appimage-run…), l'épinglage et les options de secours.
+- Même programme que sous Windows : même interface (bureau et console), mêmes
+  thèmes, filtres, Social, boutiques, succès. Steam est détecté (dossier
+  classique ou Flatpak) et ses jeux se lancent et s'installent par Steam ;
+  Epic, GOG et Amazon passent par leurs outils Linux ; sauvegardes, disques,
+  page Système et menu « Éteindre / Redémarrer » du mode console marchent.
+- Mises à jour automatiques de l'AppImage, comme le .exe : barre de
+  progression, fenêtre d'annonce, « toutes les 1 jour / 1 semaine / 1 mois ».
+- On peut ÉPINGLER Omni Gaming à la barre des tâches (KDE Plasma, GNOME…)
+  avec son logo : au premier lancement, il ajoute un raccourci « Omni Gaming »
+  à ton menu d'applications (Options > Général > Démarrage et fermeture, pour
+  le retirer).
+- « Démarrer Omni Gaming au démarrage du PC » marche aussi sous Linux.
+- Ce qui ne peut pas être identique (ces programmes n'existent que sous
+  Windows) : détection locale d'EA app, Ubisoft Connect, Battle.net et Xbox ;
+  jeux Windows hors Steam ; suivi du temps de jeu par surveillance des
+  programmes ; réduction dans la zone de notification.
+- Fabrication : GitHub fabrique le .exe puis l'AppImage, et publie le tout.
+  Si la partie Linux échoue, la version Windows est publiée quand même et la
+  page « Actions » le signale ; « Run workflow » ajoute ensuite l'AppImage.
+
+APPARENCE
+- Océan, Forêt, Braise et Rose sont de vrais thèmes à part, comme Noir OLED,
+  Sombre et Clair : les choisir ne remplace plus ton thème « Personnalisé » et
+  la bonne vignette est cochée. Un bouton « Créer un thème personnalisé à
+  partir de celui-ci » en fait une copie à régler toi-même.
+- Thème personnalisé : boutons « Annuler », « Rétablir » et « Réinitialiser les
+  couleurs » (retour aux couleurs d'origine, on peut annuler). Chaque thème a
+  son historique ; Ctrl+Z et Ctrl+Y marchent aussi.
+
+BIBLIOTHÈQUE
+- Les pastilles « Installé » (coche verte) et « Mise à jour disponible »
+  (flèche orange) ont exactement la même taille.
+- Nouvelles couleurs de plateformes, inspirées de la couleur de chaque
+  launcher et assez différentes pour ne plus se confondre : Steam bleu acier,
+  Battle.net bleu ciel, Ubisoft indigo, GOG pourpre, EA orange-rouge, Riot
+  rouge, Amazon orange, Rockstar jaune, Xbox vert, XIVLauncher turquoise.
+- Le mode Panorama passe avant Icônes dans les boutons d'affichage.
 
 
 NOUVEAUTÉS DE LA 0.37.0

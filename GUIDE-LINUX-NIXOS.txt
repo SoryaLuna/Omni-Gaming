@@ -1,131 +1,202 @@
-OMNI GAMING 0.24.0 – TEST SOUS LINUX (NixOS)
-============================================
+OMNI GAMING 0.38.0 – VERSION LINUX (AppImage)
+=============================================
 
-Ce zip contient le même programme que la version Windows 0.24.0, plus de quoi l'essayer sous NixOS :
+Omni Gaming existe sous Linux sous la forme d'un seul fichier, une AppImage, publiée sur la page « Releases » du projet sur GitHub avec la
+version Windows et LE MÊME NUMÉRO DE VERSION :
 
-  construire-appimage.sh   fabrique le fichier AppImage (une seule commande)
-  lancer-appimage.sh       ouvre l'AppImage fabriquée
-  lancer-nixos.sh          ouvre Omni Gaming directement, sans fabriquer d'AppImage (test rapide, ou si l'AppImage pose problème)
-  demarrer.sh              le lanceur habituel pour Linux (utilisé par lancer-nixos.sh)
+  OmniGaming-0.38.0-x86_64.AppImage
 
-IMPORTANT – CE QUI A ÉTÉ FAIT ET PAS FAIT
------------------------------------------
-Je n'ai pas pu fabriquer l'AppImage moi-même : l'environnement où je travaille n'a pas le droit de télécharger Electron ni les outils de
-fabrication. Le fichier AppImage n'est donc PAS dans ce zip : il se fabrique sur ton PC avec la commande de l'étape 3 (environ 300 Mo
-téléchargés, 5 à 10 minutes la première fois).
-J'ai vérifié les scripts avec de faux outils (enchaînement des étapes, chemins avec espaces, messages d'erreur, options du lanceur), et
-les 424 tests du programme passent sous Linux. Mais je n'ai jamais lancé Omni Gaming dans un vrai NixOS : c'est le but de ce test.
+Distributions visées pour le moment :
+  - CachyOS et les distributions basées sur Arch
+  - Bazzite, Nobara et les distributions basées sur Fedora
+  - GLF-OS et les distributions basées sur Nix (NixOS)
 
-ÉTAPE 1 – RÉGLAGE DE NIXOS (une seule fois)
+IMPORTANT – CE QUI A ÉTÉ TESTÉ ET PAS TESTÉ
 -------------------------------------------
-Ajoute ceci dans /etc/nixos/configuration.nix (sans doublonner ce que tu as déjà), puis tape : sudo nixos-rebuild switch
+L'environnement où le programme est écrit n'a pas Internet pour installer Electron : l'AppImage n'a donc jamais été fabriquée ni ouverte
+sur une vraie distribution avant cette version. Elle est fabriquée par GitHub (sur un PC Linux de GitHub) en même temps que le .exe.
+Plus de 800 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
+précisément ce qu'il reste à essayer. Si quelque chose ne va pas, c'est normal à ce stade : voir « COMMENT FAIRE UN RETOUR » plus bas.
 
-  programs.appimage = { enable = true; binfmt = true; };   # ouvrir les AppImage (via « appimage-run »)
-  hardware.graphics.enable = true;                          # pilotes graphiques (Radeon) ; sur NixOS avant 24.11 : hardware.opengl.enable = true;
-  programs.steam.enable = true;                             # si Steam n'est pas déjà installé : il sert aussi à ouvrir les liens steam://
-  hardware.steam-hardware.enable = true;                    # règles udev : manettes reconnues sans droits root
-  services.pipewire = { enable = true; alsa.enable = true; pulse.enable = true; };   # son et micro (Discord) – sans doute déjà là
+SOMMAIRE
+--------
+  1. Récupérer l'AppImage
+  2. L'ouvrir : CachyOS / Arch, Bazzite / Nobara / Fedora, GLF-OS / Nix
+  3. Épingler à la barre des tâches (KDE Plasma, GNOME…) avec le logo
+  4. Ce qui est identique à Windows, et ce qui ne peut pas l'être
+  5. Mises à jour
+  6. Où sont tes données
+  7. Options de secours et problèmes fréquents
+  8. Ce qu'il faut essayer, dans cet ordre
+  9. Comment faire un retour
+ 10. Annexe : fabriquer l'AppImage soi-même, essai sans AppImage
 
-Explications :
-- Sans « programs.appimage », lancer-appimage.sh fonctionne quand même (il utilise appimage-run le temps de l'ouverture), mais l'option
-  permet aussi de double-cliquer sur le fichier.
-- Les outils d'Epic, GOG et Amazon (Legendary, gogdl, Nile) sont des programmes Linux « génériques » que NixOS refuse d'ouvrir tels quels.
-  Dans l'AppImage (via appimage-run) et avec lancer-nixos.sh (via steam-run-free), ils tournent dans un mini-Linux classique : ça devrait marcher.
-  Si tu lances un jour le programme autrement, ajoute programs.nix-ld.enable = true;
+1. RÉCUPÉRER L'APPIMAGE
+-----------------------
+Sur GitHub, page « Releases » du projet : télécharge le fichier « OmniGaming-…-x86_64.AppImage » (environ 100 à 150 Mo).
+Range-le dans un dossier à toi qui ne bougera plus (par exemple ~/Applications). Ensuite, rends-le exécutable :
+  - par la souris : clic droit › Propriétés › Permissions › cocher « Autoriser l'exécution du fichier comme un programme » ;
+  - ou au terminal :  chmod +x ~/Applications/OmniGaming-*.AppImage
+Puis double-clique dessus (ou lance-le dans un terminal, pratique pour lire les messages d'erreur).
 
-ÉTAPE 2 – OUVRIR UN TERMINAL DANS LE DOSSIER
---------------------------------------------
-Décompresse le zip où tu veux (par exemple ton dossier personnel), puis ouvre un terminal dans le dossier obtenu :
-  cd ~/OmniGaming        (adapte le nom du dossier)
-Toutes les commandes ci-dessous commencent par « bash » : pas besoin de rendre les fichiers exécutables.
+2. L'OUVRIR, DISTRIBUTION PAR DISTRIBUTION
+------------------------------------------
+Une AppImage a besoin de « FUSE 2 » pour s'ouvrir. Selon la distribution, il est déjà là ou non. Un secours qui marche partout, sans rien installer :
+  ./OmniGaming-0.38.0-x86_64.AppImage --appimage-extract-and-run
+(l'AppImage se déballe alors dans un dossier temporaire à chaque ouverture : un peu plus lent, mais sans FUSE.)
 
-ÉTAPE 3 – FABRIQUER L'APPIMAGE
-------------------------------
-  bash construire-appimage.sh
+CachyOS et distributions basées sur Arch
+  - Installe FUSE 2 si besoin :   sudo pacman -S fuse2
+  - Installe Steam si ce n'est pas fait (il faut le dépôt « multilib », déjà actif sur CachyOS) :   sudo pacman -S steam
+  - Ouvre l'AppImage (double-clic ou au terminal).
+  - CachyOS utilise souvent KDE Plasma (Wayland ou X11) : tout est pris en charge ; épingler à la barre des tâches : voir le point 3.
 
-Le script prépare tout seul un environnement avec Node.js et steam-run-free (téléchargés par Nix la première fois), installe Electron 45
-et l'outil de fabrication electron-builder, puis crée le fichier :
-  dist/OmniGaming-0.24.0-x86_64.AppImage
-Laisse la fenêtre ouverte jusqu'au message « Terminé ». Si ça échoue, copie les messages et envoie-les moi.
-Note : « steam-run-free » est la version libre de steam-run (elle n'embarque pas le client Steam, donc Nix n'a rien à refuser). Si ta version
-de nixpkgs ne l'a pas, le script prend « steam-run » et autorise les paquets non libres pour cette seule commande, sans toucher à ta configuration.
+Bazzite, Nobara et distributions basées sur Fedora
+  - Bazzite (système « atomique », en lecture seule) ouvre normalement les AppImage tout de suite, depuis ton dossier personnel. Steam est déjà installé.
+  - Nobara et Fedora classique : si l'AppImage ne s'ouvre pas, installe FUSE :   sudo dnf install fuse fuse-libs
+  - Steam sous Nobara : installé via l'outil « Nobara Package Manager » ou  sudo dnf install steam
+  - Si rien ne s'ouvre, essaie l'option de secours ci-dessus (--appimage-extract-and-run).
+  - Bazzite et Nobara utilisent KDE Plasma ou GNOME : voir le point 3 pour l'épinglage.
+  - Ne touche à rien d'autre : pas besoin de « rpm-ostree » ni de modifier le système.
 
-ÉTAPE 4 – OUVRIR OMNI GAMING
-----------------------------
-  bash lancer-appimage.sh
+GLF-OS et distributions basées sur Nix (NixOS)
+  - NixOS ne sait pas ouvrir directement les programmes « classiques » comme une AppImage. Il faut activer le support des AppImage, une seule fois,
+    en ajoutant ceci à ta configuration NixOS (sans doublonner ce que tu as déjà) :
 
-(ou, directement : appimage-run dist/OmniGaming-0.24.0-x86_64.AppImage  – ou simplement ./dist/OmniGaming-0.24.0-x86_64.AppImage si tu as
-activé « binfmt » à l'étape 1.) Le premier lancement est plus long : appimage-run déballe le fichier dans ~/.cache/appimage-run.
-Tu peux copier l'AppImage où tu veux (bureau, dossier Applications…).
+        programs.appimage = { enable = true; binfmt = true; };   # ouvrir les AppImage (via « appimage-run »)
+        hardware.graphics.enable = true;                          # pilotes graphiques (sur NixOS avant 24.11 : hardware.opengl.enable = true;)
+        programs.steam.enable = true;                             # si Steam n'est pas déjà installé : il sert aussi à ouvrir les liens steam://
+        hardware.steam-hardware.enable = true;                    # règles udev : manettes reconnues sans droits root
+        services.pipewire = { enable = true; alsa.enable = true; pulse.enable = true; };   # son et micro (Discord) – sans doute déjà là
 
-SI L'APPIMAGE NE S'OUVRE PAS : LANCEMENT DIRECT
------------------------------------------------
-  bash lancer-nixos.sh
+    puis, au terminal :   sudo nixos-rebuild switch
+    GLF-OS est une distribution NixOS : ces lignes se mettent dans sa configuration comme sur n'importe quel NixOS. Je n'ai pas pu vérifier
+    l'endroit exact où GLF-OS range ses réglages personnels : si tu ne le trouves pas, demande sur le Discord de GLF-OS « où ajouter ma
+    configuration NixOS personnalisée ».
+  - Ensuite, double-clique sur l'AppImage ou lance-la au terminal (« binfmt » la fait passer par appimage-run tout seul).
+  - Sans cette configuration, tu peux quand même l'ouvrir avec :   nix-shell -p appimage-run --run "appimage-run ~/Applications/OmniGaming-0.38.0-x86_64.AppImage"
+    (ou, depuis le dossier du projet : bash lancer-appimage.sh).
+  - Les outils d'Epic, GOG et Amazon (Legendary, gogdl, Nile) sont des programmes Linux « génériques » que NixOS refuse d'ouvrir tels quels : dans
+    l'AppImage (via appimage-run) ils tournent dans un mini-Linux classique, ça devrait marcher. Si tu lances un jour le programme autrement,
+    ajoute  programs.nix-ld.enable = true;
+  - À vérifier : avec appimage-run, il se peut que le chemin du fichier ne soit pas transmis à l'application. Dans ce cas, Omni Gaming ne sait
+    pas quel fichier remplacer : pas de mise à jour automatique (point 5) ni de raccourci automatique pour la barre des tâches (point 3) ; pour
+    mettre à jour, télécharge simplement la nouvelle AppImage. Dis-moi si tu le constates, je chercherai une autre solution pour Nix.
 
-C'est la même application, lancée depuis les fichiers du dossier. Le premier lancement télécharge Electron (environ 100 Mo) : aucune
-fenêtre n'apparaît pendant ce temps, c'est normal. Si celle-ci marche et pas l'AppImage, dis-le-moi : le problème vient de l'emballage.
+3. ÉPINGLER À LA BARRE DES TÂCHES (KDE PLASMA, GNOME…) AVEC LE LOGO
+-----------------------------------------------------------------
+Dès le premier lancement depuis le fichier .AppImage, Omni Gaming ajoute un raccourci « Omni Gaming » (avec son logo) à ton menu d'applications.
+Ce sont deux petits fichiers dans ton dossier personnel, sans droits administrateur :
+    ~/.local/share/applications/omni-gaming.desktop
+    ~/.local/share/icons/hicolor/512x512/apps/omni-gaming.png
+Pour épingler :
+  - KDE Plasma : ouvre Omni Gaming ; clic droit sur son icône dans la barre des tâches › « Épingler au gestionnaire de tâches » ;
+    ou cherche « Omni Gaming » dans le lanceur d'applications, clic droit › « Épingler au gestionnaire de tâches ».
+  - GNOME : ouvre Omni Gaming ; clic droit sur son icône dans le dock › « Ajouter aux favoris » ; ou cherche-le dans « Activités ».
+  - Xfce, Cinnamon, COSMIC, etc. : cherche « Omni Gaming » dans le menu des applications, clic droit › « Ajouter au tableau de bord / au dock ».
+Si tu déplaces ou renommes le fichier AppImage, le raccourci se corrige tout seul au lancement suivant (si l'épingle ne suit pas, retire-la et
+épingle-la à nouveau).
+(Le raccourci n'est créé que si l'application sait quel fichier AppImage elle est : ouverte directement ou avec --appimage-extract-and-run, oui ;
+avec appimage-run sous NixOS, c'est à vérifier.)
+Pour retirer le raccourci : Omni Gaming › Options › Général › Démarrage et fermeture › décocher « Raccourci dans le menu des applications ».
+Si, malgré tout, l'icône reste générique (une roue ou un rectangle) : déconnecte-toi puis reconnecte-toi une fois (certains bureaux ne relisent
+la liste des applications qu'à ce moment-là), ou lance dans un terminal :  update-desktop-database ~/.local/share/applications
+Si tu utilises AppImageLauncher, il peut ajouter son propre raccourci : garde un seul des deux.
 
-OPTIONS DE SECOURS (à mettre devant la commande)
-------------------------------------------------
-  OMNI_SANS_SANDBOX=1 bash lancer-appimage.sh    retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur, à n'utiliser
-                                                  que pour ce test)
-  OMNI_X11=1 bash lancer-appimage.sh             force X11/XWayland (si la fenêtre, le plein écran ou le choix de l'écran se comporte mal
-                                                  sous Wayland)
-  OMNI_SANS_GPU=1 bash lancer-appimage.sh        coupe l'accélération graphique (si la fenêtre reste noire ; l'affichage sera lent)
-Les mêmes options existent pour lancer-nixos.sh. Par défaut, le bac à sable est gardé quand ton système le permet ; si le programme se
-ferme aussitôt, il se relance une fois sans, en l'écrivant dans le terminal.
+4. CE QUI EST IDENTIQUE À WINDOWS, ET CE QUI NE PEUT PAS L'ÊTRE
+---------------------------------------------------------------
+Même numéro de version, même programme, même interface (mode bureau et mode console), mêmes réglages. Identique à Windows :
+  - bibliothèque unifiée, recherche, filtres, collections, mes catégories, « À quoi jouer ? », modes d'affichage (Panorama, Icônes, Liste,
+    jaquettes), thèmes (Noir OLED, Sombre, Clair, Océan, Forêt, Braise, Rose, thèmes personnalisés avec annuler / rétablir / réinitialiser) ;
+  - Steam : détection du dossier Steam (~/.local/share/Steam, ~/.steam/steam, ou Steam Flatpak), jeux installés, bibliothèque complète par la
+    fenêtre de connexion Steam, temps de jeu, succès, lancement et installation par steam:// ;
+  - Epic, GOG et Amazon : connexion et liste des jeux possédés par leurs petits outils pour Linux (Legendary, gogdl, Nile) ;
+  - boutiques intégrées, Social (Discord, Element, Chat Steam), fiches des jeux, succès, manette (glyphes Xbox / PlayStation / Nintendo) ;
+  - sauvegardes des jeux (copie, versions, export / import), page Système (processeur, mémoire, disques, écrans), journal et diagnostic ;
+  - menu « Éteindre le système » / « Redémarrer le système » du mode console (systemctl) ;
+  - mises à jour automatiques de l'application, démarrage avec le PC (Options), épinglage à la barre des tâches.
 
-CE QUI EST PRÉVU SOUS LINUX (et ce qui ne l'est pas)
-----------------------------------------------------
-Prévu et à essayer :
-- Steam : détection du dossier Steam (~/.local/share/Steam, ~/.steam/steam, ou Flatpak), jeux installés, bibliothèque complète via la
-  fenêtre de connexion Steam, lancement et installation par steam://.
-- Interface bureau et mode console (manette, thèmes, collections, filtres, Pour toi, densité, règle A–Z…).
-- Boutiques intégrées (Steam, Epic, GOG, Instant Gaming, Rockstar…), Discord, succès, fiches des jeux.
-- Epic / GOG / Amazon : connexion et liste des jeux possédés via les outils Linux (Legendary, gogdl, Nile).
-- Menu « Éteindre le système » / « Redémarrer le système » du mode console (systemctl).
-- Sauvegarde / transfert depuis Windows : Options > « Sauvegarde et transfert ».
+Ce qui ne peut PAS être identique, parce que ces programmes n'existent que sous Windows (ce n'est pas un oubli) :
+  - détection locale des jeux de l'application EA, d'Ubisoft Connect, de Battle.net et de l'application Xbox ;
+  - installer ou lancer sous Linux un jeu Windows hors Steam (Epic, GOG, Amazon, EA, Ubisoft…) : il faudrait Wine, Proton ou un outil comme
+    Heroic ou Lutris, qu'Omni Gaming ne pilote pas (les jeux Steam, eux, passent par Steam et son Proton) ;
+  - lancer un jeu Windows ajouté à la main (.exe) ;
+  - suivi automatique du temps de jeu par surveillance des programmes ouverts (le temps de jeu Steam, lui, vient de Steam) ;
+  - réduire dans la zone de notification en fermant la fenêtre (sous Linux, la croix ferme le programme) ;
+  - réduire la fenêtre d'Omni au lancement d'un jeu ;
+  - son par application dans les boutiques intégrées (Windows seulement) ;
+  - « Redémarrer en mode console » (Windows seulement) ;
+  - page Système : la carte graphique n'est pas lue sous Linux.
 
-Pas prévu pour cette version (normal si ça ne fait rien) :
-- Détection locale des launchers EA, Ubisoft, Battle.net, Xbox, Epic installé : elle ne lit que Windows.
-- Installer ou lancer sous Linux des jeux Windows hors Steam (Epic, GOG, Amazon… : il faudrait Wine/Proton, rien n'est géré).
-- Lancer un jeu Windows ajouté à la main (.exe) : même raison.
-- Suivi du temps de jeu par surveillance des programmes en cours, et « Redémarrer en mode console » : Windows seulement.
-- Page Système : seuls processeur, mémoire et écrans sont lus (pas la carte graphique).
-- Mises à jour d'Omni Gaming et d'Electron depuis l'application : désactivées dans l'AppImage (on refait une AppImage). Celles des
-  outils Epic/GOG/Amazon restent actives.
+5. MISES À JOUR
+---------------
+Quand l'AppImage est ouverte directement (double-clic ou ./OmniGaming-…AppImage), Omni Gaming cherche tout seul les nouvelles versions sur GitHub
+(au démarrage, puis tous les 1 jour / 1 semaine / 1 mois selon Options › Outils et connexion), les télécharge avec une barre de progression,
+vérifie leur empreinte, puis REMPLACE le fichier AppImage par la nouvelle version quand tu fermes le programme (ou tout de suite avec
+« Redémarrer et installer »). Il faut donc que le dossier qui contient l'AppImage soit modifiable par toi (le dossier personnel, oui).
+Pas de mise à jour automatique dans ces cas (la page Options le dit) :
+  - AppImage ouverte avec appimage-run (NixOS / GLF-OS) ou lancée par un autre outil, si celui-ci ne transmet pas le chemin du fichier ;
+  - AppImage fabriquée toi-même avec construire-appimage.sh (elle ne connaît pas l'adresse GitHub) ;
+  - lancement par demarrer.sh ou lancer-nixos.sh (essais, point 10).
+Dans tous ces cas, télécharge simplement la nouvelle AppImage sur GitHub et remplace l'ancienne.
 
-OÙ SONT TES DONNÉES
--------------------
-  ~/.config/Omni Gaming/donnees/      bibliothèque, réglages, journal.txt
-Elles sont séparées de celles de Windows. Pour récupérer ta bibliothèque Windows : Options > « Sauvegarde et transfert » > exporter sous
+6. OÙ SONT TES DONNÉES
+----------------------
+  ~/Documents/Omni/Mes Données/        bibliothèque, réglages, journal.txt (comme « Documents\Omni\Mes Données » sous Windows ; le dossier
+                                       « Documents » est celui de ta session, même s'il porte un autre nom dans ta langue)
+  ~/Documents/Omni/Sauvegarde jeux/    copies de sauvegardes de jeux
+  ~/.config/Omni Gaming/               connexions aux comptes, sessions des boutiques, outils Epic / GOG / Amazon
+Elles sont séparées de celles de Windows. Pour récupérer ta bibliothèque Windows : Options › « Sauvegarde et transfert » › exporter sous
 Windows, copier le fichier, importer sous Linux.
 
-CE QU'IL FAUT ESSAYER, DANS CET ORDRE
--------------------------------------
- 1. L'application s'ouvre ; le logo, les polices et les couleurs sont corrects.
- 2. Options : le dossier Steam est bien trouvé ; la bibliothèque affiche tes jeux Steam installés (bouton Synchroniser).
- 3. Connexion Steam (fenêtre officielle) : la liste complète des jeux arrive.
- 4. Lancer un jeu Steam depuis Omni Gaming ; puis « Installer » sur un jeu non installé (Steam doit s'ouvrir sur le bon jeu).
- 5. Fiche d'un jeu : succès (en français), « Ouvrir la page boutique ».
- 6. Onglet Boutiques : Steam, Instant Gaming, Rockstar, Discord (micro et son).
- 7. Mode console : plein écran, choix de l'écran sur tes trois moniteurs, fluidité.
- 8. Manette : détection, glyphes (Xbox / Sony / Nintendo), navigation, et que le casque INZONE soit bien ignoré.
- 9. Connexion Epic / GOG / Amazon si tu veux ; sinon passe.
-10. Éteindre / Redémarrer le système depuis le Menu de la console : à ne tester que si tu es prêt à éteindre le PC.
+7. OPTIONS DE SECOURS ET PROBLÈMES FRÉQUENTS
+--------------------------------------------
+À mettre devant la commande, dans un terminal :
+  OMNI_SANS_SANDBOX=1 ./OmniGaming-0.38.0-x86_64.AppImage   retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur)
+  OMNI_X11=1 ./OmniGaming-…AppImage                         force X11 / XWayland (si la fenêtre, le plein écran ou le choix de l'écran se comporte mal sous Wayland)
+  OMNI_SANS_GPU=1 ./OmniGaming-…AppImage                    coupe l'accélération graphique (si la fenêtre reste noire ; l'affichage sera lent)
+Par défaut, le bac à sable est gardé quand ton système le permet ; si le programme se ferme aussitôt, il se relance une fois sans, en l'écrivant
+dans le terminal. (Sous NixOS, remplace « ./OmniGaming-… » par « appimage-run OmniGaming-… ».)
 
-COMMENT ME FAIRE UN RETOUR
+  - « dlopen(): error loading libfuse.so.2 » / « AppImages require FUSE to run » : installe FUSE 2 (point 2) ou utilise --appimage-extract-and-run.
+  - « cannot execute: required file not found » (NixOS) : lance par appimage-run, ou active programs.appimage (point 2).
+  - Le terminal affiche « sandbox » / « SUID » / « No usable sandbox » : OMNI_SANS_SANDBOX=1 devant la commande.
+  - Fenêtre noire ou blanche : OMNI_SANS_GPU=1 devant la commande, puis dis ce qui s'affiche.
+  - Rien ne s'ouvre quand tu cliques sur un jeu Steam : vérifie que Steam est installé et connecté (Omni lui demande de lancer le jeu).
+  - Pas de manette : vérifie que la manette fonctionne dans Steam ; sous NixOS : hardware.steam-hardware.enable = true;
+  - Pas de son ni de micro dans Discord : vérifie que PipeWire est activé.
+  - L'icône reste générique dans la barre des tâches : point 3.
+
+8. CE QU'IL FAUT ESSAYER, DANS CET ORDRE
+----------------------------------------
+ 1. L'application s'ouvre ; le logo, les polices et les couleurs sont corrects.
+ 2. Barre des tâches : l'icône est celle d'Omni Gaming ; clic droit › épingler ; fermer, rouvrir depuis l'épingle.
+ 3. Options : le dossier Steam est bien trouvé ; la bibliothèque affiche tes jeux Steam installés (bouton Synchroniser).
+ 4. Connexion Steam (fenêtre officielle) : la liste complète des jeux arrive.
+ 5. Lancer un jeu Steam depuis Omni Gaming ; puis « Installer » sur un jeu non installé (Steam doit s'ouvrir sur le bon jeu).
+ 6. Fiche d'un jeu : succès, « Ouvrir la page boutique ». Page Social : Discord, Element, Chat Steam.
+ 7. Mode console : plein écran, choix de l'écran, fluidité ; manette : détection, glyphes, navigation.
+ 8. Connexion Epic / GOG / Amazon si tu veux ; sinon passe.
+ 9. Options › Démarrage et fermeture : « Démarrer Omni Gaming au démarrage du PC », puis ouvre une nouvelle session pour vérifier.
+10. Mise à jour : quand une version plus récente sortira, Options › Outils et connexion › « Vérifier les mises à jour ».
+11. Éteindre / Redémarrer le système depuis le Menu de la console : à ne tester que si tu es prêt à éteindre le PC.
+
+9. COMMENT FAIRE UN RETOUR
 --------------------------
-- Dans Omni Gaming : Options > « Copier le diagnostic » (version, affichage, dernières lignes du journal, sans mot de passe ni code),
-  puis colle le texte dans ta réponse.
-- Si l'application ne s'ouvre pas du tout : copie ce que le terminal affiche, et le fichier ~/.config/Omni Gaming/donnees/journal.txt s'il existe.
+- Dans Omni Gaming : Options › « Copier le diagnostic » (version, système, dernières lignes du journal, sans mot de passe ni code), puis colle
+  le texte dans ta réponse. Dis aussi ta distribution (CachyOS, Bazzite, Nobara, GLF-OS…), ton bureau (KDE, GNOME…) et Wayland ou X11.
+- Si l'application ne s'ouvre pas du tout : lance-la dans un terminal et copie ce qu'il affiche, plus le fichier
+  ~/Documents/Omni/Mes Données/journal.txt s'il existe.
 - Une capture d'écran vaut mieux qu'une longue explication.
 
-PROBLÈMES FRÉQUENTS
--------------------
-- « cannot execute: required file not found » : l'AppImage a été lancée sans appimage-run. Utilise lancer-appimage.sh.
-- Le terminal affiche « sandbox » / « SUID » / « No usable sandbox » : OMNI_SANS_SANDBOX=1 devant la commande.
-- Fenêtre noire ou blanche : OMNI_SANS_GPU=1 devant la commande, puis dis-moi ce qui s'affiche.
-- Pas de manette : vérifie hardware.steam-hardware.enable = true; et que la manette fonctionne dans Steam.
-- Pas de son ni de micro dans Discord : vérifie que PipeWire est activé (étape 1).
-- Le téléchargement d'Electron échoue : problème de connexion Internet ou de pare-feu ; relance la même commande.
+10. ANNEXE : FABRIQUER L'APPIMAGE SOI-MÊME, ESSAI SANS APPIMAGE
+--------------------------------------------------------------
+Réservé aux curieux : l'AppImage officielle est fabriquée par GitHub, tu n'as pas besoin de ça.
+Depuis le dossier du projet (le zip décompressé), dans un terminal :
+  bash construire-appimage.sh     fabrique dist/OmniGaming-0.38.0-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
+                                  environ 300 Mo téléchargés, 5 à 10 minutes ; cette copie n'a pas de mise à jour automatique)
+  bash lancer-appimage.sh         ouvre l'AppImage fabriquée (sous NixOS, par appimage-run)
+  bash lancer-nixos.sh            ouvre Omni Gaming directement depuis les fichiers du dossier, sans AppImage (premier lancement : téléchargement d'Electron,
+                                  environ 100 Mo, sans fenêtre pendant ce temps)
+  ./demarrer.sh                   le lanceur habituel pour Linux (même chose que lancer-nixos.sh, hors NixOS)
+Si lancer-nixos.sh marche et pas l'AppImage, dis-le : le problème vient de l'emballage.

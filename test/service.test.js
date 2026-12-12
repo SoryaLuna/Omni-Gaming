@@ -79,7 +79,7 @@ test('réglages : sons du mode console (off / faible / moyen / fort) et animatio
 test('réglages : thème valide seulement, valeurs nettoyées, conservés après redémarrage', async () => {
   const { svc, dir } = await makeService();
   await svc.saveSettings({ theme: 'noir', steamId: '  123  ', steamApiKey: ' abc ' });
-  await svc.saveSettings({ theme: 'rose' });
+  await svc.saveSettings({ theme: 'inexistant' });   // 0.38 : « rose » est devenu un thème valide
   assert.strictEqual(svc.settings.theme, 'noir');
   assert.strictEqual(svc.settings.steamId, '123');
   const again = new Service({

@@ -126,7 +126,7 @@
     return c.toUpperCase();
   }
 
-  const DOT = { Steam: '#66A8D9', Epic: 'var(--epic)', GOG: '#B28DE8', EA: '#F2735E', Ubisoft: '#5C9CF5', 'Battle.net': '#4CC3E8', Xbox: '#6FD08C', Amazon: '#F5A23B', Rockstar: '#E8B84A', Riot: '#E5584F', XIVLauncher: '#5B8FD9', Manuel: 'var(--muted)' };
+  const DOT = Object.assign({}, window.LudoPalette.LAUNCHER_COLORS, { Epic: 'var(--epic)', Manuel: 'var(--muted)' });   // 0.38 : couleurs inspirées de celles des lanceurs, bien distinctes (src/shared/palette.js)
   const dotColor = (name) => DOT[name] || 'var(--muted)';
   const LAUNCHERS = ['Manuel', 'Steam', 'Epic', 'GOG', 'EA', 'Ubisoft', 'Battle.net', 'Xbox', 'Amazon', 'Rockstar', 'Riot', 'XIVLauncher'];
   const THEME_CLASS = { noir: 't-oled', sombre: 't-sombre', clair: 't-clair' };
@@ -136,7 +136,10 @@
   // Thèmes personnalisés : « Personnalisé » (identifiant « perso ») et autant de thèmes ajoutés avec le « + » (identifiants « x1 », « x2 »…).
   const themeExtras = () => (S.settings && Array.isArray(S.settings.themeExtras)) ? S.settings.themeExtras : [];
   const isCustomTheme = (id) => id === 'perso' || themeExtras().some(x => x.id === id);
-  const paletteOfTheme = (id) => PAL.normalizeCustom(id === 'perso' ? (S.settings && S.settings.customTheme) : (themeExtras().find(x => x.id === id) || {}));
+  // Thèmes prédéfinis (0.38) : Océan, Forêt, Braise, Rose… Des thèmes à part entière, comme Noir OLED, Sombre et Clair : les choisir ne change jamais « Personnalisé ».
+  const presetOf = (id) => PAL.THEME_PRESETS.find(p => p.id === id) || null;
+  const isPresetTheme = (id) => !!presetOf(id);
+  const paletteOfTheme = (id) => PAL.normalizeCustom(presetOf(id) || (id === 'perso' ? (S.settings && S.settings.customTheme) : (themeExtras().find(x => x.id === id) || {})));
   const themeName = (id) => id === 'perso' ? 'Personnalisé' : ((themeExtras().find(x => x.id === id) || {}).name || 'Personnalisé');
   // Le thème personnalisé que l'éditeur modifie : celui qui est choisi s'il est personnalisé, sinon le dernier modifié, sinon « Personnalisé ».
   const editedTheme = () => isCustomTheme(S.settings.theme) ? S.settings.theme : (isCustomTheme(S.ctId) ? S.ctId : 'perso');
@@ -148,6 +151,10 @@
   };
   // Pastille d'un thème personnalisé : le fond d'un côté, l'accent de l'autre.
   const swatchOf = (id, sw) => { if (!isCustomTheme(id)) return sw; const c = paletteOfTheme(id); return 'linear-gradient(135deg,' + c.bg + ' 50%,' + c.accent + ' 50%)'; };
+  // Système de l'ordinateur (pour écrire les chemins et les textes comme il faut) : Windows ou Linux.
+  const isWin = () => /Windows/i.test(navigator.userAgent || '');
+  const isLinux = () => !isWin() && /Linux|X11/i.test(navigator.userAgent || '') && !/Android/i.test(navigator.userAgent || '');
+  const osPath = (...parts) => parts.join(isLinux() ? '/' : '\\');   // « Documents\\Omni » sous Windows, « Documents/Omni » sous Linux
   const PAGE_SIZE = 60;
 
   // ---------- État ----------
@@ -207,8 +214,8 @@
     for (const c of Object.values(THEME_CLASS)) cl.remove(c);
     cl.remove('t-custom');
     for (const k of CUSTOM_VARS) root.style.removeProperty(k);
-    if (isCustomTheme(S.settings.theme)) {
-      // Thème personnalisé : thème sombre ou clair de base (selon le fond), puis les couleurs déduites des quatre choisies par-dessus.
+    if (isCustomTheme(S.settings.theme) || isPresetTheme(S.settings.theme)) {
+      // Thème personnalisé ou prédéfini : thème sombre ou clair de base (selon le fond), puis les couleurs déduites des quatre choisies par-dessus.
       const d = PAL.derive(paletteOfTheme(S.settings.theme));
       cl.add(d.base, 't-custom');
       for (const [k, v] of Object.entries(d.vars)) root.style.setProperty(k, v);
@@ -667,7 +674,8 @@
     const extras = themeExtras();
     const multi = extras.length > 0;   // plusieurs profils personnalisés : la quatrième pastille ouvre leur liste
     const cur = isCustomTheme(S.settings.theme) && S.settings.theme !== 'perso' ? S.settings.theme : null;   // un thème ajouté avec « + » prend la place de « Personnalisé » dans la barre
-    return h('div', { class: 'theme-group', role: 'group', 'aria-label': 'Thème de couleur' }, THEMES.map(([id0, label0, sw]) => cur && id0 === 'perso' ? [cur, themeName(cur), sw] : [id0, label0, sw]).map(([id, label, sw]) => {
+    const pre = presetOf(S.settings.theme);   // un thème prédéfini choisi s'ajoute (il n'y a pas de pastille fixe pour lui) : la pastille est cochée
+    return h('div', { class: 'theme-group', role: 'group', 'aria-label': 'Thème de couleur' }, THEMES.map(([id0, label0, sw]) => cur && id0 === 'perso' ? [cur, themeName(cur), sw] : [id0, label0, sw]).concat(pre ? [[pre.id, pre.label, '']] : []).map(([id, label, sw]) => {
       const menu = multi && (id === 'perso' || isCustomTheme(id));
       if (menu) {
         return h('button', {
@@ -679,7 +687,7 @@
       return h('button', {
         type: 'button', class: 'theme-btn', 'data-theme': id, title: label, 'aria-label': 'Thème ' + label, 'aria-pressed': S.settings.theme === id ? 'true' : 'false',
         onclick: () => pickTheme(id)
-      }, h('span', { class: 'swatch', style: 'background:' + swatchOf(id, sw) }), h('span', { class: 'theme-label' }, label));
+      }, h('span', { class: 'swatch', style: 'background:' + (isPresetTheme(id) ? previewOf(id).bg + ';box-shadow:inset -7px 0 0 ' + previewOf(id).accent : swatchOf(id, sw)) }), h('span', { class: 'theme-label' }, label));
     }));
   }
 
@@ -759,6 +767,7 @@
   };
 
   function previewOf(id) {
+    if (isPresetTheme(id)) return previewOfPalette(presetOf(id));
     if (!isCustomTheme(id)) return THEME_PREVIEW[id];
     const v = PAL.derive(paletteOfTheme(id)).vars;
     return { bg: v['--bg'], bar: v['--surface'], tile: v['--surface2'], accent: v['--accent'] };
@@ -769,19 +778,8 @@
     return { bg: v['--bg'], bar: v['--surface'], tile: v['--surface2'], accent: v['--accent'] };
   }
 
-  // Préréglages montrés comme des thèmes (0.27) : les trois premiers de la liste (Violet, Noir OLED, Clair) ressemblent aux thèmes d'origine,
-  // donc seuls les autres sont proposés en vignette (la palette du thème personnalisé reste réglable à la main).
-  const PRESET_CARDS = () => PAL.PRESETS.filter(p => !['violet', 'noir', 'clair'].includes(p.id));
-
-  // Un clic sur un préréglage remplit le thème personnalisé en cours de réglage (« Personnalisé » par défaut) et le choisit.
-  async function applyPreset(p) {
-    const id = editedTheme();
-    writePalette(id, { bg: p.bg, surface: p.surface, accent: p.accent, text: p.text });
-    S.ctId = id;
-    await pickTheme(id);
-    const ed = $('#custom-theme'); if (ed && ed._paint) ed._paint();
-    await call('saveSettings', id === 'perso' ? { customTheme: S.settings.customTheme } : { themeExtras: S.settings.themeExtras });
-  }
+  // Les préréglages (Océan, Forêt, Braise, Rose) sont des thèmes à part entière depuis la 0.38 : voir presetOf / isPresetTheme.
+  // Pour partir de l'un d'eux et le modifier, « Créer un thème personnalisé à partir de celui-ci » en fait une copie (addCustomTheme).
 
   function themeCard(id, label, p, extra) {
     return h('button', Object.assign({
@@ -800,12 +798,8 @@
     const mine = [['perso', 'Personnalisé']].concat(themeExtras().map(x => [x.id, x.name]));
     const add = ([id, label]) => wrap.appendChild(themeCard(id, label, previewOf(id), { 'data-theme': id, onclick: () => pickTheme(id) }));
     builtin.forEach(add);
-    for (const p of PRESET_CARDS()) {
-      const c = themeCard('preset:' + p.id, p.label, previewOfPalette(p), {
-        id: 'ct-preset-' + p.id, 'data-preset': p.id, class: 'theme-card tc-preset', 'aria-label': 'Préréglage ' + p.label,
-        title: 'Préréglage : remplit ton thème personnalisé avec ces couleurs et le choisit', onclick: () => applyPreset(p)
-      });
-      wrap.appendChild(c);
+    for (const p of PAL.THEME_PRESETS) {
+      wrap.appendChild(themeCard(p.id, p.label, previewOfPalette(p), { id: 'ct-preset-' + p.id, 'data-theme': p.id, class: 'theme-card tc-preset', onclick: () => pickTheme(p.id) }));
     }
     mine.forEach(add);
     wrap.appendChild(h('button', {
@@ -860,6 +854,8 @@
     document.querySelectorAll('.theme-btn:not([data-menu]), .theme-card[data-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === id ? 'true' : 'false'));
     const ed = $('#custom-theme');
     if (ed) { ed.hidden = !isCustomTheme(id); if (ed._paint) ed._paint(); }
+    const note = $('#preset-note');
+    if (note) { note.hidden = !isPresetTheme(id); const n = $('#preset-note-name'); if (n) n.textContent = (presetOf(id) || {}).label || ''; }
     await call('saveSettings', { theme: id });
   }
 
@@ -898,6 +894,26 @@
     let saveT = 0;
     const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
+    // Historique des réglages (0.38) : « Annuler » / « Rétablir » parcourent les changements de couleurs de CE thème ; « Réinitialiser » remet les couleurs d'origine.
+    // Une étape = un réglage : faire glisser la roue de couleurs n'en fait qu'une. L'historique vit dans S.ctHist (il survit au redessin de la page, pas au redémarrage).
+    const HIST_MAX = 100, HIST_MERGE_MS = 700;
+    const same = (a, b) => CT_ROWS.every(([k]) => String(a[k]).toLowerCase() === String(b[k]).toLowerCase());
+    const hist = () => { S.ctHist = S.ctHist || {}; const id = editedTheme(); return S.ctHist[id] || (S.ctHist[id] = { past: [], future: [], key: '', at: 0 }); };
+    function remember(before, after, key) {
+      if (same(before, after)) return;
+      const hs = hist(), now = Date.now();
+      const merge = key && hs.key === key && now - hs.at < HIST_MERGE_MS && hs.past.length > 0;
+      hs.at = now; hs.key = key || '';
+      if (merge) return;
+      hs.past.push(before);
+      if (hs.past.length > HIST_MAX) hs.past.shift();
+      hs.future = [];
+    }
+    const undoBtn = h('button', { type: 'button', class: 'btn small', id: 'ct-undo', title: 'Annuler le dernier réglage de couleur (Ctrl+Z)', onclick: () => undo() }, '↶ Annuler');
+    const redoBtn = h('button', { type: 'button', class: 'btn small', id: 'ct-redo', title: 'Rétablir le réglage annulé (Ctrl+Y)', onclick: () => redo() }, '↷ Rétablir');
+    const resetBtn = h('button', { type: 'button', class: 'btn small', id: 'ct-reset', title: 'Remettre les quatre couleurs d\'origine (tu peux ensuite annuler)', onclick: () => reset() }, 'Réinitialiser les couleurs');
+    wrap.appendChild(h('div', { class: 'ct-tools', role: 'group', 'aria-label': 'Historique des réglages de couleur' }, undoBtn, redoBtn, resetBtn));
+
     function paint() {
       const c = customColors();
       for (const [k] of CT_ROWS) {
@@ -925,29 +941,70 @@
       }
       const sw = document.querySelector('.theme-btn[data-theme="' + tid + '"] .swatch');
       if (sw) sw.style.background = swatchOf(tid, '');
+      const hs = hist();
+      undoBtn.disabled = hs.past.length === 0;
+      redoBtn.disabled = hs.future.length === 0;
+      resetBtn.disabled = same(c, PAL.normalizeCustom(PAL.DEFAULT_CUSTOM));
     }
 
-    function commit(patch) {
+    // Applique une palette au thème modifié : écran, vignettes et enregistrement (légèrement différé : on ne réécrit pas le disque à chaque cran).
+    function setPalette(next) {
       const id = editedTheme();
-      const next = Object.assign({}, paletteOfTheme(id), patch);
       writePalette(id, next);
       if (S.settings.theme === id) applyTheme();
       paint();
       clearTimeout(saveT);
       saveT = setTimeout(() => call('saveSettings', id === 'perso' ? { customTheme: next } : { themeExtras: S.settings.themeExtras }), 250);
     }
+    function commit(patch, key) {
+      const before = paletteOfTheme(editedTheme());
+      const next = Object.assign({}, before, patch);
+      remember(before, PAL.normalizeCustom(next), key);
+      setPalette(next);
+    }
+    function undo() {
+      const hs = hist();
+      if (!hs.past.length) return;
+      hs.future.push(paletteOfTheme(editedTheme()));
+      hs.key = '';
+      setPalette(hs.past.pop());
+    }
+    function redo() {
+      const hs = hist();
+      if (!hs.future.length) return;
+      hs.past.push(paletteOfTheme(editedTheme()));
+      hs.key = '';
+      setPalette(hs.future.pop());
+    }
+    function reset() {
+      const before = paletteOfTheme(editedTheme());
+      const init = PAL.normalizeCustom(PAL.DEFAULT_CUSTOM);
+      if (same(before, init)) return;
+      remember(before, init, '');
+      setPalette(init);
+      toast('Couleurs remises par défaut. Tu peux revenir en arrière avec « Annuler ».');
+    }
+    wrap.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const t = e.target;
+      if (t && t.tagName === 'INPUT' && t.type === 'text') return;   // dans un champ de texte, Ctrl+Z reste celui du champ
+      const k = String(e.key).toLowerCase();
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+      else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+    });
+    wrap._undo = undo; wrap._redo = redo; wrap._reset = reset;
     const stepColor = (k, ch, dir) => {
       const hsl = PAL.hexToHsl(customColors()[k]);
       if (ch === 'h') hsl[0] = (hsl[0] + dir * 10 + 360) % 360; else if (ch === 's') hsl[1] = clamp(hsl[1] + dir * 5, 0, 100); else hsl[2] = clamp(hsl[2] + dir * 5, 0, 100);
-      commit({ [k]: PAL.hslToHex(hsl[0], hsl[1], hsl[2]) });
+      commit({ [k]: PAL.hslToHex(hsl[0], hsl[1], hsl[2]) }, null);
     };
 
     for (const [k, label, hint] of CT_ROWS) {
       const swatch = h('span', { class: 'ct-swatch', 'aria-hidden': 'true' });
-      const pick = h('input', { type: 'color', id: 'ct-' + k + '-pick', class: 'ct-pick', 'aria-label': label + ' : roue de couleurs', value: customColors()[k].toLowerCase(), oninput: (e) => commit({ [k]: PAL.normHex(e.target.value, customColors()[k]) }) });
+      const pick = h('input', { type: 'color', id: 'ct-' + k + '-pick', class: 'ct-pick', 'aria-label': label + ' : roue de couleurs', value: customColors()[k].toLowerCase(), oninput: (e) => commit({ [k]: PAL.normHex(e.target.value, customColors()[k]) }, 'pick:' + k) });
       const hex = h('input', {
         type: 'text', id: 'ct-' + k + '-hex', class: 'ct-hex', maxlength: 7, spellcheck: 'false', autocomplete: 'off', 'aria-label': label + ' : code HEX',
-        oninput: (e) => { const v = PAL.normHex(e.target.value); if (v && /^#?[0-9a-f]{6}$/i.test(e.target.value.trim())) commit({ [k]: v }); },
+        oninput: (e) => { const v = PAL.normHex(e.target.value); if (v && /^#?[0-9a-f]{6}$/i.test(e.target.value.trim())) commit({ [k]: v }, 'hex:' + k); },
         onchange: () => paint()
       });
       const read = h('span', { class: 'ct-read', id: 'ct-' + k + '-read' }, '');
@@ -1554,11 +1611,13 @@
   }
 
   // ----- Façons d'afficher les jeux (comme l'explorateur de fichiers) : jaquettes (3 tailles), icônes, liste, panorama (identifiant « details », 0.33 : liste + grande fiche à droite ; renommé « Panorama » en 0.34) -----
-  const VIEW_MODES = [['jaquettes', 'Jaquettes', 'grid', 'Jaquettes : grandes images (3 tailles)'], ['icones', 'Icônes', 'thumbs', 'Icônes : petites vignettes sur plusieurs colonnes'],
-    ['liste', 'Liste', 'rows', 'Liste : une ligne par jeu'], ['details', 'Panorama', 'split', 'Panorama : la liste des jeux à gauche, la grande fiche du jeu à droite (image, Jouer, à propos, activité, succès)']];
+  // Ordre des boutons (0.38) : les trois tailles de jaquettes, puis Panorama, Icônes, Liste.
+  const VIEW_MODES = [['jaquettes', 'Jaquettes', 'grid', 'Jaquettes : grandes images (3 tailles)'],
+    ['details', 'Panorama', 'split', 'Panorama : la liste des jeux à gauche, la grande fiche du jeu à droite (image, Jouer, à propos, activité, succès)'],
+    ['icones', 'Icônes', 'thumbs', 'Icônes : petites vignettes sur plusieurs colonnes'], ['liste', 'Liste', 'rows', 'Liste : une ligne par jeu']];
   const viewModeId = () => (VIEW_MODES.some(v => v[0] === S.settings.viewMode) ? S.settings.viewMode : 'details');   // 0.34 : « Panorama » est la vue par défaut
 
-  // Un seul groupe de boutons, comme l'affichage de l'explorateur : trois tailles de jaquettes, puis icônes, liste, détails.
+  // Un seul groupe de boutons, comme l'affichage de l'explorateur : trois tailles de jaquettes, puis Panorama, icônes, liste.
   const SIZE_CHOICES = { large: ['grid', 'Grandes jaquettes'], normal: ['tiles', 'Jaquettes moyennes'], compact: ['tiles4', 'Petites jaquettes'] };
   function viewModeSeg() {
     const btns = DENSITIES.slice().reverse().map(([id, , cols]) => h('button', {
@@ -2428,7 +2487,7 @@
     const updIdx = installed ? F.updateIndex(g) : -1;   // bouton « Mettre à jour » : seulement un jeu installé dont le launcher sait s'ouvrir
     const cover = coverNode(g, 'cover');
     if (launchers.length > 1) cover.appendChild(h('span', { class: 'badge-dup' }, 'Sur ' + launchers.length + ' launchers'));
-    if (installed) cover.appendChild(h('span', { class: 'inst-dot', title: 'Installé', role: 'img', 'aria-label': 'Installé' }));
+    if (installed) cover.appendChild(h('span', { class: 'inst-dot', title: 'Installé', role: 'img', 'aria-label': 'Installé' }, icon('check', 14)));
     if (installed && F.updateAvailable(g)) cover.appendChild(h('span', { class: 'upd-dot', title: 'Mise à jour disponible : à télécharger et à installer', role: 'img', 'aria-label': 'Mise à jour disponible' }, icon('down', 14)));
     const open = () => openGame(g.id);
     const favBtn = h('button', {
@@ -3209,10 +3268,13 @@
     steamCard.id = 'panel-steam';
 
     // Démarrage avec Windows : une entrée dans les programmes de démarrage de l'utilisateur (Windows seulement).
-    const startCard = /Windows/i.test(navigator.userAgent || '')
+    const startCard = (isWin() || isLinux())
       ? setCard('Démarrage et fermeture',
-        switchRow('s-autostart', 'Démarrer Omni Gaming au démarrage du PC', 'Omni Gaming s\'ouvre tout seul quand tu ouvres ta session Windows (sans droits administrateur). Tu peux le retirer ici à tout moment ; l\'entrée est aussi visible dans Windows : Paramètres > Applications > Démarrage.', !!s.autoStartOs, (e) => save({ autoStartOs: e.target.checked })),
-        switchRow('s-closetray', 'Réduire dans la zone de notification quand je ferme la fenêtre', 'La croix ne ferme plus Omni Gaming : il reste actif près de l\'horloge (icône en bas à droite), pour que Discord et les synchronisations continuent. Clic sur l\'icône pour le rouvrir ; clic droit sur l\'icône puis « Quitter Omni Gaming » pour le fermer pour de bon. Décoché : la croix ferme tout, comme avant. Ne change rien au mode console.', s.closeToTray !== false, (e) => save({ closeToTray: e.target.checked })))
+        switchRow('s-autostart', 'Démarrer Omni Gaming au démarrage du PC', isLinux()
+          ? 'Omni Gaming s\'ouvre tout seul quand tu ouvres ta session (sans droits administrateur). Il écrit un petit fichier « omni-gaming.desktop » dans ~/.config/autostart ; tu peux le retirer ici à tout moment (ou depuis les réglages « Applications au démarrage » de ton bureau).'
+          : 'Omni Gaming s\'ouvre tout seul quand tu ouvres ta session Windows (sans droits administrateur). Tu peux le retirer ici à tout moment ; l\'entrée est aussi visible dans Windows : Paramètres > Applications > Démarrage.', !!s.autoStartOs, (e) => save({ autoStartOs: e.target.checked })),
+        isLinux() ? switchRow('s-menuentry', 'Raccourci dans le menu des applications (pour épingler à la barre des tâches)', 'Ajoute « Omni Gaming » avec son logo à ton menu d\'applications (un petit fichier dans ~/.local/share, sans droits administrateur). Ouvre ensuite Omni Gaming, fais un clic droit sur son icône dans la barre des tâches (KDE Plasma, GNOME, Xfce…) puis « Épingler » ou « Ajouter aux favoris ». Si tu déplaces ou renommes le fichier AppImage, le raccourci se met à jour au lancement suivant. Décoché : le raccourci est retiré. (Seulement quand Omni Gaming est lancé depuis le fichier .AppImage.)', s.menuEntry !== false, (e) => save({ menuEntry: e.target.checked })) : null,
+        isWin() ? switchRow('s-closetray', 'Réduire dans la zone de notification quand je ferme la fenêtre', 'La croix ne ferme plus Omni Gaming : il reste actif près de l\'horloge (icône en bas à droite), pour que Discord et les synchronisations continuent. Clic sur l\'icône pour le rouvrir ; clic droit sur l\'icône puis « Quitter Omni Gaming » pour le fermer pour de bon. Décoché : la croix ferme tout, comme avant. Ne change rien au mode console.', s.closeToTray !== false, (e) => save({ closeToTray: e.target.checked })) : null)
       : null;
     if (startCard) startCard.id = 'panel-startup';
 
@@ -3225,7 +3287,7 @@
     importCard.id = 'panel-import';
 
     const dataCard = setCard('Mes données',
-      h('p', { class: 'status-line', style: 'margin:0' }, 'Ta bibliothèque et tes réglages sont rangés sur ton ordinateur, dans Documents\\Omni\\Mes Données. Une copie de sécurité de ta bibliothèque est faite automatiquement. Omni Gaming ne touche à aucune protection (DRM) et ne modifie aucun fichier de jeu. Il ne supprime les fichiers d\'un jeu que si tu lui demandes de le désinstaller.'),
+      h('p', { class: 'status-line', style: 'margin:0' }, 'Ta bibliothèque et tes réglages sont rangés sur ton ordinateur, dans ' + osPath('Documents', 'Omni', 'Mes Données') + '. Une copie de sécurité de ta bibliothèque est faite automatiquement. Omni Gaming ne touche à aucune protection (DRM) et ne modifie aucun fichier de jeu. Il ne supprime les fichiers d\'un jeu que si tu lui demandes de le désinstaller.'),
       h('p', { class: 'status-line', id: 'data-where', style: 'margin:0' }),
       setRow('Dossier des données', 'Ouvre le dossier où tout est rangé.',
         h('button', { type: 'button', class: 'btn', id: 'btn-data', onclick: async () => { const r = await call('openDataFolder'); if (!r.ok) toast(r.message, true); } }, 'Ouvrir le dossier')),
@@ -3246,7 +3308,7 @@
       if (!el || !r || !r.dir) return;
       let t = 'Dossier actuel : ' + r.dir + '.';
       if (r.state === 'migre') t += ' Tes données viennent d\'être copiées ici ; l\'ancien dossier est conservé (tu pourras le supprimer une fois que tu auras vérifié que tout est en place).';
-      else if (r.state === 'ancien' || r.state === 'repli') t += ' Le déplacement vers Documents\\Omni\\Mes Données n\'a pas pu se faire : rien n\'est perdu, tout continue de fonctionner ici (détails dans le journal).';
+      else if (r.state === 'ancien' || r.state === 'repli') t += ' Le déplacement vers ' + osPath('Documents', 'Omni', 'Mes Données') + ' n\'a pas pu se faire : rien n\'est perdu, tout continue de fonctionner ici (détails dans le journal).';
       t += ' Si ton dossier Documents est synchronisé avec OneDrive, ta bibliothèque et tes réglages (clé API Steam comprise) le sont aussi.';
       el.textContent = t;
     }).catch(() => { /* information facultative */ });
@@ -3579,14 +3641,14 @@
     };
 
     const card = setCard('Sauvegardes de jeux',
-      h('p', { class: 'status-line', style: 'margin:0' }, 'Omni Gaming retrouve où tes jeux rangent leurs sauvegardes et en garde une copie dans Documents\\Omni\\Sauvegarde jeux : les 5 dernières versions de chaque jeu, vérifiées. Si une sauvegarde est abîmée, la version précédente intacte est utilisée. Après une réinstallation de Windows, tu peux tout remettre exactement à sa place. Aucune protection (DRM) n\'est touchée et le registre Windows n\'est pas lu.'),
+      h('p', { class: 'status-line', style: 'margin:0' }, 'Omni Gaming retrouve où tes jeux rangent leurs sauvegardes et en garde une copie dans ' + osPath('Documents', 'Omni', 'Sauvegarde jeux') + ' : les 5 dernières versions de chaque jeu, vérifiées. Si une sauvegarde est abîmée, la version précédente intacte est utilisée. Après une réinstallation ' + (isLinux() ? 'du système' : 'de Windows') + ', tu peux tout remettre exactement à sa place. Aucune protection (DRM) n\'est touchée' + (isLinux() ? '.' : ' et le registre Windows n\'est pas lu.')),
       statusEl,
       setRow('Base de règles', 'Liste communautaire des emplacements de sauvegarde (Ludusavi, issue de PCGamingWiki). Elle est téléchargée sur ton PC, jamais fournie avec l\'application, et mise à jour de temps en temps si tu l\'as déjà téléchargée une fois.', btnDl),
       switchRow('s-saves-auto', 'Sauvegarder automatiquement à la fin d\'une partie', 'Quelques secondes après la fermeture d\'un jeu lancé depuis Omni Gaming, ses sauvegardes sont copiées si elles ont changé (nécessite la base de règles).', s.savesAuto !== false, (e) => save({ savesAuto: e.target.checked })),
       setRow('Détecter et sauvegarder', 'La recherche ne copie rien. « Tout sauvegarder » copie les jeux dont les sauvegardes ont changé ; un jeu ouvert est ignoré.', h('div', { class: 'row' }, btnScan, btnAll)),
       progress,
       listEl,
-      setRow('Changer de PC, réinstaller Windows', 'Exporter copie tout le dossier de sauvegardes (clé USB, disque, OneDrive…). Après la réinstallation : installe Omni Gaming, télécharge la base de règles, importe le dossier, puis « Restaurer… » remet les sauvegardes à leur place (tous les jeux d\'un coup, ou un seul depuis « Versions… »).', h('div', { class: 'row' }, btnExport, btnImport, btnRestore)),
+      setRow(isLinux() ? 'Changer de PC, réinstaller le système' : 'Changer de PC, réinstaller Windows', 'Exporter copie tout le dossier de sauvegardes (clé USB, disque, OneDrive…). Après la réinstallation : installe Omni Gaming, télécharge la base de règles, importe le dossier, puis « Restaurer… » remet les sauvegardes à leur place (tous les jeux d\'un coup, ou un seul depuis « Versions… »).', h('div', { class: 'row' }, btnExport, btnImport, btnRestore)),
       setRow('Dossier des sauvegardes', 'Ouvre le dossier dans l\'explorateur de fichiers.', h('button', { type: 'button', class: 'btn', id: 'saves-folder', onclick: async () => { const r = await call('savesOpenFolder'); if (!r.ok) toast(r.message || 'Impossible d\'ouvrir le dossier.', true); } }, 'Ouvrir le dossier')),
       h('p', { class: 'status-line sv-credit', style: 'margin:0' }, 'Données : ',
         h('button', { type: 'button', class: 'link-btn', id: 'link-pcgw', onclick: () => call('openLink', 'https://www.pcgamingwiki.com/') }, 'PCGamingWiki'),
@@ -3713,12 +3775,21 @@
   }
 
   // Apparence : thème (trois vignettes) et taille de l'interface.
+  // Sous les vignettes, quand un thème prédéfini est choisi : ses couleurs sont fixes ; on propose d'en faire une copie à régler soi-même.
+  function presetNote() {
+    const p = presetOf(S.settings.theme);
+    return h('div', { class: 'ct-presetnote', id: 'preset-note', hidden: !p },
+      h('p', { class: 'status-line' }, 'Thème prédéfini « ', h('span', { id: 'preset-note-name' }, p ? p.label : ''), ' » : ses couleurs sont fixes et ton thème « Personnalisé » n\'est pas touché.'),
+      h('button', { type: 'button', class: 'btn small', id: 'ct-from-preset', onclick: () => { const q = presetOf(S.settings.theme); if (q) addCustomTheme(q); } }, 'Créer un thème personnalisé à partir de celui-ci'));
+  }
+
   function buildAppearanceCard() {
     const s = S.settings;
     const save = async (patch) => { Object.assign(S.settings, patch); return call('saveSettings', patch); };
     const scaleChoices = [['tiny', 'Très petite'], ['small', 'Petite'], ['auto', 'Auto'], ['large', 'Grande'], ['xlarge', 'Très grande']];
     const card = setCard('Apparence',
       themeCards(),
+      presetNote(),
       customThemeEditor(),
       switchRow('s-themedots', 'Pastilles de thème dans la barre du haut', 'Les petits ronds en haut à droite pour changer de thème d\'un clic (ils ne sont qu\'un raccourci : les mêmes thèmes sont ici). Décoche pour les masquer.',
         s.themeDots !== false, (e) => { save({ themeDots: e.target.checked }); const d = $('#side-theme'); if (d) d.hidden = !e.target.checked; }),
@@ -4177,7 +4248,7 @@
         if (st.checked) return 'À jour. Les nouvelles versions sont téléchargées toutes seules depuis GitHub.';
         return 'Pas encore vérifié. Clique sur « Vérifier les mises à jour ».';
       }
-      if (!st.supported) return 'Cette installation ne peut pas se mettre à jour toute seule (elle n\'est pas lancée avec Demarrer.bat).';
+      if (!st.supported) return isLinux() ? 'Cette façon d\'ouvrir Omni Gaming ne permet pas la mise à jour automatique (elle marche quand l\'AppImage est ouverte directement) : télécharge la nouvelle AppImage sur la page Releases du projet sur GitHub.' : 'Cette installation ne peut pas se mettre à jour toute seule (elle n\'est pas lancée avec Demarrer.bat).';
       if (st.pending) return 'La version ' + st.pending + ' est téléchargée et vérifiée : elle se met en place toute seule au prochain démarrage, en quelques secondes.';
       if (!st.feed) return 'Aucune adresse de mise à jour indiquée (voir ci-dessous). Sans elle, il n\'y a rien à télécharger.';
       if (st.available) return 'La version ' + st.available + ' est disponible' + (st.busy ? ' : téléchargement en cours…' : '.');

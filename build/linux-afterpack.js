@@ -28,7 +28,9 @@ userns_ok() {
 }
 
 BASE=""
+# --class : nom de fenêtre « omni-gaming » (le programme d'Electron s'appelle « omni-gaming.bin ») ; la barre des tâches l'associe ainsi au raccourci et au logo d'Omni Gaming.
 if [ -n "$OMNI_X11" ]; then BASE="--ozone-platform=x11"; else BASE="--ozone-platform-hint=auto"; fi
+BASE="$BASE --class=omni-gaming"
 if [ -n "$OMNI_SANS_GPU" ]; then BASE="$BASE --disable-gpu"; fi
 
 SANDBOX=""
