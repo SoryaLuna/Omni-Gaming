@@ -11,6 +11,8 @@
 # fixe l'étiquette (« tag ») et le texte de la version, puis PUBLIE le brouillon. Les mises à jour automatiques ne voient donc
 # jamais une version à moitié envoyée. (GitHub avait refusé de créer directement une version publiée : erreur 422.)
 set -euo pipefail
+# NOTE : pour savoir si un nom est dans une liste, on lit la liste directement (grep -q ... <<< "$liste") et on n'utilise PAS « printf | grep -q » :
+# avec « pipefail », ce tuyau se trompe au hasard (grep s'arrête dès qu'il a trouvé, et printf reçoit alors une erreur) et ferait croire à tort qu'un fichier manque.
 
 TAG="${1:?étiquette manquante (exemple : v0.35.0)}"
 VER="${2:?numéro de version manquant (exemple : 0.35.0)}"
@@ -33,7 +35,7 @@ if deja="$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/nul
 ajouter=()
 manque=0
 for n in "${NOMS[@]}"; do
-  if [ "$existe" = 1 ] && printf '%s\n' "$deja" | grep -qxF "$n"; then
+  if [ "$existe" = 1 ] && grep -qxF "$n" <<< "$deja"; then
     echo "Déjà dans la version : $n"
   elif [ -f "dist/$n" ]; then
     ajouter+=("dist/$n")
@@ -50,7 +52,7 @@ fi
 # Fichiers Linux : on les ajoute s'ils sont là ; sinon on prévient, sans bloquer la version Windows.
 linux_ok=1
 for n in ${NOMS_LINUX[@]+"${NOMS_LINUX[@]}"}; do
-  if [ "$existe" = 1 ] && printf '%s\n' "$deja" | grep -qxF "$n"; then
+  if [ "$existe" = 1 ] && grep -qxF "$n" <<< "$deja"; then
     echo "Déjà dans la version : $n"
   elif [ -f "dist/$n" ]; then
     ajouter+=("dist/$n")
@@ -103,14 +105,14 @@ fin="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
 echo "Fichiers publiés :"
 printf '%s\n' "$fin"
 for n in "${NOMS[@]}"; do
-  if ! printf '%s\n' "$fin" | grep -qxF "$n"; then
+  if ! grep -qxF "$n" <<< "$fin"; then
     echo "ERREUR : $n n'apparaît pas sur la page de la version."
     exit 1
   fi
 done
 echo "Terminé : la version ${TAG} est en ligne."
 for n in ${NOMS_LINUX[@]+"${NOMS_LINUX[@]}"}; do
-  if ! printf '%s\n' "$fin" | grep -qxF "$n"; then
+  if ! grep -qxF "$n" <<< "$fin"; then
     echo "ATTENTION : la version Linux (AppImage) n'est pas sur la page de la version : $n manque. Relance la fabrication (Actions > Run workflow) pour l'ajouter."
     linux_ok=0
   fi

@@ -222,11 +222,17 @@ test('téléchargements Steam : avancement lu dans les manifestes, débit, état
 test('surveillance : démarre, se relance et s\'arrête', async () => {
   const { svc, steamDir } = await makeService();
   await fsp.writeFile(path.join(steamDir, 'steamapps', 'appmanifest_10.acf'), manifest(10, 'Jeu', { StateFlags: 1026, BytesToDownload: 100, BytesDownloaded: 10 }));
+  // on compte les relevés en cours : un relevé déjà commencé au moment de l'arrêt se termine toujours (c'est voulu), et pouvait lire le dossier APRÈS la suppression du fichier
+  let enCours = 0;
+  const vrai = svc.pollSteamDownloads.bind(svc);
+  svc.pollSteamDownloads = async () => { enCours++; try { return await vrai(); } finally { enCours--; } };
   svc.startDownloadWatch(10, 20);
-  for (let i = 0; i < 100 && svc.steamDl.items.length !== 1; i++) await tick(20); // la machine peut être chargée : on attend, sans durée fixe
+  for (let i = 0; i < 400 && svc.steamDl.items.length !== 1; i++) await tick(20); // la machine peut être chargée : on attend, sans durée fixe
   assert.strictEqual(svc.steamDl.items.length, 1);
   svc.stopDownloadWatch();
   assert.strictEqual(svc.dlTimer, null);
+  for (let i = 0; i < 400 && enCours > 0; i++) await tick(5); // le relevé éventuellement en cours se termine, puis plus aucun ne démarre
+  assert.strictEqual(enCours, 0);
   await fsp.unlink(path.join(steamDir, 'steamapps', 'appmanifest_10.acf'));
   await tick(60);
   assert.strictEqual(svc.steamDl.items.length, 1, 'plus de relevé une fois arrêtée');

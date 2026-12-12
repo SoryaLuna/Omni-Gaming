@@ -117,12 +117,18 @@ test('lancement par Legendary : échec immédiat expliqué, sinon le jeu continu
   const dir = await tmp();
   let child = fakeChild();
   const calls = [];
-  const lgd = epic.createLegendary({
-    resolveTool: async () => ({ ok: true, path: '/x/l' }), configDir: dir, launchWindowMs: 30,
+  // Fenêtre d'observation LONGUE pour les deux échecs : ils sont constatés dès que le programme se ferme, sans attendre la fin de la fenêtre
+  // (avec 30 ms seulement, une machine chargée pouvait laisser la fenêtre se terminer avant la fermeture simulée : le test échouait au hasard).
+  const mk = ms => epic.createLegendary({
+    resolveTool: async () => ({ ok: true, path: '/x/l' }), configDir: dir, launchWindowMs: ms,
     spawn: (f, a) => { calls.push(a); return child; }, log: () => {}
   });
+  const lgd = mk(20000);
+  // on attend que le programme ait VRAIMENT lancé Legendary (il prépare d'abord un dossier sur le disque, ce qui peut être lent sur une machine chargée) :
+  // le lancement et l'écoute de sa fermeture se font au même instant, donc ensuite la fermeture simulée est forcément vue
+  const lance = async n => { for (let i = 0; i < 5000 && calls.length < n; i++) await tick(2); assert.ok(calls.length >= n, 'Legendary aurait dû être lancé'); await tick(1); };
   let p = lgd.launch('Anemone');
-  await tick(); child.stderr.emit('data', '[cli] ERROR: No saved credentials\n'); child.emit('close', 1);
+  await lance(1); child.stderr.emit('data', '[cli] ERROR: No saved credentials\n'); child.emit('close', 1);
   let r = await p;
   assert.strictEqual(r.ok, false);
   assert.ok(/connexion à Epic a expiré/.test(r.message));
@@ -130,13 +136,14 @@ test('lancement par Legendary : échec immédiat expliqué, sinon le jeu continu
 
   child = fakeChild();
   p = lgd.launch('Anemone');
-  await tick(); child.emit('close', 2);
+  await lance(2); child.emit('close', 2);
   r = await p;
   assert.strictEqual(r.ok, false);
   assert.ok(/n'a pas pu lancer le jeu/.test(r.message));
 
   child = fakeChild();
-  r = await lgd.launch('Anemone'); // le jeu tourne encore après la fenêtre d'observation
+  const lgdCourt = mk(30); // fenêtre courte : le jeu ne se ferme pas, donc il « tourne encore » (une machine lente ne peut que rendre ce cas plus sûr)
+  r = await lgdCourt.launch('Anemone'); // le jeu tourne encore après la fenêtre d'observation
   assert.strictEqual(r.ok, true);
   assert.ok(child.unrefed && child.stderrDestroyed);
   assert.strictEqual((await lgd.launch('--help')).ok, false);

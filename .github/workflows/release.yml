@@ -75,7 +75,8 @@ jobs:
         id: deja
         shell: bash
         run: |
-          if gh release view "${{ steps.v.outputs.tag }}" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null | grep -qx 'latest.yml'; then
+          liste="$(gh release view "${{ steps.v.outputs.tag }}" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null || true)"
+          if grep -qx 'latest.yml' <<< "$liste"; then
             echo "publiee=oui" >> "$GITHUB_OUTPUT"
             echo "La version ${{ steps.v.outputs.version }} est déjà publiée : rien à fabriquer."
           else
@@ -126,7 +127,8 @@ jobs:
       - name: L'AppImage de cette version est-elle déjà publiée ?
         id: deja
         run: |
-          if gh release view "${{ steps.v.outputs.tag }}" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null | grep -qx 'latest-linux.yml'; then
+          liste="$(gh release view "${{ steps.v.outputs.tag }}" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null || true)"
+          if grep -qx 'latest-linux.yml' <<< "$liste"; then
             echo "publiee=oui" >> "$GITHUB_OUTPUT"
             echo "L'AppImage ${{ steps.v.outputs.version }} est déjà publiée : rien à fabriquer."
           else
@@ -182,7 +184,8 @@ jobs:
       - name: Publier la version
         run: |
           TAG="${{ steps.v.outputs.tag }}"
-          if gh release view "$TAG" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null | grep -qx 'latest.yml'; then
+          liste="$(gh release view "$TAG" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null || true)"
+          if grep -qx 'latest.yml' <<< "$liste"; then
             echo "La version ${TAG} est déjà publiée : rien à faire."
             gh release view "$TAG" --json assets --jq '.assets[].name'
           else

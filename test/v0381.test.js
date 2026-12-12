@@ -203,7 +203,12 @@ function fakePbs(opts) {
     if (o.down) throw new Error('réseau coupé');
     if (/latest-release\.json$/.test(url)) return o.noLatest ? { ok: false, status: 404 } : { ok: true, status: 200, json: async () => ({ version: 1, tag: TAG }) };
     if (/api\.github\.com.*releases\/latest$/.test(url)) return { ok: true, status: 200, json: async () => ({ tag_name: TAG }) };
-    if (/\/SHA256SUMS$/.test(url)) return { ok: true, status: 200, text: async () => sha(archive).replace(/^./, o.badSum ? 'f' : sha(archive)[0]) + '  ' + name + '\n' + '0'.repeat(64) + '  autre-fichier\n' };
+    if (/\/SHA256SUMS$/.test(url)) {
+      const real = sha(archive);
+      // fausse empreinte : le premier caractère est TOUJOURS changé (avant, on mettait « f » : quand la vraie commençait par « f », l'empreinte « fausse » était juste, et le test échouait 1 fois sur 16)
+      const shown = o.badSum ? (real[0] === 'f' ? '0' : 'f') + real.slice(1) : real;
+      return { ok: true, status: 200, text: async () => shown + '  ' + name + '\n' + '0'.repeat(64) + '  autre-fichier\n' };
+    }
     if (url.endsWith('/' + encodeURIComponent(name))) return { ok: true, status: 200, headers: { get: () => String(archive.length) }, arrayBuffer: async () => archive.buffer.slice(archive.byteOffset, archive.byteOffset + archive.byteLength) };
     return { ok: false, status: 404 };
   };
@@ -539,4 +544,28 @@ test('0.38.1 : version, notes de version, guide GLF-OS, journal : cohérents', (
   assert.ok(/new PythonRuntime\(/.test(main) && /\bpython,\n/.test(main), 'main.js donne Python aux outils');
   const app = fs.readFileSync(path.join(root, 'src', 'renderer', 'app.js'), 'utf8');
   assert.ok(/Sur Linux, ces programmes ont besoin de Python/.test(app));
+});
+
+// ---------- scripts de publication : pas de tuyau « | grep -q » (se trompe au hasard avec « pipefail ») ----------
+test('0.38.1 : scripts de publication et workflow : aucun « commande | grep -q » (avec pipefail, il se trompe au hasard et peut bloquer une publication)', () => {
+  const root = path.join(__dirname, '..');
+  const files = [];
+  for (const dir of [root, path.join(root, 'scripts')]) for (const f of fs.readdirSync(dir)) if (/\.sh$/.test(f)) files.push(path.join(dir, f));
+  files.push(path.join(root, '.github', 'workflows', 'release.yml'));
+  const bad = [];
+  for (const f of files) {
+    const text = fs.readFileSync(f, 'utf8');
+    // seuls comptent les scripts qui utilisent pipefail, et le workflow (ses étapes « shell: bash » l'activent)
+    if (!/pipefail/.test(text) && !/release\.yml$/.test(f)) continue;
+    text.split('\n').forEach((line, i) => {
+      if (/^\s*#/.test(line)) return;
+      if (/\|\s*grep\s+-[A-Za-z]*q/.test(line)) bad.push(path.relative(root, f) + ':' + (i + 1) + ' ' + line.trim());
+    });
+  }
+  assert.deepStrictEqual(bad, []);
+  // et la lecture directe est bien en place
+  const pub = fs.readFileSync(path.join(root, 'scripts', 'publier-release.sh'), 'utf8');
+  assert.strictEqual((pub.match(/grep -qxF "\$n" <<< "\$(deja|fin)"/g) || []).length, 4);
+  const comp = fs.readFileSync(path.join(root, 'scripts', 'completer-brouillon.sh'), 'utf8');
+  assert.strictEqual((comp.match(/grep -qxF "\$n" <<< "\$(deja|fin)"/g) || []).length, 2);
 });

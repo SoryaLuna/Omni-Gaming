@@ -7,6 +7,7 @@
 # (par exemple seulement le .blockmap). Les machines de fabrication disparaissant à la fin du travail, ce script envoie ce qui manque TOUT DE SUITE,
 # tant que le dossier dist/ existe. Il ne publie rien : la publication est faite plus tard par scripts/publier-release.sh.
 set -euo pipefail
+# NOTE : on lit la liste directement (grep -q ... <<< "$liste") et on n'utilise pas « printf | grep -q » : avec « pipefail », ce tuyau se trompe au hasard.
 
 TAG="${1:?étiquette manquante (exemple : v0.38.0)}"
 VER="${2:?numéro de version manquant (exemple : 0.38.0)}"
@@ -27,7 +28,7 @@ if [ "$existe" = 1 ]; then printf '%s\n' "$deja" | sed 's/^/  /'; else echo "  (
 ajouter=()
 manque=0
 for n in "${NOMS[@]}"; do
-  if [ "$existe" = 1 ] && printf '%s\n' "$deja" | grep -qxF "$n"; then
+  if [ "$existe" = 1 ] && grep -qxF "$n" <<< "$deja"; then
     echo "Déjà là : $n"
   elif [ -f "dist/$n" ]; then
     echo "À envoyer : $n"
@@ -59,7 +60,7 @@ fin="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
 echo "Fichiers du brouillon ${TAG} :"
 printf '%s\n' "$fin" | sed 's/^/  /'
 for n in "${NOMS[@]}"; do
-  if ! printf '%s\n' "$fin" | grep -qxF "$n"; then
+  if ! grep -qxF "$n" <<< "$fin"; then
     echo "ERREUR : $n n'est toujours pas dans le brouillon."
     exit 1
   fi
