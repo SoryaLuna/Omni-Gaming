@@ -257,7 +257,8 @@ test('0.38 fabrication : .exe, puis AppImage (même version), puis publication ;
   assert.ok(/publier:[\s\S]*?needs: \[exe, appimage\]/.test(w));
   assert.ok(/npx electron-builder --linux AppImage --x64 --publish never/.test(w));
   assert.ok(/node scripts\/latest-linux\.js dist/.test(w));
-  assert.ok(/gh release upload "\$TAG" "\$\{FICHIERS\[@\]\}" --clobber/.test(w));
+  assert.ok(/completer-brouillon\.sh[^\n]*x86_64\.AppImage[^\n]*latest-linux\.yml/.test(w), 'l\'AppImage est déposée et vérifiée par le même script que le .exe');
+  assert.ok(/Compléter le brouillon avec les fichiers Windows/.test(w) && /completer-brouillon\.sh[^\n]*installateur\.exe[^\n]*blockmap[^\n]*latest\.yml/.test(w), 'filet de sécurité Windows');
   assert.ok(/always\(\) && needs\.exe\.result == 'success'/.test(w), 'la publication ne dépend que du .exe');
   assert.ok(/latest-linux\.yml/.test(w));
   assert.ok(/npx electron-builder --win --x64 --publish always/.test(w));
@@ -358,4 +359,59 @@ test('0.38 version, notes et guide Linux', () => {
   for (const f of ['construire-appimage.sh', 'lancer-appimage.sh', 'lancer-nixos.sh', 'demarrer.sh', 'scripts/publier-release.sh', 'scripts/latest-linux.js']) {
     if (f.endsWith('.sh')) assert.ok(!fs.readFileSync(path.join(ROOT, f)).includes(13), f + ' : fins de ligne Unix');
   }
+});
+
+// ---------- Compléter le brouillon (correctif : electron-builder n'avait déposé que le .blockmap) ----------
+
+function runComplete(opts) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-comp-'));
+  const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
+  const work = path.join(dir, 'work'); fs.mkdirSync(path.join(work, 'dist'), { recursive: true });
+  const state = path.join(dir, 'state'); fs.mkdirSync(state);
+  for (const f of opts.dist || []) fs.writeFileSync(path.join(work, 'dist', f), 'x');
+  if (opts.release) { fs.writeFileSync(path.join(state, 'release'), 'draft'); fs.writeFileSync(path.join(state, 'assets'), (opts.assets || []).join('\n') + '\n'); }
+  const fake = [
+    '#!/usr/bin/env bash',
+    'echo "gh $*" >> "$STATE/calls.log"',
+    'case "$1 $2" in',
+    '  "release view") if [ -f "$STATE/release" ]; then cat "$STATE/assets"; else exit 1; fi ;;',
+    '  "release upload") shift 3; for f in "$@"; do case "$f" in dist/*) basename "$f" >> "$STATE/assets";; esac; done ;;',
+    '  "release create") echo draft > "$STATE/release"; shift 3; : > "$STATE/assets"; for f in "$@"; do case "$f" in dist/*) basename "$f" >> "$STATE/assets";; esac; done ;;',
+    'esac',
+    'exit 0', ''
+  ].join('\n');
+  fs.writeFileSync(path.join(bin, 'gh'), fake, { mode: 0o755 });
+  const env = Object.assign({}, process.env, { PATH: bin + path.delimiter + process.env.PATH, STATE: state, GITHUB_SHA: 'abc' });
+  const r = spawnSync('bash', [path.join(ROOT, 'scripts', 'completer-brouillon.sh'), 'v0.38.0', '0.38.0'].concat(WIN), { cwd: work, env, encoding: 'utf8' });
+  const calls = fs.existsSync(path.join(state, 'calls.log')) ? fs.readFileSync(path.join(state, 'calls.log'), 'utf8').trim().split('\n') : [];
+  return { status: r.status, out: (r.stdout || '') + (r.stderr || ''), calls };
+}
+
+test('0.38 brouillon : seul le .blockmap est arrivé = le .exe et latest.yml sont envoyés depuis dist, rien n\'est publié', { skip: !haveBash() }, () => {
+  const r = runComplete({ release: true, assets: [WIN[1]], dist: WIN });
+  assert.strictEqual(r.status, 0, r.out);
+  const up = r.calls.find(c => c.startsWith('gh release upload v0.38.0'));
+  assert.ok(up && /--clobber/.test(up) && up.includes(WIN[0]) && up.includes('latest.yml') && !up.includes('blockmap'), r.calls.join('\n'));
+  assert.ok(!r.calls.some(c => /--draft=false|release edit/.test(c)), 'aucune publication');
+  assert.ok(/Brouillon v0\.38\.0 complet/.test(r.out));
+});
+
+test('0.38 brouillon : pas encore de brouillon = il est créé avec les fichiers ; déjà complet = rien à envoyer', { skip: !haveBash() }, () => {
+  const a = runComplete({ dist: WIN });
+  assert.strictEqual(a.status, 0, a.out);
+  assert.ok(a.calls.some(c => c.startsWith('gh release create v0.38.0') && /--draft/.test(c)));
+  const b = runComplete({ release: true, assets: WIN, dist: [] });
+  assert.strictEqual(b.status, 0, b.out);
+  assert.ok(!b.calls.some(c => /release (upload|create)/.test(c)));
+});
+
+test('0.38 brouillon : un fichier introuvable (ni sur GitHub ni dans dist) = échec clair, rien n\'est envoyé', { skip: !haveBash() }, () => {
+  const r = runComplete({ release: true, assets: [WIN[1]], dist: [WIN[1]] });
+  assert.notStrictEqual(r.status, 0);
+  assert.ok(/INTROUVABLE \(ni sur GitHub, ni dans dist\) : OmniGaming-0\.38\.0-installateur\.exe/.test(r.out), r.out);
+  assert.ok(!r.calls.some(c => /release (upload|create)/.test(c)));
+});
+
+test('0.38 brouillon : le script a des fins de ligne Unix', () => {
+  assert.ok(!fs.readFileSync(path.join(ROOT, 'scripts', 'completer-brouillon.sh')).includes(13));
 });

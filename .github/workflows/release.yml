@@ -95,6 +95,13 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --win --x64 --publish always
 
+      # Filet de sécurité : electron-builder ne dépose parfois qu'une partie des fichiers dans le brouillon (par exemple seulement le .blockmap).
+      # Cette étape envoie ce qui manque tant que le dossier dist existe encore, puis vérifie que les trois fichiers Windows y sont.
+      - name: Compléter le brouillon avec les fichiers Windows
+        if: steps.deja.outputs.publiee == 'non'
+        shell: bash
+        run: bash scripts/completer-brouillon.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}" "OmniGaming-${{ steps.v.outputs.version }}-installateur.exe" "OmniGaming-${{ steps.v.outputs.version }}-installateur.exe.blockmap" "latest.yml"
+
   appimage:
     name: Fabriquer l'AppImage (Linux)
     needs: exe
@@ -152,18 +159,8 @@ jobs:
 
       - name: Déposer l'AppImage dans la version
         if: steps.deja.outputs.publiee == 'non'
-        run: |
-          TAG="${{ steps.v.outputs.tag }}"
-          VER="${{ steps.v.outputs.version }}"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Pas encore de version ${TAG} : création d'un brouillon."
-            gh release create "$TAG" --draft --title "Omni Gaming ${VER}" --notes "Omni Gaming ${VER}" --target "$GITHUB_SHA"
-          fi
-          FICHIERS=("dist/OmniGaming-${VER}-x86_64.AppImage" "dist/latest-linux.yml")
-          if [ -f "dist/OmniGaming-${VER}-x86_64.AppImage.blockmap" ]; then FICHIERS+=("dist/OmniGaming-${VER}-x86_64.AppImage.blockmap"); fi
-          gh release upload "$TAG" "${FICHIERS[@]}" --clobber
-          echo "Déposé dans ${TAG} :"
-          gh release view "$TAG" --json assets --jq '.assets[].name'
+        shell: bash
+        run: bash scripts/completer-brouillon.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}" "OmniGaming-${{ steps.v.outputs.version }}-x86_64.AppImage" "latest-linux.yml"
 
   publier:
     name: Publier sur GitHub (page Releases)
