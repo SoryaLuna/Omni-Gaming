@@ -1,10 +1,10 @@
-OMNI GAMING 0.38.0 – VERSION LINUX (AppImage)
+OMNI GAMING 0.38.1 – VERSION LINUX (AppImage)
 =============================================
 
 Omni Gaming existe sous Linux sous la forme d'un seul fichier, une AppImage, publiée sur la page « Releases » du projet sur GitHub avec la
 version Windows et LE MÊME NUMÉRO DE VERSION :
 
-  OmniGaming-0.38.0-x86_64.AppImage
+  OmniGaming-0.38.1-x86_64.AppImage
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -17,6 +17,12 @@ L'environnement où le programme est écrit n'a pas Internet pour installer Elec
 sur une vraie distribution avant cette version. Elle est fabriquée par GitHub (sur un PC Linux de GitHub) en même temps que le .exe.
 Plus de 800 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
 précisément ce qu'il reste à essayer. Si quelque chose ne va pas, c'est normal à ce stade : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉ DE LA 0.38.1
+----------------------
+Epic et GOG fonctionnent maintenant aussi sur les systèmes sans Python (GLF-OS, NixOS) : Omni Gaming télécharge son propre Python au besoin.
+Dans Options › Outils et connexion, Legendary et gogdl doivent passer à « Installé » ; si ce n'est pas le cas, le message d'erreur (et
+journal.txt) dit maintenant ce que le système a répondu : envoie-le moi.
 
 SOMMAIRE
 --------
@@ -42,7 +48,7 @@ Puis double-clique dessus (ou lance-le dans un terminal, pratique pour lire les 
 2. L'OUVRIR, DISTRIBUTION PAR DISTRIBUTION
 ------------------------------------------
 Une AppImage a besoin de « FUSE 2 » pour s'ouvrir. Selon la distribution, il est déjà là ou non. Un secours qui marche partout, sans rien installer :
-  ./OmniGaming-0.38.0-x86_64.AppImage --appimage-extract-and-run
+  ./OmniGaming-0.38.1-x86_64.AppImage --appimage-extract-and-run
 (l'AppImage se déballe alors dans un dossier temporaire à chaque ouverture : un peu plus lent, mais sans FUSE.)
 
 CachyOS et distributions basées sur Arch
@@ -74,11 +80,13 @@ GLF-OS et distributions basées sur Nix (NixOS)
     l'endroit exact où GLF-OS range ses réglages personnels : si tu ne le trouves pas, demande sur le Discord de GLF-OS « où ajouter ma
     configuration NixOS personnalisée ».
   - Ensuite, double-clique sur l'AppImage ou lance-la au terminal (« binfmt » la fait passer par appimage-run tout seul).
-  - Sans cette configuration, tu peux quand même l'ouvrir avec :   nix-shell -p appimage-run --run "appimage-run ~/Applications/OmniGaming-0.38.0-x86_64.AppImage"
+  - Sans cette configuration, tu peux quand même l'ouvrir avec :   nix-shell -p appimage-run --run "appimage-run ~/Applications/OmniGaming-0.38.1-x86_64.AppImage"
     (ou, depuis le dossier du projet : bash lancer-appimage.sh).
-  - Les outils d'Epic, GOG et Amazon (Legendary, gogdl, Nile) sont des programmes Linux « génériques » que NixOS refuse d'ouvrir tels quels : dans
-    l'AppImage (via appimage-run) ils tournent dans un mini-Linux classique, ça devrait marcher. Si tu lances un jour le programme autrement,
-    ajoute  programs.nix-ld.enable = true;
+  - Les outils d'Epic et de GOG (Legendary et gogdl) sont de petits programmes Python. GLF-OS et NixOS n'ont pas « python3 » d'office : depuis la
+    0.38.1, Omni Gaming télécharge tout seul son propre Python (environ 20 Mo, une seule fois, vérifié, rangé dans son dossier d'outils, rien
+    d'installé sur le système) au premier démarrage ou au clic sur « Installer » dans Options › Outils et connexion. Il faut juste Internet.
+    (Avec la 0.38.0, ces deux outils répondaient « code de sortie 127 » : c'est ce que la 0.38.1 corrige.) Nile (Amazon) est un programme tout
+    en un dans sa version actuelle. Si tu lances un jour Omni autrement que par l'AppImage, ajoute  programs.nix-ld.enable = true;
   - À vérifier : avec appimage-run, il se peut que le chemin du fichier ne soit pas transmis à l'application. Dans ce cas, Omni Gaming ne sait
     pas quel fichier remplacer : pas de mise à jour automatique (point 5) ni de raccourci automatique pour la barre des tâches (point 3) ; pour
     mettre à jour, télécharge simplement la nouvelle AppImage. Dis-moi si tu le constates, je chercherai une autre solution pour Nix.
@@ -152,7 +160,7 @@ Windows, copier le fichier, importer sous Linux.
 7. OPTIONS DE SECOURS ET PROBLÈMES FRÉQUENTS
 --------------------------------------------
 À mettre devant la commande, dans un terminal :
-  OMNI_SANS_SANDBOX=1 ./OmniGaming-0.38.0-x86_64.AppImage   retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur)
+  OMNI_SANS_SANDBOX=1 ./OmniGaming-0.38.1-x86_64.AppImage   retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur)
   OMNI_X11=1 ./OmniGaming-…AppImage                         force X11 / XWayland (si la fenêtre, le plein écran ou le choix de l'écran se comporte mal sous Wayland)
   OMNI_SANS_GPU=1 ./OmniGaming-…AppImage                    coupe l'accélération graphique (si la fenêtre reste noire ; l'affichage sera lent)
 Par défaut, le bac à sable est gardé quand ton système le permet ; si le programme se ferme aussitôt, il se relance une fois sans, en l'écrivant
@@ -176,7 +184,8 @@ dans le terminal. (Sous NixOS, remplace « ./OmniGaming-… » par « appimage-r
  5. Lancer un jeu Steam depuis Omni Gaming ; puis « Installer » sur un jeu non installé (Steam doit s'ouvrir sur le bon jeu).
  6. Fiche d'un jeu : succès, « Ouvrir la page boutique ». Page Social : Discord, Element, Chat Steam.
  7. Mode console : plein écran, choix de l'écran, fluidité ; manette : détection, glyphes, navigation.
- 8. Connexion Epic / GOG / Amazon si tu veux ; sinon passe.
+ 8. Options › Outils et connexion : Legendary, gogdl et Nile « Installé » (au premier démarrage, compte une ou deux minutes si Omni télécharge
+    son Python) ; puis connexion Epic / GOG / Amazon si tu veux ; sinon passe.
  9. Options › Démarrage et fermeture : « Démarrer Omni Gaming au démarrage du PC », puis ouvre une nouvelle session pour vérifier.
 10. Mise à jour : quand une version plus récente sortira, Options › Outils et connexion › « Vérifier les mises à jour ».
 11. Éteindre / Redémarrer le système depuis le Menu de la console : à ne tester que si tu es prêt à éteindre le PC.
@@ -193,7 +202,7 @@ dans le terminal. (Sous NixOS, remplace « ./OmniGaming-… » par « appimage-r
 --------------------------------------------------------------
 Réservé aux curieux : l'AppImage officielle est fabriquée par GitHub, tu n'as pas besoin de ça.
 Depuis le dossier du projet (le zip décompressé), dans un terminal :
-  bash construire-appimage.sh     fabrique dist/OmniGaming-0.38.0-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
+  bash construire-appimage.sh     fabrique dist/OmniGaming-0.38.1-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
                                   environ 300 Mo téléchargés, 5 à 10 minutes ; cette copie n'a pas de mise à jour automatique)
   bash lancer-appimage.sh         ouvre l'AppImage fabriquée (sous NixOS, par appimage-run)
   bash lancer-nixos.sh            ouvre Omni Gaming directement depuis les fichiers du dossier, sans AppImage (premier lancement : téléchargement d'Electron,

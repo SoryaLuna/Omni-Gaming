@@ -44,10 +44,18 @@ async function findSteamDir(opts) {
   } else if (platform === 'darwin') {
     candidates.push(path.join(home, 'Library', 'Application Support', 'Steam'));
   } else {
+    // 0.38.1 : plus d'emplacements (dossier de données personnalisé, Steam de Debian/Ubuntu, Steam en paquet Snap).
+    const dataHome = env.XDG_DATA_HOME && path.isAbsolute(env.XDG_DATA_HOME) ? env.XDG_DATA_HOME : '';
     candidates.push(
       path.join(home, '.steam', 'steam'),
-      path.join(home, '.local', 'share', 'Steam'),
-      path.join(home, '.var', 'app', 'com.valvesoftware.Steam', '.local', 'share', 'Steam')
+      path.join(home, '.local', 'share', 'Steam')
+    );
+    if (dataHome) candidates.push(path.join(dataHome, 'Steam'));
+    candidates.push(
+      path.join(home, '.steam', 'root'),
+      path.join(home, '.steam', 'debian-installation'),
+      path.join(home, '.var', 'app', 'com.valvesoftware.Steam', '.local', 'share', 'Steam'),
+      path.join(home, 'snap', 'steam', 'common', '.local', 'share', 'Steam')
     );
   }
   for (const dir of candidates) {
@@ -361,21 +369,31 @@ function parseSteamAchievements(xml) {
 // Succès d'un jeu par l'API officielle, avec un jeton web de la session (0.34.1) : sans clé, et même quand le profil est privé puisque c'est le compte
 // connecté qui demande. Noms et descriptions dans la langue demandée. Ne lit que la forme de la réponse ; renvoie { unlocked, total, list } ou
 // { none: true } (« le jeu n'a pas de succès »), sinon lève une erreur (avec .status si Steam a refusé).
+async function readErrorBody(res) {
+  try {
+    if (typeof res.text === 'function') return String(await res.text()).slice(0, 2000);
+    if (typeof res.json === 'function') return JSON.stringify(await res.json()).slice(0, 2000);
+  } catch (e) { /* corps illisible */ }
+  return '';
+}
+
 async function fetchAchievementsViaToken(opts) {
   const { accessToken, steamId, appid, fetchImpl, language } = opts;
   if (!accessToken || !/^\d{17}$/.test(String(steamId || '')) || !/^\d+$/.test(String(appid || ''))) throw new Error('paramètres des succès incomplets');
   const params = { access_token: accessToken, steamid: steamId, appid: String(appid), l: language || 'french', format: 'json' };
   const res = await fetchImpl('https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/?' + new URLSearchParams(params).toString());
   if (!res.ok) {
-    // 400 = « Requested app has no stats » pour un jeu sans succès ; 401/403 = jeton refusé
-    if (res.status === 400 && typeof res.json === 'function') {
-      try {
-        const b = await res.json();
-        if (/no stats|no achievements|not have stats/i.test(String(b && b.playerstats && b.playerstats.error || ''))) return { none: true };
-      } catch (e) { /* corps illisible : erreur ci-dessous */ }
-    }
-    const err = new Error('Steam a répondu HTTP ' + res.status + ' pour les succès.');
+    // 400 = « Requested app has no stats » pour un jeu sans succès ; 401/403 = jeton refusé.
+    // 0.38.1 : on lit aussi ce que Steam répond (sans le jeton) pour que le journal dise POURQUOI, au lieu d'un simple « HTTP 400 ».
+    const raw = await readErrorBody(res);
+    let said = '';
+    try { const b = JSON.parse(raw); said = String(b && b.playerstats && b.playerstats.error || ''); } catch (e) { /* pas du JSON */ }
+    if (res.status === 400 && /no stats|no achievements|not have stats/i.test(said)) return { none: true };
+    // Le jeton ne contient que des lettres, chiffres, « . », « - » et « _ » : il survit au nettoyage et est ensuite remplacé en entier.
+    const detail = (said || raw).replace(/<[^>]*>/g, ' ').replace(/[^\w .,:'()\/-]/g, ' ').replace(/\s+/g, ' ').trim().split(accessToken).join('…').slice(0, 100);
+    const err = new Error('Steam a répondu HTTP ' + res.status + ' pour les succès' + (detail ? ' (« ' + detail + ' »)' : '') + '.');
     err.status = res.status;
+    err.detail = detail;
     err.code = res.status === 401 || res.status === 403 ? 'login' : 'http';
     throw err;
   }

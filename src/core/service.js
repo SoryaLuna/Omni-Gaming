@@ -1624,13 +1624,14 @@ class Service {
     if (!steamId) return { ok: false, message: 'Connecte-toi à Steam (page « Connexion ») ou indique ton identifiant Steam dans les Options.' };
     // 0.34.1 : d'abord l'API officielle avec le jeton de la session (la page XML de la communauté ne répond plus chez certains comptes : Steam renvoie une
     // page web à la place). Refusée ou en panne, on retombe sur la page XML comme avant.
-    if (viaSession && typeof this.steamSession.cookieTokens === 'function') {
+    if (viaSession && typeof this.steamSession.cookieTokens === 'function' && !this._achApiPaused()) {
       let tokens = [];
       try { tokens = await this.steamSession.cookieTokens(); } catch (e) { /* pas de jeton lisible : page XML */ }
       let apiNote = '';
       for (const token of tokens.slice(0, 2)) {
         try {
           const r = await steam.fetchAchievementsViaToken({ accessToken: token, steamId, appid: src.externalId, fetchImpl: this.fetchImpl, language: 'french' });
+          this._achApiOk();
           if (r.none) {
             src.achievements = this._stampAchievements(src, { unlocked: 0, total: 0 });
             if (!silent) await this.persist();
@@ -1648,7 +1649,7 @@ class Service {
           apiNote = String(e && e.message || e).replace(/access_token=[^&\s]+/gi, 'access_token=…').slice(0, 120) + (e && e.status ? ' (HTTP ' + e.status + ')' : '');
         }
       }
-      if (apiNote) this.log('Succès Steam : l\'API avec le jeton de la session n\'a pas répondu -> ' + apiNote + ' ; essai par la page de la communauté.');
+      if (apiNote) this._achApiFailed(apiNote);
     }
     // « t » : une adresse différente à chaque demande, pour qu'aucun cache (Steam, navigateur intégré) ne ressorte d'anciens succès.
     const url = 'https://steamcommunity.com/profiles/' + steamId + '/stats/' + src.externalId + '/?xml=1&l=french&t=' + this.clock();
@@ -1664,7 +1665,7 @@ class Service {
     const kind = steam.classifyStatsResponse(text);
     if (!a) {
       // Le journal dit CE que Steam a répondu et si Omni était connecté (oui/non seulement), pour comprendre un PC où rien ne vient.
-      this.log('Succès Steam : pas de succès lisibles (réponse : ' + kind + ' ; connecté à Steam dans Omni : ' + (viaSession ? 'oui' : 'non') + ' ; identifiant renseigné : ' + (steamId ? 'oui' : 'non') + ').');
+      this._logRepeated('Succès Steam : pas de succès lisibles (réponse : ' + kind + ' ; connecté à Steam dans Omni : ' + (viaSession ? 'oui' : 'non') + ' ; identifiant renseigné : ' + (steamId ? 'oui' : 'non') + ').');
       // Connecté avec ta session, tu vois toujours tes propres statistiques : une réponse « pas de statistiques » veut dire que le jeu n'a pas
       // de succès. On le note (pour ne pas redemander à chaque ouverture de la fiche) ; sans session, impossible de distinguer d'un profil privé.
       if (viaSession && /<playerstats/i.test(text)) {
@@ -1682,6 +1683,37 @@ class Service {
     this._noteAchievements(src, before, a, 'page', silent);
     if (!silent) { await this.persist(); this.emit('library', { reason: 'achievements' }); }
     return { ok: true, achievements: a, message: a.unlocked + ' succès sur ' + a.total + '.' };
+  }
+
+  // Une ligne de journal identique à la précédente n'est pas répétée pendant 10 minutes (relecture de 150 jeux : une seule ligne, pas 150).
+  _logRepeated(text) {
+    const last = this._lastRepeated;
+    const now = this.clock();
+    if (last && last.text === text && now - last.at < 10 * 60 * 1000) { last.skipped++; return; }
+    this._lastRepeated = { text, at: now, skipped: 0 };
+    this.log(text);
+  }
+
+  // 0.38.1 : quand l'API des succès refuse plusieurs jeux de suite (même motif), on la laisse tranquille 30 minutes et on lit par la page de la
+  // communauté : moins de requêtes inutiles, et le journal ne répète plus la même ligne pour chaque jeu.
+  _achApiPaused() {
+    const a = this._achApi;
+    return !!(a && a.pausedUntil && this.clock() < a.pausedUntil);
+  }
+  _achApiOk() { if (this._achApi) { this._achApi.fails = 0; this._achApi.lastLogged = ''; this._achApi.pausedUntil = 0; } }
+  _achApiFailed(note) {
+    const a = this._achApi = this._achApi || { fails: 0, pausedUntil: 0, lastLogged: '' };
+    a.fails++;
+    if (note !== a.lastLogged) {
+      this.log('Succès Steam : l\'API avec le jeton de la session n\'a pas répondu -> ' + note + ' ; essai par la page de la communauté.');
+      a.lastLogged = note;
+    }
+    if (a.fails >= 3) {
+      a.pausedUntil = this.clock() + 30 * 60 * 1000;
+      a.fails = 0;
+      a.lastLogged = '';
+      this.log('Succès Steam : l\'API refuse plusieurs jeux de suite : les succès sont lus par la page de la communauté pendant 30 minutes, puis l\'API sera réessayée.');
+    }
   }
 
   // Marque des succès lus : heure de lecture, langue, et l'état du jeu à ce moment-là (heures, dernière partie). Au prochain « Synchroniser »,

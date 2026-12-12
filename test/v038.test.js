@@ -268,7 +268,7 @@ test('0.38 fabrication : .exe, puis AppImage (même version), puis publication ;
   const pkg = JSON.parse(read('package.json'));
   assert.strictEqual(pkg.build.linux.artifactName, 'OmniGaming-${version}-x86_64.${ext}');
   assert.deepStrictEqual(pkg.build.linux.target, [{ target: 'AppImage', arch: ['x64'] }]);
-  assert.strictEqual(pkg.version, '0.38.0');
+  assert.ok(/^0\.38\.\d+$/.test(pkg.version), pkg.version);
 });
 
 test('0.38 fabrication : latest-linux.yml écrit à la main si electron-builder ne l\'a pas produit (format attendu par electron-updater)', () => {
@@ -347,7 +347,7 @@ test('0.38 publication : il manque le .exe = rien n\'est publié, même avec l\'
 // ---------- Version, notes, guides ----------
 
 test('0.38 version, notes et guide Linux', () => {
-  assert.strictEqual(JSON.parse(read('package.json')).version, '0.38.0');
+  assert.ok(/^0\.38\.\d+$/.test(JSON.parse(read('package.json')).version));
   const notes = read('notes-de-version.md');
   assert.ok(/0\.38\.0/.test(notes) && /AppImage/.test(notes) && /Panorama/.test(notes));
   const lisez = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'));
@@ -355,7 +355,7 @@ test('0.38 version, notes et guide Linux', () => {
   assert.ok(lisez.toString('utf8').includes('0.38.0'));
   assert.ok(/\r\n/.test(lisez.toString('utf8')) && !/[^\r]\n/.test(lisez.toString('utf8')), 'fins de ligne Windows');
   const g = read('GUIDE-LINUX-NIXOS.txt');
-  for (const w of ['CachyOS', 'Bazzite', 'Nobara', 'GLF', 'épingl', '0.38.0']) assert.ok(g.includes(w), w);
+  for (const w of ['CachyOS', 'Bazzite', 'Nobara', 'GLF', 'épingl', '0.38.']) assert.ok(g.includes(w), w);
   for (const f of ['construire-appimage.sh', 'lancer-appimage.sh', 'lancer-nixos.sh', 'demarrer.sh', 'scripts/publier-release.sh', 'scripts/latest-linux.js']) {
     if (f.endsWith('.sh')) assert.ok(!fs.readFileSync(path.join(ROOT, f)).includes(13), f + ' : fins de ligne Unix');
   }

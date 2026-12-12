@@ -13,6 +13,7 @@
 
 const path = require('path');
 const fsp = require('fs/promises');
+const fsc = require('fs').constants;
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 const { JsonFile } = require('./store');
@@ -67,6 +68,12 @@ function compareLine(a, b) {
   return a[0] !== b[0] ? (a[0] < b[0] ? -1 : 1) : (a[1] !== b[1] ? (a[1] < b[1] ? -1 : 1) : 0);
 }
 
+// Dernière ligne utile d'un message (un message d'erreur Python se termine par l'erreur elle-même).
+function lastLine(text) {
+  const lines = String(text || '').split(/\r?\n/).map(x => x.replace(/[\u0000-\u001f\u007f]/g, ' ').trim()).filter(Boolean);
+  return lines.length ? lines[lines.length - 1].slice(0, 160) : '';
+}
+
 function defaultExec(file, args, opts) {
   return new Promise(resolve => {
     execFile(file, args, { timeout: opts.timeout, windowsHide: true, maxBuffer: 1024 * 1024 }, (err, stdout, stderr) => {
@@ -90,6 +97,8 @@ class ToolManager {
     this.now = o.now || (() => Date.now());
     this.getAuto = o.getAuto || (() => true);
     this.getEnsure = o.getEnsure || (() => true);
+    // 0.38.1 : Python (système ou téléchargé) pour les outils Linux qui sont des scripts Python ; voir core/pyruntime.js.
+    this.python = o.python || null;
     this.tools = o.tools || TOOLS;
     this.stateFile = new JsonFile(path.join(this.dir, 'etat.json'), () => ({ tools: {} }));
     this.queue = Promise.resolve();
@@ -99,6 +108,12 @@ class ToolManager {
   async init() {
     await this.stateFile.load();
     if (!this.stateFile.data || typeof this.stateFile.data.tools !== 'object') this.stateFile.data = { tools: {} };
+    // 0.38.1 : un outil qui n'a pas pu s'installer avant cette version (Python manquant sur Linux) est réessayé dès le prochain démarrage.
+    if (this.stateFile.data.schema !== 2) {
+      for (const e of Object.values(this.stateFile.data.tools)) if (e && !e.current) delete e.lastAutoTry;
+      this.stateFile.data.schema = 2;
+      await this.stateFile.save();
+    }
   }
 
   platformKey() { return this.platform + '-' + this.arch; }
@@ -235,18 +250,28 @@ class ToolManager {
       return fail(e.message);
     }
 
-    const smoke = await this._smoke(finalFile);
+    let smoke = await this._smoke(finalFile);
+    let launch = null;
+    if (!smoke.ok && this.platform === 'linux' && this.python && await this._isPythonScript(finalFile)) {
+      // 0.38.1 : sur Linux, Legendary et gogdl sont des scripts Python. Sans « python3 » sur le système (GLF-OS, NixOS…), le système répond
+      // « introuvable » (code 127) : on les lance alors avec un Python trouvé ou téléchargé par Omni Gaming.
+      this.log('Outils : ' + def.label + ' est un script Python et ne démarre pas tout seul (' + smoke.reason + (smoke.detail ? ' ; le système dit : « ' + smoke.detail + ' »' : '') + ') : essai avec un Python.');
+      const via = await this._viaPython(finalFile);
+      if (via.ok) { smoke = { ok: true }; launch = via; } else smoke = { ok: false, message: via.message };
+    }
     if (!smoke.ok) {
       await this._removeDir(folder);
       if (st.current) st.heldBack = rel.version; // on ne réessaie pas en boucle une version qui ne démarre pas
       const keep = st.current ? ' L\'ancienne version (' + st.current + ') reste en place.' : '';
-      return fail('La version ' + rel.version + ' ne démarre pas correctement (' + smoke.reason + ').' + keep);
+      const why = smoke.message || ('La version ' + rel.version + ' ne démarre pas correctement (' + smoke.reason + (smoke.detail ? ' ; le système dit : « ' + smoke.detail + ' »' : '') + ').');
+      return fail(why + keep);
     }
 
     const old = st.current;
     st.previous = old && old !== rel.version ? old : st.previous;
     st.current = rel.version;
     st.files[rel.version] = { file: path.join(rel.version, asset), size: info.size, sha256: digest };
+    if (launch) { st.files[rel.version].launcher = path.join(rel.version, asset + '.sh'); st.files[rel.version].python = launch.python; }
     st.heldBack = null;
     st.lastError = null;
     await this._cleanup(name);
@@ -266,11 +291,12 @@ class ToolManager {
     const def = this._def(name);
     const st = this._entry(name);
     if (!st.previous || !st.files[st.previous]) return { ok: false, message: 'Il n\'y a pas de version précédente.', status: this._describe(name) };
-    const file = path.join(this.dir, name, st.files[st.previous].file);
-    if (!(await this._fileOk(file, st.files[st.previous].size))) {
+    const prev = st.files[st.previous];
+    const file = path.join(this.dir, name, prev.file);
+    if (!(await this._fileOk(file, prev.size))) {
       return { ok: false, message: 'La version précédente n\'est plus disponible sur cet ordinateur.', status: this._describe(name) };
     }
-    const smoke = await this._smoke(file);
+    const smoke = await this._smoke(prev.launcher ? path.join(this.dir, name, prev.launcher) : file);
     if (!smoke.ok) return { ok: false, message: 'La version précédente ne démarre pas non plus (' + smoke.reason + ').', status: this._describe(name) };
     const bad = st.current;
     st.current = st.previous;
@@ -283,15 +309,51 @@ class ToolManager {
   }
 
   // Chemin à utiliser pour lancer l'outil : la version actuelle, sinon la précédente si l'actuelle est abîmée.
+  // Un outil lancé avec Python (0.38.1) passe par son lanceur ; si le Python qu'il utilise a disparu, la version est écartée.
   async resolve(name) {
     const st = this._entry(name);
     for (const [version, fallback] of [[st.current, false], [st.previous, true]]) {
       const rec = version && st.files[version];
       if (!rec) continue;
       const file = path.join(this.dir, name, rec.file);
-      if (await this._fileOk(file, rec.size)) return { ok: true, path: file, version, fallback };
+      if (!(await this._fileOk(file, rec.size))) continue;
+      if (rec.launcher) {
+        const launcher = path.join(this.dir, name, rec.launcher);
+        if (await this._executable(launcher) && await this._executable(rec.python)) return { ok: true, path: launcher, version, fallback, python: rec.python };
+        continue;
+      }
+      return { ok: true, path: file, version, fallback };
     }
     return { ok: false };
+  }
+
+  async _executable(file) {
+    try { await fsp.access(String(file || ''), fsc.X_OK); return true; } catch (e) { return false; }
+  }
+
+  // Un outil lancé avec Python dont le lanceur ou le Python a disparu (Python du système désinstallé, dossier effacé) : on refait le lanceur.
+  repair(name) { return this._serial(name, () => this._repair(name)); }
+
+  async _repair(name) {
+    const def = this._def(name);
+    const st = this._entry(name);
+    const rec = st.current && st.files[st.current];
+    if (!rec || !rec.launcher || !this.python) return { ok: false, message: 'Rien à réparer.' };
+    const file = path.join(this.dir, name, rec.file);
+    if (!(await this._fileOk(file, rec.size))) return { ok: false, message: def.label + ' : le fichier de l\'outil est abîmé ou absent ; utilise « Installer ».' };
+    const via = await this._viaPython(file);
+    if (!via.ok) {
+      st.lastError = via.message;
+      await this.stateFile.save();
+      this.log('Outils : réparation de ' + def.label + ' impossible — ' + via.message);
+      return { ok: false, message: via.message };
+    }
+    rec.launcher = path.join(st.current, path.basename(via.launcher));
+    rec.python = via.python;
+    st.lastError = null;
+    await this.stateFile.save();
+    this.log('Outils : ' + def.label + ' remis en marche avec Python (' + via.python + ').');
+    return { ok: true, message: def.label + ' est de nouveau prêt.' };
   }
 
   // Installe les outils qui manquent (premier démarrage). Une tentative par jour au plus pour chaque outil :
@@ -302,6 +364,18 @@ class ToolManager {
     for (const name of Object.keys(this.tools)) {
       const st = this._entry(name);
       const def = this.tools[name];
+      // 0.38.1 : un outil lancé avec Python dont le Python a disparu est remis en marche (une tentative par jour au plus).
+      const rec = st.current && st.files[st.current];
+      if (rec && rec.launcher && this.python && !(await this.resolve(name)).ok) {
+        const lastTry = st.lastRepair ? Date.parse(st.lastRepair) : 0;
+        if (this.now() - lastTry >= CHECK_EVERY_MS) {
+          st.lastRepair = new Date(this.now()).toISOString();
+          await this.stateFile.save();
+          const r = await this.repair(name);
+          done.push({ name, ok: r.ok, message: def.label + ' : ' + r.message });
+        }
+        continue;
+      }
       if (st.current || !def.assets[this.platformKey()]) continue;
       const last = st.lastAutoTry ? Date.parse(st.lastAutoTry) : 0;
       if (this.now() - last < CHECK_EVERY_MS) continue;
@@ -363,6 +437,7 @@ class ToolManager {
 
   async _smoke(file) {
     let last = 'aucune réponse';
+    let detail = '';
     for (const args of SMOKE_ARGS) {
       let r;
       try {
@@ -373,8 +448,73 @@ class ToolManager {
       }
       if (r.code === 0 && (String(r.stdout).trim() || String(r.stderr).trim())) return { ok: true };
       last = r.timedOut ? 'trop long à démarrer' : 'code de sortie ' + r.code;
+      detail = lastLine(r.stderr) || lastLine(r.stdout);
     }
-    return { ok: false, reason: last };
+    return { ok: false, reason: last, detail };
+  }
+
+  // Un script Python commence par « #!/usr/bin/env python3 » (c'est le cas de Legendary et de gogdl sur Linux).
+  async _isPythonScript(file) {
+    let fh = null;
+    try {
+      fh = await fsp.open(file, 'r');
+      const b = Buffer.alloc(200);
+      const { bytesRead } = await fh.read(b, 0, 200, 0);
+      const first = b.subarray(0, bytesRead).toString('latin1').split('\n')[0];
+      return first.startsWith('#!') && /python/i.test(first);
+    } catch (e) {
+      return false;
+    } finally {
+      if (fh) await fh.close().catch(() => {});
+    }
+  }
+
+  // Lanceur : un petit fichier qui appelle Python avec le chemin complet, au lieu de compter sur « python3 » dans le PATH.
+  _launcherText(python, file) {
+    const q = t => "'" + String(t).replace(/'/g, "'\\''") + "'";
+    return '#!/bin/sh\n# Écrit par Omni Gaming : lance cet outil avec Python sans dépendre du PATH.\n' +
+      'unset PYTHONHOME PYTHONPATH PYTHONSTARTUP PYTHONINSPECT PYTHONUSERBASE\n' +
+      // Dans une AppImage, les bibliothèques d'Omni Gaming ne doivent pas être imposées à Python : on les retire de LD_LIBRARY_PATH.
+      'if [ -n "$APPDIR" ] && [ -n "$LD_LIBRARY_PATH" ]; then\n' +
+      '  _omni_new=""; _omni_ifs=$IFS; IFS=:\n' +
+      '  for _omni_d in $LD_LIBRARY_PATH; do\n' +
+      '    case "$_omni_d" in "$APPDIR"|"$APPDIR"/*) ;; *) _omni_new="${_omni_new:+$_omni_new:}$_omni_d" ;; esac\n' +
+      '  done\n' +
+      '  IFS=$_omni_ifs\n' +
+      '  if [ -n "$_omni_new" ]; then export LD_LIBRARY_PATH="$_omni_new"; else unset LD_LIBRARY_PATH; fi\n' +
+      'fi\n' +
+      'exec ' + q(python) + ' ' + q(file) + ' "$@"\n';
+  }
+
+  // L'outil ne démarre pas tout seul : on le lance avec un Python (celui du système, sinon celui qu'Omni télécharge). Renvoie
+  // { ok, launcher, python } ou { ok: false, message }.
+  async _viaPython(file) {
+    const launcher = file + '.sh';
+    const attempt = async py => {
+      await fsp.writeFile(launcher, this._launcherText(py.path, file), { mode: 0o755 });
+      await fsp.chmod(launcher, 0o755);
+      const s = await this._smoke(launcher);
+      return s.ok ? { ok: true, launcher, python: py.path } : { ok: false, reason: s.reason, detail: s.detail };
+    };
+    const why = r => r.reason + (r.detail ? ' ; le système dit : « ' + r.detail + ' »' : '');
+    let lastFail = null;
+    let found = null;
+    try { found = await this.python.find(); } catch (e) { found = null; }
+    if (found) {
+      lastFail = await attempt(found);
+      if (lastFail.ok) return lastFail;
+      this.log('Outils : lancement avec Python ' + found.version + ' (' + (found.source === 'system' ? 'celui du système' : 'celui d\'Omni Gaming') + ') impossible — ' + why(lastFail));
+    }
+    if (!found || found.source === 'system') {
+      let own;
+      try { own = await this.python.ensureOwn(); } catch (e) {
+        return { ok: false, message: 'Cet outil a besoin de Python, et Omni Gaming n\'a pas pu en préparer un : ' + (e && e.message ? e.message : e) };
+      }
+      const r = await attempt(own);
+      if (r.ok) return r;
+      lastFail = r;
+    }
+    return { ok: false, message: 'Cet outil a besoin de Python, qui ne démarre pas correctement sur ce système (' + why(lastFail) + ').' };
   }
 
   async _fileOk(file, size) {

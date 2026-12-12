@@ -96,7 +96,8 @@ test('prune : on ne garde que les 5 dernières versions, les plus récentes', as
     const v = mkVault(path.join(root, 'coffre'));
     const ids = [];
     for (let i = 0; i < KEEP + 3; i++) {
-      fs.writeFileSync(path.join(base, 'Jeu', 'a.sav'), 'version ' + i);
+      // taille différente à chaque tour : sinon, deux écritures dans la même milliseconde ont la même date et le même poids, et la sauvegarde répond « déjà à jour »
+      fs.writeFileSync(path.join(base, 'Jeu', 'a.sav'), 'version ' + i + '.'.repeat(i));
       const r = await v.backup(GAME, itemsOf(base, ['Jeu/a.sav']));
       assert.strictEqual(r.status, 'created');
       ids.push(r.versionId);

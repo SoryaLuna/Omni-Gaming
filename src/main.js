@@ -11,6 +11,7 @@ const { JsonFile } = require('./core/store');
 const { emptyLibrary, LAUNCH_PROTOCOLS, STORE_HOSTS } = require('./core/library');
 const { createSteamSession } = require('./steam-session');
 const { ToolManager } = require('./core/tools');
+const { PythonRuntime } = require('./core/pyruntime');
 const { ElectronUpdater } = require('./core/electronupdate');
 const epicCore = require('./core/epic');
 const disksCore = require('./core/disks');
@@ -339,9 +340,13 @@ async function start() {
   log('Données : ' + dataDir + ' (' + where.state + ')' + (where.message ? ' — ' + where.message : ''));
 
   // Outils de connexion (Legendary, gogdl, Nile) : mises à jour contrôlées, voir core/tools.js.
+  // Sur Linux, Legendary et gogdl sont des scripts Python : Python du système, sinon Python autonome téléchargé (voir core/pyruntime.js).
+  const python = new PythonRuntime({ dir: path.join(appDataDir, 'outils', 'python'), fetchImpl: (url, opts) => fetch(url, opts), log });
+  await python.init();
   tools = new ToolManager({
     dir: path.join(appDataDir, 'outils'),
     fetchImpl: (url, opts) => fetch(url, opts),
+    python,
     log,
     getAuto: () => !service || service.settings.toolsAutoUpdate !== false,
     getEnsure: () => !service || service.settings.toolsAutoInstall !== false

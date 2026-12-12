@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 0.38.0
+﻿﻿OMNI GAMING – version 0.38.1
 ============================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -8,6 +8,25 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+
+
+NOUVEAUTÉS DE LA 0.38.1
+-----------------------
+LINUX : EPIC ET GOG SANS PYTHON INSTALLÉ (GLF-OS, NixOS…)
+- Sur Linux, Legendary (Epic) et gogdl (GOG) sont de petits programmes Python.
+  Sans Python sur le système, ils ne démarraient pas (« code de sortie 127 »).
+  Omni Gaming cherche maintenant un Python déjà présent ; sinon il télécharge
+  le Python autonome officiel (environ 20 Mo, une seule fois, vérifié par son
+  empreinte SHA-256) dans son propre dossier d'outils, sans rien installer sur
+  le système, et lance Legendary et gogdl avec.
+- Les messages d'erreur des outils disent ce que le système a répondu.
+- Les outils qui n'avaient pas pu s'installer en 0.38.0 sont réessayés au
+  premier démarrage.
+STEAM
+- Linux : plus d'endroits où chercher Steam (Snap, Debian/Ubuntu, dossier de
+  données personnalisé).
+- Succès : journal beaucoup moins répétitif, avec la réponse exacte de Steam
+  quand l'API refuse ; l'API est laissée tranquille 30 minutes après 3 refus.
 
 
 NOUVEAUTÉS DE LA 0.38.0
