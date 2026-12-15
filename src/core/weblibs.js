@@ -77,7 +77,11 @@ function parseBattlenetGames(data) {
 async function fetchBattlenetOwned(ctx) {
   const r = await ctx.fetchSession('https://account.battle.net/api/games-and-subs', { headers: { Accept: 'application/json' } });
   if (!ctx.quiet) ctx.log('Battle.net : liste des jeux, HTTP ' + r.status + (r.url && /login/i.test(r.url) ? ' (redirigé vers la page de connexion)' : ''));
-  if (r.status === 401 || r.status === 403 || /\/login/i.test(String(r.url || ''))) throw loginError('Tu n\'es pas connecté à Battle.net.');
+  if (r.status === 401 || r.status === 403 || /\/login/i.test(String(r.url || ''))) {
+    let where = '';
+    try { const u = new URL(String(r.url || '')); where = ' (HTTP ' + r.status + ', page : ' + u.hostname + u.pathname.slice(0, 60) + ')'; } catch (e) { where = ' (HTTP ' + r.status + ')'; }
+    throw loginError('Tu n\'es pas connecté à Battle.net' + where + '.');
+  }
   if (!r.ok) throw formatError('Battle.net a répondu « HTTP ' + r.status + ' ».');
   const data = parseJson(r.text);
   if (!data) throw loginError('Battle.net n\'a pas renvoyé de liste (session absente ou expirée).');
@@ -435,11 +439,27 @@ function createWebAccount(deps) {
   async function fetchOwned(opts) {
     return p.fetchOwned(ctxFor(opts && opts.quiet));
   }
+  // 0.39.0 : le journal garde la TRACE de l'état (une ligne seulement quand il change : « connecté » <-> « pas connecté » + la raison), et, la première
+  // fois, les NOMS des cookies du site et combien survivent à un redémarrage (jamais leur contenu) : de quoi comprendre une connexion qui se perd.
+  let lastNote = '';
+  let cookieNote = false;
+  async function noteState(text) {
+    if (text !== lastNote) { lastNote = text; log('Connexion ' + p.label + ' : ' + text); }
+    if (!cookieNote && typeof deps.cookieStats === 'function') {
+      cookieNote = true;
+      try {
+        const c = await deps.cookieStats(p.partition, p.hosts);
+        log('Connexion ' + p.label + ' : cookies du site : ' + c.total + ' (dont ' + c.durable + ' durable(s), ' + c.session + ' de session) ; noms : ' + (c.names.length ? c.names.join(', ') : 'aucun'));
+      } catch (e) { /* diagnostic seulement */ }
+    }
+  }
   async function status() {
     try {
       const r = await fetchOwned({ quiet: true });
+      await noteState('connecté (' + r.games.length + ' jeu(x) lisible(s)).');
       return { loggedIn: true, account: r.account || '', count: r.games.length };
     } catch (e) {
+      await noteState('pas connecté (' + String(e && e.message || 'erreur').slice(0, 160) + ').');
       return { loggedIn: false, account: '', code: e.code || 'error', message: e.message };
     }
   }

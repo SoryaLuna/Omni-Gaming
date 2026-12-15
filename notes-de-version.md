@@ -1,3 +1,55 @@
+## Omni Gaming 0.39.0
+
+Mot d'ordre : **ergonomie**. Windows et Linux ont le même numéro de version (0.39.0).
+
+### Options : rangées en cartes, avec recherche et Aide
+- **Cartes sur plusieurs colonnes** (1 à 3 selon la largeur de la fenêtre) : sur un écran Full HD (ou 1440p avec l'échelle automatique), aucun onglet n'a besoin de défiler, sauf « Aide » (beaucoup de texte). Les onglets sont gardés.
+- **« Rechercher un réglage »** en haut des Options : tape quelques lettres, seules les cartes qui contiennent le mot restent affichées (accents et majuscules ignorés).
+- **Nouvel onglet « Aide »** : Premiers pas, la bibliothèque, légende des petites icônes, lancer / installer / mettre à jour, mode console et manette, questions fréquentes. Il est cherchable comme le reste. Un petit **« ? »** à côté du bouton « Passer en mode console » ouvre directement Options › Aide. Les noms de boutons cités dans l'Aide sont vérifiés par un test : ils doivent exister dans l'application.
+- **Aperçu en direct** : survoler un thème l'essaie sur toute l'interface ; les tailles d'interface ont un bouton « Voir en direct (5 s) » qui revient seul à la taille actuelle.
+
+### Accessibilité (Options › Accessibilité)
+- Police lisible (Verdana / Tahoma) ou **police pour dyslexie** (OpenDyslexic si elle est installée sur le système ; elle ne peut pas être fournie avec l'application, qui n'a pas d'accès à Internet au moment de sa fabrication : à défaut, une police sans empattement très ouverte est utilisée), espacement des lettres, des mots et des lignes.
+- **Daltonisme** : filtres pour la protanopie, la deutéranopie et la tritanopie (matrices de correction appliquées à toute la fenêtre) ; **achromatopsie** : interface en niveaux de gris ; la première lettre du launcher s'ajoute alors dans les petits ronds de couleur (cette option, « Ne pas compter sur la couleur », s'active aussi seule).
+- Contraste renforcé, contour de sélection épais, animations réduites (déjà automatique si le système le demande), grandes zones à cliquer, bouton « Tout remettre par défaut ».
+- Les filtres de couleur n'ont été vérifiés que par calcul et par capture d'écran ici : seul un œil concerné peut dire s'ils aident vraiment. Dis-moi ce qui ne va pas.
+
+### Bibliothèque
+- **Panorama** : bouton visible « Fiche du jeu » ; les grandes images arrivent bien plus vite (recherche des images en parallèle, au lieu d'une après l'autre ; les jeux voisins sont préparés d'avance pour que flèche Haut / Bas soit presque immédiate).
+- **Les affichages « Icône » et « Liste » sont supprimés.** Il reste « Jaquettes » et « Panorama ». Si tu utilisais « Icône », tu passes à « Jaquettes » ; si tu utilisais « Liste », tu passes à « Panorama » (migration automatique, rien à faire).
+- **Tri « Lancés récemment »** : les jeux installés passent avant les jeux non installés, puis le plus récent d'abord.
+- **Trophée d'or** sur les jeux dont tous les succès sont obtenus (100 %).
+- **Steam Famille** : jeux partagés lus avec la session Steam (IFamilyGroupsService) ; chaque jeu est marqué « Steam famille - Nom du propriétaire » dans tous les affichages. Désactivable : Options › Général › « Inclure les jeux de la Steam Famille ». Sans connexion Steam, ou si Steam ne donne pas la liste, seuls les jeux installés restent visibles.
+
+### Jeux : lancement, fermeture, sauvegardes
+- **Forza Horizon (Microsoft Store) et jeux lancés par un programme intermédiaire** : Omni sait maintenant que « explorer.exe » (ou un autre programme de lancement) n'est pas le jeu, et surveille le vrai programme du jeu (lu dans le fichier MicrosoftGame.config du dossier du jeu). Sans cela, Omni ne revenait pas devant à la fermeture du jeu. Les jeux déjà dans la bibliothèque prennent ce réglage à la prochaine synchronisation. Sous Linux (Nexus Launcher) et Steam, la détection existante est conservée.
+- **Bouton « Forcer la fermeture »** (bureau et mode console) quand Omni croit qu'un jeu tourne : bandeau « … est en cours » en bas de la fenêtre ; confirmation avant de fermer les programmes du jeu.
+- **Sauvegardes de jeux** : les dossiers de versions s'appellent « 2026-12-15 14h30m05s » (date puis heure, lisible). Les anciens dossiers sont reconnus et gardés.
+- **Battle.net « pas connecté »** : seulement du diagnostic ajouté (le journal dit maintenant combien de cookies le site a posés et lesquels, jamais leur contenu).
+
+### Mises à jour
+- **Redémarrage automatique** quand la mise à jour est prête : un décompte de 3 secondes est visible, avec un bouton « Annuler » ; pas de redémarrage si une partie est en cours, si la fenêtre est réduite ou en mode console. Désactivable (Options › Outils).
+- **Linux** : l'AppImage ne se relançait pas après la mise à jour parce que le nouveau processus démarrait avant que l'ancien soit sorti : il attend maintenant sa place (jusqu'à 15 s). Le raccourci du menu / de la barre des tâches suit le nouveau fichier, et les anciens noms de fichier redirigent vers le fichier actuel (le raccourci épinglé ne casse plus).
+
+### Mode console (seulement ce qui était demandé)
+- **Ctrl + F** ouvre la recherche (depuis l'accueil, passe d'abord à la Bibliothèque).
+- **La souris met en surbrillance** l'élément survolé (jaquettes, pastilles, boutons), au même contour que le clavier ou la manette ; seulement quand la souris bouge, jamais pendant une saisie ; la ligne de jeux de l'accueil se contente d'un contour (elle ne se recentre pas sous le curseur).
+- **Bouton « Trier »** (mêmes six tris que le bureau) dans la Bibliothèque, utilisable à la souris, au clavier et à la manette. Le saut par lettre n'est proposé que pour le tri A → Z.
+- Le reste du mode console (navigation à la manette, accueil, fiches, fond d'écran) n'a pas bougé.
+
+### Discord / Element
+- **Element** peut utiliser le micro (audio seulement, jamais la caméra), le partage d'écran (la source se choisit dans Omni Gaming, jamais par la page ; le son de l'ordinateur n'est possible que sous Windows) et les **notifications** (seulement pour les pages https d'Element et de Jitsi, qu'Element utilise pour les appels de groupe). Discord garde ses propres interrupteurs.
+- Discord sous Windows avait déjà micro et partage d'écran avec son ; sous Linux, le son de l'ordinateur ne peut pas être capté par Electron (limite d'Electron), seule l'image est partagée.
+
+### Pas fait, et pourquoi
+- **Les langues** (traduire l'interface) : abandonné pour cette version, trop gros pour être fait proprement ; pas commencé.
+- **Optimisation de la mémoire** : un plan seulement (aucun code changé) : voir la réponse dans la conversation. Rien ne touche à Documents › Omni › Mes Données.
+- **Messagerie / appels internes entre utilisateurs (P2P)** : faisable mais c'est un projet à part, après la 1.0.
+
+### Ce qui n'a pas pu être vérifié (honnêtement)
+- **Steam Famille** et **Battle.net** : pas d'accès à Steam ni à Battle.net ici. Le format de réponse de Steam pour la famille est écrit d'après sa description ; le code refuse proprement une réponse inattendue.
+- **Forza Horizon sur un vrai PC**, **micro et partage d'écran sous Linux**, **la relance de l'AppImage après une vraie mise à jour** (electron-updater n'est pas installé ici : testé avec une copie fidèle de son comportement), **les filtres de daltonisme sur un vrai écran**.
+
 ## Omni Gaming 0.38.2
 
 ### Succès Steam : une lecture qui ne dépend plus d'un seul jeton

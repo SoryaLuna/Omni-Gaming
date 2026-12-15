@@ -106,8 +106,8 @@ test('0.38 pastilles de plateforme : visibles sur le thème noir, sombre et clai
 
 test('0.38 bibliothèque : Panorama avant Icônes ; pastilles installé / mise à jour de même taille', () => {
   const a = read('src/renderer/app.js');
-  const iPan = a.indexOf("['details', 'Panorama'"), iIco = a.indexOf("['icones', 'Icônes'");
-  assert.ok(iPan > 0 && iIco > iPan, 'Panorama est déclaré avant Icônes');
+  // 0.39 : les modes « Icônes » et « Liste » sont retirés : il ne reste que les jaquettes et le Panorama.
+  assert.ok(a.indexOf("['details', 'Panorama'") > 0 && a.indexOf("['icones', 'Icônes'") < 0 && a.indexOf("['liste', 'Liste'") < 0, 'seuls les jaquettes et le Panorama restent');
   const mos = read('src/renderer/mosaique.css'), css = read('src/renderer/styles.css');
   const size = (src, cls) => { const m = new RegExp('\\.' + cls + '\\{[^}]*width:(\\d+)px;height:(\\d+)px').exec(src); return m && [m[1], m[2]]; };
   assert.deepStrictEqual(size(mos, 'inst-dot'), size(css, 'upd-dot'));
@@ -191,7 +191,8 @@ test('0.38 Linux : le raccourci suit l\'AppImage quand on la déplace, copie le 
   assert.strictEqual(desktopentry.apply(p1, true, f).changed, false, 'rien à refaire au lancement suivant');
   const p2 = desktopentry.plan({ env: { HOME: '/h' }, appImage: '/h/B/Omni.AppImage', iconSource: '/app/assets/icon.png' });
   assert.strictEqual(desktopentry.apply(p2, true, f).changed, true, 'AppImage déplacée : raccourci corrigé');
-  assert.ok(f.files.get(p2.file).includes('/h/B/Omni.AppImage') && !f.files.get(p2.file).includes('/h/A/'));
+  const execLine = f.files.get(p2.file).split('\n').find(l => l.indexOf('Exec=') === 0);   // 0.39 : l'ancien emplacement est noté en commentaire (liens vers l'AppImage actuelle), mais plus visé par « Exec »
+  assert.ok(execLine.includes('/h/B/Omni.AppImage') && !execLine.includes('/h/A/'));
   const noIcon = fakeFs();
   assert.doesNotThrow(() => desktopentry.apply(desktopentry.plan({ env: { HOME: '/h' }, appImage: '/h/O.AppImage', iconSource: '/absent.png' }), true, noIcon), 'logo introuvable : le raccourci est quand même écrit');
   assert.strictEqual(desktopentry.apply(desktopentry.paths({ env: { HOME: '/h' } }), false, f).changed, true);
@@ -268,7 +269,7 @@ test('0.38 fabrication : .exe, puis AppImage (même version), puis publication ;
   const pkg = JSON.parse(read('package.json'));
   assert.strictEqual(pkg.build.linux.artifactName, 'OmniGaming-${version}-x86_64.${ext}');
   assert.deepStrictEqual(pkg.build.linux.target, [{ target: 'AppImage', arch: ['x64'] }]);
-  assert.ok(/^0\.38\.\d+$/.test(pkg.version), pkg.version);
+  assert.ok(/^0\.(38|39)\.\d+$/.test(pkg.version), pkg.version);
 });
 
 test('0.38 fabrication : latest-linux.yml écrit à la main si electron-builder ne l\'a pas produit (format attendu par electron-updater)', () => {
@@ -347,7 +348,7 @@ test('0.38 publication : il manque le .exe = rien n\'est publié, même avec l\'
 // ---------- Version, notes, guides ----------
 
 test('0.38 version, notes et guide Linux', () => {
-  assert.ok(/^0\.38\.\d+$/.test(JSON.parse(read('package.json')).version));
+  assert.ok(/^0\.(38|39)\.\d+$/.test(JSON.parse(read('package.json')).version));
   const notes = read('notes-de-version.md');
   assert.ok(/0\.38\.0/.test(notes) && /AppImage/.test(notes) && /Panorama/.test(notes));
   const lisez = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'));

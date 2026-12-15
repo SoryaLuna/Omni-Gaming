@@ -126,4 +126,92 @@ async function steamAppRunning(appid, exec, platform, opts) {
   return false;
 }
 
-module.exports = { buildPathScript, pathRunning, exeRunning, steamAppRunning, linuxPathRunning, linuxSteamRunning, windowsSteamRunning, LINUX_HELPER_RE };
+
+// ---------- Forcer la fermeture d'un jeu (0.39.0) ----------
+// Seulement à la demande de la personne (bouton « Forcer la fermeture », avec confirmation). On ne touche QU'aux programmes du jeu : ceux qui tournent depuis
+// son dossier d'installation (jamais un dossier trop large : voir playsession.safeDir / safePosixDir), son programme connu (Windows) ou ceux que Steam a lancés
+// pour ce jeu (Linux). Jamais Omni lui-même, jamais un launcher ni l'explorateur (playsession.isWrapper).
+
+function buildKillScript(dir, exe) {
+  const b64 = s => Buffer.from(String(s || ''), 'utf8').toString('base64');
+  return [
+    "$d=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + b64(dir) + "'));",
+    "if($d){$d=$d.TrimEnd('\\')+'\\'}",
+    "$x=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + b64(exe) + "'));",
+    "$w=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + b64(playsession.WRAPPER_RE.source) + "'));",
+    "$me=$PID;",
+    "Get-CimInstance Win32_Process -Property ProcessId,Name,ExecutablePath | Where-Object {",
+    "  $_.ProcessId -ne $me -and $_.Name -notmatch $w -and (",
+    "    ($d -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($d,[StringComparison]::OrdinalIgnoreCase)) -or",
+    "    ($x -and $_.Name -ieq $x) ) } | ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop; $_.Name } catch { } }"
+  ].join('\n');
+}
+
+// Linux : les numéros de programmes (pid) qui appartiennent au jeu.
+async function linuxGamePids(target, opts) {
+  const found = new Set();
+  const d = playsession.safePosixDir(target && target.posixDir);
+  const prefix = d ? d + '/' : '';
+  const winPrefix = d ? ('z:' + d).replace(/\//g, '\\').toLowerCase() + '\\' : '';
+  const appid = /^\d+$/.test(String(target && target.appid || '')) ? String(target.appid) : '';
+  const wantA = '\0SteamGameId=' + appid + '\0';
+  const wantB = '\0SteamAppId=' + appid + '\0';
+  const inside = v => {
+    const x = String(v || '');
+    if (!x || !d) return false;
+    if (!(x.startsWith(prefix) || x.toLowerCase().startsWith(winPrefix))) return false;
+    return !LINUX_HELPER_RE.test(x.split(/[\\/]/).pop());
+  };
+  await scanProcs(opts, async (p, fsx) => {
+    const pid = Number(path.basename(p));
+    if (!(pid > 1) || pid === process.pid) return false;
+    let hit = false;
+    if (d) {
+      let exe = '';
+      try { exe = await fsx.promises.readlink(path.join(p, 'exe')); } catch (e) { /* pas à nous */ }
+      if (inside(exe)) hit = true;
+      else {
+        const raw = await readCapped(path.join(p, 'cmdline'), fsx, 4096);
+        if (raw && raw.length && raw.toString('utf8').split('\0').slice(0, 6).some(inside)) hit = true;
+      }
+    }
+    if (!hit && appid) {
+      const raw = await readCapped(path.join(p, 'environ'), fsx, 131072);
+      if (raw && raw.length) { const t = '\0' + raw.toString('latin1') + '\0'; hit = t.includes(wantA) || t.includes(wantB); }
+    }
+    if (hit) found.add(pid);
+    return false;   // on les parcourt tous
+  });
+  return Array.from(found);
+}
+
+// target : { exe, dir, appid, posixDir } (voir playsession.watchTarget). Renvoie { ok, killed, message }.
+// opts (tests) : { kill(pid, signal), sleep(ms), procRoot, fs, graceMs, platform }.
+async function killGame(target, exec, platform, opts) {
+  const o = opts || {};
+  const pf = platform || process.platform;
+  if (!target) return { ok: false, killed: 0, message: 'Omni ne sait pas quel programme ferme ce jeu.' };
+  if (pf === 'win32') {
+    const exe = target.exe && playsession.EXE_RE.test(target.exe) && !playsession.isWrapper(target.exe) ? target.exe : '';
+    const dir = playsession.safeDir(target.dir);
+    if (!exe && !dir) return { ok: false, killed: 0, message: 'Omni ne connaît ni le programme ni le dossier de ce jeu : il ne peut pas le fermer sans risque.' };
+    const r = await exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encode(buildKillScript(dir, exe))], { timeout: 25000 });
+    const killed = String(r.stdout || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).length;
+    return { ok: r.code === 0, killed, message: r.code === 0 ? '' : 'La fermeture a échoué (code ' + r.code + ').' };
+  }
+  if (pf === 'linux') {
+    const kill = o.kill || ((pid, sig) => process.kill(pid, sig));
+    const sleep = o.sleep || (ms => new Promise(r => setTimeout(r, ms)));
+    if (!playsession.safePosixDir(target.posixDir) && !/^\d+$/.test(String(target.appid || ''))) return { ok: false, killed: 0, message: 'Omni ne connaît pas le dossier de ce jeu : il ne peut pas le fermer sans risque.' };
+    const pids = await linuxGamePids(target, o);
+    if (!pids.length) return { ok: true, killed: 0, message: '' };
+    for (const pid of pids) { try { kill(pid, 'SIGTERM'); } catch (e) { /* déjà fermé ou pas à nous */ } }
+    await sleep(Number.isFinite(o.graceMs) ? o.graceMs : 3000);
+    const left = await linuxGamePids(target, o);
+    for (const pid of left) { try { kill(pid, 'SIGKILL'); } catch (e) { /* déjà fermé */ } }
+    return { ok: true, killed: pids.length, forced: left.length, message: '' };
+  }
+  return { ok: false, killed: 0, message: 'Fermeture forcée non disponible sur ce système.' };
+}
+
+module.exports = { buildKillScript, linuxGamePids, killGame, buildPathScript, pathRunning, exeRunning, steamAppRunning, linuxPathRunning, linuxSteamRunning, windowsSteamRunning, LINUX_HELPER_RE };

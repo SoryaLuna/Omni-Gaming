@@ -74,8 +74,8 @@ test('0.34 : la vue « Panorama » (identifiant details) est la vue par défaut,
   try {
     const first = await make();
     assert.strictEqual(first.settings.viewMode, 'details', 'nouvelle installation');
-    await first.saveSettings({ viewMode: 'liste' });
-    assert.strictEqual((await make()).settings.viewMode, 'liste', 'le choix de chacun est gardé ensuite');
+    await first.saveSettings({ viewMode: 'jaquettes' });   // 0.39 : « liste » n'existe plus (elle devient Panorama), « jaquettes » reste un vrai choix
+    assert.strictEqual((await make()).settings.viewMode, 'jaquettes', 'le choix de chacun est gardé ensuite');
     // une installation d'avant la 0.34 (réglage jaquettes, pas de marque) passe une fois en Panorama
     fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ viewMode: 'jaquettes' }));
     const old = await make();

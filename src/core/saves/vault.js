@@ -4,7 +4,8 @@
 //   Sauvegarde jeux/
 //     Elden Ring [1a2b3c4d]/
 //       game.json                         nom du jeu, identifiant
-//       v-2026-12-09T14-02-11-123Z/       une version (dossiers et fichiers tels qu'ils étaient, rangés par « point de départ »)
+//       2026-12-09 14h02m11s/             une version (dossiers et fichiers tels qu'ils étaient, rangés par « point de départ »)
+//                                         (0.39.0 : nom lisible = date puis heure locales ; les anciens noms « v-2026-12-09T14-02-11-123Z » sont renommés tout seuls)
 //         version.json                    liste des fichiers, tailles, empreintes SHA-256, chemins d'origine
 //         files/winAppData/EldenRing/…    les copies
 //       avant-restauration/               ce qui existait juste avant la dernière restauration (pour pouvoir revenir en arrière)
@@ -28,7 +29,10 @@ const FORMAT = 1;
 const VERSION_FILE = 'version.json';
 const GAME_FILE = 'game.json';
 const SNAPSHOT_DIR = 'avant-restauration';
-const VERSION_RE = /^v-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/;
+// 0.39.0 : « 2026-12-09 14h02m11s » (année d'abord : l'Explorateur les range du plus ancien au plus récent) ; l'ancien nom (« v-…Z », en heure UTC) reste reconnu.
+const LEGACY_RE = /^v-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/;
+const NAME_RE = /^\d{4}-\d{2}-\d{2} \d{2}h\d{2}m\d{2}s$/;
+const VERSION_RE = { test: n => NAME_RE.test(n) || LEGACY_RE.test(n) };
 const PH_RE = /^[A-Za-z]{1,40}$/;
 
 const sha1 = s => crypto.createHash('sha1').update(String(s)).digest('hex');
@@ -39,8 +43,18 @@ function safeName(title) {
   return (s || 'jeu').slice(0, 60).trim();
 }
 const gameDirName = (key, title) => safeName(title) + ' [' + sha1(key).slice(0, 8) + ']';
-const versionIdFor = ms => 'v-' + new Date(ms).toISOString().replace(/[:.]/g, '-');
-const isoFromId = id => id.slice(2).replace(/^(\d{4}-\d{2}-\d{2}T\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, '$1:$2:$3.$4Z');
+const pad2 = n => String(n).padStart(2, '0');
+const versionIdFor = ms => { const d = new Date(ms); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + 'h' + pad2(d.getMinutes()) + 'm' + pad2(d.getSeconds()) + 's'; };
+// Date (texte ISO) d'un nom de version, ancien ou nouveau.
+const isoFromId = id => {
+  if (LEGACY_RE.test(id)) return id.slice(2).replace(/^(\d{4}-\d{2}-\d{2}T\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, '$1:$2:$3.$4Z');
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2})h(\d{2})m(\d{2})s$/.exec(id);
+  if (!m) return '';
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString();
+};
+// Nouveau nom d'une version, à partir d'un nom (ancien ou nouveau).
+const nameOfId = id => { if (!LEGACY_RE.test(id)) return id; const ms = Date.parse(isoFromId(id)); return Number.isFinite(ms) ? versionIdFor(ms) : id; };
 
 // Chemin « ph + rel » sûr à l'intérieur de files/ : pas de .., pas de chemin absolu.
 function relOk(ph, rel) {
@@ -84,6 +98,36 @@ class Vault {
 
   gameDir(key, title) { return nodePath.join(this.dir, gameDirName(key, title)); }
 
+  // 0.39.0 : renomme les anciennes versions (« v-2026-12-09T14-02-11-123Z ») en « 2026-12-09 14h02m11s ». Seuls des dossiers DU COFFRE sont renommés (jamais
+  // les vrais dossiers de sauvegarde des jeux, jamais un fichier) ; rien n'est supprimé ni recopié ; en cas d'échec, l'ancien nom reste valable.
+  // Renvoie le nombre de versions renommées. Une seule passe par session.
+  ensureMigrated() {
+    if (!this._migration) this._migration = this.migrateNames().catch(() => 0);
+    return this._migration;
+  }
+
+  async migrateNames() {
+    let renamed = 0;
+    let games = [];
+    try { games = await fs.promises.readdir(this.dir); } catch (e) { return 0; }
+    for (const gn of games) {
+      const gdir = nodePath.join(this.dir, gn);
+      let g = null;
+      try { g = await readJson(nodePath.join(gdir, GAME_FILE)); } catch (e) { continue; }
+      if (!g || typeof g.key !== 'string') continue;
+      let names = [];
+      try { names = await fs.promises.readdir(gdir); } catch (e) { continue; }
+      for (const n of names.filter(x => LEGACY_RE.test(x)).sort()) {
+        const ms = Date.parse(isoFromId(n));
+        if (!Number.isFinite(ms)) continue;
+        let target = versionIdFor(ms);
+        for (let k = 1; await exists(nodePath.join(gdir, target)); k++) target = versionIdFor(ms + 1000 * k);
+        try { await fs.promises.rename(nodePath.join(gdir, n), nodePath.join(gdir, target)); renamed++; } catch (e) { /* ancien nom conservé */ }
+      }
+    }
+    return renamed;
+  }
+
   async _writeGameFile(gdir, key, title) {
     await fs.promises.mkdir(gdir, { recursive: true });
     let cur = null;
@@ -105,12 +149,13 @@ class Vault {
         out.push(Object.assign(base, { createdAt: v.createdAt || base.createdAt, files: v.files.length, bytes: v.totalBytes || 0, reason: v.reason || '', treeHash: v.treeHash || '', ok: true }));
       } catch (e) { out.push(Object.assign(base, { files: 0, bytes: 0, reason: '', ok: false, problem: 'description illisible' })); }
     }
-    out.sort((a, b) => (a.id < b.id ? 1 : -1));
+    out.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : (a.id < b.id ? 1 : -1)));
     return out;
   }
 
   // Tous les jeux du coffre : [{ key, title, dir, name, versions }]
   async games() {
+    await this.ensureMigrated();
     let names = [];
     try { names = await fs.promises.readdir(this.dir); } catch (e) { return []; }
     const out = [];
@@ -152,6 +197,7 @@ class Vault {
     const gdir = this.gameDir(game.key, game.title);
     let tmp = null;
     try {
+      await this.ensureMigrated();
       await this._writeGameFile(gdir, game.key, game.title);
       const existing = await this.versions(gdir);
       const last = existing.find(v => v.ok);
@@ -169,7 +215,7 @@ class Vault {
 
       const at = this.now();
       let id = versionIdFor(at);
-      while (existing.some(v => v.id === id)) id = versionIdFor(at + 1 + Math.floor(Math.random() * 1000));
+      for (let k = 1; existing.some(v => v.id === id) || await exists(nodePath.join(gdir, id)); k++) id = versionIdFor(at + 1000 * k);   // même seconde : on passe à la suivante
       tmp = nodePath.join(gdir, '.tmp-' + id);
       await rmrf(tmp);
       await fs.promises.mkdir(nodePath.join(tmp, 'files'), { recursive: true });
@@ -218,7 +264,7 @@ class Vault {
     for (const v of vs) {
       if (v.id === keepId) continue;
       const rankGood = good.findIndex(g => g.id === v.id);
-      const old = v.ok ? rankGood >= this.keep : good.some(g => g.id > v.id);
+      const old = v.ok ? rankGood >= this.keep : good.some(g => g.createdAt > v.createdAt);
       if (!old) continue;
       try { await rmrf(nodePath.join(gdir, v.id)); n++; } catch (e) { /* on réessaiera la prochaine fois */ }
     }
@@ -231,6 +277,7 @@ class Vault {
   //   Si la version demandée (ou la plus récente) est abîmée, la précédente intacte est utilisée (retour arrière).
   async restore(gdir, o) {
     const opt = o || {};
+    await this.ensureMigrated();
     const all = await this.versions(gdir);
     const valid = all.filter(v => v.ok);
     if (!valid.length) return { ok: false, message: 'Aucune sauvegarde à restaurer pour ce jeu.', corrupted: all.filter(v => !v.ok).map(v => v.id) };
@@ -375,8 +422,9 @@ class Vault {
       try { vnames = await fs.promises.readdir(sg); } catch (e) { continue; }
       for (const vn of vnames) {
         if (!VERSION_RE.test(vn)) continue;
-        if (await exists(nodePath.join(dg, vn, VERSION_FILE))) { res.skipped++; continue; }
-        const tmp = nodePath.join(dg, '.tmp-' + vn);
+        const dn = nameOfId(vn);   // 0.39.0 : un ancien nom arrive déjà avec le nouveau
+        if (await exists(nodePath.join(dg, dn, VERSION_FILE)) || await exists(nodePath.join(dg, vn, VERSION_FILE))) { res.skipped++; continue; }
+        const tmp = nodePath.join(dg, '.tmp-' + dn);
         try {
           await rmrf(tmp);
           const chk = await this.verify(sg, vn);
@@ -386,7 +434,7 @@ class Vault {
           await fs.promises.copyFile(nodePath.join(sg, vn, VERSION_FILE), nodePath.join(tmp, VERSION_FILE));
           const back = await this.verify(dg, nodePath.relative(dg, tmp));
           if (!back.ok) throw new Error('la copie n\'est pas identique');
-          await fs.promises.rename(tmp, nodePath.join(dg, vn));
+          await fs.promises.rename(tmp, nodePath.join(dg, dn));
           res.added++;
         } catch (e) {
           try { await rmrf(tmp); } catch (e2) { /* ignoré */ }
@@ -400,4 +448,4 @@ class Vault {
   }
 }
 
-module.exports = { Vault, KEEP, FORMAT, VERSION_RE, safeName, gameDirName, versionIdFor, relOk, treeHashOf, sha256File, copyHash };
+module.exports = { Vault, KEEP, FORMAT, VERSION_RE, LEGACY_RE, NAME_RE, isoFromId, nameOfId, safeName, gameDirName, versionIdFor, relOk, treeHashOf, sha256File, copyHash };

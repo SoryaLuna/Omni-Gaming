@@ -133,7 +133,7 @@ test('scan : lectures de base (GOG, Ubisoft, Battle.net, EA, Xbox)', () => {
   assert.strictEqual(scan.parseGamingRoot(FILES['d:\\.gamingroot']), 'Jeux Xbox');
   assert.strictEqual(scan.parseGamingRoot(Buffer.from('xx')), '');
   const cfg = scan.parseMicrosoftGameConfig('<Identity Name="A.B"/><Executable Name="x.exe" Id="MonApp"/><ShellVisuals DefaultDisplayName="Mon &amp; jeu™"/>');
-  assert.deepStrictEqual(cfg, { identity: 'A.B', title: 'Mon & jeu', appId: 'MonApp' });
+  assert.deepStrictEqual(cfg, { identity: 'A.B', title: 'Mon & jeu', appId: 'MonApp', exeName: 'x.exe' });   // 0.39.0 : + le programme du jeu
   assert.strictEqual(scan.resolveEaExecutable('[HKEY_LOCAL_MACHINE\\X\\Install Dir]run.exe', 'C:\\Jeux\\A'), 'C:\\Jeux\\A\\run.exe');
   assert.strictEqual(scan.resolveEaExecutable('D:\\Jeux\\A\\run.exe', 'C:\\x'), 'D:\\Jeux\\A\\run.exe');
   assert.strictEqual(scan.resolveEaExecutable('readme.txt', 'C:\\x'), '');

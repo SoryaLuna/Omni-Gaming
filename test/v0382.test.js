@@ -53,8 +53,10 @@ const srcOf = (svc, title) => svc.library.games.find(g => g.title === title).sou
 
 // Faux Steam : l'API de progression répond selon le jeton ; « refuse » = jetons refusés (HTTP 400).
 function progressFetch(state) {
-  return async (url) => {
+  return async (url, opts) => {
     state.urls.push(url);
+    state.calls = state.calls || [];
+    state.calls.push({ url, opts });
     const u = new URL(url);
     const tok = u.searchParams.get('access_token');
     if (state.refuse && state.refuse.has(tok)) {
@@ -64,7 +66,12 @@ function progressFetch(state) {
       return { ok: true, status: 200, json: async () => ({ response: { games: [{ appid: 10, name: 'Mon jeu', playtime_forever: 600 }, { appid: 11, name: 'Autre', playtime_forever: 0 }] } }) };
     }
     if (/GetAchievementsProgress/.test(url)) {
-      const ids = Array.from(u.searchParams.entries()).filter(([k]) => k.startsWith('appids[')).map(([, v]) => v);
+      // 0.39.0 : l'API de progression n'accepte que POST (en GET : HTTP 405, comme chez les testeurs)
+      if (!opts || opts.method !== 'POST') return { ok: false, status: 405, headers: { get: () => '' }, text: async () => 'This API must be called with a HTTP POST request', json: async () => ({}) };
+      const form = new URLSearchParams(String(opts.body || ''));
+      let ids = [];
+      if (form.get('input_json')) ids = (JSON.parse(form.get('input_json')).appids || []).map(String);
+      else ids = Array.from(form.entries()).filter(([k]) => k.startsWith('appids[')).map(([, v]) => v);
       return { ok: true, status: 200, json: async () => ({ response: { achievement_progress: ids.filter(i => state.prog[i]).map(i => Object.assign({ appid: Number(i) }, state.prog[i])) } }) };
     }
     if (/GetPlayerAchievements/.test(url)) {
@@ -98,7 +105,8 @@ test('0.38.2 succès : la progression de plusieurs jeux se lit en une demande ; 
   assert.strictEqual(r.asked, 3);
   assert.strictEqual(st.urls.length, 1);
   assert.match(st.urls[0], /GetAchievementsProgress/);
-  assert.match(st.urls[0], /appids%5B0%5D=10|appids\[0\]=10/);
+  assert.strictEqual(st.calls[0].opts.method, 'POST', 'la progression se demande en POST (Steam refuse GET avec HTTP 405)');
+  assert.deepStrictEqual(JSON.parse(new URLSearchParams(st.calls[0].opts.body).get('input_json')).appids, [10, 11, 12]);
 
   const refused = { urls: [], prog: {}, refuse: new Set([T_STORE]) };
   await assert.rejects(() => steam.fetchAchievementsProgress({ accessToken: T_STORE, steamId: SID, appids: ['10'], fetchImpl: progressFetch(refused) }), e => {
@@ -161,7 +169,7 @@ test('0.38.2 succès : si tous les jetons sont refusés, la progression s\'arrê
   add(svc, 'A', '10', { hours: 1 });
   const r1 = await svc._achievementProgressPass();
   assert.strictEqual(r1.ok, false);
-  assert.strictEqual(st.urls.length, 2, 'les deux jetons essayés');
+  assert.strictEqual(st.urls.length, 4, 'les deux jetons essayés, chacun avec les deux formes de la demande (0.39.0)');
   const r2 = await svc._achievementProgressPass();
   assert.strictEqual(r2.ok, false);
   assert.strictEqual(svc._progPaused(), true);
@@ -545,12 +553,13 @@ test('0.38.2 interface : le bouton « Tester la lecture des succès » existe et
 });
 
 test('0.38.2 version : package.json, notes de version, LISEZ-MOI et guide Linux à la même version ; mode console intact', () => {
-  assert.strictEqual(pkg.version, '0.38.2');
-  assert.match(read('notes-de-version.md'), /^## Omni Gaming 0\.38\.2\r?\n/);
+  assert.match(pkg.version, /^0\.(38|39)\.\d+$/);   // 0.39.0 : la version a avancé ; les notes de la 0.38.2 restent dans les documents
+  assert.match(read('notes-de-version.md'), /\n## Omni Gaming 0\.38\.2\r?\n/);
   const lisez = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'), 'utf8');
   assert.ok(lisez.includes('0.38.2') && lisez.includes('NOUVEAUTÉS DE LA 0.38.2'));
   assert.ok(read('GUIDE-LINUX-NIXOS.txt').includes('0.38.2'));
   assert.ok(!/0\.38\.1/.test(read('GUIDE-LINUX-NIXOS.txt').split('\n').slice(0, 12).join('\n')), 'en-tête du guide : plus l\'ancienne version');
-  assert.strictEqual(sha1('src/renderer/console.js'), '04972c9a91a415d6502cd514e404a29e5e612428', 'le mode console n\'a pas bougé');
-  assert.strictEqual(sha1('src/renderer/console.css'), '88732c7d8e777bc0b1194d5c000a18b994390a44', 'le mode console n\'a pas bougé');
+  const lock = require('./console-lock');   // 0.39.0 : le mode console a changé exprès (voir test/console-lock.js)
+  assert.strictEqual(sha1('src/renderer/console.js'), lock.js, 'le mode console n\'a pas bougé sans le dire');
+  assert.strictEqual(sha1('src/renderer/console.css'), lock.css, 'le mode console n\'a pas bougé sans le dire');
 });

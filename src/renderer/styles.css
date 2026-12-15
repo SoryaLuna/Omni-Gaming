@@ -541,3 +541,46 @@ img,a,svg{-webkit-user-drag:none;user-drag:none}
 .wn-note{display:flex;flex-direction:column;gap:8px}
 .wn-title{margin:0;font-size:16px;line-height:1.35;color:var(--text)}
 .wn-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--text2);line-height:1.55}
+
+/* 0.39.0 : trophée d'or quand tous les succès d'un jeu sont obtenus */
+.gold-trophy{color:#F5B301}
+.gold-trophy svg{fill:rgba(245,179,1,.28);stroke:currentColor}
+.gold-dot{position:absolute;right:8px;top:8px;width:24px;height:24px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2a1d00;color:#FFD54A;border:2px solid #F5B301;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 2px 8px rgba(245,179,1,.45)}
+.gold-dot svg{fill:rgba(255,213,74,.35);stroke:currentColor}
+.gold-inline{display:inline-flex;align-items:center;margin-right:6px;vertical-align:middle}
+.md-name + .gold-inline{margin:0 6px 0 4px}
+.ach-gold .md-act-ico.gold-trophy{background:#2a1d00;color:#FFD54A;box-shadow:0 0 0 2px #F5B301}
+.ach-row .ach-line .gold-trophy{filter:drop-shadow(0 0 3px rgba(245,179,1,.55))}
+
+/* 0.39.0 : bandeau « jeu en cours » avec « Forcer la fermeture » (bureau et console) */
+.run-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:14px;max-width:min(92vw,720px);padding:10px 14px 10px 18px;border-radius:14px;background:var(--surface,#1b1d24);color:var(--text,#fff);border:1px solid var(--border,rgba(255,255,255,.18));box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.run-bar .run-txt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 0.39.0 : « Voir en direct » (taille de l'interface) */
+.scale-live{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.scale-live-t{color:var(--text2);font-size:13px;font-weight:600;margin-right:2px}
+
+/* ---------- 0.39.0 : accessibilité (réglages dans Options > Accessibilité ; classes posées sur <html> par app.js) ---------- */
+html.a11y-font-readable body,html.a11y-font-readable button,html.a11y-font-readable input,html.a11y-font-readable select,html.a11y-font-readable textarea,html.a11y-font-readable .display{font-family:Verdana,Tahoma,"DejaVu Sans","Segoe UI",sans-serif!important}
+html.a11y-font-dyslexic body,html.a11y-font-dyslexic button,html.a11y-font-dyslexic input,html.a11y-font-dyslexic select,html.a11y-font-dyslexic textarea,html.a11y-font-dyslexic .display{font-family:OpenDyslexic,"OpenDyslexic3","Open Dyslexic","Atkinson Hyperlegible",Lexend,Verdana,Tahoma,"DejaVu Sans",sans-serif!important}
+html.a11y-font-readable,html.a11y-font-dyslexic{font-style:normal}
+html.a11y-sp-wide body{letter-spacing:.05em;word-spacing:.1em;line-height:1.6}
+html.a11y-sp-wider body{letter-spacing:.1em;word-spacing:.2em;line-height:1.85}
+html.a11y-sp-wide p,html.a11y-sp-wide .set-desc,html.a11y-sp-wide .help-d{line-height:1.7}
+html.a11y-sp-wider p,html.a11y-sp-wider .set-desc,html.a11y-sp-wider .help-d{line-height:1.95}
+html.a11y-cvd-protan{filter:url(#a11y-f-protan)}
+html.a11y-cvd-deutan{filter:url(#a11y-f-deutan)}
+html.a11y-cvd-tritan{filter:url(#a11y-f-tritan)}
+html.a11y-cvd-mono{filter:grayscale(1) contrast(1.12)}
+html.a11y-nocolor .md-dot{width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#000;text-shadow:0 0 2px #fff,0 0 2px #fff}
+html.a11y-nocolor .md-dot::after{content:attr(data-l)}
+html.a11y-contrast :focus-visible{outline-width:3px}
+html.a11y-contrast .btn,html.a11y-contrast .seg-btn,html.a11y-contrast .input,html.a11y-contrast .select,html.a11y-contrast .panel{border-width:2px}
+html.a11y-focus :focus-visible,html.a11y-focus :focus{outline:4px solid var(--accent)!important;outline-offset:3px!important;box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 35%,transparent)}
+html.a11y-calm *,html.a11y-calm *::before,html.a11y-calm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){html *,html *::before,html *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+html.a11y-targets .btn,html.a11y-targets .seg-btn,html.a11y-targets .opts-tab,html.a11y-targets .nav-item,html.a11y-targets .link-btn,html.a11y-targets select,html.a11y-targets .input{min-height:46px}
+html.a11y-targets .switch{min-height:46px}
+
+/* 0.39 : décompte avant le redémarrage automatique (fenêtre de mise à jour) */
+.upd-count{font-size:30px;font-weight:800;text-align:center;padding:14px 0;color:var(--accent-text);font-variant-numeric:tabular-nums}

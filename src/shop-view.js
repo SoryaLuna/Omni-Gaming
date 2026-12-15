@@ -128,6 +128,28 @@ function sameSite(shop, url) {
   return host === home || host.endsWith('.' + home);
 }
 
+// 0.39 : la page appartient-elle au site de la boutique OU à l'un de ses domaines associés (« permissionHosts », ex. Jitsi pour les appels de groupe d'Element) ?
+function siteAllowed(shop, url) {
+  if (sameSite(shop, url)) return true;
+  if (!isHttps(url) || !Array.isArray(shop.permissionHosts)) return false;
+  let host;
+  try { host = new URL(String(url)).hostname; } catch (e) { return false; }
+  return shop.permissionHosts.some(h => host === h || host.endsWith('.' + h));
+}
+
+// Permissions d'une page sociale autre que Discord (Element) : exactement ce que sa définition annonce (« permissions »), seulement pour une page https de ses
+// domaines. Le micro = « media » en audio seulement (jamais la caméra) ; le partage d'écran = « display-capture » (la source se choisit dans Omni Gaming) ;
+// « notifications » = les notifications du système quand un message arrive.
+function socialAllowed(shop, perm, url, types) {
+  const perms = Array.isArray(shop.permissions) ? shop.permissions : [];
+  if (!siteAllowed(shop, url)) return false;
+  if (perm === 'media') return perms.includes('microphone') && (Array.isArray(types) ? types : []).every(t => t === 'audio' || t === 'unknown');
+  if (perm === 'speaker-selection') return perms.includes('microphone');
+  if (perm === 'display-capture') return perms.includes('screen');
+  if (perm === 'notifications') return perms.includes('notifications');
+  return false;
+}
+
 // Le micro (« media » en audio seulement) pour la boutique qui le demande dans sa définition ; tout le reste est refusé.
 function micAllowed(allowMic, shop, perm, url, types) {
   if (!allowMic || perm !== 'media' || !sameSite(shop, url)) return false;
@@ -266,9 +288,10 @@ function createShopView(deps) {
   }
   function onDisplayRequest(shop, request, callback) {
     const origin = request && (request.securityOrigin || (request.frame && request.frame.url)) || '';
-    if (!discordPrefs().screen) { log('Discord : partage d\'écran refusé (interrupteur « Partage d\'écran » coupé).'); refuse(callback); return; }
-    if (!sameSite(shop, origin)) { log('Discord : partage d\'écran refusé (page hors Discord).'); refuse(callback); return; }
-    if (!d.desktopCapturer || typeof d.desktopCapturer.getSources !== 'function') { log('Discord : partage d\'écran impossible (liste des écrans indisponible).'); refuse(callback); return; }
+    const who = shop.label || 'Discord';
+    if (shop.id === 'discord' && !discordPrefs().screen) { log('Discord : partage d\'écran refusé (interrupteur « Partage d\'écran » coupé).'); refuse(callback); return; }
+    if (!siteAllowed(shop, origin)) { log(who + ' : partage d\'écran refusé (page hors ' + who + ').'); refuse(callback); return; }
+    if (!d.desktopCapturer || typeof d.desktopCapturer.getSources !== 'function') { log(who + ' : partage d\'écran impossible (liste des écrans indisponible).'); refuse(callback); return; }
     if (lastShare && lastShare.retried && Date.now() - lastShare.at < RETRY_WINDOW_MS && request && request.audioRequested === false) { retryWithoutSound(callback); return; }
     if (lastShare && lastShare.again && Date.now() - lastShare.at < RETRY_WINDOW_MS && request && request.audioRequested !== false) { retryWithNextMode(callback); return; }
     endPick('remplacé par une nouvelle demande');
@@ -277,12 +300,12 @@ function createShopView(deps) {
     Promise.resolve(d.desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 320, height: 180 }, fetchWindowIcons: false })).then(list => {
       if (!pick || pick.token !== token) return;
       const sources = (Array.isArray(list) ? list : []).filter(x => x && typeof x.id === 'string' && (x.id.startsWith('screen:') || clipName(x.name))).slice(0, 30);
-      if (!sources.length) { log('Discord : partage d\'écran : aucun écran ni fenêtre trouvé.'); endPick('annulé (rien à partager)'); return; }
+      if (!sources.length) { log(who + ' : partage d\'écran : aucun écran ni fenêtre trouvé.'); endPick('annulé (rien à partager)'); return; }
       pick.sources = sources;
       pick.timer = setTimeout(() => endPick('annulé (pas de choix au bout de 2 minutes)'), PICK_TIMEOUT_MS);
       if (pick.timer && typeof pick.timer.unref === 'function') pick.timer.unref();
       const audioOk = (d.platform || process.platform) === 'win32' && !(request && request.audioRequested === false);
-      log('Discord : partage d\'écran demandé (' + sources.length + ' source(s) proposée(s)).');
+      log(who + ' : partage d\'écran demandé (' + sources.length + ' source(s) proposée(s)).');
       emit('screenpick', {
         // 0.32 : la case « son » est de nouveau cochée au départ (si le son n'a pas pu démarrer, Omni relance le partage sans le son) ; décochée après un échec.
         token, audio: audioOk, audioDefault: !audioFailed, audioNote: audioFailed ? 'failed' : '',
@@ -407,7 +430,7 @@ function createShopView(deps) {
       configuredSessions.add(ses);
       // Aucune permission, sauf (pour Discord seulement) le micro, et seulement pour une page https du site de cette boutique.
       const allowMic = Array.isArray(shop.permissions) && shop.permissions.includes('microphone');
-      const allow = (perm, url, types) => (allowMic ? discordAllowed(discordPrefs(), shop, perm, url, types) : false);
+      const allow = (perm, url, types) => (shop.id === 'discord' ? (allowMic ? discordAllowed(discordPrefs(), shop, perm, url, types) : false) : socialAllowed(shop, perm, url, types));
       ses.setPermissionRequestHandler((_wc, perm, cb, details) => cb(allow(perm, details && details.requestingUrl, details && details.mediaTypes)));
       if (ses.setPermissionCheckHandler) ses.setPermissionCheckHandler((_wc, perm, origin, details) => allow(perm, (details && details.requestingUrl) || origin, details && details.mediaType ? [details.mediaType] : null));
       // Partage d'écran : seulement pour une boutique qui le demande dans sa définition (Discord) ; la page ne choisit jamais la source elle-même.
@@ -421,7 +444,7 @@ function createShopView(deps) {
     // Discord seulement : petit script de démarrage (taille de fenêtre vue par la page, mesures du partage d'écran) : voir discord-preload.js.
     // Il n'ouvre aucun accès à l'application : il ne fait qu'exécuter du code dans la page.
     if (id === 'discord' && d.discordPreload) prefsWeb.preload = d.discordPreload;
-    if (id === 'discord') prefsWeb.backgroundThrottling = false;   // 0.34 : Discord garde son micro et ses appels vivants quand Omni est réduit dans la zone de notification
+    if (id === 'discord' || id === 'element') prefsWeb.backgroundThrottling = false;   // 0.39 : Element aussi (appels et notifications gardés vivants)
     const view = new d.WebContentsView({ webPreferences: prefsWeb });
     const wc = view.webContents;
     // Bloqueur de publicités et de traqueurs (jamais pour Discord, dont les appels doivent rester intacts) : seulement les requêtes de CETTE vue.
@@ -599,7 +622,7 @@ function createShopView(deps) {
     }
     setBounds(r);
     // Discord : la page reprend le focus quand elle revient (après la fenêtre de choix du partage d'écran, par exemple).
-    if (id === 'discord' && (!wasAttached || wasParked)) { try { if (typeof entry.view.webContents.focus === 'function') entry.view.webContents.focus(); } catch (e) { /* sans gravité */ } }
+    if (hasScreen(id) && (!wasAttached || wasParked)) { try { if (typeof entry.view.webContents.focus === 'function') entry.view.webContents.focus(); } catch (e) { /* sans gravité */ } }
     const q = String(query == null ? '' : query).trim();
     const go = pageUrl && shops.pageAllowed(id, pageUrl) ? String(pageUrl) : '';
     if (!entry.loaded || q || go) {
@@ -609,6 +632,9 @@ function createShopView(deps) {
     push();
     return { ok: true, info: snapshot() };
   }
+
+  // Cette page peut-elle partager l'écran (Discord, Element) ? Alors la fenêtre de choix d'Omni passe par-dessus, et la page est « garée » le temps du choix.
+  function hasScreen(id) { const x = id && shops.findShop(id); return !!(x && Array.isArray(x.permissions) && x.permissions.includes('screen')); }
 
   // Charge une adresse dans la vue.
   function load(entry, id, url) {
@@ -635,7 +661,7 @@ function createShopView(deps) {
   }
   function hide() {
     const entry = current && views.get(current);
-    if (entry && current === 'discord' && pick && !pick.chosen) { park(entry); return { ok: true, parked: true }; }
+    if (entry && hasScreen(current) && pick && !pick.chosen) { park(entry); return { ok: true, parked: true }; }
     parked = false;
     detach();
     return { ok: true };
@@ -747,4 +773,4 @@ function createShopView(deps) {
   return { show, setBounds, hide, nav, destroy, flushAll, snapshot, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
 }
 
-module.exports = { createShopView, browserAgent, cleanRect, isHttps, sameSite, discordPageKind, describeDiag, describePageLog, PAGE_SIZE_FIX_JS, TOKEN_PRESENT_JS, micAllowed, discordAllowed, NAV_ACTIONS };
+module.exports = { createShopView, browserAgent, cleanRect, isHttps, sameSite, discordPageKind, describeDiag, describePageLog, PAGE_SIZE_FIX_JS, TOKEN_PRESENT_JS, micAllowed, discordAllowed, socialAllowed, siteAllowed, NAV_ACTIONS };

@@ -1,10 +1,10 @@
-OMNI GAMING 0.38.2 – VERSION LINUX (AppImage)
+OMNI GAMING 0.39.0 – VERSION LINUX (AppImage)
 =============================================
 
 Omni Gaming existe sous Linux sous la forme d'un seul fichier, une AppImage, publiée sur la page « Releases » du projet sur GitHub avec la
 version Windows et LE MÊME NUMÉRO DE VERSION :
 
-  OmniGaming-0.38.2-x86_64.AppImage
+  OmniGaming-0.39.0-x86_64.AppImage
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -17,6 +17,19 @@ L'environnement où le programme est écrit n'a pas Internet pour installer Elec
 sur une vraie distribution avant cette version. Elle est fabriquée par GitHub (sur un PC Linux de GitHub) en même temps que le .exe.
 Plus de 800 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
 précisément ce qu'il reste à essayer. Si quelque chose ne va pas, c'est normal à ce stade : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉS DE LA 0.39.0
+-----------------------
+- Mise à jour : l'AppImage se relance maintenant toute seule après la mise à jour (avant, le nouveau processus s'arrêtait parce que l'ancien n'avait
+  pas encore fini de se fermer : il attend maintenant sa place, jusqu'à 15 secondes). Le raccourci du menu des applications (et donc celui épinglé à
+  la barre des tâches) suit le nouveau nom du fichier ; les anciens noms redirigent vers le fichier actuel par un lien, sans jamais toucher à un vrai
+  fichier. Essayé avec une copie fidèle du comportement d'electron-updater, pas avec une vraie mise à jour : dis-moi si ça marche sur GLF-OS.
+- Un décompte de 3 secondes (avec « Annuler ») précède le redémarrage automatique ; il est désactivable dans Options > Outils.
+- Element : micro, partage d'écran et notifications. Sous Linux, Electron ne sait partager que l'image (pas le son de l'ordinateur), pour Discord comme
+  pour Element. Le micro et le partage d'écran n'ont pas pu être essayés sous Linux ici (GLF-OS : dis-moi ce qui se passe, avec journal.txt).
+- Forcer la fermeture d'un jeu : sous Linux, Omni ferme les processus qui ont le dossier du jeu pour programme (y compris Wine / Proton).
+- Tout le reste de la version (Options en cartes, onglets Aide et Accessibilité, Steam Famille, mode console : Ctrl + F, survol, tri) est identique
+  à celui de Windows : voir LISEZ-MOI.txt.
 
 NOUVEAUTÉS DE LA 0.38.2
 -----------------------

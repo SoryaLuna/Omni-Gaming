@@ -5,6 +5,12 @@
 
 const EXE_RE = /^[A-Za-z0-9_.-]+\.exe$/;
 
+// 0.39.0 : programmes qui ne sont JAMAIS le jeu mais seulement un moyen de le lancer (l'explorateur de fichiers pour les jeux Xbox / Microsoft Store,
+// une console, un launcher). Ils tournent presque toujours : les surveiller faisait croire que la partie ne se terminait jamais (Omni ne revenait pas,
+// et le temps de jeu continuait à grimper).
+const WRAPPER_RE = /^(explorer|cmd|powershell|pwsh|conhost|wscript|cscript|rundll32|mshta|msiexec|start|wt|wsl|steam|steamwebhelper|epicgameslauncher|galaxyclient|upc|ubisoftconnect|eadesktop|origin|battle\.net|xboxpcapp|gamingservices|xboxapp)\.exe$/i;
+const isWrapper = name => WRAPPER_RE.test(String(name || '').split(/[\\/]/).pop());
+
 // Dossiers trop larges pour reconnaître un jeu (ils contiendraient d'autres programmes) : refusés.
 function safeDir(p) {
   const d = String(p || '').trim().replace(/[\\/]+$/, '');
@@ -33,8 +39,10 @@ function safePosixDir(p) {
 function watchTarget(src) {
   if (!src) return null;
   const name = String(src.exe || '').split(/[\\/]/).pop();
-  const exe = EXE_RE.test(name) ? name : '';
-  const dir = safeDir(src.installPath) || (exe && /[\\/]/.test(String(src.exe)) ? safeDir(String(src.exe).replace(/[\\/][^\\/]*$/, '')) : '');
+  const watch = String(src.watchExe || '').split(/[\\/]/).pop();
+  // « watchExe » (0.39.0) : le vrai programme du jeu quand le lancement passe par autre chose (Xbox : explorer.exe).
+  const exe = watch && EXE_RE.test(watch) && !isWrapper(watch) ? watch : (EXE_RE.test(name) && !isWrapper(name) ? name : '');
+  const dir = safeDir(src.installPath) || (exe && !isWrapper(name) && /[\\/]/.test(String(src.exe)) ? safeDir(String(src.exe).replace(/[\\/][^\\/]*$/, '')) : '');
   const appid = src.launcher === 'Steam' && /^\d+$/.test(String(src.externalId || '')) ? String(src.externalId) : '';
   const posixDir = safePosixDir(src.installPath) || (String(src.exe || '').startsWith('/') ? safePosixDir(String(src.exe).replace(/\/[^/]*$/, '')) : '');
   if (!exe && !dir && !appid && !posixDir) return null;
@@ -56,4 +64,4 @@ function inDir(procPath, dir) {
 const HELPER_RE = /^(unins\d*|uninstall|setup|vcredist.*|dxsetup|dotnetfx.*|oalinst|crashreport.*|crashhandler.*|crashpad.*|unitycrashhandler.*|ue4prereq.*|installer|redist.*|beservice.*|easyanticheat.*)\.exe$/i;
 const isHelper = name => HELPER_RE.test(String(name || ''));
 
-module.exports = { EXE_RE, safeDir, safePosixDir, watchTarget, inDir, isHelper };
+module.exports = { EXE_RE, WRAPPER_RE, isWrapper, safeDir, safePosixDir, watchTarget, inDir, isHelper };

@@ -20,7 +20,49 @@ function dataHome(o) {
   return home ? path.join(home, '.local', 'share') : '';
 }
 
-function entryText(execPath, iconPath) {
+// 0.39 : anciens emplacements de l'AppImage (la mise à jour la renomme : OmniGaming-0.38.2-… → OmniGaming-0.39.0-…). On les garde en commentaire dans le raccourci,
+// pour que n'importe quel raccourci ou épingle qui visait un ancien nom retrouve Omni Gaming (lien vers le fichier actuel).
+const HISTORY_KEY = '# OmniAnciensChemins=';
+const MAX_HISTORY = 6;
+
+// Chemin du programme (ligne « Exec= ») d'un raccourci déjà écrit ; vide s'il est illisible.
+function execPathOf(content) {
+  const m = /^Exec=(.*)$/m.exec(String(content || ''));
+  if (!m) return '';
+  const v = m[1].trim();
+  if (v.charAt(0) === '"') {
+    let out = '';
+    for (let i = 1; i < v.length; i++) {
+      const c = v.charAt(i);
+      if (c === '\\' && v.charAt(i + 1) === '\\' && i + 2 < v.length) { out += v.charAt(i + 2); i += 2; continue; }   // « \\" » : barre doublée par l'écriture du fichier, puis caractère protégé
+      if (c === '"') break;
+      out += c;
+    }
+    return out.replace(/%%/g, '%');
+  }
+  return v.split(/\s+/)[0] || '';
+}
+
+function historyOf(content) {
+  const line = String(content || '').split('\n').find(l => l.indexOf(HISTORY_KEY) === 0);
+  if (!line) return [];
+  try {
+    const a = JSON.parse(line.slice(HISTORY_KEY.length));
+    return Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
+  } catch (e) { return []; }
+}
+
+// Un chemin ne devient « ancien emplacement » que s'il est absolu, qu'il finit par « .AppImage » et qu'il n'est pas le fichier actuel.
+function cleanHistory(list, current) {
+  const out = [];
+  for (const p of list) {
+    if (typeof p !== 'string' || !path.isAbsolute(p) || /[\r\n\0]/.test(p) || !/\.appimage$/i.test(p) || p === current || out.includes(p)) continue;
+    out.push(p);
+  }
+  return out.slice(-MAX_HISTORY);
+}
+
+function entryText(execPath, iconPath, history) {
   return [
     '[Desktop Entry]',
     'Type=Application',
@@ -35,6 +77,7 @@ function entryText(execPath, iconPath) {
     'Keywords=jeux;games;steam;epic;gog;launcher;',
     'StartupWMClass=' + APP_ID,
     'StartupNotify=true',
+    ...(history && history.length ? [HISTORY_KEY + JSON.stringify(history)] : []),
     ''
   ].join('\n');
 }
@@ -47,7 +90,7 @@ function plan(o) {
   if (!appImage || !path.isAbsolute(appImage)) return { ok: false, message: 'Pas lancé depuis un fichier AppImage : rien à ajouter au menu.' };
   const dir = path.join(base, 'applications');
   const iconFile = path.join(base, ICON_REL);
-  return { ok: true, dir, file: path.join(dir, DESKTOP_NAME), iconFile, iconDir: path.dirname(iconFile), content: entryText(appImage, iconFile), iconSource: o.iconSource || '' };
+  return { ok: true, dir, file: path.join(dir, DESKTOP_NAME), iconFile, iconDir: path.dirname(iconFile), appImage, content: entryText(appImage, iconFile), iconSource: o.iconSource || '' };
 }
 
 // Chemins seuls (pour retirer l'entrée, même quand on n'est pas lancé depuis une AppImage).
@@ -84,12 +127,39 @@ function apply(p, want, fsx) {
       }
     }
   }
-  if (old !== p.content) {
+  // Anciens emplacements : ceux déjà notés + celui que visait l'ancien raccourci (s'il a changé).
+  const history = p.appImage ? cleanHistory(historyOf(old).concat(execPathOf(old)), p.appImage) : [];
+  const content = p.appImage ? entryText(p.appImage, p.iconFile, history) : p.content;
+  if (old !== content) {
     x.mkdirSync(p.dir, { recursive: true });
-    x.writeFileSync(p.file, p.content, { mode: 0o644 });
+    x.writeFileSync(p.file, content, { mode: 0o644 });
     changed = true;
   }
-  return { changed };
+  const linked = p.appImage ? linkOldPaths(history, p.appImage, x) : [];
+  return { changed, linked };
 }
 
-module.exports = { APP_ID, DESKTOP_NAME, ICON_REL, dataHome, entryText, plan, paths, apply };
+// Pour chaque ancien emplacement qui n'existe plus : un lien vers l'AppImage actuelle (un raccourci épinglé sur l'ancien nom continue de marcher).
+// On ne touche jamais à un vrai fichier ; un lien cassé ou qui vise ailleurs est refait ; aucune erreur ne sort d'ici (un raccourci en moins ne gêne pas le démarrage).
+function linkOldPaths(history, appImage, x) {
+  const done = [];
+  if (typeof x.lstatSync !== 'function' || typeof x.symlinkSync !== 'function' || !x.existsSync(appImage)) return done;
+  for (const old of history) {
+    try {
+      let st = null;
+      try { st = x.lstatSync(old); } catch (e) { st = null; }
+      if (st) {
+        if (!st.isSymbolicLink()) continue;
+        let target = '';
+        try { target = x.readlinkSync(old); } catch (e) { target = ''; }
+        if (target === appImage) continue;
+        x.unlinkSync(old);
+      } else if (!x.existsSync(path.dirname(old))) continue;
+      x.symlinkSync(appImage, old);
+      done.push(old);
+    } catch (e) { /* dossier en lecture seule, etc. : tant pis */ }
+  }
+  return done;
+}
+
+module.exports = { APP_ID, DESKTOP_NAME, ICON_REL, HISTORY_KEY, dataHome, entryText, execPathOf, historyOf, cleanHistory, linkOldPaths, plan, paths, apply };

@@ -27,6 +27,7 @@ function createGameWindow(opts) {
   let timer = null;
   let checkTimer = null;
   let sawRunning = false;
+  let notedUnknown = false;
   let seen = new Set();
 
   const alive = w => { try { return !!w && !w.isDestroyed(); } catch (e) { return false; } };
@@ -111,6 +112,7 @@ function createGameWindow(opts) {
     if (!enabled()) return;
     if (info && info.tracked === false) { log('Fenêtre : ce jeu n\'est pas suivi (programme et dossier inconnus) : Omni reste où il est.'); return; }
     session = true;
+    notedUnknown = false;
     clearT(timer);
     timer = unref(setT(() => { timer = null; sendBack('délai après le lancement'); }, afterMs));
   }
@@ -127,6 +129,9 @@ function createGameWindow(opts) {
     seen = new Set(running.map(r => r.id));
     if (!cur.length) {
       if (sawRunning && (session || minimizedByUs)) bringBack('fin de la partie');
+      // 0.39.0 : le jeu n'a jamais été reconnu : Omni ne sait pas quand il se termine. On ne le ramène PAS devant (il pourrait recouvrir un jeu en cours),
+      // mais le journal le dit clairement pour qu'on puisse comprendre (« Fenêtre : … » + « Temps de jeu : … n'a pas démarré »).
+      else if (!sawRunning && minimizedByUs && !notedUnknown) { notedUnknown = true; log('Fenêtre : le jeu n\'a pas été reconnu (voir « Temps de jeu » plus haut) : Omni reste réduit, il ne sait pas quand la partie se termine. Clique sur son icône dans la barre des tâches pour le rouvrir.'); }
       sawRunning = false;
       session = false;
       keptVisible = false;

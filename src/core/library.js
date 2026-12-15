@@ -85,7 +85,7 @@ function findGame(lib, query) {
   return lib.games.find(g => g.key === query.key) || null;
 }
 
-const SOURCE_FIELDS = ['installed', 'hours', 'lastPlayed', 'installPath', 'exe', 'args', 'launchUri', 'installUri', 'storeUrl', 'legendaryApp', 'achievements', 'acquiredAt', 'updateAvailable'];
+const SOURCE_FIELDS = ['installed', 'hours', 'lastPlayed', 'installPath', 'exe', 'args', 'launchUri', 'watchExe', 'installUri', 'storeUrl', 'legendaryApp', 'achievements', 'acquiredAt', 'updateAvailable'];
 // Provenance du jeu (Steam Famille…) : origin = 'owned' | 'family', ownerId = compte propriétaire. Un choix fait à la main dans la fiche (originManual) n'est jamais écrasé.
 const ORIGIN_FIELDS = ['origin', 'ownerId'];
 const STORE_HOSTS = ['store.steampowered.com', 'store.epicgames.com', 'www.gog.com'];

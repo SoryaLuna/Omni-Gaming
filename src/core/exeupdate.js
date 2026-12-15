@@ -63,7 +63,14 @@ class ExeUpdater {
     this.downloading = false;
     this.installing = false;
     this.installAfter = false;   // « Télécharger et installer » : installer dès que le téléchargement est vérifié
-    this.installDelayMs = deps.installDelayMs == null ? 1200 : deps.installDelayMs;   // laisse le temps d'afficher « Vérification terminée »
+    // 0.39 : redémarrage automatique avec un décompte visible (3 s) ; « Annuler » l'arrête, et la mise à jour s'installe alors à la fermeture d'Omni Gaming.
+    this.restartMs = deps.restartMs != null ? deps.restartMs : (deps.installDelayMs != null ? deps.installDelayMs : 3000);
+    this.getAutoRestart = deps.getAutoRestart || (() => false);     // réglage « redémarrer tout seul » (main.js : activé par défaut)
+    this.canAutoRestart = deps.canAutoRestart || (() => true);      // main.js : pas pendant une partie, pas fenêtre cachée ou réduite
+    this.onAppImageMoved = deps.onAppImageMoved || (() => {});      // Linux : l'AppImage vient d'être remplacée (nouveau nom) : mettre le raccourci à jour tout de suite
+    this.restartAt = 0;           // quand le redémarrage automatique aura lieu (0 : rien de prévu)
+    this.restartCancelled = '';   // version pour laquelle l'utilisateur a annulé le décompte
+    this._restartTimer = null;
     this._wired = false;
   }
 
@@ -117,20 +124,29 @@ class ExeUpdater {
         this.progress = 100;
         this.speed = 0;
         this.log('Omni Gaming : version ' + v + ' téléchargée et vérifiée ; elle s\'installe à la fermeture d\'Omni Gaming (ou tout de suite avec « Redémarrer et installer »).');
-        if (this.notified !== v) {
-          this.notified = v;
-          try { this.onReady(v); } catch (e) { /* une notification qui échoue ne doit rien arrêter */ }
-        }
-        // « Télécharger et installer » : le fichier est vérifié, on installe (après un court instant pour que la fenêtre l'affiche).
+        // « Télécharger et installer » : le fichier est vérifié, le décompte de redémarrage démarre. Sans cette demande, il démarre quand même
+        // si le réglage le permet et que ce n'est pas le bon moment pour rien déranger (partie en cours, fenêtre cachée…) : sinon, installation à la fermeture.
         if (this.installAfter) {
           this.installAfter = false;
-          const go = () => { this.installNow(); };
-          if (this.installDelayMs > 0) setTimeout(go, this.installDelayMs); else go();
+          this.scheduleRestart(true);
+        } else if (this.restartCancelled !== v && this.getAutoRestart() && this.canAutoRestart()) {
+          this.scheduleRestart(false);
+        }
+        // Notification du système (une fois par version) seulement si l'installation n'est pas déjà en route : sinon le décompte à l'écran suffit.
+        if (this.notified !== v && !this.restartAt && !this.installing) {
+          this.notified = v;
+          try { this.onReady(v); } catch (e) { /* une notification qui échoue ne doit rien arrêter */ }
         }
       }
       this.onChange();
     });
+    // Linux : electron-updater remplace l'AppImage (nom avec le nouveau numéro) juste avant de la relancer. On met le raccourci à jour tout de suite,
+    // sans attendre le premier démarrage de la nouvelle version : un raccourci épinglé qui visait l'ancien nom ne reste pas cassé.
+    on('appimage-filename-updated', dest => {
+      try { this.onAppImageMoved(String(dest || '')); } catch (e) { /* le raccourci sera refait au prochain démarrage */ }
+    });
     on('error', e => {
+      this.clearRestart();
       this.lastError = (this.downloading ? 'téléchargement impossible (' : 'vérification impossible (') + shortError(e) + ')';
       this.downloading = false;
       this.installAfter = false;
@@ -155,7 +171,8 @@ class ExeUpdater {
       mode: this.mode, kind: this.kind(), supported: this.supported(), feed: this.supported(), installed: this.installed,
       checked: this.checked, checkedAt: this.checkedAt, available: this.available && compareVersions(this.available, this.installed) > 0 ? this.available : null,
       notes: this.notes, pending: this.pendingVersion, auto: !!this.getAuto(), busy: this.busy, lastError: this.lastError, progress: this.progress,
-      phase: this.phase(), transferred: this.transferred, total: this.total, speed: this.speed, installAfter: this.installAfter
+      phase: this.phase(), transferred: this.transferred, total: this.total, speed: this.speed, installAfter: this.installAfter,
+      restartIn: this.restartAt ? Math.max(0, this.restartAt - this.now()) : 0, autoRestart: !!this.getAutoRestart()
     };
   }
 
@@ -197,7 +214,7 @@ class ExeUpdater {
     if (!this.available) return { ok: false, message: 'Aucune nouvelle version à télécharger.' };
     const install = !!(opts && opts.install);
     if (this.pendingVersion === this.available) {
-      if (install) return this.installNow();
+      if (install) { this.scheduleRestart(true); return { ok: true, message: this.restartAt ? 'Omni Gaming redémarre dans quelques secondes pour installer la version ' + this.available + '.' : 'Installation en cours : Omni Gaming va redémarrer.' }; }
       return { ok: true, message: 'La version ' + this.available + ' est déjà téléchargée : elle s\'installera quand tu fermeras Omni Gaming.' };
     }
     if (install) this.installAfter = true;
@@ -247,11 +264,39 @@ class ExeUpdater {
     return this.snapshot();
   }
 
+  // Décompte avant le redémarrage (visible dans la fenêtre d'annonce). force : l'utilisateur l'a demandé (« Télécharger et installer ») ; sinon c'est le redémarrage automatique.
+  scheduleRestart(force) {
+    if (!this.supported() || !this.pendingVersion) return false;
+    this.clearRestart(true);
+    if (this.restartMs <= 0) { this.installNow(); return true; }
+    this.restartAt = this.now() + this.restartMs;
+    this.log('Omni Gaming : redémarrage dans ' + Math.round(this.restartMs / 1000) + ' s pour installer la version ' + this.pendingVersion + (force ? ' (demandé).' : ' (automatique, annulable).'));
+    this._restartTimer = setTimeout(() => { this._restartTimer = null; this.restartAt = 0; this.installNow(); }, this.restartMs);
+    if (this._restartTimer && this._restartTimer.unref) this._restartTimer.unref();
+    this.onChange();
+    return true;
+  }
+  clearRestart(silent) {
+    if (this._restartTimer) { clearTimeout(this._restartTimer); this._restartTimer = null; }
+    const had = this.restartAt > 0;
+    this.restartAt = 0;
+    if (had && !silent) this.onChange();
+    return had;
+  }
+  // « Annuler » pendant le décompte : plus de redémarrage automatique pour cette version ; elle s'installera à la fermeture d'Omni Gaming.
+  cancelRestart() {
+    const had = this.clearRestart(true);
+    this.restartCancelled = this.pendingVersion || this.available || '';
+    this.onChange();
+    return { ok: true, message: had ? 'Redémarrage annulé : la mise à jour s\'installera quand tu fermeras Omni Gaming.' : 'Aucun redémarrage n\'était prévu.' };
+  }
+
   // « Redémarrer et installer » : seulement quand une version est téléchargée. Installation silencieuse, puis Omni Gaming se relance.
   // (Pendant l'installation elle-même, Windows ne donne aucune mesure : la fenêtre affiche une barre « en cours », pas un pourcentage.)
   installNow() {
     if (!this.supported() || !this.pendingVersion) return { ok: false, message: 'Aucune mise à jour n\'est prête à s\'installer.' };
     try {
+      this.clearRestart(true);
       this.log('Omni Gaming : installation de la version ' + this.pendingVersion + ' et redémarrage.');
       this.installing = true;
       this.onChange();

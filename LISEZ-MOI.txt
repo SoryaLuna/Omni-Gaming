@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 0.38.2
+﻿﻿OMNI GAMING – version 0.39.0
 ============================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -8,6 +8,57 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+
+
+NOUVEAUTÉS DE LA 0.39.0
+-----------------------
+Mot d'ordre : l'ergonomie. Windows et Linux : même numéro de version.
+OPTIONS
+- Les réglages sont rangés en cartes sur plusieurs colonnes : sur un écran
+  Full HD, rien à faire défiler (sauf l'onglet « Aide », qui a beaucoup de
+  texte). Une barre « Rechercher un réglage » filtre les cartes.
+- Nouvel onglet « Aide » : premiers pas, légende des petites icônes, lancer et
+  installer, mode console, questions fréquentes. Le petit « ? » à côté de
+  « Passer en mode console » y mène directement.
+- Les thèmes s'essaient en les survolant ; les tailles d'interface ont un
+  bouton « Voir en direct (5 s) ».
+ACCESSIBILITÉ (Options > Accessibilité)
+- Police lisible ou OpenDyslexic (si elle est installée sur le système),
+  espacement du texte, grandes zones à cliquer.
+- Daltonisme (protanopie, deutéranopie, tritanopie), achromatopsie (niveaux
+  de gris + lettre du launcher dans les ronds de couleur), contraste
+  renforcé, contour de sélection épais, animations réduites.
+BIBLIOTHÈQUE
+- Panorama : bouton « Fiche du jeu » et grandes images bien plus rapides.
+- Les affichages « Icône » et « Liste » sont supprimés : tu passes
+  automatiquement à « Jaquettes » (Icône) ou « Panorama » (Liste).
+- « Lancés récemment » : les jeux installés d'abord. Trophée d'or à 100 %.
+- Steam Famille : les jeux partagés par ta famille sont lus avec ta connexion
+  Steam et marqués « Steam famille - Nom du propriétaire » (désactivable :
+  Options > Général). Pas essayé avec un vrai compte Steam.
+JEUX
+- Bandeau « … est en cours » + bouton « Forcer la fermeture » (bureau et
+  console) pour un jeu qui ne se ferme pas bien.
+- Forza Horizon (Microsoft Store) : Omni revient devant à la fermeture du jeu
+  (il surveille le vrai programme du jeu, pas explorer.exe). Prise en compte à
+  la prochaine synchronisation.
+- Sauvegardes de jeux : dossiers datés « 2026-12-15 14h30m05s ».
+- Battle.net « pas connecté » : diagnostic ajouté au journal seulement (pas de
+  correction possible sans essai sur un vrai compte).
+MISES À JOUR
+- Redémarrage automatique avec un décompte de 3 secondes (bouton « Annuler »),
+  désactivable (Options > Outils).
+- Linux : l'AppImage se relance après la mise à jour, et le raccourci épinglé à
+  la barre des tâches suit le nouveau fichier.
+MODE CONSOLE
+- Ctrl + F ouvre la recherche ; la souris met en surbrillance ce qu'elle
+  survole ; bouton « Trier » comme sur le bureau. Le reste n'a pas bougé.
+ELEMENT
+- Micro (sans caméra), partage d'écran et notifications, comme Discord. Le son
+  de l'ordinateur n'est partageable que sous Windows (limite d'Electron).
+PAS FAIT : les langues (abandonné pour cette version) ; l'optimisation de la
+mémoire (seulement un plan, aucun code changé) ; les appels P2P entre
+utilisateurs (projet à part, après la 1.0).
 
 
 NOUVEAUTÉS DE LA 0.38.2

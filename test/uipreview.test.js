@@ -55,8 +55,11 @@ test('phrase sous la miniature : le choix, son pourcentage, « choix actuel » p
   assert.match(UP.caption('Auto', l, true), /choix actuel/);
 });
 
-test('Options : la page charge le module, l\'ancien aperçu « souris immobile » et son appel au programme principal ont disparu', () => {
+test('Options : la page charge le module ; l\'ancien aperçu « souris immobile » a disparu (0.39 : l\'aperçu ne part plus que du bouton « Voir en direct »)', () => {
   const root = path.join(__dirname, '..', 'src');
   assert.ok(/shared\/uipreview\.js/.test(fs.readFileSync(path.join(root, 'renderer', 'index.html'), 'utf8')));
-  for (const f of ['main.js', 'preload.js', path.join('renderer', 'app.js')]) assert.ok(!/previewUiScale/.test(fs.readFileSync(path.join(root, f), 'utf8')), f);
+  const app = fs.readFileSync(path.join(root, 'renderer', 'app.js'), 'utf8');
+  assert.strictEqual((app.match(/previewUiScale/g) || []).length, 1, 'un seul appel, dans le clic du bouton');
+  assert.ok(/onclick: async \(\) => \{ const r = await call\('previewUiScale', v\)/.test(app), 'l\'aperçu part du clic');
+  assert.ok(!/mousemove[^\n]*previewUiScale|previewUiScale[^\n]*mousemove/.test(app), 'pas de déclenchement au survol');
 });

@@ -94,7 +94,9 @@ test('Battle.net : connecté, déconnecté, réponse inattendue', async () => {
   const st = await ok.acct.status();
   assert.deepStrictEqual([st.loggedIn, st.count], [true, 3]);
   assert.strictEqual(ok.f.calls[0].partition, 'persist:shop-battlenet');
-  assert.ok(ok.logs.length === 0, 'la vérification d\'état est silencieuse');
+  assert.ok(ok.logs.length === 1 && /Connexion Battle\.net : connecté/.test(ok.logs[0]), 'la vérification d\'état ne note que l\'état (0.39.0), une seule fois : ' + ok.logs.join('|'));
+  await ok.acct.status();
+  assert.strictEqual(ok.logs.length, 1, 'inchangé : pas de nouvelle ligne');
   const r = await ok.acct.fetchOwned();
   assert.strictEqual(r.games.length, 3);
   assert.ok(ok.logs.some(l => /HTTP 200/.test(l)) && ok.logs.some(l => /champs reçus : games\[6\], subs\[0\] → 3 jeu/.test(l)), ok.logs.join('|'));

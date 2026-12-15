@@ -273,7 +273,10 @@ function parseMicrosoftGameConfig(text) {
   display = cleanTitle(display);
   if (/^ms-resource:/i.test(display)) display = '';
   const appId = (/<Executable\b[^>]*\bId="([^"]+)"/i.exec(t) || [])[1] || 'Game';
-  return { identity: name, title: display, appId };
+  // 0.39.0 : le programme du jeu (« ForzaHorizon5.exe ») : c'est lui qu'Omni surveille pour savoir quand la partie se termine
+  // (le lancement passe par « explorer.exe », qui tourne toujours et ne prouve rien).
+  const exeFile = String((/<Executable\b[^>]*\bName="([^"]+)"/i.exec(t) || [])[1] || '').split(/[\\/]/).pop();
+  return { identity: name, title: display, appId, exeName: /^[A-Za-z0-9_. -]+\.exe$/i.test(exeFile) ? exeFile : '' };
 }
 
 // ---------- EA et Rockstar : entrées du registre ----------
@@ -538,6 +541,7 @@ async function scanWindows(deps) {
         game.args = 'shell:AppsFolder\\' + pkg.PackageFamilyName + '!' + f.info.appId;
         launchable++;
       }
+      if (f.info.exeName) game.watchExe = f.info.exeName;
       games.push(game);
     }
     out.launchers.Xbox = { ok: true, games };

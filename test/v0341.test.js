@@ -111,8 +111,9 @@ test('0.34.1 : le jeton de la session donne tout de suite les heures de jeu du c
   assert.ok(res.ok, res.message);
   assert.strictEqual(res.ownedBy, 'connexion');
   assert.strictEqual(res.ownedCount, 3);
-  assert.strictEqual(urls.length, 1);
-  const u = new URL(urls[0]);
+  const owned = urls.filter(x => !/IFamilyGroupsService/.test(x));   // 0.39 : la Steam Famille a sa propre demande, après celle-ci
+  assert.strictEqual(owned.length, 1);
+  const u = new URL(owned[0]);
   assert.ok(/IPlayerService\/GetOwnedGames\/v1/.test(u.pathname));
   assert.strictEqual(u.searchParams.get('access_token'), token, 'le jeton de la session est envoyé à l\'API de Steam');
   assert.strictEqual(u.searchParams.get('steamid'), ID);

@@ -22,6 +22,7 @@ const palette = require('../shared/palette');
 const syncReport = require('../shared/syncreport');
 const filterCore = require('../shared/filter');
 const playsession = require('./playsession');
+const a11y = require('../shared/a11y');
 const steamlocal = require('./steamlocal');
 const discord = require('./discord');
 
@@ -74,8 +75,9 @@ function noteStoreImages(g, data) {
 }
 const STORE_IMAGES_COOLDOWN_MS = 10 * 60 * 1000;   // une fiche qui n'a pas répondu (erreur, limite de Steam) n'est pas redemandée avant 10 minutes
 
-const VIEW_MODES = ['jaquettes', 'icones', 'liste', 'details'];   // façons d'afficher la bibliothèque (comme l'explorateur de fichiers)
-const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '' };
+const VIEW_MODES = ['jaquettes', 'details'];   // façons d'afficher la bibliothèque : jaquettes ou Panorama (0.39 : « Icônes » et « Liste » ont été retirés)
+const LEGACY_VIEW_MODES = { icones: 'jaquettes', liste: 'details' };   // anciens réglages : ils retombent sur la vue la plus proche
+const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '' };
 const STICK_MODES = ['normal', 'inverted', 'off'];
 const GLYPH_CHOICES = ['auto', 'xbox', 'playstation', 'nintendo'];
 const SYNC_EVERY = [0, 15, 30, 60, 120, 240, 480];   // minutes ; 0 = jamais (en dehors du démarrage)
@@ -112,6 +114,7 @@ class Service {
     this.disks = deps.disks || null; // { list: async () => [disques] } : voir core/disks.js
     this.isProcessRunning = deps.isProcessRunning || null; // async (nom.exe) => booléen ; lecture seule
     this.isPathRunning = deps.isPathRunning || null;       // async (dossier) => booléen : un programme de ce dossier tourne-t-il ? lecture seule
+    this.killGame = deps.killGame || null;                  // 0.39.0 : async (cible) => { ok, killed, message } : ferme les programmes du jeu (seulement à la demande)
     this.isSteamAppRunning = deps.isSteamAppRunning || null;   // 0.38.2 : async (numéro Steam) => booléen : ce jeu Steam tourne-t-il ? lecture seule
     this.running = new Map();                              // jeux lancés d'ici et en cours : id -> { id, title, launcher, state: 'starting' | 'running' }
     this.trackEntries = new Map();                         // suivi du temps de jeu en cours : clé -> { id, stop } (stop : « le jeu est fermé », demandé à la main)
@@ -185,6 +188,8 @@ class Service {
     if (!uiscale.PREF_IDS.includes(this.settings.uiScale)) this.settings.uiScale = DEFAULT_SETTINGS.uiScale;
     if (!['compact', 'normal', 'large'].includes(this.settings.gridDensity)) this.settings.gridDensity = DEFAULT_SETTINGS.gridDensity;
     this.settings.userCats = filterCore.cleanUserCats(this.settings.userCats);
+    this.settings.a11y = a11y.clean(this.settings.a11y);   // 0.39 : accessibilité (police, espacement, daltonisme, contraste…)
+    if (LEGACY_VIEW_MODES[this.settings.viewMode]) this.settings.viewMode = LEGACY_VIEW_MODES[this.settings.viewMode];
     if (!VIEW_MODES.includes(this.settings.viewMode)) this.settings.viewMode = DEFAULT_SETTINGS.viewMode;
     this.settings.consoleAutoStart = this.settings.consoleAutoStart === true;
     this.settings.minimizeOnLaunch = this.settings.minimizeOnLaunch !== false;
@@ -242,6 +247,7 @@ class Service {
     else if (!validTheme(s.theme, s.themeExtras)) s.theme = DEFAULT_SETTINGS.theme;   // le thème choisi vient d'être supprimé
     if (p.customTheme && typeof p.customTheme === 'object') s.customTheme = palette.normalizeCustom(Object.assign({}, s.customTheme, p.customTheme));
     if (typeof p.themeDots === 'boolean') s.themeDots = p.themeDots;
+    if (p.a11y && typeof p.a11y === 'object') s.a11y = a11y.clean(Object.assign({}, s.a11y, p.a11y));   // 0.39 : accessibilité
     for (const k of ['steamApiKey', 'steamId', 'steamDir']) {
       if (typeof p[k] === 'string') s[k] = p[k].trim();
     }
@@ -269,13 +275,15 @@ class Service {
     if (typeof p.vsyncOff === 'boolean') s.vsyncOff = p.vsyncOff;
     if (typeof p.electronAutoUpdate === 'boolean') s.electronAutoUpdate = p.electronAutoUpdate;
     if (typeof p.appAutoUpdate === 'boolean') s.appAutoUpdate = p.appAutoUpdate;
+    if (typeof p.appAutoRestart === 'boolean') s.appAutoRestart = p.appAutoRestart;
+    if (typeof p.steamFamilyShared === 'boolean') s.steamFamilyShared = p.steamFamilyShared;   // 0.39 : lire aussi les jeux partagés par la Steam Famille   // 0.39 : redémarrage automatique (décompte de 3 s) après le téléchargement
     if (typeof p.appUpdateEvery === 'string' && Object.prototype.hasOwnProperty.call(updateSchedule.EVERY, p.appUpdateEvery)) s.appUpdateEvery = p.appUpdateEvery;
     if (typeof p.appUpdateAtStart === 'boolean') s.appUpdateAtStart = p.appUpdateAtStart;
     if (Number.isFinite(Number(p.appUpdateLastCheck)) && Number(p.appUpdateLastCheck) >= 0) s.appUpdateLastCheck = Math.round(Number(p.appUpdateLastCheck));
     if (typeof p.updateFeedUrl === 'string') s.updateFeedUrl = appUpdateCore.cleanFeedUrl(p.updateFeedUrl);   // https seulement ; une adresse refusée efface le champ
     if (typeof p.consoleSound === 'string' && SOUND_LEVELS.includes(p.consoleSound)) s.consoleSound = p.consoleSound;
     if (typeof p.gridDensity === 'string' && ['compact', 'normal', 'large'].includes(p.gridDensity)) s.gridDensity = p.gridDensity;
-    if (typeof p.viewMode === 'string' && VIEW_MODES.includes(p.viewMode)) s.viewMode = p.viewMode;
+    if (typeof p.viewMode === 'string' && VIEW_MODES.includes(LEGACY_VIEW_MODES[p.viewMode] || p.viewMode)) s.viewMode = LEGACY_VIEW_MODES[p.viewMode] || p.viewMode;
     if (Array.isArray(p.userCats)) s.userCats = filterCore.cleanUserCats(p.userCats);
     if (typeof p.modeTransition === 'boolean') s.modeTransition = p.modeTransition;
     if (typeof p.consoleBgBlur === 'boolean') s.consoleBgBlur = p.consoleBgBlur;
@@ -463,7 +471,7 @@ class Service {
           if (Array.isArray(owned.unknown) && owned.unknown.length) {
             const extra = await this._steamUnknownApps(owned.unknown);
             unknownNote = extra.note;
-            if (extra.games.length) { const keep = owned.slice(); keep.push(...extra.games); owned = keep; }
+            if (extra.games.length) { const keep = owned.slice(); keep.push(...extra.games); if (owned.webToken) Object.defineProperty(keep, 'webToken', { value: owned.webToken, enumerable: false }); owned = keep; }
           }
         } catch (e) {
           warnings.push(e.code === 'login'
@@ -538,6 +546,22 @@ class Service {
         }
       }
 
+      // 0.39 : Steam Famille : les jeux partagés par les autres membres du groupe, installés ou non (réglage « steamFamilyShared », activé par défaut).
+      // Lecture prudente : un refus de Steam ne gêne jamais la synchronisation ; on garde seulement les jeux installés reconnus plus haut.
+      let familyNote = '';
+      let familyCount = 0;
+      if (this.settings.steamFamilyShared !== false && me) {
+        try {
+          const fam = await this._steamFamilyShared({ owned, ownedBy, me, L, now });
+          familyNote = fam.note;
+          familyCount = fam.count;
+          if (fam.added) added += fam.added;
+        } catch (e) {
+          this.log('Steam Famille : lecture impossible (' + clipText(e && e.message || 'inconnue') + ').');
+          familyNote = 'Steam Famille : liste partagée non lue (' + clipText(e && e.message || 'erreur') + ') : seuls les jeux installés sont reconnus';
+        }
+      }
+
       // Secours local : les statistiques que Steam garde sur ce PC (dernière partie, temps de jeu), même sans connexion à Steam.
       let localUpdated = 0, localAdded = 0;
       const sids = Object.keys(local.stats || {});
@@ -574,6 +598,8 @@ class Service {
       const parts = [];
       if (owned) parts.push(plural(ownedCount, 'jeu possédé', 'jeux possédés') + (ownedBy === 'connexion' && owned ? (!owned.some(o => o.hours > 0) ? ' (heures de jeu : celles de ce PC)' : ' (heures de jeu : celles de ton compte Steam)') : ''));
       if (unknownNote) parts.push(unknownNote);
+      if (familyCount) parts.push(plural(familyCount, 'jeu de la Steam Famille', 'jeux de la Steam Famille'));
+      if (familyNote) parts.push(familyNote);
       if (installed) parts.push(plural(installedCount, 'jeu installé', 'jeux installés'));
       if (localUpdated || localAdded) parts.push('infos locales de Steam : ' + plural(localUpdated, 'jeu mis à jour', 'jeux mis à jour') + (localAdded ? ', ' + plural(localAdded, 'ajouté', 'ajoutés') : ''));
       return {
@@ -581,6 +607,36 @@ class Service {
         message: 'Steam : ' + parts.join(', ') + ' · ' + plural(added, 'nouveau jeu ajouté', 'nouveaux jeux ajoutés') + '.'
       };
     }
+  }
+
+  // Steam Famille : lit la bibliothèque partagée (voir steam.fetchFamilyShared) et marque chaque jeu « Steam Famille » avec le nom du propriétaire.
+  // Un jeu que tu possèdes aussi n'est jamais marqué famille ; un choix fait à la main dans la fiche (originManual) n'est jamais écrasé.
+  async _steamFamilyShared({ owned, ownedBy, me, L, now }) {
+    const token = owned && owned.webToken ? owned.webToken : '';
+    if (!token) {
+      const why = ownedBy === 'api' ? 'avec une clé API, Steam ne donne pas la liste de la famille : connecte-toi à Steam dans la page « Connexion »' : 'jeton web indisponible cette fois';
+      this.log('Steam Famille : liste partagée non lue (' + why + ').');
+      return { note: owned ? 'Steam Famille : liste complète indisponible (' + why + '), seuls les jeux installés sont reconnus' : '', count: 0, added: 0 };
+    }
+    const fam = await steam.fetchFamilyShared({ accessToken: token, steamId: me, fetchImpl: this.fetchImpl });
+    if (!fam.member) { this.log('Steam Famille : ce compte ne fait partie d\'aucun groupe familial.'); return { note: '', count: 0, added: 0 }; }
+    const ownedIds = new Set((owned || []).map(o => String(o.appid)));
+    let added = 0, count = 0;
+    const owners = new Set(fam.members);
+    for (const a of fam.apps) {
+      if (ownedIds.has(a.appid)) continue;   // tu le possèdes aussi : c'est « à toi »
+      const ownerId = a.owners[0] || '';
+      const known = L.games.flatMap(x => x.sources).find(x => x.launcher === 'Steam' && x.externalId === a.appid);
+      if (known && known.originManual) continue;
+      const inc = Object.assign({ title: a.name, launcher: 'Steam', externalId: a.appid, origin: 'family' }, ownerId ? { ownerId } : {}, steam.coverUrls(a.appid));
+      const r = lib.upsert(L, inc, now);
+      if (r && r.created) added++;
+      count++;
+      for (const id of a.owners) owners.add(id);
+    }
+    if (owners.size) { try { await this._learnPeople(Array.from(owners), this.settings.steamApiKey); } catch (e) { this.log('Steam Famille : noms illisibles (' + clipText(e && e.message || 'inconnue') + ').'); } }
+    this.log('Steam Famille : ' + count + ' jeu(x) partagé(s) par ' + fam.members.length + ' autre(s) membre(s) (' + added + ' nouveau(x) dans la bibliothèque).');
+    return { note: '', count, added };
   }
 
   // Applications possédées que la boutique ne décrit pas (retirées de la vente, masquées…) : on interroge leur fiche une à une (au plus 30, doucement).
@@ -802,7 +858,7 @@ class Service {
       for (const g of L.games) for (const src of g.sources) if (src.launcher === launcher && src.externalId) src.installed = false;
       for (const g of res.games || []) {
         const inc = { title: g.title, launcher, externalId: g.externalId, installed: true, installPath: g.installPath };
-        for (const f of ['launchUri', 'exe', 'args']) if (g[f]) inc[f] = g[f];
+        for (const f of ['launchUri', 'exe', 'args', 'watchExe']) if (g[f]) inc[f] = g[f];
         const u = lib.upsert(L, inc, now);
         if (u && u.created) added++;
       }
@@ -2064,8 +2120,29 @@ class Service {
   _setRunning(g, src, state) {
     const cur = this.running.get(g.id);
     if (cur && cur.state === state) return;
-    this.running.set(g.id, { id: g.id, title: g.title, launcher: src.launcher, state, startedAt: cur ? cur.startedAt : this.now() });
+    this.running.set(g.id, { id: g.id, title: g.title, launcher: src.launcher, state, startedAt: cur ? cur.startedAt : this.now(), target: playsession.watchTarget(src) });
     this.emit('game', { running: this.runningList() });
+  }
+
+  // 0.39.0 : « Forcer la fermeture » : ferme les programmes du jeu (quand il ne se ferme pas complètement) puis remet le suivi à zéro. Seulement à la
+  // demande de la personne (l'interface demande une confirmation) ; sans id : toutes les parties en cours d'Omni.
+  async forceCloseGame(gameId) {
+    const list = Array.from(this.running.values()).filter(r => !gameId || r.id === gameId);
+    if (!list.length) return { ok: false, message: 'Aucun jeu lancé depuis Omni n\'est en cours.' };
+    if (!this.killGame) return { ok: false, message: 'La fermeture forcée n\'est pas disponible ici.' };
+    let killed = 0;
+    let failed = '';
+    for (const r of list) {
+      try {
+        const res = await this.killGame(r.target || null);
+        killed += res && res.killed ? res.killed : 0;
+        if (res && res.ok === false && res.message) failed = res.message;
+      } catch (e) { failed = 'La fermeture a échoué (' + clipText(e && e.message || 'erreur') + ').'; }
+      this.log('Jeu : fermeture forcée demandée pour « ' + clipText(r.title) + ' » (' + plural(killed, 'programme fermé', 'programmes fermés') + ').');
+    }
+    this.forgetRunning(gameId || '');
+    if (failed && !killed) return { ok: false, message: failed, killed };
+    return { ok: true, killed, message: killed ? plural(killed, 'programme du jeu fermé', 'programmes du jeu fermés') + '.' : 'Plus rien à fermer : le jeu était déjà arrêté.' };
   }
 
   // « Le jeu est fermé » : à la main, quand Omni croit encore qu'un jeu tourne (un petit programme du jeu resté ouvert, par exemple).

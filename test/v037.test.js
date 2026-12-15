@@ -203,19 +203,20 @@ test('0.37 Panorama : « Espace requis » pour un jeu non installé, « Taille s
   assert.match(app, /call\('requiredSpace', g\.id, needSourceIndex\(g\)\)/);
   assert.match(app, /mdWatchSize\(g\);\s+mdWatchNeed\(g\);/);
   const h = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, f))).digest('hex');
-  assert.strictEqual(h('src/renderer/console.js'), '04972c9a91a415d6502cd514e404a29e5e612428');
-  assert.strictEqual(h('src/renderer/console.css'), '88732c7d8e777bc0b1194d5c000a18b994390a44');
+  const lock = require('./console-lock');   // 0.39.0 : le mode console a changé exprès (voir test/console-lock.js)
+  assert.strictEqual(h('src/renderer/console.js'), lock.js);
+  assert.strictEqual(h('src/renderer/console.css'), lock.css);
 });
 
 // ---------- Social : Discord et Element avant « Chat Steam » ----------
 
-test('0.37 Social : Element est une page sociale à session séparée, sans aucune permission ; il passe avant le chat Steam', () => {
+test('0.37 Social : Element est une page sociale à session séparée ; il passe avant le chat Steam (0.39 : micro, partage d\'écran et notifications, jamais la caméra)', () => {
   const shopsCore = require('../src/core/shops');
   assert.deepStrictEqual(shopsCore.SOCIAL.map(x => x.id), ['element', 'soc-steam']);
   const el = shopsCore.findShop('element');
   assert.strictEqual(el.home, 'https://app.element.io/');
   assert.strictEqual(shopsCore.partitionOf('element'), 'persist:shop-element');
-  assert.ok(!el.permissions, 'ni micro, ni caméra, ni partage d\'écran');
+  assert.deepStrictEqual(el.permissions, ['microphone', 'screen', 'notifications'], '0.39 : micro, partage d\'écran, notifications ; pas de caméra');
   assert.ok(el.social, 'pas de bloqueur de publicités sur une page sociale');
   assert.ok(shopsCore.HOSTS.includes('app.element.io'));
   assert.notStrictEqual(shopsCore.partitionOf('element'), shopsCore.partitionOf('discord'), 'sessions séparées');

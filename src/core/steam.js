@@ -198,6 +198,48 @@ async function fetchOwnedGames(opts) {
   }));
 }
 
+// --- Steam Famille (0.39) : la bibliothèque partagée par les autres membres du groupe familial ---
+// Deux appels de l'API officielle, avec le jeton web du compte : IFamilyGroupsService/GetFamilyGroupForUser (le groupe), puis GetSharedLibraryApps (les jeux
+// que les AUTRES membres partagent). Le format n'est documenté nulle part de façon officielle : on lit prudemment, et un refus ne casse jamais la synchronisation.
+// Résultat : { member, groupId, members: [id…], apps: [{ appid, name, owners: [id…] }] }.
+async function fetchFamilyShared(opts) {
+  const { accessToken, steamId, fetchImpl } = opts;
+  if (!accessToken) { const e = new Error('Pas de jeton web : la liste complète de la famille n\'est pas lisible.'); e.code = 'notoken'; throw e; }
+  const call = async (method, params) => {
+    const url = 'https://api.steampowered.com/IFamilyGroupsService/' + method + '/v1/?' + new URLSearchParams(Object.assign({ access_token: accessToken, format: 'json' }, params)).toString();
+    const res = await fetchImpl(url);
+    if (!res.ok) {
+      let eresult = '';
+      try { const h = res.headers && typeof res.headers.get === 'function' ? String(res.headers.get('x-eresult') || '') : ''; if (/^\d{1,3}$/.test(h)) eresult = h; } catch (e) { /* en-tête absent */ }
+      const err = new Error('Steam a refusé la demande (HTTP ' + res.status + (eresult ? ', code ' + eresult : '') + ')');
+      err.status = res.status;
+      if (eresult) err.eresult = eresult;
+      throw err;
+    }
+    const body = await res.json();
+    return (body && body.response) || {};
+  };
+  const grp = await call('GetFamilyGroupForUser', { steamid: steamId });
+  const groupId = String(grp.family_groupid || (grp.family_group && grp.family_group.familyid) || '');
+  if (grp.is_not_member_of_any_group || !/^\d+$/.test(groupId) || groupId === '0') return { member: false, groupId: '', members: [], apps: [] };
+  const rawMembers = (grp.family_group && Array.isArray(grp.family_group.members)) ? grp.family_group.members : [];
+  const members = rawMembers.map(m => String(m && m.steamid || '')).filter(id => /^\d{17}$/.test(id) && id !== String(steamId));
+  const shared = await call('GetSharedLibraryApps', { family_groupid: groupId, include_own: 'false', include_excluded: 'false', include_free: 'false', language: 'french', steamid: steamId });
+  const list = Array.isArray(shared.apps) ? shared.apps : [];
+  const apps = [];
+  const seen = new Set();
+  for (const a of list) {
+    const appid = a && a.appid != null ? String(a.appid) : '';
+    if (!/^\d+$/.test(appid) || seen.has(appid)) continue;
+    seen.add(appid);
+    const owners = (Array.isArray(a.owner_steamids) ? a.owner_steamids : []).map(String).filter(id => /^\d{17}$/.test(id) && id !== String(steamId));
+    const name = typeof a.name === 'string' ? a.name.trim() : '';
+    if (!name) continue;
+    apps.push({ appid, name, owners });
+  }
+  return { member: true, groupId, members, apps };
+}
+
 // --- Jeux possédés via une session Steam connectée (aucune clé API) ---
 
 function decodeXml(s) {
@@ -410,9 +452,19 @@ async function fetchAchievementsProgress(opts) {
   const { accessToken, steamId, appids, fetchImpl, language } = opts;
   const ids = Array.from(new Set((appids || []).map(String).filter(x => /^\d+$/.test(x)))).slice(0, PROGRESS_BATCH);
   if (!accessToken || !/^\d{17}$/.test(String(steamId || '')) || !ids.length) throw new Error('paramètres de progression incomplets');
-  const q = new URLSearchParams({ access_token: accessToken, steamid: steamId, language: language || 'french', include_unvetted_apps: 'true', format: 'json' });
-  ids.forEach((id, i) => q.append('appids[' + i + ']', id));
-  const res = await fetchImpl('https://api.steampowered.com/IPlayerService/GetAchievementsProgress/v1/?' + q.toString());
+  // 0.39.0 : cette méthode de l'API n'accepte QUE « POST » (en « GET », Steam répond HTTP 405 : constaté sur les rapports des testeurs).
+  // Forme officielle : le jeton dans l'adresse, le reste dans « input_json » (corps de formulaire). Si Steam refuse cette forme (400),
+  // on essaie une fois les champs à plat (steamid=…&appids[0]=…).
+  const url = 'https://api.steampowered.com/IPlayerService/GetAchievementsProgress/v1/?' + new URLSearchParams({ access_token: accessToken, format: 'json' }).toString();
+  const post = body => fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8' }, body: body.toString() });
+  const lang = language || 'french';
+  let res = await post(new URLSearchParams({ input_json: JSON.stringify({ steamid: String(steamId), language: lang, appids: ids.map(Number), include_unvetted_apps: true }) }));
+  if (!res.ok && res.status === 400) {
+    const flat = new URLSearchParams({ steamid: String(steamId), language: lang, include_unvetted_apps: 'true' });
+    ids.forEach((id, i) => flat.append('appids[' + i + ']', id));
+    const res2 = await post(flat);
+    if (res2.ok) res = res2;
+  }
   if (!res.ok) throw await describeApiRefusal(res, accessToken, 'la progression des succès');
   const body = await res.json();
   const resp = body && body.response;
@@ -853,6 +905,8 @@ async function fetchOwnedFromSession(session, steamId, log, fetchImpl, opts) {
     try {
       const games = await fetchOwnedGames({ accessToken: token, steamId: steamIdFromToken(token) || steamId, fetchImpl });
       say('Steam (session) : ' + games.length + ' jeux reçus par l\'API avec le jeton (heures de jeu du compte comprises)');
+      // 0.39 : le jeton accepté sert aussi à lire la bibliothèque partagée de la famille ; il reste en mémoire (propriété cachée), jamais écrit ni journalisé.
+      Object.defineProperty(games, 'webToken', { value: token, enumerable: false });
       return games;
     } catch (e) {
       say('Steam (session) : API avec le jeton refusée -> ' + String(e.message || e).replace(/access_token=[^&\s]+/gi, 'access_token=…') + (e.status ? ' (HTTP ' + e.status + (e.eresult ? ', code Steam ' + e.eresult : '') + ')' : '') + ' (' + describeToken(token) + ')');
@@ -1214,5 +1268,5 @@ module.exports = { updatePending, tokenFromCookie, cookieTokens, describeToken, 
   parseStorageBytes, fetchStoreRequirements, readDownloads, downloadFromManifest,
   parseProfileGamesXml, parseGamesPage, fetchOwnedFromSession, steamIdFromCookie, steamIdFromToken, cookieTokenExpiry, tokenFromText, tokenInfo, parseOwnedApps, fetchOwnedViaStore,
   findSteamDir, readLibraryFolders, readInstalledGames, parseRegSteamPath,
-  resolveSteamId, fetchOwnedGames, coverUrls, fetchStoreDetails, findStoreAppByTitle, parseSteamAppId, KNOWN_STEAM_APPS, stripHtml, mapCategory
+  resolveSteamId, fetchOwnedGames, fetchFamilyShared, coverUrls, fetchStoreDetails, findStoreAppByTitle, parseSteamAppId, KNOWN_STEAM_APPS, stripHtml, mapCategory
 };

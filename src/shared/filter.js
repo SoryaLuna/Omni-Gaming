@@ -218,7 +218,8 @@
     else if (f.sort === 'long') out.sort((a, b) => gameHours(b) - gameHours(a));
     else if (f.sort === 'played') {
       // Les jeux lancés le plus récemment d'abord ; ceux jamais lancés suivent, du plus récemment ajouté au plus ancien.
-      out.sort((a, b) => String(lastPlayedAt(b) || '').localeCompare(String(lastPlayedAt(a) || '')) || String(b.addedAt || '').localeCompare(String(a.addedAt || '')));
+      // 0.39 : les jeux installés passent toujours avant les jeux désinstallés (un jeu désinstallé tombe à la suite des installés).
+      out.sort((a, b) => (isInstalled(b) ? 1 : 0) - (isInstalled(a) ? 1 : 0) || String(lastPlayedAt(b) || '').localeCompare(String(lastPlayedAt(a) || '')) || String(b.addedAt || '').localeCompare(String(a.addedAt || '')));
     }
     else if (f.sort === 'release') {
       // Date de sortie : les plus récents d'abord ; les dates inconnues à la fin.

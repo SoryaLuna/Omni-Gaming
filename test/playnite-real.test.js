@@ -494,7 +494,8 @@ test('Steam : un jeton refusé par l\'API n\'arrête pas la recherche, la source
   const res = await svc.syncSteam();
   assert.ok(res.ok, res.message);
   assert.strictEqual(res.ownedCount, 3);
-  assert.strictEqual(seen.length, 2, 'premier jeton refusé, second accepté');
+  // 0.39 : la lecture de la Steam Famille fait une demande de plus (IFamilyGroupsService) : on ne compte que la lecture des jeux possédés
+  assert.strictEqual(seen.filter(u => !/IFamilyGroupsService/.test(u)).length, 2, 'premier jeton refusé, second accepté');
 });
 
 // --- 0.19.4 : le journal du 2 décembre montrait un jeton « reçu » mais refusé, et aucun jeton dans les pages de la boutique ---

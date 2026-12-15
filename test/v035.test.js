@@ -179,8 +179,9 @@ test('0.35 : le module electron-updater n\'est chargé que dans l\'application i
 test('0.35 : le mode console n\'a pas bougé', () => {
   const crypto = require('crypto');
   const sha = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, f))).digest('hex');
-  assert.strictEqual(sha('src/renderer/console.js'), '04972c9a91a415d6502cd514e404a29e5e612428');
-  assert.strictEqual(sha('src/renderer/console.css'), '88732c7d8e777bc0b1194d5c000a18b994390a44');
+  const lock = require('./console-lock');   // 0.39.0 : le mode console a changé exprès (voir test/console-lock.js)
+  assert.strictEqual(sha('src/renderer/console.js'), lock.js);
+  assert.strictEqual(sha('src/renderer/console.css'), lock.css);
 });
 
 // ---------------- l'outil de publication ----------------

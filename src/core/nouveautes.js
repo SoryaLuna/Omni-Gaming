@@ -1,5 +1,5 @@
 'use strict';
-// Pop-up « Nouveautés » (0.38.2) : à la première ouverture après une installation ou une mise à jour, Omni Gaming montre en français simple ce qui a changé,
+// Pop-up « Nouveautés » (0.38.2 ; 0.39.0 : entrée en haut) : à la première ouverture après une installation ou une mise à jour, Omni Gaming montre en français simple ce qui a changé,
 // pour que celles et ceux qui ne vont jamais sur GitHub le sachent quand même.
 //
 // Les notes sont écrites à la main ici (dans src/, donc dans l'application installée : notes-de-version.md, lui, n'y est pas). À chaque nouvelle version,
@@ -7,6 +7,19 @@
 // Fonctions pures (testées) : le processus principal fournit la version installée et la dernière version déjà vue.
 
 const NOTES = [
+  {
+    version: '0.39.0',
+    title: 'Options mieux rangées, Aide, accessibilité et mode console plus pratique',
+    items: [
+      'Options : les réglages sont rangés en cartes sur plusieurs colonnes (plus besoin de défiler sur un écran Full HD) et une barre « Rechercher un réglage » trouve tout de suite le bon. Nouvel onglet « Aide » (comment ça marche, légende des icônes, raccourcis, questions fréquentes) ; le petit « ? » à côté du bouton du mode console y mène.',
+      'Nouvel onglet « Accessibilité » : police et espacement adaptés à la dyslexie, filtres pour les différentes formes de daltonisme, mode sans couleur (achromatopsie), contraste renforcé, contour de sélection épais, animations réduites, zones à cliquer plus grandes. Les thèmes et les tailles d\'interface s\'aperçoivent en direct, avant de les garder.',
+      'Bibliothèque : le mode Panorama a un bouton « Fiche du jeu » et affiche ses grandes images bien plus vite ; les affichages « Icône » et « Liste » sont retirés (ton choix passe automatiquement à « Jaquettes » ou « Panorama ») ; « Lancés récemment » met les jeux installés avant les autres ; un trophée d\'or marque les jeux terminés à 100 %.',
+      'Steam Famille : Omni lit maintenant la liste des jeux partagés par ta famille avec ta connexion Steam (désactivable dans Options › Général) et écrit « Steam famille » suivi du nom du propriétaire. Je n\'ai pas pu essayer avec un vrai compte Steam : dis-moi si la liste est bien celle de ta famille.',
+      'Jeux : un bandeau « … est en cours » avec un bouton « Forcer la fermeture » (bureau et console) pour les jeux qui ne se ferment pas bien ; retour d\'Omni corrigé pour Forza Horizon lancé depuis le Microsoft Store ; les sauvegardes de jeux sont rangées dans des dossiers datés (« 2026-12-15 14h30m05s »).',
+      'Mises à jour : quand la nouvelle version est prête, Omni redémarre tout seul après un décompte de 3 secondes que tu peux annuler (désactivable). Sous Linux, l\'AppImage se relance bien après la mise à jour et le raccourci épinglé à la barre des tâches suit le nouveau fichier.',
+      'Mode console : Ctrl + F ouvre la recherche, la souris met en surbrillance ce qu\'elle survole, et un bouton « Trier » (comme sur le bureau) apparaît dans la bibliothèque. Element peut maintenant utiliser le micro, le partage d\'écran et les notifications, comme Discord.'
+    ]
+  },
   {
     version: '0.38.2',
     title: 'Omni Gaming retrouve sa place et revient après le jeu',

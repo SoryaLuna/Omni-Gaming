@@ -51,7 +51,9 @@ const HELP_LINKS = [
   'https://steamcommunity.com/dev/apikey',
   'https://steamcommunity.com/my/edit/settings?snapshot_privacy',
   'https://www.pcgamingwiki.com/',
-  'https://github.com/mtkennerly/ludusavi-manifest'
+  'https://github.com/mtkennerly/ludusavi-manifest',
+  'https://github.com/SoryaLuna/Omni-Gaming',
+  'https://github.com/SoryaLuna/Omni-Gaming/issues'
 ];
 const MAX_CSV_BYTES = 30 * 1024 * 1024;
 
@@ -185,9 +187,22 @@ const trayMode = createTrayMode({
   saveSettings: p => service.saveSettings(p)
 });
 
-if (!app.requestSingleInstanceLock()) {
-  app.quit();
-} else {
+// 0.39 : après une mise à jour (Linux : l'AppImage est remplacée puis relancée AVANT que l'ancienne Omni ait fini de se fermer ; Windows : installateur silencieux),
+// la nouvelle Omni démarre pendant que l'ancienne tient encore le verrou « une seule fenêtre ». Avant, elle se fermait aussitôt et Omni ne revenait pas.
+// Ce lancement-là attend donc que l'ancienne Omni ait fini (15 s au plus) ; un lancement normal en double se ferme tout de suite, comme avant.
+const isUpdateRelaunch = () => process.env.APPIMAGE_SILENT_INSTALL === 'true' || process.argv.includes('--force-run') || process.argv.includes('--updated') || process.env.OMNI_RELAUNCH === '1';
+function waitForInstanceLock(maxMs) {
+  return new Promise(resolve => {
+    const until = Date.now() + maxMs;
+    const tick = () => {
+      if (app.requestSingleInstanceLock()) return resolve(true);
+      if (Date.now() >= until) return resolve(false);
+      setTimeout(tick, 250);
+    };
+    setTimeout(tick, 250);
+  });
+}
+function bootInstance() {
   app.on('session-created', onSessionCreated);
   app.on('second-instance', () => trayMode.showMainWindow());   // un second lancement rouvre la fenêtre, même réduite dans la zone de notification
   app.whenReady().then(start).catch(e => {
@@ -218,6 +233,13 @@ if (!app.requestSingleInstanceLock()) {
       app.quit();
     });
   });
+}
+if (app.requestSingleInstanceLock()) {
+  bootInstance();
+} else if (isUpdateRelaunch()) {
+  waitForInstanceLock(15000).then(ok => { if (ok) bootInstance(); else app.quit(); });
+} else {
+  app.quit();
 }
 
 // Quelle mise à jour d'Omni Gaming est la bonne ? L'application installée (.exe) passe par GitHub ; sinon, le dossier lancé avec Demarrer.bat garde son flux.
@@ -397,6 +419,19 @@ async function start() {
     getAuto: () => !service || service.settings.appAutoUpdate !== false,
     // 0.37 : chaque étape (version trouvée, octets reçus, vérifiée, installation) est envoyée à la fenêtre : barre de progression et fenêtre d'annonce.
     onChange: () => pushAppUpdate(),
+    // 0.39 : redémarrage automatique (décompte de 3 s dans la fenêtre d'annonce, annulable) : seulement si le réglage est actif, si la fenêtre est visible
+    // (pas réduite, pas cachée dans la zone de notification) et si aucun jeu n'est en cours (on ne coupe jamais le suivi d'une partie).
+    getAutoRestart: () => !service || service.settings.appAutoRestart !== false,
+    canAutoRestart: () => !!(win && !win.isDestroyed() && win.isVisible() && !win.isMinimized() && uiMode !== 'console' && !(service && service.runningList().length)),
+    restartMs: 3000,
+    // Linux : l'AppImage vient d'être remplacée par la nouvelle version (autre nom) : le raccourci du menu (et ses anciens noms) la visent tout de suite.
+    onAppImageMoved: dest => {
+      if (!dest || process.platform !== 'linux') return;
+      try {
+        const r = desktopentry.apply(desktopentry.plan({ env: process.env, home: os.homedir(), appImage: dest, iconSource: path.join(__dirname, 'assets', 'icon.png') }), true, fs);
+        log('Mise à jour : raccourci du menu dirigé vers ' + path.basename(dest) + (r.linked && r.linked.length ? ' (' + r.linked.length + ' ancien(s) nom(s) redirigé(s))' : '') + '.');
+      } catch (e) { log('Mise à jour : raccourci du menu non mis à jour (' + (e && e.message ? e.message : e) + ').'); }
+    },
     // Une petite notification du système, une seule fois par version : sans elle, personne ne saurait que la mise à jour attend la vraie fermeture.
     onReady: v => {
       const quit = process.platform === 'win32' ? 'clic droit sur l\'icône près de l\'horloge › Quitter' : 'ferme la fenêtre d\'Omni Gaming';
@@ -492,6 +527,11 @@ async function start() {
       },
       openLogin: (pl, poll) => webLogins[name].login(pl.loginUrl, poll),
       cookieNames: async (partition, hosts) => (await session.fromPartition(partition).cookies.get({})).filter(c => hosts.test(String(c.domain || '').replace(/^\./, ''))).map(c => c.name),
+      // 0.39.0 : combien de cookies du site survivent à un redémarrage (durables) ou non (de session) : noms et nombres seulement, jamais les valeurs.
+      cookieStats: async (partition, hosts) => {
+        const list = (await session.fromPartition(partition).cookies.get({})).filter(c => hosts.test(String(c.domain || '').replace(/^\./, '')));
+        return { total: list.length, durable: list.filter(c => c.session !== true).length, session: list.filter(c => c.session === true).length, names: Array.from(new Set(list.map(c => c.name))).sort().slice(0, 40) };
+      },
       clear: async partition => { await session.fromPartition(partition).clearStorageData(); }
     });
     // Connexion faite (ou perdue) dans la page de la boutique : l'état mémorisé du compte est oublié, la page « Connexion » le relit.
@@ -606,6 +646,7 @@ async function start() {
     isProcessRunning: name => procwatch.exeRunning(name, defaultExec),
     isPathRunning: dir => procwatch.pathRunning(dir, defaultExec),
     isSteamAppRunning: appid => procwatch.steamAppRunning(appid, defaultExec),
+    killGame: target => procwatch.killGame(target, defaultExec),
     backup: {
       desktopDir: app.getPath('desktop'),
       mkdir: dir => fsp.mkdir(dir, { recursive: true }),
@@ -853,6 +894,18 @@ function applyUiScale() {
   return uiZoom;
 }
 
+// 0.39.0 : « Voir en direct » (Options > Apparence > Taille de l'interface) : la taille demandée s'applique vraiment pendant quelques secondes, SANS être
+// enregistrée, puis la taille choisie revient toute seule.
+let uiPreviewTimer = null;
+function previewUiScale(pref) {
+  if (!win || win.isDestroyed() || typeof pref !== 'string' || !Object.prototype.hasOwnProperty.call(uiscale.PREFS, pref)) return { ok: false };
+  clearTimeout(uiPreviewTimer);
+  try { win.webContents.setZoomFactor(scaleFor(currentDisplay(), pref)); } catch (e) { return { ok: false }; }
+  uiPreviewTimer = setTimeout(() => { uiPreviewTimer = null; applyUiScale(); }, 5000);
+  if (uiPreviewTimer.unref) uiPreviewTimer.unref();
+  return { ok: true, ms: 5000 };
+}
+
 // La fenêtre d'Omni est-elle devant (visible, non réduite, avec le focus du système) ?
 function windowFront() {
   try { return !!(win && !win.isDestroyed() && win.isVisible() && !win.isMinimized() && win.isFocused()); } catch (e) { return true; }
@@ -960,6 +1013,7 @@ function registerIpc(dataDir, dataState) {
     if (p && typeof p === 'object' && p.blockPasskeys !== undefined) reapplyPasskeyPolicy();   // s'applique au prochain chargement de page
     return r;
   });
+  on('previewUiScale', pref => previewUiScale(pref));
   on('loadAchievements', (id, index) => service.loadAchievements(String(id), Number(index)));
   on('achievementsDiagnose', (id) => service.achievementsDiagnose(id ? String(id) : ''));
   // Pop-up « Nouveautés » (0.38.2) : force = true pour le rouvrir à la demande (Options › Outils) ; sinon seulement ce qui n'a pas encore été vu.
@@ -985,6 +1039,7 @@ function registerIpc(dataDir, dataState) {
   on('quitApp', () => { setTimeout(() => app.quit(), 50); return { ok: true }; });
   // « Le jeu est fermé » : quand Omni croit encore qu'un jeu tourne et que ce n'est plus vrai.
   on('forgetRunning', id => service.forgetRunning(typeof id === 'string' ? id : ''));
+  on('forceCloseGame', id => service.forceCloseGame(typeof id === 'string' ? id : ''));
   // La fenêtre principale reprend le focus (après une boutique, ou si le système l'a donné à une autre fenêtre) : sans lui, la manette « joue »
   // les sons mais l'interface ne bouge plus à l'écran.
   on('focusMain', () => { focusMain(); return { ok: true }; });
@@ -1071,6 +1126,7 @@ function registerIpc(dataDir, dataState) {
     if (action === 'download') r = await exeUpdater.stage();
     else if (action === 'download-install') r = await exeUpdater.stage({ install: true });
     else if (action === 'install') r = exeUpdater.installNow();
+    else if (action === 'cancel-restart') r = exeUpdater.cancelRestart();
     else if (action === 'check') { const st = await exeUpdater.check(); r = { ok: !st.lastError, message: st.lastError || '' }; }
     else r = { ok: false, message: 'Action inconnue.' };
     return { ok: !!r.ok, message: r.message || '', app: exeUpdater.snapshot() };
@@ -1173,7 +1229,7 @@ function registerIpc(dataDir, dataState) {
     return service.csvPreview(text, path.basename(file));
   });
   // ----- Sauvegardes de jeux (voir core/saves/) -----
-  const VERSION_ID = /^v-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/;
+  const VERSION_ID = /^(\d{4}-\d{2}-\d{2} \d{2}h\d{2}m\d{2}s|v-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)$/;   // 0.39.0 : nouveau nom lisible, ancien nom encore accepté
   const gameId = v => (typeof v === 'string' && v.length > 0 && v.length < 200 ? v : '');
   on('savesStatus', () => saves.status());
   on('savesDownload', opts => saves.updateManifest({ force: !!(opts && opts.force) }));

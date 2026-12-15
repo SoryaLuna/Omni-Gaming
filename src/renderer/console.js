@@ -38,6 +38,7 @@
         buttons: [
           { label: 'Annuler', id: 'c-leave-cancel', onClick: () => fin(false) },
           { label: 'Le jeu est fermé', id: 'c-leave-closed', primary: true, onClick: async () => { await call('forgetRunning'); fin(false); } },
+          { label: 'Forcer la fermeture du jeu', id: 'c-leave-force', danger: true, onClick: async () => { fin(false); await A.forceCloseFlow('', name); } },
           { label: opts.label + ' quand même', id: 'c-leave-anyway', danger: true, onClick: () => { fin(true); opts.run(); } }
         ],
         onClose: () => fin(false)
@@ -51,7 +52,8 @@
     device: 'kbd', selId: null, lastTile: null, list: [], sig: '', cur: '', from: 'home', focusNav: null,
     held: {}, raf: 0, padId: '', activeId: '', padIds: [], guideFrom: null, lastSetting: null, hintRaf: 0, clock: 0,
     coll: null, collKind: 'all', stickAcc: 0, stickTs: 0, syncing: false, launchTimer: 0, lastFocusCall: 0,
-    query: '', kbArrow: false, kbFrom: null, searchRaf: 0   // recherche : texte saisi, clavier à l'écran
+    query: '', kbArrow: false, kbFrom: null, searchRaf: 0,   // recherche : texte saisi, clavier à l'écran
+    sort: 'az'                 // 0.39 : tri de la bibliothèque (le même choix que sur le bureau ; par défaut A → Z comme avant)
   };
 
   // Depuis la 0.24 : plus d'onglet « Récents » ni « Installés » dans la barre. L'accueil montre les jeux installés en bas de l'écran,
@@ -175,7 +177,7 @@
       const list = [['ok', onGame ? okLabelFor(selectedGame()) : 'Choisir'], ['back', root ? 'Menu' : 'Retour'], ['x', 'Détails'], ['y', 'Favori'], ['lt', '10 jeux d\'un coup'], ['lbrb', 'Changer de section']];
       return root ? list : list.concat([['menu', 'Menu']]);
     }
-    if (S.view === 'library') return [['ok', onSearchBtn() ? 'Rechercher' : 'Ouvrir la fiche'], ['back', 'Retour'], ['y', 'Favori'], ['lt', 'Page précédente · suivante'], ['az', 'Saut par lettre'], ['lbrb', 'Changer de section'], ['menu', 'Menu']];
+    if (S.view === 'library') return [['ok', onSearchBtn() ? 'Rechercher' : onSortBtn() ? 'Trier' : 'Ouvrir la fiche'], ['back', 'Retour'], ['y', 'Favori'], ['lt', 'Page précédente · suivante']].concat(sortId() === 'az' ? [['az', 'Saut par lettre']] : [], [['lbrb', 'Changer de section'], ['menu', 'Menu']]);
     if (S.view === 'collections') {
       const list = [['ok', C.coll ? 'Ouvrir la fiche' : 'Ouvrir'], ['back', 'Retour'], ['lt', 'Page précédente · suivante']];
       if (C.coll && !/^saga:/.test(C.coll)) list.push(['az', 'Saut par lettre']);
@@ -877,7 +879,7 @@
 
   function filterFor(pill) {
     const f = F.blankFilter();
-    f.sort = 'az';
+    f.sort = sortId();
     f.query = C.query || '';
     if (pill === 'installed') f.installedOnly = true;
     else if (pill === 'dup') f.dupOnly = true;
@@ -942,11 +944,51 @@
       h('div', { class: 'c-head-top' }, h('h1', { class: 'display', id: 'c-title' }, 'Bibliothèque'), h('span', { class: 'c-count', id: 'c-count' }),
         h('button', { type: 'button', class: 'btn c-searchbtn', id: 'c-search', 'aria-label': 'Rechercher un jeu', onclick: () => openKeyboard() }, icon('search', 22), h('span', { id: 'c-search-text' }, 'Rechercher un jeu')),
         h('button', { type: 'button', class: 'btn c-searchclear', id: 'c-search-clear', hidden: true, 'aria-label': 'Effacer la recherche', onclick: () => clearSearch(true) }, '✕'),
-        h('span', { class: 'c-sort' }, 'Trier : titre A → Z'),
+        h('button', { type: 'button', class: 'btn c-sortbtn', id: 'c-sort-btn', 'aria-haspopup': 'dialog', onclick: () => openSortMenu() }, icon('sliders', 22), h('span', { id: 'c-sort-text' }, sortText())),
         h('button', { type: 'button', class: 'btn c-syncbtn', id: 'c-sync-lib', onclick: () => syncNow() }, icon('sync', 22), h('span', null, 'Synchroniser'))),
       h('div', { class: 'c-pills', id: 'c-pills', role: 'group', 'aria-label': 'Filtrer la bibliothèque' })));
     main.appendChild(h('div', { id: 'c-body' }));
     updateLibrary();
+  }
+
+  // ---------- Tri de la bibliothèque (0.39) : même liste de tris que sur le bureau, choisie dans une petite fenêtre (souris, clavier ou manette) ----------
+
+  const sortList = () => (Array.isArray(A.SORTS) && A.SORTS.length ? A.SORTS : [['az', 'Nom (A–Z)']]);
+  function sortId() { return sortList().some(x => x[0] === C.sort) ? C.sort : 'az'; }
+  function sortLabel() { const x = sortList().find(y => y[0] === sortId()); return x ? x[1].replace(/ \(.*\)$/, '') : 'Nom'; }
+  function sortText() { return 'Trier : ' + sortLabel(); }
+  const onSortBtn = () => { const a = document.activeElement; return !!(a && a.id === 'c-sort-btn'); };
+
+  function paintSort() {
+    const t = $('#c-sort-text');
+    if (t) t.textContent = sortText();
+    const b = $('#c-sort-btn');
+    if (b) b.setAttribute('aria-label', sortText() + ' (changer)');
+  }
+
+  function openSortMenu() {
+    if (S.view !== 'library' || modalOpen() || kbOpen()) return;
+    const cur = sortId();
+    const m = A.openModal({
+      title: 'Trier la bibliothèque par',
+      body: h('div', { class: 'c-sortlist', role: 'radiogroup', 'aria-label': 'Trier par' }, sortList().map(([id, label]) =>
+        h('button', {
+          type: 'button', class: 'btn c-sortopt' + (id === cur ? ' on' : ''), 'data-sort': id, role: 'radio', 'aria-checked': id === cur ? 'true' : 'false',
+          onclick: () => { chooseSort(id); m.close(); }
+        }, h('span', { class: 'c-sortdot', 'aria-hidden': 'true' }, id === cur ? '●' : '○'), h('span', null, label)))),
+      buttons: [{ label: 'Annuler', id: 'c-sort-cancel' }]
+    });
+    const on = m && m.modal && m.modal.querySelector('.c-sortopt.on');
+    if (on) on.focus({ preventScroll: true });
+  }
+
+  function chooseSort(id) {
+    if (!sortList().some(x => x[0] === id) || id === C.sort) return;
+    C.sort = id;
+    S.visible = A.PAGE_SIZE;
+    updateLibrary();
+    window.scrollTo(0, 0);
+    Snd.play('ok');
   }
 
   // Bouton « Synchroniser » : relit les launchers. Pendant ce temps il reste en place (et garde le focus) mais change de texte.
@@ -975,6 +1017,7 @@
 
     paintSyncBtn();
     paintSearch();
+    paintSort();
     const pills = pillList();
     if (!pills.some(p => p[0] === C.pill)) C.pill = 'all';
     S.filter = filterFor(C.pill);
@@ -1183,7 +1226,7 @@
   // de l'écran et la sélection saute au premier jeu de cette lettre.
 
   function azList() {
-    if (S.view === 'library') return F.apply(S.games, S.filter);
+    if (S.view === 'library') return sortId() === 'az' ? F.apply(S.games, S.filter) : null;   // 0.39 : le saut par lettre n'a de sens que trié de A à Z
     if (S.view === 'collections' && C.coll) {
       const cur = F.collections(S.games).find(c => c.id === C.coll);
       if (cur && cur.kind === 'saga') return null;   // une saga est rangée par date de sortie, pas de A à Z : pas de saut par lettre
@@ -1950,6 +1993,18 @@
   }
 
   // Clavier
+  // 0.39 : Ctrl+F ouvre la recherche (depuis l'accueil, Omni passe d'abord à la Bibliothèque) ; si elle est déjà ouverte, elle reste là.
+  document.addEventListener('keydown', (e) => {
+    if (!S.console || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !/^f$/i.test(e.key)) return;
+    e.preventDefault();
+    if (kbOpen() || modalOpen() || guideOpen() || launchOpen() || isTyping(e.target)) return;
+    if (!['home', 'library', 'collections'].includes(S.view)) return;
+    setDevice('kbd');
+    if (S.view === 'library') { openKeyboard(); return; }
+    A.showView('library');
+    requestAnimationFrame(() => openKeyboard());   // après l'ouverture de la page (qui place elle-même le focus)
+  });
+
   document.addEventListener('keydown', (e) => {
     if (!S.console || e.ctrlKey || e.altKey || e.metaKey) return;
     const t = e.target;
@@ -2125,11 +2180,26 @@
   });
   window.addEventListener('gamepaddisconnected', () => { const r = readPad(); C.padId = r.found; C.padIds = r.ids; if (!r.ids.includes(C.activeId)) C.activeId = ''; if (!C.padId && C.device === 'pad') setDevice('kbd'); updatePadText(); refreshGlyphs(); });
 
+  // 0.39 : à la souris, l'élément survolé prend la sélection (le même contour que au clavier ou à la manette), donc un clic et les flèches repartent de là.
+  // Seulement quand la souris bouge vraiment ; jamais pendant une saisie ; jamais sur la ligne de jeux de l'accueil (elle se recentre toute seule :
+  // la sélectionner au survol la ferait fuir sous le curseur) ; seulement dans la zone active (fenêtre ouverte, clavier à l'écran, guide, ou page).
+  function hoverFocus(t) {
+    if (!t || !t.closest || launchOpen()) return;
+    const el = t.closest(SEL);
+    if (!el || el === document.activeElement || el.classList.contains('r-tile') || el.tagName === 'SELECT' || isTyping(el) || !usable(el)) return;
+    const a = document.activeElement;
+    if (a && (isTyping(a) || a.tagName === 'SELECT')) return;
+    const modal = modalEl(), kb = kbEl(), guide = guideEl();
+    const roots = modal ? [modal] : kb ? [kb] : guide ? [guide] : [$('#side'), $('#main')];
+    if (!roots.some(r => r && r.contains(el))) return;
+    el.focus({ preventScroll: true });
+  }
+
   // Clavier et souris : la moindre touche (hors Maj / Ctrl / Alt seuls), un vrai déplacement de la souris, un clic ou la molette
   // repassent en mode « clavier / souris ». Les mouvements immobiles que le navigateur invente quand la page change sous le curseur ne comptent pas.
   const pointerWatch = PF.createPointerWatch(4);
   document.addEventListener('keydown', (e) => { if (S.console && PF.isRealKey(e.key)) setDevice('kbd'); }, true);
-  document.addEventListener('pointermove', (e) => { if (S.console && e.pointerType !== 'touch' && pointerWatch.moved(e.screenX, e.screenY)) setDevice('kbd'); }, true);
+  document.addEventListener('pointermove', (e) => { if (S.console && e.pointerType !== 'touch' && pointerWatch.moved(e.screenX, e.screenY)) { setDevice('kbd'); hoverFocus(e.target); } }, true);
   document.addEventListener('pointerdown', (e) => { if (S.console && e.pointerType !== 'touch') { pointerWatch.moved(e.screenX, e.screenY); setDevice('kbd'); } }, true);
   document.addEventListener('wheel', () => { if (S.console) setDevice('kbd'); }, { capture: true, passive: true });
 
