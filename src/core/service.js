@@ -60,6 +60,8 @@ function cleanTokenDead(v) {
   return Number.isFinite(at) && at > 0 && /^\d{17}$/.test(String(v.steamId || '')) ? { at, steamId: String(v.steamId) } : null;
 }
 const clipText = (t) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, 160);
+const CONSOLE_THEME_IDS = palette.CONSOLE_THEMES.map(p => p.id);   // 0.40.2 : thèmes réservés au mode console (réglage « consoleTheme », vide = aucun)
+const validConsoleTheme = (id) => id === '' || CONSOLE_THEME_IDS.includes(id);
 const validTheme = (id, extras) => THEMES.includes(id) || (Array.isArray(extras) && extras.some(x => x.id === id));
 const SOUND_LEVELS = require('../shared/sound').LEVEL_IDS;
 const TRANSITION_SPEEDS = ['standard', 'fast'];   // 0.40 : durée de la nouvelle transition (3 s ou 1,2 s)
@@ -78,7 +80,7 @@ const STORE_IMAGES_COOLDOWN_MS = 10 * 60 * 1000;   // une fiche qui n'a pas rép
 
 const VIEW_MODES = ['jaquettes', 'details'];   // façons d'afficher la bibliothèque : jaquettes ou Panorama (0.39 : « Icônes » et « Liste » ont été retirés)
 const LEGACY_VIEW_MODES = { icones: 'jaquettes', liste: 'details' };   // anciens réglages : ils retombent sur la vue la plus proche
-const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleFx: false, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '' };
+const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleFx: false, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], consoleTheme: '', steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '' };
 const STICK_MODES = ['normal', 'inverted', 'off'];
 const GLYPH_CHOICES = ['auto', 'xbox', 'playstation', 'nintendo'];
 const SYNC_EVERY = [0, 15, 30, 60, 120, 240, 480];   // minutes ; 0 = jamais (en dehors du démarrage)
@@ -186,6 +188,7 @@ class Service {
     this.settings.syncReport = syncReport.clean(this.settings.syncReport);
     this.settings.steamTokenDead = cleanTokenDead(this.settings.steamTokenDead);
     if (!validTheme(this.settings.theme, this.settings.themeExtras)) this.settings.theme = DEFAULT_SETTINGS.theme;
+    if (typeof this.settings.consoleTheme !== 'string' || !validConsoleTheme(this.settings.consoleTheme)) this.settings.consoleTheme = '';
     if (!uiscale.PREF_IDS.includes(this.settings.uiScale)) this.settings.uiScale = DEFAULT_SETTINGS.uiScale;
     // 0.40 : la taille de l'interface a un réglage pour le bureau (uiScale) et un autre pour la console (uiScaleConsole).
     // Première fois (ancien fichier de réglages) : la console reprend la taille déjà choisie, rien ne saute à l'écran.
@@ -253,6 +256,7 @@ class Service {
     if (Array.isArray(p.themeExtras)) s.themeExtras = cleanThemeExtras(p.themeExtras);
     if (typeof p.theme === 'string' && validTheme(p.theme, s.themeExtras)) s.theme = p.theme;
     else if (!validTheme(s.theme, s.themeExtras)) s.theme = DEFAULT_SETTINGS.theme;   // le thème choisi vient d'être supprimé
+    if (typeof p.consoleTheme === 'string' && validConsoleTheme(p.consoleTheme)) s.consoleTheme = p.consoleTheme;   // 0.40.2 : thème réservé à la console (vide : on garde celui du bureau)
     if (p.customTheme && typeof p.customTheme === 'object') s.customTheme = palette.normalizeCustom(Object.assign({}, s.customTheme, p.customTheme));
     if (typeof p.themeDots === 'boolean') s.themeDots = p.themeDots;
     if (p.a11y && typeof p.a11y === 'object') s.a11y = a11y.clean(Object.assign({}, s.a11y, p.a11y));   // 0.39 : accessibilité
@@ -787,20 +791,40 @@ class Service {
     if (this.epic.legendary && this.epic.legendary.installed) {
       try { viaLegendary = await this.epic.legendary.installed(); } catch (e) { warnings.push('Epic : lecture des jeux installés par Legendary impossible (' + e.message + ').'); }
     }
-    if (!installed.found && !owned && !(viaLegendary && viaLegendary.length)) return { ok: false, skipped: true, warnings };
+    if (!installed.found && !(installed.dat && installed.dat.found) && !owned && !(viaLegendary && viaLegendary.length)) return { ok: false, skipped: true, warnings };
 
-    if (installed.found) {
+    const dat = installed.dat && installed.dat.found ? installed.dat : null;   // LauncherInstalled.dat : deuxième avis du launcher
+    const localKnown = !!installed.found || !!dat;
+    if (localKnown) {
       for (const g of L.games) for (const src of g.sources) if (src.launcher === 'Epic') src.installed = false;
     }
     let added = 0;
     const installedIds = new Set();
+    // Un jeu déjà connu sous un autre identifiant (même catalogue Epic) garde le sien : pas de doublon, et il est bien marqué installé.
+    const catalogKey = uri => {
+      const p = String(uri || '').replace(/^.*\/apps\//, '').replace(/\?.*$/, '').split('%3A');
+      return p.length === 3 && p[0] && p[1] ? p[0] + '%3A' + p[1] : '';
+    };
+    const knownApps = new Set();
+    const idByCatalog = new Map();
+    for (const g of L.games) for (const src of g.sources) {
+      if (src.launcher !== 'Epic' || !src.externalId) continue;
+      knownApps.add(src.externalId);
+      const k = catalogKey(src.installUri);
+      if (k && !idByCatalog.has(k)) idByCatalog.set(k, src.externalId);
+    }
     for (const g of installed.games || []) {
+      let ext = g.appName;
+      if (!knownApps.has(ext) && g.namespace && g.catalogItemId) {
+        const k = encodeURIComponent(g.namespace) + '%3A' + encodeURIComponent(g.catalogItemId);
+        if (idByCatalog.has(k)) ext = idByCatalog.get(k);
+      }
       const r = lib.upsert(L, {
-        title: g.title, launcher: 'Epic', externalId: g.appName, installed: true, installPath: g.installPath,
+        title: g.title, launcher: 'Epic', externalId: ext, installed: true, installPath: g.installPath,
         launchUri: g.launchUri, installUri: epicCore.launchUri(g.appName, g.namespace, g.catalogItemId, true)
       }, now);
       if (r && r.created) added++;
-      installedIds.add(g.appName);
+      installedIds.add(ext);
     }
     if (viaLegendary) {
       const ids = new Set(viaLegendary.map(x => x.appName));
@@ -832,10 +856,33 @@ class Service {
       if (r && r.created) added++;
       if (r && r.game && g.hero) { r.game.meta = r.game.meta || {}; r.game.meta.hero = g.hero; }   // grande image large : sert de fond d'écran au mode console
     }
+    // Fiches écartées (extension, catégorie inhabituelle) et liste LauncherInstalled.dat : on ne s'en sert que pour un jeu déjà dans ta bibliothèque Epic.
+    let recovered = 0;
+    if (localKnown) {
+      const bySource = new Map();
+      for (const g of L.games) for (const src of g.sources) if (src.launcher === 'Epic' && src.externalId && !bySource.has(src.externalId)) bySource.set(src.externalId, src);
+      const recover = (appName, installPath) => {
+        const src = bySource.get(appName);
+        if (!src || installedIds.has(appName)) return;
+        src.installed = true;
+        if (installPath) src.installPath = installPath;
+        installedIds.add(appName);
+        recovered++;
+      };
+      for (const ig of installed.ignored || []) if (ig.reason !== 'incomplete') recover(ig.appName, ig.installPath);
+      if (dat) for (const e of dat.entries) recover(e.appName, e.installPath);
+    }
+    if (localKnown) {
+      const skipped = (installed.ignored || []).map(x => x.title + ' (' + ({ dlc: 'extension', category: 'catégorie', incomplete: 'installation incomplète' }[x.reason] || x.reason) + ')');
+      this.log('Epic : ' + (installed.read || 0) + ' fiche(s) lue(s) dans le launcher, ' + (installed.games || []).length + ' jeu(x) installé(s) reconnu(s)'
+        + (recovered ? ', ' + recovered + ' retrouvé(s) grâce à un autre avis du launcher' : '')
+        + (dat ? ', LauncherInstalled.dat : ' + dat.entries.length + ' entrée(s)' : '')
+        + (skipped.length ? '. Fiches non retenues : ' + skipped.slice(0, 12).join(', ') + (skipped.length > 12 ? '…' : '') : '') + '.');
+    }
     await this.persist();
     const parts = [];
     if (owned) parts.push(plural(owned.length, 'jeu possédé', 'jeux possédés'));
-    if (installed.found) parts.push(plural(installedIds.size, 'jeu installé', 'jeux installés'));
+    if (localKnown) parts.push(plural(installedIds.size, 'jeu installé', 'jeux installés'));
     return {
       ok: true, added, warnings,
       message: 'Epic : ' + parts.join(', ') + ' · ' + plural(added, 'nouveau jeu ajouté', 'nouveaux jeux ajoutés') + '.'
@@ -1955,6 +2002,8 @@ class Service {
 
   // 0.37 : jeux Steam dont les succès sont à relire, les plus probables d'abord : (1) heures ou dernière partie changées depuis la dernière lecture,
   // (2) jamais lus alors qu'on y a joué, (3) lus avant la 0.37 (pas de repère), (4) lus il y a plus de 7 jours.
+  // 0.40.2 : (2) comprend aussi les jeux installés, et (5) TOUS les autres jeux Steam jamais lus (possédés, Steam Famille) : avant, un jeu jamais lancé
+  // n'était jamais lu en arrière-plan, et sans connexion Steam dans Omni (pas de lecture groupée) seuls les jeux joués avaient leurs succès (retour d'une testeuse).
   _achievementCandidates() {
     const out = [];
     const nowMs = this.clock();
@@ -1969,16 +2018,18 @@ class Service {
         const age = a && a.fetchedAt ? nowMs - a.fetchedAt : Infinity;
         let prio = 0;
         if (a && a.total === 0) { if (age >= 7 * DAY && played) prio = 4; }   // vérifié « sans succès » : on ne le redemande qu'au bout de 7 jours
-        else if (!a) { if (played) prio = 2; }
+        else if (!a) prio = (played || src.installed) ? 2 : 5;
         else if (a.hoursAt === undefined) { if (age > 3600 * 1000) prio = 3; }
         else if (a.hoursAt !== hours || a.lastAt !== String(src.lastPlayed || '') || a.localAt !== local) prio = 1;
-        else if (age >= 7 * DAY) prio = 4;
-        if (prio) out.push({ id: g.id, index, prio, last: String(src.lastPlayed || ''), title: g.title });
+        else if (age >= 7 * DAY && (played || src.installed)) prio = 4;   // 0.40.2 : un jeu jamais lancé ne peut pas avoir de nouveau succès : pas de relecture hebdomadaire
+        if (prio) out.push({ id: g.id, index, prio, last: String(src.lastPlayed || ''), title: g.title, installed: !!src.installed });
       });
     }
-    out.sort((x, y) => x.prio - y.prio || (x.last < y.last ? 1 : x.last > y.last ? -1 : 0));
+    out.sort((x, y) => x.prio - y.prio || (Number(!!y.installed) - Number(!!x.installed)) || (x.last < y.last ? 1 : x.last > y.last ? -1 : 0));
     return out;
   }
+  // Combien de jeux Steam n'ont encore jamais eu leurs succès lus (pour le dire dans le journal : « il en reste »).
+  _achievementBacklog() { return this._achievementCandidates().filter(c => c.prio === 5).length; }
 
   // Relit les succès Steam des jeux qui en ont besoin, un par un et doucement. Un seul passage à la fois ; au plus « limit » jeux par passage
   // (le reste vient aux synchronisations suivantes).
@@ -1993,9 +2044,10 @@ class Service {
       if (prog.ok && (prog.filled || prog.changed)) { await this.persist(); this.emit('library', { reason: 'achievements' }); }
       const list = this._achievementCandidates();
       for (const x of prog.reread.slice(0, 25)) if (!list.some(c => c.id === x.id && c.index === x.index)) list.unshift({ id: x.id, index: x.index, prio: 1, last: '', title: x.title });
+      const waiting = list.length;
       list.splice(limit);
       if (!list.length) return res;
-      this.log('Succès Steam : ' + plural(list.length, 'jeu à relire', 'jeux à relire') + ' (heures ou dernière partie changées, ou jamais lus).');
+      this.log('Succès Steam : ' + plural(list.length, 'jeu à relire', 'jeux à relire') + ' (heures ou dernière partie changées, ou jamais lus)' + (waiting > list.length ? ' ; ' + (waiting - list.length) + ' autre(s) aux prochaines synchronisations' : '') + '.');
       let fails = 0;
       for (const c of list) {
         if (this.achCancel) { res.stopped = 'annulé'; break; }
@@ -2271,14 +2323,20 @@ class Service {
   // Steam envoie les succès de la partie quand le jeu se ferme : on les relit un peu après (45 s), sans bloquer quoi que ce soit.
   _scheduleAchievementsAfterGame(gameId) {
     if (!(this.achAfterGameMs >= 0)) return;
-    const t = setTimeout(async () => {
+    // 0.40.2 : une seconde lecture quelques minutes plus tard (Steam met parfois plus de 45 s à enregistrer les succès de la partie) : les succès s'actualisent mieux.
+    const readOnce = async () => {
       try {
         const g = this.library.games.find(x => x.id === gameId);
         const idx = g ? g.sources.findIndex(x => x.launcher === 'Steam' && /^\d+$/.test(String(x.externalId || ''))) : -1;
         if (idx >= 0) await this.loadAchievements(gameId, idx);
       } catch (e) { /* facultatif */ }
-    }, this.achAfterGameMs);
+    };
+    const t = setTimeout(readOnce, this.achAfterGameMs);
     if (t && typeof t.unref === 'function') t.unref();
+    if (this.achAfterGameMs > 0) {
+      const t2 = setTimeout(readOnce, this.achAfterGameMs + 4 * 60 * 1000);
+      if (t2 && typeof t2.unref === 'function') t2.unref();
+    }
   }
 
   // Pour les tests : attend la fin des suivis en cours.
@@ -2533,4 +2591,4 @@ class Service {
   }
 }
 
-module.exports = { Service, THEMES, DEFAULT_SETTINGS, cleanThemeExtras, validTheme, cleanSteamPeople };
+module.exports = { Service, THEMES, CONSOLE_THEME_IDS, DEFAULT_SETTINGS, cleanThemeExtras, validTheme, validConsoleTheme, cleanSteamPeople };

@@ -63,7 +63,7 @@ test('0.38 thèmes : l\'écran applique un thème prédéfini sans toucher « Pe
   const a = read('src/renderer/app.js');
   assert.ok(!/applyPreset|PRESET_CARDS/.test(a), 'l\'ancien remplissage de « Personnalisé » a disparu');
   assert.ok(/onclick: \(\) => pickTheme\(p\.id\)/.test(a));
-  assert.ok(/isCustomTheme\(S\.settings\.theme\) \|\| isPresetTheme\(S\.settings\.theme\)/.test(a));
+  assert.ok(/isCustomTheme\(tid\) \|\| isPresetTheme\(tid\)/.test(a), '0.40.2 : le thème appliqué est celui de curTheme() (thème du bureau, ou thème réservé à la console)');
   const m = read('src/main.js');
   assert.ok(/THEME_PRESETS\.some\(p => p\.id === theme\)/.test(m), 'couleur de fond de la fenêtre au démarrage');
 });

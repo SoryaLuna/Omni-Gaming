@@ -133,14 +133,15 @@ test('0.40 console : à la manette, les boutons de face prennent la couleur de l
   assert.strictEqual(G.color('inconnue', 'ok'), '');
   const js = read('src/renderer/console.js');
   assert.match(js, /const padColor = k => \(C\.device === 'pad' && GL && GL\.color \? GL\.color\(glyphFamily\(\), k\) : ''\)/, 'seulement à la manette, jamais au clavier');
-  assert.match(js, /style: col \? '--kc:' \+ col : null/);
-  assert.match(js, /el\.classList\.toggle\('col', !!col\)/, 'les touches dans les boutons de la fiche aussi');
+  // 0.40.2 : une seule fonction dessine toutes les touches (aide du bas, boutons de la fiche, barre des réglages) et pose la couleur (--kc) et la classe « col »
+  assert.match(js, /el\.style\.setProperty\('--kc', col\)/);
+  assert.match(js, /function fillKey\(el, k, base\)/, 'les touches dans les boutons de la fiche aussi');
 });
 
-test('0.40 console : le « Flou d\'arrière-plan » de l\'accueil est un peu plus léger (7 px au lieu de 10 px à 1920 de large)', () => {
+test('0.40 console : le « Flou d\'arrière-plan » de l\'accueil est plus léger (10 px → 7 px en 0.40, puis 5 px en 0.40.2, à 1920 de large)', () => {
   const js = read('src/renderer/console.js');
-  assert.match(js, /const soft = 7 \* W \/ 1920/);
-  assert.ok(!/const soft = 10 \* W/.test(js));
+  assert.match(js, /const soft = 5 \* W \/ 1920/);   // 0.40.2 : encore un peu moins flou (demandé)
+  assert.ok(!/const soft = 10 \* W/.test(js) && !/const soft = 7 \* W/.test(js));
 });
 
 // ---------- Sons de navigation ----------

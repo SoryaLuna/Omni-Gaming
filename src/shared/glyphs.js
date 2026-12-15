@@ -56,6 +56,29 @@
     return set[key] !== undefined ? set[key] : String(key);
   }
 
+  // 0.40.2 : les boutons sont DESSINÉS (traits en SVG), plus écrits avec des caractères (✕ ○ □ △ ≡) : sous Windows, ces caractères viennent de polices différentes
+  // dont la forme, la taille et la position changeaient d'un bouton à l'autre. Le texte (label) reste pour les lecteurs d'écran et en secours.
+  const SYMBOLS = {
+    cross: 'M7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6',
+    circle: 'M12 5.7a6.3 6.3 0 100 12.6 6.3 6.3 0 000-12.6z',
+    square: 'M6.4 6.4h11.2v11.2H6.4z',
+    triangle: 'M12 5.4l6.9 11.9H5.1z'
+  };
+  const PS_SYMBOL = { ok: 'cross', back: 'circle', x: 'square', y: 'triangle' };
+  // Description du dessin d'une touche : { kind: 'face' | 'pair' | 'menu' | 'stick' | 'text', … }.
+  function shape(family, key) {
+    const fam = SETS[family] ? family : 'xbox';
+    const text = label(fam, key);
+    if (key === 'ok' || key === 'back' || key === 'x' || key === 'y') {
+      if (fam === 'playstation') return { kind: 'face', sym: PS_SYMBOL[key], path: SYMBOLS[PS_SYMBOL[key]], color: color(fam, key), text };
+      return { kind: 'face', letter: text, color: color(fam, key), text };
+    }
+    if (key === 'lbrb' || key === 'lt') return { kind: 'pair', parts: text.split('·'), text };
+    if (key === 'menu') return { kind: 'menu', style: fam === 'nintendo' ? 'plus' : 'lines', text: fam === 'playstation' ? 'Options' : 'Menu' };
+    if (key === 'rs') return { kind: 'stick', text };
+    return { kind: 'text', text };
+  }
+
   // Texte du réglage : « Auto (PlayStation) », « Xbox »…
   function describe(choice, pad) {
     if (FAMILIES.includes(choice)) return NAMES[choice];
@@ -69,5 +92,5 @@
     return CHOICES[(i + 1) % CHOICES.length];
   }
 
-  return { FAMILIES, CHOICES, NAMES, detect, resolve, label, color, describe, next, SETS, COLORS };
+  return { FAMILIES, CHOICES, NAMES, detect, resolve, label, color, describe, next, shape, SYMBOLS, SETS, COLORS };
 });

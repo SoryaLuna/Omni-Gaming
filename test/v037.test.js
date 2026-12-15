@@ -49,7 +49,7 @@ function fakeSession(state) {
 const add = (svc, title, id, extra) => lib.upsert(svc.library, Object.assign({ title, launcher: 'Steam', externalId: id }, extra || {}));
 const srcOf = (svc, title) => svc.library.games.find(g => g.title === title).sources[0];
 
-test('0.37 succès : jeux à relire = ceux dont les heures ont changé, jamais lus, lus avant la 0.37 ; pas ceux à jour, ni les jeux sans succès récents', async () => {
+test('0.37 succès : jeux à relire = ceux dont les heures ont changé, jamais lus, lus avant la 0.37, puis les jeux jamais lancés ; pas ceux à jour, ni les jeux sans succès récents', async () => {
   const { svc } = await makeService();
   const t0 = 1_800_000_000_000;
   svc.clock = () => t0;
@@ -69,7 +69,8 @@ test('0.37 succès : jeux à relire = ceux dont les heures ont changé, jamais l
   srcOf(svc, 'À jour mais vieux').achievements = { unlocked: 2, total: 5, fetchedAt: t0 - 9 * 24 * 3600 * 1000, lang: 'fr', hoursAt: 5, lastAt: '', localAt: 0 };
   lib.upsert(svc.library, { title: 'Autre launcher', launcher: 'GOG', externalId: '9', hours: 9 });
   const order = svc._achievementCandidates().map(c => c.title);
-  assert.deepStrictEqual(order, ['Changé', 'Jamais lu', 'Ancien', 'Sans succès ancien', 'À jour mais vieux']);
+  // 0.40.2 : les jeux jamais lancés (et jamais lus) viennent en tout dernier au lieu d'être oubliés
+  assert.deepStrictEqual(order, ['Changé', 'Jamais lu', 'Ancien', 'Sans succès ancien', 'À jour mais vieux', 'Jamais joué']);
 });
 
 test('0.37 succès : la relecture trouve les nouveaux succès, note la date, enregistre une fois, et un jeu inchangé n\'est plus redemandé', async () => {

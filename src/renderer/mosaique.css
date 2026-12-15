@@ -9,7 +9,7 @@
 
 /* ---------- Palette violette (bureau) ---------- */
 html.t-sombre,html:not(.t-oled):not(.t-clair){--bg:#0B0B14;--side:#0B0B14;--surface:#14141F;--surface2:#1B1B2A;--border:#26263A;--text:#F1F0FA;--text2:#D5D3E6;--muted:#B3B1C9;--sel:#1F1F31;--dash:#4A4668;--ph:#9C99B5;--accent:#A78BFA;--on-accent:#0B0B14;--accent-text:#C4B5FD;--accent-soft:#2A2146}
-html.t-oled{--bg:#000000;--side:#000000;--surface:#0D0D14;--surface2:#14141D;--border:#24243A;--text:#F4F3FB;--text2:#D5D3E6;--muted:#B0AEC4;--sel:#15151F;--dash:#42405E;--ph:#9794B0;--accent:#A78BFA;--on-accent:#000000;--accent-text:#C4B5FD;--accent-soft:#1D1733}
+html.t-oled{--bg:#030407;--side:#05070C;--surface:#0A0C14;--surface2:#0F121F;--border:#1A1F33;--text:#F8FAFC;--text2:#C2C4C6;--muted:#9B9D9F;--sel:#131625;--dash:#293151;--ph:#808185;--accent:#38BDF8;--on-accent:#0B0B14;--accent-text:#38BDF8;--accent-soft:#0B222E}
 html.t-clair{--bg:#F4F2FA;--side:#FFFFFF;--surface:#FFFFFF;--surface2:#EFECF8;--border:#D9D4E8;--text:#17151F;--text2:#38344A;--muted:#5A5670;--sel:#EAE6F6;--dash:#B9B3CF;--ph:#6A6683;--accent:#6D4FD4;--on-accent:#FFFFFF;--accent-text:#5B3FD0;--accent-soft:#ECE6FF}
 
 /* ---------- En-tête (remplace le menu latéral) ---------- */

@@ -659,7 +659,8 @@ test('jeton refusé : la méthode est sautée pendant 24 h, puis retentée ; une
   assert.ok(r1.ok, r1.message);
   assert.ok(/API avec le jeton refusée/.test(logs.join('\n')), 'premier essai : la méthode par jeton est tentée');
   assert.ok(svc.getState().settings.steamTokenDead && svc.getState().settings.steamTokenDead.steamId === '76561198000000001');
-  const fetchesAfterFirst = sess.calls.fetch.length;
+  const shopFetches = () => sess.calls.fetch.filter(u => !/\/stats\//.test(u)).length;   // 0.40.2 : la relecture des succès (page « stats ») tourne en arrière-plan, elle ne compte pas ici
+  const fetchesAfterFirst = shopFetches();
 
   logs.length = 0; now += 3600 * 1000;   // une heure plus tard
   const r2 = await svc.syncSteam();
@@ -668,7 +669,7 @@ test('jeton refusé : la méthode est sautée pendant 24 h, puis retentée ; une
   assert.ok(/méthode par jeton ignorée/.test(j2), j2);
   assert.ok(!/API avec le jeton refusée|clientjstoken/.test(j2), 'plus aucun essai de jeton');
   assert.strictEqual(sess.calls.refresh, 1, 'pas de renouvellement de session la deuxième fois');
-  assert.ok(sess.calls.fetch.length - fetchesAfterFirst <= 2, 'seulement la liste de la boutique');
+  assert.ok(shopFetches() - fetchesAfterFirst <= 2, 'seulement la liste de la boutique');
   assert.strictEqual(r2.ownedCount, 3);
 
   logs.length = 0; now += 25 * 3600 * 1000;   // plus de 24 h

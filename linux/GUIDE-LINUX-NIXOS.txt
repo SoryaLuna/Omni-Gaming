@@ -1,10 +1,10 @@
-OMNI GAMING 0.40.1 – VERSION LINUX (AppImage)
+OMNI GAMING 0.40.2 – VERSION LINUX (AppImage)
 =============================================
 
 Omni Gaming existe sous Linux sous la forme d'un seul fichier, une AppImage, publiée sur la page « Releases » du projet sur GitHub avec la
 version Windows et LE MÊME NUMÉRO DE VERSION :
 
-  OmniGaming-0.40.1-x86_64.AppImage
+  OmniGaming-0.40.2-x86_64.AppImage
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -17,6 +17,19 @@ L'environnement où le programme est écrit n'a pas Internet pour installer Elec
 sur une vraie distribution avant cette version. Elle est fabriquée par GitHub (sur un PC Linux de GitHub) en même temps que le .exe.
 Plus de 800 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
 précisément ce qu'il reste à essayer. Si quelque chose ne va pas, c'est normal à ce stade : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉS DE LA 0.40.2
+-----------------------
+- Mode console : le nouveau menu Options remplace entièrement l'ancienne page « Réglages » (liste de catégories à gauche, réglages à droite, carte d'aide
+  en bas ; « Retour » ramène à la page d'où l'on vient). « À quoi jouer ? », Social et Boutiques sont de vraies pages plein écran, comme au bureau ;
+  l'espace vide qui apparaissait au-dessus de la Bibliothèque après un passage par les Options est corrigé ; flou du fond plus léger.
+- Thèmes : Noir OLED, Océan, Forêt, Braise et Rose aux couleurs du prototype ; quatre thèmes réservés à la console (Sombre / Clair PS5, Sombre / Clair Xbox
+  Series) ; pastilles de thème avec liste « Personnalisés ▾ » ; boutons de manette dessinés.
+- Au clavier, « section précédente / suivante » = touches A et E (AZERTY) ou Q et E (QWERTY) ; ZQSD ne sert pas à naviguer. Sous GLF-OS, le clavier est lu
+  par Chromium : l'aide du bas écrit les lettres vraiment gravées sur ton clavier.
+- Succès Steam lus pour tous les jeux (possédés, installés, Steam Famille), relus deux fois après la fermeture d'un jeu. La détection des jeux Epic installés
+  hors d'Omni (fiches du launcher Epic) ne concerne que Windows ; sous Linux, Steam et les autres launchers gardent leur détection habituelle.
+- Même numéro de version que Windows : 0.40.2.
 
 NOUVEAUTÉS DE LA 0.40.1
 -----------------------
@@ -243,7 +256,7 @@ dans le terminal. (Sous NixOS, remplace « ./OmniGaming-… » par « appimage-r
 --------------------------------------------------------------
 Réservé aux curieux : l'AppImage officielle est fabriquée par GitHub, tu n'as pas besoin de ça.
 Depuis le dossier du projet (le zip décompressé), dans un terminal :
-  bash linux/construire-appimage.sh   fabrique dist/OmniGaming-0.40.1-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
+  bash linux/construire-appimage.sh   fabrique dist/OmniGaming-0.40.2-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
                                   environ 300 Mo téléchargés, 5 à 10 minutes ; cette copie n'a pas de mise à jour automatique)
   bash linux/lancer-appimage.sh       ouvre l'AppImage fabriquée (sous NixOS, par appimage-run)
   bash linux/lancer-nixos.sh          ouvre Omni Gaming directement depuis les fichiers du dossier, sans AppImage (premier lancement : téléchargement d'Electron,

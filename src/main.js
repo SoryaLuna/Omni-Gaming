@@ -453,7 +453,11 @@ async function start() {
     log
   });
   const epic = {
-    readInstalled: () => epicCore.readInstalledFromLauncher(epicCore.manifestsDir()),
+    readInstalled: async () => {
+      const r = await epicCore.readInstalledFromLauncher(epicCore.manifestsDir());
+      try { r.dat = await epicCore.readInstalledDat(epicCore.installedDatPath()); } catch (e) { r.dat = { found: false, entries: [], warnings: [] }; }
+      return r;
+    },
     toolReady: async () => (await tools.resolve('legendary')).ok,
     installTool: () => tools.install('legendary'),
     openLogin: () => epicLogin.login(),
@@ -927,8 +931,10 @@ function toWindowRect(r) {
 }
 
 function createWindow() {
-  const theme = service.settings.theme;
   uiMode = service.settings.consoleAutoStart || FORCE_CONSOLE ? 'console' : 'bureau';
+  // 0.40.2 : les quatre thèmes réservés au mode console (Sombre / Clair PS5, Sombre / Clair Xbox Series) comptent quand on démarre directement en console.
+  const consoleTheme = uiMode === 'console' ? palette.CONSOLE_THEMES.find(c => c.id === service.settings.consoleTheme) : null;
+  const theme = consoleTheme ? consoleTheme.id : service.settings.theme;
   const place = restoredWindowPlace(uiMode);   // 0.38.2 : { bounds, maximized, display } ou null
   const first = place ? place.display : currentDisplay();
   uiZoom = scaleFor(first);
@@ -938,7 +944,7 @@ function createWindow() {
     width, height, minWidth: Math.min(Math.round(940 * uiZoom), first.work.width), minHeight: Math.min(Math.round(640 * uiZoom), first.work.height),
     fullscreen: uiMode === 'console',
     show: false,
-    backgroundColor: (theme === 'perso' || /^x\d+$/.test(String(theme)) || palette.THEME_PRESETS.some(p => p.id === theme)) ? palette.derive(theme === 'perso' ? service.settings.customTheme : (palette.THEME_PRESETS.find(p => p.id === theme) || (service.settings.themeExtras || []).find(x => x.id === theme) || {})).vars['--bg'] : (theme === 'clair' ? '#F3F4F8' : (theme === 'noir' ? '#000000' : '#0E1014')),
+    backgroundColor: consoleTheme ? palette.derive(consoleTheme).vars['--bg'] : (theme === 'perso' || /^x\d+$/.test(String(theme)) || palette.THEME_PRESETS.some(p => p.id === theme)) ? palette.derive(theme === 'perso' ? service.settings.customTheme : (palette.THEME_PRESETS.find(p => p.id === theme) || (service.settings.themeExtras || []).find(x => x.id === theme) || {})).vars['--bg'] : (theme === 'clair' ? '#F3F4F8' : (theme === 'noir' ? '#000000' : '#0E1014')),
     title: 'Omni Gaming',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     autoHideMenuBar: true,

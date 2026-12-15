@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 0.40.1
+﻿﻿OMNI GAMING – version 0.40.2
 ============================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -8,6 +8,48 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+
+
+NOUVEAUTÉS DE LA 0.40.2
+-----------------------
+Mot d'ordre : les Options du mode console. Windows et Linux : même numéro de
+version. Aucun jeu et aucun réglage n'est touché.
+- Mode console : le nouveau menu Options remplace entièrement l'ancienne page
+  « Réglages ». Connexion, Système et Options ont la même forme : la liste des
+  catégories à gauche (Général, Apparence, Accessibilité…), les réglages à droite
+  (la seule partie qui défile) et, en bas, une carte qui explique le réglage
+  choisi. « Retour » ramène à la page d'où tu viens.
+- Mode console : « À quoi jouer ? », Social et Boutiques sont de vraies pages qui
+  occupent tout l'écran, comme au bureau. L'espace vide au-dessus de la
+  Bibliothèque et des Collections (après un passage par les Options) est
+  corrigé. À l'accueil, le nom à côté de la miniature disparaît (il est déjà en
+  bas) et le flou du fond est encore plus léger (5 px).
+- Thèmes : Noir OLED, Océan, Forêt, Braise et Rose prennent les couleurs du
+  prototype, au bureau comme en console, avec leur petite phrase. Réservés à la
+  console : Sombre PS5, Clair PS5, Sombre Xbox Series, Clair Xbox Series
+  (Options > Apparence). Toutes les vignettes ont la même taille.
+- Pastilles de thème en haut à droite des réglages de la console : Noir OLED,
+  Sombre, Clair, Personnalisé. Si tu choisis un autre thème, une pastille
+  s'ajoute avant « Personnalisé » ; si tu as des thèmes personnalisés, la
+  dernière devient « Personnalisés ▾ » (liste déroulante, comme au bureau).
+- Clavier du mode console : « précédent / suivant » est sur les touches A et E
+  (clavier AZERTY) ou Q et E (QWERTY) : c'est la position des touches qui
+  compte. ZQSD ne sert pas à naviguer, seulement les flèches. L'aide du bas
+  affiche les lettres vraiment écrites sur ton clavier.
+- Boutons de manette dessinés (croix, rond, carré, triangle, menu, stick,
+  LB / RB…) : ils ne dépendent plus de la police de Windows.
+- Succès Steam : lus pour tous tes jeux (possédés, installés, Steam Famille),
+  pas seulement ceux auxquels tu as joué : les jeux installés ou joués d'abord,
+  les autres au fil des synchronisations. Après la fermeture d'un jeu, ses
+  succès sont relus deux fois (peu après, puis quelques minutes plus tard).
+- Jeux installés sans passer par Omni : la détection d'Epic est plus tolérante
+  et le journal dit ce qui a été lu (si le problème revient, envoie-moi le
+  journal : une ligne « Epic : … fiche(s) lue(s) » y explique tout).
+- Bureau : la page Connexion a la même allure soignée (pastille ronde, nom,
+  « Connecté » avec un point vert, boutons à droite). Corrigé : « Éléments
+  refusés » (Options > Compte) affichait un texte technique à la place du nombre.
+- Pas essayé sur un vrai Windows, une vraie manette ni une vraie télé
+  (navigateur de test et tests automatiques seulement) : dis-moi ce qui ne va pas.
 
 
 NOUVEAUTÉS DE LA 0.40.1
@@ -1961,7 +2003,8 @@ qui décrit le jeu sélectionné, et l'aide des touches en bas de l'écran.
   sa fiche s'il n'est pas installé) ; B revient en arrière ; X ajoute ou retire des favoris ;
   Y ouvre la fiche ; LB va au menu de gauche ; RB passe à l'onglet suivant.
 - AU CLAVIER : flèches pour se déplacer, Entrée pour valider, Échap pour revenir, F pour les
-  favoris, D pour la fiche, Q pour le menu, E pour l'onglet suivant. L'aide en bas affiche les
+  favoris, D pour la fiche, A (ou Q sur un clavier QWERTY) pour la section
+  précédente, E pour la suivante. L'aide en bas affiche les
   touches de la manette ou du clavier selon ce que tu viens d'utiliser.
 - Les fenêtres de confirmation se pilotent de la même façon (A / B). Les « Réglages » du mode
   console regroupent Connexion, Système, Options, le thème, l'affichage, l'état de la manette

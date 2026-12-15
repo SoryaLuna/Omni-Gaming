@@ -1,0 +1,97 @@
+/* ---------- Pages pleine largeur du mode console (0.40.2) ----------
+   Chargé après options.css. Rien n'est changé dans console.css. Tout est réservé au mode console (html.console).
+   • « À quoi jouer ? » devient une vraie page, comme au bureau (une grande carte : le questionnaire à gauche, une suggestion à droite).
+   • Social, Boutiques, Instant Gaming et Discord : la page web prend toute la place sous la barre « Retour » (onglets et navigation sur UNE ligne). */
+
+/* ---------- À quoi jouer ? ---------- */
+html.console.ui-ps5 #main.c-what{padding:122px 60px 104px}
+html.console.ui-ps5 .c-what .what-page{width:100%;max-width:none;min-height:calc(100vh - 122px - 104px);display:flex}
+html.console.ui-ps5 .c-what .what-card{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:64px;align-items:center;padding:56px 64px;border-radius:36px;background:var(--gl-bg);border:1px solid var(--gl-bd);box-shadow:0 30px 80px -40px rgba(0,0,0,.7)}
+html.console.ui-ps5 .c-what .what-card.running{grid-template-columns:minmax(0,1fr)}
+html.console.ui-ps5 .c-what .what-card.running .what-side{display:none}
+html.console.ui-ps5 .c-what .what-main{display:flex;flex-direction:column;align-items:flex-start;gap:22px;min-width:0}
+html.console.ui-ps5 .c-what .what-card.running .what-main{max-width:1180px;width:100%;margin:0 auto}
+html.console.ui-ps5 .c-what .what-badge{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 18px;border-radius:18px;background:var(--accent-soft);color:var(--accent-text);font-size:16px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+html.console.ui-ps5 .c-what .what-badge svg{width:18px;height:18px}
+html.console.ui-ps5 .c-what .what-title{margin:0;font-size:60px;line-height:1.08;letter-spacing:-.02em;font-weight:800}
+html.console.ui-ps5 .c-what .what-text{margin:0;font-size:24px;line-height:1.55;color:var(--text2);max-width:32em}
+html.console.ui-ps5 .c-what .what-btns{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}
+html.console.ui-ps5 .c-what .what-btns .btn{height:64px;padding:0 32px;font-size:21px;border-radius:32px}
+html.console.ui-ps5 .c-what .what-side{min-width:0}
+html.console.ui-ps5 .c-what .what-sug{border-radius:30px;overflow:hidden;border:1px solid var(--gl-bd);background:var(--surface);box-shadow:0 28px 60px -34px rgba(0,0,0,.8)}
+html.console.ui-ps5 .c-what .what-sug-img{position:relative;aspect-ratio:16/10;max-height:400px;width:100%;overflow:hidden;background:var(--surface2)}
+html.console.ui-ps5 .c-what .what-cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+html.console.ui-ps5 .c-what .what-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+html.console.ui-ps5 .c-what .what-cover .initial{font-size:80px;font-weight:700;color:rgba(255,255,255,.88)}
+html.console.ui-ps5 .c-what .what-sug-tag{position:absolute;left:16px;top:16px;height:32px;padding:0 14px;border-radius:10px;background:rgba(10,11,16,.72);color:#fff;font-size:16px;font-weight:600;display:inline-flex;align-items:center}
+html.console.ui-ps5 .c-what .what-sug-info{padding:28px 32px 32px;display:flex;flex-direction:column;gap:8px}
+html.console.ui-ps5 .c-what .what-sug-lab{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+html.console.ui-ps5 .c-what .what-sug-title{font-size:34px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+html.console.ui-ps5 .c-what .what-sug-sub{font-size:19px;color:var(--text2)}
+html.console.ui-ps5 .c-what .what-sug-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+html.console.ui-ps5 .c-what .what-sug-acts .btn{height:58px;font-size:19px;border-radius:29px}
+html.console.ui-ps5 .c-what .what-sug-acts .btn.primary{flex:1 1 180px}
+
+/* le questionnaire lui-même (le même que celui du bureau) : plus grand, lisible à distance */
+html.console.ui-ps5 .c-what .wz{gap:22px;width:100%}
+html.console.ui-ps5 .c-what .wz-step{font-size:16px}
+html.console.ui-ps5 .c-what .wz-q{font-size:42px;letter-spacing:-.01em}
+html.console.ui-ps5 .c-what .wz-intro{font-size:22px}
+html.console.ui-ps5 .c-what .wz-opts{gap:12px}
+html.console.ui-ps5 .c-what .wz-opt{border-radius:20px;padding:20px 26px;font-size:23px;background:var(--gl-bg);border-color:var(--gl-bd)}
+html.console.ui-ps5 .c-what .wz-opt.on{border-color:var(--accent);background:var(--sel)}
+html.console.ui-ps5 .c-what .wz-opt:focus-visible,html.console.ui-ps5 .c-what .wz-opt:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
+html.console.ui-ps5 .c-what .wz-tick{width:30px;height:30px;border-radius:9px;font-size:19px}
+html.console.ui-ps5 .c-what .wz-foot{gap:14px;padding-top:20px}
+html.console.ui-ps5 .c-what .wz-foot .btn,html.console.ui-ps5 .c-what .wz-next{height:60px;font-size:20px;border-radius:30px}
+html.console.ui-ps5 .c-what .wz-recap{gap:10px}
+html.console.ui-ps5 .c-what .wz-ans{font-size:17px;padding:8px 16px;border-radius:20px}
+html.console.ui-ps5 .c-what .wz-cards{gap:16px}
+html.console.ui-ps5 .c-what .wz-card{grid-template-columns:150px minmax(0,1fr) auto;gap:24px;padding:18px;border-radius:24px;background:var(--gl-bg);border-color:var(--gl-bd)}
+html.console.ui-ps5 .c-what .wz-cover{width:150px;border-radius:16px}
+html.console.ui-ps5 .c-what .wz-info{gap:8px}
+html.console.ui-ps5 .c-what .wz-info .btn,html.console.ui-ps5 .c-what .wz-card .btn{height:56px;font-size:19px;border-radius:28px}
+
+@media (max-width:1500px){
+  html.console.ui-ps5 #main.c-what{padding:112px 36px 96px}
+  html.console.ui-ps5 .c-what .what-card{gap:40px;padding:40px 44px}
+  html.console.ui-ps5 .c-what .what-title{font-size:48px}
+  html.console.ui-ps5 .c-what .wz-q{font-size:34px}
+}
+@media (orientation:portrait){
+  html.console.ui-ps5 .c-what .what-card{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---------- Social, Boutiques, Instant Gaming, Discord : toute la place pour la page web ---------- */
+html.console .c-backbar{height:60px;padding:0 20px}
+html.console .c-backbar .c-backbtn{height:44px;padding:0 20px;font-size:19px}
+html.console .c-backbar .c-bartitle{font-size:26px}
+html.console.c-fullpage #main{padding:68px 10px 10px;gap:0}
+html.console.c-fullpage #main.shop-mode{height:100vh}
+html.console.c-fullpage #c-hints{display:none}   /* ces pages se font à la souris et au clavier : la barre d'aide du bas leur prend de la place pour rien (« Retour » et « M : menu » sont dans la barre du haut) */
+html.console.c-fullpage #main.shop-mode>:not(.shop-page):not(.page-head):not(.c-backbar){display:none}
+html.console.c-fullpage #social-keyboard-note{display:none}
+html.console.c-fullpage .shop-page{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:14px;row-gap:0;align-items:center;min-height:0;width:100%;max-width:none}
+html.console.c-fullpage .shop-page>#shop-tabs,html.console.c-fullpage .shop-page>#social-tabs{grid-column:1;grid-row:1;flex-wrap:nowrap;gap:6px}
+html.console.c-fullpage .shop-page>.shop-bar{grid-column:2;grid-row:1;min-width:0;gap:8px}
+html.console.c-fullpage .shop-page>#shop-more-row{grid-column:1/-1;grid-row:2;margin-top:8px}
+html.console.c-fullpage .shop-page>#shop-affiliate{grid-column:1/-1;grid-row:3;margin-top:8px}
+html.console.c-fullpage .shop-page>.social-native{grid-column:1/-1;grid-row:2;margin-top:14px;align-self:start}
+html.console.c-fullpage .shop-page>.discord-bar{grid-column:1/-1;grid-row:4;margin-top:8px;padding:0 2px}
+html.console.c-fullpage .shop-page>.shop-frame{grid-column:1/-1;grid-row:5;margin-top:8px;align-self:stretch;min-height:200px;border-radius:18px}
+html.console.c-fullpage .shop-tabs .btn,html.console.c-fullpage .shop-bar .btn,html.console.c-fullpage .discord-bar .btn{height:46px;padding:0 20px;font-size:18px;border-radius:14px;white-space:nowrap;flex:none}
+html.console.c-fullpage .shop-bar .btn{min-width:46px;padding:0 14px}
+html.console.c-fullpage .shop-tabs .btn:not(.primary){border-color:transparent;background:transparent;color:var(--text2)}
+html.console.c-fullpage .shop-where{font-size:16px}
+html.console.c-fullpage .shop-search input{height:46px;font-size:18px}
+html.console.c-fullpage .shop-search svg{top:12px}
+html.console.c-fullpage .status-line{font-size:17px}
+/* Boutiques : beaucoup d'onglets, donc deux lignes (onglets, puis navigation et recherche) pour que rien ne soit coupé ; Social garde une seule ligne */
+html.console.c-fullpage .shop-page:has(#shop-tabs){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto minmax(0,1fr)}
+html.console.c-fullpage .shop-page:has(#shop-tabs)>#shop-tabs{grid-column:1;grid-row:1;flex-wrap:nowrap;overflow:hidden}
+html.console.c-fullpage .shop-page:has(#shop-tabs)>#shop-more-row{grid-column:1;grid-row:2;margin-top:6px;flex-wrap:wrap}
+html.console.c-fullpage .shop-page:has(#shop-tabs)>#shop-affiliate{grid-column:1;grid-row:3;margin-top:6px}
+html.console.c-fullpage .shop-page:has(#shop-tabs)>.shop-bar{grid-column:1;grid-row:4;margin-top:8px}
+html.console.c-fullpage .shop-page:has(#shop-tabs)>.discord-bar{grid-column:1;grid-row:5}
+html.console.c-fullpage .shop-page:has(#shop-tabs)>.shop-frame{grid-column:1;grid-row:6}
+html.console.c-fullpage .shop-page:has(#shop-tabs)>.shop-bar .shop-search{flex:1 1 280px;max-width:520px}

@@ -151,13 +151,14 @@ test('0.34.1 : un jeton refusé (401) passe au suivant ; tous refusés -> repli 
   const dead = svc.getState().settings.steamTokenDead;
   // 1 h plus tard : pause, mais les jetons de la session sont retentés (une requête chacun), sans fenêtre cachée ni page
   logs.length = 0; now += 3600 * 1000;
-  const fetchesBefore = sess.calls.fetch.length;
+  const shopFetches = () => sess.calls.fetch.filter(u => !/\/stats\//.test(u)).length;   // 0.40.2 : la relecture des succès (page « stats ») tourne en arrière-plan, elle ne compte pas ici
+  const fetchesBefore = shopFetches();
   await svc.syncSteam();
   j = logs.join('\n');
   assert.strictEqual((j.match(/API avec le jeton refusée/g) || []).length, 2, j);
   assert.ok(/méthode par jeton ignorée/.test(j));
   assert.ok(!/clientjstoken|pointssummary/.test(j));
-  assert.strictEqual(sess.calls.fetch.length - fetchesBefore, 1, 'seulement la liste de la boutique');
+  assert.strictEqual(shopFetches() - fetchesBefore, 1, 'seulement la liste de la boutique');
   assert.deepStrictEqual(svc.getState().settings.steamTokenDead, dead, 'la pause de 24 h n\'est pas prolongée');
 });
 

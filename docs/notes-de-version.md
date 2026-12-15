@@ -1,3 +1,49 @@
+## Omni Gaming 0.40.2
+
+Mot d'ordre : **les Options du mode console**. Windows et Linux ont le même numéro de version (0.40.2). Aucun jeu ni réglage n'est touché.
+
+### Mode console : Connexion · Système · Options
+- **Nouvelle présentation commune** aux trois pages : une barre (`‹ Réglages`, les trois sections avec les touches LB / RB, les pastilles de thème), une **liste de catégories à gauche**, les **réglages à droite** (seule la partie de droite défile ; c'est elle que le stick, PgPréc / PgSuiv et la molette font défiler) et, en bas, une **carte « À propos de ce réglage »** qui montre le titre et le texte complet du réglage choisi. En Options, la liste est celle des onglets (Général, Apparence, Accessibilité, Compte, Mode console, Outils, Données, Aide) avec la recherche d'un réglage tout en bas ; en Connexion et en Système, une entrée par carte (Plateformes, Jeux installés ; Écrans, Fluidité, Machine, Stockage).
+- **Navigation** : haut / bas dans la liste change de page tout de suite ; droite entre dans les réglages (à l'endroit où on les avait quittés) ; gauche depuis le premier élément d'une ligne revient à la liste ; haut depuis la première ligne monte à la barre. **Retour** (B / Échap) revient d'abord à la liste, puis aux Réglages. **LB / RB** : Connexion → Système → Options, puis le tour des sections continue (Accueil, Bibliothèque…). Une ligne de réglage s'inverse (fond clair, texte sombre) quand elle est choisie, comme les boutons du reste de la console. Les textes « En savoir plus » sont masqués en console : ils s'affichent dans la carte d'aide.
+- **Aucune logique de réglage n'a été réécrite** : ce sont les mêmes lignes, interrupteurs et boutons que le bureau, posés dans une autre mise en page (`console.js` construit la « coque », `options.css` la met en forme).
+
+### Quatre thèmes réservés au mode console
+- **Sombre PS5**, **Clair PS5**, **Sombre Xbox Series**, **Clair Xbox Series** (Options › Apparence, rangée « Réservés au mode console »). Ils ont leur **propre réglage** (`consoleTheme`) : le thème du bureau (`theme`) n'est jamais modifié, et inversement un thème « normal » choisi en console remplace le thème console. Chaque couleur passe le calcul de contraste de `palette.js` sans correction (texte ≥ 15 : 1, texte d'accent ≥ 5 : 1). La fenêtre démarre déjà à la bonne couleur de fond quand on démarre en console. Mesure de contraste sur l'écran (pixels réels) : 12 thèmes × 3 onglets, au moins 4,8 : 1 partout.
+
+### Pastilles de thème (en haut à droite des réglages de la console)
+- Seulement **Noir OLED · Sombre · Clair · Personnalisé**. Si le thème choisi n'est pas l'un des trois premiers (préréglage, thème console, thème personnalisé), **une pastille s'ajoute avant « Personnalisé »**. Avec des thèmes personnalisés, la dernière pastille devient **« Personnalisés ▾ »** et ouvre la **même liste déroulante qu'au bureau**, pilotable à la manette (haut / bas, A pour choisir, B pour fermer) et au clavier.
+
+### Clavier du mode console
+- **Les touches suivent la position, pas la lettre** : « LB » est la touche à gauche de Z / W, « RB » la touche E. Sur un clavier **AZERTY** c'est donc **A** et **E**, sur **QWERTY** **Q** et **E**. Avant, c'était toujours Q / E, même sur un clavier AZERTY. **ZQSD ne sert pas à naviguer** (décision prise avec toi : les flèches seulement). D = Détails et F = Favori ne changent pas. L'aide du bas et la barre des réglages écrivent **les lettres réellement gravées** (disposition lue au système si possible, sinon apprise au fil des touches pressées, sinon devinée par la langue).
+
+### Boutons de manette dessinés
+- Les symboles ✕ ○ □ △ ≡ dépendaient de la police du PC (d'où les boutons déformés sous Windows). Ils sont maintenant **dessinés en traits** (SVG) : croix, rond, carré, triangle, menu (trois traits, ou « + » pour Nintendo), stick droit, et **LB / RB, L1 / R1, LT / RT, ZL / ZR** en deux petites pastilles. Même rendu dans l'aide du bas, les boutons de la fiche d'un jeu et la barre des réglages. Couleurs Xbox / PlayStation inchangées.
+
+### Mode bureau
+- **Page Connexion** plus homogène : cartes « Plateformes » et « Jeux installés sur ce PC » avec leur titre, lignes arrondies, **pastille ronde** aux couleurs de la plateforme, nom, état (**« Connecté » avec un point vert**), boutons à droite. La même page, en verre et en capsules, dans le mode console.
+- **Corrigé** : dans Options › Compte, la ligne **« Éléments refusés »** affichait `[object HTMLSpanElement]` au lieu du nombre.
+
+### Retours après la première 0.40.2 (corrigés dans la même version)
+- **Espace vide au-dessus de la Bibliothèque et des Collections** (mode console) : la classe `c-opts` posée par les Options n'était jamais retirée, donc après un passage par Options toutes les pages gardaient leurs grandes marges. Chaque changement de page repart maintenant d'une page propre.
+- **Le nouveau menu Options remplace entièrement l'ancienne page « Réglages »** (trois tuiles + Apparence). L'entrée Options du menu du bas ouvre directement la nouvelle interface ; **Retour** revient à la page d'où l'on vient (Accueil, Bibliothèque ou Collections). Les actions de l'ancienne page (Manette, Synchroniser, Quitter) restent dans le menu du bas et l'en-tête de la bibliothèque.
+- **« À quoi jouer ? », Social et Boutiques** : de vraies pages occupant tout l'écran comme au bureau (`pages.css`, qui ne touche que la console). « À quoi jouer ? » n'est plus une fenêtre ; Social et Boutiques n'ont plus que la barre « Retour » (60 px) au-dessus de la page web, et la barre Boutiques tient sur deux lignes pour que rien ne soit coupé.
+- **Accueil** : le nom du jeu n'est plus écrit à côté de la miniature choisie (il est déjà en bas), et le flou du fond passe de 7 à 5 px.
+- **Vignettes d'apparence** : même taille partout (aperçu 16/9 + nom + une phrase), plus d'étirement ; le groupe « Réservés au mode console » n'a plus d'étiquette de version.
+- **Thèmes du prototype** : Noir OLED (#030407, accent bleu ciel), Océan, Forêt, Braise et Rose reprennent les couleurs et les descriptions du prototype, **au bureau comme en console** ; Sombre PS5 et Clair PS5 aussi (l'accent du Clair PS5 est assombri d'un cheveu, #2360E6 au lieu de #2563EB, pour tenir 4,5 : 1 contre le fond). Les sept passent le calcul de lisibilité sans aucune correction. Les lueurs colorées du fond du prototype ne sont pas reprises. Le thème « Sombre » d'origine (violet) ne change pas.
+
+### Succès Steam (retour d'une testeuse : seuls ceux de Portal étaient synchronisés)
+- Cause probable (non confirmée sur son PC) : sans connexion Steam dans Omni il n'y a pas de lecture groupée, et la lecture jeu par jeu ne concernait que les jeux **joués**. Maintenant **tous les jeux Steam jamais lus** sont relus : possédés, installés, Steam Famille. Ordre : changés depuis la dernière lecture, jamais lus mais joués ou installés, puis les autres (par passes de 150 jeux, le journal dit combien en attendent). Un jeu jamais lancé n'est pas relu chaque semaine.
+- Après la fermeture d'un jeu Steam, ses succès sont relus **deux fois** : au bout du délai habituel, puis 4 minutes plus tard (Steam met parfois du temps à les enregistrer).
+- Si ça ne va toujours pas pour elle : Options › Connexion › « Tester la lecture des succès », puis envoyer le journal.
+
+### Jeux installés sans passer par Omni (Epic)
+- Cause **non trouvée avec certitude** (je n'ai ni Windows ni ses fiches Epic). Détection rendue plus tolérante : fiches du launcher avec BOM, fiches « autre catégorie » ou « extension » retenues quand le jeu est déjà dans ta bibliothèque Epic, jeu retrouvé par son numéro de catalogue Epic même si son identifiant diffère, liste `LauncherInstalled.dat` lue comme deuxième avis, une installation incomplète n'est pas comptée. Aucune extension ni aucun outil n'est ajouté à la bibliothèque. Le journal contient maintenant une ligne « Epic : N fiche(s) lue(s)… Fiches non retenues : … » : si le problème revient, c'est elle qu'il faut m'envoyer.
+- Les autres launchers (GOG, Ubisoft, EA, Battle.net, Rockstar, Xbox) ont été vérifiés par simulation : un jeu possédé puis trouvé installé (autre identifiant, titre un peu différent) passe bien à « installé », sans doublon.
+
+### Ce qui n'a pas pu être vérifié
+- Pas de vrai Windows, de vraie manette ni de vraie télé ici (navigateur de test et tests automatiques seulement) : les boutons dessinés, la navigation à la manette et les couleurs sont vérifiés par simulation. La disposition du clavier a été testée avec un faux plan AZERTY ; sur un vrai clavier, dis-moi ce que l'aide du bas affiche.
+- Le prototype HTML était un modèle de mise en page : les lueurs colorées de son fond ne sont pas reprises (seulement ses couleurs de thème, voir plus haut).
+
 ## Omni Gaming 0.40.1
 
 Mot d'ordre : **petites retouches**. Windows et Linux ont le même numéro de version (0.40.1). Aucun jeu ni réglage n'est touché.

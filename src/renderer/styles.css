@@ -1,5 +1,5 @@
 :root,.t-sombre{--bg:#0E1014;--side:#12151B;--surface:#1A1E26;--surface2:#1E232C;--border:#2A303C;--text:#E8EAF0;--text2:#C4CAD6;--muted:#A3AAB8;--accent:#F5B84B;--on-accent:#14161B;--accent-text:#F5B84B;--accent-soft:#2A2417;--sel:#222733;--dash:#3A4150;--ph:#8F97A8;--epic:#D5D9E3;--danger:#E5776B;--ok:#6FD08C}
-.t-oled{--bg:#000000;--side:#000000;--surface:#0B0C0F;--surface2:#111218;--border:#23252C;--text:#F2F3F5;--text2:#C9CCD3;--muted:#A0A5B0;--accent:#F5B84B;--on-accent:#000000;--accent-text:#F5B84B;--accent-soft:#1A1507;--sel:#15171C;--dash:#34373F;--ph:#8A909C;--epic:#D5D9E3;--danger:#E5776B;--ok:#6FD08C}
+.t-oled{--bg:#030407;--side:#05070C;--surface:#0A0C14;--surface2:#0F121F;--border:#1A1F33;--text:#F8FAFC;--text2:#C2C4C6;--muted:#9B9D9F;--sel:#131625;--dash:#293151;--ph:#808185;--accent:#38BDF8;--on-accent:#0B0B14;--accent-text:#38BDF8;--accent-soft:#0B222E;--epic:#D5D9E3;--danger:#E5776B;--ok:#6FD08C}
 .t-clair{--bg:#F3F4F8;--side:#FFFFFF;--surface:#FFFFFF;--surface2:#EEF0F5;--border:#D6DAE3;--text:#14161B;--text2:#363C49;--muted:#575F6E;--accent:#F5B84B;--on-accent:#14161B;--accent-text:#7A4E00;--accent-soft:#FFF1CF;--sel:#E9ECF3;--dash:#B4BAC7;--ph:#6B7383;--epic:#5B6372;--danger:#B3382B;--ok:#2E7D4A}
 
 *{box-sizing:border-box}

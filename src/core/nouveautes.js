@@ -8,6 +8,18 @@
 
 const NOTES = [
   {
+    version: '0.40.2',
+    title: 'Options du mode console, thèmes du prototype, succès et jeux installés',
+    items: [
+      'Mode console : le menu Options remplace entièrement l\'ancienne page « Réglages ». Connexion, Système et Options ont la même forme : la liste des catégories à gauche, les réglages à droite (la seule partie qui défile) et, en bas, une carte qui explique le réglage choisi. « Retour » ramène à la page d\'où tu viens.',
+      'Mode console : « À quoi jouer ? », Social et Boutiques sont maintenant de vraies pages qui occupent tout l\'écran, comme au bureau. L\'espace vide qui apparaissait au-dessus de la Bibliothèque et des Collections après un passage par les Options est corrigé. À l\'accueil, le nom à côté de la miniature disparaît (il est déjà en bas) et le flou du fond est encore plus léger.',
+      'Thèmes : Noir OLED, Océan, Forêt, Braise et Rose prennent les couleurs du prototype (au bureau comme en console), avec leur petite phrase. Réservés à la console : Sombre PS5, Clair PS5, Sombre Xbox Series, Clair Xbox Series. Les vignettes ont toutes la même taille. Pastilles de thème en haut à droite : Noir OLED, Sombre, Clair, Personnalisé (+ une pastille si tu choisis un autre thème).',
+      'Clavier en mode console : « précédent / suivant » est sur les touches A et E (AZERTY) ou Q et E (QWERTY), selon la position des touches ; les flèches pour naviguer. Boutons de manette dessinés (croix, rond, carré, triangle, menu, stick, LB / RB…) au lieu de caractères qui s\'affichaient mal sous Windows.',
+      'Succès Steam : lus pour tous tes jeux (possédés, installés, Steam Famille), pas seulement ceux auxquels tu as joué ; les jeux installés ou joués d\'abord, les autres au fil des synchronisations. Après la fermeture d\'un jeu, ses succès sont relus deux fois (peu après, puis quelques minutes plus tard).',
+      'Jeux installés sans passer par Omni : la détection d\'Epic est plus tolérante (fiches avec BOM ou catégorie inhabituelle, identifiant différent, liste LauncherInstalled.dat) et le journal dit ce qui a été lu. Bureau : page Connexion plus soignée ; « Éléments refusés » affichait un texte technique à la place du nombre : corrigé.'
+    ]
+  },
+  {
     version: '0.40.1',
     title: 'Barre de défilement du Panorama et orbite du satellite',
     items: [

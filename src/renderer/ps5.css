@@ -19,7 +19,7 @@ html.console.ui-ps5 .c-hero{order:1;justify-content:flex-end;gap:16px;padding-bo
 
 /* tuiles carrées ; la tuile choisie grandit (vers le bas) et son titre apparaît juste à sa droite */
 html.console.ui-ps5 .r-view{height:218px}
-html.console.ui-ps5 .r-ribbon{--r-w:92px;--r-gap:16px;--sel-s:1.7;--title-w:300px;align-items:flex-start;padding:16px calc(60px + var(--title-w)) 14px 72px}
+html.console.ui-ps5 .r-ribbon{--r-w:92px;--r-gap:16px;--sel-s:1.7;--title-w:10px;align-items:flex-start;padding:16px calc(60px + var(--title-w)) 14px 72px}
 html.console.ui-ps5 .r-tile{height:var(--r-w);border-radius:20px;opacity:.78;transform-origin:left top}
 html.console.ui-ps5 .r-tile.sel{transform:scale(var(--sel-s));opacity:1}
 html.console.ui-ps5 .r-tile.sel ~ .r-tile{transform:translateX(calc(var(--r-w) * (var(--sel-s) - 1) + var(--title-w)))}
@@ -32,8 +32,6 @@ html.console.ui-ps5 .r-dl svg{width:16px;height:16px}
 html.console.ui-ps5 .r-star{right:7px;top:3px;font-size:18px}
 html.console.ui-ps5 .r-tile:focus,html.console.ui-ps5 .r-tile:hover{outline-offset:5px;border-radius:20px}
 html.console.ui-ps5 .r-tile.sel .r-dl,html.console.ui-ps5 .r-tile.sel .r-star{transform:scale(.8)}
-/* le titre de la tuile choisie (texte lu dans data-title ; il n'est que décoratif, le bouton garde son nom complet pour les lecteurs d'écran) */
-html.console.ui-ps5 .r-tile.sel::after{content:attr(data-title);position:absolute;left:calc(100% + 26px);top:2px;width:calc(var(--title-w) - 28px);transform:scale(calc(1 / var(--sel-s)));transform-origin:left top;font-size:25px;font-weight:700;line-height:1.2;color:var(--text);text-shadow:0 2px 14px rgba(0,0,0,.7);text-align:left;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;pointer-events:none}
 
 /* ---------- Le jeu choisi : titre, bouton « Jouer » en pastille blanche ---------- */
 html.console.ui-ps5 .h-title{font-size:76px;letter-spacing:-.015em}
@@ -61,8 +59,7 @@ html.console.t-clair.ui-ps5 .h-cards{background:rgba(var(--shade),.7);border-col
   html.console.ui-ps5 #main.c-home{padding:100px 0 70px}
   html.console.ui-ps5 .r-head{padding:0 28px}
   html.console.ui-ps5 .r-view{height:190px}
-  html.console.ui-ps5 .r-ribbon{--r-w:80px;--r-gap:12px;--sel-s:1.6;--title-w:210px;padding:14px calc(28px + var(--title-w)) 12px 28px}
-  html.console.ui-ps5 .r-tile.sel::after{font-size:21px}
+  html.console.ui-ps5 .r-ribbon{--r-w:80px;--r-gap:12px;--sel-s:1.6;--title-w:8px;padding:14px calc(28px + var(--title-w)) 12px 28px}
   html.console.ui-ps5 .h-title{font-size:54px}
   html.console.ui-ps5 .h-title.l{font-size:44px}
   html.console.ui-ps5 .h-title.xl{font-size:34px}

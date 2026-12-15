@@ -65,7 +65,7 @@
         ['B / Échap', 'Retour (sur l\'accueil, il ouvre le menu du bas)'],
         ['X', 'Détails du jeu'],
         ['Y', 'Ajouter ou retirer des favoris'],
-        ['LB / RB', 'Changer de section (écrans, réglages)'],
+        ['LB / RB  ou  A / E', 'Changer de section (écrans, réglages). Au clavier, c\'est la position des touches : A et E sur un clavier AZERTY, Q et E sur un clavier QWERTY'],
         ['LT / RT', 'Page précédente / suivante'],
         ['Bouton Menu (≡)  ou  M  ou  C', 'Ouvrir le menu du bas (pages, Activité, Manette, Son, Arrêt)'],
         ['Ctrl + F', 'Rechercher un jeu (bibliothèque)']

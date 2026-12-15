@@ -47,7 +47,17 @@
     split: 'M3 4h18v16H3zM9.5 4v16M5.5 8.5h1.5M5.5 12h1.5M5.5 15.5h1.5M13 9h5M13 13h5',
     dots: 'M5 12h.01M12 12h.01M19 12h.01',
     trophy: 'M8 4h8v5a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 13v4M8 20h8M10 17h4',
-    link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1'
+    link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
+    // 0.40.2 : icônes de la colonne des Options en mode console
+    drop: 'M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z',
+    eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',
+    user: 'M4 21c0-4 4-6 8-6s8 2 8 6M12 4a4 4 0 100 8 4 4 0 000-8z',
+    wrench: 'M14 7a4 4 0 005 5l-9 9-3-3 9-9zM13 3l2 2',
+    db: 'M4 6c0-2 4-3 8-3s8 1 8 3-4 3-8 3-8-1-8-3zM4 6v12c0 2 4 3 8 3s8-1 8-3V6M4 12c0 2 4 3 8 3s8-1 8-3',
+    help: 'M9.5 9a2.5 2.5 0 113.5 2.3c-.7.4-1 1-1 1.7M12 17h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+    monitor: 'M8 20h8M12 16v4M5 4h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z',
+    gauge: 'M4 18a9 9 0 1116 0M12 14l4-5',
+    disk: 'M3 14l3-8h12l3 8v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zM3 14h18M7 17h.01'
   };
 
   function icon(name, size) {
@@ -132,7 +142,7 @@
   const dotColor = (name) => DOT[name] || 'var(--muted)';
   const LAUNCHERS = ['Manuel', 'Steam', 'Epic', 'GOG', 'EA', 'Ubisoft', 'Battle.net', 'Xbox', 'Amazon', 'Rockstar', 'Riot', 'XIVLauncher'];
   const THEME_CLASS = { noir: 't-oled', sombre: 't-sombre', clair: 't-clair' };
-  const THEMES = [['noir', 'Noir OLED', '#000000'], ['sombre', 'Sombre', '#1A1E26'], ['clair', 'Clair', '#F3F4F8'], ['perso', 'Personnalisé', '']];
+  const THEMES = [['noir', 'Noir OLED', '#030407'], ['sombre', 'Sombre', '#1A1E26'], ['clair', 'Clair', '#F3F4F8'], ['perso', 'Personnalisé', '']];
   const PAL = window.LudoPalette;
   const CUSTOM_VARS = Object.keys(PAL.derive(PAL.DEFAULT_CUSTOM).vars);
   // Thèmes personnalisés : « Personnalisé » (identifiant « perso ») et autant de thèmes ajoutés avec le « + » (identifiants « x1 », « x2 »…).
@@ -141,10 +151,15 @@
   // Thèmes prédéfinis (0.38) : Océan, Forêt, Braise, Rose… Des thèmes à part entière, comme Noir OLED, Sombre et Clair : les choisir ne change jamais « Personnalisé ».
   const presetOf = (id) => PAL.THEME_PRESETS.find(p => p.id === id) || null;
   const isPresetTheme = (id) => !!presetOf(id);
-  const paletteOfTheme = (id) => PAL.normalizeCustom(presetOf(id) || (id === 'perso' ? (S.settings && S.settings.customTheme) : (themeExtras().find(x => x.id === id) || {})));
-  const themeName = (id) => id === 'perso' ? 'Personnalisé' : ((themeExtras().find(x => x.id === id) || {}).name || 'Personnalisé');
+  // 0.40.2 : thèmes RÉSERVÉS AU MODE CONSOLE (Sombre / Clair PS5, Sombre / Clair Xbox Series). Réglage « consoleTheme » à part : le thème du bureau (« theme ») n'est jamais touché.
+  const consoleThemeOf = (id) => PAL.CONSOLE_THEMES.find(p => p.id === id) || null;
+  const isConsoleTheme = (id) => !!consoleThemeOf(id);
+  // Thème réellement affiché : en console, le thème réservé s'il y en a un ; sinon (et toujours au bureau) celui du réglage « theme ».
+  const curTheme = () => { const c = S.settings && S.settings.consoleTheme; return (S.console && c && isConsoleTheme(c)) ? c : S.settings.theme; };
+  const paletteOfTheme = (id) => PAL.normalizeCustom(presetOf(id) || consoleThemeOf(id) || (id === 'perso' ? (S.settings && S.settings.customTheme) : (themeExtras().find(x => x.id === id) || {})));
+  const themeName = (id) => id === 'perso' ? 'Personnalisé' : isConsoleTheme(id) ? consoleThemeOf(id).label : ((themeExtras().find(x => x.id === id) || {}).name || 'Personnalisé');
   // Le thème personnalisé que l'éditeur modifie : celui qui est choisi s'il est personnalisé, sinon le dernier modifié, sinon « Personnalisé ».
-  const editedTheme = () => isCustomTheme(S.settings.theme) ? S.settings.theme : (isCustomTheme(S.ctId) ? S.ctId : 'perso');
+  const editedTheme = () => isCustomTheme(curTheme()) ? curTheme() : (isCustomTheme(S.ctId) ? S.ctId : 'perso');
   const customColors = () => paletteOfTheme(editedTheme());
   // Écrit les quatre couleurs d'un thème personnalisé dans les réglages en mémoire (l'enregistrement sur disque se fait à part).
   const writePalette = (id, pal) => {
@@ -216,12 +231,13 @@
     for (const c of Object.values(THEME_CLASS)) cl.remove(c);
     cl.remove('t-custom');
     for (const k of CUSTOM_VARS) root.style.removeProperty(k);
-    if (isCustomTheme(S.settings.theme) || isPresetTheme(S.settings.theme)) {
-      // Thème personnalisé ou prédéfini : thème sombre ou clair de base (selon le fond), puis les couleurs déduites des quatre choisies par-dessus.
-      const d = PAL.derive(paletteOfTheme(S.settings.theme));
+    const tid = curTheme();
+    if (isCustomTheme(tid) || isPresetTheme(tid) || isConsoleTheme(tid)) {
+      // Thème personnalisé, prédéfini ou réservé à la console : thème sombre ou clair de base (selon le fond), puis les couleurs déduites des quatre choisies par-dessus.
+      const d = PAL.derive(paletteOfTheme(tid));
       cl.add(d.base, 't-custom');
       for (const [k, v] of Object.entries(d.vars)) root.style.setProperty(k, v);
-    } else cl.add(THEME_CLASS[S.settings.theme] || 't-sombre');
+    } else cl.add(THEME_CLASS[tid] || 't-sombre');
     const dots = $('#side-theme');
     if (dots) dots.hidden = S.settings.themeDots === false;
     applyA11y();
@@ -262,7 +278,7 @@
     const a = A.clean(S.settings && S.settings.a11y);
     A.classesOf(a).forEach(c => root.classList.add(c));
     if (a.color !== 'none' && a.color !== 'mono') ensureCvdFilters();
-    const themed = isCustomTheme(S.settings.theme) || isPresetTheme(S.settings.theme);
+    const themed = isCustomTheme(curTheme()) || isPresetTheme(curTheme()) || isConsoleTheme(curTheme());
     if (a.contrast) {
       root.style.setProperty('--text2', 'var(--text)');
       root.style.setProperty('--muted', 'var(--text)');
@@ -720,7 +736,7 @@
     if (themePop) { closeThemePop(true); return; }
     const ids = ['perso'].concat(themeExtras().map(x => x.id));
     const items = ids.map(id => h('button', {
-      type: 'button', role: 'menuitemradio', class: 'theme-pop-item', 'data-theme': id, 'aria-checked': S.settings.theme === id ? 'true' : 'false',
+      type: 'button', role: 'menuitemradio', class: 'theme-pop-item', 'data-theme': id, 'aria-checked': curTheme() === id ? 'true' : 'false',
       onclick: async () => { closeThemePop(true); await pickTheme(id); }
     }, h('span', { class: 'swatch', style: 'background:' + swatchOf(id, '') }), h('span', { class: 'tp-name' }, themeName(id)),
       h('span', { class: 'tp-check', 'aria-hidden': 'true' }, icon('check', 14))));
@@ -750,21 +766,28 @@
   function themeGroup() {
     const extras = themeExtras();
     const multi = extras.length > 0;   // plusieurs profils personnalisés : la quatrième pastille ouvre leur liste
-    const cur = isCustomTheme(S.settings.theme) && S.settings.theme !== 'perso' ? S.settings.theme : null;   // un thème ajouté avec « + » prend la place de « Personnalisé » dans la barre
-    const pre = presetOf(S.settings.theme);   // un thème prédéfini choisi s'ajoute (il n'y a pas de pastille fixe pour lui) : la pastille est cochée
-    return h('div', { class: 'theme-group', role: 'group', 'aria-label': 'Thème de couleur' }, THEMES.map(([id0, label0, sw]) => cur && id0 === 'perso' ? [cur, themeName(cur), sw] : [id0, label0, sw]).concat(pre ? [[pre.id, pre.label, '']] : []).map(([id, label, sw]) => {
+    const now = curTheme();
+    const cur = isCustomTheme(now) && now !== 'perso' ? now : null;   // un thème ajouté avec « + » prend la place de « Personnalisé » dans la barre
+    const pre = presetOf(now) || consoleThemeOf(now);   // un thème prédéfini (ou réservé à la console) choisi s'ajoute (il n'y a pas de pastille fixe pour lui) : la pastille est cochée
+    const base = THEMES.map(([id0, label0, sw]) => cur && id0 === 'perso' ? [cur, themeName(cur), sw] : [id0, label0, sw]);
+    let list;
+    if (S.console && pre) {   // 0.40.2, console : la pastille du thème choisi se glisse AVANT « Personnalisé »
+      const at = base.findIndex(x => isCustomTheme(x[0]));
+      list = base.slice(0, at).concat([[pre.id, pre.label, '']], base.slice(at));
+    } else list = base.concat(pre ? [[pre.id, pre.label, '']] : []);
+    return h('div', { class: 'theme-group', role: 'group', 'aria-label': 'Thème de couleur' }, list.map(([id, label, sw]) => {
       const menu = multi && (id === 'perso' || isCustomTheme(id));
       if (menu) {
         return h('button', {
           type: 'button', class: 'theme-btn', 'data-theme': id, 'data-menu': 'custom', title: 'Thèmes personnalisés (' + (extras.length + 1) + ') : ouvre la liste',
-          'aria-label': 'Thèmes personnalisés : ouvrir la liste', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-pressed': isCustomTheme(S.settings.theme) ? 'true' : 'false',
+          'aria-label': 'Thèmes personnalisés : ouvrir la liste', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-pressed': isCustomTheme(now) ? 'true' : 'false',
           onclick: (e) => openThemePop(e.currentTarget)
         }, h('span', { class: 'swatch', style: 'background:' + swatchOf(id, sw) }), h('span', { class: 'theme-label' }, 'Personnalisés ▾'));
       }
       return h('button', {
-        type: 'button', class: 'theme-btn', 'data-theme': id, title: label, 'aria-label': 'Thème ' + label, 'aria-pressed': S.settings.theme === id ? 'true' : 'false',
+        type: 'button', class: 'theme-btn', 'data-theme': id, title: label, 'aria-label': 'Thème ' + label, 'aria-pressed': now === id ? 'true' : 'false',
         onclick: () => pickTheme(id)
-      }, h('span', { class: 'swatch', style: 'background:' + (isPresetTheme(id) ? previewOf(id).bg + ';box-shadow:inset -7px 0 0 ' + previewOf(id).accent : swatchOf(id, sw)) }), h('span', { class: 'theme-label' }, label));
+      }, h('span', { class: 'swatch', style: 'background:' + ((isPresetTheme(id) || isConsoleTheme(id)) ? previewOf(id).bg + ';box-shadow:inset -7px 0 0 ' + previewOf(id).accent : swatchOf(id, sw)) }), h('span', { class: 'theme-label' }, label));
     }));
   }
 
@@ -838,13 +861,14 @@
 
   // Vignettes des trois thèmes (Options > Apparence).
   const THEME_PREVIEW = {
-    noir: { bg: '#000000', bar: '#0D0D14', tile: '#14141D', accent: '#A78BFA' },
+    noir: { bg: '#030407', bar: '#0A0C14', tile: '#0F121F', accent: '#38BDF8' },
     sombre: { bg: '#0B0B14', bar: '#14141F', tile: '#1B1B2A', accent: '#A78BFA' },
     clair: { bg: '#F4F2FA', bar: '#FFFFFF', tile: '#E3DFF1', accent: '#6D4FD4' }
   };
 
   function previewOf(id) {
     if (isPresetTheme(id)) return previewOfPalette(presetOf(id));
+    if (isConsoleTheme(id)) return previewOfPalette(consoleThemeOf(id));
     if (!isCustomTheme(id)) return THEME_PREVIEW[id];
     const v = PAL.derive(paletteOfTheme(id)).vars;
     return { bg: v['--bg'], bar: v['--surface'], tile: v['--surface2'], accent: v['--accent'] };
@@ -860,7 +884,7 @@
 
   function themeCard(id, label, p, extra) {
     return h('button', Object.assign({
-      type: 'button', class: 'theme-card', 'aria-pressed': S.settings.theme === id ? 'true' : 'false', 'aria-label': 'Thème ' + label
+      type: 'button', class: 'theme-card', 'aria-pressed': curTheme() === id ? 'true' : 'false', 'aria-label': 'Thème ' + label
     }, extra || {}),
       h('span', { class: 'tc-prev', style: 'background:' + p.bg },
         h('span', { class: 'tc-bar', style: 'background:' + p.bar }, h('span', { class: 'tc-dot', style: 'background:' + p.accent })),
@@ -874,19 +898,25 @@
   function previewTheme(id) {
     clearTimeout(themePrev.timer);
     themePrev.timer = setTimeout(() => {
-      if (themePrev.saved === null) themePrev.saved = S.settings.theme;
-      if (id === S.settings.theme) return;
-      S.settings.theme = id;
+      if (themePrev.saved === null) themePrev.saved = { theme: S.settings.theme, consoleTheme: S.settings.consoleTheme || '' };
+      if (id === curTheme()) return;
+      if (isConsoleTheme(id)) S.settings.consoleTheme = id;
+      else { S.settings.theme = id; if (S.console) S.settings.consoleTheme = ''; }
       applyTheme();
     }, 80);
   }
   function endThemePreview() {
     clearTimeout(themePrev.timer);
     if (themePrev.saved === null) return;
-    S.settings.theme = themePrev.saved;
+    S.settings.theme = themePrev.saved.theme;
+    S.settings.consoleTheme = themePrev.saved.consoleTheme;
     themePrev.saved = null;
     applyTheme();
   }
+  const THEME_SUBS = {
+    oled: 'Contraste infini pour téléviseurs OLED', noir: 'Contraste infini pour téléviseurs OLED', sombre: 'Le thème sombre d\'origine', clair: 'Fond lumineux, texte foncé',
+    ocean: 'Reflets abyssaux cyan et turquoise', foret: 'Teintes émeraude apaisantes', braise: 'Ambiance chaleureuse ambre et cuivre', rose: 'Néon magenta subtil et velours sombre'
+  };
   function themeCards() {
     const wrap = h('div', { class: 'theme-cards', role: 'group', 'aria-label': 'Thème de couleur', id: 'theme-cards' });
     wrap.addEventListener('mouseover', (e) => { const c = e.target.closest && e.target.closest('.theme-card[data-theme]'); if (c) previewTheme(c.dataset.theme); });
@@ -895,16 +925,25 @@
     wrap.addEventListener('focusout', (e) => { if (!e.relatedTarget || !wrap.contains(e.relatedTarget)) endThemePreview(); });
     const builtin = THEMES.filter(t => t[0] !== 'perso').map(([id, label]) => [id, label]);
     const mine = [['perso', 'Personnalisé']].concat(themeExtras().map(x => [x.id, x.name]));
-    const add = ([id, label]) => wrap.appendChild(themeCard(id, label, previewOf(id), { 'data-theme': id, onclick: () => pickTheme(id) }));
+    // 0.40.2 : en mode console, chaque vignette a sa petite phrase (même hauteur partout, présentation régulière) ; au bureau rien ne change.
+    const put = (card, sub) => { if (S.console) card.appendChild(h('span', { class: 'tc-sub' }, sub || 'Ton propre thème')); wrap.appendChild(card); return card; };
+    const add = ([id, label]) => put(themeCard(id, label, previewOf(id), { 'data-theme': id, onclick: () => pickTheme(id) }), THEME_SUBS[id] || (id === 'perso' ? 'Tes propres couleurs' : 'Un de tes thèmes'));
     builtin.forEach(add);
     for (const p of PAL.THEME_PRESETS) {
-      wrap.appendChild(themeCard(p.id, p.label, previewOfPalette(p), { id: 'ct-preset-' + p.id, 'data-theme': p.id, class: 'theme-card tc-preset', onclick: () => pickTheme(p.id) }));
+      put(themeCard(p.id, p.label, previewOfPalette(p), { id: 'ct-preset-' + p.id, 'data-theme': p.id, class: 'theme-card tc-preset', onclick: () => pickTheme(p.id) }), THEME_SUBS[p.id]);
     }
     mine.forEach(add);
-    wrap.appendChild(h('button', {
+    put(h('button', {
       type: 'button', class: 'theme-card tc-add', id: 'theme-add', 'aria-label': 'Ajouter un thème personnalisé', title: 'Ajouter un thème personnalisé',
       onclick: () => addCustomTheme()
-    }, h('span', { class: 'tc-prev tc-plus' }, h('span', { class: 'tc-plus-sign', 'aria-hidden': 'true' }, '+')), h('span', { class: 'tc-label' }, 'Nouveau')));
+    }, h('span', { class: 'tc-prev tc-plus' }, h('span', { class: 'tc-plus-sign', 'aria-hidden': 'true' }, '+')), h('span', { class: 'tc-label' }, 'Nouveau')), 'Crée tes propres couleurs');
+    // 0.40.2 : en mode console seulement, des thèmes réservés (PS5 et Xbox Series, sombres et clairs), rangés à part sous les autres.
+    if (S.console) {
+      wrap.appendChild(h('div', { class: 'tc-group', role: 'presentation' }, h('span', null, 'Réservés au mode console')));
+      for (const p of PAL.CONSOLE_THEMES) {
+        put(themeCard(p.id, p.label, previewOfPalette(p), { id: 'ct-console-' + p.id, 'data-theme': p.id, class: 'theme-card tc-console', onclick: () => pickTheme(p.id) }), p.sub);
+      }
+    }
     return wrap;
   }
 
@@ -951,21 +990,28 @@
     }
     const dots = $('#side-theme');
     if (dots) { clear(dots); dots.appendChild(themeGroup()); }
+    if (hooks.themes) hooks.themes();
   }
 
   async function pickTheme(id) {
     themePrev.saved = null; clearTimeout(themePrev.timer);   // le choix est définitif : plus d'aperçu à défaire
-    S.settings.theme = id;
+    const patch = {};
+    if (isConsoleTheme(id)) { S.settings.consoleTheme = id; patch.consoleTheme = id; }   // thème réservé à la console : le thème du bureau ne bouge pas
+    else {
+      S.settings.theme = id; patch.theme = id;
+      if (S.console && S.settings.consoleTheme) { S.settings.consoleTheme = ''; patch.consoleTheme = ''; }   // un thème « normal » choisi en console remplace le thème réservé
+    }
     if (isCustomTheme(id)) S.ctId = id;
     applyTheme();
     const dots = $('#side-theme');
     if (dots && dots.querySelector('.theme-group')) { clear(dots); dots.appendChild(themeGroup()); }   // la pastille « personnalisé » montre le thème choisi
+    if (hooks.themes) hooks.themes();
     document.querySelectorAll('.theme-btn:not([data-menu]), .theme-card[data-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === id ? 'true' : 'false'));
     const ed = $('#custom-theme');
     if (ed) { ed.hidden = !isCustomTheme(id); if (ed._paint) ed._paint(); }
     const note = $('#preset-note');
     if (note) { note.hidden = !isPresetTheme(id); const n = $('#preset-note-name'); if (n) n.textContent = (presetOf(id) || {}).label || ''; }
-    await call('saveSettings', { theme: id });
+    await call('saveSettings', patch);
   }
 
   // ---------- Thème « Personnalisé » : palette libre (quatre couleurs, le reste en est déduit, lisibilité garantie) ----------
@@ -974,7 +1020,7 @@
   const CT_FIX_LABEL = { bg: 'le fond', surface: 'les surfaces', accent: 'l\'accent', text: 'le texte' };
 
   function customThemeEditor() {
-    const wrap = h('div', { class: 'ct', id: 'custom-theme', hidden: !isCustomTheme(S.settings.theme) });
+    const wrap = h('div', { class: 'ct', id: 'custom-theme', hidden: !isCustomTheme(curTheme()) });
     const info = h('p', { class: 'status-line ct-info', id: 'ct-info', 'aria-live': 'polite' }, '');
     const rows = {};
     const nameIn = h('input', {
@@ -1060,7 +1106,7 @@
     function setPalette(next) {
       const id = editedTheme();
       writePalette(id, next);
-      if (S.settings.theme === id) applyTheme();
+      if (curTheme() === id) applyTheme();
       paint();
       clearTimeout(saveT);
       saveT = setTimeout(() => call('saveSettings', id === 'perso' ? { customTheme: next } : { themeExtras: S.settings.themeExtras }), 250);
@@ -4049,7 +4095,7 @@
       switchRow('s-adblock', 'Bloquer les publicités et les traqueurs',
         'Dans les pages Boutiques et Instant Gaming (jamais dans Discord), Omni Gaming refuse les régies publicitaires et les traqueurs connus, et masque les cases laissées vides. Les pages des boutiques, la connexion et le paiement ne sont pas touchés. Si une page s\'affiche mal, désactive ce réglage puis recharge la page.',
         s.adblock !== false, (e) => save({ adblock: e.target.checked })),
-      setRow('Éléments refusés', count));
+      setRow('Éléments refusés', null, count));
     call('adblockStats').then(r => { if (r && typeof r.blocked === 'number') count.textContent = r.blocked + ' élément(s) refusé(s) depuis le démarrage d\'Omni Gaming.'; }).catch(() => {});
     card.id = 'panel-shops';
     return card;
@@ -4131,10 +4177,10 @@
   // Apparence : thème (trois vignettes) et taille de l'interface.
   // Sous les vignettes, quand un thème prédéfini est choisi : ses couleurs sont fixes ; on propose d'en faire une copie à régler soi-même.
   function presetNote() {
-    const p = presetOf(S.settings.theme);
+    const p = presetOf(curTheme());
     return h('div', { class: 'ct-presetnote', id: 'preset-note', hidden: !p },
       h('p', { class: 'status-line' }, 'Thème prédéfini « ', h('span', { id: 'preset-note-name' }, p ? p.label : ''), ' » : ses couleurs sont fixes et ton thème « Personnalisé » n\'est pas touché.'),
-      h('button', { type: 'button', class: 'btn small', id: 'ct-from-preset', onclick: () => { const q = presetOf(S.settings.theme); if (q) addCustomTheme(q); } }, 'Créer un thème personnalisé à partir de celui-ci'));
+      h('button', { type: 'button', class: 'btn small', id: 'ct-from-preset', onclick: () => { const q = presetOf(curTheme()); if (q) addCustomTheme(q); } }, 'Créer un thème personnalisé à partir de celui-ci'));
   }
 
   // Pièces de la carte « Apparence » : en mode bureau (Options) elles forment deux cartes (« Thème » et « Interface ») pour tenir sur l'écran sans défiler ;
@@ -5035,7 +5081,7 @@
     const others = h('div', { class: 'conn-others', id: 'conn-others' });
     const detected = h('div', { class: 'conn-list', id: 'detect-list' });
     main.appendChild(h('div', { class: 'conn-wrap' },
-      h('section', { class: 'panel' }, list),
+      h('section', { class: 'panel' }, h('h2', { class: 'display', style: 'font-size:18px' }, 'Plateformes'), list),
       h('section', { class: 'panel' },
         h('h2', { class: 'display', style: 'font-size:18px' }, 'Jeux installés sur ce PC'),
         explain('Même sans connexion, Omni Gaming regarde à chaque « Synchroniser » ce qui est installé sur ton PC (en lecture seule, rien n\'est modifié). Si un jeu manque, tu peux l\'ajouter à la main.', 'p', { class: 'status-line', style: 'margin:0' }),
@@ -5770,6 +5816,7 @@
   function openWhat() {
     const W = window.OmniWhat;
     if (!W) return;
+    if (S.console && !document.querySelector('#modal-root .modal')) { showView('what'); return; }   // 0.40.2 : en mode console aussi, une vraie page (comme au bureau), plus une petite fenêtre
     if (document.querySelector('#modal-root .modal')) return;
     if (!S.games.length) { toast('Ta bibliothèque est vide : synchronise d\'abord tes jeux, puis reviens ici.'); return; }
     const body = h('div', { class: 'wz', id: 'wz' });
@@ -5982,7 +6029,7 @@
   window.LudoApp = {
     S, F, h, icon, $, clear, call, toast, hooks, coverNode, dotColor, fmtHours, ago, playChoice, canLaunch, canInstall, steamId, launcherApp,
     SORTS, doLaunch, openGame, openStorePage, clearAllFilters, focusLibrarySearch, jumpToLetter, setFavorite, showView, refresh, renderChrome, openModal, confirmModal, forceCloseFlow, doSync, openDiscord, updateShopVisibility, setConsole, SOUND_CHOICES, STICK_CHOICES, buildDisplayPanel, applyTheme,
-    THEMES, PAGE_SIZE, themeGroup, UI_SCALES, explain, splitExplain, openWhat, pacer,
+    THEMES, PAGE_SIZE, themeGroup, closeThemePop, curTheme, UI_SCALES, explain, splitExplain, openWhat, pacer,
     achState, achievementList, loadSteamAchievements, userCats, toggleGameCat
   };
 

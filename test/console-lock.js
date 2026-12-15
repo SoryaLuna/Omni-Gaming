@@ -1,6 +1,15 @@
 'use strict';
 // Verrou du mode console : empreintes SHA-1 de console.js et console.css.
 // Le mode console ne doit changer QUE pour une demande explicite. Quand on le change exprès, on met ces deux lignes à jour (et on dit pourquoi).
+//   0.40.2 (retours après la première livraison) : (demandé : « la bibliothèque est descendue / espace vide au-dessus de Collections ; retirer le nom à côté de la miniature et baisser encore le flou ;
+//            à quoi jouer : une page comme au bureau ; Social et Boutique plein écran ; le nouveau menu Options doit remplacer intégralement l'ancien »)
+//            console.js : chaque changement de page retire c-page / c-home / c-opts / c-what (la classe c-opts restait et gardait les marges des Options), flou 7 px → 5 px, l'ancienne page « Réglages » (csettings)
+//            est supprimée (openSettings / leaveSettings : l'entrée Options du menu ouvre la nouvelle interface, « Retour » revient à la page d'origine), « À quoi jouer ? » est une vraie page (vue « what »).
+//            console.css reste INCHANGÉ (les styles vivent dans options.css, ps5.css et pages.css).
+//   0.40.2 : (demandé : « intégrer le nouveau menu Options en mode console ; pastilles noir OLED · sombre · clair · personnalisé (+ une pastille avant « personnalisé » et liste déroulante comme au bureau) ;
+//            touches en AZERTY et non QWERTY ; vrais logos de touches de manette ; menu de connexion du bureau plus homogène »)
+//            console.js : nouvelle coque des réglages (barre du haut, liste à gauche, réglages à droite, carte d'aide), pastilles de thème + liste « Personnalisés ▾ », LB / RB = touches de POSITION Q / E
+//            (écrites A / E sur un clavier AZERTY, via shared/kbdlayout.js), plus de ZQSD, boutons de manette dessinés en SVG (shared/glyphs.js). console.css est INCHANGÉ (les styles vivent dans options.css).
 //   0.40.0 (3e passe) : (demandé : « supprimer le bouton Options en haut à droite ; boutons Accueil / Bibliothèque / Jouer / Favori / Info et aide du bas plus homogènes
 //            avec la nouvelle interface, touches aux couleurs de la manette détectée ; flou des images de l'accueil un peu plus léger ; sons de navigation plus homogènes »)
 //            console.js : plus de bouton Options (ni paintGear) en haut à droite ; touches colorées à la manette (padColor, classe « col », variable --kc) ; flou « Flou d'arrière-plan » 10 px → 7 px ;
@@ -13,6 +22,6 @@
 //            previewTransition / testTransitionSound), la garde de la manette sous l'overlay (« mt-busy ») et l'attribut data-title des tuiles ; console.css est INCHANGÉ (le style PS5 vit dans ps5.css).
 //   0.39.0 : Ctrl + F, surbrillance à la souris, bouton « Trier », bouton « Forcer la fermeture » (demandés dans le texte de la 0.39.0).
 module.exports = {
-  js: 'd81c6849e75d5ea00a0539fc81a1f96920501eed',
+  js: 'c00af6d3a5e4429030c7ec50fa6ace9b1d4816ee',
   css: 'ff86dc61d744760e6a29fb7454e9fb23b114f1d9'
 };

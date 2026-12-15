@@ -37,6 +37,9 @@ function launchUri(appName, namespace, catalogItemId, forInstall) {
   return 'com.epicgames.launcher://apps/' + id + (forInstall ? '?action=launch' : '?action=launch&silent=true');
 }
 
+// Les fiches du launcher sont parfois écrites avec un BOM (U+FEFF) : JSON.parse le refuse, la fiche serait « illisible ».
+const stripBom = t => String(t == null ? '' : t).replace(/^\uFEFF/, '');
+
 async function readInstalledFromLauncher(dir) {
   const out = { found: false, games: [], warnings: [] };
   if (!dir) return out;
@@ -48,23 +51,28 @@ async function readInstalledFromLauncher(dir) {
     return out;
   }
   out.found = true;
+  out.ignored = [];
+  out.read = 0;
   let unreadable = 0;
   for (const name of names) {
     if (!/\.item$/i.test(name)) continue;
     let m;
     try {
-      m = JSON.parse(await fsp.readFile(path.join(dir, name), 'utf8'));
+      m = JSON.parse(stripBom(await fsp.readFile(path.join(dir, name), 'utf8')));
     } catch (e) {
       unreadable++;
       continue;
     }
+    out.read++;
     const app = str(m.AppName);
     const title = str(m.DisplayName);
-    if (!app || !title || m.bIsIncompleteInstall === true) continue;
-    if (str(m.MainGameAppName) && str(m.MainGameAppName) !== app) continue; // contenu additionnel (DLC)
-    const cats = Array.isArray(m.AppCategories) ? m.AppCategories.map(c => String(c).toLowerCase()) : [];
-    if (cats.length && !cats.includes('games')) continue; // Unreal Engine, outils...
+    if (!app || !title) continue;
     const dirPath = str(m.InstallLocation);
+    // Ce qui est écarté est gardé à part (avec la raison) : si le jeu est déjà dans ta bibliothèque Epic, il sera quand même marqué installé.
+    if (m.bIsIncompleteInstall === true) { out.ignored.push({ appName: app, title, installPath: dirPath, reason: 'incomplete' }); continue; }
+    if (str(m.MainGameAppName) && str(m.MainGameAppName) !== app) { out.ignored.push({ appName: app, title, installPath: dirPath, reason: 'dlc' }); continue; } // contenu additionnel (DLC)
+    const cats = Array.isArray(m.AppCategories) ? m.AppCategories.map(c => String(c).toLowerCase()) : [];
+    if (cats.length && !cats.includes('games')) { out.ignored.push({ appName: app, title, installPath: dirPath, reason: 'category' }); continue; } // Unreal Engine, outils...
     out.games.push({
       appName: app, title,
       namespace: str(m.CatalogNamespace), catalogItemId: str(m.CatalogItemId),
@@ -74,6 +82,42 @@ async function readInstalledFromLauncher(dir) {
     });
   }
   if (unreadable) out.warnings.push('Epic : ' + unreadable + ' fiche' + (unreadable > 1 ? 's' : '') + ' du launcher illisible' + (unreadable > 1 ? 's' : '') + '.');
+  return out;
+}
+
+// Deuxième avis : le launcher tient aussi une liste de tout ce qui est installé (LauncherInstalled.dat). Elle ne sert qu'à retrouver des jeux déjà connus
+// d'Omni Gaming (même identifiant) : elle contient aussi les extensions et les outils, que l'on n'ajoute jamais à la bibliothèque.
+function installedDatPath(opts) {
+  const o = opts || {};
+  const platform = o.platform || process.platform;
+  const env = o.env || process.env;
+  if (platform !== 'win32') return null;
+  return path.join(env.ProgramData || env.PROGRAMDATA || 'C:\\ProgramData', 'Epic', 'UnrealEngineLauncher', 'LauncherInstalled.dat');
+}
+
+async function readInstalledDat(file) {
+  const out = { found: false, entries: [], warnings: [] };
+  if (!file) return out;
+  let text;
+  try {
+    text = await fsp.readFile(file, 'utf8');
+  } catch (e) {
+    return out;
+  }
+  let data;
+  try {
+    data = JSON.parse(stripBom(text));
+  } catch (e) {
+    out.warnings.push('Epic : la liste LauncherInstalled.dat est illisible.');
+    return out;
+  }
+  out.found = true;
+  const list = data && Array.isArray(data.InstallationList) ? data.InstallationList : [];
+  for (const x of list) {
+    const app = str(x && x.AppName);
+    if (!app) continue;
+    out.entries.push({ appName: app, installPath: str(x.InstallLocation) });
+  }
   return out;
 }
 
@@ -498,7 +542,7 @@ function lastLines(text) {
 }
 
 module.exports = {
-  LOGIN_URL, LOGIN_USER_AGENT, manifestsDir, readInstalledFromLauncher, launchUri,
+  LOGIN_URL, LOGIN_USER_AGENT, manifestsDir, readInstalledFromLauncher, installedDatPath, readInstalledDat, launchUri,
   parseOwned, parseStatus, pickImages, storeUrl, codeFromUrl, codeFromRedirectPage, createLegendary,
   parseInstalledJson, readInstalledFromLegendary, parseProgress, parseSizeLines, APP_NAME_RE
 };
