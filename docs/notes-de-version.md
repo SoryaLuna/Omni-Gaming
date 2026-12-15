@@ -1,3 +1,19 @@
+## Omni Gaming 0.40.1
+
+Mot d'ordre : **petites retouches**. Windows et Linux ont le même numéro de version (0.40.1). Aucun jeu ni réglage n'est touché.
+
+### Bibliothèque (mode Panorama)
+- **Barre de défilement de la liste des jeux** : elle avait une barre « native » (fond clair, très différente du reste) à cause d'une règle CSS `scrollbar-width: thin`, qui désactive le style de barre d'Omni. La règle est retirée : la liste reprend **la même barre que partout** (14 px de zone, fine poignée arrondie, fond transparent, plus claire au survol, couleur d'accent quand on la tient). Vérifié en thème sombre et en thème clair. Un test interdit maintenant toute règle `scrollbar-width` autre que « none » dans les feuilles de style.
+
+### Transition bureau <-> console
+- **Le satellite reste sur son axe de rotation** : l'orbite ne se redresse plus (elle ne tournait de 70° que pendant les premiers instants) ; elle garde son inclinaison normale pendant tout le film et seul le satellite, avec sa petite traînée, tourne dessus. La ligne blanche qui apparaît peu à peu, la durée et le son ne changent pas. C'est mon interprétation de « le laisser sur son axe de rotation » : si tu pensais à autre chose, dis-le-moi.
+
+### Documents
+- Le **guide Linux** (`linux/GUIDE-LINUX-NIXOS.txt`) parlait encore des trois « essais » de la première version de la 0.40.0 : il est remis à jour (le nouveau style est le seul style) et porte le bon numéro de version.
+
+### Ce qui n'a pas pu être vérifié
+- Comme pour la 0.40.0 : pas de vrai Windows ni de vrai Linux ici (captures et tests automatiques seulement). La barre de défilement a été vérifiée dans le navigateur de test (Chromium), pas dans Electron sous Windows : l'apparence doit être la même, dis-moi si ce n'est pas le cas.
+
 ## Omni Gaming 0.40.0
 
 Mot d'ordre : **nouvelle interface**. Windows et Linux ont le même numéro de version (0.40.0). Les essais de la première version de cette 0.40.0 sont devenus **le style normal** : l'ancienne interface n'est plus proposée, l'onglet « Essais » a disparu. Aucun jeu ni réglage n'est touché.

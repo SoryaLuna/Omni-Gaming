@@ -1,10 +1,10 @@
-OMNI GAMING 0.40.0 – VERSION LINUX (AppImage)
+OMNI GAMING 0.40.1 – VERSION LINUX (AppImage)
 =============================================
 
 Omni Gaming existe sous Linux sous la forme d'un seul fichier, une AppImage, publiée sur la page « Releases » du projet sur GitHub avec la
 version Windows et LE MÊME NUMÉRO DE VERSION :
 
-  OmniGaming-0.40.0-x86_64.AppImage
+  OmniGaming-0.40.1-x86_64.AppImage
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -18,15 +18,21 @@ sur une vraie distribution avant cette version. Elle est fabriquée par GitHub (
 Plus de 800 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
 précisément ce qu'il reste à essayer. Si quelque chose ne va pas, c'est normal à ce stade : voir « COMMENT FAIRE UN RETOUR » plus bas.
 
+NOUVEAUTÉS DE LA 0.40.1
+-----------------------
+- Barre de défilement de la liste (mode Panorama) au style d'Omni Gaming ; l'orbite de la transition garde son inclinaison (seul le satellite
+  tourne) ; ce guide ne parle plus des anciens « essais ». Même numéro de version que Windows : 0.40.1.
+
 NOUVEAUTÉS DE LA 0.40.0
 -----------------------
 - Les scripts de ce guide sont rangés dans le dossier « linux » du projet : ils se lancent maintenant ainsi (depuis le dossier du projet) :
     bash linux/demarrer.sh      bash linux/lancer-appimage.sh      bash linux/lancer-nixos.sh      bash linux/construire-appimage.sh
   (GitHub peut perdre le droit « exécutable » des fichiers déplacés : avec « bash » devant, cela ne pose aucun problème.) Les scripts savent
   eux-mêmes où est le dossier du projet, tu peux les lancer de n'importe où.
-- Options > Essais : trois essais (nouveau bureau « Studio », nouvelle console « PS5 », nouvelle transition avec signature sonore), éteints au
-  départ, un interrupteur chacun. Sous Linux, le son de la transition passe par le son de l'application (PipeWire / PulseAudio) ; je n'ai pas pu
-  l'écouter ici. Les « Effets du fond » (zoom lent et particules) demandent un peu plus de la carte graphique : coupés au départ.
+- Nouvelle interface (bureau « Studio », console « PS5 ») : c'est maintenant le seul style, il n'y a plus d'onglet « Essais ». La nouvelle
+  transition avec signature sonore est réglable dans Options > Mode console. Sous Linux, son son passe par le son de l'application
+  (PipeWire / PulseAudio) ; je n'ai pas pu l'écouter ici. Les « Effets du fond » (zoom lent et particules) demandent un peu plus de la carte
+  graphique : coupés au départ.
 - Même numéro de version que Windows : 0.40.0.
 
 NOUVEAUTÉS DE LA 0.39.0
@@ -237,7 +243,7 @@ dans le terminal. (Sous NixOS, remplace « ./OmniGaming-… » par « appimage-r
 --------------------------------------------------------------
 Réservé aux curieux : l'AppImage officielle est fabriquée par GitHub, tu n'as pas besoin de ça.
 Depuis le dossier du projet (le zip décompressé), dans un terminal :
-  bash linux/construire-appimage.sh   fabrique dist/OmniGaming-0.40.0-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
+  bash linux/construire-appimage.sh   fabrique dist/OmniGaming-0.40.1-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
                                   environ 300 Mo téléchargés, 5 à 10 minutes ; cette copie n'a pas de mise à jour automatique)
   bash linux/lancer-appimage.sh       ouvre l'AppImage fabriquée (sous NixOS, par appimage-run)
   bash linux/lancer-nixos.sh          ouvre Omni Gaming directement depuis les fichiers du dossier, sans AppImage (premier lancement : téléchargement d'Electron,

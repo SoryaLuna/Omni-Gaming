@@ -350,3 +350,14 @@ test('0.40 transition : skip arrête le son immédiatement', () => {
   run.skip();
   assert.ok(true);
 });
+
+test('0.40.1 transition : l\'orbite reste sur son axe (inclinaison constante) pendant tout le film ; seul le satellite tourne dessus', () => {
+  for (let i = 0; i <= 3000; i += 25) {
+    const v = MT.values(i / 1000, 1);
+    assert.strictEqual(v.orbitTilt, MT.TILT, 'inclinaison à T=' + i / 1000);
+  }
+  // le satellite, lui, fait bien ses deux tours (il passe devant puis derrière l'anneau)
+  const sides = new Set();
+  for (let i = 650; i <= 2000; i += 10) sides.add(MT.values(i / 1000, 1).satFront);
+  assert.strictEqual(sides.size, 2);
+});

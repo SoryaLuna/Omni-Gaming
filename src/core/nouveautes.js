@@ -8,6 +8,15 @@
 
 const NOTES = [
   {
+    version: '0.40.1',
+    title: 'Barre de défilement du Panorama et orbite du satellite',
+    items: [
+      'Bibliothèque en mode Panorama : la barre de défilement de la liste des jeux a maintenant le même style que celles du reste d\'Omni Gaming (fine, arrondie, sans fond clair), dans tous les thèmes.',
+      'Transition bureau <-> console : l\'orbite du logo ne se redresse plus au départ, elle garde son inclinaison pendant tout le film. Le satellite, avec sa petite traînée, tourne dessus sans que l\'orbite bouge.',
+      'Le guide Linux ne parlait plus que des anciens « essais » : il est remis à jour. Rien d\'autre ne change ; tes jeux et tes réglages sont intacts.'
+    ]
+  },
+  {
     version: '0.40.0',
     title: 'Nouveau logo, nouvelle interface et mode console refait',
     items: [

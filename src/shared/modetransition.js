@@ -51,7 +51,8 @@
   }
 
   // Toutes les valeurs visuelles à l'instant T (0..3). M = 0 : aucun mouvement d'échelle ni de rotation (fondus seulement).
-  // Le satellite part du bout de l'orbite et tourne TURNS fois autour du logo, comme la Lune autour de la Terre (il passe devant puis derrière
+  // L'orbite garde son inclinaison normale pendant tout le film (0.40.1 : elle ne se redresse plus) : le satellite reste sur son axe de rotation.
+// Le satellite part du bout de l'orbite et tourne TURNS fois autour du logo, comme la Lune autour de la Terre (il passe devant puis derrière
   // l'anneau, un peu plus gros devant, plus petit derrière), puis se pose. Une petite traînée pâle le suit (effet visuel seulement).
   // La barre blanche de l'orbite n'existe pas au départ : elle apparaît peu à peu tout au long de ses tours et elle est complète exactement
   // quand le satellite se pose à sa place (orbitReveal 0 → 1) ; elle n'est donc pas dessinée « au crayon » par le satellite.
@@ -81,7 +82,7 @@
       orbitOpacity: m ? 1 : E.oc(s(0.9, 1.5)),                 // mouvement réduit : la barre apparaît en fondu, sans être tracée
       orbitReveal: reveal,
       orbitPath: reveal > 0 && reveal < 1 ? arcPath(0, reveal * TWO_PI, Math.max(2, Math.ceil(reveal * 72))) : '',
-      orbitTilt: TILT - 70 * m * (1 - E.ioc(k)),             // l'orbite se redresse jusqu'à son inclinaison normale
+      orbitTilt: TILT,                                       // 0.40.1 : l'orbite reste sur son axe (plus de balancement de 70° au départ) : seul le satellite tourne dessus
       satAngle: th,
       satFront: Math.sin(th) >= 0,
       satX: CX + RX * Math.cos(th),

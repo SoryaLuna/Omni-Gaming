@@ -705,10 +705,10 @@ test('0.39.0 version : package.json, notes de version, nouveautés, LISEZ-MOI (d
   const raw = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'));
   assert.deepStrictEqual([...raw.slice(0, 6)], [0xef, 0xbb, 0xbf, 0xef, 0xbb, 0xbf], 'double BOM d\'origine conservé');
   const txt = raw.toString('utf8');
-  assert.ok(/version 0\.(39|40)\.0/.test(txt.slice(0, 200)) && txt.includes('NOUVEAUTÉS DE LA 0.39.0'));
+  assert.ok(/version 0\.(39|40)\.\d+/.test(txt.slice(0, 200)) && txt.includes('NOUVEAUTÉS DE LA 0.39.0'));
   assert.ok(!/[^\r]\n/.test(txt), 'LISEZ-MOI.txt : fins de ligne CRLF partout');
   const guide = read('linux/GUIDE-LINUX-NIXOS.txt');
-  assert.ok(/0\.(39|40)\.0/.test(guide.split('\n').slice(0, 8).join('\n')) && guide.includes('NOUVEAUTÉS DE LA 0.39.0'));
+  assert.ok(/0\.(39|40)\.\d+/.test(guide.split('\n').slice(0, 8).join('\n')) && guide.includes('NOUVEAUTÉS DE LA 0.39.0'));
   assert.ok(!/\r/.test(guide), 'guide Linux : fins de ligne LF');
   for (const f of ['scripts/publier-release.sh', 'scripts/completer-brouillon.sh', 'linux/construire-appimage.sh', 'linux/demarrer.sh', 'linux/lancer-appimage.sh', 'linux/lancer-nixos.sh']) {
     if (fs.existsSync(path.join(ROOT, f))) assert.ok(!/\r/.test(read(f)), f + ' : LF');

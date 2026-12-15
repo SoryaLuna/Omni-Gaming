@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 0.40.0
+﻿﻿OMNI GAMING – version 0.40.1
 ============================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -8,6 +8,21 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+
+
+NOUVEAUTÉS DE LA 0.40.1
+-----------------------
+Mot d'ordre : petites retouches. Windows et Linux : même numéro de version.
+- Bibliothèque, mode Panorama : la barre de défilement de la liste des jeux a
+  maintenant le même style que celles du reste d'Omni Gaming (fine, arrondie,
+  sans fond clair), dans tous les thèmes. Elle avait gardé l'apparence « Windows ».
+- Transition bureau <-> console : l'orbite du logo ne se redresse plus au
+  départ ; elle garde son inclinaison pendant tout le film et seul le satellite
+  (avec sa petite traînée) tourne dessus. C'est ma façon de comprendre « le
+  laisser sur son axe de rotation » : dis-moi si tu pensais à autre chose.
+- Le guide Linux parlait encore des anciens « essais » : il est remis à jour.
+- Pas essayé sur un vrai Windows ni un vrai Linux (captures et tests
+  automatiques seulement).
 
 
 NOUVEAUTÉS DE LA 0.40.0

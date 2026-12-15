@@ -66,21 +66,25 @@ test('0.40 arborescence : le README montre le nouvel arbre et les images pointen
 
 // ---------- Version, notes, documents ----------
 
-test('0.40.0 version : package.json, notes de version, nouveautés, LISEZ-MOI (double BOM + CRLF) et guide Linux à la même version', () => {
+test('0.40.x version : package.json, notes de version, nouveautés, LISEZ-MOI (double BOM + CRLF) et guide Linux à la même version', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert.strictEqual(pkg.version, '0.40.0');
-  assert.match(read('docs/notes-de-version.md'), /^## Omni Gaming 0\.40\.0\r?\n/);
+  assert.match(pkg.version, /^0\.40\.\d+$/);
+  const V = pkg.version, Vre = V.replace(/\./g, '\\.');
+  assert.match(read('docs/notes-de-version.md'), new RegExp('^## Omni Gaming ' + Vre + '\\r?\\n'));
+  assert.ok(read('docs/notes-de-version.md').includes('## Omni Gaming 0.40.0'), 'les notes de la 0.40.0 restent');
   const nouveautes = require('../src/core/nouveautes');
-  assert.strictEqual(nouveautes.NOTES[0].version, '0.40.0');
-  assert.ok(nouveautes.NOTES[0].items.length >= 5 && nouveautes.NOTES[0].items.every(s => s.length > 40));
+  assert.strictEqual(nouveautes.NOTES[0].version, V);
+  assert.ok(nouveautes.NOTES.some(n => n.version === '0.40.0' && n.items.length >= 5 && n.items.every(s => s.length > 40)));
+  assert.ok(nouveautes.NOTES[0].items.length >= 3 && nouveautes.NOTES[0].items.every(s => s.length > 40));
   const raw = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'));
   assert.deepStrictEqual([...raw.slice(0, 6)], [0xef, 0xbb, 0xbf, 0xef, 0xbb, 0xbf], 'double BOM d\'origine conservé');
   const txt = raw.toString('utf8');
-  assert.ok(/version 0\.40\.0/.test(txt.slice(0, 200)) && txt.includes('NOUVEAUTÉS DE LA 0.40.0'));
-  assert.ok(txt.indexOf('NOUVEAUTÉS DE LA 0.40.0') < txt.indexOf('NOUVEAUTÉS DE LA 0.39.0'), 'la plus récente est en haut');
+  assert.ok(new RegExp('version ' + Vre).test(txt.slice(0, 200)) && txt.includes('NOUVEAUTÉS DE LA ' + V) && txt.includes('NOUVEAUTÉS DE LA 0.40.0'));
+  assert.ok(txt.indexOf('NOUVEAUTÉS DE LA ' + V) <= txt.indexOf('NOUVEAUTÉS DE LA 0.40.0') && txt.indexOf('NOUVEAUTÉS DE LA 0.40.0') < txt.indexOf('NOUVEAUTÉS DE LA 0.39.0'), 'la plus récente est en haut');
   assert.ok(!/[^\r]\n/.test(txt), 'LISEZ-MOI.txt : fins de ligne CRLF partout');
   const guide = read('linux/GUIDE-LINUX-NIXOS.txt');
-  assert.ok(guide.split('\n').slice(0, 8).join('\n').includes('0.40.0') && guide.includes('NOUVEAUTÉS DE LA 0.40.0'));
+  assert.ok(guide.split('\n').slice(0, 8).join('\n').includes(V) && guide.includes('NOUVEAUTÉS DE LA ' + V) && guide.includes('NOUVEAUTÉS DE LA 0.40.0'));
+  assert.ok(!/Options > Essais/.test(guide), 'le guide Linux ne parle plus des anciens essais');
   assert.ok(!/\r/.test(guide), 'guide Linux : fins de ligne LF');
   assert.ok(!/bash (demarrer|lancer-appimage|lancer-nixos|construire-appimage)\.sh/.test(guide), 'le guide cite les scripts avec « linux/ »');
   for (const f of ['scripts/publier-release.sh', 'scripts/completer-brouillon.sh', 'linux/construire-appimage.sh', 'linux/demarrer.sh', 'linux/lancer-appimage.sh', 'linux/lancer-nixos.sh']) {
