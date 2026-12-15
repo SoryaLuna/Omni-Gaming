@@ -39,6 +39,18 @@
     nintendo:    { ok: 'B', back: 'A', x: 'Y', y: 'X', lt: 'ZL·ZR', lbrb: 'L·R', menu: '+', rs: 'Stick D' }
   };
 
+  // 0.40 : couleurs des boutons de face, comme sur les vraies manettes (A vert, B rouge, X bleu, Y jaune chez Xbox ; ✕ bleu, ○ rouge, □ rose, △ vert chez PlayStation).
+  // Les boutons Nintendo n'ont pas de couleur : ils restent neutres. Les autres touches (gâchettes, menu, stick) sont neutres aussi.
+  const COLORS = {
+    xbox: { ok: '#6ec65b', back: '#f0524a', x: '#4aa3f0', y: '#f5c230' },
+    playstation: { ok: '#6aa6ff', back: '#ff6b75', x: '#f08fd0', y: '#4fd1a5' },
+    nintendo: {}
+  };
+  function color(family, key) {
+    const set = COLORS[family];
+    return (set && set[key]) || '';
+  }
+
   function label(family, key) {
     const set = SETS[family] || SETS.xbox;
     return set[key] !== undefined ? set[key] : String(key);
@@ -57,5 +69,5 @@
     return CHOICES[(i + 1) % CHOICES.length];
   }
 
-  return { FAMILIES, CHOICES, NAMES, detect, resolve, label, describe, next, SETS };
+  return { FAMILIES, CHOICES, NAMES, detect, resolve, label, color, describe, next, SETS, COLORS };
 });

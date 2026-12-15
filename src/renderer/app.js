@@ -34,6 +34,8 @@
     menu: 'M4 7h16M4 12h16M4 17h16',
     info: 'M12 11v6M12 7.5h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
     home: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6',
+    bell: 'M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0',
+    volume: 'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13',
     tag: 'M3 12V4h8l10 10-8 8zM7.5 8h.01',
     layers: 'M12 3l9 5-9 5-9-5 9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5',
     power: 'M12 3v8M6.4 6.6a8 8 0 1011.2 0',
@@ -223,6 +225,14 @@
     const dots = $('#side-theme');
     if (dots) dots.hidden = S.settings.themeDots === false;
     applyA11y();
+    applyUiStyles();
+  }
+
+  // 0.40 : le nouveau style est le seul. Le bureau « Studio » (classe « ui-studio ») et la console « PS5 » (« ui-ps5 ») sont posés d'office
+  // dans index.html ; il n'y a plus d'interrupteur ni d'ancien style. Seuls les « effets du fond » de la console (« ui-fx ») restent un réglage.
+  function applyUiStyles() {
+    const s = S.settings || {};
+    document.documentElement.classList.toggle('ui-fx', s.consoleFx === true);
   }
 
   // 0.39.0 : accessibilité (voir shared/a11y.js). Les classes « a11y-… » de <html> portent la police, l'espacement, le filtre de couleur, le contraste, etc. ;
@@ -592,7 +602,7 @@
       ['library', 'Bibliothèque', 'grid', 'view'],
       ['collections', 'Collections', 'layers', 'view'],
       ['what', 'À quoi jouer ?', 'dice', 'action'],
-      ['shops', 'Boutiques', 'shop', 'view'], ['social', 'Social', 'users', 'view'],
+      ['social', 'Social', 'users', 'view'], ['shops', 'Boutiques', 'shop', 'view'],   // 0.40 : Social avant Boutiques
       ['sources', 'Options', 'cog', 'view']
     ];
     for (const [id, label, ic, kind, soon] of items) {
@@ -601,7 +611,7 @@
         type: 'button', class: 'nav-item', 'aria-current': current ? 'page' : 'false',
         'data-nav': id, title: label,
         onclick: () => {
-          if (kind === 'action') { if (id === 'what') openWhat(); return; }
+          if (kind === 'action') { if (id === 'what') showView('what'); return; }
           if (S.console && hooks.navigate && hooks.navigate(kind, id)) return;
           navigate(kind, id);
         }
@@ -670,9 +680,11 @@
     main.classList.toggle('page-center', view === 'connexion' || view === 'sources' || view === 'system');
     main.classList.toggle('page-wide', !S.console && (view === 'sources' || view === 'system'));
     main.classList.toggle('page-opts', !S.console && view === 'sources');
+    main.classList.toggle('page-what', !S.console && view === 'what');
     if (S.console && hooks.view && hooks.view(view)) { /* page du mode console */ }
     else if (view === 'library') buildLibrary();
     else if (view === 'collections') renderCollections();
+    else if (view === 'what') renderWhat();
     else if (view === 'game') renderDetail();
     else if (view === 'sources') renderSources();
     else if (view === 'connexion') renderConnexion();
@@ -1414,6 +1426,12 @@
             bind(quick('btn-family', 'Steam Famille'), toggle('familyOnly'))),
           h('div', { class: 'lib-tools' },
             h('div', { class: 'lib-info' }, h('span', { id: 'summary', 'aria-live': 'polite' }), h('span', { id: 'stats', class: 'sr-only' })),
+            // 0.40 (style « Studio ») : bouton qui ouvre le tiroir des filtres (le style Studio est maintenant le seul).
+            h('button', {
+              type: 'button', id: 'btn-lib-filters', class: 'btn lib-fbtn', 'aria-expanded': S.filtersOpen ? 'true' : 'false', 'aria-controls': 'lib-drawer',
+              title: 'Montre ou cache les filtres (plateformes, tri, genres, catégories…)',
+              onclick: () => setFiltersOpen(!S.filtersOpen, true)
+            }, icon('sliders', 18), h('span', null, 'Filtres'), h('span', { class: 'c', id: 'lib-fcount', hidden: true })),
             viewModeSeg(),
             h('button', {
               type: 'button', id: 'btn-lib-sync', class: 'btn',
@@ -1421,16 +1439,27 @@
               onclick: doSync
             }, icon('sync', 18), 'Synchroniser'))),
         // Ligne du bas : plateformes, puis « Trié par » et les filtres (genres, catégories, studio, temps de jeu) ; les menus se mettent à jour à chaque clic.
-        h('div', { class: 'lib-row lib-filters' },
-          h('span', { class: 'lib-lab', 'aria-hidden': 'true' }, icon('sliders', 16), 'Filtrer'),
-          h('div', { id: 'chips', class: 'chips', role: 'group', 'aria-label': 'Filtrer par launcher' }),
-          h('span', { class: 'lib-sep', 'aria-hidden': 'true' }),
-          h('div', { id: 'fchips', class: 'chips' })),
-        h('div', { id: 'ucats', class: 'chips ucats', role: 'group', 'aria-label': 'Mes catégories', hidden: true }),
+        // 0.40 : le tiroir enveloppe les deux lignes de filtres ; dans l'ancien style il est « transparent » (display:contents), rien ne change.
+        h('div', { id: 'lib-drawer', class: 'lib-drawer' },
+          h('div', { class: 'lib-row lib-filters' },
+            h('span', { class: 'lib-lab', 'aria-hidden': 'true' }, icon('sliders', 16), 'Filtrer'),
+            h('div', { id: 'chips', class: 'chips', role: 'group', 'aria-label': 'Filtrer par launcher' }),
+            h('span', { class: 'lib-sep', 'aria-hidden': 'true' }),
+            h('div', { id: 'fchips', class: 'chips' })),
+          h('div', { id: 'ucats', class: 'chips ucats', role: 'group', 'aria-label': 'Mes catégories', hidden: true })),
         h('div', { id: 'achips', class: 'achips', role: 'group', 'aria-label': 'Filtres actifs', hidden: true })),
       h('div', { class: 'lib-body' },
         h('div', { class: 'lib-grid-wrap', id: 'grid-wrap' })));
     main.appendChild(full);
+    // 0.40 : animation d'entrée du style « Studio » (la classe « enter » ne vit qu'un instant : les rafraîchissements ne la rejouent pas)
+    full.classList.add('enter');
+    setTimeout(() => full.classList.remove('enter'), 1200);
+    full.classList.toggle('fopen', !!S.filtersOpen);
+    full.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !S.filtersOpen || e.defaultPrevented || S.fmenu || S.platOpen) return;
+      if (!e.target.closest || !e.target.closest('#lib-drawer')) return;
+      e.preventDefault(); e.stopPropagation(); setFiltersOpen(false, true);
+    });
     watchBar();
     requestAnimationFrame(() => fitSearch(searchBox, searchInput));   // une fois dans la page, la police est connue : largeur exacte si une recherche est déjà tapée
     updateLibrary();
@@ -1656,12 +1685,30 @@
     box.appendChild(h('button', { type: 'button', class: 'chip ucat-add', id: 'btn-ucat-add', onclick: () => createCatFlow([]) }, '+ Nouvelle catégorie'));
   }
 
+  // 0.40 (style « Studio ») : le tiroir des filtres s'ouvre et se ferme avec le bouton « Filtres » ; son état est gardé tant que l'application tourne.
+  function setFiltersOpen(open, focusBtn) {
+    S.filtersOpen = !!open;
+    const full = $('#lib-full');
+    if (full) full.classList.toggle('fopen', S.filtersOpen);
+    const btn = $('#btn-lib-filters');
+    if (btn) { btn.setAttribute('aria-expanded', S.filtersOpen ? 'true' : 'false'); if (focusBtn && !open) btn.focus({ preventScroll: true }); }
+  }
+  function paintFilterCount(n) {
+    const c = $('#lib-fcount');
+    if (!c) return;
+    c.textContent = String(n);
+    c.hidden = !(n > 0);
+    const btn = $('#btn-lib-filters');
+    if (btn) btn.setAttribute('aria-label', n > 0 ? 'Filtres (' + n + ' actif' + (n > 1 ? 's' : '') + ')' : 'Filtres');
+  }
+
   function renderActiveChips() {
     const box = $('#achips');
     if (!box) return;
     clear(box);
     const list = activeChipList();
     box.hidden = list.length === 0;
+    paintFilterCount(list.filter(c => c.key.indexOf('flag:') !== 0).length);   // le badge du bouton « Filtres » ne compte que ce qui est rangé dans le tiroir (les onglets rapides se voient déjà dans la barre)
     if (!list.length) return;
     for (const c of list) {
       box.appendChild(h('button', {
@@ -2130,8 +2177,12 @@
       'aria-selected': on ? 'true' : 'false', tabindex: on ? '0' : '-1', title: g.title + (installed ? ' (installé)' : ''),
       onclick: () => mdSelect(g.id), ondblclick: () => openGame(g.id)
     }, coverNode(g, 'md-thumb'),
-    F.isFamily(g) ? h('span', { class: 'md-txt' }, h('span', { class: 'md-name' }, g.title), h('span', { class: 'md-fam', title: 'Jeu partagé par la bibliothèque familiale Steam' }, familyLabel(g))) : h('span', { class: 'md-name' }, g.title),
+    // 0.40 : le nom et les launchers sont toujours dans « md-txt » ; la ligne des launchers (« md-sub ») n'apparaît que dans le style Studio
+    h('span', { class: 'md-txt' }, h('span', { class: 'md-name' }, g.title),
+      F.isFamily(g) ? h('span', { class: 'md-fam', title: 'Jeu partagé par la bibliothèque familiale Steam' }, familyLabel(g)) : null,
+      h('span', { class: 'md-sub' }, launchers.join(' · '))),
     isGold(g) ? goldTrophy(14, 'gold-inline') : null,
+    g.favorite ? h('span', { class: 'md-star', title: 'Favori', 'aria-hidden': 'true' }, icon('star', 14)) : null,
     h('span', { class: 'md-dots', 'aria-hidden': 'true' }, launchers.map(l => h('span', { class: 'md-dot', 'data-l': String(l).charAt(0).toUpperCase(), style: 'background:' + dotColor(l), title: l }))));
   }
 
@@ -2145,6 +2196,9 @@
       r.tabIndex = on ? 0 : -1;
     });
     mdFill($('#md-side'));
+    // 0.40 : petite entrée en fondu de la fiche (style « Studio ») ; la classe est retirée aussitôt, un simple rafraîchissement ne la rejoue pas
+    const pane = $('#md-pane');
+    if (pane) { pane.classList.add('pane-in'); setTimeout(() => { if (pane.classList) pane.classList.remove('pane-in'); }, 500); }
   }
 
   // Flèches, Début / Fin, Page précédente / suivante : changent de jeu (la fiche de droite suit) ; Entrée ouvre la fiche complète.
@@ -2550,6 +2604,8 @@
     if (installed) badges.push(h('span', { class: 'pill ok', id: 'md-b-inst' }, 'Installé'));
     if (upd) badges.push(h('span', { class: 'pill update', id: 'md-b-upd' }, 'Mise à jour disponible'));
     if (F.isFamily(g)) badges.push(h('span', { class: 'pill family', id: 'md-b-family' }, familyLabel(g)));
+    const metaTxt = [(g.developers || [])[0], String(g.releaseDate || '').slice(0, 4), (g.genres || [])[0]].filter(Boolean).join(' • ');
+    if (metaTxt) badges.push(h('span', { class: 'md-meta', id: 'md-meta' }, metaTxt));
     const hero = h('div', { class: 'md-hero', id: 'md-hero', 'data-bg': 'none', role: 'img', 'aria-label': 'Image de ' + g.title },
       h('div', { class: 'md-hero-shade' }),
       h('div', { class: 'md-hero-text' }, h('h2', { class: 'md-hero-title display', id: 'md-title' }, g.title), h('div', { class: 'md-hero-badges' }, badges)));
@@ -2707,7 +2763,12 @@
     if (list.length <= shownCount) return;
     const sentinel = h('div', { class: 'more-sentinel', id: 'grid-sentinel', 'aria-hidden': 'true' },
       h('span', { class: 'more-count' }, (list.length - shownCount) + ' jeux de plus en défilant…'));
-    host.appendChild(sentinel);
+    // 0.40 (style Studio) : la liste est son propre défilement (« #grid » en « overflow:auto ») : le repère de fin doit être DEDANS, sinon il reste
+    // toujours « visible » et toute la liste se charge d'un coup (très lent avec des milliers de jeux).
+    const own = host.querySelector('#grid');
+    const inside = !!own && /^(auto|scroll)$/.test(getComputedStyle(own).overflowY);
+    (inside ? own : host).appendChild(sentinel);
+    const loaded = () => (inside ? own.children.length - (sentinel.parentNode === own ? 1 : 0) : (host.querySelector('#grid') || { children: [] }).children.length);
     const warm = (from) => {   // jaquettes des jeux suivants : on les charge pendant que le processeur est libre
       const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
       idle(() => {
@@ -2720,12 +2781,12 @@
     const more = () => {
       const grid = host.querySelector('#grid');
       if (!grid) return false;
-      const have = grid.children.length;
+      const have = loaded();
       if (have >= list.length) return false;
       const frag = document.createDocumentFragment();
       list.slice(have, have + PAGE_SIZE).forEach(g => frag.appendChild(itemFor(g)));
-      grid.appendChild(frag);
-      S.visible = grid.children.length;
+      if (inside && sentinel.parentNode === grid) grid.insertBefore(frag, sentinel); else grid.appendChild(frag);
+      S.visible = loaded();
       if (S.visible >= list.length) { sentinel.remove(); if (S.moreIO) { S.moreIO.disconnect(); S.moreIO = null; } return false; }
       sentinel.firstChild.textContent = (list.length - S.visible) + ' jeux de plus en défilant…';
       warm(S.visible);
@@ -3637,13 +3698,13 @@
     const seg = (id, choices, key, name) => segmented(id, choices, cur()[key], (v) => set({ [key]: v }), name);
     const text = setCard('Lecture et dyslexie',
       h('p', { class: 'status-line', style: 'margin:0' }, 'Tout s\'applique tout de suite, partout dans l\'application (bureau et console) : tu vois le résultat en direct.'),
-      setRow('Police', '« Lisible » : des polices larges et très nettes (Verdana, Tahoma, DejaVu Sans). « OpenDyslexic » : la police pensée pour la dyslexie, si elle est installée sur ce PC (sinon « Lisible » est utilisée). Omni ne peut pas l\'installer pour toi.', seg('a-font', A.FONTS, 'font', 'Police'), 'stack'),
+      setRow('Police', '« Lisible » : des polices larges et très nettes (Verdana, Tahoma, DejaVu Sans). « OpenDyslexic » : la police pensée pour la dyslexie (lettres alourdies en bas pour ne pas se confondre) ; elle est fournie avec Omni, rien à installer.', seg('a-font', A.FONTS, 'font', 'Police'), 'stack'),
       setRow('Espacement du texte', 'Plus de place entre les lettres, les mots et les lignes : le texte « respire » et se lit plus facilement.', seg('a-spacing', A.SPACINGS, 'spacing', 'Espacement du texte'), 'stack'),
       switchRow('a-targets', 'Grandes zones à cliquer', 'Boutons, onglets et menus plus hauts : plus faciles à viser à la souris ou au doigt.', cur().targets, (e) => set({ targets: e.target.checked })));
     text.id = 'panel-a11y-text';
     const colors = setCard('Vision des couleurs',
       setRow('Daltonisme', 'Un filtre recolore toute l\'application pour que les couleurs que l\'on confond (rouge/vert, ou bleu/jaune) se distinguent mieux. C\'est une aide : l\'effet varie d\'une personne à l\'autre, essaie chaque choix. « Achromatopsie » enlève la couleur (gris) et renforce le contraste.', seg('a-color', A.COLORS, 'color', 'Vision des couleurs'), 'stack'),
-      switchRow('a-nocolor', 'Ne pas compter sur la couleur', 'Ajoute la première lettre du launcher dans les petits ronds de couleur (par exemple « S » pour Steam) : plus besoin de reconnaître la couleur.', cur().nocolor, (e) => set({ nocolor: e.target.checked })));
+      switchRow('a-nocolor', 'Ne pas compter sur la couleur', 'Ajoute la première lettre du launcher dans les petits ronds de couleur (par exemple « S » pour Steam) : plus besoin de reconnaître la couleur. Activé par défaut.', cur().nocolor, (e) => set({ nocolor: e.target.checked })));
     colors.id = 'panel-a11y-color';
     const view = setCard('Confort visuel et clavier',
       switchRow('a-contrast', 'Contraste renforcé', 'Les textes secondaires prennent la même couleur que le texte principal et les contours deviennent bien visibles.', cur().contrast, (e) => set({ contrast: e.target.checked })),
@@ -4006,11 +4067,14 @@
   // « Taille de l'interface » : une miniature de la fenêtre (voir shared/uipreview.js) montre ce que donne chaque choix, sans toucher à la vraie
   // interface et sans rien attendre. Elle suit le survol, le clavier (Tab, flèches) et la manette ; dès qu'on quitte les boutons, elle revient
   // au choix enregistré. Un clic enregistre le choix.
+  // 0.40 : chaque mode a SA taille (bureau : « uiScale », console : « uiScaleConsole ») : changer l'une ne touche jamais l'autre.
+  const scaleKey = () => (S.console ? 'uiScaleConsole' : 'uiScale');
   function scaleControl(scaleChoices, s, save) {
     const UP = window.OmniUiPreview;
+    const KEY = scaleKey();
     const labelOf = (v) => (scaleChoices.find(c => c[0] === v) || [v, v])[1];
-    const base = { w: 0, h: 0, saved: s.uiScale || 'auto' };   // taille de la page (pixels de page) avec la taille enregistrée
-    const measure = () => { base.w = document.documentElement.clientWidth || window.innerWidth || 1920; base.h = window.innerHeight || 1080; base.saved = S.settings.uiScale || 'auto'; };
+    const base = { w: 0, h: 0, saved: s[KEY] || 'auto' };   // taille de la page (pixels de page) avec la taille enregistrée
+    const measure = () => { base.w = document.documentElement.clientWidth || window.innerWidth || 1920; base.h = window.innerHeight || 1080; base.saved = S.settings[KEY] || 'auto'; };
     measure();
     const frame = h('div', { class: 'ui-prev-frame', id: 's-uiscale-frame', 'aria-hidden': 'true' });
     const cap = h('p', { class: 'ui-prev-cap', id: 's-uiscale-cap', role: 'status', 'aria-live': 'polite' }, '');
@@ -4036,16 +4100,16 @@
       }
       cap.textContent = UP.caption(labelOf(pref), lay, pref === base.saved);
     }
-    const seg = segmented('s-uiscale', scaleChoices, s.uiScale || 'auto', (v) => {
+    const seg = segmented('s-uiscale', scaleChoices, s[KEY] || 'auto', (v) => {
       // le choix est enregistré : la page va changer de taille ; la miniature prend déjà cette taille comme référence
       if (UP && UP.PREFS[v] && UP.PREFS[base.saved]) {
         const r = UP.PREFS[base.saved] / UP.PREFS[v];
         base.w *= r; base.h *= r;
       }
       base.saved = v;
-      save({ uiScale: v });
+      save({ [KEY]: v });
       paint(v);
-    }, 'Taille de l\'interface');
+    }, S.console ? 'Taille de l\'interface en mode console' : 'Taille de l\'interface en mode bureau');
     const btnOf = (e) => (e.target && e.target.closest ? e.target.closest('.seg-btn') : null);
     const rest = () => paint(base.saved);
     seg.addEventListener('mouseover', (e) => { const b = btnOf(e); if (b) paint(b.dataset.value); });
@@ -4061,14 +4125,7 @@
     };
     window.addEventListener('resize', onResize);
     paint(base.saved);
-    // 0.39.0 : « Voir en direct » : la vraie interface prend la taille choisie pendant 5 secondes (sans l'enregistrer), puis revient toute seule.
-    const live = h('div', { class: 'scale-live', id: 's-uiscale-live', role: 'group', 'aria-label': 'Voir en direct pendant 5 secondes' },
-      h('span', { class: 'scale-live-t' }, 'Voir en direct (5 s) :'),
-      scaleChoices.map(([v, l]) => h('button', {
-        type: 'button', class: 'btn small', 'data-value': v,
-        onclick: async () => { const r = await call('previewUiScale', v); toast(r && r.ok ? 'Aperçu « ' + l + ' » : ta taille revient dans 5 secondes.' : 'Aperçu impossible.', !(r && r.ok)); }
-      }, l)));
-    return h('div', { class: 'scale-ctl' }, seg, box, live);
+    return h('div', { class: 'scale-ctl' }, seg, box);
   }
 
   // Apparence : thème (trois vignettes) et taille de l'interface.
@@ -4095,14 +4152,18 @@
       ],
       dots: switchRow('s-themedots', 'Pastilles de thème dans la barre du haut', 'Les petits ronds en haut à droite pour changer de thème d\'un clic (ils ne sont qu\'un raccourci : les mêmes thèmes sont ici). Décoche pour les masquer.',
         s.themeDots !== false, (e) => { save({ themeDots: e.target.checked }); const d = $('#side-theme'); if (d) d.hidden = !e.target.checked; }),
-      size: setRow('Taille de l\'interface',
-        scaleHelp() + ' La miniature montre ce que donne chaque taille (survole ou choisis un bouton) : rien ne change tant que tu n\'as pas cliqué. « Voir en direct » applique la taille pour quelques secondes, sans l\'enregistrer.',
-        scaleControl(scaleChoices, s, save), 'stack')
+      size: setRow(S.console ? 'Taille de l\'interface (mode console)' : 'Taille de l\'interface (mode bureau)',
+        scaleHelp() + ' La miniature montre ce que donne chaque taille (survole ou choisis un bouton) : rien ne change tant que tu n\'as pas cliqué. Le mode ' + (S.console ? 'bureau' : 'console') + ' a sa propre taille : changer celle-ci ne touche pas l\'autre.',
+        scaleControl(scaleChoices, s, save), 'stack'),
+      // Depuis le bureau on peut aussi régler la taille de la console (sans miniature : elle ne se voit qu'en mode console).
+      sizeOther: S.console ? null : setRow('Taille de l\'interface (mode console)',
+        'Pour la télé : la taille que prend le mode console, réglée ici sans y entrer. Elle s\'applique la prochaine fois que tu passes en mode console.',
+        segmented('s-uiscale-console', scaleChoices, s.uiScaleConsole || 'auto', (v) => save({ uiScaleConsole: v }), 'Taille de l\'interface en mode console'), 'stack')
     };
   }
   function buildAppearanceCard() {
     const p = appearanceParts();
-    const card = setCard('Apparence', ...p.themes, p.dots, p.size);
+    const card = setCard('Apparence', ...p.themes, p.dots, p.size, ...(p.sizeOther ? [p.sizeOther] : []));
     card.id = 'panel-appearance';
     return card;
   }
@@ -4110,10 +4171,12 @@
     const p = appearanceParts();
     const a = setCard('Thème', ...p.themes);
     a.id = 'panel-appearance';
-    const b = setCard('Interface', p.dots, p.size);
+    const b = setCard('Interface', p.dots, p.size, ...(p.sizeOther ? [p.sizeOther] : []));
     b.id = 'panel-interface';
     return [a, b];
   }
+
+  const TRANSITION_SPEED_CHOICES = [['standard', 'Standard (3 s)'], ['fast', 'Rapide (1,2 s)']];
 
   const SOUND_CHOICES = [['off', 'Désactivés'], ['low', 'Faibles'], ['medium', 'Moyens'], ['high', 'Forts']];
   const STICK_CHOICES = [['normal', 'Normal'], ['inverted', 'Inversé'], ['off', 'Désactivé']];
@@ -4129,10 +4192,15 @@
     const buttons = h('div', { class: 'row' }, S.console
         ? h('button', { type: 'button', class: 'btn', id: 'btn-desktop-now', onclick: () => setConsole(false) }, 'Passer en mode bureau')
         : h('button', { type: 'button', class: 'btn primary', id: 'btn-console-now', onclick: () => setConsole(true) }, 'Passer en mode console maintenant'));
+    const speed = segmented('s-transition-speed', TRANSITION_SPEED_CHOICES, s.transitionSpeed === 'fast' ? 'fast' : 'standard', (v) => save({ transitionSpeed: v }), 'Durée de la transition');
+    const tryRow = h('div', { class: 'row' },
+      h('button', { type: 'button', class: 'btn', id: 'btn-trial-transition', onclick: () => { if (!hooks.previewTransition || !hooks.previewTransition()) toast('La transition ne peut pas être montrée maintenant (animations réduites dans Accessibilité, ou déjà en cours).', true); } }, 'Voir la transition'),
+      h('button', { type: 'button', class: 'btn', id: 'btn-trial-sound', onclick: () => { if (!hooks.testTransitionSound || !hooks.testTransitionSound()) toast('Aucun son : le volume est sur « Désactivés » (Options > Mode console) ou le son n\'est pas disponible.', true); } }, 'Tester le son'));
+    const fx = switchRow('s-console-fx', 'Effets du fond (zoom lent et petites particules)', 'Le fond du jeu bouge très lentement et de petites lumières flottent. Coupé par défaut : cela demande un peu plus de la carte graphique et de la mémoire.', s.consoleFx === true, (e) => { save({ consoleFx: e.target.checked }); applyUiStyles(); });
     const rows = [
       setRow('Sons du mode console', 'Petits sons quand tu te déplaces, valides ou reviens en arrière avec la manette ou le clavier, et au changement de mode. Un aperçu est joué quand tu changes le volume.', soundSel, 'stack'),
       setRow('Défilement avec le stick droit', 'Pousse le stick droit pour faire défiler une page. « Normal » : stick vers le bas = la page descend. « Inversé » : stick vers le bas = la page remonte.', stickSel, 'stack'),
-      setRow('Icônes de la manette', '« Auto » reconnaît ta manette (Xbox, PlayStation, Nintendo) et affiche ses boutons dans l\'aide en bas de l\'écran et dans le Menu. Choisis une famille pour la forcer.', glyphSel, 'stack'),
+      setRow('Icônes de la manette', '« Auto » reconnaît ta manette (Xbox, PlayStation, Nintendo) et affiche ses boutons dans l\'aide en bas de l\'écran et dans le menu du bas (icône Manette). Choisis une famille pour la forcer.', glyphSel, 'stack'),
       switchRow('s-bgblur', 'Flou d\'arrière-plan', 'Le fond du mode console montre l\'image large du jeu, nette, avec des dégradés sombres pour garder le texte lisible. Active cette option pour l\'adoucir (ancien rendu flou).', !!s.consoleBgBlur, async (e) => { await save({ consoleBgBlur: e.target.checked }); if (hooks.bgStyle) hooks.bgStyle(); })
     ];
     // Mode bureau (0.39) : deux cartes (comportement / manette et sons) pour tenir sur plusieurs colonnes ; dans le mode console, une seule carte comme avant.
@@ -4141,9 +4209,11 @@
       switchRow('s-consoleauto', 'Ouvrir en mode console au démarrage', null, !!s.consoleAutoStart, (e) => save({ consoleAutoStart: e.target.checked })),
       switchRow('s-minlaunch', 'Mettre Omni Gaming au second plan quand un jeu se lance', 'La fenêtre d\'Omni Gaming se réduit pour laisser la place au jeu, et revient devant à la fin de la partie (si le jeu est reconnu).', s.minimizeOnLaunch !== false, (e) => save({ minimizeOnLaunch: e.target.checked })),
       switchRow('s-modeanim', 'Animation entre le mode bureau et le mode console', 'Une petite transition quand tu passes d\'un mode à l\'autre.', s.modeTransition !== false, (e) => save({ modeTransition: e.target.checked })),
-      ...(split ? [buttons] : rows.concat([buttons])));
+      setRow('Durée de la transition', 'Quand tu passes du bureau à la console (ou l\'inverse), le logo d\'Omni s\'anime avec une courte signature sonore : une touche, un clic ou un bouton de manette la passe tout de suite. Elle respecte « Animations réduites » (Options > Accessibilité).', speed, 'stack'),
+      tryRow,
+      ...(split ? [buttons] : rows.concat([fx, buttons])));
     if (split) {
-      const pad = setCard('Manette, sons et fond', ...rows);
+      const pad = setCard('Manette, sons et fond', ...rows, fx);
       pad.id = 'panel-console-pad';
       card.pad = pad;
     }
@@ -5511,9 +5581,9 @@
   function renderSocial() {
     const main = $('#main');
     main.classList.add('shop-mode');
-    // 0.37 : Discord et Element sont des onglets de la page Social, avant « Chat Steam » (mode bureau). Le mode console garde sa page Social d'avant
-    // (son menu a toujours son propre Discord).
-    const withChat = !S.console;
+    // 0.37 : Discord et Element sont des onglets de la page Social, avant « Chat Steam » (mode bureau).
+    // 0.40 : le mode console les a aussi (son nouveau menu n'a plus de raccourci Discord à part : tout passe par Social, ouvert en pleine page).
+    const withChat = true;
     main.appendChild(pageHead('Social', withChat
       ? 'Discord, Element et le chat Steam, dans la fenêtre (ta connexion reste dans la page, Omni Gaming ne la voit pas). Les autres launchers gardent leurs amis dans leur propre application : voir « Autres launchers ».'
       : 'Le chat Steam, dans la fenêtre (ta connexion reste dans la page, Omni Gaming ne la voit pas). Les autres launchers gardent leurs amis dans leur propre application : voir « Autres launchers ».'));
@@ -5696,15 +5766,21 @@
     else openGame(g.id);
   }
 
+  // Le questionnaire « À quoi jouer ? » : une fenêtre (mode console, ancien style du bureau)…
   function openWhat() {
     const W = window.OmniWhat;
     if (!W) return;
     if (document.querySelector('#modal-root .modal')) return;
     if (!S.games.length) { toast('Ta bibliothèque est vide : synchronise d\'abord tes jeux, puis reviens ici.'); return; }
-    const st = { answers: [], q: null, picks: [], shown: [] };
     const body = h('div', { class: 'wz', id: 'wz' });
     const m = openModal({ title: 'À quoi jouer ?', body });
-    const close = m.close;
+    runWhat(body, m.close);
+  }
+
+  // …ou une page (style Studio du bureau) : c'est le MÊME questionnaire, dessiné dans « body » ; « close » le referme (retour à l'accueil de la page).
+  function runWhat(body, close) {
+    const W = window.OmniWhat;
+    const st = { answers: [], q: null, picks: [], shown: [] };
 
     const focusFirst = () => {
       const el = body.querySelector('.wz-opt, .wz-play, .btn.primary, .btn');
@@ -5829,6 +5905,78 @@
     }
 
     askNext();
+  }
+
+  // ---------- Page « À quoi jouer ? » (style Studio du bureau) ----------
+  // Une grande carte : à gauche l'accueil (questionnaire, tirage au hasard, jeu peu joué) ; à droite une suggestion à lancer tout de suite.
+  // Le questionnaire est exactement celui de la fenêtre (runWhat), simplement dessiné dans la carte ; « Fermer » revient à l'accueil.
+  function renderWhat() {
+    const main = $('#main');
+    main.appendChild(h('div', { id: 'notice-slot' }));
+    main.appendChild(h('h1', { class: 'sr-only' }, 'À quoi jouer ?'));
+    const card = h('div', { class: 'what-card', id: 'what-card' });
+    const left = h('div', { class: 'what-main', id: 'what-main' });
+    const right = h('aside', { class: 'what-side', id: 'what-side', 'aria-live': 'polite', 'aria-label': 'Suggestion' });
+    card.appendChild(left); card.appendChild(right);
+    main.appendChild(h('section', { class: 'what-page', id: 'what-page' }, card));
+    if (!S.games.length) {
+      card.classList.add('running');
+      left.appendChild(h('h2', { class: 'what-title display' }, 'Ta bibliothèque est vide'));
+      left.appendChild(h('p', { class: 'what-text' }, 'Synchronise d\'abord tes jeux, puis reviens ici : je te proposerai à quoi jouer ce soir.'));
+      left.appendChild(h('div', { class: 'what-btns' }, h('button', { type: 'button', class: 'btn primary', id: 'what-sync', onclick: doSync }, 'Détecter les jeux installés')));
+      return;
+    }
+    let pick = null;
+    const installedPool = () => S.games.filter(g => F.isInstalled(g));
+    const rarePool = () => S.games.filter(g => F.gameHours(g) < 30);   // jamais joués compris
+    function draw(pool, quiet) {
+      let list = pool();
+      if (!list.length) { if (!quiet) toast('Aucun jeu ne correspond pour l\'instant.'); list = S.games; }
+      const others = list.length > 1 && pick ? list.filter(g => g.id !== pick) : list;
+      const g = others[Math.floor(Math.random() * others.length)];
+      pick = g.id;
+      paintSide(g);
+    }
+    function paintSide(g) {
+      clear(right);
+      const c = playChoice(g);
+      const verb = !c ? 'Voir la fiche' : c.mode === 'install' ? 'Installer' : 'Jouer';
+      const hrs = F.gameHours(g);
+      const sub = [(g.genres || []).slice(0, 2).join(', '), hrs > 0 ? fmtHours(hrs) : 'Jamais joué'].filter(Boolean).join(' • ');
+      right.appendChild(h('div', { class: 'what-sug', 'data-game': g.id },
+        h('div', { class: 'what-sug-img' }, coverNode(g, 'what-cover', true),
+          h('span', { class: 'what-sug-tag' }, F.launchersOf(g).join(' · '))),
+        h('div', { class: 'what-sug-info' },
+          h('div', { class: 'what-sug-lab' }, 'Ma suggestion'),
+          h('div', { class: 'what-sug-title', id: 'what-sug-title' }, g.title),
+          h('div', { class: 'what-sug-sub' }, sub),
+          h('div', { class: 'what-sug-acts' },
+            h('button', { type: 'button', class: 'btn primary', id: 'what-sug-play', onclick: () => playOrOpen(g) }, c ? icon(c.mode === 'install' ? 'down' : 'play', 16) : null, verb),
+            c ? h('button', { type: 'button', class: 'btn', id: 'what-sug-fiche', onclick: () => openGame(g.id) }, 'Voir la fiche') : null))));
+    }
+    function paintIntro() {
+      card.classList.remove('running');
+      clear(left);
+      left.appendChild(h('span', { class: 'what-badge' }, icon('dice', 14), 'Suggestion intelligente'));
+      left.appendChild(h('h2', { class: 'what-title display', id: 'what-title' }, 'Tu hésites sur ta prochaine partie ?'));
+      left.appendChild(h('p', { class: 'what-text' }, 'Réponds à quelques questions : je te propose ensuite 1 à 3 jeux de ta bibliothèque. Tu peux aussi laisser le hasard choisir.'));
+      left.appendChild(h('div', { class: 'what-btns' },
+        h('button', { type: 'button', class: 'btn primary', id: 'what-start', onclick: start }, 'Répondre aux questions'),
+        h('button', { type: 'button', class: 'btn', id: 'what-random', onclick: () => draw(installedPool) }, 'Tirer au hasard parmi mes jeux installés'),
+        h('button', { type: 'button', class: 'btn', id: 'what-rare', onclick: () => draw(rarePool) }, 'Découvrir un jeu peu joué (< 30 h)')));
+      const first = left.querySelector('#what-start');
+      if (first && S.view === 'what') first.focus({ preventScroll: true });
+    }
+    function start() {
+      if (!window.OmniWhat) return;
+      card.classList.add('running');
+      clear(left);
+      const body = h('div', { class: 'wz', id: 'wz' });
+      left.appendChild(body);
+      runWhat(body, paintIntro);
+    }
+    paintIntro();
+    draw(() => (installedPool().length ? installedPool() : S.games), true);
   }
 
   window.LudoApp = {

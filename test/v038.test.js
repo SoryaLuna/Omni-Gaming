@@ -269,7 +269,7 @@ test('0.38 fabrication : .exe, puis AppImage (même version), puis publication ;
   const pkg = JSON.parse(read('package.json'));
   assert.strictEqual(pkg.build.linux.artifactName, 'OmniGaming-${version}-x86_64.${ext}');
   assert.deepStrictEqual(pkg.build.linux.target, [{ target: 'AppImage', arch: ['x64'] }]);
-  assert.ok(/^0\.(38|39)\.\d+$/.test(pkg.version), pkg.version);
+  assert.ok(/^0\.(38|39|40)\.\d+$/.test(pkg.version), pkg.version);
 });
 
 test('0.38 fabrication : latest-linux.yml écrit à la main si electron-builder ne l\'a pas produit (format attendu par electron-updater)', () => {
@@ -297,7 +297,8 @@ function runPublish(opts) {
   const state = path.join(dir, 'state'); fs.mkdirSync(state);
   fs.writeFileSync(path.join(state, 'release'), 'draft');
   fs.writeFileSync(path.join(state, 'assets'), (opts.assets || []).join('\n') + '\n');
-  fs.writeFileSync(path.join(work, 'notes-de-version.md'), '## notes');
+  fs.mkdirSync(path.join(work, 'docs'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'docs', 'notes-de-version.md'), '## notes');
   const fake = [
     '#!/usr/bin/env bash',
     'echo "gh $*" >> "$STATE/calls.log"',
@@ -348,16 +349,16 @@ test('0.38 publication : il manque le .exe = rien n\'est publié, même avec l\'
 // ---------- Version, notes, guides ----------
 
 test('0.38 version, notes et guide Linux', () => {
-  assert.ok(/^0\.(38|39)\.\d+$/.test(JSON.parse(read('package.json')).version));
-  const notes = read('notes-de-version.md');
+  assert.ok(/^0\.(38|39|40)\.\d+$/.test(JSON.parse(read('package.json')).version));
+  const notes = read('docs/notes-de-version.md');
   assert.ok(/0\.38\.0/.test(notes) && /AppImage/.test(notes) && /Panorama/.test(notes));
   const lisez = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'));
   assert.deepStrictEqual([...lisez.slice(0, 6)], [0xef, 0xbb, 0xbf, 0xef, 0xbb, 0xbf], 'double BOM d\'origine conservé');
   assert.ok(lisez.toString('utf8').includes('0.38.0'));
   assert.ok(/\r\n/.test(lisez.toString('utf8')) && !/[^\r]\n/.test(lisez.toString('utf8')), 'fins de ligne Windows');
-  const g = read('GUIDE-LINUX-NIXOS.txt');
+  const g = read('linux/GUIDE-LINUX-NIXOS.txt');
   for (const w of ['CachyOS', 'Bazzite', 'Nobara', 'GLF', 'épingl', '0.38.']) assert.ok(g.includes(w), w);
-  for (const f of ['construire-appimage.sh', 'lancer-appimage.sh', 'lancer-nixos.sh', 'demarrer.sh', 'scripts/publier-release.sh', 'scripts/latest-linux.js']) {
+  for (const f of ['linux/construire-appimage.sh', 'linux/lancer-appimage.sh', 'linux/lancer-nixos.sh', 'linux/demarrer.sh', 'scripts/publier-release.sh', 'scripts/latest-linux.js']) {
     if (f.endsWith('.sh')) assert.ok(!fs.readFileSync(path.join(ROOT, f)).includes(13), f + ' : fins de ligne Unix');
   }
 });

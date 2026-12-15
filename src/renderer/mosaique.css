@@ -93,6 +93,8 @@ html:not(.console) #main.shop-mode{height:calc(100vh - var(--hdr))}
 .lib-filters .chip,.lib-filters .fchip{height:34px;font-size:13px}
 .lib-filters .lib-sep{margin:0 2px}
 .lib-filters #chips,.lib-filters #fchips{display:contents}
+/* 0.40 : le tiroir enveloppe les lignes de filtres ; dans l'ancien style il est « transparent » (comme s'il n'existait pas), la barre est donc identique à avant */
+.lib-drawer{display:contents}
 .lib-body{gap:0}
 .lib-grid-wrap{flex:1 1 100%}
 /* Taille des jaquettes (0.24) : au plus 10 (Compact), 8 (Normal) ou 6 (Grand) par ligne ; une fenêtre étroite en affiche moins plutôt que des jaquettes minuscules. */
@@ -480,6 +482,8 @@ html.console #btn-console-help{display:none}
 .fam-line{display:flex}
 .fam-line .pill.family{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .md-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.25}
+/* 0.40 : éléments réservés au style « Studio » (studio.css les montre) : launchers sous le nom, étoile des favoris, « studio • année • genre » de la fiche */
+.md-sub,.md-star,.md-meta{display:none}
 .md-txt .md-name{flex:none}
 .md-fam,.lv-fam{font-size:11px;font-weight:600;color:var(--accent-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lv-text{min-width:0}

@@ -227,16 +227,16 @@ test('0.37 Social : la connexion d\'Element est écrite sur le disque comme cell
   assert.match(main, /partition: 'persist:shop-element', url: 'https:\/\/app\.element\.io\/', label: 'Element', mode: 'flush'/);
 });
 
-test('0.37 Social : le menu bureau n\'a plus « Discord » ; la page Social a Discord, Element, Chat Steam ; le mode console garde sa page', () => {
+test('0.37 Social : le menu bureau n\'a plus « Discord » ; la page Social a Discord, Element, Chat Steam (0.40 : aussi en mode console)', () => {
   const app = read('src/renderer/app.js');
   assert.ok(!/\['shops', 'Boutiques', 'shop', 'view'\], \['discord'/.test(app), 'plus de Discord dans le menu bureau');
-  assert.match(app, /\['shops', 'Boutiques', 'shop', 'view'\], \['social', 'Social', 'users', 'view'\]/);
+  assert.match(app, /\['social', 'Social', 'users', 'view'\], \['shops', 'Boutiques', 'shop', 'view'\]/);
   assert.match(app, /socialTab: 'discord'/);
-  assert.match(app, /const withChat = !S\.console;/);
+  assert.match(app, /const withChat = true;/);   // 0.40 : le mode console a les mêmes onglets (son menu n'a plus de raccourci Discord)
   assert.match(app, /hasDiscord \? \[\{ id: 'discord', label: 'Discord', web: true \}\] : \[\]/);
-  // la vue « discord » existe toujours pour le mode console (son menu l'appelle)
+  // la vue « discord » existe toujours (page à part) ; en mode console elle prend aussi tout l'écran
   assert.match(app, /else if \(isShopView\(view\)\) renderShops\(view\)/);
-  assert.match(read('src/renderer/console.js'), /\['discord', 'Discord', 'chat', \(\) => A\.showView\('discord'\)\]/);
+  assert.match(read('src/renderer/console.js'), /const FULL_VIEWS = \['shops', 'social', 'instant', 'discord'\];/);
 });
 
 // ---------- Mises à jour : progression, fréquence, recherche au démarrage, fenêtre d'annonce ----------

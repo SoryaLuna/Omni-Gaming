@@ -12,19 +12,19 @@ Pour lancer un jeu, Omni Gaming demande simplement à ton launcher officiel de l
 
 **La bibliothèque** (mode bureau) : recherche, filtres, fiche détaillée de chaque jeu.
 
-![La bibliothèque d'Omni Gaming](Captures/bibliotheque.jpg)
+![La bibliothèque d'Omni Gaming](docs/captures/bibliotheque.jpg)
 
 **Les collections** : rangées automatiquement (sagas, genres, modes de jeu, launchers…), plus tes propres catégories.
 
-![Les collections](Captures/collections.jpg)
+![Les collections](docs/captures/collections.jpg)
 
 **La connexion** aux launchers : tu te connectes sur le vrai site de chaque service, Omni Gaming ne voit jamais tes mots de passe.
 
-![La page de connexion aux launchers](Captures/connexion.jpg)
+![La page de connexion aux launchers](docs/captures/connexion.jpg)
 
 **Le mode console** : plein écran, pensé pour la manette.
 
-![Le mode console](Captures/mode-console.jpg)
+![Le mode console](docs/captures/mode-console.jpg)
 
 *Les jaquettes et images de jeux visibles sur ces captures appartiennent à leurs propriétaires.*
 
@@ -68,7 +68,7 @@ CachyOS et basées sur Arch, Bazzite, Nobara et basées sur Fedora, GLF-OS et ba
 1. Sur la page **[Releases](../../releases/latest)**, télécharge `OmniGaming-…-x86_64.AppImage`.
 2. Rends-le exécutable (clic droit › Propriétés › Permissions › « Autoriser l'exécution », ou `chmod +x OmniGaming-*.AppImage`) puis ouvre-le.
 3. Selon ta distribution, il peut falloir installer un petit composant (FUSE) ou activer les AppImage : tout est expliqué, distribution par
-   distribution, dans le fichier `GUIDE-LINUX-NIXOS.txt` du projet.
+   distribution, dans le fichier `linux/GUIDE-LINUX-NIXOS.txt` du projet.
 
 Il se met à jour tout seul comme la version Windows, et se laisse épingler à la barre des tâches avec son logo. Quelques fonctions Windows n'existent pas
 sous Linux (détection locale d'EA app, Ubisoft Connect, Battle.net et Xbox) : la liste complète est dans le guide.
@@ -77,6 +77,22 @@ sous Linux (détection locale d'EA app, Ubisoft Connect, Battle.net et Xbox) : l
 
 Ouvre une « Issue » sur GitHub et joins le journal : dans Omni Gaming, page *Système*, le bouton « Voir le journal » (ou « Copier le diagnostic »).
 Le journal est nettoyé (pas de mot de passe, de jeton ni de nom d'utilisateur Windows), mais relis-le avant de le publier.
+
+## Où sont les fichiers
+
+```
+Omni Gaming/
+├─ Demarrer.bat        Windows : double-clic pour ouvrir Omni Gaming depuis ce dossier
+├─ LISEZ-MOI.txt       mode d'emploi et historique des versions
+├─ README.md  LICENSE  package.json
+├─ windows/            Creer-exe.bat (fabriquer le .exe), verifier-node.bat, installer-node.ps1,
+│                      Nettoyer-ancienne-version.bat (range les fichiers d'avant la 0.40)
+├─ linux/              demarrer.sh, lancer-appimage.sh, lancer-nixos.sh, construire-appimage.sh, GUIDE-LINUX-NIXOS.txt
+├─ docs/               notes-de-version.md (texte de chaque version sur GitHub), captures/
+├─ assets/             logo/, scale-method.txt
+├─ src/                le programme    build/ icônes et emballage    scripts/ outils GitHub    test/ tests automatiques
+└─ .github/            fabrication automatique du .exe et de l'AppImage
+```
 
 ## Licence et remerciements
 
@@ -89,7 +105,9 @@ Il repose sur de beaux travaux libres :
   [Nile](https://github.com/imLinguin/nile) (Amazon), les mêmes petits programmes que ceux de Heroic Games Launcher, téléchargés à la demande ;
 - la base de [Ludusavi](https://github.com/mtkennerly/ludusavi-manifest), issue de [PCGamingWiki](https://www.pcgamingwiki.com/)
   (licence [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)), qui indique où chaque jeu range ses sauvegardes.
-  Cette base est téléchargée sur ton PC, elle n'est pas distribuée avec Omni Gaming.
+  Cette base est téléchargée sur ton PC, elle n'est pas distribuée avec Omni Gaming ;
+- la police [OpenDyslexic](https://opendyslexic.org/) (Abbie Gonzalez, licence [SIL Open Font License 1.1](https://openfontlicense.org/)), fournie telle quelle dans
+  `src/assets/fonts/` pour l'option « OpenDyslexic » d'Options > Accessibilité (le texte de la licence est à côté : `OFL-OpenDyslexic.txt`).
 
 Omni Gaming n'est affilié à aucun des services cités (Steam, Epic Games, GOG, Amazon, EA, Ubisoft, Battle.net, Xbox, Rockstar, Discord) ;
 ces noms appartiennent à leurs propriétaires.

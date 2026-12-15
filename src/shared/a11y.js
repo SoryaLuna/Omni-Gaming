@@ -3,11 +3,11 @@
 // Module pur (aucune dépendance au navigateur) : chargé par la page, par le processus principal (nettoyage des réglages) et testé par Node.
 //
 // Ce que fait chaque réglage :
-//  - font      « Police » : normale, « lisible » (polices larges de Windows/Linux : Verdana, Tahoma, DejaVu Sans) ou OpenDyslexic (si elle est installée sur ce PC) ;
+//  - font      « Police » : normale, « lisible » (polices larges de Windows/Linux : Verdana, Tahoma, DejaVu Sans) ou OpenDyslexic (fournie avec Omni, 0.40) ;
 //  - spacing   « Espacement du texte » : plus de place entre lettres, mots et lignes (aide à la dyslexie) ;
 //  - color     « Vision des couleurs » : un filtre qui rapproche les couleurs que l'on confond (protanopie, deutéranopie, tritanopie : méthode « daltonisation »
 //              à partir des matrices de Machado et al. 2009), ou le gris + contraste pour l'achromatopsie (aucune couleur perçue) ;
-//  - nocolor   « Ne pas compter sur la couleur » : ajoute une lettre dans les pastilles de couleur des launchers ;
+//  - nocolor   « Ne pas compter sur la couleur » : ajoute une lettre dans les pastilles de couleur des launchers (ACTIVÉ par défaut depuis la 0.40) ;
 //  - contrast  « Contraste renforcé » : textes secondaires aussi foncés / clairs que le texte principal, contours nets ;
 //  - focus     « Contour de sélection épais » : le contour autour de l'élément choisi au clavier ou à la manette est bien plus épais ;
 //  - calm      « Réduire les animations » : plus de transitions ni de mouvements ;
@@ -26,7 +26,7 @@
     ['tritan', 'Tritanopie (bleu)'],
     ['mono', 'Achromatopsie (gris)']
   ];
-  const DEFAULTS = { font: 'default', spacing: 'normal', color: 'none', nocolor: false, contrast: false, focus: false, calm: false, targets: false };
+  const DEFAULTS = { font: 'default', spacing: 'normal', color: 'none', nocolor: true, contrast: false, focus: false, calm: false, targets: false };
 
   const pick = (v, list, d) => (list.some(x => x[0] === v) ? v : d);
   const bool = v => v === true;
@@ -37,7 +37,7 @@
       font: pick(o.font, FONTS, DEFAULTS.font),
       spacing: pick(o.spacing, SPACINGS, DEFAULTS.spacing),
       color: pick(o.color, COLORS, DEFAULTS.color),
-      nocolor: bool(o.nocolor), contrast: bool(o.contrast), focus: bool(o.focus), calm: bool(o.calm), targets: bool(o.targets)
+      nocolor: o.nocolor === undefined ? DEFAULTS.nocolor : bool(o.nocolor), contrast: bool(o.contrast), focus: bool(o.focus), calm: bool(o.calm), targets: bool(o.targets)
     };
   }
 

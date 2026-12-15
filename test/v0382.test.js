@@ -553,12 +553,12 @@ test('0.38.2 interface : le bouton « Tester la lecture des succès » existe et
 });
 
 test('0.38.2 version : package.json, notes de version, LISEZ-MOI et guide Linux à la même version ; mode console intact', () => {
-  assert.match(pkg.version, /^0\.(38|39)\.\d+$/);   // 0.39.0 : la version a avancé ; les notes de la 0.38.2 restent dans les documents
-  assert.match(read('notes-de-version.md'), /\n## Omni Gaming 0\.38\.2\r?\n/);
+  assert.match(pkg.version, /^0\.(38|39|40)\.\d+$/);   // 0.39.0 : la version a avancé ; les notes de la 0.38.2 restent dans les documents
+  assert.match(read('docs/notes-de-version.md'), /\n## Omni Gaming 0\.38\.2\r?\n/);
   const lisez = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'), 'utf8');
   assert.ok(lisez.includes('0.38.2') && lisez.includes('NOUVEAUTÉS DE LA 0.38.2'));
-  assert.ok(read('GUIDE-LINUX-NIXOS.txt').includes('0.38.2'));
-  assert.ok(!/0\.38\.1/.test(read('GUIDE-LINUX-NIXOS.txt').split('\n').slice(0, 12).join('\n')), 'en-tête du guide : plus l\'ancienne version');
+  assert.ok(read('linux/GUIDE-LINUX-NIXOS.txt').includes('0.38.2'));
+  assert.ok(!/0\.38\.1/.test(read('linux/GUIDE-LINUX-NIXOS.txt').split('\n').slice(0, 12).join('\n')), 'en-tête du guide : plus l\'ancienne version');
   const lock = require('./console-lock');   // 0.39.0 : le mode console a changé exprès (voir test/console-lock.js)
   assert.strictEqual(sha1('src/renderer/console.js'), lock.js, 'le mode console n\'a pas bougé sans le dire');
   assert.strictEqual(sha1('src/renderer/console.css'), lock.css, 'le mode console n\'a pas bougé sans le dire');

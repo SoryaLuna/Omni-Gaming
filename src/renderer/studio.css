@@ -1,0 +1,319 @@
+/* =====================================================================================================================
+   Bureau « Studio » (0.40, essai) : style alternatif du mode bureau, activé par l'interrupteur « Essayer le nouveau bureau »
+   (Options > Essais) qui pose la classe « ui-studio » sur <html>. Sans cette classe, RIEN de ce fichier ne s'applique :
+   l'ancien style reste exactement comme avant. Tout est réservé à « html.ui-studio:not(.console) » (le mode console a son propre style).
+   Chargé après mosaique.css. Les couleurs viennent du thème choisi (aucune couleur fixe de palette ici).
+   Mise à l'échelle : marges, colonnes et tailles de texte suivent la largeur ET la hauteur de la fenêtre (clamp, vw, vh, auto-fill),
+   pour rester lisibles de 1024 px à 3440 px de large (écrans 16:9, 16:10, 21:9) ; sur les très grands écrans le contenu se centre.
+   Les animations sont courtes, ne jouent qu'à l'entrée, et se coupent avec « Animations réduites ».
+   ===================================================================================================================== */
+
+html.ui-studio:not(.console){
+  --hdr:60px;
+  --pad:clamp(14px,2.2vw,44px);
+  --page-max:3600px;
+  --st-r:10px;--st-r2:14px;
+  --st-rail:clamp(250px,19vw,350px);
+  --st-hero:clamp(240px,42vh,640px);
+  --st-line:color-mix(in srgb,var(--border) 75%,transparent);
+  --st-rail-bg:color-mix(in srgb,var(--surface) 60%,var(--bg));
+  --st-ease:cubic-bezier(.22,.8,.26,1);
+}
+
+/* ---------- Forme commune : angles doux et réguliers, partout (boutons, champs, onglets, cartes) ---------- */
+html.ui-studio:not(.console) .btn,html.ui-studio:not(.console) .btn.primary,html.ui-studio:not(.console) .btn-dashed{border-radius:var(--st-r)}
+html.ui-studio:not(.console) .input,html.ui-studio:not(.console) .select,html.ui-studio:not(.console) select{border-radius:var(--st-r)}
+html.ui-studio:not(.console) .seg{border-radius:calc(var(--st-r) + 3px);padding:3px}
+html.ui-studio:not(.console) .seg-btn{border-radius:var(--st-r)}
+html.ui-studio:not(.console) .chip{border-radius:var(--st-r);height:34px}
+html.ui-studio:not(.console) .panel,html.ui-studio:not(.console) .set-card{border-radius:var(--st-r2)}
+html.ui-studio:not(.console) .btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--accent) 40%,var(--border))}
+
+/* ---------- Barre du haut : le nom, les menus en texte (la page courante sur fond d'accent doux), puis les outils ---------- */
+html.ui-studio:not(.console) #side{gap:12px;border-bottom:1px solid var(--st-line)}
+html.ui-studio:not(.console) .brand .logo-mark{width:30px;height:30px}
+html.ui-studio:not(.console) .brand-name{font-size:17px;letter-spacing:-.01em}
+html.ui-studio:not(.console) #nav{gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;margin-left:clamp(0px,1.4vw,24px)}
+html.ui-studio:not(.console) #nav::-webkit-scrollbar{display:none}
+html.ui-studio:not(.console) .nav-item{height:34px;padding:0 clamp(8px,.85vw,14px);border-radius:var(--st-r);font-size:clamp(13px,.9vw,14.5px);font-weight:500;color:var(--text2);gap:0;flex:none}
+html.ui-studio:not(.console) .nav-item svg{display:none}
+html.ui-studio:not(.console) .nav-item:not([aria-current="page"]) span:not(.soon){position:static;width:auto;height:auto;overflow:visible;clip:auto}
+html.ui-studio:not(.console) .nav-item:hover{background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text)}
+html.ui-studio:not(.console) .nav-item[aria-current="page"]{background:var(--accent-soft);color:var(--accent-text);box-shadow:none}
+html.ui-studio:not(.console) #btn-add,html.ui-studio:not(.console) #btn-console,html.ui-studio:not(.console) #btn-desktop{height:34px;border-radius:var(--st-r);font-size:13.5px}
+html.ui-studio:not(.console) #btn-add{width:34px;padding:0;min-width:34px}
+html.ui-studio:not(.console) #btn-add .lbl,html.ui-studio:not(.console) .lbl-long{display:none}
+html.ui-studio:not(.console) .lbl-short{display:inline}
+html.ui-studio:not(.console) #btn-console{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+html.ui-studio:not(.console) #btn-console:hover{filter:brightness(1.08);background:var(--accent)}
+html.ui-studio:not(.console) #btn-console-help{width:34px;height:34px;border-radius:var(--st-r)}
+html.ui-studio:not(.console) .theme-btn{width:24px;height:24px;border-width:2px}
+html.ui-studio:not(.console) .theme-btn .swatch{width:12px;height:12px}
+html.ui-studio:not(.console) .theme-group{gap:5px}
+
+/* ---------- Sous-barre de la bibliothèque : recherche, onglets (avec leur nombre), outils ---------- */
+html.ui-studio:not(.console) #main:has(> #lib-full){padding-left:0;padding-right:0;padding-bottom:0;gap:0}
+html.ui-studio:not(.console) #main:has(> #lib-full)>:not(#lib-full):not([hidden]){margin-left:var(--padx);margin-right:var(--padx)}
+html.ui-studio:not(.console) #lib-full{gap:0 !important}
+html.ui-studio:not(.console) .lib-bar{margin:0;padding:8px var(--padx);gap:0;border-bottom:1px solid var(--st-line);box-shadow:none}
+html.ui-studio:not(.console) .lib-top{gap:8px clamp(8px,1vw,16px);flex-wrap:nowrap;align-items:center}
+html.ui-studio:not(.console) .lib-top .search.sx{width:clamp(190px,17vw,300px) !important;height:36px;border-radius:var(--st-r);flex:none;overflow:visible}
+html.ui-studio:not(.console) .lib-top .search.sx input{opacity:1;cursor:text;padding:0 62px 0 38px;font-size:13.5px}
+html.ui-studio:not(.console) .lib-top .search.sx svg{top:8px;left:11px;width:18px;height:18px}
+html.ui-studio:not(.console) .lib-top .search.sx::after{content:"Ctrl+F";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10.5px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em;color:var(--muted);border:1px solid var(--st-line);border-radius:5px;padding:2px 5px;pointer-events:none}
+html.ui-studio:not(.console) .lib-top .search.sx:focus-within::after{opacity:0}
+html.ui-studio:not(.console) .lib-top>.seg{flex:0 1 auto;min-width:0;flex-wrap:nowrap;background:transparent;border:0;padding:0;gap:2px;overflow:hidden}
+html.ui-studio:not(.console) .lib-top .seg-btn{height:32px;padding:0 clamp(8px,.8vw,13px);border-radius:var(--st-r);font-size:13.5px;font-weight:500;color:var(--text2)}
+html.ui-studio:not(.console) .lib-top .seg-btn:hover{background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text)}
+html.ui-studio:not(.console) .lib-top>.seg .seg-btn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-text);box-shadow:none}
+html.ui-studio:not(.console) .lib-top .seg-btn .n{font-size:12px;opacity:.7}
+html.ui-studio:not(.console) .lib-tools{gap:8px;flex-wrap:nowrap}
+html.ui-studio:not(.console) .lib-tools .btn{height:34px;border-radius:var(--st-r);padding:0 13px;font-size:13.5px}
+html.ui-studio:not(.console) #btn-lib-sync{background:transparent}
+html.ui-studio:not(.console) .lib-tools .vmodes{padding:2px;background:var(--surface);border-radius:var(--st-r)}
+html.ui-studio:not(.console) .lib-tools .vmodes .seg-btn{height:30px;border-radius:calc(var(--st-r) - 2px)}
+html.ui-studio:not(.console) .lib-info #summary{font-size:13px;font-weight:500;color:var(--muted)}
+
+/* le bouton « Filtres » n'existe que dans ce style */
+.lib-fbtn{display:none}
+html.ui-studio:not(.console) .lib-fbtn{display:inline-flex;align-items:center;gap:8px}
+html.ui-studio:not(.console) .lib-fbtn .c{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+html.ui-studio:not(.console) .lib-fbtn .c[hidden]{display:none}
+html.ui-studio:not(.console) #lib-full.fopen .lib-fbtn{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
+
+/* le tiroir : une feuille qui se déploie sous la barre, sans pousser la bibliothèque (donc sans faire sauter la page) */
+html.ui-studio:not(.console) .lib-drawer{display:none}
+html.ui-studio:not(.console) #lib-full.fopen .lib-drawer{display:flex;flex-direction:column;gap:10px;position:absolute;left:var(--padx);right:var(--padx);top:calc(100% + 6px);z-index:35;padding:14px 16px;border-radius:var(--st-r2);background:var(--surface);border:1px solid var(--border);box-shadow:0 22px 50px -18px rgba(0,0,0,.65)}
+html.ui-studio:not(.console) .lib-drawer .lib-filters{gap:8px 10px}
+html.ui-studio:not(.console) .lib-drawer .ucats{margin:0}
+html.ui-studio:not(.console) .lib-bar>.achips{margin-top:8px}
+
+/* ---------- Bibliothèque « Panorama » : colonne des jeux pleine hauteur à gauche, grande fiche qui touche les bords à droite ---------- */
+html.ui-studio:not(.console) .lib-body:has(.md-layout){padding:0}
+html.ui-studio:not(.console) .md-layout{grid-template-columns:var(--st-rail) minmax(0,1fr);gap:0;margin:0;align-items:start}
+html.ui-studio:not(.console) .md-list.grid{position:sticky;top:calc(var(--hdr) + var(--lib-barh,52px));height:calc(100vh - var(--hdr) - var(--lib-barh,52px));padding:8px 8px 24px;gap:2px;background:var(--st-rail-bg);border-right:1px solid var(--st-line);overflow-y:auto;scrollbar-width:thin;align-content:start}
+html.ui-studio:not(.console) .md-side{position:static;max-height:none;overflow:visible;padding:0;min-width:0}
+html.ui-studio:not(.console) .md-row{height:auto;min-height:60px;padding:6px 10px;border-radius:var(--st-r);gap:12px;transition:background-color .16s ease}
+html.ui-studio:not(.console) .md-row:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+html.ui-studio:not(.console) .md-row.sel{background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+html.ui-studio:not(.console) .md-row.installed{box-shadow:inset 2px 0 0 #22C55E}
+html.ui-studio:not(.console) .md-row.installed.sel{box-shadow:inset 2px 0 0 #22C55E,inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+html.ui-studio:not(.console) .md-thumb{width:38px;height:52px;border-radius:6px}
+html.ui-studio:not(.console) .md-txt{gap:2px}
+html.ui-studio:not(.console) .md-name{font-size:14px;font-weight:600;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+html.ui-studio:not(.console) .md-sub{display:block;font-size:11.5px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ui-studio:not(.console) .md-star{display:inline-flex;flex:none;color:#F5B84B}
+html.ui-studio:not(.console) .md-star svg{fill:currentColor}
+html.ui-studio:not(.console) .md-dot{width:8px;height:8px}
+html.ui-studio.a11y-nocolor:not(.console) .md-dot{width:17px;height:17px}   /* 0.40 : « Ne pas compter sur la couleur » est actif par défaut : la lettre du launcher doit tenir dans le rond */
+
+html.ui-studio:not(.console) .md-pane{gap:0;padding-bottom:56px;--st-gut:max(var(--pad),calc((100% - 1560px) / 2))}
+html.ui-studio:not(.console) .md-pane>:not(.md-hero){margin-left:var(--st-gut);margin-right:var(--st-gut)}
+/* la grande image : touche les bords, fond fondu vers la page ; le nom et les pastilles posés en bas */
+html.ui-studio:not(.console) .md-hero{height:var(--st-hero);aspect-ratio:auto;max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none;width:100%;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--bg))}
+html.ui-studio:not(.console) .md-hero-shade{background:linear-gradient(to top,var(--bg) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 22%,transparent 62%),linear-gradient(to right,color-mix(in srgb,var(--bg) 55%,transparent) 0%,transparent 55%)}
+html.ui-studio:not(.console) .md-hero-text{width:100%;padding:0 var(--st-gut) clamp(16px,2.6vh,30px);gap:12px;flex-direction:column-reverse}
+html.ui-studio:not(.console) .md-hero-title{font-size:clamp(28px,3.4vw,64px);letter-spacing:-.015em;font-weight:800}
+html.ui-studio:not(.console) .md-hero-badges{gap:8px 10px}
+html.ui-studio:not(.console) .md-hero .badge{height:24px;border-radius:7px;font-size:12px;font-weight:600}
+html.ui-studio:not(.console) .md-meta{display:inline;font-size:13px;color:color-mix(in srgb,var(--text) 78%,transparent)}
+html.ui-studio:not(.console) .md-hero[data-bg="hero"] .md-meta,html.ui-studio:not(.console) .md-hero[data-bg="cover"] .md-meta{color:rgba(255,255,255,.78)}
+html.ui-studio:not(.console) .md-actions{gap:10px;margin-top:clamp(14px,2.2vh,24px);align-items:center}
+html.ui-studio:not(.console) .md-play{height:44px;min-width:150px;padding:0 22px;border-radius:var(--st-r);font-size:15px;transition:filter .16s ease}
+html.ui-studio:not(.console) .md-play.none{box-shadow:none}
+html.ui-studio:not(.console) .md-fiche{height:44px;border-radius:var(--st-r);padding:0 18px;font-size:14.5px}
+html.ui-studio:not(.console) .md-ico{width:44px;height:44px;border-radius:var(--st-r)}
+html.ui-studio:not(.console) .md-stat{padding:0 clamp(12px,1.4vw,24px)}
+html.ui-studio:not(.console) .md-stat-k{font-size:12px}
+html.ui-studio:not(.console) .md-stat-v{font-size:14px}
+html.ui-studio:not(.console) .md-about{margin-top:clamp(18px,3vh,32px);max-width:960px}
+html.ui-studio:not(.console) .md-cols{margin-top:clamp(18px,3vh,30px);gap:clamp(14px,1.6vw,28px);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+html.ui-studio:not(.console) .md-card{border-radius:var(--st-r2);padding:6px clamp(14px,1.4vw,22px)}
+html.ui-studio:not(.console) .md-h{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:10px}
+html.ui-studio:not(.console) .md-about-txt{font-size:14.5px;-webkit-line-clamp:6}
+
+/* ---------- Jaquettes : une grille qui s'adapte à la largeur ; la jaquette se soulève quand on la survole ---------- */
+html.ui-studio:not(.console) .lib-body:not(:has(.md-layout)){padding:clamp(14px,2.4vh,26px) var(--padx) 56px}
+html.ui-studio:not(.console) .grid{gap:clamp(18px,2.6vh,30px) clamp(12px,1.2vw,22px)}
+html.ui-studio:not(.console) .cover{border-radius:var(--st-r2);border-color:color-mix(in srgb,var(--text) 10%,var(--border));transition:transform .22s var(--st-ease),box-shadow .22s ease}
+html.ui-studio:not(.console) .card:hover .cover,html.ui-studio:not(.console) .card:focus-within .cover{transform:translateY(-5px);box-shadow:0 22px 34px -18px rgba(0,0,0,.75)}
+html.ui-studio:not(.console) .card-title{font-size:14px;font-weight:600}
+
+/* ---------- Pages (Collections, Options…) : même largeur, mêmes marges ---------- */
+html.ui-studio:not(.console) #main{padding-top:clamp(18px,3vh,32px);padding-bottom:56px;gap:clamp(14px,2vh,22px)}
+html.ui-studio:not(.console) .page-head h1{font-size:clamp(24px,1.9vw,32px);letter-spacing:-.01em}
+html.ui-studio:not(.console) .page-head .sub{font-size:14px;margin-top:4px;color:var(--muted)}
+html.ui-studio:not(.console) #main.page-center.page-wide>*{max-width:min(1560px,100%)}
+
+/* ---------- Collections : cartes « N jeux · nom », rangée de pochettes en bas, appel « Ouvrir → » ---------- */
+html.ui-studio:not(.console) .coll-tools{gap:10px 16px;margin:2px 0 4px}
+html.ui-studio:not(.console) .coll-tools .chips{gap:4px}
+html.ui-studio:not(.console) .coll-tools .chip{height:34px;border-color:transparent;background:transparent;color:var(--text2);font-weight:500}
+html.ui-studio:not(.console) .coll-tools .chip:hover{background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text)}
+html.ui-studio:not(.console) .coll-tools .chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
+html.ui-studio:not(.console) .coll-find .input{height:36px;width:clamp(180px,16vw,260px)}
+html.ui-studio:not(.console) .coll-find #btn-cat-new{height:36px;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;order:3}
+html.ui-studio:not(.console) .coll-find #btn-cat-new:hover{filter:brightness(1.08);background:var(--accent)}
+html.ui-studio:not(.console) .coll-fam-head{margin:clamp(18px,3vh,32px) 0 12px;padding-bottom:0;border-bottom:0}
+html.ui-studio:not(.console) .coll-family{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+html.ui-studio:not(.console) .coll-fam-n{font-size:12px;margin-left:8px}
+html.ui-studio:not(.console) .coll-grid{grid-template-columns:repeat(auto-fill,minmax(clamp(260px,22vw,400px),1fr));gap:clamp(12px,1.4vw,22px)}
+html.ui-studio:not(.console) .coll-card{position:relative;gap:6px;padding:clamp(16px,1.5vw,24px);border-radius:var(--st-r2);transition:border-color .16s ease,background-color .16s ease,transform .16s ease}
+html.ui-studio:not(.console) .coll-card:hover,html.ui-studio:not(.console) .coll-card:focus-visible{outline:0;border-color:color-mix(in srgb,var(--accent) 55%,var(--border));background:color-mix(in srgb,var(--accent) 5%,var(--surface));transform:translateY(-2px)}
+html.ui-studio:not(.console) .coll-card:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+html.ui-studio:not(.console) .coll-meta{order:-2;justify-content:flex-start;gap:10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text)}
+html.ui-studio:not(.console) .coll-kind{order:2;margin-left:auto;font-size:10.5px;color:var(--muted)}
+html.ui-studio:not(.console) .coll-name{order:-1;font-size:clamp(17px,1.35vw,22px);font-weight:700;line-height:1.2}
+html.ui-studio:not(.console) .coll-name::after{content:"Ouvrir \2192";display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--accent-text);opacity:.85}
+html.ui-studio:not(.console) .coll-covers{order:0;gap:8px;height:auto;margin-top:8px;border-radius:0}
+html.ui-studio:not(.console) .coll-cover{height:auto;aspect-ratio:2/3;border-radius:8px}
+
+/* ---------- À quoi jouer ? : une grande carte (accueil + questionnaire à gauche, suggestion à droite) ---------- */
+html.ui-studio:not(.console) #main.page-what{align-items:center}
+html.ui-studio:not(.console) .what-page{width:100%;max-width:min(1250px,100%);margin-top:clamp(0px,3vh,36px)}
+html.ui-studio:not(.console) .what-card{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,.9fr);gap:clamp(18px,3vw,56px);align-items:center;padding:clamp(20px,3.2vw,52px);border-radius:calc(var(--st-r2) + 8px);border:1px solid var(--border);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 55%);box-shadow:0 30px 70px -40px rgba(0,0,0,.6)}
+html.ui-studio:not(.console) .what-card.running{grid-template-columns:minmax(0,1fr)}
+html.ui-studio:not(.console) .what-card.running .what-side{display:none}
+html.ui-studio:not(.console) .what-main{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(12px,1.8vh,20px);min-width:0}
+html.ui-studio:not(.console) .what-card.running .what-main{max-width:820px;width:100%;margin:0 auto}
+html.ui-studio:not(.console) .what-badge{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 12px;border-radius:13px;background:var(--accent-soft);color:var(--accent-text);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+html.ui-studio:not(.console) .what-title{margin:0;font-size:clamp(26px,2.9vw,46px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
+html.ui-studio:not(.console) .what-text{margin:0;font-size:clamp(14px,1.05vw,17px);line-height:1.6;color:var(--text2);max-width:56ch}
+html.ui-studio:not(.console) .what-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+html.ui-studio:not(.console) .what-btns .btn{height:44px;padding:0 20px;font-size:14.5px}
+html.ui-studio:not(.console) .what-side{min-width:0}
+html.ui-studio:not(.console) .what-sug{border-radius:var(--st-r2);overflow:hidden;border:1px solid var(--border);background:var(--surface);box-shadow:0 24px 50px -30px rgba(0,0,0,.7)}
+html.ui-studio:not(.console) .what-sug-img{position:relative;aspect-ratio:16/11;max-height:clamp(150px,26vh,300px);width:100%;overflow:hidden;background:var(--surface2)}
+html.ui-studio:not(.console) .what-cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+html.ui-studio:not(.console) .what-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+html.ui-studio:not(.console) .what-cover .initial{font-size:56px;font-weight:700;color:rgba(255,255,255,.88)}
+html.ui-studio:not(.console) .what-sug-tag{position:absolute;left:10px;top:10px;height:22px;padding:0 9px;border-radius:6px;background:rgba(10,11,16,.72);color:#fff;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center}
+html.ui-studio:not(.console) .what-sug-info{padding:clamp(14px,1.4vw,22px);display:flex;flex-direction:column;gap:6px}
+html.ui-studio:not(.console) .what-sug-lab{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+html.ui-studio:not(.console) .what-sug-title{font-size:clamp(17px,1.4vw,22px);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+html.ui-studio:not(.console) .what-sug-sub{font-size:13px;color:var(--text2)}
+html.ui-studio:not(.console) .what-sug-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+html.ui-studio:not(.console) .what-sug-acts .btn{height:40px}
+html.ui-studio:not(.console) .what-sug-acts .btn.primary{flex:1 1 130px}
+/* le questionnaire dans la carte : mêmes pièces que la fenêtre, un peu plus larges et plus carrées */
+html.ui-studio:not(.console) .what-card .wz{gap:16px;width:100%}
+html.ui-studio:not(.console) .what-card .wz-q{font-size:clamp(22px,2vw,32px);letter-spacing:-.01em}
+html.ui-studio:not(.console) .what-card .wz-opt{border-radius:var(--st-r);padding:14px 18px;font-size:15px}
+html.ui-studio:not(.console) .what-card .wz-card{border-radius:var(--st-r2);grid-template-columns:clamp(84px,7vw,120px) minmax(0,1fr) auto}
+html.ui-studio:not(.console) .what-card .wz-cover{width:clamp(84px,7vw,120px);border-radius:var(--st-r)}
+
+/* ---------- Social et Boutiques : la page web prend presque toute la fenêtre ----------
+   Le titre et la phrase d'aide s'effacent (le menu du haut dit déjà où l'on est) ; les onglets et la barre de navigation tiennent sur une ligne ;
+   la page web occupe tout le reste, à toutes les tailles de fenêtre. */
+html.ui-studio:not(.console) #main.shop-mode{height:calc(100vh - var(--hdr));padding:clamp(6px,1vh,12px) clamp(6px,.9vw,16px) clamp(8px,1.2vh,14px);gap:0}
+html.ui-studio:not(.console) #main.shop-mode>.page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.ui-studio:not(.console) #main.shop-mode>:not(.shop-page):not(.page-head){display:none}
+html.ui-studio:not(.console) .shop-page{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:12px;row-gap:0;align-items:center;min-height:0;width:100%;max-width:none}
+html.ui-studio:not(.console) .shop-page>#shop-tabs,html.ui-studio:not(.console) .shop-page>#social-tabs{grid-column:1;grid-row:1;flex-wrap:nowrap}
+html.ui-studio:not(.console) .shop-page>.shop-bar{grid-column:2;grid-row:1;min-width:0}
+html.ui-studio:not(.console) .shop-page>#shop-more-row{grid-column:1/-1;grid-row:2;margin-top:8px}
+html.ui-studio:not(.console) .shop-page>#shop-affiliate{grid-column:1/-1;grid-row:3;margin-top:8px}
+html.ui-studio:not(.console) .shop-page>.social-native,html.ui-studio:not(.console) .shop-page>#social-keyboard-note{grid-column:1/-1;grid-row:2;margin-top:12px;align-self:start}
+html.ui-studio:not(.console) .shop-page>.discord-bar{grid-column:1/-1;grid-row:4;margin-top:8px;padding:0 2px}
+html.ui-studio:not(.console) .shop-page>.shop-frame{grid-column:1/-1;grid-row:5;margin-top:8px;align-self:stretch;min-height:200px;border-radius:var(--st-r2)}
+html.ui-studio:not(.console) .shop-tabs{gap:4px}
+html.ui-studio:not(.console) .shop-tabs .btn{height:34px;border-radius:var(--st-r);border-color:transparent;background:transparent;color:var(--text2);font-weight:500}
+html.ui-studio:not(.console) .shop-tabs .btn:hover{background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text)}
+html.ui-studio:not(.console) .shop-tabs .btn.primary{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
+html.ui-studio:not(.console) .shop-bar{gap:6px}
+html.ui-studio:not(.console) .shop-bar .btn{height:34px;border-radius:var(--st-r);white-space:nowrap;flex:none}
+html.ui-studio:not(.console) .shop-search input{height:36px}
+html.ui-studio:not(.console) .shop-search svg{top:8px}
+html.ui-studio:not(.console) .discord-bar{padding:0}
+html.ui-studio:not(.console) .discord-bar .btn{min-width:38px;height:34px}
+
+/* ---------- Réglages (Options, Connexion, Système) : on garde le contenu, avec les mêmes formes que le reste ---------- */
+html.ui-studio:not(.console) .set-card{padding:clamp(16px,1.5vw,24px)}
+html.ui-studio:not(.console) .opts-tabs{border-radius:calc(var(--st-r) + 3px)}
+html.ui-studio:not(.console) .opts-tab{border-radius:var(--st-r)}
+
+html.ui-studio.t-clair:not(.console) .what-card{box-shadow:0 24px 50px -34px rgba(60,40,120,.45)}
+html.ui-studio.t-clair:not(.console) .what-sug{box-shadow:0 18px 36px -26px rgba(60,40,120,.5)}
+html.ui-studio.t-clair:not(.console) .lib-drawer,html.ui-studio.t-clair:not(.console) #lib-full.fopen .lib-drawer{box-shadow:0 18px 40px -22px rgba(60,40,120,.45)}
+html.ui-studio.t-clair:not(.console) .card:hover .cover,html.ui-studio.t-clair:not(.console) .card:focus-within .cover{box-shadow:0 18px 30px -18px rgba(60,40,120,.5)}
+
+/* ---------- Animations d'entrée (douces, courtes) ---------- */
+@keyframes st-view{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes st-row{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes st-card{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes st-pane{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes st-drawer{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  html.ui-studio:not(.console) #lib-full.enter .lib-bar{animation:st-view .4s var(--st-ease) both}
+  html.ui-studio:not(.console) #lib-full.enter .md-row{animation:st-row .38s var(--st-ease) both}
+  html.ui-studio:not(.console) #lib-full.enter .md-row:nth-child(2){animation-delay:30ms}
+  html.ui-studio:not(.console) #lib-full.enter .md-row:nth-child(3){animation-delay:60ms}
+  html.ui-studio:not(.console) #lib-full.enter .md-row:nth-child(4){animation-delay:90ms}
+  html.ui-studio:not(.console) #lib-full.enter .md-row:nth-child(5){animation-delay:120ms}
+  html.ui-studio:not(.console) #lib-full.enter .md-row:nth-child(6){animation-delay:150ms}
+  html.ui-studio:not(.console) #lib-full.enter .md-row:nth-child(7){animation-delay:180ms}
+  html.ui-studio:not(.console) #lib-full.enter .md-row:nth-child(8){animation-delay:210ms}
+  html.ui-studio:not(.console) #lib-full.enter .md-row:nth-child(n+9){animation-delay:240ms}
+  html.ui-studio:not(.console) #lib-full.enter .md-pane{animation:st-pane .5s var(--st-ease) 120ms both}
+  html.ui-studio:not(.console) #md-pane.pane-in{animation:st-pane .3s var(--st-ease) both}
+  html.ui-studio:not(.console) #lib-full.enter .grid>.card{animation:st-card .45s var(--st-ease) both}
+  html.ui-studio:not(.console) #lib-full.enter .grid>.card:nth-child(2){animation-delay:30ms}
+  html.ui-studio:not(.console) #lib-full.enter .grid>.card:nth-child(3){animation-delay:60ms}
+  html.ui-studio:not(.console) #lib-full.enter .grid>.card:nth-child(4){animation-delay:90ms}
+  html.ui-studio:not(.console) #lib-full.enter .grid>.card:nth-child(5){animation-delay:120ms}
+  html.ui-studio:not(.console) #lib-full.enter .grid>.card:nth-child(6){animation-delay:150ms}
+  html.ui-studio:not(.console) #lib-full.enter .grid>.card:nth-child(7){animation-delay:180ms}
+  html.ui-studio:not(.console) #lib-full.enter .grid>.card:nth-child(8){animation-delay:210ms}
+  html.ui-studio:not(.console) #lib-full.enter .grid>.card:nth-child(n+9){animation-delay:240ms}
+  html.ui-studio:not(.console) #lib-full.fopen .lib-drawer{animation:st-drawer .22s var(--st-ease) both}
+  html.ui-studio:not(.console) .what-card,html.ui-studio:not(.console) .coll-grid>.coll-card{animation:st-card .4s var(--st-ease) both}
+}
+@media (prefers-reduced-motion:reduce){
+  html.ui-studio:not(.console) .md-row,html.ui-studio:not(.console) .cover,html.ui-studio:not(.console) .md-play,html.ui-studio:not(.console) .coll-card{transition:none}
+  html.ui-studio:not(.console) .card:hover .cover,html.ui-studio:not(.console) .md-play:hover,html.ui-studio:not(.console) .coll-card:hover{transform:none}
+}
+
+/* ---------- Mise à l'échelle : de moins en moins de choses quand la fenêtre se resserre ---------- */
+@media (max-width:1700px){
+  html.ui-studio:not(.console) .lib-info{display:none}
+}
+@media (max-width:1400px){
+  html.ui-studio:not(.console) #side-theme{display:none}
+  html.ui-studio:not(.console) .lib-top .search.sx::after{display:none}
+  html.ui-studio:not(.console) .lib-top .search.sx input{padding-right:12px}
+  html.ui-studio:not(.console) .lib-top .seg-btn .n{display:none}
+}
+@media (max-width:1200px){
+  html.ui-studio:not(.console) .brand-name{display:none}
+  html.ui-studio:not(.console) .md-layout{grid-template-columns:minmax(220px,260px) minmax(0,1fr)}
+  html.ui-studio:not(.console) .md-stats{margin-left:0;width:100%}
+  html.ui-studio:not(.console) .md-stat:first-child{padding-left:0}
+  html.ui-studio:not(.console) .md-cols{grid-template-columns:minmax(0,1fr)}
+  html.ui-studio:not(.console) .lib-top{flex-wrap:wrap}
+  html.ui-studio:not(.console) .what-card{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:1150px){
+  html.ui-studio:not(.console) .shop-page{grid-template-columns:minmax(0,1fr)}
+  html.ui-studio:not(.console) .shop-page>#shop-tabs,html.ui-studio:not(.console) .shop-page>#social-tabs{grid-column:1;grid-row:1}
+  html.ui-studio:not(.console) .shop-page>.shop-bar{grid-column:1;grid-row:2;margin-top:6px}
+  html.ui-studio:not(.console) .shop-page>#shop-more-row{grid-row:3}
+  html.ui-studio:not(.console) .shop-page>#shop-affiliate{grid-row:4}
+  html.ui-studio:not(.console) .shop-page>.discord-bar{grid-row:5}
+  html.ui-studio:not(.console) .shop-page>.shop-frame{grid-row:6}
+  html.ui-studio:not(.console) .shop-page{grid-template-rows:auto auto auto auto auto minmax(0,1fr)}
+}
+@media (max-width:1000px){
+  html.ui-studio:not(.console) .lib-tools .vmodes{display:none}
+  html.ui-studio:not(.console) #btn-lib-sync span,html.ui-studio:not(.console) .lib-fbtn span:not(.c){display:none}
+}
+/* écrans de moins de 760 px de haut (portables 1366×768 avec échelle 100 %, fenêtre réduite) : on gagne de la hauteur */
+@media (max-height:760px){
+  html.ui-studio:not(.console){--hdr:54px;--st-hero:clamp(200px,38vh,420px)}
+  html.ui-studio:not(.console) .md-row{min-height:54px}
+  html.ui-studio:not(.console) .md-thumb{width:34px;height:46px}
+}
+/* très grands écrans (21:9, 32:9, 4K sans échelle) : le contenu des pages se centre, la liste et la grande image grandissent un peu */
+@media (min-width:2300px){
+  html.ui-studio:not(.console){--st-rail:clamp(340px,16vw,420px)}
+  html.ui-studio:not(.console) .md-name{font-size:15px}
+}

@@ -15,7 +15,7 @@
 // Le réglage d'échelle de Windows (125 %, 150 %…) n'entre pas dans le calcul : on part de la taille de l'écran, pas d'un
 // pourcentage. Le réglage « Taille de l'interface » permet d'ajuster à son goût (de ×0,7 à ×1,3).
 //
-// Deux méthodes (fichier scale-method.txt à la racine, une lettre) :
+// Deux méthodes (fichier assets/scale-method.txt, une lettre) :
 //   B « plan de référence » (celle décrite ci-dessus) : le zoom est calculé pour tous les modes (bureau et console).
 //   A « échelle de Windows » : en mode bureau, l'interface garde la taille choisie par Windows (comme n'importe quel programme :
 //       zoom ×1 à 100 % de Windows, 125 %, 150 %… déjà appliqués par le système), ajustable avec « Taille de l'interface »

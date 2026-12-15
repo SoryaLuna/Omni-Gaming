@@ -184,23 +184,7 @@ html.console #toast{bottom:150px}
 .c-actions{display:flex;flex-wrap:wrap;gap:14px}
 .c-actions .btn{height:62px;font-size:20px;padding:0 30px}
 
-/* ---------- Guide : feuille qui monte du bas ---------- */
-#c-guide{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end}
-.g-scrim{position:absolute;inset:0;background:rgba(5,5,10,.62)}
-.g-sheet{position:relative;width:100%;height:650px;max-height:calc(100vh - 40px);box-sizing:border-box;padding:38px 72px 80px;border-radius:40px 40px 0 0;background:var(--surface);border:1px solid var(--border);border-bottom:0;display:flex;flex-direction:column;gap:26px;animation:g-up .22s ease-out}
-@keyframes g-up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.g-sheet{animation:none}}
-.g-title{font-size:40px;margin:0}
-.g-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.g-card{padding:18px 22px;border-radius:18px;background:var(--surface2);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;min-width:0}
-.g-card .k{font-size:15px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.g-card .v{font-size:20px;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.g-shorts{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
-.g-short{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0;border:0;background:transparent;color:var(--text);min-width:0}
-.g-short .ic{width:92px;height:92px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;color:var(--accent-text)}
-.g-short .lb{font-size:18px;font-weight:600;text-align:center}
-html.console .g-short:focus{outline:none}
-html.console .g-short:focus .ic{outline:4px solid var(--accent);outline-offset:4px;background:var(--accent-soft)}
+/* ---------- Menu du bas (centre de contrôle) : voir dock.css ---------- */
 
 /* ---------- Réglages ---------- */
 .c-set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
@@ -235,11 +219,6 @@ html.console .g-short:focus .ic{outline:4px solid var(--accent);outline-offset:4
   .c-head{top:88px;margin:-6px -28px 0;padding:12px 28px}
   .c-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
   #c-hints{padding:0 28px;gap:18px;font-size:14px}
-  .g-sheet{padding:30px 28px 76px;height:auto;max-height:calc(100vh - 20px)}
-  .g-cards{grid-template-columns:1fr}
-  .g-shorts{flex-wrap:wrap;justify-content:center}
-  .g-short{flex:0 0 22%}
-  .g-short .ic{width:72px;height:72px}
   .c-detail{flex-direction:column;align-items:center}
   .c-detail .c-detail-cover{flex:none;width:260px;height:390px}
 }
@@ -313,14 +292,6 @@ html.console .c-coll:focus{outline:4px solid var(--accent);outline-offset:3px;tr
 .c-coll-count{font-size:18px;color:var(--text2)}
 .c-coll-kind{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .c-coll-hint{margin-top:18px}
-
-/* Menu : rangée d'alimentation */
-.g-power{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:auto}
-.g-pow{height:78px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 14px;text-align:left;line-height:1.15}
-.g-pow svg{flex:none}
-.g-pow.danger svg{color:var(--danger,#E5584F)}
-html.console .g-pow:focus{outline:4px solid var(--accent);outline-offset:3px;border-radius:20px;background:var(--accent-soft)}
-.g-sheet{overflow:auto}
 
 /* Réglages : le bouton rond en haut à droite est une section comme les onglets */
 html.console .c-iconbtn[aria-current="page"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}

@@ -3,8 +3,10 @@ setlocal
 cd /d "%~dp0"
 title Omni Gaming
 
-rem Node.js : verifie, et installe tout seul (copie portable, sans droits administrateur) s'il manque. Voir verifier-node.bat.
-call "%~dp0verifier-node.bat"
+rem Node.js : verifie, et installe tout seul (copie portable, sans droits administrateur) s'il manque. Voir windows\verifier-node.bat.
+set "VERIF=%~dp0windows\verifier-node.bat"
+if not exist "%VERIF%" set "VERIF=%~dp0verifier-node.bat"
+call "%VERIF%"
 if errorlevel 1 (
   pause
   exit /b 1

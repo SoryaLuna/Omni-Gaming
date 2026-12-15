@@ -55,11 +55,13 @@ test('phrase sous la miniature : le choix, son pourcentage, « choix actuel » p
   assert.match(UP.caption('Auto', l, true), /choix actuel/);
 });
 
-test('Options : la page charge le module ; l\'ancien aperçu « souris immobile » a disparu (0.39 : l\'aperçu ne part plus que du bouton « Voir en direct »)', () => {
+test('Options : la page charge le module ; l\'ancien aperçu « souris immobile » a disparu ; 0.40 : « Voir en direct (5 s) » est supprimé (la miniature reste)', () => {
   const root = path.join(__dirname, '..', 'src');
   assert.ok(/shared\/uipreview\.js/.test(fs.readFileSync(path.join(root, 'renderer', 'index.html'), 'utf8')));
   const app = fs.readFileSync(path.join(root, 'renderer', 'app.js'), 'utf8');
-  assert.strictEqual((app.match(/previewUiScale/g) || []).length, 1, 'un seul appel, dans le clic du bouton');
-  assert.ok(/onclick: async \(\) => \{ const r = await call\('previewUiScale', v\)/.test(app), 'l\'aperçu part du clic');
-  assert.ok(!/mousemove[^\n]*previewUiScale|previewUiScale[^\n]*mousemove/.test(app), 'pas de déclenchement au survol');
+  for (const f of ['renderer/app.js', 'main.js', 'preload.js', 'renderer/styles.css']) {
+    const t = fs.readFileSync(path.join(root, f), 'utf8');
+    assert.ok(!/previewUiScale|scale-live|Voir en direct \(5 s\)|s-uiscale-live/.test(t), f + ' : plus rien de « Voir en direct (5 s) »');
+  }
+  assert.ok(/s-uiscale-prev/.test(app) && /UP\.layout/.test(app), 'la miniature (survol, clavier, manette) est toujours là');
 });

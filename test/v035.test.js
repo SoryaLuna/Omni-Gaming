@@ -270,7 +270,7 @@ test('0.35 : la fabrication automatique : tests d\'abord, version déjà publié
   assert.ok(/GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/.test(w));
   assert.ok(!/ghp_|github_pat_/.test(w));
   assert.ok(/notes-de-version\.md/.test(read('scripts/publier-release.sh')));
-  assert.ok(fs.existsSync(path.join(ROOT, 'notes-de-version.md')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'notes-de-version.md')));
   const secrets = w.match(/secrets\.[A-Z_]+/g) || [];
   assert.deepStrictEqual([...new Set(secrets)], ['secrets.GITHUB_TOKEN']);
 });
@@ -289,14 +289,14 @@ test('0.35 : l\'étape « tests » de GitHub n\'a besoin d\'aucun composant à i
 });
 
 test('0.35 : Creer-exe.bat reste en ASCII avec des fins de ligne Windows, et ne cite plus le .exe « portable »', () => {
-  const b = fs.readFileSync(path.join(ROOT, 'Creer-exe.bat'));
+  const b = fs.readFileSync(path.join(ROOT, 'windows', 'Creer-exe.bat'));
   assert.ok([...b].every(c => c < 128), 'ASCII seulement');
   assert.strictEqual(b.toString('latin1').split('\n').length - 1, b.toString('latin1').split('\r\n').length - 1, 'CRLF partout');
   assert.ok(!/-portable|portable\.exe/i.test(b.toString('latin1')));
 });
 
 test('0.35 : le README et les notes de version existent, en français, sans aucun nom ni identifiant personnel', () => {
-  for (const f of ['README.md', 'notes-de-version.md']) {
+  for (const f of ['README.md', 'docs/notes-de-version.md']) {
     const t = read(f);
     assert.ok(t.length > (f === 'README.md' ? 500 : 150), f);
     assert.ok(!/(ghp_|github_pat_|password|mot de passe : )/i.test(t.replace(/mots de passe/gi, '')), f);
@@ -351,7 +351,7 @@ function runPublish(opts) {
   const state = path.join(dir, 'state'); fs.mkdirSync(state);
   const files = ['OmniGaming-0.35.0-installateur.exe', 'OmniGaming-0.35.0-installateur.exe.blockmap', 'latest.yml'].filter(f => !(opts.missing || []).includes(f));
   for (const f of files) fs.writeFileSync(path.join(work, 'dist', f), 'x');
-  if (opts.notes !== false) fs.writeFileSync(path.join(work, 'notes-de-version.md'), '## notes');
+  if (opts.notes !== false) { fs.mkdirSync(path.join(work, 'docs'), { recursive: true }); fs.writeFileSync(path.join(work, 'docs', 'notes-de-version.md'), '## notes'); }
   if (opts.tagSha) fs.writeFileSync(path.join(state, 'tag'), opts.tagSha);
   if (opts.release) fs.writeFileSync(path.join(state, 'release'), opts.release);
   const fake = [
@@ -384,7 +384,7 @@ test('0.35 : publier-release.sh : fabrication neuve = étiquette créée, brouil
   const publish = r.calls.findIndex(c => /^gh release edit v0\.35\.0 --draft=false/.test(c));
   assert.ok(create >= 0 && publish > create, r.calls.join('\n'));
   const c = r.calls[create];
-  assert.ok(/--draft/.test(c) && /--target abc123/.test(c) && /--notes-file notes-de-version\.md/.test(c) && /--title Omni Gaming 0\.35\.0/.test(c));
+  assert.ok(/--draft/.test(c) && /--target abc123/.test(c) && /--notes-file docs\/notes-de-version\.md/.test(c) && /--title Omni Gaming 0\.35\.0/.test(c));
   for (const f of ['installateur.exe', 'installateur.exe.blockmap', 'latest.yml']) assert.ok(c.includes(f), f);
   assert.ok(/Terminé/.test(r.out));
 });

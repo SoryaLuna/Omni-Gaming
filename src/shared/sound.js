@@ -12,11 +12,14 @@
   const LEVEL_IDS = Object.keys(LEVELS);
   const DEFAULT_LEVEL = 'medium';
 
+  // 0.40 : les sons de navigation parlent la même langue que la signature de la transition (shared/modetransition.js) : mêmes notes (gamme de sol majeur :
+  // sol, la, si, ré, mi, fa#), timbre doux et rond (triangle adouci par un filtre passe-bas, avec un petit partiel « cloche » plus aigu), attaque courte,
+  // fin qui s'éteint en douceur. « cut » = fréquence du filtre passe-bas (facultatif).
   const SOUNDS = {
-    move: [{ f: 520, to: 610, at: 0, d: 0.045, g: 0.6 }],                                   // déplacement : petit « tic »
-    tab: [{ f: 420, to: 560, at: 0, d: 0.075, g: 0.7 }],                                    // changement d'onglet / retour au menu
-    ok: [{ f: 620, at: 0, d: 0.05, g: 0.8 }, { f: 930, at: 0.045, d: 0.09, g: 0.8 }],      // valider : deux notes montantes
-    back: [{ f: 520, to: 360, at: 0, d: 0.09, g: 0.7 }],                                    // retour : note descendante
+    move: [{ f: 739.99, to: 783.99, at: 0, d: 0.055, g: 0.5, type: 'triangle', cut: 2400 }, { f: 1174.66, at: 0, d: 0.04, g: 0.1 }],                                   // déplacement : petit « tic » de verre (fa#5 → sol5)
+    tab: [{ f: 493.88, to: 587.33, at: 0, d: 0.09, g: 0.6, type: 'triangle', cut: 2400 }, { f: 987.77, to: 1174.66, at: 0, d: 0.07, g: 0.12 }],                       // changement de section : si4 → ré5
+    ok: [{ f: 587.33, at: 0, d: 0.07, g: 0.65, type: 'triangle', cut: 2600 }, { f: 783.99, at: 0.055, d: 0.17, g: 0.7, type: 'triangle', cut: 2600 }, { f: 1174.66, at: 0.055, d: 0.12, g: 0.14 }],   // valider : ré5 → sol5, comme la fin de la signature
+    back: [{ f: 587.33, to: 392, at: 0, d: 0.12, g: 0.55, type: 'triangle', cut: 2000 }, { f: 1174.66, to: 783.99, at: 0, d: 0.08, g: 0.1 }],                         // retour : ré5 → sol4, douce descente
     enter: [{ f: 240, to: 720, at: 0, d: 0.32, g: 0.7 }, { f: 480, to: 1080, at: 0.04, d: 0.28, g: 0.3, type: 'triangle' }],
     leave: [{ f: 720, to: 240, at: 0, d: 0.28, g: 0.7 }]
   };
@@ -68,7 +71,13 @@
           gain.gain.setValueAtTime(0.0001, t0 + n.at);
           gain.gain.exponentialRampToValueAtTime(master * n.g, t0 + n.at + 0.008);
           gain.gain.exponentialRampToValueAtTime(0.0001, t0 + n.at + n.d);
-          osc.connect(gain);
+          let tail = osc;
+          if (n.cut && typeof c.createBiquadFilter === 'function') {   // timbre adouci (le faux contexte des tests n'a pas de filtre : on s'en passe)
+            const lp = c.createBiquadFilter();
+            lp.type = 'lowpass'; lp.Q.value = 0.7; lp.frequency.setValueAtTime(n.cut, t0 + n.at);
+            osc.connect(lp); tail = lp;
+          }
+          tail.connect(gain);
           gain.connect(c.destination);
           osc.start(t0 + n.at);
           osc.stop(t0 + n.at + n.d + 0.02);

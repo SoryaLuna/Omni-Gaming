@@ -293,6 +293,20 @@ html.mode-reveal{overflow:hidden}   /* l'effet de zoom ne doit jamais faire appa
 html.mode-reveal #side,html.mode-reveal #main{animation:mode-in .8s ease-out both}
 @media (prefers-reduced-motion:reduce){.mode-veil,.mode-veil.on,.mv-box{transition:none}html.mode-reveal #side,html.mode-reveal #main{animation:none}}
 
+/* 0.40 : nouvelle transition (essai) : logo qui se trace, halo, onde de choc. Toujours sur fond sombre, quel que soit le thème. Voir shared/modetransition.js. */
+.mt-ov{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;pointer-events:all;cursor:pointer;color:#F8FAFC;user-select:none}
+.mt-bd{position:absolute;inset:0;background:radial-gradient(circle,#0b101d 0%,#04060b 70%,#020306 100%);opacity:0}
+.mt-halo{position:absolute;width:min(72vw,680px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.26) 0%,rgba(139,92,246,.2) 38%,transparent 70%);opacity:0;will-change:transform,opacity}
+.mt-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:30px;will-change:transform}
+.mt-logo{position:relative;width:min(280px,36vh);height:min(280px,36vh);opacity:0;will-change:transform,opacity}
+.mt-logo svg{width:100%;height:100%;overflow:visible;display:block}
+.mt-shock{position:absolute;inset:14%;border-radius:50%;border:2px solid #22D3EE;opacity:0;will-change:transform,opacity}
+.mt-typo{display:flex;flex-direction:column;align-items:center;gap:10px}
+.mt-ttl{font-size:clamp(1.65rem,3.2vw,2.35rem);font-weight:700;letter-spacing:.24em;text-indent:.24em;text-shadow:0 4px 24px rgba(0,0,0,.65);opacity:0;will-change:transform,opacity}
+.mt-bdg{display:flex;align-items:center;gap:8px;padding:5px 16px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);font-size:.78rem;font-weight:600;letter-spacing:.28em;text-indent:.28em;color:#CBD5E1;opacity:0;will-change:transform,opacity}
+.mt-bdg i{width:6px;height:6px;border-radius:50%;background:#22D3EE;box-shadow:0 0 10px #22D3EE}
+.mt-hint{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.06em;color:rgba(148,163,184,.55);white-space:nowrap;transition:opacity .3s ease}
+
 /* Glisser-déposer d'un .exe sur la fenêtre (mode bureau) */
 body.dropping::after{content:"Dépose le .exe du jeu (ou son raccourci) pour l'ajouter à ta bibliothèque";position:fixed;inset:14px;display:grid;place-items:center;text-align:center;padding:24px;border:3px dashed var(--accent);border-radius:22px;background:color-mix(in srgb,var(--bg) 86%,transparent);color:var(--text);font-size:22px;font-weight:600;z-index:9998;pointer-events:none}
 html.console body.dropping::after{display:none}
@@ -556,12 +570,11 @@ img,a,svg{-webkit-user-drag:none;user-drag:none}
 .run-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:14px;max-width:min(92vw,720px);padding:10px 14px 10px 18px;border-radius:14px;background:var(--surface,#1b1d24);color:var(--text,#fff);border:1px solid var(--border,rgba(255,255,255,.18));box-shadow:0 8px 28px rgba(0,0,0,.45)}
 .run-bar .run-txt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* 0.39.0 : « Voir en direct » (taille de l'interface) */
-.scale-live{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
-.scale-live-t{color:var(--text2);font-size:13px;font-weight:600;margin-right:2px}
-
 /* ---------- 0.39.0 : accessibilité (réglages dans Options > Accessibilité ; classes posées sur <html> par app.js) ---------- */
 html.a11y-font-readable body,html.a11y-font-readable button,html.a11y-font-readable input,html.a11y-font-readable select,html.a11y-font-readable textarea,html.a11y-font-readable .display{font-family:Verdana,Tahoma,"DejaVu Sans","Segoe UI",sans-serif!important}
+/* 0.40 : OpenDyslexic est fournie avec Omni (src/assets/fonts, licence SIL OFL) : elle n'a plus besoin d'être installée sur le PC */
+@font-face{font-family:"OpenDyslexic";src:url("../assets/fonts/OpenDyslexic-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"OpenDyslexic";src:url("../assets/fonts/OpenDyslexic-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 html.a11y-font-dyslexic body,html.a11y-font-dyslexic button,html.a11y-font-dyslexic input,html.a11y-font-dyslexic select,html.a11y-font-dyslexic textarea,html.a11y-font-dyslexic .display{font-family:OpenDyslexic,"OpenDyslexic3","Open Dyslexic","Atkinson Hyperlegible",Lexend,Verdana,Tahoma,"DejaVu Sans",sans-serif!important}
 html.a11y-font-readable,html.a11y-font-dyslexic{font-style:normal}
 html.a11y-sp-wide body{letter-spacing:.05em;word-spacing:.1em;line-height:1.6}

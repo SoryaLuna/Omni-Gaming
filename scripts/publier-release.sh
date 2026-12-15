@@ -63,8 +63,8 @@ for n in ${NOMS_LINUX[@]+"${NOMS_LINUX[@]}"}; do
 done
 
 # 3. Texte de la version.
-if [ -f notes-de-version.md ]; then
-  NOTES=(--notes-file notes-de-version.md)
+if [ -f docs/notes-de-version.md ]; then
+  NOTES=(--notes-file docs/notes-de-version.md)
 else
   NOTES=(--notes "Omni Gaming ${VER}")
 fi

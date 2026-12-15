@@ -1,24 +1,28 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="ui-studio ui-ps5">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://*.gog-statics.com https://*.gog.com https://*.media-amazon.com https://*.ssl-images-amazon.com; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://*.gog-statics.com https://*.gog.com https://*.media-amazon.com https://*.ssl-images-amazon.com; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Omni Gaming</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="mosaique.css">
+<link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="console.css">
+<link rel="stylesheet" href="dock.css">
+<link rel="stylesheet" href="ps5.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <linearGradient id="omni-g" gradientUnits="userSpaceOnUse" x1="20" y1="22" x2="80" y2="78"><stop offset="0" stop-color="#22D3EE"/><stop offset=".55" stop-color="#6366F1"/><stop offset="1" stop-color="#C026D3"/></linearGradient>
-    <clipPath id="omni-front"><rect x="0" y="50" width="100" height="50"/></clipPath>
-    <!-- Logo « Orbite » : l'orbite et le satellite prennent la couleur du texte (« color »), claire sur les thèmes sombres, foncée sur le thème clair. -->
-    <symbol id="omni-mark" viewBox="0 0 100 100">
-      <g transform="rotate(-28 50 50)"><ellipse cx="50" cy="50" rx="46" ry="17" fill="none" stroke="currentColor" stroke-width="3.4"/></g>
-      <rect x="24" y="24" width="52" height="52" rx="19" fill="none" stroke="url(#omni-g)" stroke-width="12" transform="rotate(-12 50 50)"/>
-      <g transform="rotate(-28 50 50)"><ellipse cx="50" cy="50" rx="46" ry="17" fill="none" stroke="currentColor" stroke-width="3.4" clip-path="url(#omni-front)"/><circle cx="72" cy="64.7" r="5.4" fill="currentColor"/></g>
+    <linearGradient id="omni-g" x1="15%" y1="15%" x2="85%" y2="85%"><stop offset="0" stop-color="#00f0ff"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+    <clipPath id="omni-front"><rect x="-20" y="100" width="240" height="120"/></clipPath>
+    <radialGradient id="omni-sg"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".9"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/></radialGradient>
+    <!-- Logo « Anneau » (0.40) : anneau en dégradé, orbite blanche et satellite. L'orbite et le satellite prennent la couleur du texte (« color »), claire sur les thèmes sombres, foncée sur le thème clair. Version petite taille (traits plus épais). -->
+    <symbol id="omni-mark" viewBox="0 0 200 200">
+      <g transform="rotate(-24 100 100)"><ellipse cx="100" cy="100" rx="88" ry="30" fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="7"/></g>
+      <path d="M100 38 A62 62 0 0 1 100 162 A62 62 0 0 1 100 38" fill="none" stroke="url(#omni-g)" stroke-width="18" stroke-linecap="round"/>
+      <g transform="rotate(-24 100 100)"><ellipse cx="100" cy="100" rx="88" ry="30" fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="7" clip-path="url(#omni-front)"/><circle cx="188" cy="100" r="11" fill="currentColor"/></g>
     </symbol>
   </defs>
 </svg>
@@ -58,6 +62,8 @@
 <script src="../shared/a11y.js"></script>
 <script src="../shared/helpdata.js"></script>
 <script src="../shared/sound.js"></script>
+<script src="../shared/modetransition.js"></script>
+<script src="../shared/bgfx.js"></script>
   <script src="../shared/framerate.js"></script>
 <script src="app.js"></script>
 <script src="console.js"></script>

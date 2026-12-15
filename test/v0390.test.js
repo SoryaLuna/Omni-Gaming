@@ -637,8 +637,10 @@ test('0.39.0 accessibilité : réglages nettoyés, classes posées, matrices de 
   const A = require('../src/shared/a11y');
   assert.deepStrictEqual(A.clean(null), A.DEFAULTS);
   assert.deepStrictEqual(A.clean({ font: 'n\'importe quoi', spacing: 42, color: 'rouge', contrast: 'oui' }), A.DEFAULTS, 'valeurs fantaisistes : retour aux valeurs de départ');
-  assert.deepStrictEqual(A.classesOf(A.DEFAULTS), []);
-  assert.ok(!A.isActive(A.DEFAULTS));
+  assert.strictEqual(A.DEFAULTS.nocolor, true, '0.40 : « Ne pas compter sur la couleur » est activé par défaut');
+  assert.deepStrictEqual(A.classesOf(A.DEFAULTS), ['a11y-nocolor'], 'seule la lettre des launchers est active au départ');
+  assert.strictEqual(A.clean({ nocolor: false }).nocolor, false, 'un choix enregistré « décoché » est respecté');
+  assert.strictEqual(A.clean({}).nocolor, true, 'jamais réglé : activé');
   const all = A.classesOf({ font: 'dyslexic', spacing: 'wide', color: 'deutan', nocolor: true, contrast: true, focus: true, calm: true, targets: true });
   assert.ok(all.length >= 8 && all.every(c => c.startsWith('a11y-')), all.join(' '));
   const mono = A.classesOf({ color: 'mono' });
@@ -672,7 +674,7 @@ test('0.39.0 Options : onglets Accessibilité et Aide, recherche d\'un réglage,
   assert.ok(html.includes('shared/helpdata.js') && html.includes('shared/a11y.js'), 'les deux modules sont chargés par la page');
   // le pont : toutes les actions utilisées existent des deux côtés
   const pre = read('src/preload.js'), main = read('src/main.js');
-  for (const n of ['forceCloseGame', 'previewUiScale']) { assert.ok(pre.includes("'" + n + "'"), 'preload : ' + n); assert.ok(main.includes("on('" + n + "'"), 'main : ' + n); }
+  for (const n of ['forceCloseGame']) { assert.ok(pre.includes("'" + n + "'"), 'preload : ' + n); assert.ok(main.includes("on('" + n + "'"), 'main : ' + n); }   // 0.40 : « previewUiScale » (Voir en direct) supprimé
 });
 
 test('0.39.0 réglages : « Steam Famille » et « redémarrage automatique » sont des interrupteurs enregistrés (vrai par défaut, un non-booléen est ignoré)', async () => {
@@ -696,22 +698,22 @@ test('0.39.0 réglages : « Steam Famille » et « redémarrage automatique » s
 // ---------- Version, notes, documents ----------
 
 test('0.39.0 version : package.json, notes de version, nouveautés, LISEZ-MOI (double BOM + CRLF) et guide Linux à la même version', () => {
-  assert.strictEqual(pkg.version, '0.39.0');
-  assert.match(read('notes-de-version.md'), /^## Omni Gaming 0\.39\.0\r?\n/);
+  assert.match(pkg.version, /^0\.(39|40)\.\d+$/);   // 0.40.0 : la version a avancé ; les notes de la 0.39.0 restent dans les documents
+  assert.match(read('docs/notes-de-version.md'), /^## Omni Gaming 0\.39\.0\r?\n/m);
   const nouveautes = require('../src/core/nouveautes');
-  assert.strictEqual(nouveautes.NOTES[0].version, '0.39.0');
+  assert.ok(nouveautes.NOTES.some(n => n.version === '0.39.0'));
   const raw = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'));
   assert.deepStrictEqual([...raw.slice(0, 6)], [0xef, 0xbb, 0xbf, 0xef, 0xbb, 0xbf], 'double BOM d\'origine conservé');
   const txt = raw.toString('utf8');
-  assert.ok(/version 0\.39\.0/.test(txt.slice(0, 200)) && txt.includes('NOUVEAUTÉS DE LA 0.39.0'));
+  assert.ok(/version 0\.(39|40)\.0/.test(txt.slice(0, 200)) && txt.includes('NOUVEAUTÉS DE LA 0.39.0'));
   assert.ok(!/[^\r]\n/.test(txt), 'LISEZ-MOI.txt : fins de ligne CRLF partout');
-  const guide = read('GUIDE-LINUX-NIXOS.txt');
-  assert.ok(guide.split('\n').slice(0, 8).join('\n').includes('0.39.0') && guide.includes('NOUVEAUTÉS DE LA 0.39.0'));
+  const guide = read('linux/GUIDE-LINUX-NIXOS.txt');
+  assert.ok(/0\.(39|40)\.0/.test(guide.split('\n').slice(0, 8).join('\n')) && guide.includes('NOUVEAUTÉS DE LA 0.39.0'));
   assert.ok(!/\r/.test(guide), 'guide Linux : fins de ligne LF');
-  for (const f of ['scripts/publier-release.sh', 'scripts/completer-brouillon.sh', 'construire-appimage.sh', 'demarrer.sh', 'lancer-appimage.sh', 'lancer-nixos.sh']) {
+  for (const f of ['scripts/publier-release.sh', 'scripts/completer-brouillon.sh', 'linux/construire-appimage.sh', 'linux/demarrer.sh', 'linux/lancer-appimage.sh', 'linux/lancer-nixos.sh']) {
     if (fs.existsSync(path.join(ROOT, f))) assert.ok(!/\r/.test(read(f)), f + ' : LF');
   }
-  for (const f of ['Demarrer.bat', 'Creer-exe.bat', 'verifier-node.bat']) {
+  for (const f of ['Demarrer.bat', 'windows/Creer-exe.bat', 'windows/verifier-node.bat']) {
     const b = fs.readFileSync(path.join(ROOT, f));
     assert.ok(![...b].some(c => c > 127), f + ' : ASCII seulement');
     assert.ok(!/[^\r]\n/.test(b.toString('latin1')), f + ' : CRLF');

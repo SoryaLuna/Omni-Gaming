@@ -9,7 +9,7 @@
 #   4. les Omni Gaming installés (Windows .exe ou Linux AppImage) trouvent la nouvelle version tout seuls et la téléchargent.
 # Si la fabrication Linux échoue, la version Windows est publiée quand même (la page Actions le signale) ; relancer ensuite
 # « Run workflow » ajoute l'AppImage à la version déjà publiée, sans changer de numéro.
-# Les notes affichées sur la page de la version viennent du fichier notes-de-version.md (s'il existe).
+# Les notes affichées sur la page de la version viennent du fichier docs/notes-de-version.md (s'il existe).
 
 name: Fabriquer le .exe et l'AppImage
 
@@ -18,8 +18,10 @@ on:
     branches: [main, master]
     paths-ignore:
       - '**.md'
+      - '**.txt'
       - 'LICENSE'
-      - '*.txt'
+      - 'docs/**'
+      - 'assets/logo/**'
   workflow_dispatch:
     inputs:
       sans_tests:

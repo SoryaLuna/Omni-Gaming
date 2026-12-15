@@ -68,29 +68,25 @@
   const plural = (n, one, many) => n + ' ' + (n > 1 ? many : one);
   const cssEscape = s => String(s).replace(/["\\]/g, '\\$&');
 
-  // ---------- Barre du haut : Menu · Bibliothèque · Collections · Favoris ----------
+  // ---------- Barre du haut : Accueil · Bibliothèque ----------
+  // 0.40 : le reste (Collections, Favoris, À quoi jouer ?, Social, Boutique, Options, Arrêt…) est dans le menu du bas, le « centre de contrôle »
+  // (touche Menu / Start de la manette, M, C ou Échap au clavier) : voir openGuide.
 
   hooks.navItems = () => [
-    ['guide', 'Menu', 'menu', 'guide'],
-    ['library', 'Bibliothèque', 'grid', 'view', S.games.length ? String(S.games.length) : ''],
-    ['collections', 'Collections', 'layers', 'view'],
-    ['fav', 'Favoris', 'star', 'tab'],
-    ['what', 'À quoi jouer ?', 'dice', 'action']
+    ['home', 'Accueil', 'home', 'tab'],
+    ['library', 'Bibliothèque', 'grid', 'view', S.games.length ? String(S.games.length) : '']
   ];
   hooks.isCurrent = (id, view) => {
+    if (id === 'home') return view === 'home';
     if (id === 'library') return view === 'library';
-    if (id === 'collections') return view === 'collections';
-    if (id === 'fav') return view === 'home' && C.tab === 'fav';
     return false;
   };
   hooks.activate = g => activate(g);
   hooks.navigate = (kind, id) => {
-    if (id === 'what') { A.openWhat(); return true; }
-    if (id === 'guide') { openGuide(); return true; }
-    if (id === 'collections') { C.coll = null; A.showView('collections'); return true; }
-    if (id === 'fav') { C.tab = id; C.selId = null; C.sig = ''; C.focusNav = id; A.showView('home'); return true; }
+    if (id === 'home') { goHome(); return true; }
     return false;
   };
+  function goHome(tab) { C.tab = tab || homeTab(); C.selId = null; C.sig = ''; A.showView('home'); }
 
   // Sons du mode console (réglage « Sons du mode console ») : fabriqués par le navigateur, voir shared/sound.js.
   const Snd = window.LudoSound
@@ -104,14 +100,9 @@
     if (!box || box.firstChild) return;
     box.appendChild(h('span', { class: 'c-padpill', id: 'c-pad-pill' }, icon('pad', 22), h('span', { id: 'c-pad-pill-text' }, 'Clavier')));
     box.appendChild(h('span', { class: 'c-clock', id: 'c-clock' }));
-    box.appendChild(h('button', { type: 'button', class: 'c-iconbtn', id: 'c-settings', 'aria-label': 'Réglages', title: 'Réglages', onclick: () => A.showView('csettings') }, icon('cog', 28)));
   }
 
-  // Le bouton Réglages est une « section » comme les onglets (LB / RB y mènent) : il est mis en valeur quand on est dans les réglages.
-  function paintGear(view) {
-    const b = $('#c-settings');
-    if (b) b.setAttribute('aria-current', SETTINGS_VIEWS.includes(view) ? 'page' : 'false');
-  }
+  // 0.40 : plus de bouton Options en haut à droite : les Options sont dans le menu du bas (icône engrenage) et LB / RB y mènent toujours.
 
   function updateClock() {
     const el = $('#c-clock');
@@ -145,7 +136,12 @@
     if (row && typeof row._paint === 'function') row._paint();
   }
   const keyName = k => (C.device === 'pad' ? (k === 'az' ? (GL ? GL.label(glyphFamily(), 'lt') : 'LT·RT') + ' maintenu' : GL ? GL.label(glyphFamily(), k) : KEYS[k][0]) : KEYS[k][1]);
-  const keyChip = k => h('span', { class: 'c-key' + (C.device === 'pad' ? '' : ' alt') + (keyName(k).length > 3 ? ' wide' : '') + (C.device === 'pad' && /^[✕○□△]$/.test(keyName(k)) ? ' sym' : '') }, keyName(k));
+  // 0.40 : à la manette, les boutons de face prennent la couleur de la manette détectée (Xbox, PlayStation ; Nintendo reste neutre).
+  const padColor = k => (C.device === 'pad' && GL && GL.color ? GL.color(glyphFamily(), k) : '');
+  const keyChip = k => {
+    const col = padColor(k);
+    return h('span', { class: 'c-key' + (C.device === 'pad' ? '' : ' alt') + (keyName(k).length > 3 ? ' wide' : '') + (C.device === 'pad' && /^[✕○□△]$/.test(keyName(k)) ? ' sym' : '') + (col ? ' col' : ''), style: col ? '--kc:' + col : null }, keyName(k));
+  };
 
   const VK = window.OmniVKeys;   // clavier AZERTY à l'écran (shared/vkeys.js)
   const kbEl = () => $('#c-kb');
@@ -169,7 +165,7 @@
   function hintList() {
     if (kbOpen()) return [['ok', 'Taper'], ['x', 'Effacer'], ['y', 'Espace'], ['back', 'Terminé']];
     if (modalOpen()) return whatOpen() ? [['ok', 'Choisir'], ['back', 'Fermer'], ['lbrb', 'Changer de section']] : [['ok', 'Choisir'], ['back', 'Fermer']];
-    if (guideOpen()) return [['ok', 'Valider'], ['back', 'Fermer le Guide']];
+    if (guideOpen()) return powerMenuOpen() ? [['ok', 'Choisir'], ['back', 'Fermer la liste']] : [['ok', 'Valider'], ['back', 'Fermer le menu']];
     if (S.view === 'home') {
       const a = document.activeElement;
       const onGame = a && a.classList && (a.classList.contains('r-tile') || a.id === 'h-play');
@@ -312,7 +308,7 @@
       // l'image reste NETTE (0.29) ; seule l'option « Flou d'arrière-plan » (Réglages, désactivée par défaut) l'adoucit, à la demande de l'utilisateur ;
       // on agrandit alors un peu le dessin pour que le flou ne laisse pas de bords clairs
       if (blur && (p.mode === 'cover' || p.mode === 'banner')) {
-        const soft = 10 * W / 1920, m = W * 0.03;
+        const soft = 7 * W / 1920, m = W * 0.022;   // 0.40 : un peu moins flou qu'avant (10 px → 7 px à 1920 de large)
         dx -= m; dw += 2 * m; dy -= m; dh += 2 * m;
         try { fctx.filter = 'blur(' + soft.toFixed(1) + 'px)'; } catch (e) { /* pas de filtre : image nette */ }
       }
@@ -624,7 +620,7 @@
     const upd = installed && F.updateAvailable(g);
     if (upd) cover.appendChild(h('span', { class: 'r-upd', 'aria-hidden': 'true' }, icon('down', 22)));
     return h('button', {
-      type: 'button', class: 'r-tile' + (installed ? '' : ' off'), 'data-id': g.id,
+      type: 'button', class: 'r-tile' + (installed ? '' : ' off'), 'data-id': g.id, 'data-title': g.title,
       'aria-label': g.title + ' — ' + (installed ? 'installé' : 'à installer') + (upd ? ' — mise à jour disponible' : '') + (g.favorite ? ' — favori' : ''),
       onfocus: () => selectGame(g.id, false, C.far),
       onclick: () => activate(g)
@@ -1178,7 +1174,7 @@
   // LB / RB : filtre précédent ou suivant (bibliothèque), ou onglet précédent ou suivant (accueil).
   // LB / RB : on passe d'une section à l'autre, comme les onglets de la barre du haut :
   // Accueil (jeux installés) → Bibliothèque → Collections → Favoris → Réglages → retour au début.
-  const SECTIONS = ['installed', 'library', 'collections', 'fav', 'what', 'settings'];   // dans l'ordre de la barre du haut : « À quoi jouer ? » est une étape de L1 / R1 comme les autres
+  const SECTIONS = ['installed', 'library', 'collections', 'fav', 'what', 'settings'];   // L1 / R1 parcourent toujours toutes les sections, même celles qui sont dans le menu du bas (« À quoi jouer ? » est une étape comme les autres)
   const whatOpen = () => !!document.getElementById('wz');
   const sectionNow = () => (whatOpen() ? 'what' : S.view === 'library' ? 'library' : S.view === 'collections' ? 'collections' : SETTINGS_VIEWS.includes(S.view) ? 'settings' : C.tab);
 
@@ -1194,8 +1190,8 @@
     const inNav = !!(a && a.closest && a.closest('#side'));
     const wasHome = S.view === 'home';
     const inRibbon = !!(a && a.classList && a.classList.contains('r-tile'));
-    const inTop = inNav || !!(a && a.id === 'c-settings');
-    C.focusNav = inTop ? id : null;   // si on était sur la barre du haut, on y reste
+    const inTop = inNav;
+    C.focusNav = inTop ? (id === 'installed' ? 'home' : id) : null;   // si on était sur la barre du haut, on y reste
     if (id === 'library') {
       if (S.view !== 'library') A.showView('library');
       return;
@@ -1317,7 +1313,12 @@
   // Petite icône de bouton (A, ✕, B…) dans un bouton de la fiche ; n'apparaît qu'à la manette et suit la famille choisie (Xbox / PlayStation / Nintendo).
   const btnKey = (k) => h('span', { class: 'btn-key', 'data-k': k, hidden: C.device !== 'pad' }, keyName(k));
   function paintBtnKeys() {
-    document.querySelectorAll('.btn-key[data-k]').forEach(el => { el.textContent = keyName(el.dataset.k); el.hidden = C.device !== 'pad'; el.classList.toggle('sym', /^[✕○□△]$/.test(el.textContent)); });
+    document.querySelectorAll('.btn-key[data-k]').forEach(el => {
+      el.textContent = keyName(el.dataset.k); el.hidden = C.device !== 'pad'; el.classList.toggle('sym', /^[✕○□△]$/.test(el.textContent));
+      const col = padColor(el.dataset.k);
+      el.classList.toggle('col', !!col);
+      if (col) el.style.setProperty('--kc', col); else el.style.removeProperty('--kc');
+    });
   }
 
   // Sous la fiche (mode console) : catégories personnelles, temps de jeu par launcher, informations, succès.
@@ -1473,14 +1474,46 @@
     main.appendChild(detailPanels(g));
   }
 
-  // ---------- Guide : feuille qui monte du bas (touche Menu de la manette, ou « Menu » dans la barre) ----------
+  // ---------- Menu du bas, le « centre de contrôle » (touche Menu / Start de la manette, M ou C au clavier, Échap ou Retour sur l'accueil) ----------
+  // 0.40 : remplace l'ancien « Menu » en feuille (même style que le prototype console V2). Une carte d'information qui suit l'icône choisie, au-dessus
+  // d'une barre arrondie d'icônes rondes : Accueil, Bibliothèque, Collections, Favoris, À quoi jouer ?, Social, Boutique, Options · Activité, Manette,
+  // Son · Arrêt (une liste : éteindre, redémarrer, redémarrer en mode console, quitter le mode console, quitter Omni).
+  // Il garde l'identifiant #c-guide et les fonctions guideOpen / closeGuide : le reste du mode console (focus, manette, boutiques cachées dessous) les utilise.
+
+  const FULL_VIEWS = ['shops', 'social', 'instant', 'discord'];   // pages web : en mode console, elles prennent tout l'écran avec une barre « Retour »
+  const powerMenuEl = () => $('#cc-power-menu');
+  const powerMenuOpen = () => { const m = powerMenuEl(); return !!m && !m.hidden; };
+
+  function closePowerMenu(refocus) {
+    const m = powerMenuEl();
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    const b = $('#cc-power');
+    if (b) b.setAttribute('aria-expanded', 'false');
+    paintHints();
+    if (refocus && b) focusEl(b);
+  }
+
+  function openPowerMenu() {
+    const m = powerMenuEl();
+    if (!m) return;
+    if (!m.hidden) { closePowerMenu(true); return; }
+    m.hidden = false;
+    const b = $('#cc-power');
+    if (b) b.setAttribute('aria-expanded', 'true');
+    paintHints();
+    requestAnimationFrame(() => focusEl($('#g-pow-shutdown')));
+  }
 
   function openGuide() {
     if (guideOpen() || !S.console) return;
     C.guideFrom = document.activeElement;
     const items = (S.steamDl && S.steamDl.items) || [];
     const dl = items.find(i => i.state === 'running') || items[0] || null;
-    const busy = S.busy === 'sync' ? 'Synchronisation en cours…' : S.busy === 'enrich' ? 'Récupération des infos des jeux…' : plural(S.games.length, 'jeu', 'jeux') + ' dans la bibliothèque';
+    const dlPct = dl && dl.percent !== null && dl.percent !== undefined ? Math.round(dl.percent) : null;
+    const busyText = () => (S.busy === 'sync' ? 'Synchronisation en cours…' : S.busy === 'enrich' ? 'Récupération des infos des jeux…' : plural(S.games.length, 'jeu', 'jeux') + ' dans la bibliothèque');
+    const dlText = () => (dl ? dl.name + (dlPct !== null ? ' · ' + dlPct + ' %' : '') : 'Aucun téléchargement en cours');
+    const level = () => { const v = (S.settings && S.settings.consoleSound) || 'medium'; const f = (A.SOUND_CHOICES || []).find(x => x[0] === v); return f ? f[1] : v; };
     // Icônes de la manette : aperçu des 4 boutons + un bouton qui change de famille (Auto → Xbox → PlayStation → Nintendo).
     const glyphRow = () => {
       if (!GL) return null;
@@ -1490,7 +1523,8 @@
         const fam = glyphFamily();
         for (const k of ['ok', 'back', 'x', 'y']) {
           const t = GL.label(fam, k);
-          row.appendChild(h('span', { class: 'c-key' + (/^[✕○□△]$/.test(t) ? ' sym' : '') }, t));
+          const col = GL.color(fam, k);
+          row.appendChild(h('span', { class: 'c-key' + (/^[✕○□△]$/.test(t) ? ' sym' : '') + (col ? ' col' : ''), style: col ? '--kc:' + col : null }, t));
         }
         row.appendChild(h('button', {
           type: 'button', class: 'btn small', id: 'g-glyph-cycle',
@@ -1508,19 +1542,22 @@
       paint();
       return row;
     };
-    const info = (k, v, extra) => h('div', { class: 'g-card' }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v), extra || null);
-    const go = (fn) => () => { closeGuide(true); fn(); };
-    const shorts = [
-      ['home', 'Accueil', 'home', () => { C.tab = homeTab(); C.selId = null; C.sig = ''; A.showView('home'); }],
-      ['library', 'Bibliothèque', 'grid', () => A.showView('library')],
-      ['collections', 'Collections', 'layers', () => { C.coll = null; A.showView('collections'); }],
-      ['shops', 'Boutiques', 'shop', () => A.showView('shops')],
-      ['instant', 'Instant Gaming', 'tag', () => A.showView('instant')],
-      ['sync', 'Synchroniser', 'sync', () => A.doSync()],
-      ['discord', 'Discord', 'chat', () => A.showView('discord')],
-      ['social', 'Social', 'users', () => A.showView('social')],
-      ['settings', 'Réglages', 'cog', () => A.showView('csettings')]
-    ];
+    const soundBtn = () => h('button', {
+      type: 'button', class: 'btn small', id: 'cc-sound-cycle',
+      onclick: async () => {
+        const list = (A.SOUND_CHOICES || []).map(x => x[0]);
+        if (!list.length) return;
+        const v = list[(Math.max(0, list.indexOf((S.settings && S.settings.consoleSound) || 'medium')) + 1) % list.length];
+        S.settings.consoleSound = v;
+        await call('saveSettings', { consoleSound: v });
+        Snd.play('ok');
+        paintCard('sound');
+        const b = $('#cc-sound-cycle'); if (b) b.focus({ preventScroll: true });
+      }
+    }, 'Changer le volume');
+    const syncBtn = () => h('button', { type: 'button', class: 'btn small', id: 'cc-sync', onclick: () => { closeGuide(true); A.doSync(); } }, 'Synchroniser maintenant');
+
+    const go = fn => () => { closeGuide(true); fn(); };
     // Éteindre, redémarrer, quitter : toujours après une confirmation (un appui sur A de trop ne doit rien éteindre).
     const ask = (title, text, label, fn) => async () => { if (await A.confirmModal(title, text, label, true)) fn(); };
     const power = [
@@ -1528,26 +1565,75 @@
       ['restart', 'Redémarrer le système', 'restart', ask('Redémarrer le PC ?', 'Le PC redémarre tout de suite. Pense à fermer tes jeux et à sauvegarder avant.', 'Redémarrer', () => runPower('restart')), true],
       ['restartc', 'Redémarrer en mode console', 'restart', ask('Redémarrer, puis rouvrir en mode console ?', 'Le PC redémarre. À l\'ouverture de ta session Windows, Omni Gaming se rouvre tout seul en mode console, une seule fois.', 'Redémarrer', () => runPower('restartConsole')), true],
       ['guide-desktop', 'Quitter le mode console', 'exit', () => leave({ title: 'Quitter le mode console ?', text: 'Le jeu reste ouvert : seul l\'affichage d\'Omni change.', label: 'Quitter le mode console', confirm: false, run: () => { closeGuide(true); A.setConsole(false); } }), false],
-      ['quit', 'Quitter Omni Gaming', 'power', () => leave({ title: 'Quitter Omni Gaming ?', text: 'L\'application se ferme. Le jeu en cours, lui, reste ouvert.', label: 'Quitter', confirm: true, run: () => call('quitApp') }), true]
+      ['quit', 'Quitter Omni', 'power', () => leave({ title: 'Quitter Omni Gaming ?', text: 'L\'application se ferme. Le jeu en cours, lui, reste ouvert.', label: 'Quitter', confirm: true, run: () => call('quitApp') }), true]
     ];
-    const sheet = h('div', { class: 'g-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
-      h('h2', { class: 'display g-title' }, 'Menu'),
-      h('div', { class: 'g-cards' },
-        info('Synchronisation', busy),
-        info('Téléchargement', dl ? dl.name + (dl.percent !== null && dl.percent !== undefined ? ' · ' + Math.round(dl.percent) + ' %' : '') : 'Aucun téléchargement en cours',
-          dl && dl.percent !== null && dl.percent !== undefined ? h('div', { class: 'progress' }, h('div', { style: 'width:' + Math.round(dl.percent) + '%' })) : null),
-        info('Manette', padText(), glyphRow())),
-      h('div', { class: 'g-shorts' }, shorts.map(([id, label, ic, fn]) =>
-        h('button', { type: 'button', class: 'g-short', id: 'g-' + id, onclick: go(fn) }, h('span', { class: 'ic' }, icon(ic, 34)), h('span', { class: 'lb' }, label)))),
-      h('div', { class: 'g-power' }, power.map(([id, label, ic, fn, danger]) =>
-        h('button', { type: 'button', class: 'g-pow' + (danger ? ' danger' : ''), id: id === 'guide-desktop' ? 'c-guide-desktop' : id === 'quit' ? 'c-quit' : 'g-pow-' + id,
-          'data-exit': (id === 'guide-desktop' || id === 'quit') ? '1' : null,
-          onclick: fn }, icon(ic, 26), h('span', null, label)))));
-    const root = h('div', { id: 'c-guide' }, h('div', { class: 'g-scrim', onclick: () => closeGuide() }), sheet);
+
+    // id, nom, icône, phrase sous le nom, action, (corps de la carte), (pastille bleue), (en rouge)
+    const favCount = () => S.games.filter(g => g.favorite).length;
+    const nav = [
+      ['home', 'Accueil', 'home', () => 'Tes jeux installés, les derniers joués en premier.', go(() => goHome())],
+      ['library', 'Bibliothèque', 'grid', () => plural(S.games.length, 'jeu', 'jeux') + ' de tous tes launchers.', go(() => A.showView('library'))],
+      ['collections', 'Collections', 'layers', () => 'Tes catégories, tes sagas et tes familles de jeux.', go(() => { C.coll = null; A.showView('collections'); })],
+      ['fav', 'Favoris', 'star', () => favCount() ? plural(favCount(), 'favori', 'favoris') + '.' : 'Aucun favori pour l\'instant.', go(() => goHome('fav'))],
+      ['what', 'À quoi jouer ?', 'dice', () => 'Quelques questions, puis une à trois idées de jeux.', go(() => A.openWhat())],
+      ['social', 'Social', 'users', () => 'Discord, Element et le chat Steam, sur tout l\'écran (souris et clavier).', go(() => A.showView('social'))],
+      ['shops', 'Boutique', 'shop', () => 'Steam, Epic, GOG, Instant Gaming… sur tout l\'écran (souris et clavier).', go(() => A.showView('shops'))],
+      ['settings', 'Options', 'cog', () => 'Connexion, système, sauvegardes et affichage.', go(() => A.showView('csettings'))]
+    ];
+    const tools = [
+      ['activity', 'Activité', 'bell', () => busyText(), null, () => h('div', { class: 'cc-lines' }, h('div', null, 'Téléchargement : ' + dlText()), syncBtn()), !!S.busy || items.some(i => i.state === 'running')],
+      ['pad', 'Manette', 'pad', () => padText(), null, () => glyphRow()],
+      ['sound', 'Son', 'volume', () => 'Sons du mode console : ' + level() + '.', null, () => soundBtn()]
+    ];
+    const powerItem = ['power', 'Arrêt', 'power', () => 'Éteindre, redémarrer ou quitter.', openPowerMenu, () => h('div', { class: 'cc-lines' }, h('div', null, 'Appuie sur ' + keyName('ok') + ' pour ouvrir la liste : tout demande une confirmation avant d\'agir.')), false, true];
+    const all = nav.concat(tools, [powerItem]);
+    const byId = {};
+    for (const it of all) byId[it[0]] = it;
+
+    const card = h('div', { class: 'cc-card', id: 'cc-card', 'aria-live': 'polite' });
+    function paintCard(id) {
+      const it = byId[id];
+      if (!it) return;
+      C.ccSel = id;
+      clear(card);
+      const body = it[5] ? it[5]() : null;
+      card.appendChild(h('div', { class: 'cc-head' },
+        h('span', { class: 'cc-ic' + (it[7] ? ' danger' : '') }, icon(it[2], 30)),
+        h('div', { class: 'cc-tt' },
+          h('div', { class: 'cc-kicker' }, 'Centre de contrôle Omni'),
+          h('div', { class: 'cc-title display' }, it[1]),
+          h('div', { class: 'cc-sub' }, it[3]())),
+        h('span', { class: 'cc-hint' }, 'Appuyez sur ' + keyName('menu') + ' ou ' + keyName('back'))));
+      if (body) card.appendChild(h('div', { class: 'cc-body' }, body));
+    }
+
+    const mk = (it) => {
+      const cur = it[0] === 'home' ? S.view === 'home' : it[0] === 'library' ? S.view === 'library' : it[0] === 'collections' ? S.view === 'collections'
+        : it[0] === 'social' ? S.view === 'social' : it[0] === 'shops' ? S.view === 'shops' : it[0] === 'settings' ? SETTINGS_VIEWS.includes(S.view) : false;
+      return h('button', {
+        type: 'button', class: 'cc-btn' + (it[7] ? ' danger' : ''), id: 'cc-' + it[0], 'data-cc': it[0], title: it[1], 'aria-label': it[1],
+        'aria-current': cur ? 'page' : null, 'aria-haspopup': it[0] === 'power' ? 'menu' : null, 'aria-expanded': it[0] === 'power' ? 'false' : null,
+        onfocus: () => paintCard(it[0]),
+        onclick: () => { if (it[4]) it[4](); else paintCard(it[0]); }
+      }, icon(it[2], 30), it[6] ? h('span', { class: 'cc-dot', 'aria-hidden': 'true' }) : null);
+    };
+    const menu = h('div', { class: 'cc-menu', id: 'cc-power-menu', role: 'menu', 'aria-label': 'Arrêt', hidden: true },
+      power.map(([id, label, ic, fn, danger]) =>
+        h('button', { type: 'button', role: 'menuitem', class: 'cc-pow' + (danger ? ' danger' : ''), id: id === 'guide-desktop' ? 'c-guide-desktop' : id === 'quit' ? 'c-quit' : 'g-pow-' + id,
+          'data-exit': (id === 'guide-desktop' || id === 'quit') ? '1' : null, onclick: fn }, icon(ic, 26), h('span', null, label))));
+    const dock = h('div', { class: 'cc-dock', id: 'cc-dock', role: 'toolbar', 'aria-label': 'Centre de contrôle' },
+      nav.map(mk), h('span', { class: 'cc-sep', 'aria-hidden': 'true' }), tools.map(mk), h('span', { class: 'cc-sep', 'aria-hidden': 'true' }), mk(powerItem));
+    const root = h('div', { id: 'c-guide' }, h('div', { class: 'g-scrim', onclick: () => closeGuide() }),
+      h('div', { class: 'cc-stack', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Centre de contrôle' }, card, dock, menu));
     document.body.appendChild(root);
-    A.updateShopVisibility();   // sur une page de boutique, la vue native passerait devant le Menu : on la retire le temps qu'il est ouvert
+    A.updateShopVisibility();   // sur une page de boutique, la vue native passerait devant le menu : on la retire le temps qu'il est ouvert
     paintHints();
-    requestAnimationFrame(() => focusEl($('#g-home')));
+    const start = (S.view === 'home' ? 'home' : S.view === 'library' ? 'library' : S.view === 'collections' ? 'collections' : S.view === 'social' ? 'social' : S.view === 'shops' ? 'shops' : SETTINGS_VIEWS.includes(S.view) ? 'settings' : 'home');
+    requestAnimationFrame(() => {
+      const d = $('#cc-dock'), st = $('.cc-stack');
+      if (d && st) st.style.setProperty('--cc-dock-h', d.offsetHeight + 'px');   // la liste « Arrêt » s'ouvre juste au-dessus de la barre, même si elle passe sur deux lignes
+      focusEl($('#cc-' + start));
+    });
   }
 
   async function runPower(kind) {
@@ -1705,7 +1791,7 @@
     const modal = modalEl();
     const guide = guideEl();
     const kb = kbEl();
-    const roots = modal ? [modal] : kb ? [kb] : guide ? [guide] : [$('#side'), $('#main')];
+    const roots = modal ? [modal] : kb ? [kb] : guide ? [powerMenuOpen() ? powerMenuEl() : guide] : [$('#side'), $('#main')];
     const out = [];
     for (const r of roots) if (r) for (const e of r.querySelectorAll(SEL)) if (usable(e)) out.push(e);
     return out;
@@ -1727,7 +1813,7 @@
   function focusInitial(view) {
     if (!S.console || modalOpen() || guideOpen() || S.view !== view) return;
     let el = null;
-    const nav = C.focusNav && (C.focusNav === 'settings' ? $('#c-settings') : $('#nav [data-nav="' + C.focusNav + '"]'));
+    const nav = C.focusNav && $('#nav [data-nav="' + C.focusNav + '"]');
     C.focusNav = null;
     if (nav) { focusEl(nav); return; }
     if (view === 'home') {
@@ -1736,6 +1822,7 @@
     else if (view === 'collections') el = (C.coll && C.lastTile && document.querySelector('.c-tile[data-id="' + cssEscape(C.lastTile) + '"]')) || document.querySelector('.c-tile') || (C.lastColl && document.querySelector('.c-coll[data-coll="' + cssEscape(C.lastColl) + '"]')) || document.querySelector('.c-coll') || $('#c-sync');
     else if (view === 'game') el = $('#c-btn-play:not(:disabled)') || $('#c-btn-fav');
     else if (view === 'csettings') el = $('#c-set-' + (C.lastSetting || 'connexion')) || $('#c-set-connexion');
+    else if (FULL_VIEWS.includes(view)) el = $('#social-tabs .btn.primary, #shop-tabs .btn.primary') || $('#social-tabs .btn, #shop-tabs .btn') || $('#c-bar-back');
     else el = scopeEls().find(e => $('#main').contains(e) && !e.closest('#c-setbar') && !isTyping(e) && e.tagName !== 'SELECT');   // pas de champ de saisie d'office : sans clavier, on ne pourrait pas le quitter
     focusEl(el || $('#nav .nav-item'), view === 'library');
   }
@@ -1922,15 +2009,16 @@
 
   function goBack() {
     if (modalOpen()) { const x = $('#modal-root .x-btn'); if (x) x.click(); return; }
-    if (guideOpen()) { closeGuide(); return; }
+    if (guideOpen()) { if (powerMenuOpen()) closePowerMenu(true); else closeGuide(); return; }
     const a = document.activeElement;
     if (a && (isTyping(a) || a.tagName === 'SELECT')) { a.blur(); focusInitial(S.view); return; }
     if (S.view === 'game') { A.showView(fromView()); return; }
+    if (FULL_VIEWS.includes(S.view)) { A.showView(C.fullFrom === 'game' && S.games.some(g => g.id === S.detailId) ? 'game' : ['home', 'library', 'collections', 'csettings'].includes(C.fullFrom) ? C.fullFrom : 'home'); return; }   // Social / Boutique : retour là où on était
     if (['connexion', 'system', 'sources'].includes(S.view)) { A.showView('csettings'); return; }
     if (S.view === 'collections' && C.coll) { leaveCollection(); return; }
     if (S.view === 'home') {
       if (C.tab !== homeTab()) { C.tab = homeTab(); C.selId = null; C.sig = ''; C.focusNav = null; A.showView('home'); return; }
-      openGuide();   // sur l'accueil, Retour (B / Échap) ouvre le Menu
+      openGuide();   // sur l'accueil, Retour (B / Échap) ouvre le menu du bas
       return;
     }
     A.showView('home');   // bibliothèque, réglages, boutiques, téléchargements : retour à l'accueil
@@ -1975,7 +2063,8 @@
       return;
     }
     if (guideOpen()) {
-      if (k === 'back' || k === 'menu') closeGuide();
+      if (k === 'back') { if (powerMenuOpen()) closePowerMenu(true); else closeGuide(); }
+      else if (k === 'menu') closeGuide();
       else if (k === 'ok') clickFocused();
       else if (/^(up|down|left|right)$/.test(k)) move(k);
       return;
@@ -2043,7 +2132,7 @@
       else if (e.key === 'e' || e.key === 'E') k = 'rb';
       else if (e.key === 'PageUp') k = 'lt';
       else if (e.key === 'PageDown') k = 'rt';
-      else if (e.key === 'm' || e.key === 'M') k = 'menu';
+      else if (e.key === 'm' || e.key === 'M' || e.key === 'c' || e.key === 'C') k = 'menu';
       else if (e.key === 'Enter' && t && t.tagName === 'INPUT' && /^(checkbox|radio)$/.test(t.type)) { e.preventDefault(); t.click(); setDevice('kbd'); return; }
     }
     if (!k) return;
@@ -2134,8 +2223,8 @@
     if (active && active !== C.activeId) C.activeId = active;      // une autre manette vient d'être utilisée
     if (glyphFamily() !== before) refreshGlyphs();                 // Xbox → Sony → Switch… : les icônes suivent sans attendre un autre événement
     syncGuard(now);
-    if (guard && guard.suspended(now)) {
-      // Jeu en cours / fenêtre pas devant / 500 ms de sécurité : rien n'est exécuté. Les boutons encore enfoncés sont « consommés » :
+    if ((guard && guard.suspended(now)) || document.documentElement.classList.contains('mt-busy')) {
+      // Jeu en cours (ou transition entre les modes à l'écran : la manette ne fait rien dessous) / fenêtre pas devant / 500 ms de sécurité : rien n'est exécuté. Les boutons encore enfoncés sont « consommés » :
       // ils ne déclencheront rien tant qu'ils n'ont pas été relâchés.
       C.stickAcc = 0; C.stickTs = 0;
       const eaten = {};
@@ -2190,7 +2279,7 @@
     const a = document.activeElement;
     if (a && (isTyping(a) || a.tagName === 'SELECT')) return;
     const modal = modalEl(), kb = kbEl(), guide = guideEl();
-    const roots = modal ? [modal] : kb ? [kb] : guide ? [guide] : [$('#side'), $('#main')];
+    const roots = modal ? [modal] : kb ? [kb] : guide ? [powerMenuOpen() ? powerMenuEl() : guide] : [$('#side'), $('#main')];
     if (!roots.some(r => r && r.contains(el))) return;
     el.focus({ preventScroll: true });
   }
@@ -2218,8 +2307,17 @@
     C.more = null;
     const prev = C.cur;
     C.cur = view;
+    // Social et Boutique : pages web sur tout l'écran, avec une barre « Retour » à la place de la barre du haut (la manette n'écrit pas dans ces pages : souris et clavier).
+    const full = FULL_VIEWS.includes(view);
+    document.documentElement.classList.toggle('c-fullpage', full);
+    if (full) {
+      if (!FULL_VIEWS.includes(prev)) C.fullFrom = prev;
+      main.appendChild(h('div', { class: 'c-backbar', id: 'c-backbar' },
+        h('button', { type: 'button', class: 'btn c-backbtn', id: 'c-bar-back', onclick: () => goBack() }, icon('back', 24), 'Retour'),
+        h('span', { class: 'c-bartitle display' }, view === 'social' ? 'Social' : view === 'instant' ? 'Instant Gaming' : view === 'discord' ? 'Discord' : 'Boutique'),
+        h('span', { class: 'c-barhint' }, 'Souris et clavier · ' + keyName('menu') + ' : menu')));
+    }
     if (view === 'game' && (prev === 'home' || prev === 'library' || prev === 'collections')) C.from = prev;
-    paintGear(view);
     document.documentElement.classList.toggle('on-art', view === 'home' || view === 'game');
     let handled = true;
     if (view === 'home') { main.classList.add('c-home'); buildHome(); }
@@ -2283,8 +2381,33 @@
     };
   }
 
+  // 0.40 : la transition entre les modes : le logo d'Omni se trace, le satellite tourne, signature sonore de 3 s (shared/modetransition.js).
+  // L'interrupteur « Animation entre le mode bureau et le mode console » la coupe ; sans elle (animations réduites, ou si elle ne peut pas démarrer), seul l'ancien petit voile ci-dessous sert de secours.
+  const MT = window.OmniModeTransition
+    ? window.OmniModeTransition.create({
+      document, window, AudioContext: window.AudioContext || window.webkitAudioContext,
+      getLevel: () => S.settings && S.settings.consoleSound, getSpeed: () => S.settings && S.settings.transitionSpeed
+    })
+    : null;
+  const calmMotion = () => reducedMotion() || document.documentElement.classList.contains('a11y-calm');
+  hooks.previewTransition = () => { if (!MT || MT.busy() || calmMotion()) return false; MT.start(S.console ? 'desktop' : 'console'); return true; };   // bouton « Voir la transition » (aucun changement de mode)
+  hooks.testTransitionSound = () => !!MT && MT.testSound(S.console ? 'desktop' : 'console');
+
+  async function enterWithSignature(on) {
+    const run = MT.start(on ? 'console' : 'desktop');
+    await run.covered;                       // la scène est cachée : on peut changer de mode
+    const changing = switchMode(on);
+    run.hold(changing);                      // le logo reste à l'écran tant que le changement n'est pas fini
+    try { await changing; await run.opening; }
+    finally {
+      document.documentElement.classList.add('mode-reveal');   // la nouvelle disposition « s'ouvre » (même effet que l'ancien voile)
+      setTimeout(() => document.documentElement.classList.remove('mode-reveal'), 900);
+    }
+  }
+
   hooks.enter = async (on, opts) => {
     const instant = !!(opts && opts.instant);
+    if (!instant && MT && S.settings.modeTransition !== false && !calmMotion()) { await enterWithSignature(on); return; }
     const veil = !instant && S.settings.modeTransition !== false && !reducedMotion() ? coverScreen(on) : null;
     if (!instant) Snd.play(on ? 'enter' : 'leave');
     if (veil) await veil.covered;
@@ -2320,7 +2443,7 @@
       if (!C.clock) C.clock = setInterval(updateClock, 15000);
       startPad();
     } else {
-      document.documentElement.classList.remove('on-art');
+      document.documentElement.classList.remove('on-art', 'c-fullpage');
       $('#main').classList.remove('c-page', 'c-home');
       if (C.clock) { clearInterval(C.clock); C.clock = 0; }
     }

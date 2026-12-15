@@ -29,9 +29,9 @@ test('0.32 : le menu du bureau n\'a plus Instant Gaming ni Système ; ils sont d
   // Instant Gaming : onglet de Boutiques placé juste après Steam, avec la mention du lien partenaire
   assert.ok(/!x\.standalone \|\| x\.id === 'instant'/.test(app) && /shops\.splice\(shops\.findIndex\(x => x\.id === 'steam'\) \+ 1, 0, it\)/.test(app));
   assert.ok(/id: 'shop-affiliate'/.test(app) && /Lien partenaire/.test(app));
-  // mode console : sa propre page Système et son entrée Instant Gaming restent
+  // mode console : sa propre page Système reste ; 0.40 : Instant Gaming est un onglet de sa page Boutique (le menu du bas n'a plus de raccourci à part)
   const con = read('src/renderer/console.js');
-  assert.ok(/\['system', 'Système', 'cpu'/.test(con) && /\['instant', 'Instant Gaming'/.test(con));
+  assert.ok(/\['system', 'Système', 'cpu'/.test(con) && /\['shops', 'Boutique', 'shop'/.test(con));
 });
 
 test('0.32 : Discord n\'a plus de texte d\'explication sous son titre', () => {

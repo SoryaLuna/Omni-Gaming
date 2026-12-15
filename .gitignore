@@ -8,6 +8,8 @@ node-portable/
 *.bak
 .DS_Store
 Thumbs.db
+# Anciens fichiers rangés par windows/Nettoyer-ancienne-version.bat (à supprimer à la main quand tu veux)
+_a-supprimer/
 # Données personnelles d'Omni Gaming (si tu lances le programme depuis ce dossier)
 donnees/
 Mes Données/

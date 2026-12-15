@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 0.39.0
+﻿﻿OMNI GAMING – version 0.40.0
 ============================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -8,6 +8,114 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+
+
+NOUVEAUTÉS DE LA 0.40.0
+-----------------------
+Mot d'ordre : la nouvelle interface. Windows et Linux : même numéro de version.
+Les « essais » de la première version de cette 0.40.0 sont devenus le style
+normal : l'ancienne interface n'est plus proposée et l'onglet « Essais » a
+disparu. Aucun jeu et aucun réglage n'est touché.
+NOUVEAU LOGO
+- Le carré arrondi laisse la place à l'anneau de la transition : un cercle en
+  dégradé, une orbite blanche et son satellite. Il change partout : barre du
+  haut, transition, écran de lancement du mode console, icône de l'application
+  (Windows et Linux) et fichiers du dossier assets\logo.
+NOUVELLE INTERFACE (bureau « Studio » et console « PS5 »)
+- Bureau : une seule barre sous le menu (recherche, onglets rapides, bouton
+  « Filtres » avec le nombre de filtres choisis, affichage, « Synchroniser »),
+  les filtres rangés dans un tiroir (Échap le referme), la liste à gauche et une
+  grande fiche de jeu à droite. Les marges, la liste et les textes suivent la
+  taille de la fenêtre : vérifié de 1024x640 à 3440x1440, en thème sombre et
+  clair. Tes couleurs et tes thèmes sont gardés.
+- « À quoi jouer ? » devient une page : grande carte, suggestion à droite, et le
+  MÊME questionnaire qu'avant. Collections en cartes. Social passe AVANT
+  Boutiques, et les pages Discord, Element, Chat Steam et boutiques occupent
+  presque tout l'espace restant, quelle que soit la résolution.
+- Honnêtement : les anciennes règles de mise en page restent dans les fichiers
+  du programme, car le nouveau style se pose par-dessus ; mais l'ancien aspect ne
+  peut plus être choisi.
+- Console « PS5 » (accueil du mode console) : une rangée de tuiles carrées en
+  haut (la tuile choisie grandit, son titre s'écrit à côté), l'image du jeu
+  toujours en fond d'écran, un bouton « Jouer » en pastille et une carte de verre
+  à droite (dernière partie, temps de jeu, launchers). Un réglage « Effets du
+  fond » (zoom très lent et petites particules) est coupé au départ pour
+  ménager la mémoire ; il est dans Options > Mode console.
+- Nouvelle transition bureau <-> console : le logo garde son animation. Le
+  satellite, avec une petite traînée, tourne autour du logo comme une lune autour
+  de la terre, et fait apparaître peu à peu l'orbite blanche : elle est complète
+  quand il arrive à sa place. Signature sonore de 3 secondes (au volume des
+  « Sons du mode console »). Une touche, un clic ou un bouton de manette la passe
+  tout de suite. Elle ne joue pas si « Animations réduites » est demandé. Durée
+  « Standard » ou « Rapide », « Voir la transition » et « Tester le son » :
+  Options > Mode console.
+CHANGÉ, SÉPARÉ, RETIRÉ
+- « Voir en direct (5 s) » est supprimé (la miniature de chaque taille reste).
+  L'onglet « Essais » aussi : ses commandes utiles sont dans Options > Mode
+  console.
+- La taille de l'interface est séparée : une pour le bureau, une pour la
+  console. Changer l'une ne touche jamais l'autre. Au premier démarrage, la
+  console reprend la taille que tu avais. Sur le bureau, Options > Apparence
+  montre les deux lignes ; en mode console, tu règles celle de la console.
+- Accessibilité : la police OpenDyslexic est maintenant fournie avec Omni
+  Gaming (licence libre SIL OFL, jointe) : elle est enfin différente de
+  « Lisible ». « Ne pas compter sur la couleur » est activé au départ (les
+  pastilles des launchers portent leur lettre) ; si tu l'avais décoché, ton
+  choix est gardé.
+- Défaut corrigé : la liste de la bibliothèque chargeait tous les jeux d'un coup
+  au lieu de 60 par 60 ; elle se charge de nouveau en défilant.
+MODE CONSOLE
+- Le bouton « Option » en haut à droite est supprimé. En haut il ne reste que
+  « Accueil » et « Bibliothèque ».
+- Le bouton Menu (≡ / Start) de la manette, M ou C au clavier, ou Échap / B sur
+  l'accueil ouvrent un menu en bas, façon « centre de contrôle » : une carte
+  d'information au-dessus d'une barre d'icônes rondes. Dans l'ordre : Accueil,
+  Bibliothèque, Collections, Favoris, À quoi jouer ?, Social, Boutique, Options,
+  puis Activité (synchronisation, téléchargement), Manette (icônes), Son, et
+  « Arrêt ». Ailleurs que sur l'accueil, Échap / B revient en arrière comme avant.
+- Les boutons (Accueil, Bibliothèque, Jouer, Favori, Info) et les raccourcis du
+  bas reprennent la matière de ce menu : verre, formes arrondies, la sélection
+  inverse les couleurs. Les touches de la manette détectée s'affichent à SES
+  couleurs (Xbox : A vert, B rouge, X bleu, Y jaune ; PlayStation : croix bleue,
+  rond rouge, carré rose, triangle vert). Nintendo et clavier restent neutres.
+- Accueil : le flou des images est un peu plus doux (réglage « Flou
+  d'arrière-plan »). Les sons de navigation sont réaccordés sur les notes de la
+  signature de la transition.
+- « Arrêt » ouvre une liste : Éteindre le système, Redémarrer le système,
+  Redémarrer en mode console, Quitter le mode console, Quitter Omni. Éteindre et
+  redémarrer demandent toujours une confirmation. Échap / B referme la liste,
+  puis le menu.
+- Social et Boutique s'ouvrent sur tout l'écran avec une barre « Retour » en haut
+  (clic, Échap ou B). Social a maintenant Discord, Element et Chat Steam comme
+  au bureau. Dans ces pages web il faut la souris et le clavier : la manette ne
+  peut pas y écrire, et si le clavier est dans la page web, clique sur « Retour ».
+UN ZIP MIEUX RANGÉ
+- À la racine il ne reste que Demarrer.bat, LISEZ-MOI.txt, README.md, LICENSE et
+  package.json. Le reste est rangé par usage : windows (Creer-exe.bat, scripts
+  Windows), linux (scripts et guide Linux), docs (notes de version, captures),
+  assets (logo), puis src, build, scripts, test, .github.
+- Après avoir copié ce zip dans ton dépôt, double-clique sur
+  windows\Nettoyer-ancienne-version.bat : il range les anciens fichiers de la
+  racine dans un dossier « _a-supprimer » (rien n'est effacé ; tu supprimes ce
+  dossier quand tu veux).
+- Sous Linux, les scripts se lancent maintenant ainsi : bash linux/demarrer.sh
+  (et de même pour lancer-appimage.sh, lancer-nixos.sh, construire-appimage.sh).
+CE QUI N'A PAS PU ÊTRE ESSAYÉ
+- Pas de vrai Windows ni de vrai Linux ici : captures d'écran de l'interface,
+  tests automatiques et clics automatiques seulement. Les sons (navigation et
+  transition) n'ont pas pu être écoutés, la vraie manette non plus (manette
+  simulée : les couleurs des touches n'ont pas été vues sur une vraie manette),
+  et éteindre ou redémarrer le PC n'a pas été fait pour de vrai (seulement la
+  confirmation et l'appel de la commande). La police OpenDyslexic est vérifiée
+  dans mon navigateur de test, pas sur ton écran. Les vraies pages Discord /
+  Element / Chat Steam dans le mode console n'ont pas été vues. Le rendu avec
+  tes grandes images de jeux non plus.
+- Pas repris du prototype « PS5 » : les cartes d'activité qui apparaissent en
+  glissant vers le bas (l'accueil de la console ne défile pas) et le tiroir de
+  réglages (les Réglages d'Omni font déjà ce travail). Pas de « musique » ni
+  d'« amis » dans le menu du bas : Omni n'a pas ces fonctions.
+- Optimisation de la mémoire, Rust, Tauri : réponse dans la conversation, aucun
+  code changé dans cette version.
 
 
 NOUVEAUTÉS DE LA 0.39.0
@@ -1551,10 +1659,10 @@ c. Double-clique sur « Demarrer.bat ».
    - Une fenêtre noire reste ouverte pendant qu'Omni Gaming tourne : c'est
      normal, tu peux la réduire. La fermer ferme aussi l'application.
 
-(Sur Linux : ouvre un terminal dans le dossier et tape ./demarrer.sh)
+(Sur Linux : ouvre un terminal dans le dossier et tape bash linux/demarrer.sh)
 
 VERSION « .EXE » (POUR PLUS TARD : pour l'instant, utilise « Demarrer.bat ») :
-Un vrai programme Windows, sans Demarrer.bat. Double-clique sur « Creer-exe.bat ». Il télécharge les outils de fabrication (environ
+Un vrai programme Windows, sans Demarrer.bat. Double-clique sur « Creer-exe.bat » (dans le dossier « windows »). Il télécharge les outils de fabrication (environ
 300 Mo, 5 à 10 minutes la première fois) puis crée, dans un dossier « dist » :
   OmniGaming-0.19.3-portable.exe        se lance d'un double-clic, rien à installer
   OmniGaming-0.19.3-installateur.exe    installe le logiciel avec un raccourci

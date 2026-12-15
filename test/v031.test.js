@@ -123,10 +123,10 @@ test('main / preload : « socialApp » existe des deux côtés et la valeur reç
   assert.ok(/typeof launcher === 'string'/.test(m));
 });
 
-test('interface : Social est dans le menu du bureau et dans le Menu de la console ; la page web utilise la zone des boutiques ; plus de liste d\'amis', () => {
+test('interface : Social est dans le menu du bureau et dans le menu du bas de la console (0.40) ; la page web utilise la zone des boutiques ; plus de liste d\'amis', () => {
   const a = read('src/renderer/app.js'); const c = read('src/renderer/console.js');
   assert.ok(/\['social', 'Social', 'users', 'view'\]/.test(a));
-  assert.ok(/\['social', 'Social', 'users', \(\) => A\.showView\('social'\)\]/.test(c));
+  assert.ok(/\['social', 'Social', 'users',[^\n]*A\.showView\('social'\)/.test(c));
   assert.ok(/v === 'social'/.test(a) && /view === 'social'\) renderSocial\(\)/.test(a));
   assert.ok(/users: '/.test(a), 'icône');
   const at = a.indexOf('function renderSocial()');

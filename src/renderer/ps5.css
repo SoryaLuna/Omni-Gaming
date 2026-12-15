@@ -1,0 +1,121 @@
+/* =====================================================================================================================
+   Console « PS5 » (0.40) : le style de l'ACCUEIL du mode console. Depuis la 2e passe de la 0.40, c'est le seul style : la classe « ui-ps5 » est
+   posée d'office sur <html> (index.html) et l'ancien accueil n'est plus proposé. Les anciennes règles de console.css restent dessous comme base.
+   Rien n'est changé dans la façon de naviguer (clavier, manette, focus) : seule la mise en page change, en CSS.
+   La grande image du jeu choisi reste le fond d'écran (#c-bg).
+   « ui-fx » (réglage « Effets du fond », coupé par défaut) ajoute un zoom très lent de l'image et de petites particules.
+   Réservé à « html.console.ui-ps5 » : le mode bureau n'est pas touché.
+   ===================================================================================================================== */
+
+/* ---------- Fond : un voile plus doux en haut pour que la rangée de tuiles reste lisible sur n'importe quelle image ---------- */
+html.console.ui-ps5.on-art #c-bg::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(var(--shade),.62) 0%,rgba(var(--shade),.28) 26%,rgba(var(--shade),0) 44%)}
+
+/* ---------- Disposition : la rangée de tuiles en haut, le jeu choisi en grand en bas à gauche ---------- */
+html.console.ui-ps5 #main.c-home{position:relative;padding:104px 0 76px}
+html.console.ui-ps5 #r-wrap{order:-1;gap:2px}
+html.console.ui-ps5 .r-head{padding:0 72px;gap:14px;font-size:19px}
+html.console.ui-ps5 .r-head .lab{font-size:24px;letter-spacing:.01em}
+html.console.ui-ps5 .c-hero{order:1;justify-content:flex-end;gap:16px;padding-bottom:14px;max-width:1240px}
+
+/* tuiles carrées ; la tuile choisie grandit (vers le bas) et son titre apparaît juste à sa droite */
+html.console.ui-ps5 .r-view{height:218px}
+html.console.ui-ps5 .r-ribbon{--r-w:92px;--r-gap:16px;--sel-s:1.7;--title-w:300px;align-items:flex-start;padding:16px calc(60px + var(--title-w)) 14px 72px}
+html.console.ui-ps5 .r-tile{height:var(--r-w);border-radius:20px;opacity:.78;transform-origin:left top}
+html.console.ui-ps5 .r-tile.sel{transform:scale(var(--sel-s));opacity:1}
+html.console.ui-ps5 .r-tile.sel ~ .r-tile{transform:translateX(calc(var(--r-w) * (var(--sel-s) - 1) + var(--title-w)))}
+html.console.ui-ps5 .r-cover{border-radius:20px;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+html.console.ui-ps5 .r-cover img{object-position:50% 22%}
+html.console.ui-ps5 .r-cover .initial{font-size:38px}
+html.console.ui-ps5 .r-tile.sel .r-cover{box-shadow:0 16px 40px rgba(0,0,0,.65)}
+html.console.ui-ps5 .r-dl{left:5px;bottom:5px;width:28px;height:28px}
+html.console.ui-ps5 .r-dl svg{width:16px;height:16px}
+html.console.ui-ps5 .r-star{right:7px;top:3px;font-size:18px}
+html.console.ui-ps5 .r-tile:focus,html.console.ui-ps5 .r-tile:hover{outline-offset:5px;border-radius:20px}
+html.console.ui-ps5 .r-tile.sel .r-dl,html.console.ui-ps5 .r-tile.sel .r-star{transform:scale(.8)}
+/* le titre de la tuile choisie (texte lu dans data-title ; il n'est que décoratif, le bouton garde son nom complet pour les lecteurs d'écran) */
+html.console.ui-ps5 .r-tile.sel::after{content:attr(data-title);position:absolute;left:calc(100% + 26px);top:2px;width:calc(var(--title-w) - 28px);transform:scale(calc(1 / var(--sel-s)));transform-origin:left top;font-size:25px;font-weight:700;line-height:1.2;color:var(--text);text-shadow:0 2px 14px rgba(0,0,0,.7);text-align:left;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;pointer-events:none}
+
+/* ---------- Le jeu choisi : titre, bouton « Jouer » en pastille blanche ---------- */
+html.console.ui-ps5 .h-title{font-size:76px;letter-spacing:-.015em}
+html.console.ui-ps5 .h-title.l{font-size:60px}
+html.console.ui-ps5 .h-title.xl{font-size:46px}
+html.console.ui-ps5 .h-chip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);backdrop-filter:blur(10px)}
+html.console.ui-ps5 .h-chip.ok{background:color-mix(in srgb,var(--ok) 22%,transparent)}
+html.console.ui-ps5 .h-play{background:#fff;color:#0b0b14;box-shadow:0 14px 34px -12px rgba(255,255,255,.45);font-weight:800}
+html.console.ui-ps5 .h-play[data-mode="info"]{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+html.console.ui-ps5 .h-round{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26);backdrop-filter:blur(10px)}
+html.console.ui-ps5 .h-round.on{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- La carte de verre à droite : dernière partie, temps de jeu, succès ---------- */
+@media (orientation:landscape){
+  html.console.ui-ps5 .h-cards{position:absolute;right:72px;bottom:96px;flex-direction:column;gap:0;width:360px;margin:0;padding:8px 6px;border-radius:26px;background:rgba(var(--shade),.38);border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 60px -24px rgba(0,0,0,.7);backdrop-filter:blur(22px) saturate(1.2)}
+  html.console.ui-ps5 .h-card{width:auto;min-height:0;padding:14px 22px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+  html.console.ui-ps5 .h-card+.h-card{border-top:1px solid rgba(255,255,255,.12)}
+  html.console.ui-ps5 .h-card .k{font-size:13.5px}
+  html.console.ui-ps5 .h-card .v{font-size:23px}
+}
+html.console.t-clair.ui-ps5 .h-cards{background:rgba(var(--shade),.7);border-color:rgba(0,0,0,.12)}
+
+/* ---------- Écran vertical : la même idée, en plus compact ---------- */
+@media (orientation:portrait){
+  html.console.ui-ps5 #main.c-home{padding:100px 0 70px}
+  html.console.ui-ps5 .r-head{padding:0 28px}
+  html.console.ui-ps5 .r-view{height:190px}
+  html.console.ui-ps5 .r-ribbon{--r-w:80px;--r-gap:12px;--sel-s:1.6;--title-w:210px;padding:14px calc(28px + var(--title-w)) 12px 28px}
+  html.console.ui-ps5 .r-tile.sel::after{font-size:21px}
+  html.console.ui-ps5 .h-title{font-size:54px}
+  html.console.ui-ps5 .h-title.l{font-size:44px}
+  html.console.ui-ps5 .h-title.xl{font-size:34px}
+}
+
+/* ---------- Effets du fond (réglage « Effets du fond », coupé par défaut) : zoom très lent de l'image + particules ---------- */
+@keyframes ps5-zoom{from{transform:scale(1)}to{transform:scale(1.075)}}
+html.console.ui-fx #c-bg .bg-layer.on{animation:ps5-zoom 46s ease-in-out infinite alternate}
+#c-fx{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%;display:none}
+html.console.ui-fx.on-art #c-fx{display:block}
+@media (prefers-reduced-motion:reduce){html.console.ui-fx #c-bg .bg-layer.on{animation:none}#c-fx{display:none!important}}
+html.a11y-calm.console.ui-fx #c-bg .bg-layer.on{animation:none}
+html.a11y-calm #c-fx{display:none!important}
+html.mt-busy #c-bg .bg-layer.on{animation-play-state:paused}
+
+/* =====================================================================================================================
+   0.40 (2e passe) : une seule « matière » pour tous les boutons du mode console, la même que le menu du bas (dock.css) :
+   du verre sombre, des formes rondes, la section en cours cerclée de la couleur d'accent, et la sélection (manette, clavier, souris)
+   qui s'inverse en blanc (texte du thème) en se soulevant un peu. Valable pour : Accueil / Bibliothèque, Jouer / Favori / Détails,
+   les boutons de la fiche d'un jeu, l'aide du bas et ses touches (aux couleurs de la manette détectée).
+   ===================================================================================================================== */
+html.console.ui-ps5{--gl-bg:color-mix(in srgb,var(--text) 11%,rgba(var(--shade),.6));--gl-bd:rgba(255,255,255,.16)}
+html.console.t-clair.ui-ps5{--gl-bd:rgba(0,0,0,.14)}
+
+/* ---------- Barre du haut : Accueil, Bibliothèque, pastille manette ---------- */
+html.console.ui-ps5 .nav-item{border:2px solid transparent;border-radius:999px;background:var(--gl-bg);color:var(--text);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .18s ease,color .18s ease,transform .2s ease,box-shadow .2s ease}
+html.console.ui-ps5 .nav-item[aria-current="page"]{background:var(--gl-bg);border-color:var(--accent);color:var(--accent-text)}
+html.console.ui-ps5 .nav-item[aria-current="page"] .soon{background:var(--accent-soft);color:var(--accent-text)}
+html.console.ui-ps5 .nav-item:focus,html.console.ui-ps5 .nav-item:hover,html.console.ui-ps5 .nav-item[aria-current="page"]:focus,html.console.ui-ps5 .nav-item[aria-current="page"]:hover{outline:none;border-radius:999px;background:var(--text);color:var(--bg);border-color:transparent;transform:translateY(-3px) scale(1.04);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+html.console.ui-ps5 .nav-item:focus .soon,html.console.ui-ps5 .nav-item:hover .soon{background:rgba(0,0,0,.14);color:inherit}
+html.console.ui-ps5 .c-padpill{background:var(--gl-bg);border-color:var(--gl-bd);color:var(--text);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+/* ---------- Le jeu choisi : Jouer (pastille d'accent) et Favori / Détails (ronds de verre) ---------- */
+html.console.ui-ps5 .h-play,html.console.ui-ps5 .h-round{border:2px solid transparent;transition:background .18s ease,color .18s ease,transform .2s ease,box-shadow .2s ease}
+html.console.ui-ps5 .h-play{border-radius:999px;background:var(--accent);color:var(--on-accent);box-shadow:0 14px 34px -14px color-mix(in srgb,var(--accent) 75%,transparent);font-weight:800}
+html.console.ui-ps5 .h-play[data-mode="info"]{background:var(--gl-bg);color:var(--text);box-shadow:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html.console.ui-ps5 .h-round{background:var(--gl-bg);color:var(--text);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html.console.ui-ps5 .h-round.on{border-color:var(--accent);color:var(--accent-text)}
+html.console.ui-ps5 .h-play:focus,html.console.ui-ps5 .h-play:hover,html.console.ui-ps5 .h-play[data-mode="info"]:focus,html.console.ui-ps5 .h-play[data-mode="info"]:hover,html.console.ui-ps5 .h-round:focus,html.console.ui-ps5 .h-round:hover,html.console.ui-ps5 .h-round.on:focus,html.console.ui-ps5 .h-round.on:hover{outline:none;background:var(--text);color:var(--bg);border-color:transparent;transform:translateY(-4px) scale(1.06);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+html.console.ui-ps5 .h-play:focus,html.console.ui-ps5 .h-play:hover{border-radius:999px}
+html.console.ui-ps5 .h-round:focus,html.console.ui-ps5 .h-round:hover{border-radius:50%}
+
+/* ---------- Fiche d'un jeu : les boutons d'action (Jouer, Favoris, Retour…) ---------- */
+html.console.ui-ps5 .c-actions .btn{border:2px solid transparent;border-radius:999px;background:var(--gl-bg);color:var(--text);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .18s ease,color .18s ease,transform .2s ease,box-shadow .2s ease}
+html.console.ui-ps5 .c-actions .btn.primary{background:var(--accent);color:var(--on-accent);font-weight:800}
+html.console.ui-ps5 .c-actions .btn.soft-on{border-color:var(--accent);color:var(--accent-text)}
+html.console.ui-ps5 .c-actions .btn:focus,html.console.ui-ps5 .c-actions .btn:hover,html.console.ui-ps5 .c-actions .btn.primary:focus,html.console.ui-ps5 .c-actions .btn.primary:hover,html.console.ui-ps5 .c-actions .btn.soft-on:focus,html.console.ui-ps5 .c-actions .btn.soft-on:hover{outline:none;border-radius:999px;background:var(--text);color:var(--bg);border-color:transparent;transform:translateY(-3px) scale(1.03);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+
+/* ---------- Aide du bas : une capsule de verre au milieu, comme le menu du bas ---------- */
+html.console.ui-ps5 #c-hints{left:50%;right:auto;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);height:58px;padding:0 26px;gap:26px;border:1px solid var(--gl-bd);border-radius:999px;background:rgba(var(--shade),.8);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);box-shadow:0 18px 44px -22px rgba(0,0,0,.75);color:var(--text2)}
+html.console.ui-ps5 .c-key{min-width:34px;height:34px;border-radius:17px;background:var(--surface2);color:var(--text);border:1px solid var(--border);font-size:14px;font-weight:800}
+html.console.ui-ps5 .c-key.sym{font-size:18px}
+/* boutons de face colorés (Xbox, PlayStation) : un rond sombre, la lettre ou le symbole et le contour de la couleur du vrai bouton */
+html.console.ui-ps5 .c-key.col,html.console.ui-ps5 .btn-key.col{width:34px;padding:0;border:2px solid var(--kc);border-radius:50%;background:#12121c;color:var(--kc);font-weight:800}
+html.console.ui-ps5 .btn-key.col{width:28px;min-width:28px}
+html.console.ui-ps5 .btn:focus .btn-key.col,html.console.ui-ps5 .btn:hover .btn-key.col{background:#12121c}

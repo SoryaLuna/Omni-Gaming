@@ -99,8 +99,14 @@ let gameWindow = null;
 let saves = null;     // sauvegardes de jeux (voir core/saves/)
 let logFile = null;
 let uiMode = 'bureau';   // 'bureau' ou 'console' (plein écran, grande interface)
-// Méthode de mise à l'échelle de cette version (A ou B) : une lettre dans scale-method.txt, à la racine (voir core/uiscale.js).
-const SCALE_METHOD = (() => { try { return uiscale.parseMethod(fs.readFileSync(path.join(__dirname, '..', 'scale-method.txt'), 'utf8')); } catch (e) { return 'B'; } })();
+// Méthode de mise à l'échelle de cette version (A ou B) : une lettre dans assets/scale-method.txt (voir core/uiscale.js).
+// 0.40 : le fichier est dans le dossier « assets » ; l'ancien emplacement (racine) reste lu si le nouveau manque (installation mise à jour par-dessus).
+const SCALE_METHOD = (() => {
+  for (const rel of [['assets', 'scale-method.txt'], ['scale-method.txt']]) {
+    try { return uiscale.parseMethod(fs.readFileSync(path.join(__dirname, '..', ...rel), 'utf8')); } catch (e) { /* on essaie l'autre emplacement */ }
+  }
+  return 'B';
+})();
 let uiZoom = 1;          // zoom appliqué à l'interface (voir core/uiscale.js)
 
 function log(message) {
@@ -778,7 +784,7 @@ function scaleInfo() {
     if (win && !win.isDestroyed()) { const c = win.getContentSize(); info.virtual = { width: Math.round(c[0] / uiZoom), height: Math.round(c[1] / uiZoom) }; }
     else info.virtual = uiscale.virtualSize(d.width, d.height, uiZoom);
     info.windowsScale = d.dsf;
-    info.pref = (service && service.settings.uiScale) || 'auto';
+    info.pref = scalePref() || 'auto';
     return info;
   } catch (e) { return null; }
 }
@@ -826,13 +832,19 @@ function rememberWindowPlaceSoon() {
   placeTimer = setTimeout(rememberWindowPlace, 700);
 }
 
+// 0.40 : la taille choisie dépend du mode : « uiScale » pour le bureau, « uiScaleConsole » pour la console (l'un ne touche pas l'autre).
+function scalePref() {
+  const s = service && service.settings;
+  return s ? (uiMode === 'console' ? s.uiScaleConsole : s.uiScale) : undefined;
+}
+
 function scaleFor(display, prefOverride) {
   // Mode console : l'échelle suit la taille réelle de la fenêtre (pas seulement celle de l'écran), en direct.
   let ww, wh;
   if (uiMode === 'console') {
     try { if (win && !win.isDestroyed()) { const c = win.getContentSize(); ww = c[0]; wh = c[1]; } } catch (e) { /* taille inconnue : celle de l'écran */ }
   }
-  return uiscale.computeScale({ width: display.width, height: display.height, winWidth: ww, winHeight: wh, dsf: display.dsf, mode: uiMode, pref: prefOverride || (service && service.settings.uiScale), method: SCALE_METHOD });
+  return uiscale.computeScale({ width: display.width, height: display.height, winWidth: ww, winHeight: wh, dsf: display.dsf, mode: uiMode, pref: prefOverride || scalePref(), method: SCALE_METHOD });
 }
 
 // « Démarrer Omni Gaming avec Windows » : une entrée dans la liste des programmes de démarrage de CET utilisateur (aucun droit administrateur).
@@ -892,18 +904,6 @@ function applyUiScale() {
     win.setMinimumSize(mw, mh);
   } catch (e) { /* fenêtre en cours de fermeture */ }
   return uiZoom;
-}
-
-// 0.39.0 : « Voir en direct » (Options > Apparence > Taille de l'interface) : la taille demandée s'applique vraiment pendant quelques secondes, SANS être
-// enregistrée, puis la taille choisie revient toute seule.
-let uiPreviewTimer = null;
-function previewUiScale(pref) {
-  if (!win || win.isDestroyed() || typeof pref !== 'string' || !Object.prototype.hasOwnProperty.call(uiscale.PREFS, pref)) return { ok: false };
-  clearTimeout(uiPreviewTimer);
-  try { win.webContents.setZoomFactor(scaleFor(currentDisplay(), pref)); } catch (e) { return { ok: false }; }
-  uiPreviewTimer = setTimeout(() => { uiPreviewTimer = null; applyUiScale(); }, 5000);
-  if (uiPreviewTimer.unref) uiPreviewTimer.unref();
-  return { ok: true, ms: 5000 };
 }
 
 // La fenêtre d'Omni est-elle devant (visible, non réduite, avec le focus du système) ?
@@ -1009,11 +1009,10 @@ function registerIpc(dataDir, dataState) {
     if (p && typeof p === 'object' && p.autoStartOs !== undefined) applyAutostart();   // « Démarrer avec Windows »
     if (p && typeof p === 'object' && p.menuEntry !== undefined) applyMenuEntry();
     trayMode.onSettingsSaved(p);   // réglage coupé : plus d'icône inutile
-    if (p && typeof p === 'object' && p.uiScale !== undefined) applyUiScale();   // « Taille de l'interface » : effet immédiat
+    if (p && typeof p === 'object' && (p.uiScale !== undefined || p.uiScaleConsole !== undefined)) applyUiScale();   // « Taille de l'interface » : effet immédiat
     if (p && typeof p === 'object' && p.blockPasskeys !== undefined) reapplyPasskeyPolicy();   // s'applique au prochain chargement de page
     return r;
   });
-  on('previewUiScale', pref => previewUiScale(pref));
   on('loadAchievements', (id, index) => service.loadAchievements(String(id), Number(index)));
   on('achievementsDiagnose', (id) => service.achievementsDiagnose(id ? String(id) : ''));
   // Pop-up « Nouveautés » (0.38.2) : force = true pour le rouvrir à la demande (Options › Outils) ; sinon seulement ce qui n'a pas encore été vu.

@@ -62,12 +62,12 @@
       intro: 'Le mode console passe l\'application en plein écran avec une grande interface pensée pour une télé. Bouton « Passer en mode console » en haut (ou Options > Mode console) ; le mode console se pilote à la manette, au clavier ou à la souris.',
       items: [
         ['A / Entrée / clic', 'Valider, ouvrir, lancer'],
-        ['B / Échap', 'Retour (le Menu s\'ouvre seulement tout au début)'],
+        ['B / Échap', 'Retour (sur l\'accueil, il ouvre le menu du bas)'],
         ['X', 'Détails du jeu'],
         ['Y', 'Ajouter ou retirer des favoris'],
         ['LB / RB', 'Changer de section (écrans, réglages)'],
         ['LT / RT', 'Page précédente / suivante'],
-        ['Bouton Menu (≡)  ou  M', 'Ouvrir le Menu'],
+        ['Bouton Menu (≡)  ou  M  ou  C', 'Ouvrir le menu du bas (pages, Activité, Manette, Son, Arrêt)'],
         ['Ctrl + F', 'Rechercher un jeu (bibliothèque)']
       ]
     },
@@ -78,11 +78,14 @@
         ['Omni croit qu\'un jeu tourne encore alors qu\'il est fermé.', 'Un petit bandeau « … est en cours » apparaît en bas de la fenêtre. « Forcer la fermeture » ferme de force les programmes du jeu (tu confirmes avant) ; en mode console, la fenêtre « Quitter » propose aussi « Le jeu est fermé » pour simplement oublier la partie.'],
         ['Mes succès Steam ne sont pas à jour.', 'Vérifie que tu es connecté à Steam (page « Connexion »). Le bouton « Tester la lecture des succès » (page « Connexion ») explique ce que Steam répond ; son rapport peut être copié et envoyé. Dans une fiche, « Actualiser les succès » relit un jeu. Certains jeux n\'ont pas de succès, ou pas de texte en français (c\'est l\'éditeur qui fournit les traductions, Omni ne traduit rien lui-même).'],
         ['Je dois me reconnecter à un launcher à chaque démarrage.', 'Omni garde les connexions d\'un démarrage à l\'autre. Si l\'une se perd quand même (Battle.net, par exemple), copie le journal (Options > Système > « Voir le journal ») : les lignes qui commencent par « Connexion » et le nom du launcher disent ce que le site répond, sans jamais montrer un mot de passe.'],
+        ['La taille de l\'interface change aussi dans l\'autre mode ?', 'Non : le mode bureau et le mode console ont chacun leur taille. Options > Apparence règle celle du bureau (et, plus bas, celle de la console sans y entrer) ; dans le mode console, Réglages > Taille de l\'interface règle celle de la console. L\'un ne touche jamais l\'autre.'],
+        ['Où sont les filtres de la bibliothèque ?', 'Dans le tiroir du bouton « Filtres », à droite de la barre de la bibliothèque. Le nombre de filtres choisis est écrit sur le bouton, les filtres actifs restent affichés en pastilles sous la barre, et la touche Échap referme le tiroir.'],
+        ['Dans le mode console, où sont passés Collections, Favoris, Social, Boutique, Options et l\'arrêt du PC ?', 'En haut il ne reste que « Accueil » et « Bibliothèque ». Appuie sur Menu (≡ ou Start) à la manette, sur M ou C au clavier (ou sur Échap / B depuis l\'accueil) : un menu apparaît en bas avec toutes les pages et le bouton « Arrêt » (éteindre, redémarrer, redémarrer en mode console, quitter le mode console, quitter Omni, toujours avec une confirmation). Social et Boutique s\'ouvrent sur tout l\'écran : utilise la souris et le clavier, puis « Retour ».'],
         ['Où sont mes données ?', 'Ta bibliothèque et tes réglages sont dans Documents > Omni > Mes Données ; les sauvegardes de jeux dans Documents > Omni > Sauvegarde jeux. Options > Données permet d\'exporter et d\'importer (utile pour changer de PC).'],
         ['Comment restaurer une sauvegarde de jeu ?', 'Options > Données > Sauvegardes de jeux, ouvre le jeu, choisis une version et clique sur « Restaurer ». Ferme le jeu avant. Chaque fichier est vérifié ; si la version est abîmée, rien n\'est changé.'],
         ['Comment mettre à jour Omni Gaming ?', 'Options > Outils : Omni cherche les mises à jour selon la fréquence choisie (et à chaque démarrage). Quand une mise à jour est prête, Omni redémarre tout seul après un décompte de 3 secondes (tu vois ce décompte, tu peux l\'annuler). Les nouveautés s\'affichent dans une fenêtre « Nouveautés » après la mise à jour.'],
         ['Les jeux de ma famille Steam n\'apparaissent pas.', 'Omni voit tout de suite les jeux de la famille qui sont installés sur ce PC. Pour la liste complète des jeux partagés, connecte-toi à Steam (page « Connexion ») : Omni la lit avec ta session, en lecture seule, et affiche « Steam famille » suivi du nom du propriétaire quand il est connu. Si Steam ne donne pas la liste (famille non configurée, réponse refusée), seuls les jeux installés restent visibles et le journal le note. Cette lecture se coupe dans Options > Général > « Inclure les jeux de la Steam Famille ».'],
-        ['Le texte est difficile à lire (dyslexie, daltonisme…).', 'Options > Accessibilité : police et espacement adaptés à la dyslexie, filtres pour les différentes formes de daltonisme, mode sans couleur (achromatopsie), contraste renforcé, animations réduites, grandes zones à cliquer.'],
+        ['Le texte est difficile à lire (dyslexie, daltonisme…).', 'Options > Accessibilité : police OpenDyslexic fournie avec Omni (ou « Lisible »), espacement du texte adapté à la dyslexie, filtres pour les différentes formes de daltonisme, mode sans couleur (achromatopsie), contraste renforcé, animations réduites, grandes zones à cliquer.'],
         ['Est-ce que l\'application envoie mes données quelque part ?', 'Non. Omni Gaming n\'a pas de serveur à lui : il parle seulement aux sites des launchers et aux boutiques pour lire tes jeux et leurs informations. Le code est ouvert (licence GPL-3.0-or-later) sur GitHub.']
       ]
     }

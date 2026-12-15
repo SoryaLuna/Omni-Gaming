@@ -8,11 +8,23 @@
 
 const NOTES = [
   {
+    version: '0.40.0',
+    title: 'Nouveau logo, nouvelle interface et mode console refait',
+    items: [
+      'Nouvelle interface, pour le bureau comme pour la console : une barre en haut, des filtres dans un tiroir, une grande fiche de jeu, une mise en page qui s\'adapte à toutes les tailles d\'écran. L\'ancien style n\'existe plus ; « À quoi jouer ? » devient une page, et Social passe avant Boutiques avec sa page web en grand.',
+      'Nouveau logo : un anneau en dégradé avec une orbite blanche et son satellite (barre du haut, transition, icône). Transition bureau <-> console : le logo garde son animation, le satellite tourne autour comme une lune, avec une petite traînée, et dessine la ligne blanche jusqu\'à sa place. Signature sonore de 3 secondes ; « Animations réduites » la coupe.',
+      'Mode console : le bouton « Options » en haut a disparu (Start / Menu, M, C ou Échap sur l\'accueil ouvre le menu du bas : Collections, Favoris, À quoi jouer ?, Social, Boutique, Options, Arrêt…). Boutons et raccourcis en verre, dans le même style que ce menu ; les touches s\'affichent aux couleurs de ta manette (Xbox, PlayStation). Flou du fond un peu réduit, sons de navigation accordés à la signature.',
+      'La taille de l\'interface est maintenant séparée : une pour le bureau, une pour la console (Options › Apparence : sur le bureau tu vois les deux lignes ; en mode console, tu règles celle de la console). « Voir en direct » est retiré (la miniature de chaque taille reste). L\'onglet « Essais » aussi : durée de la transition, « Voir la transition » et « Effets du fond » sont dans Options › Mode console.',
+      'Accessibilité : la police OpenDyslexic est maintenant fournie avec Omni Gaming (elle est bien différente de « Lisible »), et « Ne pas compter sur la couleur » est activé au départ (les pastilles des lanceurs portent leur lettre). Si tu l\'avais décoché, ton choix est gardé.',
+      'Le zip est rangé par usage : après l\'avoir copié, lance windows\\Nettoyer-ancienne-version.bat. Pas essayé sur un vrai Windows ni un vrai Linux, ni écouté au haut-parleur (captures et tests automatiques seulement) : dis-moi ce qui ne te plaît pas.'
+    ]
+  },
+  {
     version: '0.39.0',
     title: 'Options mieux rangées, Aide, accessibilité et mode console plus pratique',
     items: [
       'Options : les réglages sont rangés en cartes sur plusieurs colonnes (plus besoin de défiler sur un écran Full HD) et une barre « Rechercher un réglage » trouve tout de suite le bon. Nouvel onglet « Aide » (comment ça marche, légende des icônes, raccourcis, questions fréquentes) ; le petit « ? » à côté du bouton du mode console y mène.',
-      'Nouvel onglet « Accessibilité » : police et espacement adaptés à la dyslexie, filtres pour les différentes formes de daltonisme, mode sans couleur (achromatopsie), contraste renforcé, contour de sélection épais, animations réduites, zones à cliquer plus grandes. Les thèmes et les tailles d\'interface s\'aperçoivent en direct, avant de les garder.',
+      'Nouvel onglet « Accessibilité » : police et espacement adaptés à la dyslexie, filtres pour les différentes formes de daltonisme, mode sans couleur (achromatopsie), contraste renforcé, contour de sélection épais, animations réduites, zones à cliquer plus grandes. Les thèmes s\'aperçoivent en direct et les tailles d\'interface en miniature, avant de les garder.',
       'Bibliothèque : le mode Panorama a un bouton « Fiche du jeu » et affiche ses grandes images bien plus vite ; les affichages « Icône » et « Liste » sont retirés (ton choix passe automatiquement à « Jaquettes » ou « Panorama ») ; « Lancés récemment » met les jeux installés avant les autres ; un trophée d\'or marque les jeux terminés à 100 %.',
       'Steam Famille : Omni lit maintenant la liste des jeux partagés par ta famille avec ta connexion Steam (désactivable dans Options › Général) et écrit « Steam famille » suivi du nom du propriétaire. Je n\'ai pas pu essayer avec un vrai compte Steam : dis-moi si la liste est bien celle de ta famille.',
       'Jeux : un bandeau « … est en cours » avec un bouton « Forcer la fermeture » (bureau et console) pour les jeux qui ne se ferment pas bien ; retour d\'Omni corrigé pour Forza Horizon lancé depuis le Microsoft Store ; les sauvegardes de jeux sont rangées dans des dossiers datés (« 2026-12-15 14h30m05s »).',

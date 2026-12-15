@@ -62,6 +62,7 @@ function cleanTokenDead(v) {
 const clipText = (t) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, 160);
 const validTheme = (id, extras) => THEMES.includes(id) || (Array.isArray(extras) && extras.some(x => x.id === id));
 const SOUND_LEVELS = require('../shared/sound').LEVEL_IDS;
+const TRANSITION_SPEEDS = ['standard', 'fast'];   // 0.40 : durée de la nouvelle transition (3 s ou 1,2 s)
 const TITLE_MATCH_V = 2;   // version de la recherche de fiche Steam par titre (2 : jeux connus + noms proches)
 // Images officielles lues sur la fiche Steam : l'en-tête (image de secours) et quelques captures d'écran (grandes images larges pour le fond d'écran),
 // et, pour une extension / un DLC, le numéro Steam du jeu de base (dont le fond sert à l'extension). « shotsTried » : la fiche a été lue pour ça, on ne la relit pas.
@@ -77,7 +78,7 @@ const STORE_IMAGES_COOLDOWN_MS = 10 * 60 * 1000;   // une fiche qui n'a pas rép
 
 const VIEW_MODES = ['jaquettes', 'details'];   // façons d'afficher la bibliothèque : jaquettes ou Panorama (0.39 : « Icônes » et « Liste » ont été retirés)
 const LEGACY_VIEW_MODES = { icones: 'jaquettes', liste: 'details' };   // anciens réglages : ils retombent sur la vue la plus proche
-const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '' };
+const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleFx: false, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '' };
 const STICK_MODES = ['normal', 'inverted', 'off'];
 const GLYPH_CHOICES = ['auto', 'xbox', 'playstation', 'nintendo'];
 const SYNC_EVERY = [0, 15, 30, 60, 120, 240, 480];   // minutes ; 0 = jamais (en dehors du démarrage)
@@ -186,6 +187,9 @@ class Service {
     this.settings.steamTokenDead = cleanTokenDead(this.settings.steamTokenDead);
     if (!validTheme(this.settings.theme, this.settings.themeExtras)) this.settings.theme = DEFAULT_SETTINGS.theme;
     if (!uiscale.PREF_IDS.includes(this.settings.uiScale)) this.settings.uiScale = DEFAULT_SETTINGS.uiScale;
+    // 0.40 : la taille de l'interface a un réglage pour le bureau (uiScale) et un autre pour la console (uiScaleConsole).
+    // Première fois (ancien fichier de réglages) : la console reprend la taille déjà choisie, rien ne saute à l'écran.
+    if (!uiscale.PREF_IDS.includes(this.settings.uiScaleConsole)) this.settings.uiScaleConsole = this.settings.uiScale;
     if (!['compact', 'normal', 'large'].includes(this.settings.gridDensity)) this.settings.gridDensity = DEFAULT_SETTINGS.gridDensity;
     this.settings.userCats = filterCore.cleanUserCats(this.settings.userCats);
     this.settings.a11y = a11y.clean(this.settings.a11y);   // 0.39 : accessibilité (police, espacement, daltonisme, contraste…)
@@ -211,6 +215,10 @@ class Service {
     this.settings.discordZoom = discordCore.cleanZoom(this.settings.discordZoom);
     if (!SOUND_LEVELS.includes(this.settings.consoleSound)) this.settings.consoleSound = DEFAULT_SETTINGS.consoleSound;
     this.settings.modeTransition = this.settings.modeTransition !== false;
+    // 0.40 : le nouveau style (bureau « Studio », console « PS5 », nouvelle transition) est le seul : les anciens interrupteurs d'essai disparaissent du fichier.
+    delete this.settings.newTransition; delete this.settings.uiStudio; delete this.settings.uiPs5;
+    if (!TRANSITION_SPEEDS.includes(this.settings.transitionSpeed)) this.settings.transitionSpeed = DEFAULT_SETTINGS.transitionSpeed;
+    this.settings.consoleFx = this.settings.consoleFx === true;
     this.settings.consoleBgBlur = this.settings.consoleBgBlur === true;   // fond du mode console : net par défaut, flou seulement si on le demande
     if (!STICK_MODES.includes(this.settings.consoleStick)) this.settings.consoleStick = DEFAULT_SETTINGS.consoleStick;
     if (!GLYPH_CHOICES.includes(this.settings.consoleGlyphs)) this.settings.consoleGlyphs = DEFAULT_SETTINGS.consoleGlyphs;
@@ -266,6 +274,7 @@ class Service {
     if (p.windowState !== undefined) s.windowState = windowstate.clean(p.windowState);
     if (typeof p.whatsNewSeen === 'string') s.whatsNewSeen = nouveautes.cleanSeen(p.whatsNewSeen);
     if (typeof p.uiScale === 'string' && uiscale.PREF_IDS.includes(p.uiScale)) s.uiScale = p.uiScale;
+    if (typeof p.uiScaleConsole === 'string' && uiscale.PREF_IDS.includes(p.uiScaleConsole)) s.uiScaleConsole = p.uiScaleConsole;
     if (typeof p.blockPasskeys === 'boolean') s.blockPasskeys = p.blockPasskeys;
     if (typeof p.adblock === 'boolean') s.adblock = p.adblock;
     if (typeof p.discordMic === 'boolean') s.discordMic = p.discordMic;
@@ -286,6 +295,8 @@ class Service {
     if (typeof p.viewMode === 'string' && VIEW_MODES.includes(LEGACY_VIEW_MODES[p.viewMode] || p.viewMode)) s.viewMode = LEGACY_VIEW_MODES[p.viewMode] || p.viewMode;
     if (Array.isArray(p.userCats)) s.userCats = filterCore.cleanUserCats(p.userCats);
     if (typeof p.modeTransition === 'boolean') s.modeTransition = p.modeTransition;
+    if (typeof p.consoleFx === 'boolean') s.consoleFx = p.consoleFx;
+    if (typeof p.transitionSpeed === 'string' && TRANSITION_SPEEDS.includes(p.transitionSpeed)) s.transitionSpeed = p.transitionSpeed;
     if (typeof p.consoleBgBlur === 'boolean') s.consoleBgBlur = p.consoleBgBlur;
     if (typeof p.consoleStick === 'string' && STICK_MODES.includes(p.consoleStick)) s.consoleStick = p.consoleStick;
     if (typeof p.consoleGlyphs === 'string' && GLYPH_CHOICES.includes(p.consoleGlyphs)) s.consoleGlyphs = p.consoleGlyphs;
