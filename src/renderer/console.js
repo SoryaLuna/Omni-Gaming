@@ -244,8 +244,26 @@
     C.hintSig = sig;
     clear(box);
     box.hidden = false;
-    for (const [k, label] of list) box.appendChild(h('span', { class: 'c-hint', 'data-hint': k }, keyChip(k), h('span', null, label)));
+    for (const [k, label] of list) {
+      const acts = HINT_ACT[k];
+      // 0.40.3 : chaque aide du bas se clique à la souris (même quand on joue à la manette) et fait ce que fait la touche. « Maintenu » ou « stick » : pas cliquable.
+      if (!acts) { box.appendChild(h('span', { class: 'c-hint', 'data-hint': k }, keyChip(k), h('span', null, label))); continue; }
+      box.appendChild(h('button', {
+        type: 'button', class: 'c-hint click' + (acts.length > 1 ? ' dbl' : ''), 'data-hint': k, tabindex: '-1', 'aria-label': label,
+        title: acts.length > 1 ? label + ' — clique à gauche (précédent) ou à droite (suivant)' : label,
+        onmousedown: (e) => e.preventDefault(),   // le clic ne vole pas le focus : la sélection reste où elle est
+        onclick: (e) => hintClick(acts, e)
+      }, keyChip(k), h('span', null, label)));
+    }
     paintBtnKeys();
+  }
+
+  // Ce que fait un clic sur chaque aide du bas : la même chose que la touche. Deux touches (LT / RT, LB / RB) : moitié gauche = précédent, moitié droite = suivant.
+  const HINT_ACT = { ok: ['ok'], back: ['back'], x: ['x'], y: ['y'], menu: ['menu'], lt: ['lt', 'rt'], lbrb: ['lb', 'rb'] };
+  function hintClick(acts, ev) {
+    let k = acts[0];
+    if (acts.length > 1) { const r = ev.currentTarget.getBoundingClientRect(); k = ev.clientX < r.left + r.width / 2 ? acts[0] : acts[1]; }
+    act(k);
   }
 
   // L'aide dépend de ce qui est sélectionné : on la remet à jour dès que le focus bouge.
@@ -1511,7 +1529,7 @@
       h('div', { class: 'c-detail-info' },
         h('div', null, h('h1', { class: 'display', id: 'c-game-title' }, g.title), sub ? h('p', { class: 'sub' }, sub) : null),
         h('div', { class: 'c-src' }, g.sources.map(s => h('span', { class: 'badge' }, h('span', { class: 'dot', style: 'background:' + A.dotColor(s.launcher) }),
-          h('span', null, s.launcher + (F.sourceHours(s) > 0 ? ' · ' + A.fmtHours(F.sourceHours(s)) : '') + (s.installed ? ' · installé' : '')))).concat(badges)),
+          h('span', null, s.launcher + (F.sourceHours(s) > 0 ? ' · ' + A.fmtHours(F.sourceHours(s)) : '') + (s.installed ? (s.installedManual ? ' · installé (indiqué à la main)' : ' · installé') : '')))).concat(badges)),
         h('p', { class: 'c-desc' }, g.description || 'Pas de description pour l\'instant.'),
         // Dernière partie et temps de jeu côte à côte
         h('div', { class: 'c-facts', id: 'c-facts' },
@@ -1614,12 +1632,10 @@
     const syncBtn = () => h('button', { type: 'button', class: 'btn small', id: 'cc-sync', onclick: () => { closeGuide(true); A.doSync(); } }, 'Synchroniser maintenant');
 
     const go = fn => () => { closeGuide(true); fn(); };
-    // Éteindre, redémarrer, quitter : toujours après une confirmation (un appui sur A de trop ne doit rien éteindre).
-    const ask = (title, text, label, fn) => async () => { if (await A.confirmModal(title, text, label, true)) fn(); };
+    // Éteindre et redémarrer : toujours après une confirmation (fenêtre à deux cartes, askPowerMode) ; quitter : confirmation de « leave ».
     const power = [
-      ['shutdown', 'Éteindre le système', 'power', ask('Éteindre le PC ?', 'Le PC s\'éteint tout de suite. Pense à fermer tes jeux et à sauvegarder avant.', 'Éteindre', () => runPower('shutdown')), true],
-      ['restart', 'Redémarrer le système', 'restart', ask('Redémarrer le PC ?', 'Le PC redémarre tout de suite. Pense à fermer tes jeux et à sauvegarder avant.', 'Redémarrer', () => runPower('restart')), true],
-      ['restartc', 'Redémarrer en mode console', 'restart', ask('Redémarrer, puis rouvrir en mode console ?', 'Le PC redémarre. À l\'ouverture de ta session Windows, Omni Gaming se rouvre tout seul en mode console, une seule fois.', 'Redémarrer', () => runPower('restartConsole')), true],
+      ['shutdown', 'Éteindre le système', 'power', () => askPowerMode('shutdown'), true],
+      ['restart', 'Redémarrer le système', 'restart', () => askPowerMode('restart'), true],
       ['guide-desktop', 'Quitter le mode console', 'exit', () => leave({ title: 'Quitter le mode console ?', text: 'Le jeu reste ouvert : seul l\'affichage d\'Omni change.', label: 'Quitter le mode console', confirm: false, run: () => { closeGuide(true); A.setConsole(false); } }), false],
       ['quit', 'Quitter Omni', 'power', () => leave({ title: 'Quitter Omni Gaming ?', text: 'L\'application se ferme. Le jeu en cours, lui, reste ouvert.', label: 'Quitter', confirm: true, run: () => call('quitApp') }), true]
     ];
@@ -1636,11 +1652,18 @@
       ['shops', 'Boutique', 'shop', () => 'Steam, Epic, GOG, Instant Gaming… sur tout l\'écran (souris et clavier).', go(() => A.showView('shops'))],
       ['settings', 'Options', 'cog', () => 'Connexion, système, sauvegardes et affichage.', go(() => openSettings())]
     ];
+    // 0.40.3 : « Changer d'écran » : seulement quand 2 écrans ou plus sont branchés (la liste est relue à chaque ouverture du menu pour la fois suivante).
+    const scr = (C.screens && C.screens.list) || [];
+    const scrHere = scr.find(x => x.here) || null;
+    const screenTool = ['screen', 'Écran', 'monitor', () => (scrHere ? 'Omni Gaming est sur : ' + scrHere.name + ' · ' + SC.modeText(scrHere) + '.' : 'Choisis l\'écran où afficher Omni Gaming.'), null,
+      () => h('div', { class: 'cc-lines' }, h('div', null, plural(scr.length, 'écran branché', 'écrans branchés') + '. Omni Gaming peut s\'afficher sur l\'un ou l\'autre.'),
+        h('button', { type: 'button', class: 'btn small', id: 'cc-screen-change', onclick: () => openScreenPicker() }, 'Changer d\'écran'))];
+    refreshScreens();
     const tools = [
       ['activity', 'Activité', 'bell', () => busyText(), null, () => h('div', { class: 'cc-lines' }, h('div', null, 'Téléchargement : ' + dlText()), syncBtn()), !!S.busy || items.some(i => i.state === 'running')],
       ['pad', 'Manette', 'pad', () => padText(), null, () => glyphRow()],
       ['sound', 'Son', 'volume', () => 'Sons du mode console : ' + level() + '.', null, () => soundBtn()]
-    ];
+    ].concat(scr.length >= 2 ? [screenTool] : []);
     const powerItem = ['power', 'Arrêt', 'power', () => 'Éteindre, redémarrer ou quitter.', openPowerMenu, () => h('div', { class: 'cc-lines' }, h('div', null, 'Appuie sur ' + keyName('ok') + ' pour ouvrir la liste : tout demande une confirmation avant d\'agir.')), false, true];
     const all = nav.concat(tools, [powerItem]);
     const byId = {};
@@ -1692,10 +1715,117 @@
     });
   }
 
-  async function runPower(kind) {
+  async function runPower(kind, startMode) {
     toast('Un instant…');
-    const r = await call('powerAction', kind);
+    const r = await call('powerAction', kind, startMode || '');
     if (!r || !r.ok) toast((r && r.message) || 'La commande n\'a pas pu être lancée.', true);
+  }
+
+  // ---------- 0.40.3 : Changer d'écran ----------
+  const SC = window.OmniScreens;   // shared/screens.js : texte « 2560×1440 · 144 Hz » (même calcul que core/screens.js)
+
+  // Liste des écrans branchés (nom, résolution, fréquence, « Principal », « Intégré », « Ici »), relue en arrière-plan.
+  async function refreshScreens() {
+    try {
+      const r = await call('listScreens');
+      if (r && r.ok) C.screens = { list: r.screens || [], wayland: !!r.wayland, confirm: Number(r.confirmSeconds) || 10 };
+    } catch (e) { /* on garde la dernière liste connue */ }
+    return C.screens;
+  }
+
+  async function openScreenPicker() {
+    const info = await refreshScreens();
+    const list = (info && info.list) || [];
+    if (list.length < 2) { toast('Il n\'y a qu\'un seul écran branché.', true); return; }
+    const card = s => h('button', { type: 'button', class: 'sc-card' + (s.here ? ' here' : ''), id: 'sc-' + s.id, 'data-screen': String(s.id), onclick: () => { m.close(); chooseScreen(s); } },
+      icon('monitor', 40), h('span', { class: 'nm' }, 'Écran ' + s.number), s.label ? h('span', { class: 'sb' }, s.label) : null, h('span', { class: 'md' }, SC.modeText(s)),
+      h('span', { class: 'sc-tags' }, s.primary ? h('span', { class: 'sc-tag' }, 'Principal') : null, s.internal ? h('span', { class: 'sc-tag' }, 'Intégré') : null),
+      s.here ? h('span', { class: 'tg' }, 'Ici') : null);
+    const m = A.openModal({
+      title: 'Changer d\'écran',
+      body: [
+        h('p', { class: 'pw-text' }, 'Choisis l\'écran où afficher Omni Gaming. Les écrans sont rangés de gauche à droite, comme sur ton bureau. L\'écran où tu es en ce moment porte la pastille « Ici ».'),
+        h('div', { class: 'sc-cards' }, list.map(card))
+      ],
+      buttons: [{ label: 'Annuler' }]
+    });
+    if (m && m.modal) m.modal.classList.add('pw-wide');
+    requestAnimationFrame(() => focusEl($('#sc-' + ((list.find(x => !x.here) || list[0]).id))));
+  }
+
+  async function chooseScreen(s) {
+    if (s.here) return;
+    if (C.screens && C.screens.wayland) { screenByHand(); return; }   // on sait d'avance que Wayland refuse : pas de plein écran qui clignote pour rien
+    toast('Déplacement vers l\'écran ' + s.number + '…');
+    const r = await call('moveToScreen', s.id);
+    if (r && r.ok && !r.same) { await refreshScreens(); keepScreen(r.previousId); return; }
+    if (r && r.unsupported) { screenByHand(); return; }
+    if (!r || !r.ok) toast((r && r.message) || 'Le déplacement n\'a pas pu être fait.', true);
+  }
+
+  // « Garder cet écran ? » : sans réponse au bout de 10 secondes, retour à l'écran d'avant (au cas où l'image n'apparaît pas sur le nouvel écran).
+  function keepScreen(previousId) {
+    let left = (C.screens && C.screens.confirm) || 10;
+    let answered = false;
+    const line = h('p', { class: 'sc-count', 'aria-live': 'polite' });
+    const paint = () => { line.textContent = 'Retour automatique à l\'écran d\'avant dans ' + left + (left > 1 ? ' secondes' : ' seconde') + '.'; };
+    const back = async () => {
+      if (answered) return;
+      answered = true; clearInterval(timer);
+      if (previousId !== undefined && previousId !== null) {
+        const r = await call('moveToScreen', previousId);
+        await refreshScreens();
+        toast(r && r.ok ? 'Retour à l\'écran d\'avant.' : ((r && r.message) || 'Le retour à l\'écran d\'avant n\'a pas pu être fait.'), !(r && r.ok));
+      }
+    };
+    const keep = () => { answered = true; clearInterval(timer); toast('Écran gardé : il sera retenu pour le prochain démarrage du mode console.'); };
+    const timer = setInterval(() => { left--; if (left <= 0) { m.close(); back(); } else paint(); }, 1000);
+    paint();
+    const m = A.openModal({
+      title: 'Garder cet écran ?',
+      body: [h('p', { class: 'pw-text' }, 'Si tu lis ce message, l\'écran convient. Sinon, Omni Gaming revient tout seul à l\'écran d\'avant.'), line],
+      buttons: [{ label: 'Revenir à l\'écran d\'avant', onClick: () => { back(); } }, { label: 'Garder cet écran', primary: true, onClick: () => { keep(); } }],
+      onClose: () => { if (!answered) back(); }
+    });
+  }
+
+  // Wayland (certains Linux) ne laisse pas une application déplacer sa fenêtre : la voie simple est de passer par le mode bureau.
+  function screenByHand() {
+    A.openModal({
+      title: 'Déplacer la fenêtre à la main',
+      body: [
+        h('p', { class: 'pw-text' }, 'Sur ce système (Wayland), Omni Gaming ne peut pas déplacer sa propre fenêtre d\'un écran à l\'autre.'),
+        h('p', { class: 'pw-text', style: 'margin-top:10px' }, 'Passe en mode bureau, déplace la fenêtre sur l\'autre écran avec la souris, puis reviens en mode console : il s\'ouvrira sur cet écran.')
+      ],
+      buttons: [{ label: 'Annuler' }, { label: 'Passer en mode bureau', primary: true, onClick: () => { closeGuide(true); A.setConsole(false); } }]
+    });
+  }
+
+  // 0.40.3 : Éteindre ET Redémarrer ouvrent la même fenêtre : deux grandes cartes pour choisir comment Omni Gaming s'ouvrira au prochain démarrage.
+  // Le choix ne vaut que pour ce démarrage (voir core/nextstart.js). La dernière carte choisie est présélectionnée (« Dernier choix »).
+  function askPowerMode(kind) {
+    const down = kind === 'shutdown';
+    const last = S.settings && S.settings.consoleNextMode === 'bureau' ? 'bureau' : 'console';
+    const choose = async (mode) => {
+      if (m && m.close) m.close();
+      S.settings.consoleNextMode = mode;
+      try { await call('saveSettings', { consoleNextMode: mode }); } catch (e) { /* le choix du jour est tout de même appliqué */ }
+      runPower(kind, mode);
+    };
+    const card = (mode, ic, name, sub) => h('button', { type: 'button', class: 'pw-card' + (last === mode ? ' last' : ''), id: 'pw-' + mode, 'data-mode': mode, onclick: () => choose(mode) },
+      icon(ic, 40), h('span', { class: 'nm' }, name), h('span', { class: 'sb' }, sub), last === mode ? h('span', { class: 'tg' }, 'Dernier choix') : null);
+    const m = A.openModal({
+      title: down ? 'Éteindre le PC ?' : 'Redémarrer le PC ?',
+      body: [
+        h('p', { class: 'pw-text' }, (down ? 'Le PC s\'éteint tout de suite.' : 'Le PC redémarre tout de suite.') + ' Pense à fermer tes jeux et à sauvegarder avant.'),
+        h('p', { class: 'pw-ask' }, 'Au prochain démarrage, Omni Gaming s\'ouvrira en :'),
+        h('div', { class: 'pw-cards' }, card('console', 'pad', 'Mode console', 'Plein écran, à la manette.'), card('bureau', 'monitor', 'Mode bureau', 'Souris et clavier.')),
+        h('p', { class: 'pw-once' }, 'Ce choix ne vaut que pour le prochain démarrage. Ensuite, tout redevient normal.')
+      ],
+      buttons: [{ label: 'Annuler' }]
+    });
+    if (m && m.modal) m.modal.classList.add('pw-wide');
+    requestAnimationFrame(() => focusEl($('#pw-' + last)));
   }
 
   function closeGuide(keepFocus) {
@@ -2672,6 +2802,7 @@
     C.from = 'home';
     C.cur = '';
     closeGuide(true);
+    if (on) refreshScreens();
     try {
       const r = await call('consoleMode', on);
       if (r && r.ok === false) toast(r.message || 'Le plein écran n\'a pas pu être changé.', true);

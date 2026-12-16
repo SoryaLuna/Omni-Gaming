@@ -8,6 +8,19 @@
 
 const NOTES = [
   {
+    version: '0.40.3',
+    title: 'Jeux installés mieux détectés, choix du mode au redémarrage',
+    items: [
+      'Jeux installés : Omni Gaming cherche aussi sur tes autres disques (Options › Outils › « Détection des jeux installés »), lit le nouveau launcher Epic, et considère « installé » un jeu dont tu as choisi le .exe à la main. Sous Linux, il lit aussi Heroic et Lutris. Lecture seule, et aucun jeu n\'est ajouté sans toi.',
+      'Un bouton « Tester la détection des jeux installés » affiche un rapport clair (ce qui a été lu, retenu, écarté, et d\'où vient chaque « installé »). Tu peux le copier pour me l\'envoyer : ton nom d\'utilisateur du PC y est remplacé par « <utilisateur> ».',
+      'Mode console : « Éteindre » et « Redémarrer » ouvrent la même fenêtre avec deux grandes cartes : au prochain démarrage, Omni Gaming s\'ouvre en mode console ou en mode bureau (ton dernier choix est rappelé). Windows et Linux.',
+      'Mode console : la barre d\'aide du bas se clique à la souris. Nouvelle entrée « Écran » dans le menu du bas (avec au moins deux écrans) pour choisir l\'écran du mode console, avec « Garder cet écran ? » et un retour automatique au bout de 10 secondes.',
+      'Succès Steam : si tu as mis ta clé API Steam, Omni Gaming l\'utilise d\'abord (méthode officielle, plus fiable) ; l\'ancienne méthode reste en secours. Le test de lecture dit clairement si ton profil est privé.',
+      'Windows : l\'icône de la barre des tâches est celle du nouveau logo, et le raccourci du Bureau est recréé à l\'installation. Si l\'ancien logo reste sur une icône épinglée, détache-la et épingle-la à nouveau.',
+      'Linux : un lien stable vers l\'AppImage évite que le raccourci, le démarrage automatique et l\'épingle cassent à chaque mise à jour (si ton épingle date d\'avant, épingle-la à nouveau une seule fois).'
+    ]
+  },
+  {
     version: '0.40.2',
     title: 'Options du mode console, thèmes du prototype, succès et jeux installés',
     items: [

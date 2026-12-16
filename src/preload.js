@@ -4,10 +4,10 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const NAMES = [
   'getState', 'saveSettings', 'syncAll', 'steamStatus', 'steamLogin', 'steamLogout',
-  'ensureStoreImages', 'installSize', 'epicStatus', 'epicLogin', 'epicLogout', 'gogStatus', 'gogLogin', 'gogLoginManual', 'gogLogout', 'amazonStatus', 'amazonLogin', 'amazonLoginManual', 'amazonLogout', 'systemInfo', 'copyDiagnostic', 'copyText', 'consoleMode', 'quitApp', 'forgetRunning', 'forceCloseGame', 'socialApp', 'screenPick', 'focusMain', 'powerAction', 'openDiscord', 'backupInfo', 'backupPickFolder', 'backupExport', 'backupShowFile', 'backupPickFile', 'backupApply', 'loadAchievements', 'achievementsDiagnose', 'whatsNew', 'whatsNewSeen', 'webStatus', 'webLogin', 'webLogout', 'shopShow', 'shopBounds', 'shopHide', 'shopNav', 'adblockStats', 'discordSet', 'storageOverview', 'requiredSpace', 'uninstall', 'enrichSteam', 'repairMetadata', 'cancelEnrich',
+  'ensureStoreImages', 'installSize', 'epicStatus', 'epicLogin', 'epicLogout', 'gogStatus', 'gogLogin', 'gogLoginManual', 'gogLogout', 'amazonStatus', 'amazonLogin', 'amazonLoginManual', 'amazonLogout', 'systemInfo', 'listScreens', 'moveToScreen', 'detectionTest', 'detectionReport', 'copyDiagnostic', 'copyText', 'consoleMode', 'quitApp', 'forgetRunning', 'forceCloseGame', 'socialApp', 'screenPick', 'focusMain', 'powerAction', 'openDiscord', 'backupInfo', 'backupPickFolder', 'backupExport', 'backupShowFile', 'backupPickFile', 'backupApply', 'loadAchievements', 'achievementsDiagnose', 'whatsNew', 'whatsNewSeen', 'webStatus', 'webLogin', 'webLogout', 'shopShow', 'shopBounds', 'shopHide', 'shopNav', 'adblockStats', 'discordSet', 'storageOverview', 'requiredSpace', 'uninstall', 'enrichSteam', 'repairMetadata', 'cancelEnrich',
   'addManual', 'updateGame', 'updateSource', 'removeGame', 'removeSource', 'resetLibrary',
   'toolsStatus', 'toolsInstall', 'toolsRollback', 'electronStatus', 'electronSchedule', 'electronCancel', 'appUpdateStatus', 'appInstallNow', 'appUpdateAct', 'updatesRun',
-  'launch', 'openStore', 'linkSteamApp', 'openSteamDb', 'pickExe', 'pickSteamDir', 'csvPick', 'csvCommit',
+  'launch', 'openStore', 'linkSteamApp', 'openSteamDb', 'pickExe', 'pickSteamDir', 'pickDiskFolder', 'diskSearchNow', 'csvPick', 'csvCommit',
   'openDataFolder', 'dataInfo', 'openLog', 'openLink', 'log',
   'savesStatus', 'savesDownload', 'savesScan', 'savesBackup', 'savesList', 'savesVersions', 'savesRestore', 'savesUndo', 'savesRestorePlan', 'savesRestoreAll', 'savesOpenFolder', 'savesExport', 'savesImport'
 ];
@@ -40,6 +40,11 @@ api.onGame = (cb) => {
   const handler = (_event, payload) => cb(payload);
   ipcRenderer.on('game', handler);
   return () => ipcRenderer.removeListener('game', handler);
+};
+api.onUiMode = (cb) => {   // 0.40.3 : un redémarrage demande le mode console ou bureau alors qu'Omni est déjà ouvert
+  const handler = (_event, payload) => cb(payload);
+  ipcRenderer.on('uimode', handler);
+  return () => ipcRenderer.removeListener('uimode', handler);
 };
 api.onSaves = (cb) => {
   const handler = (_event, payload) => cb(payload);

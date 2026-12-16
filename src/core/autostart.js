@@ -68,6 +68,12 @@ function apply(p, want, fsx) {
   try { old = x.readFileSync(p.file, 'utf8'); } catch (e) { /* pas encore de fichier */ }
   if (old === p.content) return { changed: false, file: p.file };
   x.mkdirSync(p.dir, { recursive: true });
+  // 0.40.3 : écriture sous un nom provisoire puis renommage (jamais de fichier à moitié écrit).
+  if (typeof x.renameSync === 'function') {
+    const tmp = p.file + '.tmp-' + process.pid;
+    try { x.writeFileSync(tmp, p.content, { mode: 0o644 }); x.renameSync(tmp, p.file); return { changed: true, file: p.file }; }
+    catch (e) { try { x.unlinkSync(tmp); } catch (e2) { /* déjà parti */ } }
+  }
   x.writeFileSync(p.file, p.content, { mode: 0o644 });
   return { changed: true, file: p.file };
 }

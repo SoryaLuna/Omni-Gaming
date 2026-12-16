@@ -5,7 +5,7 @@ const { canonicalLauncher } = require('./launchers');
 const { canonicalGenres } = require('./genres');
 
 // Protocoles de lancement autorisés (liens que les launchers savent ouvrir).
-const LAUNCH_PROTOCOLS = ['steam:', 'com.epicgames.launcher:', 'uplay:', 'origin2:', 'link2ea:', 'battlenet:', 'goggalaxy:', 'amazon-games:', 'ms-windows-store:'];
+const LAUNCH_PROTOCOLS = ['steam:', 'com.epicgames.launcher:', 'uplay:', 'origin2:', 'link2ea:', 'battlenet:', 'goggalaxy:', 'amazon-games:', 'ms-windows-store:', 'heroic:', 'lutris:'];
 
 function emptyLibrary() {
   return { version: 2, games: [] };
@@ -85,7 +85,7 @@ function findGame(lib, query) {
   return lib.games.find(g => g.key === query.key) || null;
 }
 
-const SOURCE_FIELDS = ['installed', 'hours', 'lastPlayed', 'installPath', 'exe', 'args', 'launchUri', 'watchExe', 'installUri', 'storeUrl', 'legendaryApp', 'achievements', 'acquiredAt', 'updateAvailable'];
+const SOURCE_FIELDS = ['installed', 'hours', 'lastPlayed', 'installPath', 'exe', 'args', 'launchUri', 'watchExe', 'installUri', 'storeUrl', 'legendaryApp', 'achievements', 'acquiredAt', 'updateAvailable', 'detectedBy', 'altLaunchUri'];
 // Provenance du jeu (Steam Famille…) : origin = 'owned' | 'family', ownerId = compte propriétaire. Un choix fait à la main dans la fiche (originManual) n'est jamais écrasé.
 const ORIGIN_FIELDS = ['origin', 'ownerId'];
 const STORE_HOSTS = ['store.steampowered.com', 'store.epicgames.com', 'www.gog.com'];
@@ -219,6 +219,7 @@ function updateSource(lib, id, index, patch) {
   if (typeof p.exe === 'string') src.exe = p.exe.trim();
   if (typeof p.args === 'string') src.args = p.args;
   if (typeof p.installed === 'boolean') src.installed = p.installed;
+  if (typeof p.installedManual === 'boolean') { if (p.installedManual) src.installedManual = true; else delete src.installedManual; }   // 0.40.3 : « installé » indiqué à la main
   return src;
 }
 
@@ -279,9 +280,16 @@ function launchCommand(src, mode) {
     }
     return null;
   }
+  // 0.40.3 : un fichier choisi à la main pour un jeu marqué « installé à la main » est lancé tel quel (le lien du launcher ne le connaît pas forcément).
+  if (src.installedManual && src.installed && src.exe) return { type: 'exe', exe: src.exe, args: splitArgs(src.args) };
   // Jeu Epic installé par Omni Gaming (via Legendary) : le launcher Epic ne le connaît pas, même si le jeu
   // garde son lien de lancement du launcher (la synchronisation l'enregistre pour tous les jeux possédés).
   if (src.launcher === 'Epic' && src.legendaryApp && src.installed) return { type: 'legendary', app: src.legendaryApp };
+  // 0.40.3 (Linux) : un jeu vu par Heroic ou par Lutris se lance par leur lien (« heroic://launch… », « lutris:rungameid/… »), pas par le launcher d'origine.
+  if (src.installed && src.altLaunchUri && (src.detectedBy === 'heroic' || src.detectedBy === 'lutris')
+      && /^(?:heroic:\/\/launch\?appName=[A-Za-z0-9_.%:-]{1,200}&runner=(?:legendary|gog|nile|sideload)|lutris:rungameid\/\d{1,9})$/.test(src.altLaunchUri)) {
+    return { type: 'uri', uri: src.altLaunchUri };
+  }
   if (src.launchUri) {
     const proto = /^([a-z0-9.+-]+:)/i.exec(src.launchUri);
     if (proto && LAUNCH_PROTOCOLS.includes(proto[1].toLowerCase())) return { type: 'uri', uri: src.launchUri };

@@ -1,10 +1,10 @@
-OMNI GAMING 0.40.2 – VERSION LINUX (AppImage)
+OMNI GAMING 0.40.3 – VERSION LINUX (AppImage)
 =============================================
 
 Omni Gaming existe sous Linux sous la forme d'un seul fichier, une AppImage, publiée sur la page « Releases » du projet sur GitHub avec la
 version Windows et LE MÊME NUMÉRO DE VERSION :
 
-  OmniGaming-0.40.2-x86_64.AppImage
+  OmniGaming-0.40.3-x86_64.AppImage
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -17,6 +17,34 @@ L'environnement où le programme est écrit n'a pas Internet pour installer Elec
 sur une vraie distribution avant cette version. Elle est fabriquée par GitHub (sur un PC Linux de GitHub) en même temps que le .exe.
 Plus de 800 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
 précisément ce qu'il reste à essayer. Si quelque chose ne va pas, c'est normal à ce stade : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉS DE LA 0.40.3
+-----------------------
+- Adresse stable de l'AppImage : Omni Gaming range un lien ~/.local/share/omni-gaming/OmniGaming.AppImage qui pointe vers le fichier actuel. Le raccourci du
+  menu, le démarrage automatique et l'épingle de la barre des tâches visent ce lien : après une mise à jour (le nom du fichier change : 0.40.2 → 0.40.3), ils
+  ne visent plus un fichier disparu. Si ton épingle KDE date d'avant la 0.40.3, retire-la et épingle-la à nouveau une seule fois. Si un raccourci refuse de
+  suivre, renommer l'AppImage en « OmniGaming.AppImage » (sans numéro) et la laisser toujours au même endroit peut aussi aider. Le lien n'écrase jamais
+  un vrai fichier du même nom ; il est retiré quand tu décoches « Raccourci dans le menu des applications ». Si le raccourci a été écrit ou retouché par un
+  outil comme AppImageLauncher (lignes « X-AppImage-… »), Omni Gaming ne le réécrit pas.
+- Mode console, « Éteindre » et « Redémarrer » : une même fenêtre avec deux grandes cartes (mode console / mode bureau au prochain démarrage ; dernier choix
+  rappelé). Sous Linux : « systemctl poweroff » ou « systemctl reboot », et un petit fichier de démarrage unique ~/.config/autostart/omni-gaming-prochain-
+  demarrage.desktop (le dossier lu par KDE Plasma, GNOME, Xfce…) ; Omni Gaming le retire dès qu'il démarre, ou tout de suite si l'extinction échoue. Un
+  fichier daté (valable 3 jours) sert de filet. Cela suppose que ton bureau ouvre les programmes de ~/.config/autostart (c'est le cas de KDE Plasma sur GLF-OS)
+  et que l'ouverture de session est automatique ou faite par toi : rien ne s'ouvre avant de te connecter.
+- Mode console, « Écran » dans le menu du bas (au moins deux écrans) : choisir l'écran du mode console, « Garder cet écran ? » avec retour automatique après
+  10 secondes. Sous Wayland, un programme ne peut pas déplacer sa fenêtre : Omni Gaming te propose de repasser en mode bureau, de déplacer la fenêtre à la main,
+  puis de revenir en mode console. Pour que le déplacement marche tout seul, lance Omni Gaming sous X11 / XWayland :  OMNI_X11=1 ./OmniGaming-…AppImage
+  Quand tu lances un jeu, Omni Gaming reste affiché s'il est sur un écran secondaire (le jeu s'ouvre sur l'écran principal).
+- Jeux installés, sous Linux : Omni Gaming lit maintenant Heroic (natif : ~/.config/heroic ; Flatpak : ~/.var/app/com.heroicgameslauncher.hgl/config/heroic)
+  et Lutris (commande « lutris -o -j », en natif puis en Flatpak net.lutris.Lutris), les DEUX fichiers de bibliothèques de Steam (steamapps/libraryfolders.vdf et
+  config/libraryfolders.vdf), les disques montés à part (/mnt, /media, /run/media, ou ton propre point de montage) et ~/Games ou ~/Jeux. Les variables
+  XDG_CONFIG_HOME et XDG_DATA_HOME sont respectées. Un jeu vu par Heroic ou Lutris se lance par leur lien (heroic://launch…, lutris:rungameid/…). Options ›
+  Outils › « Détection des jeux installés » donne un rapport complet (copiable, nom d'utilisateur masqué) : envoie-le moi si un jeu manque. Les formats des
+  fichiers de Heroic pour GOG, Amazon et les jeux ajoutés à la main n'étant pas documentés, leur lecture est tolérante mais jamais essayée sur un vrai Heroic.
+- Succès Steam : méthode officielle avec ta clé API Steam d'abord, l'ancienne méthode en secours. La fenêtre « Éteindre / Redémarrer », « Écran », la barre
+  d'aide cliquable et le rapport de détection sont les mêmes que sous Windows.
+- Pas fait : le paquet Flatpak d'Omni Gaming (plus tard) ; la lecture d'itch.io.
+- Même numéro de version que Windows : 0.40.3.
 
 NOUVEAUTÉS DE LA 0.40.2
 -----------------------
@@ -176,7 +204,7 @@ Même numéro de version, même programme, même interface (mode bureau et mode 
   - Epic, GOG et Amazon : connexion et liste des jeux possédés par leurs petits outils pour Linux (Legendary, gogdl, Nile) ;
   - boutiques intégrées, Social (Discord, Element, Chat Steam), fiches des jeux, succès, manette (glyphes Xbox / PlayStation / Nintendo) ;
   - sauvegardes des jeux (copie, versions, export / import), page Système (processeur, mémoire, disques, écrans), journal et diagnostic ;
-  - menu « Éteindre le système » / « Redémarrer le système » du mode console (systemctl) ;
+  - menu « Éteindre le système » / « Redémarrer le système » du mode console (systemctl), avec le choix du mode (console ou bureau) au prochain démarrage ;
   - mises à jour automatiques de l'application, démarrage avec le PC (Options), épinglage à la barre des tâches.
 
 Ce qui ne peut PAS être identique, parce que ces programmes n'existent que sous Windows (ce n'est pas un oubli) :
@@ -187,7 +215,6 @@ Ce qui ne peut PAS être identique, parce que ces programmes n'existent que sous
   - suivi automatique du temps de jeu par surveillance des programmes ouverts (le temps de jeu Steam, lui, vient de Steam) ;
   - réduire dans la zone de notification en fermant la fenêtre (sous Linux, la croix ferme le programme) ;
   - son par application dans les boutiques intégrées (Windows seulement) ;
-  - « Redémarrer en mode console » (Windows seulement) ;
   - page Système : la carte graphique n'est pas lue sous Linux.
 
 5. MISES À JOUR
@@ -256,7 +283,7 @@ dans le terminal. (Sous NixOS, remplace « ./OmniGaming-… » par « appimage-r
 --------------------------------------------------------------
 Réservé aux curieux : l'AppImage officielle est fabriquée par GitHub, tu n'as pas besoin de ça.
 Depuis le dossier du projet (le zip décompressé), dans un terminal :
-  bash linux/construire-appimage.sh   fabrique dist/OmniGaming-0.40.2-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
+  bash linux/construire-appimage.sh   fabrique dist/OmniGaming-0.40.3-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
                                   environ 300 Mo téléchargés, 5 à 10 minutes ; cette copie n'a pas de mise à jour automatique)
   bash linux/lancer-appimage.sh       ouvre l'AppImage fabriquée (sous NixOS, par appimage-run)
   bash linux/lancer-nixos.sh          ouvre Omni Gaming directement depuis les fichiers du dossier, sans AppImage (premier lancement : téléchargement d'Electron,

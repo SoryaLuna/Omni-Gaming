@@ -198,6 +198,7 @@
     if (Array.isArray(st.social)) S.social = st.social;
     if (Array.isArray(st.socialApps)) S.socialApps = st.socialApps;
     if (st.startConsole !== undefined) S.startConsole = !!st.startConsole;
+    if (st.startDesktop !== undefined) S.startDesktop = !!st.startDesktop;
     if (Array.isArray(st.running)) S.running = st.running;
     if (st.winFocused !== undefined) S.winFocused = !!st.winFocused;
     if (st.scaleMethod === 'A' || st.scaleMethod === 'B') S.scaleMethod = st.scaleMethod;
@@ -3105,8 +3106,16 @@
     return h('div', { class: 'panel', id: 'ach-panel' }, h('h2', { class: 'display' }, 'Succès'), note, blocks, st && st.state === 'failed' && withAch.length ? h('div', { class: 'status-line' }, 'Mise à jour impossible : ' + st.message) : stamp, more);
   }
 
+  // 0.40.3 : d'où vient l'information « installé » (mêmes codes que core/detectreport.js).
+  const DETECT_WHY = {
+    'steam-manifest': 'fiche de Steam', 'epic-item': 'fiche du launcher Epic', 'epic-item-ignored': 'fiche du launcher Epic', 'epic-dat': 'liste LauncherInstalled.dat',
+    'epic-jsonl': 'nouveau launcher Epic', 'legendary': 'Legendary', 'launcher-scan': 'lecture du launcher', 'disk-search': 'recherche sur les disques',
+    'heroic': 'Heroic', 'lutris': 'Lutris', 'manual': 'fichier indiqué à la main', 'steam-linux': 'fiche de Steam'
+  };
+
   function sourceRow(g, src, i) {
-    const status = [F.sourceHours(src) > 0 ? fmtHours(F.sourceHours(src)) + ' de jeu' : 'Jamais joué', src.installed ? 'Installé' : 'Non installé'].join(' · ');
+    const status = [F.sourceHours(src) > 0 ? fmtHours(F.sourceHours(src)) + ' de jeu' : 'Jamais joué', src.installed ? (src.installedManual ? 'Installé (chemin indiqué à la main)' : 'Installé') : 'Non installé'].join(' · ')
+      + (src.installed && src.detectedBy && DETECT_WHY[src.detectedBy] ? ' · Détection : ' + DETECT_WHY[src.detectedBy] : '');
     return h('div', { class: 'source' },
       h('span', { class: 'dot', style: 'background:' + dotColor(src.launcher) }),
       h('span', { class: 'nm' }, src.launcher),
@@ -3161,7 +3170,9 @@
         h('div', { style: 'font-weight:600;display:flex;align-items:center;gap:8px' }, h('span', { class: 'dot', style: 'background:' + dotColor(src.launcher) }), src.launcher),
         h('div', { class: 'field' }, h('label', { for: 'e-hours-' + i }, 'Heures de jeu'), hours),
         origin ? h('div', { class: 'field' }, h('label', { for: 'e-origin-' + i }, 'Provenance'), origin) : null,
-        steamId(src) ? null : h('div', { class: 'field' }, h('label', { for: 'e-exe-' + i }, 'Fichier à lancer'), h('div', { class: 'input-row' }, exe, browse)),
+        steamId(src) ? null : h('div', { class: 'field' }, h('label', { for: 'e-exe-' + i }, 'Fichier à lancer'), h('div', { class: 'input-row' }, exe, browse),
+          src.installedManual ? h('div', { class: 'hint', id: 'e-manual-' + i }, 'Installé : chemin indiqué à la main. Pour revenir à « à installer », vide ce champ.')
+            : (!src.installed ? h('div', { class: 'hint' }, 'Si tu indiques un fichier qui existe, le jeu passe à « installé » et se lance avec ce fichier.') : null)),
         steamId(src) ? null : h('div', { class: 'field' }, h('label', { for: 'e-args-' + i }, 'Options de lancement'), args)) };
     });
     openModal({
@@ -3511,7 +3522,7 @@
       h('summary', null, 'Réglages avancés de Steam (clé API, identifiant, dossier)'),
       h('div', { class: 'more-body' },
         h('p', { class: 'status-line', style: 'margin:0 0 10px' }, 'Les jeux installés sur cet ordinateur sont détectés tout seuls. Steam ne garde aucune liste des autres sur ton PC : pour les voir aussi, connecte-toi à Steam (page « Connexion »). Une clé API personnelle est une autre possibilité, et c\'est elle qui donne le plus sûrement les heures de jeu.'),
-        field('Clé API Steam', key, 'Gratuite et personnelle. Elle reste sur ton ordinateur.', 's-key'),
+        field('Clé API Steam', key, 'Gratuite et personnelle. Elle reste sur ton ordinateur. Elle sert aussi à lire la liste détaillée des succès (« Détails des jeux » doit être public dans ton profil Steam).', 's-key'),
         h('div', { class: 'row' },
           h('button', { type: 'button', class: 'link-btn', id: 'link-key', onclick: () => call('openLink', 'https://steamcommunity.com/dev/apikey') }, 'Obtenir une clé API'),
           h('button', { type: 'button', class: 'link-btn', id: 'link-priv', onclick: () => call('openLink', 'https://steamcommunity.com/my/edit/settings?snapshot_privacy') }, 'Rendre mes jeux visibles (Détails des jeux : public)')),
@@ -3590,7 +3601,7 @@
       ['acces', 'Accessibilité', 'Dyslexie, daltonisme, contraste, animations', () => cols(buildAccessCards())],
       ['comptes', 'Compte', 'Connexions, boutiques et Steam', () => cols([buildSignInPanel(), steamCard], [buildShopsCard()])],
       ['console', 'Mode console', 'Plein écran, manette, sons', () => { const c = buildConsoleCard(true); return cols([c], [c.pad]); }],
-      ['outils', 'Outils', 'Outils intégrés et mises à jour', () => { const t = buildToolsPanel(); return cols([t.updCard, t], [t.elCard]); }],
+      ['outils', 'Outils', 'Outils intégrés et mises à jour', () => { const t = buildToolsPanel(); return cols([t.updCard, t], [t.elCard, t.detCard]); }],
       ['donnees', 'Données', 'Sauvegardes de jeux, import, export', () => { const sv = buildSavesCard(); return cols([sv, sv.pc, buildBackupPanel()], [importCard, dataCard]); }],
       ['aide', 'Aide', 'Comment ça marche, légende, raccourcis, questions fréquentes', () => cols(buildHelpCards())]
     ];
@@ -4826,7 +4837,77 @@
           (e) => { S.settings.electronAutoUpdate = e.target.checked; call('saveSettings', { electronAutoUpdate: e.target.checked }); }),
         elMsg);
     const panel = toolsCard;
-    panel.updCard = updCard; panel.elCard = elCard;
+    // 0.40.3 : rapport de détection des jeux installés (ce qui a été lu sur le PC, retenu, écarté, et pourquoi). Le nom d'utilisateur du PC est masqué.
+    const detMsg = h('div', { class: 'status-line', id: 'detect-msg', 'aria-live': 'polite' });
+    const showDetectReport = (text) => openModal({
+      title: 'Rapport de détection',
+      body: [
+        h('p', { class: 'status-line', style: 'margin-top:0' }, 'Voici ce qu\'Omni Gaming a lu sur ce PC. Tu peux copier ce rapport et le coller dans un message : ton nom d\'utilisateur est remplacé par « <utilisateur> ».'),
+        h('pre', { id: 'detect-report-text', style: 'white-space:pre-wrap;user-select:text;font-size:12px;line-height:1.5;max-height:50vh;overflow:auto;margin:0' }, text)
+      ],
+      buttons: [
+        { label: 'Fermer' },
+        { label: 'Copier le rapport', primary: true, id: 'detect-report-copy', onClick: async () => { const c = await call('copyText', text); toast(c && c.ok ? 'Rapport copié : tu peux le coller dans un message.' : 'Copie impossible (rapport trop long ou presse-papiers occupé).'); } }
+      ]
+    });
+    // Recherche sur les disques : chaque disque est examiné en lecture seule, à la recherche des petits fichiers que les launchers laissent dans le dossier d'un jeu installé.
+    const diskFoldersBox = h('div', { id: 'disk-folders', style: 'display:flex;flex-direction:column;gap:6px;flex:1;min-width:0' });
+    const saveDiskFolders = (list) => { S.settings.diskSearchFolders = list; call('saveSettings', { diskSearchFolders: list }); drawDiskFolders(); };
+    function drawDiskFolders() {
+      const list = Array.isArray(S.settings.diskSearchFolders) ? S.settings.diskSearchFolders : [];
+      diskFoldersBox.replaceChildren(...(list.length
+        ? list.map((f) => h('div', { class: 'row', style: 'gap:8px;align-items:center' },
+            h('span', { style: 'flex:1;min-width:0;word-break:break-all;font-size:13px' }, f),
+            h('button', { type: 'button', class: 'btn small', 'aria-label': 'Ne plus examiner ' + f, onclick: () => saveDiskFolders(list.filter(x => x !== f)) }, 'Retirer')))
+        : [h('span', { class: 'status-line', style: 'margin:0' }, 'Aucun dossier ajouté : seuls les disques sont examinés.')]));
+    }
+    drawDiskFolders();
+    const detCard = setCard('Détection des jeux installés',
+        h('p', { class: 'status-line', style: 'margin:0' }, 'Si un jeu installé n\'apparaît pas comme « installé », lance ce test : Omni Gaming relit ton PC (en lecture seule) et te dit, launcher par launcher, ce qu\'il a trouvé, ce qu\'il a écarté et pourquoi.'),
+        h('div', { class: 'row' },
+          h('button', {
+            type: 'button', class: 'btn primary', id: 'btn-detect-test',
+            onclick: async (e) => {
+              const btn = e.currentTarget;
+              btn.disabled = true; detMsg.textContent = 'Lecture du PC en cours…';
+              let r = null;
+              try { r = await call('detectionTest'); } catch (err) { r = null; }
+              btn.disabled = false; detMsg.textContent = '';
+              if (!r || !r.ok) { detMsg.textContent = 'Le test n\'a pas pu aller au bout (détails dans journal.txt).'; return; }
+              showDetectReport(r.text);
+            }
+          }, icon('sync', 18), 'Tester la détection des jeux installés'),
+          detMsg),
+        switchRow('disk-search', 'Chercher aussi sur les autres disques', 'À chaque synchronisation, Omni Gaming regarde dans tous tes disques (et les dossiers ci-dessous) si un jeu de ta bibliothèque y est installé sans que son launcher le sache. Lecture seule : rien n\'est écrit, déplacé ni lancé, et aucun jeu n\'est ajouté sans toi.', S.settings.diskSearch !== false,
+          (e) => { S.settings.diskSearch = e.target.checked; call('saveSettings', { diskSearch: e.target.checked }); }),
+        switchRow('disk-search-net', 'Inclure les disques réseau', 'Les disques réseau (lecteur réseau, NAS) sont ignorés par défaut : ils sont lents et peuvent être éteints. Active ceci seulement si tes jeux y sont.', S.settings.diskSearchNetwork === true,
+          (e) => { S.settings.diskSearchNetwork = e.target.checked; call('saveSettings', { diskSearchNetwork: e.target.checked }); }),
+        setRow('Dossiers à examiner en plus', 'Un dossier qui contient tes jeux (par exemple ' + (isLinux() ? '/mnt/jeux' : 'D:\\Mes jeux') + ') et que la recherche ne trouverait pas toute seule.',
+          h('div', { style: 'display:flex;flex-direction:column;gap:8px;flex:1;min-width:0' }, diskFoldersBox,
+            h('div', { class: 'row' },
+              h('button', {
+                type: 'button', class: 'btn small', id: 'btn-disk-add',
+                onclick: async () => {
+                  const r = await call('pickDiskFolder');
+                  if (!r || !r.ok || !r.path) return;
+                  const cur = Array.isArray(S.settings.diskSearchFolders) ? S.settings.diskSearchFolders : [];
+                  if (!cur.includes(r.path)) saveDiskFolders(cur.concat(r.path));
+                }
+              }, 'Ajouter un dossier à examiner…'))), 'stack'),
+        h('div', { class: 'row' },
+          h('button', {
+            type: 'button', class: 'btn', id: 'btn-disk-now',
+            onclick: async (e) => {
+              const btn = e.currentTarget;
+              btn.disabled = true; detMsg.textContent = 'Examen des disques en cours (jusqu\'à 20 secondes par disque)…';
+              let r = null;
+              try { r = await call('diskSearchNow'); } catch (err) { r = null; }
+              btn.disabled = false; detMsg.textContent = '';
+              if (!r || !r.ok) { detMsg.textContent = r && r.message ? r.message : 'La recherche n\'a pas pu aller au bout (détails dans journal.txt).'; return; }
+              showDetectReport(r.text);
+            }
+          }, icon('search', 18), 'Examiner les disques maintenant')));
+    panel.updCard = updCard; panel.elCard = elCard; panel.detCard = detCard;
     panel.id = 'panel-tools';
     updCard.id = 'panel-updates';
     elCard.id = 'panel-engine';
@@ -5789,11 +5870,13 @@
     if (window.api && window.api.onLibrary) window.api.onLibrary(onLibraryChanged);
     // Jeu lancé depuis Omni qui démarre / se ferme, et fenêtre devant ou non : la console ignore la manette en conséquence (inputguard.js).
     if (window.api && window.api.onGame) window.api.onGame((p) => { S.running = Array.isArray(p && p.running) ? p.running : []; paintRunBar(); if (hooks.game) hooks.game(); });
+    // 0.40.3 : un redémarrage demande le mode console (ou bureau) alors qu'Omni est déjà ouvert.
+    if (window.api && window.api.onUiMode) window.api.onUiMode((p) => { if (p && typeof p.console === 'boolean') setConsole(p.console).catch(() => {}); });
     paintRunBar();
     const helpBtn = $('#btn-console-help');   // 0.39.0 : « ? » à côté de « Passer en mode console » : ouvre Options > Aide
     if (helpBtn) helpBtn.addEventListener('click', () => { S.optsTab = 'aide'; showView('sources'); });
     if (window.api && window.api.onFocus) window.api.onFocus((p) => { S.winFocused = !(p && p.focused === false); if (hooks.focus) hooks.focus(); });
-    if ((S.settings.consoleAutoStart || S.startConsole) && hooks.enter) await setConsole(true, { instant: true });   // démarrage automatique en mode console (réglage, ou redémarrage demandé depuis le Menu)
+    if (!S.startDesktop && (S.settings.consoleAutoStart || S.startConsole) && hooks.enter) await setConsole(true, { instant: true });   // démarrage automatique en mode console (réglage, ou redémarrage demandé depuis le Menu)
     else showView('library', { silent: true });
     scheduleAutoSync(true);
     scheduleWhatsNew();

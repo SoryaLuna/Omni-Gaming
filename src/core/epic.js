@@ -121,6 +121,59 @@ async function readInstalledDat(file) {
   return out;
 }
 
+// 0.40.3 : le NOUVEAU launcher d'Epic (fin 2026) ne range plus ses jeux installés dans ProgramData : il les inscrit dans
+// %LOCALAPPDATA%\com.epicgames.eglv2\installations.jsonl (une ligne d'en-tête, puis une ligne JSON par installation, sans titre de jeu :
+// on rapproche par identifiant, comme pour LauncherInstalled.dat). Lecture seule ; les deux anciens fichiers restent lus (des PC ont encore l'ancien launcher).
+function installationsPath(opts) {
+  const o = opts || {};
+  const platform = o.platform || process.platform;
+  const env = o.env || process.env;
+  if (platform !== 'win32') return null;
+  const base = env.LOCALAPPDATA || env.LocalAppData || (env.USERPROFILE ? path.join(env.USERPROFILE, 'AppData', 'Local') : '');
+  return base ? path.join(base, 'com.epicgames.eglv2', 'installations.jsonl') : null;
+}
+
+const pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] != null && o[k] !== '') return o[k]; } return ''; };
+
+async function readInstallations(file) {
+  const out = { found: false, entries: [], warnings: [], lines: 0, skipped: [] };
+  if (!file) return out;
+  let text;
+  try {
+    text = await fsp.readFile(file, 'utf8');
+  } catch (e) {
+    if (e.code !== 'ENOENT') out.warnings.push('Epic : la liste installations.jsonl du nouveau launcher est illisible (' + e.code + ').');
+    return out;
+  }
+  out.found = true;
+  let bad = 0;
+  for (const raw of stripBom(text).split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    out.lines++;
+    let x;
+    try { x = JSON.parse(line); } catch (e) { bad++; continue; }
+    if (!x || typeof x !== 'object') continue;
+    const app = str(pick(x, 'artifactId', 'appName', 'AppName'));
+    const dir = str(pick(x, 'dir', 'installLocation', 'InstallLocation'));
+    if (!app && !dir) continue;                                   // ligne d'en-tête (version du format, etc.)
+    const complete = x.complete;
+    const parent = str(pick(x, 'parentInstallationId'));
+    const e = {
+      appName: app, installPath: dir,
+      namespace: str(pick(x, 'namespace', 'catalogNamespace')), catalogItemId: str(pick(x, 'itemId', 'catalogItemId')),
+      complete: complete === undefined ? true : complete !== false && complete !== 'false' && complete !== 0,
+      launchExecutable: str(pick(x, 'launchExecutable')), parent
+    };
+    if (!app) { out.skipped.push({ dir, reason: 'noid' }); continue; }
+    if (!e.complete) { out.skipped.push({ appName: app, installPath: dir, reason: 'incomplete' }); continue; }
+    if (parent) { out.skipped.push({ appName: app, installPath: dir, reason: 'dlc' }); continue; }   // extension : pointe vers le jeu de base
+    out.entries.push(e);
+  }
+  if (bad) out.warnings.push('Epic : ' + bad + ' ligne' + (bad > 1 ? 's' : '') + ' de installations.jsonl illisible' + (bad > 1 ? 's' : '') + '.');
+  return out;
+}
+
 // ---------- Ce que renvoie Legendary ----------
 
 const COVER_TYPES = ['DieselGameBoxTall', 'OfferImageTall', 'Thumbnail', 'DieselStoreFrontTall'];
@@ -542,7 +595,7 @@ function lastLines(text) {
 }
 
 module.exports = {
-  LOGIN_URL, LOGIN_USER_AGENT, manifestsDir, readInstalledFromLauncher, installedDatPath, readInstalledDat, launchUri,
+  LOGIN_URL, LOGIN_USER_AGENT, manifestsDir, readInstalledFromLauncher, installedDatPath, readInstalledDat, installationsPath, readInstallations, launchUri,
   parseOwned, parseStatus, pickImages, storeUrl, codeFromUrl, codeFromRedirectPage, createLegendary,
   parseInstalledJson, readInstalledFromLegendary, parseProgress, parseSizeLines, APP_NAME_RE
 };

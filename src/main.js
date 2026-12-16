@@ -15,6 +15,8 @@ const { PythonRuntime } = require('./core/pyruntime');
 const { ElectronUpdater } = require('./core/electronupdate');
 const epicCore = require('./core/epic');
 const disksCore = require('./core/disks');
+const diskscan = require('./core/diskscan');
+const linuxgames = require('./core/linuxgames');
 const { createEpicLogin } = require('./epic-login');
 const { createWebLogin } = require('./web-login');
 const gogCore = require('./core/gog');
@@ -26,6 +28,7 @@ const { defaultExec } = require('./core/exec');
 const { AppUpdater } = require('./core/appupdate');
 const { ExeUpdater } = require('./core/exeupdate');
 const autostart = require('./core/autostart');
+const stablelink = require('./core/stablelink');
 const desktopentry = require('./core/desktopentry');
 const updateSchedule = require('./core/updateschedule');
 const procwatch = require('./core/procwatch');
@@ -43,9 +46,40 @@ const nouveautes = require('./core/nouveautes');
 const savesCore = require('./core/saves/manager');
 const logtail = require('./core/logtail');
 const power = require('./core/power');
+const nextstart = require('./core/nextstart');
+const screensCore = require('./core/screens');
 
-// Redémarrage « puis mode console » : Windows rouvre Omni Gaming avec ce drapeau (voir core/power.js).
-const FORCE_CONSOLE = process.argv.includes(power.CONSOLE_FLAG);
+// Redémarrage « puis mode console (ou bureau) » : Windows (RunOnce) ou le démarrage automatique de Linux rouvre Omni Gaming avec un drapeau (voir core/power.js).
+// 0.40.3 : le mode du prochain démarrage peut aussi venir d'un petit fichier daté (core/nextstart.js), lu puis effacé à chaque lancement.
+let START_MODE = power.modeFromArgv(process.argv);   // '' | 'console' | 'bureau'
+let nextStartDir = '';
+// Mode demandé par le dernier arrêt (drapeau ou fichier daté) ; le fichier est effacé dans tous les cas.
+function takeNextStart(argv) {
+  const fromFlag = power.modeFromArgv(argv);
+  let fromFile = null;
+  try { fromFile = nextStartDir ? nextstart.take(nextStartDir, Date.now(), fs) : null; } catch (e) { fromFile = null; }
+  return fromFlag || (fromFile ? fromFile.mode : '');
+}
+// Linux : le fichier de démarrage « une seule fois » est retiré dès qu'Omni Gaming démarre (il a rempli son rôle).
+function removeOnceEntry() {
+  if (process.platform !== 'linux') return;
+  try {
+    const f = power.onceFilePath({ env: process.env, home: os.homedir() });
+    if (f && fs.existsSync(f)) { fs.unlinkSync(f); log('Prochain démarrage : fichier de démarrage unique retiré.'); }
+  } catch (e) { /* sans gravité */ }
+}
+// Mode console demandé par un redémarrage : Omni doit se montrer devant, quelques secondes (Windows peut le laisser derrière la session qui s'ouvre).
+function bringToFront() {
+  if (!win || win.isDestroyed()) return;
+  try {
+    win.show();
+    if (process.platform === 'win32') {
+      win.setAlwaysOnTop(true, 'screen-saver');
+      win.focus();
+      setTimeout(() => { try { if (win && !win.isDestroyed()) win.setAlwaysOnTop(false); } catch (e) { /* fenêtre fermée */ } }, 5000);
+    } else win.focus();   // Linux : au mieux (Wayland peut refuser de donner le focus)
+  } catch (e) { /* sans gravité */ }
+}
 
 const HELP_LINKS = [
   'https://steamcommunity.com/dev/apikey',
@@ -210,7 +244,16 @@ function waitForInstanceLock(maxMs) {
 }
 function bootInstance() {
   app.on('session-created', onSessionCreated);
-  app.on('second-instance', () => trayMode.showMainWindow());   // un second lancement rouvre la fenêtre, même réduite dans la zone de notification
+  app.on('second-instance', (_event, argv) => {
+    trayMode.showMainWindow();   // un second lancement rouvre la fenêtre, même réduite dans la zone de notification
+    // 0.40.3 : un lancement demandé par un redémarrage (--omni-console / --omni-bureau) met la fenêtre dans le mode choisi, même si Omni était déjà ouvert.
+    const mode = takeNextStart(argv);
+    log('Second lancement : mode ' + (mode || 'non demandé') + ' (demandé par le redémarrage : ' + (mode ? 'oui' : 'non') + ').');
+    if (mode && win && !win.isDestroyed()) {
+      try { win.webContents.send('uimode', { console: mode === 'console' }); } catch (e) { /* fenêtre en cours de chargement : le démarrage lira le fichier */ }
+      if (mode === 'console') bringToFront();
+    }
+  });
   app.whenReady().then(start).catch(e => {
     log('Démarrage impossible : ' + (e && e.stack ? e.stack : e));
     dialog.showErrorBox('Omni Gaming ne peut pas démarrer', String(e && e.message ? e.message : e));
@@ -366,6 +409,7 @@ async function start() {
   await fsp.mkdir(dataDir, { recursive: true });
   await fsp.mkdir(appDataDir, { recursive: true });
   logFile = path.join(dataDir, 'journal.txt');
+  nextStartDir = appDataDir;
   log('Démarrage — Electron ' + process.versions.electron + ', Node ' + process.versions.node);
   log('Données : ' + dataDir + ' (' + where.state + ')' + (where.message ? ' — ' + where.message : ''));
 
@@ -434,8 +478,13 @@ async function start() {
     onAppImageMoved: dest => {
       if (!dest || process.platform !== 'linux') return;
       try {
-        const r = desktopentry.apply(desktopentry.plan({ env: process.env, home: os.homedir(), appImage: dest, iconSource: path.join(__dirname, 'assets', 'icon.png') }), true, fs);
-        log('Mise à jour : raccourci du menu dirigé vers ' + path.basename(dest) + (r.linked && r.linked.length ? ' (' + r.linked.length + ' ancien(s) nom(s) redirigé(s))' : '') + '.');
+        const t = stablelink.execTarget(dest, { env: process.env, home: os.homedir() }, fs);
+        const r = desktopentry.apply(desktopentry.plan({ env: process.env, home: os.homedir(), appImage: dest, execPath: t.exec, iconSource: path.join(__dirname, 'assets', 'icon.png') }), true, fs);
+        log('Mise à jour : ' + (t.stable ? 'l\'adresse stable ' + t.link.link + ' vise maintenant ' : 'raccourci du menu dirigé vers ') + path.basename(dest) + (r.linked && r.linked.length ? ' (' + r.linked.length + ' ancien(s) nom(s) redirigé(s))' : '') + '.');
+        if (service && service.settings && service.settings.autoStartOs) {   // le démarrage automatique visait l'ancien nom de fichier (retour d'un testeur)
+          const a = autostart.apply(autostart.plan({ env: process.env, home: os.homedir(), appImage: t.exec }), true, fs);
+          if (a.changed) log('Mise à jour : démarrage automatique dirigé vers ' + path.basename(t.exec) + '.');
+        }
       } catch (e) { log('Mise à jour : raccourci du menu non mis à jour (' + (e && e.message ? e.message : e) + ').'); }
     },
     // Une petite notification du système, une seule fois par version : sans elle, personne ne saurait que la mise à jour attend la vraie fermeture.
@@ -456,6 +505,10 @@ async function start() {
     readInstalled: async () => {
       const r = await epicCore.readInstalledFromLauncher(epicCore.manifestsDir());
       try { r.dat = await epicCore.readInstalledDat(epicCore.installedDatPath()); } catch (e) { r.dat = { found: false, entries: [], warnings: [] }; }
+      // 0.40.3 : nouveau launcher d'Epic (installations.jsonl) + les chemins cherchés, pour la ligne « Détection Epic » du journal.
+      try { r.jsonl = await epicCore.readInstallations(epicCore.installationsPath()); } catch (e) { r.jsonl = { found: false, entries: [], warnings: [], lines: 0, skipped: [] }; }
+      if (r.jsonl && r.jsonl.warnings) r.warnings = (r.warnings || []).concat(r.jsonl.warnings);
+      r.paths = { manifests: epicCore.manifestsDir(), dat: epicCore.installedDatPath(), jsonl: epicCore.installationsPath() };
       return r;
     },
     toolReady: async () => (await tools.resolve('legendary')).ok,
@@ -629,6 +682,7 @@ async function start() {
   };
   gameWindow = gamewindow.createGameWindow({ getWin: () => win, enabled: () => (process.platform === 'win32' || process.platform === 'linux') && (!service || service.settings.minimizeOnLaunch !== false), keepVisible: onSecondaryScreen, afterFront: () => focusMain(), log });
   service = new Service({
+    version: app.getVersion(),
     enrichRateRetries: 12,   // Steam limite à environ 200 fiches par 5 minutes : on attend puis on reprend tout seul (jusqu'à 1 h)
     libraryFile: new JsonFile(path.join(dataDir, 'bibliotheque.json'), emptyLibrary),
     settingsFile: new JsonFile(path.join(dataDir, 'reglages.json'), () => ({})),
@@ -652,6 +706,21 @@ async function start() {
     webAccounts,
     launchers,
     disks: { list: () => disksCore.listDisks() },
+    // 0.40.3 (Linux) : jeux installés avec Heroic (natif, Flatpak) ou Lutris, en lecture seule (core/linuxgames.js)
+    linuxDetect: process.platform === 'linux' ? () => linuxgames.detect({
+      home: os.homedir(), env: process.env, exec: defaultExec,
+      exists: async p => { try { await fsp.access(p); return true; } catch (e) { return false; } },
+      readFile: f => fsp.readFile(f, 'utf8')
+    }) : null,
+    // 0.40.3 : recherche des jeux installés sur les disques (lecture seule ; voir core/diskscan.js)
+    diskFinder: {
+      fs: { readdir: (d, o) => fsp.readdir(d, o), readFile: (f) => fsp.readFile(f, 'utf8') },
+      roots: async ({ network, extra }) => {
+        let list = [];
+        try { list = await disksCore.listDisks(); } catch (e) { log('Recherche sur les disques : liste des disques illisible (' + e.message + ')'); }
+        return diskscan.pickRoots({ platform: process.platform, disks: list, network, extra, home: os.homedir(), exists: p => { try { return fs.existsSync(p); } catch (e) { return false; } } });
+      }
+    },
     // Lecture seule : le programme est-il en cours d'exécution ? (« tasklist » de Windows)
     isProcessRunning: name => procwatch.exeRunning(name, defaultExec),
     isPathRunning: dir => procwatch.pathRunning(dir, defaultExec),
@@ -857,7 +926,7 @@ function applyAutostart() {
   if (process.platform === 'linux') {   // 0.38 : Linux, un fichier .desktop dans ~/.config/autostart (voir core/autostart.js)
     try {
       const want = !!(service && service.settings && service.settings.autoStartOs);
-      const info = { env: process.env, home: os.homedir(), execPath: process.execPath, appPath: app.getAppPath(), isPackaged: app.isPackaged, appImage: process.env.APPIMAGE || '' };
+      const info = { env: process.env, home: os.homedir(), execPath: process.execPath, appPath: app.getAppPath(), isPackaged: app.isPackaged, appImage: want ? stableAppImage(process.env.APPIMAGE || '') : (process.env.APPIMAGE || '') };
       const plan = autostart.plan(info);
       const r = autostart.apply(want ? plan : Object.assign({}, plan, plan.file ? {} : autostart.fileOnly(info)), want, fs);
       log('Démarrage avec le système : ' + (want ? 'activé' : 'désactivé') + (r.changed ? ' (fichier ' + (want ? 'écrit' : 'retiré') + ').' : '.'));
@@ -876,6 +945,16 @@ function applyAutostart() {
   }
 }
 
+// 0.40.3 (Linux) : adresse STABLE de l'AppImage (lien ~/.local/share/omni-gaming/OmniGaming.AppImage). Le raccourci du menu et le démarrage automatique
+// visent ce lien : une mise à jour ne change que sa cible. Si le lien est impossible (dossier en lecture seule…), on vise le vrai fichier comme avant.
+function stableAppImage(appImage) {
+  if (process.platform !== 'linux' || !appImage) return appImage || '';
+  const t = stablelink.execTarget(appImage, { env: process.env, home: os.homedir() }, fs);
+  if (t.link.ok && t.link.changed) log('AppImage : adresse stable ' + t.link.link + ' → ' + path.basename(appImage) + '.');
+  else if (!t.link.ok) log('AppImage : adresse stable impossible (' + t.link.reason + ') : le raccourci vise directement ' + path.basename(appImage) + '.');
+  return t.exec;
+}
+
 // Linux, lancé depuis une AppImage (0.38) : raccourci « Omni Gaming » dans le menu des applications, avec le logo. C'est ce qui permet de l'épingler à la barre des tâches.
 // Réglage « menuEntry » (activé par défaut) ; décoché, on retire nos deux fichiers.
 function applyMenuEntry() {
@@ -885,10 +964,12 @@ function applyMenuEntry() {
     const info = { env: process.env, home: os.homedir(), appImage: process.env.APPIMAGE || '', iconSource: path.join(__dirname, 'assets', 'icon.png') };
     if (want) {
       if (!info.appImage) return;   // lancé autrement (dossier + demarrer.sh) : pas d'AppImage à viser
-      const r = desktopentry.apply(desktopentry.plan(info), true, fs);
+      const r = desktopentry.apply(desktopentry.plan(Object.assign({}, info, { execPath: stableAppImage(info.appImage) })), true, fs);
+      if (r.skipped) log('Menu des applications : raccourci géré par un outil AppImage, laissé tel quel.');
       if (r.changed) log('Menu des applications : raccourci Omni Gaming mis à jour (épinglable à la barre des tâches).');
     } else {
       const r = desktopentry.apply(desktopentry.paths(info) || {}, false, fs);
+      stablelink.remove(info, fs);
       if (r.changed) log('Menu des applications : raccourci Omni Gaming retiré.');
     }
   } catch (e) {
@@ -931,12 +1012,29 @@ function toWindowRect(r) {
 }
 
 function createWindow() {
-  uiMode = service.settings.consoleAutoStart || FORCE_CONSOLE ? 'console' : 'bureau';
+  // 0.40.3 : le mode demandé par le dernier arrêt passe avant le réglage « démarrer en mode console » (--omni-bureau ouvre le bureau même si ce réglage est actif).
+  const asked = takeNextStart(process.argv);
+  if (asked) START_MODE = asked;
+  removeOnceEntry();
+  log('Démarrage : mode demandé par le redémarrage : ' + (START_MODE ? START_MODE : 'non') + '.');
+  uiMode = START_MODE === 'bureau' ? 'bureau' : (service.settings.consoleAutoStart || START_MODE === 'console' ? 'console' : 'bureau');
   // 0.40.2 : les quatre thèmes réservés au mode console (Sombre / Clair PS5, Sombre / Clair Xbox Series) comptent quand on démarre directement en console.
   const consoleTheme = uiMode === 'console' ? palette.CONSOLE_THEMES.find(c => c.id === service.settings.consoleTheme) : null;
   const theme = consoleTheme ? consoleTheme.id : service.settings.theme;
   const place = restoredWindowPlace(uiMode);   // 0.38.2 : { bounds, maximized, display } ou null
-  const first = place ? place.display : currentDisplay();
+  // 0.40.3 : le mode console s'ouvre sur le dernier écran choisi (« Changer d'écran ») s'il est encore branché, sinon sur l'écran habituel.
+  let consoleAt = null;
+  if (uiMode === 'console') {
+    try {
+      const saved = service.settings.consoleScreen;
+      if (saved) {
+        const d = screensCore.match(saved, screen.getAllDisplays());
+        if (d) { consoleAt = { rect: screensCore.targetRect(d.bounds), display: displayInfo(d) }; log('Écran de la console : écran mémorisé retrouvé.'); }
+        else log('Écran de la console : l\'écran mémorisé n\'est plus branché, ouverture sur l\'écran habituel.');
+      }
+    } catch (e) { consoleAt = null; }
+  }
+  const first = place ? place.display : (consoleAt ? consoleAt.display : currentDisplay());
   uiZoom = scaleFor(first);
   const width = place ? place.bounds.width : Math.min(Math.round(1440 * uiZoom), first.work.width);
   const height = place ? place.bounds.height : Math.min(Math.round(900 * uiZoom), first.work.height);
@@ -956,10 +1054,15 @@ function createWindow() {
       webSecurity: true,
       autoplayPolicy: 'no-user-gesture-required'   // les petits sons du mode console doivent marcher à la manette, sans clic préalable
     }
-  }, place ? { x: place.bounds.x, y: place.bounds.y } : {}));
+  }, place ? { x: place.bounds.x, y: place.bounds.y } : (consoleAt ? { x: consoleAt.rect.x, y: consoleAt.rect.y } : {})));
   if (place) log('Fenêtre : dernière position reprise (' + place.bounds.width + '×' + place.bounds.height + ' en ' + place.bounds.x + ', ' + place.bounds.y + (place.maximized ? ', agrandie' : '') + ').');
   if (place && place.maximized) { try { win.maximize(); } catch (e) { /* tant pis : taille normale */ } }
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { win.show(); if (START_MODE === 'console') bringToFront(); });
+  // 0.40.3 : l'icône de la barre des tâches (et de la relance depuis la barre) est celle du programme, pas celle d'un ancien raccourci épinglé.
+  try {
+    const details = require('./core/wintaskbar').appDetails({ platform: process.platform, packaged: app.isPackaged, execPath: process.execPath });
+    if (details && typeof win.setAppDetails === 'function') win.setAppDetails(details);
+  } catch (e) { log('Icône de la barre des tâches : ' + (e && e.message ? e.message : e)); }
   for (const ev of ['move', 'resize', 'maximize', 'unmaximize']) win.on(ev, rememberWindowPlaceSoon);   // 0.38.2 : mémoire de la position
   win.webContents.on('did-finish-load', applyUiScale);
   win.webContents.on('did-finish-load', () => sendDisplay(true));
@@ -1009,7 +1112,7 @@ function registerIpc(dataDir, dataState) {
     }
   });
 
-  on('getState', () => Object.assign(service.getState(), { startConsole: FORCE_CONSOLE, scaleMethod: SCALE_METHOD, winFocused: windowFront(), displayHz: windowDisplayHz() }));
+  on('getState', () => Object.assign(service.getState(), { startConsole: START_MODE === 'console', startDesktop: START_MODE === 'bureau', scaleMethod: SCALE_METHOD, winFocused: windowFront(), displayHz: windowDisplayHz() }));
   on('saveSettings', async p => {
     const r = await service.saveSettings(p);
     if (p && typeof p === 'object' && p.autoStartOs !== undefined) applyAutostart();   // « Démarrer avec Windows »
@@ -1031,6 +1134,9 @@ function registerIpc(dataDir, dataState) {
   on('ensureStoreImages', id => service.ensureStoreImages(String(id)));
   on('installSize', id => service.installSize(String(id)));
   on('syncAll', () => service.syncAll());
+  on('detectionTest', () => service.detectionTest());
+  on('detectionReport', () => service.detectionReport());
+  on('diskSearchNow', () => service.diskSearchNow());
   on('storageOverview', () => service.storageOverview());
   on('systemInfo', () => service.systemInfo());
   // Mode console : plein écran + grande interface. Le retour au mode bureau quitte le plein écran.
@@ -1041,6 +1147,50 @@ function registerIpc(dataDir, dataState) {
     try { win.setFullScreen(on); } catch (e) { log('Plein écran : ' + e.message); }
     return { ok: true, console: on, zoom: applyUiScale() };
   });
+  // 0.40.3 : « Changer d'écran » (mode console). La liste suit les écrans branchés ; le déplacement quitte le plein écran, pose la fenêtre sur l'écran visé,
+  // puis repasse en plein écran (c'est la seule façon fiable sous Windows). Sous Wayland, Electron ne sait pas poser une fenêtre : on le dit (« unsupported »)
+  // et l'interface propose de passer par le mode bureau.
+  on('listScreens', () => {
+    try {
+      const all = screen.getAllDisplays();
+      const here = win && !win.isDestroyed() ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+      return { ok: true, screens: screensCore.describe(all, { hereId: here && here.id, primaryId: screen.getPrimaryDisplay().id }), wayland: screensCore.waylandLikely(process.platform, process.env), confirmSeconds: screensCore.CONFIRM_SECONDS };
+    } catch (e) { return { ok: false, screens: [], message: e && e.message ? e.message : String(e) }; }
+  });
+  on('moveToScreen', async (id) => {
+    if (!win || win.isDestroyed()) return { ok: false, message: 'Fenêtre indisponible.' };
+    const wait = (ev, ms) => new Promise(res => {
+      let done = false;
+      const f = () => { if (done) return; done = true; clearTimeout(t); res(true); };
+      const t = setTimeout(() => { if (done) return; done = true; try { win.removeListener(ev, f); } catch (e) { /* fermée */ } res(false); }, ms);
+      win.once(ev, f);
+    });
+    const pause = ms => new Promise(r => setTimeout(r, ms));
+    try {
+      const all = screen.getAllDisplays();
+      const target = all.find(d => d.id === Number(id));
+      if (!target) return { ok: false, message: 'Cet écran n\'est plus branché.' };
+      const hereId = () => screen.getDisplayMatching(win.getBounds()).id;
+      const before = hereId();
+      if (before === target.id) return { ok: true, same: true, previousId: before };
+      log('Changer d\'écran : de l\'écran ' + before + ' vers ' + target.id + ' (' + (screensCore.signature(target) || {}).width + '×' + (screensCore.signature(target) || {}).height + ').');
+      const wasFull = win.isFullScreen();
+      if (wasFull) { win.setFullScreen(false); await wait('leave-full-screen', 2000); await pause(120); }
+      win.setBounds(screensCore.targetRect(target.bounds));
+      await pause(250);
+      const moved = hereId() === target.id;
+      if (wasFull) { win.setFullScreen(true); await wait('enter-full-screen', 2000); await pause(120); }
+      const ok = moved && hereId() === target.id;
+      if (!ok) { log('Changer d\'écran : la fenêtre n\'a pas pu être déplacée (' + process.platform + (screensCore.waylandLikely(process.platform, process.env) ? ', Wayland' : '') + ').'); return { ok: false, unsupported: true, previousId: before, message: 'La fenêtre n\'a pas pu être déplacée sur cet écran.' }; }
+      if (service) service.saveSettings({ consoleScreen: screensCore.signature(target) }).catch(() => { /* on réessaiera au prochain déplacement */ });
+      applyUiScale(); sendDisplay(true);
+      return { ok: true, previousId: before };
+    } catch (e) {
+      log('Changer d\'écran : ' + (e && e.message ? e.message : e));
+      try { if (uiMode === 'console' && !win.isFullScreen()) win.setFullScreen(true); } catch (e2) { /* fenêtre fermée */ }
+      return { ok: false, message: 'Le déplacement a échoué : ' + (e && e.message ? e.message : e) };
+    }
+  });
   on('quitApp', () => { setTimeout(() => app.quit(), 50); return { ok: true }; });
   // « Le jeu est fermé » : quand Omni croit encore qu'un jeu tourne et que ce n'est plus vrai.
   on('forgetRunning', id => service.forgetRunning(typeof id === 'string' ? id : ''));
@@ -1049,20 +1199,35 @@ function registerIpc(dataDir, dataState) {
   // les sons mais l'interface ne bouge plus à l'écran.
   on('focusMain', () => { focusMain(); return { ok: true }; });
   // Éteindre / redémarrer l'ordinateur : l'interface a déjà demandé confirmation. Aucune ligne de commande n'est interprétée (fichier + arguments).
-  on('powerAction', async kind => {
+  on('powerAction', async (kind, startMode) => {
     if (typeof kind !== 'string') return { ok: false, message: 'Action inconnue.' };
-    const plan = power.powerCommand(kind, { platform: process.platform, execPath: process.execPath, appPath: app.getAppPath(), defaultApp: !!process.defaultApp });
+    const mode = power.START_MODES.includes(startMode) ? startMode : '';
+    const exe = process.platform === 'linux' && process.env.APPIMAGE ? stableAppImage(process.env.APPIMAGE) : '';
+    const plan = power.powerCommand(kind, { platform: process.platform, execPath: process.execPath, appPath: app.getAppPath(), defaultApp: !!process.defaultApp, isPackaged: app.isPackaged,
+      env: process.env, home: os.homedir(), appImage: exe, startMode: mode });
     if (!plan.ok) return plan;
+    const undo = () => {
+      try { if (plan.once && fs.existsSync(plan.once.file)) fs.unlinkSync(plan.once.file); } catch (e) { /* déjà parti */ }
+      try { nextstart.clear(nextStartDir, fs); } catch (e) { /* déjà parti */ }
+    };
+    if (mode) {
+      nextstart.write(nextStartDir, mode, Date.now(), fs);   // filet si le drapeau se perd
+      if (plan.once) {
+        try { fs.mkdirSync(plan.once.dir, { recursive: true }); fs.writeFileSync(plan.once.file, plan.once.content, { mode: 0o644 }); }
+        catch (e) { undo(); log('Alimentation : fichier de prochain démarrage impossible (' + (e && e.message ? e.message : e) + ').'); return { ok: false, message: 'Impossible de préparer le prochain démarrage (' + (e && e.message ? e.message : e) + '). Rien n\'a été modifié.' }; }
+      }
+    }
     for (const step of plan.steps) {
       const r = await defaultExec(step.file, step.args, { timeout: 15000 });
       if (r.code !== 0) {
         log('Alimentation : ' + step.file + ' a échoué (code ' + r.code + ').');
-        const undo = power.cancelRunOnce(process.platform);
-        if (kind === 'restartConsole' && undo) await defaultExec(undo.file, undo.args, { timeout: 8000 });
+        const un = power.cancelRunOnce(process.platform);
+        if (mode && un) await defaultExec(un.file, un.args, { timeout: 8000 });
+        undo();
         return { ok: false, message: 'La commande a échoué (code ' + r.code + '). Rien n\'a été modifié.' };
       }
     }
-    log('Alimentation : ' + kind + ' demandé.');
+    log('Alimentation : ' + kind + ' demandé' + (mode ? ' (prochain démarrage : mode ' + mode + ')' : '') + '.');
     return { ok: true };
   });
   on('copyText', t => {
@@ -1214,6 +1379,10 @@ function registerIpc(dataDir, dataState) {
       properties: ['openFile'],
       filters: [{ name: 'Programmes et raccourcis', extensions: ['exe', 'lnk', 'bat', 'cmd', 'sh', 'AppImage'] }, { name: 'Tous les fichiers', extensions: ['*'] }]
     });
+    return r.canceled || !r.filePaths[0] ? { ok: false, canceled: true } : { ok: true, path: r.filePaths[0] };
+  });
+  on('pickDiskFolder', async () => {
+    const r = await dialog.showOpenDialog(win, { title: 'Choisir un dossier qui contient des jeux', properties: ['openDirectory'] });
     return r.canceled || !r.filePaths[0] ? { ok: false, canceled: true } : { ok: true, path: r.filePaths[0] };
   });
   on('pickSteamDir', async () => {

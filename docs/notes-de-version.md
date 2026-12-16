@@ -1,3 +1,88 @@
+## Omni Gaming 0.40.3
+
+**Au programme : mieux voir les jeux installés · choisir le mode au prochain démarrage · changer d'écran en mode console.** Windows et Linux ont le même numéro de version. Aucun jeu et aucun réglage n'est touché.
+
+### Télécharger
+| Système | Fichier | Remarque |
+|---|---|---|
+| Windows 10 / 11 | `OmniGaming-0.40.3-installateur.exe` | Installateur (mise à jour automatique ensuite) |
+| Linux (CachyOS, Bazzite, Nobara, GLF-OS / NixOS…) | `OmniGaming-0.40.3-x86_64.AppImage` | Voir `linux/GUIDE-LINUX-NIXOS.txt` |
+
+Une copie d'Omni Gaming déjà installée trouve cette version toute seule (Options › Outils › « Vérifier les mises à jour »).
+
+### En bref
+- **Jeux installés** : recherche sur tous les disques, nouveau launcher Epic, `.exe` choisi à la main = « installé », Heroic et Lutris sous Linux, et un **rapport de détection** à copier-coller pour comprendre pourquoi un jeu manque.
+- **Mode console** : « Éteindre » et « Redémarrer » ouvrent **une seule fenêtre à deux grandes cartes** (mode console ou mode bureau au prochain démarrage). Barre d'aide du bas **cliquable** et nouvelle entrée **« Écran »** pour choisir l'écran du mode console.
+- **Succès Steam** : la clé API Steam (méthode officielle) est utilisée en premier.
+- **Windows** : icône de la barre des tâches mise à jour (nouveau logo). **Linux** : lien stable vers l'AppImage, pour que raccourci, démarrage automatique et épingle ne cassent plus à chaque mise à jour.
+
+### Jeux installés : mieux détectés
+Retours de testeurs : un jeu Epic (Tiny Tina's Wonderlands) restait « à installer », et un jeu dont on avait choisi l'`.exe` à la main ne s'ouvrait pas.
+- **Nouveau launcher Epic** : Omni Gaming lit aussi `%LOCALAPPDATA%\com.epicgames.eglv2\installations.jsonl` (en plus des anciennes fiches et de `LauncherInstalled.dat`). Les jeux déjà connus sous un autre identifiant du catalogue Epic gardent le leur : pas de doublon.
+- **`.exe` indiqué à la main = jeu installé** (jeux non-Steam). Le dossier du fichier devient le dossier d'installation, et le jeu **se lance avec ce fichier**. Si le fichier disparaît, le jeu repasse à « à installer » (et le journal le dit). La fiche écrit « Installé (chemin indiqué à la main) ».
+- **Recherche sur tous les disques** (Windows : chaque lettre de disque, y compris clés USB ; Linux : disques montés dans `/mnt`, `/media`, `/run/media`, vos propres points de montage, `~/Games`, `~/Jeux`). Elle passe **en dernier** à chaque synchronisation et ne fait que **rattraper** ce que les launchers n'ont pas montré. Elle reconnaît les petits fichiers que les launchers laissent dans le dossier d'un jeu : `.egstore` (Epic), `goggame-*.info` (GOG), `__Installer\installerdata.xml` (EA), `fuel.json` (Amazon), `steamapps\appmanifest_*.acf` (Steam), `XboxGames\<jeu>\Content\MicrosoftGame.config` (Xbox).
+  - **Lecture seule** : rien n'est écrit, déplacé, supprimé ni lancé ; aucune protection (DRM) n'est touchée.
+  - **Aucun jeu n'est ajouté sans toi** : un jeu trouvé mais absent de ta bibliothèque est seulement signalé dans le rapport.
+  - Garde-fous : profondeur limitée, uniquement dans les dossiers dont le nom évoque des jeux (`Games`, `Jeux`, `Epic Games`, `SteamLibrary`, `Program Files`…) ; jamais la corbeille, `System Volume Information`, `Windows`, `ProgramData`… ; liens et jonctions non suivis ; **20 secondes au plus par disque** (le rapport dit si un disque a été arrêté).
+  - **Options › Outils › « Détection des jeux installés »** : interrupteur « Chercher aussi sur les autres disques » (activé), « Inclure les disques réseau » (désactivé : lents, parfois éteints), liste de **dossiers à examiner en plus**, bouton **« Examiner les disques maintenant »**.
+- **Rapport de détection** (bouton « Tester la détection des jeux installés ») : launcher par launcher, ce qui a été lu, retenu, écarté (extension, installation incomplète, sans identifiant…) et pourquoi, puis **d'où vient chaque « installé »** (fiche Steam, nouveau launcher Epic, Legendary, lecture du launcher, disque, Heroic, Lutris, fichier indiqué à la main). Le bouton « Copier le rapport » remplace ton nom d'utilisateur du PC par `<utilisateur>` : tu peux le coller dans un message sans rien dévoiler.
+- **Sous Linux** : lecture de **Heroic** (natif `~/.config/heroic` et Flatpak) pour Epic (Legendary), GOG, Amazon (Nile) et les jeux ajoutés à la main, et de **Lutris** (`lutris -o -j`, natif puis Flatpak). Un jeu n'est retenu que si son dossier existe (un disque débranché ne donne pas un jeu « installé »). Un jeu vu par Heroic / Lutris se lance par **leur lien** (`heroic://launch…`, `lutris:rungameid/…`). Steam : les **deux** fichiers `libraryfolders.vdf` sont lus (`steamapps/` et `config/`), `XDG_CONFIG_HOME` et `XDG_DATA_HOME` sont respectés.
+
+### Mode console
+- **Éteindre / Redémarrer** : la même fenêtre, **deux grandes cartes** — « Mode console » et « Mode bureau » — pour choisir comment Omni Gaming s'ouvre **au prochain démarrage seulement** ; ton dernier choix est rappelé et la carte du dernier choix est présélectionnée (flèches, manette, souris ; « Annuler » ferme sans rien faire). La ligne « Redémarrer en mode console » disparaît du menu : c'est maintenant une carte de cette fenêtre.
+  - Windows : une valeur `RunOnce` (effacée par Windows après la prochaine ouverture de session) lance Omni Gaming avec `--omni-console` ou `--omni-bureau`, puis `shutdown.exe`.
+  - Linux : `systemctl poweroff` / `systemctl reboot` et un petit fichier de démarrage unique dans `~/.config/autostart/` (retiré dès qu'Omni démarre, ou tout de suite si l'extinction échoue).
+  - Dans les deux cas, un fichier daté (valable 3 jours) sert de filet si le drapeau se perd ; si Omni Gaming est déjà ouvert quand le drapeau arrive, la fenêtre prend le mode demandé. Le journal note « demandé par le redémarrage : oui / non ».
+- **Barre d'aide du bas cliquable** : A, B, X, Y, LB / RB, LT… réagissent à la souris, même quand on joue à la manette (LT / RT et LB / RB : la moitié gauche ou droite de l'indication). Les indications de stick (déplacement, défilement) ne sont pas cliquables.
+- **« Écran »** (menu du bas, seulement s'il y a au moins deux écrans) : liste (numéro, nom, résolution, fréquence, « Principal », « Intégré », « Ici »), clavier / manette / souris comme la fenêtre d'extinction. Après le déplacement : **« Garder cet écran ? »** avec retour automatique à l'écran d'avant au bout de **10 secondes**. L'écran choisi est retenu : Omni Gaming s'y ouvre en mode console. S'il n'est plus branché, Omni Gaming s'ouvre comme avant.
+  - Windows : sortie du plein écran, déplacement, retour en plein écran.
+  - **Linux / Wayland** : un programme ne peut pas déplacer sa fenêtre. Omni Gaming propose de **repasser en mode bureau**, de déplacer la fenêtre à la main, puis de revenir en mode console (ou de lancer Omni avec `OMNI_X11=1` pour que le déplacement marche tout seul).
+  - Pendant une partie, Omni Gaming reste affiché s'il est sur un écran secondaire (règle de la 0.38.2 : le jeu s'ouvre sur l'écran principal).
+
+### Succès Steam
+- Si une **clé API Steam** est renseignée (Options › Connexion › « Réglages avancés de Steam »), Omni Gaming l'utilise **d'abord** : c'est la méthode officielle de Steam (`ISteamUserStats/GetPlayerAchievements`). Si le profil est privé, ou si Steam refuse la clé, le message le dit clairement (et la clé n'apparaît jamais dans le journal). Sans clé, ou si elle ne donne rien, l'ancienne méthode (jeton de session, page de la communauté) sert de secours ; sans connexion ni clé, la fiche suggère d'ajouter une clé API.
+- Le « Test de lecture des succès » indique quelle méthode a été essayée.
+
+### Windows : icône et raccourcis
+- Omni Gaming dit à Windows, pour sa fenêtre, quelle **icône** et quelle **commande de relance** utiliser (identité `fr.omnigaming.app`, icône intégrée au programme) : la barre des tâches montre le nouveau logo même quand Windows garde en mémoire l'ancien. Omni Gaming ne vide **jamais** le cache d'icônes de Windows.
+- L'installateur **recrée toujours le raccourci du Bureau** (`createDesktopShortcut: always`).
+- Si une icône épinglée **avant** la mise à jour garde l'ancien logo : détache-la puis épingle-la à nouveau, une seule fois.
+
+### Linux : AppImage plus stable
+- **Lien stable** `~/.local/share/omni-gaming/OmniGaming.AppImage` (créé sans droits administrateur, remplacé « d'un coup » : il n'existe jamais un instant sans lien ; un vrai fichier du même nom n'est jamais écrasé). Le **raccourci du menu**, le **démarrage automatique** et l'**épingle** de la barre des tâches visent ce lien : une mise à jour ne fait que le rediriger vers la nouvelle version. Si ton épingle date d'avant la 0.40.3, épingle-la à nouveau **une seule fois**.
+- Le raccourci du menu n'est **pas réécrit** s'il porte des lignes `X-AppImage-…` (AppImageLauncher ou un outil du même genre y a touché) ; les écritures de fichiers de raccourci et de démarrage automatique sont **atomiques** (fichier provisoire puis renommage).
+- Le lien est retiré quand on décoche « Raccourci dans le menu des applications ».
+
+### Aide
+- Nouvelles questions fréquentes : clé API et succès, « Un jeu installé n'apparaît pas comme « installé » », « Le logo n'est pas à jour dans la barre des tâches de Windows ». La question sur le menu d'arrêt décrit la nouvelle fenêtre.
+- Pop-up « Nouveautés » mis à jour.
+
+### Mise à jour : ce qu'il faut savoir
+- Rien à faire pour tes jeux, tes réglages et tes sauvegardes.
+- **La première synchronisation après la mise à jour lance la nouvelle recherche sur les disques** (jusqu'à 20 s par disque). Elle se coupe dans Options › Outils.
+- Les jeux détectés avant la 0.40.3 n'ont pas d'« origine » notée : lance « Tester la détection » une fois, le rapport les range.
+- Linux : épingle à nouveau l'icône de la barre des tâches une fois (voir plus haut).
+
+### Ce qui n'a pas pu être vérifié (honnêtement)
+Pas de vrai Windows, de vrai Linux, de vrai Wayland, de vraie manette, de vrai redémarrage ni de vrais écrans multiples ici. Vérifié : plus de 1 100 tests automatiques (avec de faux disques, de faux dossiers personnels Heroic / Lutris / Steam et de faux écrans) et des essais dans un navigateur de test (fenêtres, clavier, souris, décompte de 10 secondes). **À essayer sur de vraies machines** :
+- Windows : icône de la barre des tâches après mise à jour ; raccourci du Bureau ; `RunOnce` après un vrai redémarrage ; déplacement vers un second écran (plein écran → déplacement → plein écran) ; recherche sur les disques avec un vrai disque secondaire.
+- Linux : fichier de démarrage unique après un vrai redémarrage (KDE Plasma / GLF-OS) ; lien stable et épingle ; Heroic natif et Flatpak ; Lutris ; disques montés ; « Écran » sous X11 et sous Wayland.
+- **Heroic** : le format de `legendaryConfig/legendary/installed.json` est confirmé par le code source de Heroic ; ceux de GOG, Amazon (Nile) et des jeux ajoutés à la main ne le sont pas : leur lecture est **tolérante** mais n'a jamais vu un vrai fichier. S'il manque un jeu, le rapport dit ce qui a été lu.
+- Succès Steam : la méthode « clé API » n'a pas été essayée sur un vrai profil Steam.
+
+### Choix faits, et ce qui n'est pas dans cette version
+- **Pas de Flatpak d'Omni Gaming** pour l'instant (« on fera le Flatpak plus tard ») : l'AppImage reste le format Linux, mises à jour par GitHub.
+- La méthode des succès Steam **par jeton, jeu par jeu**, est **gardée en secours** (la retirer aurait changé le comportement de tests existants) ; la clé API passe devant.
+- Pas de script NSIS personnalisé : seule l'option `createDesktopShortcut` change.
+- Pas de ligne « Prochain démarrage en mode … prévu · Annuler » dans les Options de la console (idée gardée pour plus tard).
+- Pas de lecture d'itch.io, ni de clignotement « identifier les écrans ».
+- « Changer d'écran » n'apparaît **qu'en mode console** et **qu'avec au moins deux écrans**.
+- Aucune modification des protections (DRM) : Omni Gaming lit des fichiers, il n'en modifie aucun.
+
+---
+
+# Historique des versions précédentes
+
 ## Omni Gaming 0.40.2
 
 Mot d'ordre : **les Options du mode console**. Windows et Linux ont le même numéro de version (0.40.2). Aucun jeu ni réglage n'est touché.

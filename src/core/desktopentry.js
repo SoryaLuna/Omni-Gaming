@@ -53,10 +53,10 @@ function historyOf(content) {
 }
 
 // Un chemin ne devient « ancien emplacement » que s'il est absolu, qu'il finit par « .AppImage » et qu'il n'est pas le fichier actuel.
-function cleanHistory(list, current) {
+function cleanHistory(list, current, also) {
   const out = [];
   for (const p of list) {
-    if (typeof p !== 'string' || !path.isAbsolute(p) || /[\r\n\0]/.test(p) || !/\.appimage$/i.test(p) || p === current || out.includes(p)) continue;
+    if (typeof p !== 'string' || !path.isAbsolute(p) || /[\r\n\0]/.test(p) || !/\.appimage$/i.test(p) || p === current || (also && p === also) || out.includes(p)) continue;
     out.push(p);
   }
   return out.slice(-MAX_HISTORY);
@@ -90,7 +90,9 @@ function plan(o) {
   if (!appImage || !path.isAbsolute(appImage)) return { ok: false, message: 'Pas lancé depuis un fichier AppImage : rien à ajouter au menu.' };
   const dir = path.join(base, 'applications');
   const iconFile = path.join(base, ICON_REL);
-  return { ok: true, dir, file: path.join(dir, DESKTOP_NAME), iconFile, iconDir: path.dirname(iconFile), appImage, content: entryText(appImage, iconFile), iconSource: o.iconSource || '' };
+  // 0.40.3 : « execPath » = adresse stable (lien ~/.local/share/omni-gaming/OmniGaming.AppImage) que le raccourci doit viser ; sinon le vrai fichier.
+  const exec = o.execPath && path.isAbsolute(String(o.execPath)) ? String(o.execPath) : appImage;
+  return { ok: true, dir, file: path.join(dir, DESKTOP_NAME), iconFile, iconDir: path.dirname(iconFile), appImage, exec, content: entryText(exec, iconFile), iconSource: o.iconSource || '' };
 }
 
 // Chemins seuls (pour retirer l'entrée, même quand on n'est pas lancé depuis une AppImage).
@@ -128,15 +130,31 @@ function apply(p, want, fsx) {
     }
   }
   // Anciens emplacements : ceux déjà notés + celui que visait l'ancien raccourci (s'il a changé).
-  const history = p.appImage ? cleanHistory(historyOf(old).concat(execPathOf(old)), p.appImage) : [];
-  const content = p.appImage ? entryText(p.appImage, p.iconFile, history) : p.content;
+  // 0.40.3 : un raccourci écrit par un outil d'AppImage (AppImageLauncher, appimaged : lignes « X-AppImage-… ») n'est jamais réécrit.
+  if (old && /^X-AppImage-/m.test(old)) return { changed, linked: [], skipped: 'géré par un outil AppImage' };
+  const exec = p.exec || p.appImage;
+  const history = p.appImage ? cleanHistory(historyOf(old).concat(execPathOf(old)), p.appImage, exec) : [];
+  const content = p.appImage ? entryText(exec, p.iconFile, history) : p.content;
   if (old !== content) {
     x.mkdirSync(p.dir, { recursive: true });
-    x.writeFileSync(p.file, content, { mode: 0o644 });
+    writeAtomic(x, p.file, content);
     changed = true;
   }
   const linked = p.appImage ? linkOldPaths(history, p.appImage, x) : [];
   return { changed, linked };
+}
+
+// 0.40.3 : écriture sous un nom provisoire puis renommage : un arrêt du PC en pleine écriture ne laisse jamais un raccourci à moitié écrit.
+function writeAtomic(x, file, data) {
+  if (typeof x.renameSync !== 'function') { x.writeFileSync(file, data, { mode: 0o644 }); return; }
+  const tmp = file + '.tmp-' + process.pid;
+  try {
+    x.writeFileSync(tmp, data, { mode: 0o644 });
+    x.renameSync(tmp, file);
+  } catch (e) {
+    try { x.unlinkSync(tmp); } catch (e2) { /* déjà parti */ }
+    x.writeFileSync(file, data, { mode: 0o644 });   // dernier recours : écriture directe
+  }
 }
 
 // Pour chaque ancien emplacement qui n'existe plus : un lien vers l'AppImage actuelle (un raccourci épinglé sur l'ancien nom continue de marcher).
@@ -162,4 +180,4 @@ function linkOldPaths(history, appImage, x) {
   return done;
 }
 
-module.exports = { APP_ID, DESKTOP_NAME, ICON_REL, HISTORY_KEY, dataHome, entryText, execPathOf, historyOf, cleanHistory, linkOldPaths, plan, paths, apply };
+module.exports = { writeAtomic, APP_ID, DESKTOP_NAME, ICON_REL, HISTORY_KEY, dataHome, entryText, execPathOf, historyOf, cleanHistory, linkOldPaths, plan, paths, apply };

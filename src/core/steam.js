@@ -67,17 +67,21 @@ async function findSteamDir(opts) {
 // Liste les bibliothèques Steam (Steam peut avoir plusieurs dossiers de jeux, sur plusieurs disques).
 async function readLibraryFolders(steamDir) {
   const libs = [steamDir];
-  try {
-    const text = await fsp.readFile(path.join(steamDir, 'steamapps', 'libraryfolders.vdf'), 'utf8');
-    const root = parseVdf(text);
-    const top = root.libraryfolders || root.LibraryFolders || root[Object.keys(root)[0]] || {};
-    for (const [key, val] of Object.entries(top)) {
-      if (!/^\d+$/.test(key)) continue;
-      const p = typeof val === 'string' ? val : (val && val.path);
-      if (p) libs.push(p);
+  // 0.40.3 : Steam tient la liste de ses bibliothèques à deux endroits (steamapps/libraryfolders.vdf, et config/libraryfolders.vdf plus récent, surtout sous Linux) :
+  // on lit les deux et on garde l'ensemble ; l'absence de l'un n'empêche pas de lire l'autre.
+  for (const rel of [['steamapps', 'libraryfolders.vdf'], ['config', 'libraryfolders.vdf']]) {
+    try {
+      const text = await fsp.readFile(path.join(steamDir, ...rel), 'utf8');
+      const root = parseVdf(text);
+      const top = root.libraryfolders || root.LibraryFolders || root[Object.keys(root)[0]] || {};
+      for (const [key, val] of Object.entries(top)) {
+        if (!/^\d+$/.test(key)) continue;
+        const p = typeof val === 'string' ? val : (val && val.path);
+        if (p) libs.push(p);
+      }
+    } catch (e) {
+      // fichier absent ou illisible : on garde ce qu'on a (au moins le dossier principal)
     }
-  } catch (e) {
-    // fichier absent ou illisible : on garde au moins le dossier principal
   }
   const seen = new Set();
   return libs.filter(p => {
@@ -482,17 +486,25 @@ async function fetchAchievementsProgress(opts) {
   return { byApp, asked: ids.length, got: Object.keys(byApp).length };
 }
 
+// 0.40.3 : « apiKey » = la clé API personnelle de l'utilisateur (méthode officielle de Steam, la seule qui donne la liste des succès d'un jeu).
+// Le secret (jeton ou clé) n'est jamais écrit : il est retiré de tout message d'erreur.
 async function fetchAchievementsViaToken(opts) {
-  const { accessToken, steamId, appid, fetchImpl, language } = opts;
-  if (!accessToken || !/^\d{17}$/.test(String(steamId || '')) || !/^\d+$/.test(String(appid || ''))) throw new Error('paramètres des succès incomplets');
-  const params = { access_token: accessToken, steamid: steamId, appid: String(appid), l: language || 'french', format: 'json' };
+  const { accessToken, apiKey, steamId, appid, fetchImpl, language } = opts;
+  const secret = apiKey || accessToken;
+  if (!secret || !/^\d{17}$/.test(String(steamId || '')) || !/^\d+$/.test(String(appid || ''))) throw new Error('paramètres des succès incomplets');
+  const params = Object.assign(apiKey ? { key: apiKey } : { access_token: accessToken }, { steamid: steamId, appid: String(appid), l: language || 'french', format: 'json' });
   const res = await fetchImpl('https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/?' + new URLSearchParams(params).toString());
   if (!res.ok) {
     // 400 = « Requested app has no stats » pour un jeu sans succès ; 401/403 = jeton refusé.
     // 0.38.1 : on lit aussi ce que Steam répond (sans le jeton) pour que le journal dise POURQUOI, au lieu d'un simple « HTTP 400 ».
     // Le jeton ne contient que des lettres, chiffres, « . », « - » et « _ » : il survit au nettoyage et est ensuite remplacé en entier.
-    const err = await describeApiRefusal(res, accessToken, 'les succès');
+    const err = await describeApiRefusal(res, secret, 'les succès');
     if (res.status === 400 && /no stats|no achievements|not have stats/i.test(err.said || '')) return { none: true };
+    if (apiKey) {
+      // Avec une clé : 403 « Profile is not public » = profil privé (la clé ne change rien) ; 401/403 sinon = clé refusée.
+      err.keyRefused = res.status === 401 || (res.status === 403 && !/not public|private/i.test(err.said || err.detail || ''));
+      err.privateProfile = /not public|private/i.test(err.said || err.detail || '');
+    }
     throw err;
   }
   const body = await res.json();
@@ -1262,7 +1274,9 @@ async function readDownloads(steamDir, cache) {
   return { items, libraries };
 }
 
-module.exports = { updatePending, tokenFromCookie, cookieTokens, describeToken, fetchAchievementsViaToken, fetchAchievementsProgress, preferCommunityTokens, describeApiRefusal, PROGRESS_BATCH,
+function fetchAchievementsViaKey(opts) { return fetchAchievementsViaToken(Object.assign({}, opts, { accessToken: undefined })); }
+
+module.exports = { fetchAchievementsViaKey, updatePending, tokenFromCookie, cookieTokens, describeToken, fetchAchievementsViaToken, fetchAchievementsProgress, preferCommunityTokens, describeApiRefusal, PROGRESS_BATCH,
   parseSteamAchievements,
   classifyStatsResponse, parseProfileName, fetchPersonaNames,
   parseStorageBytes, fetchStoreRequirements, readDownloads, downloadFromManifest,
