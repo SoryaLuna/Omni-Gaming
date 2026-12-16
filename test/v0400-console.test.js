@@ -45,19 +45,20 @@ test('0.40 console : le menu du bas a les huit entrées demandées + Activité, 
   const nav = [...con.slice(at, con.indexOf('];', at)).matchAll(/\['(\w+)', '([^']+)', '(\w+)'/g)].map(m => m[2]);
   assert.deepStrictEqual(nav, ['Accueil', 'Bibliothèque', 'Collections', 'Favoris', 'À quoi jouer ?', 'Social', 'Boutique', 'Options']);
   const tAt = con.indexOf('const tools = [');
-  const tools = [...con.slice(tAt, con.indexOf('];', tAt)).matchAll(/\['(\w+)', '([^']+)', '(\w+)'/g)].map(m => m[2]);
-  assert.deepStrictEqual(tools, ['Activité', 'Manette', 'Son']);
+  const tools = [...con.slice(tAt, con.indexOf('].concat(', tAt)).matchAll(/\['(\w+)', '([^']+)', '(\w+)'/g)].map(m => m[2]);
+  assert.deepStrictEqual(tools, ['Activité', 'Manette', 'Son']);   // 0.40.3 : + « Écran » seulement quand 2 écrans ou plus sont branchés (voir v0403-ecrans.test.js)
   assert.match(con, /const powerItem = \['power', 'Arrêt', 'power'/);
   // chaque icône existe
   for (const ic of ['home', 'grid', 'layers', 'star', 'dice', 'users', 'shop', 'cog', 'bell', 'pad', 'volume', 'power', 'restart', 'exit']) assert.match(app, new RegExp('\\n\\s+' + ic + ": '"), 'icône ' + ic);
 });
 
-test('0.40 console : la liste « Arrêt » : cinq actions, dans l\'ordre demandé ; éteindre / redémarrer demandent une confirmation', () => {
+test('0.40.3 console : la liste « Arrêt » : quatre actions (le redémarrage en mode console est devenu un choix de la même fenêtre) ; éteindre / redémarrer ouvrent la fenêtre à deux cartes', () => {
   const at = con.indexOf('const power = [');
   const labels = [...con.slice(at, con.indexOf('];', at)).matchAll(/\['([\w-]+)', '([^']+)'/g)].map(m => m[2]);
-  assert.deepStrictEqual(labels, ['Éteindre le système', 'Redémarrer le système', 'Redémarrer en mode console', 'Quitter le mode console', 'Quitter Omni']);
-  for (const kind of ['shutdown', 'restart', 'restartConsole']) assert.match(con, new RegExp("ask\\([^\\n]*runPower\\('" + kind + "'\\)"), 'confirmation avant ' + kind);
-  assert.match(con, /call\('powerAction', kind\)/);
+  assert.deepStrictEqual(labels, ['Éteindre le système', 'Redémarrer le système', 'Quitter le mode console', 'Quitter Omni']);
+  for (const kind of ['shutdown', 'restart']) assert.match(con, new RegExp("askPowerMode\\('" + kind + "'\\)"), 'fenêtre de choix pour ' + kind);
+  assert.ok(!/restartConsole|restartc/.test(con), 'plus de ligne « Redémarrer en mode console » : c\'est une carte de la fenêtre');
+  assert.match(con, /call\('powerAction', kind, startMode \|\| ''\)/);
   assert.match(con, /label: 'Quitter', confirm: true, run: \(\) => call\('quitApp'\)/, 'Quitter Omni demande confirmation');
   assert.match(con, /run: \(\) => \{ closeGuide\(true\); A\.setConsole\(false\); \}/, 'Quitter le mode console');
   // la commande système elle-même est inchangée (côté programme)
@@ -101,7 +102,7 @@ test('0.40 console : dock.css est chargé après console.css et avant ps5.css ; 
   const css = read('src/renderer/dock.css');
   const sels = selectors(css);
   assert.ok(sels.length > 40);
-  const ok = s => /^(#c-guide|\.g-scrim|\.cc-|html\.console[.: ]|html\.a11y-calm (\.g-scrim|\.cc-)|\.c-backbar$|\.c-backbtn$|\.c-bartitle$|\.c-barhint$)/.test(s);
+  const ok = s => /^(#c-guide|\.g-scrim|\.cc-|html\.console[.: ]|html\.a11y-calm (\.g-scrim|\.cc-)|\.c-backbar$|\.c-backbtn$|\.c-bartitle$|\.c-barhint$|\.pw-|\.sc-|\.modal\.pw-wide$)/.test(s);   // 0.40.3 : « pw- » = fenêtre Éteindre / Redémarrer, « sc- » = fenêtre Changer d'écran (créées par console.js seulement)
   const bad = sels.filter(s => !ok(s));
   assert.deepStrictEqual(bad, [], 'sélecteurs non réservés : ' + bad.join(' | '));
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)/, 'animations réduites');

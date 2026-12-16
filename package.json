@@ -1,7 +1,7 @@
 {
   "name": "omni-gaming",
   "productName": "Omni Gaming",
-  "version": "0.40.2",
+  "version": "0.40.3",
   "description": "Omni Gaming : tous mes jeux de tous mes launchers au même endroit",
   "main": "src/main.js",
   "desktopName": "omni-gaming.desktop",
@@ -67,7 +67,7 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
+      "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
       "shortcutName": "Omni Gaming",
       "artifactName": "OmniGaming-${version}-installateur.${ext}",

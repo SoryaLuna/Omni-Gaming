@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 0.40.2
+﻿﻿OMNI GAMING – version 0.40.3
 ============================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -8,6 +8,58 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+
+
+NOUVEAUTÉS DE LA 0.40.3
+-----------------------
+Mot d'ordre : mieux voir les jeux installés, choisir au redémarrage, changer
+d'écran. Windows et Linux : même numéro de version. Aucun jeu et aucun réglage
+n'est touché.
+- Jeux installés : un jeu installé n'apparaît pas comme « installé » ? Omni
+  Gaming cherche maintenant aussi sur tes autres disques (Options > Outils >
+  « Détection des jeux installés »), lit le nouveau launcher Epic, et considère
+  comme « installé » un jeu dont tu as choisi le fichier .exe à la main. Sous
+  Linux, il lit aussi Heroic (natif ou Flatpak) et Lutris, et les deux fichiers
+  de bibliothèques de Steam. Lecture seule : rien n'est écrit, déplacé ni
+  lancé, et aucun jeu n'est ajouté sans toi (un jeu trouvé mais absent de ta
+  bibliothèque est seulement signalé dans le rapport).
+- Le bouton « Tester la détection des jeux installés » affiche un rapport :
+  ce qui a été lu, retenu, écarté, et d'où vient chaque « installé ». Tu peux le
+  copier et me l'envoyer : ton nom d'utilisateur du PC y est remplacé par
+  « <utilisateur> ». « Examiner les disques maintenant » ne fait que la
+  recherche sur les disques. Les disques réseau sont ignorés (un interrupteur
+  les inclut) et tu peux ajouter un dossier à examiner.
+- Mode console : « Éteindre » et « Redémarrer » ouvrent la même fenêtre, avec
+  deux grandes cartes : au prochain démarrage, Omni Gaming s'ouvre en mode
+  console ou en mode bureau (ton dernier choix est rappelé). Ça ne vaut que pour
+  le prochain démarrage. La ligne « Redémarrer en mode console » disparaît du
+  menu : c'est maintenant une carte de cette fenêtre. Windows et Linux.
+- Mode console : la barre d'aide du bas est cliquable à la souris (A, B, X, Y,
+  LB / RB…), même quand tu joues à la manette. Nouvelle entrée « Écran » dans le
+  menu du bas (seulement si tu as au moins deux écrans) : tu choisis l'écran du
+  mode console, avec « Garder cet écran ? » et un retour automatique à l'écran
+  d'avant au bout de 10 secondes. Omni Gaming s'ouvre ensuite sur cet écran.
+  Sous Linux avec Wayland, une fenêtre ne peut pas être déplacée par un
+  programme : Omni Gaming te propose de repasser en mode bureau, de déplacer la
+  fenêtre à la main, puis de revenir en mode console.
+- Succès Steam : si tu as mis ta clé API Steam (Options > Connexion > Réglages
+  avancés de Steam), Omni Gaming l'utilise d'abord (méthode officielle, plus fiable) ; l'ancienne méthode reste
+  en secours. Le test de lecture dit clairement si ton profil est privé.
+- Windows : l'icône d'Omni Gaming dans la barre des tâches est celle du nouveau
+  logo (Omni Gaming dit à Windows quelle icône utiliser ; il ne vide jamais le
+  cache d'icônes), et l'installateur recrée le raccourci du Bureau. Si
+  l'ancien logo reste sur une icône épinglée : détache-la puis épingle-la à
+  nouveau, une seule fois.
+- Linux : Omni Gaming range un lien stable vers l'AppImage
+  (~/.local/share/omni-gaming/OmniGaming.AppImage). Le raccourci du menu, le
+  démarrage automatique et l'épingle de la barre des tâches visent ce lien, qui
+  suit chaque mise à jour : ils ne cassent plus quand le nom du fichier change
+  (si ton épingle date d'avant la 0.40.3, épingle-la à nouveau une seule fois).
+- Pas essayé sur un vrai Windows, un vrai Linux (ni Wayland), un vrai
+  redémarrage ni plusieurs vrais écrans : navigateur de test, faux dossiers et
+  tests automatiques seulement. Dis-moi ce qui ne va pas.
+- Pas fait (volontairement) : le paquet Flatpak d'Omni Gaming, que nous ferons
+  plus tard.
 
 
 NOUVEAUTÉS DE LA 0.40.2

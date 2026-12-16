@@ -23,16 +23,17 @@ const { JsonFile } = require('../src/core/store');
 
 // ---------- version et documents ----------
 
-test('0.40.2 version : package.json, « Nouveautés », notes de version, LISEZ-MOI et guide Linux au même numéro', () => {
-  assert.strictEqual(pkg.version, '0.40.2');
+test('0.40.x version : package.json, « Nouveautés », notes de version, LISEZ-MOI et guide Linux au même numéro', () => {
+  assert.match(pkg.version, /^0\.40\.\d+$/);
+  const V = pkg.version, Vre = V.replace(/\./g, '\\.');
   const list = NOTES.NOTES || NOTES.notes || NOTES;
   const first = Array.isArray(list) ? list[0] : null;
-  assert.ok(first && first.version === '0.40.2' && first.items.length >= 5, 'première entrée = la version du programme');
-  assert.match(read('docs/notes-de-version.md'), /^## Omni Gaming 0\.40\.2\r?\n/);
+  assert.ok(first && first.version === V && first.items.length >= 5, 'première entrée = la version du programme');
+  assert.match(read('docs/notes-de-version.md'), new RegExp('^## Omni Gaming ' + Vre + '\\r?\\n'));
   const lisez = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'), 'utf8');
-  assert.ok(lisez.includes('OMNI GAMING – version 0.40.2') && lisez.includes('NOUVEAUTÉS DE LA 0.40.2'));
+  assert.ok(lisez.includes('OMNI GAMING – version ' + V) && lisez.includes('NOUVEAUTÉS DE LA ' + V) && lisez.includes('NOUVEAUTÉS DE LA 0.40.2'));
   const guide = read('linux/GUIDE-LINUX-NIXOS.txt');
-  assert.ok(guide.startsWith('OMNI GAMING 0.40.2') && guide.includes('OmniGaming-0.40.2-x86_64.AppImage') && guide.includes('NOUVEAUTÉS DE LA 0.40.2'));
+  assert.ok(guide.startsWith('OMNI GAMING ' + V) && guide.includes('OmniGaming-' + V + '-x86_64.AppImage') && guide.includes('NOUVEAUTÉS DE LA ' + V));
 });
 
 test('0.40.2 documents : LISEZ-MOI garde son double BOM et ses fins de ligne CRLF ; le guide Linux reste en LF', () => {
