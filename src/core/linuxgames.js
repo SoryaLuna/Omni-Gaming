@@ -1,5 +1,9 @@
 'use strict';
 // 0.40.3 : jeux installés avec Heroic et Lutris sous Linux (lecture seule). Rien n'est écrit ni modifié dans ces programmes.
+// 1.1     : + Faugus Launcher (games.json), et Lutris reconnaît aussi Battle.net, Epic (egs) et itch.io.
+//
+//   Faugus  : ~/.local/share/faugus-launcher/games.json (anciennes versions : ~/.config/faugus-launcher/games.json), ou la même chose dans
+//             ~/.var/app/io.github.Faugus.faugus-launcher/{data,config}/faugus-launcher/ (Flatpak). Un jeu = { gameid, title, path (le .exe), prefix… }.
 //
 //   Heroic  : natif (~/.config/heroic) et Flatpak (~/.var/app/com.heroicgameslauncher.hgl/config/heroic).
 //             Epic (Legendary)  legendaryConfig/legendary/installed.json   (format confirmé dans le code de Heroic)
@@ -15,9 +19,10 @@ const { sameGameLoose, normalizeTitle } = require('./normalize');
 
 const HEROIC_FLATPAK = 'com.heroicgameslauncher.hgl';
 const LUTRIS_FLATPAK = 'net.lutris.Lutris';
+const FAUGUS_FLATPAK = 'io.github.Faugus.faugus-launcher';
 
 const RUNNER_LAUNCHER = { legendary: 'Epic', gog: 'GOG', nile: 'Amazon' };
-const SERVICE_LAUNCHER = { epic: 'Epic', gog: 'GOG', amazon: 'Amazon', ubisoft: 'Ubisoft', uplay: 'Ubisoft', ea_app: 'EA', origin: 'EA' };
+const SERVICE_LAUNCHER = { epic: 'Epic', egs: 'Epic', gog: 'GOG', amazon: 'Amazon', ubisoft: 'Ubisoft', uplay: 'Ubisoft', ea_app: 'EA', origin: 'EA', battlenet: 'Battle.net', itchio: 'itch.io' };
 
 const clip = (t, n) => String(t == null ? '' : t).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, n || 200);
 const abs = p => typeof p === 'string' && p.startsWith('/') && p.length < 1024 && !/[\u0000-\u001f]/.test(p);
@@ -184,11 +189,66 @@ async function readLutris(o) {
   return res;
 }
 
+// ---------- Faugus Launcher (1.1) ----------
+const GAMEID_OK = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}$/;
+
+function faugusDirs(home, env) {
+  const flat = path.join(home, '.var', 'app', FAUGUS_FLATPAK);
+  return [
+    { kind: 'natif', dir: path.join(xdgData(home, env), 'faugus-launcher') },
+    { kind: 'natif (ancien emplacement)', dir: path.join(xdgConfig(home, env), 'faugus-launcher') },
+    { kind: 'flatpak', dir: path.join(flat, 'data', 'faugus-launcher') },
+    { kind: 'flatpak (ancien emplacement)', dir: path.join(flat, 'config', 'faugus-launcher') }
+  ];
+}
+
+// games.json : un tableau de jeux (ou un objet dont les clés sont les identifiants).
+function parseFaugus(data) {
+  const out = [];
+  for (const [key, e] of entriesOf(data, ['games'])) {
+    if (!e || typeof e !== 'object') continue;
+    const title = clip(e.title || e.name || '', 200);
+    const exe = e.path || e.exe || '';
+    if (!title || !abs(exe)) continue;
+    const gameid = clip(e.gameid || e.id || (key && typeof key === 'string' ? key : ''), 80);
+    out.push({ via: 'faugus', gameid: GAMEID_OK.test(gameid) ? gameid : '', title, installPath: path.posix.dirname(exe), executable: exe });
+  }
+  return out;
+}
+
+async function readFaugus(o) {
+  const res = { found: false, games: [], lines: [], warnings: [] };
+  const seen = new Set();
+  for (const { kind, dir } of faugusDirs(o.home, o.env)) {
+    const file = path.join(dir, 'games.json');
+    let text = null;
+    try { text = await o.readFile(file); } catch (e) { continue; }
+    res.found = true;
+    res.lines.push('Faugus Launcher (' + kind + ') : ' + file);
+    const data = jsonOf(text);
+    if (data === undefined) { res.warnings.push('Faugus : ' + file + ' illisible (fichier abîmé ?).'); continue; }
+    const list = parseFaugus(data);
+    let kept = 0;
+    for (const g of list) {
+      const k = (g.gameid || '') + '|' + g.title;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      if (!(await o.exists(g.executable))) { res.lines.push('  ' + g.title + ' — fichier introuvable (' + g.executable + '), écarté'); continue; }
+      if (!g.gameid) res.lines.push('  ' + g.title + ' — pas d\'identifiant dans games.json (ancienne version de Faugus ?) : reconnu, mais je ne sais pas le lancer');
+      res.games.push(g);
+      kept++;
+    }
+    res.lines.push('  Faugus : ' + list.length + ' jeu(x), ' + kept + ' retenu(s)');
+  }
+  if (!res.found) res.lines.push('Faugus Launcher : aucun fichier games.json trouvé (non installé, ou aucun jeu ajouté).');
+  return res;
+}
+
 // Relie un jeu vu par Heroic / Lutris à une source de la bibliothèque. Jamais une source Steam (Steam ne peut pas lancer une copie de Heroic ou de Lutris).
 function match(g, library) {
   const games = (library && library.games) || [];
-  const launcher = g.via === 'heroic' ? RUNNER_LAUNCHER[g.runner] : (SERVICE_LAUNCHER[String(g.service || '').toLowerCase()] || '');
-  const id = g.via === 'heroic' ? g.appName : g.serviceId;
+  const launcher = g.via === 'heroic' ? RUNNER_LAUNCHER[g.runner] : g.via === 'faugus' ? '' : (SERVICE_LAUNCHER[String(g.service || '').toLowerCase()] || '');
+  const id = g.via === 'heroic' ? g.appName : g.via === 'faugus' ? '' : g.serviceId;
   const byId = () => {
     if (!launcher || !id) return null;
     for (const gm of games) for (const s of gm.sources) if (s.launcher === launcher && String(s.externalId) === String(id)) return { game: gm, src: s, how: 'identifiant' };
@@ -212,6 +272,8 @@ function launchLink(g) {
     return 'heroic://launch?appName=' + encodeURIComponent(g.appName) + '&runner=' + g.runner;
   }
   if (g.via === 'lutris' && Number.isInteger(g.id) && g.id > 0) return 'lutris:rungameid/' + g.id;
+  // Faugus n'a pas de lien : « faugus:run/<identifiant> » est un repère interne à Omni Gaming (jamais confié au système), lu par library.launchCommand.
+  if (g.via === 'faugus' && GAMEID_OK.test(g.gameid || '')) return 'faugus:run/' + g.gameid;
   return '';
 }
 
@@ -219,7 +281,8 @@ async function detect(o) {
   const x = Object.assign({ env: {}, exists: async () => false, readFile: async () => { throw new Error('indisponible'); } }, o);
   const heroic = await readHeroic(x);
   const lutris = await readLutris(x);
-  return { heroic, lutris, lines: [].concat(heroic.lines, lutris.lines), warnings: [].concat(heroic.warnings, lutris.warnings), games: [].concat(heroic.games, lutris.games) };
+  const faugus = await readFaugus(x);
+  return { heroic, lutris, faugus, lines: [].concat(heroic.lines, lutris.lines, faugus.lines), warnings: [].concat(heroic.warnings, lutris.warnings, faugus.warnings), games: [].concat(heroic.games, lutris.games, faugus.games) };
 }
 
-module.exports = { HEROIC_FLATPAK, LUTRIS_FLATPAK, heroicDirs, xdgConfig, xdgData, parseLegendary, parseGog, parseNile, parseSideload, parseLutris, readHeroic, readLutris, match, launchLink, detect };
+module.exports = { HEROIC_FLATPAK, LUTRIS_FLATPAK, FAUGUS_FLATPAK, heroicDirs, faugusDirs, xdgConfig, xdgData, parseLegendary, parseGog, parseNile, parseSideload, parseLutris, parseFaugus, readHeroic, readLutris, readFaugus, match, launchLink, detect };

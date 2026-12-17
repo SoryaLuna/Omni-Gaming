@@ -17,6 +17,7 @@ const WHY = {
   'disk-search': 'trouvé en cherchant sur les disques',
   'heroic': 'lu dans Heroic',
   'lutris': 'lu dans Lutris',
+  'faugus': 'lu dans Faugus Launcher',
   'manual': 'fichier indiqué à la main',
   'steam-linux': 'fiche appmanifest de Steam'
 };

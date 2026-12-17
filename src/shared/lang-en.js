@@ -2380,6 +2380,24 @@
     "Quitter Omni Gaming": "Quit Omni Gaming",
     "Il continue en arrière-plan (Discord, synchronisations). Clique sur son icône près de l'horloge pour le rouvrir ; clic droit > Quitter pour le fermer pour de bon.": "It keeps running in the background (Discord, syncs). Click its icon near the clock to reopen it; right-click > Quit to close it for good.",
     // ----- web-login.js
-    "Adresse de connexion invalide.": "Invalid sign-in address."
+    "Adresse de connexion invalide.": "Invalid sign-in address.",
+    // ----- 1.1 (Linux : Heroic, Faugus ; Panorama)
+    "Omni Gaming 1.1 : Heroic, Faugus et Lutris sous Linux, Panorama": "Omni Gaming 1.1: Heroic, Faugus and Lutris on Linux, Panorama",
+    "Linux : « Installer » un jeu GOG, Epic ou Amazon ouvre maintenant Heroic sur ce jeu, au lieu de chercher les launchers officiels (qui n'existent pas sous Linux). Heroic te demande de confirmer l'installation ; il faut être connecté à la boutique dans Heroic. Pas encore essayé avec un vrai Heroic.": "Linux: “Install” on a GOG, Epic or Amazon game now opens Heroic on that game, instead of looking for the official launchers (which don't exist on Linux). Heroic asks you to confirm the installation; you need to be signed in to the store in Heroic. Not tried with a real Heroic yet.",
+    "Linux : les jeux EA, Battle.net… installés avec Faugus Launcher (natif ou Flatpak) sont reconnus après une synchronisation et se lancent avec « Jouer », au bureau comme en mode console. Omni Gaming ne fait que lire la liste de Faugus. Pas encore essayé avec un vrai Faugus.": "Linux: EA, Battle.net… games installed with Faugus Launcher (native or Flatpak) are recognized after a sync and start with “Play”, on desktop and in console mode. Omni Gaming only reads Faugus's list. Not tried with a real Faugus yet.",
+    "Linux : Lutris est aussi reconnu pour Battle.net, Epic et itch.io, et le bouton « Jouer » apparaît pour un jeu vu par Heroic, Lutris ou Faugus même quand le launcher d'origine n'a pas de lien de lancement (EA, Battle.net).": "Linux: Lutris is now also recognized for Battle.net, Epic and itch.io, and the “Play” button appears for a game seen by Heroic, Lutris or Faugus even when its original launcher has no launch link (EA, Battle.net).",
+    "Panorama (Windows et Linux) : en revenant de la fiche d'un jeu, la liste de gauche reste au même endroit au lieu de remonter tout en haut.": "Panorama (Windows and Linux): when you come back from a game's page, the list on the left stays where it was instead of jumping back to the top.",
+    "Heroic, Lutris et Faugus (Linux)": "Heroic, Lutris and Faugus (Linux)",
+    "La détection de Heroic, de Lutris et de Faugus a échoué (détails dans journal.txt).": "Detecting Heroic, Lutris and Faugus failed (details in journal.txt).",
+    "Heroic / Lutris / Faugus : {} jeu(x) installé(s) retrouvé(s) ({}).": "Heroic / Lutris / Faugus: {} installed game(s) found ({}).",
+    "Je n'ai pas l'identifiant de « {} » pour Heroic. Ouvre Heroic et cherche le jeu dans ta bibliothèque {}.": "I don't have the ID of “{}” for Heroic. Open Heroic and look for the game in your {} library.",
+    "Heroic est introuvable sur cet ordinateur. Installe-le (Flatpak ou paquet de ta distribution), puis reclique.": "Heroic can't be found on this computer. Install it (Flatpak or your distribution's package), then click again.",
+    "Demande envoyée à Heroic. S'il ne s'ouvre pas, il n'est pas installé : installe-le (Flatpak ou paquet de ta distribution), puis reclique.": "Request sent to Heroic. If it doesn't open, it isn't installed: install it (Flatpak or your distribution's package), then click again.",
+    "Heroic n'a pas pu s'ouvrir : {}": "Heroic couldn't open: {}",
+    "Heroic s'ouvre : lance la mise à jour de « {} » depuis sa fiche.": "Heroic is opening: start the update of “{}” from its page.",
+    "Heroic s'ouvre : confirme l'installation de « {} » (connecte-toi à {} dans Heroic si besoin).": "Heroic is opening: confirm the installation of “{}” (sign in to {} in Heroic if needed).",
+    "L'identifiant Faugus de ce jeu n'est pas valide : ouvre Faugus Launcher pour le lancer.": "This game's Faugus ID isn't valid: open Faugus Launcher to start it.",
+    "Faugus Launcher est introuvable sur cet ordinateur : ouvre-le toi-même pour lancer « {} ».": "Faugus Launcher can't be found on this computer: open it yourself to start “{}”.",
+    "Linux : « Mettre à jour » ouvre aussi Heroic pour GOG, Epic et Amazon ; si Heroic, Faugus ou Lutris est introuvable, un message te le dit. Rien ne change sous Windows ni pour les jeux Steam.": "Linux: “Update” also opens Heroic for GOG, Epic and Amazon; if Heroic, Faugus or Lutris can't be found, a message tells you. Nothing changes on Windows or for Steam games."
   };
 });

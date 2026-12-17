@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 1.0.0
+﻿﻿OMNI GAMING – version 1.1.0
 ===========================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -9,6 +9,37 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
 
+
+NOUVEAUTÉS DE LA 1.1.0
+----------------------
+Mot d'ordre : un petit correctif pour Linux (Heroic, Faugus Launcher, Lutris) et
+une correction du mode Panorama. Windows et Linux : même numéro de version. Aucun
+jeu et aucun réglage n'est touché.
+- Linux, Heroic : « Installer » sur un jeu GOG, Epic ou Amazon ouvre maintenant
+  Heroic sur ce jeu, au lieu de chercher les launchers officiels (Epic, GOG
+  Galaxy, Amazon Games), qui n'existent pas sous Linux. Heroic te demande
+  lui-même de confirmer l'installation : il faut juste être connecté à la
+  boutique dans Heroic. « Mettre à jour » ouvre aussi Heroic. Si Heroic est
+  introuvable, un message te le dit.
+- Linux, Faugus Launcher : les jeux (EA, Battle.net…) que tu as ajoutés dans
+  Faugus Launcher (natif ou Flatpak) sont reconnus après une synchronisation :
+  ils passent à « installé » et se lancent avec le bouton « Jouer », au bureau
+  comme en mode console. Omni Gaming ne fait que LIRE la liste de Faugus
+  (games.json) : il ne modifie rien chez lui. Le jeu doit avoir le même titre
+  dans Faugus et dans ta bibliothèque. Pour jouer, il lance « faugus-launcher
+  --game <identifiant du jeu> ».
+- Linux, Lutris : Battle.net, Epic et itch.io installés avec Lutris sont aussi
+  reconnus. Le bouton « Jouer » existe maintenant pour un jeu vu par Heroic,
+  Lutris ou Faugus, même quand son launcher d'origine (EA, Battle.net) n'a pas
+  de lien de lancement. Options > Outils > « Tester la détection » indique
+  d'où vient chaque jeu (« lu dans Faugus Launcher »…).
+- Panorama (Windows et Linux) : quand tu ouvres la fiche d'un jeu puis que tu
+  reviens à la bibliothèque, la liste de gauche reste au même endroit au lieu de
+  remonter tout en haut.
+- PAS ESSAYÉ pour de vrai : je n'ai ni Heroic, ni Faugus, ni Lutris ici. Les
+  liens et les commandes viennent de leur code source. Surtout « faugus-launcher
+  --game » : si « Jouer » ne fait rien, envoie-moi journal.txt (Options > Aide) et
+  dis-moi comment Faugus est installé (paquet, Flatpak, AppImage).
 
 NOUVEAUTÉS DE LA 1.0.0
 ----------------------

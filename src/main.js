@@ -19,6 +19,7 @@ const epicCore = require('./core/epic');
 const disksCore = require('./core/disks');
 const diskscan = require('./core/diskscan');
 const linuxgames = require('./core/linuxgames');
+const linuxapps = require('./core/linuxapps');
 const { createEpicLogin } = require('./epic-login');
 const { createWebLogin } = require('./web-login');
 const gogCore = require('./core/gog');
@@ -371,7 +372,7 @@ function isAllowedExternal(uri) {
   }
 }
 
-function spawnDetached(exe, args, cwd) {
+function spawnDetached(exe, args, cwd, env) {
   if (/\.(lnk|url)$/i.test(exe)) {
     return shell.openPath(exe).then(err => { if (err) throw new Error(err); });
   }
@@ -383,7 +384,7 @@ function spawnDetached(exe, args, cwd) {
     file = b.file; fileArgs = b.args; extra = b.options;
   }
   return new Promise((resolve, reject) => {
-    const child = spawn(file, fileArgs, Object.assign({ cwd, detached: true, stdio: 'ignore', windowsHide: false }, extra));
+    const child = spawn(file, fileArgs, Object.assign({ cwd, detached: true, stdio: 'ignore', windowsHide: false }, env ? { env } : {}, extra));   // 1.1 : « env » = environnement propre (Heroic, Faugus ; voir core/linuxapps.js)
     child.once('error', reject);
     child.once('spawn', () => { child.unref(); resolve(); });
   });
@@ -747,6 +748,8 @@ async function start() {
       exists: async p => { try { await fsp.access(p); return true; } catch (e) { return false; } },
       readFile: f => fsp.readFile(f, 'utf8')
     }) : null,
+    // 1.1 (Linux) : retrouver Heroic et Faugus Launcher pour les ouvrir depuis Omni Gaming (core/linuxapps.js)
+    linuxApps: process.platform === 'linux' ? { find: name => linuxapps.find(name, { home: os.homedir(), env: process.env, exists: async p => { try { await fsp.access(p); return true; } catch (e) { return false; } } }) } : null,
     // 0.40.3 : recherche des jeux installés sur les disques (lecture seule ; voir core/diskscan.js)
     diskFinder: {
       fs: { readdir: (d, o) => fsp.readdir(d, o), readFile: (f) => fsp.readFile(f, 'utf8') },

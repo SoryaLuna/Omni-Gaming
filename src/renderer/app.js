@@ -460,7 +460,9 @@
   // ---------- Règles simples sur les sources ----------
 
   const steamId = (src) => src.launcher === 'Steam' && /^\d+$/.test(src.externalId || '');
-  const canLaunch = (src) => !!(src.installed && (steamId(src) || src.exe || src.launchUri || src.legendaryApp));
+  // 1.1 : un jeu vu par Heroic, Lutris ou Faugus (Linux) se lance par leur lien, même quand le launcher d'origine (EA, Battle.net…) n'a pas de lien de lancement.
+  const viaLinuxLauncher = (src) => !!src.altLaunchUri && (src.detectedBy === 'heroic' || src.detectedBy === 'lutris' || src.detectedBy === 'faugus');
+  const canLaunch = (src) => !!(src.installed && (steamId(src) || src.exe || src.launchUri || src.legendaryApp || viaLinuxLauncher(src)));
   const canInstall = (src) => (steamId(src) || !!src.installUri || src.launcher === 'EA') && !src.installed;
   const canUninstall = (src) => !!src.installed && (steamId(src) || src.launcher === 'Epic');
 
@@ -761,7 +763,12 @@
     leavePage();
     if (isShopView(S.view) && view !== S.view) leaveShops();
     // Bibliothèque : la page défile (la barre de filtres reste collée en haut) ; on retient où on en était pour y revenir depuis une fiche.
-    if (S.view === 'library') S.libScrollTop = window.scrollY;
+    if (S.view === 'library') {
+      S.libScrollTop = window.scrollY;
+      // 1.1 : dans le Panorama (style Studio), la liste de gauche défile toute seule : on retient aussi sa position pour y revenir depuis une fiche.
+      const pl = document.querySelector('#grid.md-list');
+      S.libListScroll = pl ? pl.scrollTop : 0;
+    }
     if (S.fmenu) { S.fmenu = null; S.fmenuQ = ''; }
     if (S.moreIO) { S.moreIO.disconnect(); S.moreIO = null; }   // le défilement continu ne concerne que la grille affichée
     RECYCLERS.forEach(r => r.stop());
@@ -788,6 +795,10 @@
     else renderSoon(view);
     window.scrollTo(0, 0);
     if (backToLibrary && S.libScrollTop > 0) window.scrollTo(0, S.libScrollTop);
+    if (backToLibrary && S.libListScroll > 0) {
+      const pl = document.querySelector('#grid.md-list');
+      if (pl) pl.scrollTop = S.libListScroll;
+    }
     if (!opts || !opts.silent) main.focus({ preventScroll: true });
   }
 
@@ -3486,7 +3497,7 @@
   const DETECT_WHY = {
     'steam-manifest': 'fiche de Steam', 'epic-item': 'fiche du launcher Epic', 'epic-item-ignored': 'fiche du launcher Epic', 'epic-dat': 'liste LauncherInstalled.dat',
     'epic-jsonl': 'nouveau launcher Epic', 'legendary': 'Legendary', 'launcher-scan': 'lecture du launcher', 'disk-search': 'recherche sur les disques',
-    'heroic': 'Heroic', 'lutris': 'Lutris', 'manual': 'fichier indiqué à la main', 'steam-linux': 'fiche de Steam'
+    'heroic': 'Heroic', 'lutris': 'Lutris', 'faugus': 'Faugus Launcher', 'manual': 'fichier indiqué à la main', 'steam-linux': 'fiche de Steam'
   };
 
   function sourceRow(g, src, i) {

@@ -14,6 +14,7 @@ const diskscan = require('./diskscan');
 const i18n = require('../shared/i18n');          // 1.0 : langues (français, English United States)
 const onboardingCore = require('./onboarding');   // 1.0 : écran de bienvenue (quand il s'affiche, jusqu'où l'utilisateur en est)
 const linuxgames = require('./linuxgames');
+const linuxapps = require('./linuxapps');
 const gogCore = require('./gog');
 const amazonCore = require('./amazon');
 const itchCore = require('./itch');               // 1.0 : itch.io (clé API personnelle + jeux installés par l'application itch)
@@ -148,7 +149,8 @@ class Service {
     this.epic = deps.epic || null;
     this.epicCache = null;
     this.disks = deps.disks || null; // { list: async () => [disques] } : voir core/disks.js
-    this.linuxDetect = deps.linuxDetect || null; // 0.40.3 : async () => résultat de linuxgames.detect() (Heroic, Lutris ; Linux seulement)
+    this.linuxDetect = deps.linuxDetect || null; // 0.40.3 : async () => résultat de linuxgames.detect() (Heroic, Lutris, Faugus ; Linux seulement)
+    this.linuxApps = deps.linuxApps || null; // 1.1 : { find: async (nom) => { kind, file, args, env } | null } : retrouve Heroic et Faugus (core/linuxapps.js ; Linux seulement)
     this.diskFinder = deps.diskFinder || null; // 0.40.3 : { roots: async ({ network, extra }) => [{ path, label }], fs: { readdir, readFile }, now? } : recherche des jeux sur les disques (core/diskscan.js)
     this.isProcessRunning = deps.isProcessRunning || null; // async (nom.exe) => booléen ; lecture seule
     this.isPathRunning = deps.isPathRunning || null;       // async (dossier) => booléen : un programme de ce dossier tourne-t-il ? lecture seule
@@ -807,7 +809,7 @@ class Service {
         await this._step('Amazon Games', () => this._syncAmazon()),
         await this._step('itch.io', () => this._syncItch()),
         await this._step('EA, Ubisoft, Rockstar…', () => this._syncWeb(), { selfReport: true }),
-        await this._step('Heroic et Lutris (Linux)', () => this._syncLinuxLaunchers()),
+        await this._step('Heroic, Lutris et Faugus (Linux)', () => this._syncLinuxLaunchers()),
         await this._step('Recherche sur les disques', () => this._syncDiskSearch())
       ];
       await this._verifyManualInstalls();
@@ -1924,8 +1926,8 @@ class Service {
     return { ok: true, added: 0, warnings, message: 'Disques : ' + rescued.length + ' jeu(x) installé(s) retrouvé(s) (' + names + ').' };
   }
 
-  // 0.40.3 (Linux) : jeux installés avec Heroic (natif ou Flatpak) ou Lutris. Lecture seule ; passe après les autres launchers pour ne rattraper que ce qu'ils n'ont pas vu.
-  // Un jeu retrouvé est lancé par le lien de Heroic (heroic://launch…) ou de Lutris (lutris:rungameid/…). Un jeu qui n'est pas dans la bibliothèque est seulement signalé.
+  // 0.40.3 (Linux) : jeux installés avec Heroic (natif ou Flatpak) ou Lutris ; 1.1 : et Faugus Launcher. Lecture seule ; passe après les autres launchers pour ne rattraper que ce qu'ils n'ont pas vu.
+  // Un jeu retrouvé est lancé par le lien de Heroic (heroic://launch…) ou de Lutris (lutris:rungameid/…), ou par « faugus-launcher --game … ». Un jeu qui n'est pas dans la bibliothèque est seulement signalé.
   async _syncLinuxLaunchers() {
     const warnings = [];
     this.detect = this.detect || {};
@@ -1933,25 +1935,28 @@ class Service {
     let r;
     try { r = await this.linuxDetect(); }
     catch (e) {
-      this.log('Détection Heroic / Lutris : ' + (e && e.message ? e.message : e));
-      this.detect.linux = { at: new Date().toISOString(), lines: ['La détection de Heroic et de Lutris a échoué (détails dans journal.txt).'], notInLibrary: [], marked: [] };
+      this.log('Détection Heroic / Lutris / Faugus : ' + (e && e.message ? e.message : e));
+      this.detect.linux = { at: new Date().toISOString(), lines: ['La détection de Heroic, de Lutris et de Faugus a échoué (détails dans journal.txt).'], notInLibrary: [], marked: [] };
       return { ok: false, skipped: true, warnings };
     }
     const L = this.library;
     const marked = [];
     const notInLibrary = [];
+    const touched = new Set();   // 1.1 : un jeu vu par plusieurs programmes garde le premier (Heroic, puis Lutris, puis Faugus)
     for (const g of r.games || []) {
       const m = linuxgames.match(g, L);
-      const where = g.via === 'heroic' ? 'Heroic' : 'Lutris';
+      const where = g.via === 'heroic' ? 'Heroic' : g.via === 'faugus' ? 'Faugus' : 'Lutris';
       if (!m) { notInLibrary.push({ title: g.title || g.appName || '?', launcher: where, path: g.installPath || '' }); continue; }
       const src = m.src;
       const link = linuxgames.launchLink(g);
-      if (src.installed && src.detectedBy !== 'heroic' && src.detectedBy !== 'lutris') continue;   // déjà connu par le launcher lui-même : on ne change rien
+      if (touched.has(src)) continue;
+      if (src.installed && src.detectedBy !== 'heroic' && src.detectedBy !== 'lutris' && src.detectedBy !== 'faugus') continue;   // déjà connu par le launcher lui-même : on ne change rien
+      touched.add(src);
       const was = src.installed;
       src.installed = true;
       if (!src.installPath && g.installPath) src.installPath = g.installPath;
       src.detectedBy = g.via;
-      if (link) src.altLaunchUri = link;
+      if (link) src.altLaunchUri = link; else delete src.altLaunchUri;
       if (!was) { marked.push({ title: m.game.title, launcher: src.launcher, via: where }); this.log('Détection Linux : « ' + m.game.title + ' » (' + src.launcher + ') trouvé dans ' + where + ' (' + m.how + ').'); }
     }
     this.detect.linux = { at: new Date().toISOString(), lines: (r.lines || []).slice(0, 80), warnings: (r.warnings || []).slice(0, 10), notInLibrary: notInLibrary.slice(0, 100), marked };
@@ -1959,7 +1964,7 @@ class Service {
     if (marked.length || r.games.length) await this.persist();
     if (!marked.length) return { ok: false, skipped: true, warnings };
     const names = marked.slice(0, 3).map(x => '« ' + x.title + ' »').join(', ') + (marked.length > 3 ? ' et ' + (marked.length - 3) + ' autre(s)' : '');
-    return { ok: true, added: 0, warnings, message: 'Heroic / Lutris : ' + marked.length + ' jeu(x) installé(s) retrouvé(s) (' + names + ').' };
+    return { ok: true, added: 0, warnings, message: 'Heroic / Lutris / Faugus : ' + marked.length + ' jeu(x) installé(s) retrouvé(s) (' + names + ').' };
   }
 
   // « Examiner maintenant » (Options › Outils) : lance seulement la recherche sur les disques, même si le réglage est coupé, et renvoie le rapport.
@@ -2521,10 +2526,44 @@ class Service {
 
   // ---------- Lancer / installer / boutique ----------
 
+  // 1.1 (Linux) : un programme de Linux (Heroic, Faugus) lancé avec une liste d'arguments, jamais par un shell.
+  // Renvoie true si le programme a été trouvé et lancé ; false s'il est introuvable.
+  async _runLinuxApp(name, extraArgs) {
+    let found = null;
+    try { found = this.linuxApps ? await this.linuxApps.find(name) : null; } catch (e) { this.log(linuxapps.APPS[name].label + ' : recherche du programme impossible (' + (e && e.message ? e.message : e) + ').'); }
+    if (!found) return false;
+    await this.spawnDetached(found.file, found.args.concat(extraArgs || []), undefined, found.env);
+    return true;
+  }
+
+  // 1.1 (Linux) : « Installer » / « Mettre à jour » un jeu GOG, Epic ou Amazon = ouvrir Heroic (les launchers officiels n'existent pas sous Linux).
+  // Heroic propose lui-même d'installer le jeu quand il ne l'est pas (il faut être connecté à la boutique dans Heroic).
+  async _launchViaHeroic(g, src, mode) {
+    const link = mode === 'install' ? linuxapps.heroicLink(src) : '';
+    if (mode === 'install' && !link) return { ok: false, message: 'Je n\'ai pas l\'identifiant de « ' + g.title + ' » pour Heroic. Ouvre Heroic et cherche le jeu dans ta bibliothèque ' + src.launcher + '.' };
+    try {
+      if (!(await this._runLinuxApp('heroic', link ? [link] : []))) {
+        if (!link) return { ok: false, message: 'Heroic est introuvable sur cet ordinateur. Installe-le (Flatpak ou paquet de ta distribution), puis reclique.' };
+        await this.openExternal(link);   // dernier recours : le système cherche lui-même le programme qui gère les liens « heroic:// »
+        this.log('Heroic : programme introuvable, lien envoyé au système (' + src.launcher + ').');
+        return { ok: true, message: 'Demande envoyée à Heroic. S\'il ne s\'ouvre pas, il n\'est pas installé : installe-le (Flatpak ou paquet de ta distribution), puis reclique.' };
+      }
+    } catch (e) {
+      return { ok: false, message: 'Heroic n\'a pas pu s\'ouvrir : ' + (e && e.message ? e.message : e) };
+    }
+    return { ok: true, message: mode === 'update'
+      ? 'Heroic s\'ouvre : lance la mise à jour de « ' + g.title + ' » depuis sa fiche.'
+      : 'Heroic s\'ouvre : confirme l\'installation de « ' + g.title + ' » (connecte-toi à ' + src.launcher + ' dans Heroic si besoin).' };
+  }
+
   async launch(id, index, mode) {
     const g = this.library.games.find(x => x.id === id);
     const src = g && g.sources[index];
     if (!src) return { ok: false, message: 'Jeu introuvable.' };
+    if (this.platform === 'linux' && this.linuxApps && (mode === 'install' || mode === 'update') && linuxapps.viaHeroic(src.launcher)
+        && !(mode === 'install' && src.installed) && !(mode === 'update' && !src.installed)) {
+      return this._launchViaHeroic(g, src, mode);
+    }
     const cmd = lib.launchCommand(src, mode);
     if (!cmd) {
       return { ok: false, message: mode === 'update'
@@ -2543,6 +2582,10 @@ class Service {
           return { ok: true, message: src.launcher + ' démarre : l\'installation lui sera demandée toute seule dès qu\'il est prêt (après sa « Recherche de mises à jour »). Si rien ne se passe, reclique sur « Installer ».' };
         }
         await this.openExternal(cmd.uri);
+      } else if (cmd.type === 'faugus') {
+        const args = linuxapps.faugusArgs(cmd.gameid);
+        if (!args.length) return { ok: false, message: 'L\'identifiant Faugus de ce jeu n\'est pas valide : ouvre Faugus Launcher pour le lancer.' };
+        if (!(await this._runLinuxApp('faugus', args))) return { ok: false, message: 'Faugus Launcher est introuvable sur cet ordinateur : ouvre-le toi-même pour lancer « ' + g.title + ' ».' };
       } else if (cmd.type === 'legendary') {
         if (!this.epic || !this.epic.legendary || !this.epic.legendary.launch) return { ok: false, message: 'Le lancement par Legendary n\'est pas disponible ici.' };
         const r = await this.epic.legendary.launch(cmd.app);

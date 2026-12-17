@@ -290,6 +290,11 @@ function launchCommand(src, mode) {
   // Jeu Epic installé par Omni Gaming (via Legendary) : le launcher Epic ne le connaît pas, même si le jeu
   // garde son lien de lancement du launcher (la synchronisation l'enregistre pour tous les jeux possédés).
   if (src.launcher === 'Epic' && src.legendaryApp && src.installed) return { type: 'legendary', app: src.legendaryApp };
+  // 1.1 (Linux) : un jeu vu par Faugus Launcher se lance par « faugus-launcher --game <identifiant> » (voir service.launch) ; « faugus:run/… » est un repère interne, jamais ouvert comme lien.
+  if (src.installed && src.detectedBy === 'faugus' && typeof src.altLaunchUri === 'string') {
+    const f = /^faugus:run\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,79})$/.exec(src.altLaunchUri);
+    if (f) return { type: 'faugus', gameid: f[1] };
+  }
   // 0.40.3 (Linux) : un jeu vu par Heroic ou par Lutris se lance par leur lien (« heroic://launch… », « lutris:rungameid/… »), pas par le launcher d'origine.
   if (src.installed && src.altLaunchUri && (src.detectedBy === 'heroic' || src.detectedBy === 'lutris')
       && /^(?:heroic:\/\/launch\?appName=[A-Za-z0-9_.%:-]{1,200}&runner=(?:legendary|gog|nile|sideload)|lutris:rungameid\/\d{1,9})$/.test(src.altLaunchUri)) {

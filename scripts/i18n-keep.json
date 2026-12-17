@@ -62,7 +62,8 @@
    ", {} accès refusé(s)",
    "  Trouvé sur le disque mais pas dans ta bibliothèque : {} ({}, {})",
    "JEUX INSTALLÉS ET ORIGINE DE L'INFORMATION",
-   "  Aucun."
+   "  Aucun.",
+   "lu dans Faugus Launcher"
   ],
   "core/diskscan.js": [
    "system volume information",
@@ -117,7 +118,15 @@
    "  commande « {} » ({}) : pas de réponse{}",
    "Lutris : réponse illisible ({}).",
    "  {} — dossier introuvable ({}), écarté",
-   "  Lutris ({}) : {} jeu(x) installé(s) dans Lutris, {} retenu(s)"
+   "  Lutris ({}) : {} jeu(x) installé(s) dans Lutris, {} retenu(s)",
+   "natif (ancien emplacement)",
+   "flatpak (ancien emplacement)",
+   "Faugus Launcher ({}) : {}",
+   "Faugus : {} illisible (fichier abîmé ?).",
+   "  {} — fichier introuvable ({}), écarté",
+   "  {} — pas d'identifiant dans games.json (ancienne version de Faugus ?) : reconnu, mais je ne sais pas le lancer",
+   "  Faugus : {} jeu(x), {} retenu(s)",
+   "Faugus Launcher : aucun fichier games.json trouvé (non installé, ou aucun jeu ajouté)."
   ],
   "core/logtail.js": [
    "«e-mail»",
@@ -506,6 +515,10 @@
    "page non chargée : {} ({})",
    "page illisible : {}",
    "ouverture impossible : {}"
+  ],
+  "core/linuxapps.js": [
+   "io.github.Faugus.faugus-launcher",
+   "Faugus Launcher"
   ]
  }
 }

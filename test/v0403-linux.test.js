@@ -180,7 +180,7 @@ test('branchements : preload, main (linuxDetect, Linux seulement), étape de syn
   const main = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
   assert.match(main, /linuxDetect: process\.platform === 'linux'/);
   const svc = fs.readFileSync(path.join(root, 'core', 'service.js'), 'utf8');
-  assert.ok(svc.indexOf("_step('Heroic et Lutris (Linux)'") > svc.indexOf("_step('EA, Ubisoft, Rockstar…'") && svc.indexOf("_step('Heroic et Lutris (Linux)'") < svc.indexOf("_step('Recherche sur les disques'"));
+  assert.ok(svc.indexOf("_step('Heroic, Lutris et Faugus (Linux)'") > svc.indexOf("_step('EA, Ubisoft, Rockstar…'") && svc.indexOf("_step('Heroic, Lutris et Faugus (Linux)'") < svc.indexOf("_step('Recherche sur les disques'"));
   const src = fs.readFileSync(path.join(root, 'core', 'linuxgames.js'), 'utf8').replace(/\/\/.*$/gm, '');
   assert.ok(!/writeFile|appendFile|unlink|\.rename|rmdir|\.rm\(|mkdir|copyFile|spawn|child_process/.test(src), 'lecture seule');
 });

@@ -80,6 +80,8 @@ CachyOS et basées sur Arch, Bazzite, Nobara et basées sur Fedora, GLF-OS et ba
 Il se met à jour tout seul comme la version Windows, et se laisse épingler à la barre des tâches avec son logo. Quelques fonctions Windows n'existent pas
 sous Linux (détection locale d'EA app, Ubisoft Connect, Battle.net et Xbox) : la liste complète est dans le guide.
 
+Sous Linux, « Installer » sur un jeu GOG, Epic ou Amazon ouvre **Heroic**, et les jeux EA, Battle.net… installés avec **Faugus Launcher**, **Lutris** ou Heroic sont reconnus et se lancent avec « Jouer » (lecture seule : Omni Gaming ne modifie rien chez eux).
+
 ## Signaler un problème
 
 Ouvre une « Issue » sur GitHub et joins le journal : dans Omni Gaming, page *Système*, le bouton « Voir le journal » (ou « Copier le diagnostic »).

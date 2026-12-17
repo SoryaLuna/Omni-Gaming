@@ -2,6 +2,50 @@
 
 Ce fichier garde le détail de chaque version (le texte court affiché sur la page GitHub d'une version est dans `notes-de-version.md`).
 
+## Omni Gaming 1.1.0 (détail complet)
+
+**Au programme : Heroic pour installer sous Linux · Faugus Launcher et Lutris pour EA et Battle.net · Panorama qui garde sa place.** Petit correctif de la 1.0.0. Windows et Linux ont le même numéro de version. Aucun jeu et aucun réglage n'est touché.
+
+### Télécharger
+| Système | Fichier | Remarque |
+|---|---|---|
+| Windows 10 / 11 | `OmniGaming-1.1.0-installateur.exe` | Installateur (mise à jour automatique ensuite) |
+| Linux (AppImage) | `OmniGaming-1.1.0-x86_64.AppImage` | Fabriquée par GitHub avec la version Windows |
+
+### Linux : « Installer » ouvre Heroic
+- Avant : « Installer » sur un jeu GOG, Epic ou Amazon envoyait le lien du launcher officiel (`goggalaxy://`, `com.epicgames.launcher://`, `amazon-games://`). Ces programmes n'existent pas sous Linux : rien ne s'ouvrait.
+- Maintenant : Omni Gaming ouvre Heroic avec `heroic://launch?appName=<identifiant>&runner=<legendary|gog|nile>`. D'après le code de Heroic, ce lien lance le jeu s'il est installé et, sinon, propose de l'installer. Il n'existe pas de lien « installer » à part chez Heroic.
+- Heroic est cherché dans le `PATH` et les dossiers habituels (`/usr/bin`, `/run/current-system/sw/bin` pour NixOS, `~/.nix-profile/bin`, `~/.local/bin`…), puis en Flatpak (`flatpak run com.heroicgameslauncher.hgl`). S'il est introuvable, le lien est confié au système ; si rien ne répond, un message explique d'installer Heroic.
+- **Mettre à jour** (jeu installé) ouvre Heroic seul, sans lien : Heroic n'a pas de lien de mise à jour.
+- Le programme est lancé par une liste d'arguments (jamais par un shell) et avec un environnement nettoyé : les dossiers de l'AppImage (`APPDIR` dans `PATH`, `LD_LIBRARY_PATH`, `XDG_DATA_DIRS`…) ne sont pas transmis. Rien ne change sous Windows ni pour Steam et EA.
+
+### Linux : Faugus Launcher (EA, Battle.net…)
+- Lecture de `games.json` : `~/.local/share/faugus-launcher/` (versions récentes), `~/.config/faugus-launcher/` (anciennes versions), et les mêmes dossiers sous `~/.var/app/io.github.Faugus.faugus-launcher/{data,config}/` (Flatpak). `XDG_DATA_HOME` et `XDG_CONFIG_HOME` sont respectés. Lecture seule.
+- Un jeu de Faugus est relié à la bibliothèque par son **titre** (aucune boutique n'est notée dans `games.json`), jamais à une source Steam. Il passe à « installé » ; son dossier est le dossier du `.exe` ajouté dans Faugus.
+- Lancement avec **Jouer** : `faugus-launcher --game <identifiant>` (identifiant = champ `gameid` de `games.json`, caractères sûrs seulement, jamais de `-` au début). En Flatpak : `flatpak run io.github.Faugus.faugus-launcher --game <identifiant>`.
+- Un jeu sans `gameid` (ancienne version de Faugus) est signalé dans le rapport de détection mais ne peut pas être lancé par Omni Gaming.
+- Les raccourcis de launchers ajoutés dans Faugus (« Battle.net », « EA app »…) ne correspondent à aucun jeu : ils apparaissent seulement dans « Installé dans Faugus mais pas dans ta bibliothèque ».
+
+### Linux : Lutris et bouton « Jouer »
+- Lutris : les services `battlenet`, `egs` (Epic) et `itchio` sont reconnus en plus de `gog`, `ea_app`, `ubisoft` et `amazon`.
+- Le bouton **Jouer** (bureau et console) dépendait d'un lien de lancement du launcher d'origine ; EA et Battle.net n'en ont pas, donc un jeu EA vu par Lutris était « installé » sans bouton. Un jeu vu par Heroic, Lutris ou Faugus se lance maintenant par son propre lien.
+- Un jeu vu par plusieurs programmes pendant la même synchronisation garde le premier (Heroic, Lutris, Faugus) ; avant, le dernier écrasait les autres. Un jeu qui n'a plus de lien utilisable perd l'ancien.
+- Étape de synchronisation renommée « Heroic, Lutris et Faugus (Linux) ».
+
+### Panorama : la liste garde sa place
+- La liste de gauche du Panorama (style Studio) défile seule : revenir d'une fiche la recréait en haut. Sa position est maintenant retenue en quittant la bibliothèque et rétablie au retour par le bouton **Bibliothèque** de la fiche. Arriver depuis une autre page repart du haut, comme avant.
+- Vérifié en navigateur de test : liste défilée à 1800 px, fiche ouverte, retour → 1800 px ; deux allers-retours de suite → 900 px. Le même essai avant la correction revenait à 0 px.
+
+### Tests
+- 28 tests automatiques nouveaux (`test/v110-linux.test.js`) : liens Heroic, environnement nettoyé, recherche de Heroic et Faugus (natif, Flatpak), installation et mise à jour, Windows inchangé, lecture de `games.json`, relation par titre, lancement, Lutris, bouton Jouer.
+- Le mode console n'a pas changé (même fichiers) : l'installation et le lancement passent par la même fonction du service que le bureau.
+
+### Ce qui n'a pas pu être vérifié
+- Aucun Heroic, Faugus Launcher ou Lutris réel n'était disponible : les liens et commandes viennent du code source de ces programmes. `faugus-launcher --game <identifiant>` en particulier n'a jamais été lancé.
+- Heroic demande bien l'installation d'un jeu non installé d'après son code (`protocol.ts`) ; non constaté à l'écran.
+- Aucune vraie distribution Linux (CachyOS, Bazzite, Nobara, GLF-OS), pas de Wayland, pas de manette, pas de Windows réel. Le Panorama a été essayé dans un navigateur de test seulement.
+- Si Faugus Launcher est installé en AppImage ou dans un dossier hors du `PATH`, il n'est pas retrouvé : le message l'indique.
+
 ## Omni Gaming 1.0.0 (détail complet)
 
 **Au programme : deux langues · accueil pas à pas · itch.io · affichages Liste et Détail · mode console enrichi.** Windows et Linux ont le même numéro de version. Aucun jeu et aucun réglage n'est touché.

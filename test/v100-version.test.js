@@ -12,35 +12,38 @@ const pkg = JSON.parse(read('package.json'));
 const sha1 = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, f))).digest('hex');
 
 test('1.0 version : package.json, Nouveautés, patch note, LISEZ-MOI, guide Linux et historique au même numéro', () => {
-  assert.equal(pkg.version, '1.0.0');
+  // 1.1 : la version en cours est lue dans package.json ; les notes de la 1.0 restent dans le pop-up (de la 0.40.3 à la 1.1, on montre les deux), dans LISEZ-MOI et dans l'historique.
+  assert.equal(pkg.version, '1.1.0');
   const nouveautes = require('../src/core/nouveautes');
-  assert.equal(nouveautes.NOTES.length, 1, 'le pop-up ne garde que la version en cours : le détail des anciennes est dans l\'historique');
-  assert.equal(nouveautes.NOTES[0].version, '1.0.0');
-  assert.ok(nouveautes.NOTES[0].items.length >= 5 && nouveautes.NOTES[0].items.every(s => s.length > 40 && s.length < 420));
+  assert.ok(nouveautes.NOTES.length <= 2, 'le pop-up ne garde que la version en cours et la 1.0 : le reste est dans l\'historique');
+  assert.equal(nouveautes.NOTES[0].version, pkg.version);
+  assert.ok(nouveautes.NOTES.every(n => n.items.length >= 4 && n.items.every(s => s.length > 40 && s.length < 420) && n.title.length < 80));
   const lisez = read('LISEZ-MOI.txt');
-  assert.ok(lisez.includes('OMNI GAMING – version 1.0.0') && lisez.includes('NOUVEAUTÉS DE LA 1.0.0') && lisez.includes('NOUVEAUTÉS DE LA 0.40.3'));
-  assert.ok(lisez.indexOf('NOUVEAUTÉS DE LA 1.0.0') < lisez.indexOf('NOUVEAUTÉS DE LA 0.40.3'), 'la plus récente est en haut');
+  assert.ok(lisez.includes('OMNI GAMING – version ' + pkg.version) && lisez.includes('NOUVEAUTÉS DE LA ' + pkg.version) && lisez.includes('NOUVEAUTÉS DE LA 1.0.0') && lisez.includes('NOUVEAUTÉS DE LA 0.40.3'));
+  assert.ok(lisez.indexOf('NOUVEAUTÉS DE LA ' + pkg.version) < lisez.indexOf('NOUVEAUTÉS DE LA 1.0.0') && lisez.indexOf('NOUVEAUTÉS DE LA 1.0.0') < lisez.indexOf('NOUVEAUTÉS DE LA 0.40.3'), 'la plus récente est en haut');
   assert.ok(/2 Go/.test(lisez) && /Ctrl \+ R/.test(lisez), 'la note sur la mémoire et le redémarrage');
   const guide = read('linux/GUIDE-LINUX-NIXOS.txt');
-  assert.ok(guide.startsWith('OMNI GAMING 1.0.0') && guide.includes('OmniGaming-1.0.0-x86_64.AppImage') && guide.includes('NOUVEAUTÉS DE LA 1.0.0') && guide.includes('NOUVEAUTÉS DE LA 0.40.3'));
+  assert.ok(guide.startsWith('OMNI GAMING ' + pkg.version) && guide.includes('OmniGaming-' + pkg.version + '-x86_64.AppImage') && guide.includes('NOUVEAUTÉS DE LA ' + pkg.version) && guide.includes('NOUVEAUTÉS DE LA 1.0.0') && guide.includes('NOUVEAUTÉS DE LA 0.40.3'));
   assert.ok(!guide.split('\n').slice(0, 8).join('\n').includes('0.40.3'), 'en-tête du guide : plus l\'ancienne version');
   const h = read('docs/historique-des-versions.md');
-  assert.ok(h.indexOf('## Omni Gaming 1.0.0 (détail complet)') > 0 && h.indexOf('## Omni Gaming 1.0.0 (détail complet)') < h.indexOf('## Omni Gaming 0.40.3 (détail complet)'));
-  assert.ok(/Ce qui n'a pas pu être vérifié/.test(h.slice(0, h.indexOf('## Omni Gaming 0.40.3'))), 'le détail de la 1.0 reste honnête sur les limites');
+  const iNow = h.indexOf('## Omni Gaming ' + pkg.version + ' (détail complet)');
+  assert.ok(iNow > 0 && iNow < h.indexOf('## Omni Gaming 1.0.0 (détail complet)') && h.indexOf('## Omni Gaming 1.0.0 (détail complet)') < h.indexOf('## Omni Gaming 0.40.3 (détail complet)'));
+  assert.ok(/Ce qui n'a pas pu être vérifié/.test(h.slice(iNow, h.indexOf('## Omni Gaming 1.0.0 (détail complet)'))), 'le détail de la version en cours reste honnête sur les limites');
+  for (const [nom, txt] of [['historique', h.slice(iNow, h.indexOf('## Omni Gaming 1.0.0 (détail complet)'))], ['LISEZ-MOI', lisez.slice(lisez.indexOf('NOUVEAUTÉS DE LA ' + pkg.version), lisez.indexOf('NOUVEAUTÉS DE LA 1.0.0'))], ['guide Linux', guide.slice(guide.indexOf('NOUVEAUTÉS DE LA ' + pkg.version), guide.indexOf('NOUVEAUTÉS DE LA 1.0.0'))], ['pop-up', nouveautes.NOTES[0].items.join(' ')], ['patch note', read('docs/notes-de-version.md')]]) assert.ok(!/1\.0\.[12]\b/.test(txt), 'les versions de test 1.0.1 et 1.0.2 ne sont pas reprises (' + nom + ')');
   assert.ok(/mémoire/i.test(read('README.md')) && /itch\.io/.test(read('README.md')) && /English/.test(read('README.md')));
 });
 
 test('1.0 patch note GitHub : format fixe (résumé, Nouveautés, À savoir, Télécharger), seulement la version en cours, vrais noms de fichiers', () => {
   const n = read('docs/notes-de-version.md');
-  assert.match(n, /^## Omni Gaming 1\.0\.0\r?\n/);
+  assert.match(n, new RegExp('^## Omni Gaming ' + pkg.version.replace(/\./g, '\\.') + '\\r?\\n'));
   for (const h of ['### Nouveautés', '### À savoir', '### Télécharger']) assert.ok(n.includes(h), h);
-  assert.ok(n.includes('> [!NOTE]') && n.includes('> [!WARNING]') && n.includes('**Mise à jour depuis la 0.40.3 :**'));
+  assert.ok(n.includes('> [!NOTE]') && n.includes('> [!WARNING]') && n.includes('**Mise à jour depuis la 1.0.0 :**'));
   assert.ok(n.length > 300 && n.length < 100000, 'sous la limite de GitHub (125 000 caractères)');
   assert.equal((n.match(/^## /gm) || []).length, 1, 'une seule version : on ne rappelle pas les anciennes modifications');
   assert.ok(!n.includes('\r'), 'LF');
   assert.ok(!/## Omni Gaming 0\.40|Historique/.test(n));
-  const art = pkg.build.nsis.artifactName.replace('${version}', '1.0.0').replace('${ext}', 'exe');
-  assert.ok(n.includes(art) && n.includes('OmniGaming-1.0.0-x86_64.AppImage'), 'les vrais noms de fichiers');
+  const art = pkg.build.nsis.artifactName.replace('${version}', pkg.version).replace('${ext}', 'exe');
+  assert.ok(n.includes(art) && n.includes('OmniGaming-' + pkg.version + '-x86_64.AppImage'), 'les vrais noms de fichiers');
   assert.ok(!/(ghp_|github_pat_|password:)/i.test(n));
   assert.ok(/pas encore sur matériel réel/.test(n), 'dit ce qui n\'a pas été essayé');
 });

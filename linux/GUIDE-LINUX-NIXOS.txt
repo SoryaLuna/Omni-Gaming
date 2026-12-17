@@ -1,10 +1,10 @@
-OMNI GAMING 1.0.0 – VERSION LINUX (AppImage)
+OMNI GAMING 1.1.0 – VERSION LINUX (AppImage)
 ============================================
 
 Omni Gaming existe sous Linux sous la forme d'un seul fichier, une AppImage, publiée sur la page « Releases » du projet sur GitHub avec la
 version Windows et LE MÊME NUMÉRO DE VERSION :
 
-  OmniGaming-1.0.0-x86_64.AppImage
+  OmniGaming-1.1.0-x86_64.AppImage
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -17,6 +17,25 @@ L'environnement où le programme est écrit n'a pas Internet pour installer Elec
 sur une vraie distribution avant cette version. Elle est fabriquée par GitHub (sur un PC Linux de GitHub) en même temps que le .exe.
 Plus de 1 100 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
 précisément ce qu'il reste à essayer. Si quelque chose ne va pas, c'est normal à ce stade : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉS DE LA 1.1.0
+----------------------
+Correctif pour Linux (et une correction du Panorama, aussi sous Windows).
+- Heroic : « Installer » sur un jeu GOG, Epic ou Amazon ouvre Heroic sur ce jeu (lien heroic://launch?appName=…&runner=…). Heroic propose lui-même
+  d'installer le jeu s'il ne l'est pas ; il faut être connecté à la boutique dans Heroic. « Mettre à jour » ouvre Heroic. Omni Gaming cherche Heroic dans le
+  PATH et les dossiers habituels (dont /run/current-system/sw/bin sur NixOS et ~/.nix-profile/bin), puis en Flatpak (com.heroicgameslauncher.hgl). Les
+  programmes ouverts depuis l'AppImage ne reçoivent plus les dossiers internes de l'AppImage (APPDIR).
+- Faugus Launcher : Omni Gaming lit sa liste de jeux (games.json : ~/.local/share/faugus-launcher/, anciennes versions ~/.config/faugus-launcher/, Flatpak :
+  ~/.var/app/io.github.Faugus.faugus-launcher/{data,config}/faugus-launcher/). Un jeu EA, Battle.net… ajouté dans Faugus et qui porte le même titre que dans ta
+  bibliothèque passe à « installé » après une synchronisation, et se lance avec « Jouer » (bureau et console) par « faugus-launcher --game <identifiant> »
+  (Flatpak : « flatpak run io.github.Faugus.faugus-launcher --game … »). Lecture seule. Un jeu sans identifiant dans games.json (très ancienne version) est
+  reconnu mais ne peut pas être lancé par Omni Gaming. Faugus en AppImage ou hors du PATH n'est pas retrouvé.
+- Lutris : Battle.net, Epic et itch.io sont aussi reconnus. Le bouton « Jouer » apparaît pour un jeu vu par Heroic, Lutris ou Faugus même sans lien du
+  launcher d'origine. Options › Outils › « Tester la détection » montre d'où vient chaque jeu.
+- Panorama : en revenant de la fiche d'un jeu, la liste de gauche garde sa place.
+- Pas essayé avec un vrai Heroic, un vrai Faugus ni un vrai Lutris : les commandes viennent de leur code source. Si « Jouer » ou « Installer » ne fait
+  rien, envoie journal.txt (Options › Aide) et dis comment le programme est installé (paquet, Flatpak, AppImage).
+- Même numéro de version que Windows : 1.1.0.
 
 NOUVEAUTÉS DE LA 1.0.0
 ----------------------
