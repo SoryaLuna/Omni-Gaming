@@ -5,7 +5,7 @@ const { canonicalLauncher } = require('./launchers');
 const { canonicalGenres } = require('./genres');
 
 // Protocoles de lancement autorisés (liens que les launchers savent ouvrir).
-const LAUNCH_PROTOCOLS = ['steam:', 'com.epicgames.launcher:', 'uplay:', 'origin2:', 'link2ea:', 'battlenet:', 'goggalaxy:', 'amazon-games:', 'ms-windows-store:', 'heroic:', 'lutris:'];
+const LAUNCH_PROTOCOLS = ['steam:', 'com.epicgames.launcher:', 'uplay:', 'origin2:', 'link2ea:', 'battlenet:', 'goggalaxy:', 'amazon-games:', 'ms-windows-store:', 'heroic:', 'lutris:', 'itch:'];
 
 function emptyLibrary() {
   return { version: 2, games: [] };
@@ -85,10 +85,12 @@ function findGame(lib, query) {
   return lib.games.find(g => g.key === query.key) || null;
 }
 
-const SOURCE_FIELDS = ['installed', 'hours', 'lastPlayed', 'installPath', 'exe', 'args', 'launchUri', 'watchExe', 'installUri', 'storeUrl', 'legendaryApp', 'achievements', 'acquiredAt', 'updateAvailable', 'detectedBy', 'altLaunchUri'];
+const SOURCE_FIELDS = ['installed', 'hours', 'lastPlayed', 'installPath', 'exe', 'args', 'launchUri', 'watchExe', 'installUri', 'storeUrl', 'legendaryApp', 'achievements', 'acquiredAt', 'updateAvailable', 'detectedBy', 'altLaunchUri', 'sizeOnDisk'];
 // Provenance du jeu (Steam Famille…) : origin = 'owned' | 'family', ownerId = compte propriétaire. Un choix fait à la main dans la fiche (originManual) n'est jamais écrasé.
 const ORIGIN_FIELDS = ['origin', 'ownerId'];
 const STORE_HOSTS = ['store.steampowered.com', 'store.epicgames.com', 'www.gog.com'];
+// 1.0 : itch.io : la page d'un jeu est sur le domaine de son auteur (« auteur.itch.io »).
+const isStoreHost = (h) => STORE_HOSTS.includes(h) || h === 'itch.io' || /^[a-z0-9-]{1,63}\.itch\.io$/.test(String(h || ''));
 const LIST_FIELDS = ['genres', 'tags', 'categories'];
 
 // Les informations reçues (boutiques, bases externes) vont toujours dans la couche « brute » : elles restent à jour,
@@ -197,6 +199,9 @@ function updateGame(lib, id, patch, nowIso) {
     }
   }
   if (typeof p.sagaName === 'string') game.sagaName = p.sagaName.trim().slice(0, 80);
+  // 1.0 : « C'est un logiciel » (outil, logiciel de création…) : true / false = choix fait à la main, null = on revient à la détection automatique par genre.
+  if (typeof p.software === 'boolean') game.software = p.software;
+  else if (p.software === null) delete game.software;
   game.updatedAt = nowIso || new Date().toISOString();
   return game;
 }
@@ -312,7 +317,7 @@ function storePage(src) {
   if (!src || !src.storeUrl) return null;
   try {
     const u = new URL(src.storeUrl);
-    return u.protocol === 'https:' && STORE_HOSTS.includes(u.hostname) ? u.toString() : null;
+    return u.protocol === 'https:' && isStoreHost(u.hostname) ? u.toString() : null;
   } catch (e) {
     return null;
   }
@@ -320,5 +325,5 @@ function storePage(src) {
 
 module.exports = {
   emptyLibrary, migrate, ensureLayers, recompute, applyRaw, META_FIELDS, mergeList, toList, upsert, updateGame, updateSource, removeGame, removeSource,
-  launchCommand, updateCommand, UPDATE_LAUNCHERS, steamStorePage, storePage, splitArgs, LAUNCH_PROTOCOLS, STORE_HOSTS
+  launchCommand, updateCommand, UPDATE_LAUNCHERS, steamStorePage, storePage, splitArgs, LAUNCH_PROTOCOLS, STORE_HOSTS, isStoreHost
 };

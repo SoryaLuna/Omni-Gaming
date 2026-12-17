@@ -27,6 +27,16 @@ userns_ok() {
   [ "$(cat /proc/sys/user/max_user_namespaces 2>/dev/null || echo 0)" -gt 0 ]
 }
 
+# 1.0 (audit S4) : tout retrait du bac à sable de Chromium est écrit dans un petit fichier (et signalé au programme, qui le met dans son journal), pas seulement sur la sortie
+# d'erreur que personne ne lit quand on lance l'application depuis un raccourci. Ce fichier ne dépasse jamais ~50 Ko.
+if [ -n "$XDG_STATE_HOME" ]; then STATE="$XDG_STATE_HOME/omni-gaming"; else STATE="$HOME/.local/state/omni-gaming"; fi
+LOG="$STATE/lanceur.log"
+note() {
+  mkdir -p "$STATE" 2>/dev/null || return 0
+  if [ -f "$LOG" ] && [ "$(wc -c < "$LOG" 2>/dev/null || echo 0)" -gt 50000 ]; then tail -n 100 "$LOG" > "$LOG.tmp" 2>/dev/null && mv "$LOG.tmp" "$LOG"; fi
+  echo "$(date '+%Y-%m-%d %H:%M:%S') $1" >> "$LOG" 2>/dev/null
+}
+
 BASE=""
 # --class : nom de fenêtre « omni-gaming » (le programme d'Electron s'appelle « omni-gaming.bin ») ; la barre des tâches l'associe ainsi au raccourci et au logo d'Omni Gaming.
 if [ -n "$OMNI_X11" ]; then BASE="--ozone-platform=x11"; else BASE="--ozone-platform-hint=auto"; fi
@@ -41,7 +51,14 @@ elif [ -n "$OMNI_AVEC_SANDBOX" ]; then
   FORCED=1
 elif ! userns_ok; then
   SANDBOX="--no-sandbox"
+  OMNI_SANDBOX_NOTE="sans bac à sable : ce système interdit les espaces de noms utilisateur"
+  note "bac à sable de Chromium retiré : ce système interdit les espaces de noms utilisateur (voir le guide Linux)."
 fi
+if [ -n "$FORCED" ] && [ -n "$SANDBOX" ]; then
+  OMNI_SANDBOX_NOTE="sans bac à sable : demandé avec OMNI_SANS_SANDBOX"
+  note "bac à sable de Chromium retiré : demandé avec OMNI_SANS_SANDBOX."
+fi
+export OMNI_SANDBOX_NOTE
 
 START=$(date +%s)
 "$BIN" $BASE $SANDBOX "$@"
@@ -52,6 +69,9 @@ if [ "$CODE" -ne 0 ] && [ -z "$FORCED" ] && [ -z "$SANDBOX" ]; then
   NOW=$(date +%s)
   if [ $((NOW - START)) -lt 15 ]; then
     echo "Omni Gaming s'est arrêté tout de suite (code $CODE) : nouvel essai sans le bac à sable de Chromium." >&2
+    note "arrêt immédiat avec le bac à sable (code $CODE) : nouvel essai SANS le bac à sable de Chromium."
+    OMNI_SANDBOX_NOTE="sans bac à sable : nouvel essai après un arrêt immédiat (code $CODE)"
+    export OMNI_SANDBOX_NOTE
     exec "$BIN" $BASE --no-sandbox "$@"
   fi
 fi

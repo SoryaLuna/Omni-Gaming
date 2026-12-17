@@ -1,7 +1,7 @@
 'use strict';
 const { foldText } = require('./normalize');
 
-const LAUNCHERS = ['Steam', 'Epic', 'GOG', 'EA', 'Ubisoft', 'Battle.net', 'Xbox', 'Amazon', 'Rockstar', 'Riot', 'XIVLauncher', 'Manuel'];
+const LAUNCHERS = ['Steam', 'Epic', 'GOG', 'EA', 'Ubisoft', 'Battle.net', 'Xbox', 'Amazon', 'Rockstar', 'Riot', 'XIVLauncher', 'itch.io', 'Manuel'];
 
 const ALIASES = {
   steam: 'Steam', 'steam family sharing': 'Steam', 'steam family': 'Steam',
@@ -15,6 +15,7 @@ const ALIASES = {
   rockstar: 'Rockstar', 'rockstar games': 'Rockstar', 'rockstar games launcher': 'Rockstar',
   riot: 'Riot', 'riot games': 'Riot', 'riot client': 'Riot',
   xivlauncher: 'XIVLauncher', 'xiv launcher': 'XIVLauncher', ffxiv: 'XIVLauncher', 'final fantasy xiv': 'XIVLauncher',
+  itch: 'itch.io', 'itch io': 'itch.io', itchio: 'itch.io',
   manuel: 'Manuel', manual: 'Manuel', unknown: 'Manuel', inconnu: 'Manuel', none: 'Manuel', aucun: 'Manuel', custom: 'Manuel', autre: 'Manuel', other: 'Manuel'
 };
 

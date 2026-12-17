@@ -45,7 +45,8 @@ test('canonicalLauncher', () => {
   assert.strictEqual(canonicalLauncher('Ubisoft Connect'), 'Ubisoft');
   assert.strictEqual(canonicalLauncher('Battle.net'), 'Battle.net');
   assert.strictEqual(canonicalLauncher(''), 'Manuel');
-  assert.strictEqual(canonicalLauncher('Itch.io'), 'Itch.io');
+  assert.strictEqual(canonicalLauncher('Itch.io'), 'itch.io');   // 1.0 : itch.io est un launcher connu
+  assert.strictEqual(canonicalLauncher('Launcher inconnu'), 'Launcher inconnu');
 });
 
 test('csv : point-virgule, guillemets, durée', () => {
@@ -257,7 +258,7 @@ test('filtres : « Favoris » et « Récemment joués » se combinent avec les a
   assert.deepStrictEqual(titles({ recentOnly: true }), ['A', 'C']);
   assert.deepStrictEqual(titles({ favOnly: true, recentOnly: true }), ['A']);
   assert.deepStrictEqual(titles({ recentOnly: true, launcher: 'GOG' }), ['C']);
-  assert.deepStrictEqual(F.apply(l.games, Object.assign(F.blankFilter(), { recentOnly: true, sort: 'played' })).map(g => g.title), ['C', 'A']);
+  assert.deepStrictEqual(F.apply(l.games, Object.assign(F.blankFilter(), { recentOnly: true, sort: 'played' })).map(g => g.title), ['A', 'C'], '1.0 : les favoris passent toujours en premier, quel que soit le tri (A est favori)');
   assert.strictEqual(F.activeCount(Object.assign(F.blankFilter(), { favOnly: true, recentOnly: true })), 2);
   assert.strictEqual(F.activeCount(F.blankFilter()), 0);
 });

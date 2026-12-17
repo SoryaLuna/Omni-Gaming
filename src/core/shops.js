@@ -3,17 +3,19 @@
 // connecté à l'intérieur de l'application ; une recherche ouvre simplement la recherche de la boutique.
 
 const SHOPS = [
-  { id: 'steam', launcher: 'Steam', label: 'Steam', about: 'La plus grande boutique de jeux PC.', home: 'https://store.steampowered.com/', search: 'https://store.steampowered.com/search/?term=' },
-  { id: 'epic', launcher: 'Epic', label: 'Epic Games Store', about: 'Jeux gratuits chaque semaine et exclusivités.', home: 'https://store.epicgames.com/fr/', search: 'https://store.epicgames.com/fr/browse?q=' },
-  { id: 'gog', launcher: 'GOG', label: 'GOG', about: 'Jeux sans protection (DRM), classiques inclus.', home: 'https://www.gog.com/fr/', search: 'https://www.gog.com/fr/games?query=' },
+  { id: 'steam', launcher: 'Steam', label: 'Steam', about: 'La plus grande boutique de jeux PC.', home: 'https://store.steampowered.com/', search: 'https://store.steampowered.com/search/?term=', en: { home: 'https://store.steampowered.com/?l=english', search: 'https://store.steampowered.com/search/?l=english&term=' }, fr: { home: 'https://store.steampowered.com/?l=french', search: 'https://store.steampowered.com/search/?l=french&term=' } },
+  { id: 'epic', launcher: 'Epic', label: 'Epic Games Store', about: 'Jeux gratuits chaque semaine et exclusivités.', home: 'https://store.epicgames.com/fr/', search: 'https://store.epicgames.com/fr/browse?q=', en: { home: 'https://store.epicgames.com/en-US/', search: 'https://store.epicgames.com/en-US/browse?q=' } },
+  { id: 'gog', launcher: 'GOG', label: 'GOG', about: 'Jeux sans protection (DRM), classiques inclus.', home: 'https://www.gog.com/fr/', search: 'https://www.gog.com/fr/games?query=', en: { home: 'https://www.gog.com/en/', search: 'https://www.gog.com/en/games?query=' } },
   { id: 'amazon', launcher: 'Amazon', label: 'Amazon Games (Prime Gaming)', about: 'Jeux offerts avec Prime Gaming.', home: 'https://gaming.amazon.com/', search: '' },
-  { id: 'ea', launcher: 'EA', label: 'EA', about: 'Les jeux d\'Electronic Arts et l\'abonnement EA Play.', home: 'https://www.ea.com/fr-fr/games', search: '' },
-  { id: 'ubisoft', launcher: 'Ubisoft', label: 'Ubisoft Store', about: 'Les jeux Ubisoft et Ubisoft+.', home: 'https://store.ubisoft.com/fr/', search: 'https://store.ubisoft.com/fr/search?q=' },
-  { id: 'battlenet', launcher: 'Battle.net', label: 'Battle.net', about: 'Les jeux Blizzard et Activision.', home: 'https://shop.battle.net/fr-fr', search: '' },
-  { id: 'rockstar', launcher: 'Rockstar', label: 'Rockstar Games Store', about: 'Les jeux Rockstar (GTA, Red Dead…).', home: 'https://store.rockstargames.com/fr/view-all-games', search: '' },
-  { id: 'xbox', launcher: 'Xbox', label: 'Xbox / Microsoft Store', about: 'Jeux PC, dont ceux du Xbox Game Pass.', home: 'https://www.xbox.com/fr-FR/games/all-games/pc?PlayWith=PC,CloudGaming,XboxPlayAnywhere', search: '' },
+  { id: 'ea', launcher: 'EA', label: 'EA', about: 'Les jeux d\'Electronic Arts et l\'abonnement EA Play.', home: 'https://www.ea.com/fr-fr/games', search: '', en: { home: 'https://www.ea.com/games', search: '' } },
+  { id: 'ubisoft', launcher: 'Ubisoft', label: 'Ubisoft Store', about: 'Les jeux Ubisoft et Ubisoft+.', home: 'https://store.ubisoft.com/fr/', search: 'https://store.ubisoft.com/fr/search?q=', en: { home: 'https://store.ubisoft.com/us/', search: 'https://store.ubisoft.com/us/search?q=' } },
+  { id: 'battlenet', launcher: 'Battle.net', label: 'Battle.net', about: 'Les jeux Blizzard et Activision.', home: 'https://shop.battle.net/fr-fr', search: '', en: { home: 'https://shop.battle.net/en-us', search: '' } },
+  { id: 'rockstar', launcher: 'Rockstar', label: 'Rockstar Games Store', about: 'Les jeux Rockstar (GTA, Red Dead…).', home: 'https://store.rockstargames.com/fr/view-all-games', search: '', en: { home: 'https://store.rockstargames.com/view-all-games', search: '' } },
+  { id: 'xbox', launcher: 'Xbox', label: 'Xbox / Microsoft Store', about: 'Jeux PC, dont ceux du Xbox Game Pass.', home: 'https://www.xbox.com/fr-FR/games/all-games/pc?PlayWith=PC,CloudGaming,XboxPlayAnywhere', search: '', en: { home: 'https://www.xbox.com/en-US/games/all-games/pc?PlayWith=PC,CloudGaming,XboxPlayAnywhere', search: '' } },
+  // 1.0 : itch.io (jeux indépendants) : le site n'existe qu'en anglais, la page est la même dans les deux langues.
+  { id: 'itch', launcher: 'itch.io', label: 'itch.io', about: 'Jeux indépendants, souvent gratuits ou à prix libre.', home: 'https://itch.io/games', search: 'https://itch.io/search?q=', en: { home: 'https://itch.io/games', search: 'https://itch.io/search?q=' } },
   // Boutique indépendante des launchers (revendeur de clés) : elle a sa propre page dans la barre. Le lien porte l'identifiant partenaire de l'auteur.
-  { id: 'instant', launcher: '', standalone: true, label: 'Instant Gaming', about: 'Clés de jeux à prix réduit, à activer dans le launcher du jeu. Lien partenaire : un achat soutient le développeur d\'Omni Gaming.', home: 'https://www.instant-gaming.com/?igr=SoryaLuna', search: 'https://www.instant-gaming.com/fr/rechercher/?q=' },
+  { id: 'instant', launcher: '', standalone: true, label: 'Instant Gaming', about: 'Clés de jeux à prix réduit, à activer dans le launcher du jeu. Lien partenaire : un achat soutient le développeur d\'Omni Gaming.', home: 'https://www.instant-gaming.com/?igr=SoryaLuna', search: 'https://www.instant-gaming.com/fr/rechercher/?q=', en: { home: 'https://www.instant-gaming.com/en/?igr=SoryaLuna', search: 'https://www.instant-gaming.com/en/search/?q=' } },
   // Discord : pas une boutique, mais une page web comme les autres (session séparée). Seul le micro est autorisé, et seulement pour cette page.
   { id: 'discord', launcher: '', standalone: true, label: 'Discord', about: 'Messages et salons vocaux, dans une page à part. Ta connexion reste dans cette page : Omni Gaming ne la voit pas.', home: 'https://discord.com/app', search: '', permissions: ['microphone', 'screen'] }
 ];
@@ -43,7 +45,7 @@ const SOCIAL_APPS = [
   { launcher: 'Rockstar', label: 'Rockstar', unavailable: true, note: 'Pas disponible dans Omni Gaming.' }
 ];
 
-const HOSTS = Array.from(new Set(SHOPS.concat(SOCIAL).flatMap(s => [s.home, s.search].filter(Boolean).map(u => new URL(u).hostname))));
+const HOSTS = Array.from(new Set(SHOPS.concat(SOCIAL).flatMap(s => [s.home, s.search, s.en && s.en.home, s.en && s.en.search, s.fr && s.fr.home, s.fr && s.fr.search].filter(Boolean).map(u => new URL(u).hostname))));
 
 // Une boutique ou une page sociale, par identifiant.
 function findShop(id) { return SHOPS.find(x => x.id === id) || SOCIAL.find(x => x.id === id) || null; }
@@ -94,12 +96,15 @@ function pageAllowed(id, url) {
 }
 
 // Adresse à ouvrir : la recherche de la boutique si elle en a une et qu'un texte est donné, sinon sa page d'accueil.
-function shopUrl(id, query) {
+// 1.0 : lang = 'en' → la version anglaise du site (« en » de la boutique) ; lang = 'fr' → la version française quand elle doit être demandée (Steam, qui retient la langue
+// dans un cookie) ; sans langue : l'adresse d'origine (française), comme avant.
+function shopUrl(id, query, lang) {
   const shop = findShop(id);
   if (!shop) return '';
+  const v = (lang === 'en' && shop.en) || (lang === 'fr' && shop.fr) || shop;
   const q = String(query == null ? '' : query).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 100);
-  if (q && shop.search) return withAffiliate(shop.search + encodeURIComponent(q));
-  return withAffiliate(shop.home);
+  if (q && v.search) return withAffiliate(v.search + encodeURIComponent(q));
+  return withAffiliate(v.home || shop.home);
 }
 
 module.exports = { SHOPS, SOCIAL, SOCIAL_APPS, findShop, partitionOf, HOSTS, UNTOUCHED, AFFILIATE, withAffiliate, PAGE_HOSTS, pageAllowed, shopUrl };

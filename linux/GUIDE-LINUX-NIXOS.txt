@@ -1,10 +1,10 @@
-OMNI GAMING 0.40.3 – VERSION LINUX (AppImage)
-=============================================
+OMNI GAMING 1.0.0 – VERSION LINUX (AppImage)
+============================================
 
 Omni Gaming existe sous Linux sous la forme d'un seul fichier, une AppImage, publiée sur la page « Releases » du projet sur GitHub avec la
 version Windows et LE MÊME NUMÉRO DE VERSION :
 
-  OmniGaming-0.40.3-x86_64.AppImage
+  OmniGaming-1.0.0-x86_64.AppImage
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -15,8 +15,33 @@ IMPORTANT – CE QUI A ÉTÉ TESTÉ ET PAS TESTÉ
 -------------------------------------------
 L'environnement où le programme est écrit n'a pas Internet pour installer Electron : l'AppImage n'a donc jamais été fabriquée ni ouverte
 sur une vraie distribution avant cette version. Elle est fabriquée par GitHub (sur un PC Linux de GitHub) en même temps que le .exe.
-Plus de 800 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
+Plus de 1 100 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
 précisément ce qu'il reste à essayer. Si quelque chose ne va pas, c'est normal à ce stade : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉS DE LA 1.0.0
+----------------------
+- Langues : Omni Gaming existe en français et en English (United States), au bureau comme en mode console. Options › Général › Langue ; le changement est
+  immédiat. Les boutiques et le Social s'ouvrent dans la même langue. Seul le journal technique reste en français. L'anglais est traduit par moi : dis-moi si
+  une phrase sonne bizarrement.
+- Accueil pas à pas à la première ouverture (et une fois si tu viens de la 0.40.3 ou plus ancien) : langue, mode bureau ou console, connexion des comptes,
+  mises à jour. Chaque étape peut être passée, sauf le choix de la langue.
+- itch.io : connexion par clé API (jamais de mot de passe), jeux possédés, boutique itch.io, et jeux installés avec l'application itch. Sous Linux, Omni
+  Gaming lit ~/.config/itch/apps (ou $XDG_CONFIG_HOME/itch/apps). Les autres dossiers d'installation choisis dans itch ne sont pas lus. Pour un jeu itch.io,
+  « Jouer » ouvre la page du jeu dans l'application itch (itch://games/…). Jamais essayé avec une vraie application itch sous Linux.
+- Bibliothèque : affichages « Liste » et « Détail » (tableau triable), favoris toujours en premier, filtre « Logiciel », place nécessaire et place utilisée
+  sur la fiche d'un jeu.
+- Mode console : barre de volume dans le Centre de contrôle (carte « Son » : curseur, molette, LB / RB ; X à la manette ou D au clavier pour couper le son),
+  style des sons, trois styles d'icônes, petites lumières de fond (interrupteur), indicateur de batterie sur un PC portable (lu par
+  Electron ; jamais essayé sur une vraie batterie Linux), onglets de la bibliothèque réordonnés, clavier QWERTY affiché en anglais.
+- Ctrl + R : « Redémarrer Omni ? ». Omni Gaming se relance dans le même mode. Sous AppImage, il se relance depuis le même fichier (variable APPIMAGE).
+- Mémoire : quelques centaines de Mo au repos, jusqu'à environ 2 Go avec les boutiques et le Social ouverts. Ctrl + R la libère. La bibliothèque ne garde
+  en mémoire que les jeux proches de l'écran, et les pages de boutique ou de Social inutilisées se ferment après 10 minutes (Discord et Element restent ouverts).
+- Clés API Steam et itch.io : rangées dans un fichier privé du profil de l'application (~/.config/Omni Gaming/prive/cles-api.json), plus dans « Mes Données ».
+- Si Omni Gaming s'ouvre sans « bac à sable », la raison est notée dans ~/.local/state/omni-gaming/lanceur.log (point 7).
+- Succès Steam : le nombre ne saute plus d'une valeur à l'autre.
+- Pas essayé sur une vraie distribution (CachyOS, Bazzite, Nobara, GLF-OS), ni sous Wayland, ni avec une vraie manette : navigateur de test et tests
+  automatiques seulement.
+- Même numéro de version que Windows : 1.0.0.
 
 NOUVEAUTÉS DE LA 0.40.3
 -----------------------
@@ -246,6 +271,8 @@ Windows, copier le fichier, importer sous Linux.
   OMNI_SANS_GPU=1 ./OmniGaming-…AppImage                    coupe l'accélération graphique (si la fenêtre reste noire ; l'affichage sera lent)
 Par défaut, le bac à sable est gardé quand ton système le permet ; si le programme se ferme aussitôt, il se relance une fois sans, en l'écrivant
 dans le terminal. (Sous NixOS, remplace « ./OmniGaming-… » par « appimage-run OmniGaming-… ».)
+Depuis la 1.0, cette décision est aussi notée dans le fichier ~/.local/state/omni-gaming/lanceur.log (les 100 dernières lignes) et dans le journal d'Omni
+(Système › Voir le journal) : colle-le-moi si l'application s'ouvre sans bac à sable et que tu ne sais pas pourquoi.
 
   - « dlopen(): error loading libfuse.so.2 » / « AppImages require FUSE to run » : installe FUSE 2 (point 2) ou utilise --appimage-extract-and-run.
   - « cannot execute: required file not found » (NixOS) : lance par appimage-run, ou active programs.appimage (point 2).

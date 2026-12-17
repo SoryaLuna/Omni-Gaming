@@ -43,10 +43,12 @@ test('0.40 console : la barre du haut n\'a que « Accueil » et « Bibliothèque
 test('0.40 console : le menu du bas a les huit entrées demandées + Activité, Manette, Son + Arrêt, dans cet ordre', () => {
   const at = con.indexOf('const nav = [');
   const nav = [...con.slice(at, con.indexOf('];', at)).matchAll(/\['(\w+)', '([^']+)', '(\w+)'/g)].map(m => m[2]);
-  assert.deepStrictEqual(nav, ['Accueil', 'Bibliothèque', 'Collections', 'Favoris', 'À quoi jouer ?', 'Social', 'Boutique', 'Options']);
+  // 1.0 : ordre demandé : Accueil · Bibliothèque · Favoris · Collections · À quoi jouer ? · Social · Boutique · Activité · Manette · Son · Changer d'écran · Options · Extinction
+  assert.deepStrictEqual(nav, ['Accueil', 'Bibliothèque', 'Favoris', 'Collections', 'À quoi jouer ?', 'Social', 'Boutique']);
   const tAt = con.indexOf('const tools = [');
   const tools = [...con.slice(tAt, con.indexOf('].concat(', tAt)).matchAll(/\['(\w+)', '([^']+)', '(\w+)'/g)].map(m => m[2]);
-  assert.deepStrictEqual(tools, ['Activité', 'Manette', 'Son']);   // 0.40.3 : + « Écran » seulement quand 2 écrans ou plus sont branchés (voir v0403-ecrans.test.js)
+  assert.deepStrictEqual(tools, ['Activité', 'Manette', 'Son']);   // 0.40.3 : + « Écran » (seulement avec 2 écrans ou plus, voir v0403-ecrans.test.js) ; 1.0 : puis « Options »
+  assert.match(con, /\[\],? ?\[\s*\['settings', 'Options', 'cog'/, '« Options » vient juste avant « Arrêt »');
   assert.match(con, /const powerItem = \['power', 'Arrêt', 'power'/);
   // chaque icône existe
   for (const ic of ['home', 'grid', 'layers', 'star', 'dice', 'users', 'shop', 'cog', 'bell', 'pad', 'volume', 'power', 'restart', 'exit']) assert.match(app, new RegExp('\\n\\s+' + ic + ": '"), 'icône ' + ic);
@@ -102,7 +104,7 @@ test('0.40 console : dock.css est chargé après console.css et avant ps5.css ; 
   const css = read('src/renderer/dock.css');
   const sels = selectors(css);
   assert.ok(sels.length > 40);
-  const ok = s => /^(#c-guide|\.g-scrim|\.cc-|html\.console[.: ]|html\.a11y-calm (\.g-scrim|\.cc-)|\.c-backbar$|\.c-backbtn$|\.c-bartitle$|\.c-barhint$|\.pw-|\.sc-|\.modal\.pw-wide$)/.test(s);   // 0.40.3 : « pw- » = fenêtre Éteindre / Redémarrer, « sc- » = fenêtre Changer d'écran (créées par console.js seulement)
+  const ok = s => /^(#c-bg |#c-guide|\.g-scrim|\.cc-|#onb-root|html\.a11y-calm #onb-root|\.onb-|\.vol-|\.icon-(box|prev)|\.run-bar|html\.console[.: ]|html\.a11y-calm (\.g-scrim|\.cc-)|\.c-backbar$|\.c-backbtn$|\.c-bartitle$|\.c-barhint$|\.pw-|\.sc-|\.modal\.pw-wide$)/.test(s);   // 1.0 : « icon-box / icon-prev » = aperçu des styles d'icônes dans Options (bureau et console) ; 0.40.3 : « pw- » = fenêtre Éteindre / Redémarrer, « sc- » = fenêtre Changer d'écran (créées par console.js seulement)
   const bad = sels.filter(s => !ok(s));
   assert.deepStrictEqual(bad, [], 'sélecteurs non réservés : ' + bad.join(' | '));
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)/, 'animations réduites');

@@ -12,7 +12,7 @@ const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '
 
 test('0.34 : numéro de version, LISEZ-MOI (BOM + fins de ligne Windows) et nouveautés', () => {
   const v = JSON.parse(read('package.json')).version.split('.').map(Number);
-  assert.ok(v[0] === 0 && v[1] >= 34, 'version ' + v.join('.'));
+  assert.ok(v[0] >= 1 || (v[0] === 0 && v[1] >= 34), 'version ' + v.join('.'));
   const raw = fs.readFileSync(path.join(__dirname, '..', 'LISEZ-MOI.txt'));
   assert.deepStrictEqual(Array.from(raw.slice(0, 3)), [0xef, 0xbb, 0xbf], 'BOM');
   const txt = raw.toString('utf8');

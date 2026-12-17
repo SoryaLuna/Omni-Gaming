@@ -99,7 +99,7 @@ test('texte d\'un écran : le module de la page (shared/screens.js) donne le mê
 
 test('console : carte « Écran » du menu du bas seulement avec 2 écrans ou plus ; sélecteur, confirmation de 10 s, secours Wayland', () => {
   const con = read('src/renderer/console.js');
-  assert.match(con, /\]\.concat\(scr\.length >= 2 \? \[screenTool\] : \[\]\);/);
+  assert.match(con, /\]\.concat\(scr\.length >= 2 \? \[screenTool\] : \[\], \[/);
   assert.match(con, /'Changer d\\'écran'/);
   assert.match(con, /call\('moveToScreen', s\.id\)/);
   assert.match(con, /title: 'Garder cet écran \?'/);

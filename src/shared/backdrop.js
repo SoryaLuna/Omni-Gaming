@@ -181,7 +181,7 @@
   // sous la barre. L'image reste nette au centre et à droite.
   const SHADE = {
     left: [[0, 0.92], [0.3, 0.76], [0.55, 0.34], [0.8, 0.08], [1, 0]],
-    bottom: [[0, 0.97], [0.22, 0.82], [0.42, 0.38], [0.62, 0]],
+    bottom: [[0, 0.97], [0.2, 0.82], [0.35, 0.38], [0.5, 0]],   // 1.0 : le voile sombre du bas monte moins haut (il montait jusqu'à 62 % de la hauteur, maintenant 50 %)
     top: [[0, 0.5], [0.14, 0]]
   };
 

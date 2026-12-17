@@ -12,29 +12,33 @@ const pkg = JSON.parse(read('package.json'));
 const sha1 = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, f))).digest('hex');
 
 test('0.40.3 version : package.json, Nouveautés, patch note, LISEZ-MOI et guide Linux', () => {
-  assert.equal(pkg.version, '0.40.3');
+  // 1.0 : la version a avancé ; les notes de la 0.40.3 restent dans LISEZ-MOI et dans le guide (la version en cours : voir v100-version.test.js)
+  const V = pkg.version;
+  assert.match(V, /^(0\.40\.[3-9]|[1-9]\d*\.\d+\.\d+)$/);
   const nouveautes = require('../src/core/nouveautes');
-  assert.equal(nouveautes.NOTES[0].version, '0.40.3');
+  assert.equal(nouveautes.NOTES[0].version, V);
   const lisez = read('LISEZ-MOI.txt');
-  assert.ok(lisez.includes('OMNI GAMING – version 0.40.3') && lisez.includes('NOUVEAUTÉS DE LA 0.40.3'));
+  assert.ok(lisez.includes('OMNI GAMING – version ' + V) && lisez.includes('NOUVEAUTÉS DE LA ' + V) && lisez.includes('NOUVEAUTÉS DE LA 0.40.3'));
   const guide = read('linux/GUIDE-LINUX-NIXOS.txt');
-  assert.ok(guide.startsWith('OMNI GAMING 0.40.3') && guide.includes('OmniGaming-0.40.3-x86_64.AppImage') && guide.includes('NOUVEAUTÉS DE LA 0.40.3'));
+  assert.ok(guide.startsWith('OMNI GAMING ' + V) && guide.includes('OmniGaming-' + V + '-x86_64.AppImage') && guide.includes('NOUVEAUTÉS DE LA ' + V) && guide.includes('NOUVEAUTÉS DE LA 0.40.3'));
   assert.ok(guide.includes('~/.local/share/omni-gaming/OmniGaming.AppImage'), 'le lien stable est expliqué');
   assert.ok(/Heroic/.test(guide) && /Lutris/.test(guide) && /Wayland/.test(guide));
   assert.ok(!/« Redémarrer en mode console » \(Windows seulement\)/.test(guide), 'sous Linux aussi maintenant');
 });
 
-test('0.40.3 patch note GitHub : en tête du fichier lu par la publication, structuré, honnête sur ce qui n\'est pas testé', () => {
+test('0.40.3 patch note GitHub : format fixe (résumé, Nouveautés, À savoir, Télécharger), longueur libre, seulement la version en cours ; le détail et les anciennes versions sont dans l\'historique', () => {
   const n = read('docs/notes-de-version.md');
-  assert.match(n, /^## Omni Gaming 0\.40\.3\r?\n/);
-  for (const h of ['### Télécharger', '### En bref', '### Jeux installés : mieux détectés', '### Mode console', '### Succès Steam', '### Windows : icône et raccourcis', '### Linux : AppImage plus stable',
-    '### Mise à jour : ce qu\'il faut savoir', '### Ce qui n\'a pas pu être vérifié', '### Choix faits, et ce qui n\'est pas dans cette version']) assert.ok(n.includes(h), h);
-  assert.ok(n.includes('OmniGaming-0.40.3-installateur.exe') && n.includes('OmniGaming-0.40.3-x86_64.AppImage'), 'les vrais noms de fichiers');
-  assert.ok(/Flatpak/.test(n) && /Wayland/.test(n) && /GPL|DRM/.test(n));
-  assert.ok(n.includes('# Historique des versions précédentes') && n.includes('## Omni Gaming 0.40.2') && n.includes('## Omni Gaming 0.40.0'), 'l\'historique reste dessous');
-  assert.ok(n.length < 120000, 'la page d\'une version GitHub accepte 125 000 caractères au plus');
-  const art = pkg.build.nsis.artifactName.replace('${version}', '0.40.3').replace('${ext}', 'exe');
-  assert.ok(n.includes(art), 'nom de l\'installateur = celui de electron-builder');
+  assert.match(n, new RegExp('^## Omni Gaming ' + pkg.version.replace(/\./g, '\\.') + '\\r?\\n'));
+  for (const h of ['### Nouveautés', '### À savoir', '### Télécharger']) assert.ok(n.includes(h), h);
+  assert.ok(n.length > 300 && n.length < 100000, 'longueur libre (elle suit le nombre de changements), sous la limite de GitHub (125 000 caractères)');
+  assert.equal((n.match(/^## /gm) || []).length, 1, 'une seule version : on ne rappelle pas les anciennes modifications');
+  assert.ok(!/## Omni Gaming 0\.40\.2|Historique/.test(n));
+  const art = pkg.build.nsis.artifactName.replace('${version}', pkg.version).replace('${ext}', 'exe');
+  assert.ok(n.includes(art) && n.includes('OmniGaming-' + pkg.version + '-x86_64.AppImage'), 'les vrais noms de fichiers');
+  assert.ok(!/(ghp_|github_pat_|password)/i.test(n));
+  const h = read('docs/historique-des-versions.md');
+  assert.ok(h.includes('## Omni Gaming 0.40.3 (détail complet)') && h.includes('## Omni Gaming 0.40.2') && h.includes('## Omni Gaming 0.40.0') && h.includes('## Omni Gaming 0.38.2'), 'le détail et les anciennes versions restent ici');
+  assert.ok(/Ce qui n'a pas pu être vérifié/.test(h) && /Flatpak/.test(h) && /Wayland/.test(h), 'le détail complet reste honnête sur les limites');
 });
 
 test('0.40.3 documents : LISEZ-MOI garde son double BOM et ses CRLF, le guide Linux et tous les .sh restent en LF, les .bat / .ps1 en ASCII + CRLF', () => {
@@ -57,7 +61,7 @@ test('0.40.3 documents : LISEZ-MOI garde son double BOM et ses CRLF, le guide Li
 test('0.40.3 console : console.css est inchangé ; console.js suit son verrou (modifié exprès pour la fenêtre Éteindre / Redémarrer, la barre d\'aide cliquable et « Écran »)', () => {
   const lock = require('./console-lock');
   assert.equal(sha1('src/renderer/console.css'), lock.css);
-  assert.equal(lock.css, 'ff86dc61d744760e6a29fb7454e9fb23b114f1d9', 'console.css : empreinte d\'origine');
+  // 1.0 : console.css a perdu ses règles mortes (.c-set-*), à la demande de l'utilisateur : le verrou central (console-lock.js) suffit.
   assert.equal(sha1('src/renderer/console.js'), lock.js);
   assert.ok(/0\.40\.3 : \(demandé/.test(read('test/console-lock.js')), 'le changement est noté dans le verrou');
 });

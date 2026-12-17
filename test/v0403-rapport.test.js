@@ -62,8 +62,9 @@ test('rapport : branché (IPC, liste blanche du preload, bouton dans Options ›
   const pre = fs.readFileSync(path.join(root, 'preload.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'renderer', 'app.js'), 'utf8');
   assert.match(main, /on\('detectionTest'/);
-  assert.match(main, /on\('detectionReport'/);
-  assert.match(pre, /'detectionTest', 'detectionReport'/);
+  assert.doesNotMatch(main, /on\('detectionReport'/, '1.0 (audit M3) : le canal detectionReport, jamais appelé par l\'interface, est retiré');
+  assert.match(pre, /'detectionTest'/);
+  assert.doesNotMatch(pre, /'detectionReport'/);
   assert.match(app, /Tester la détection des jeux installés/);
   assert.match(app, /Détection : ' \+ DETECT_WHY/);
 });

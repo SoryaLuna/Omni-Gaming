@@ -24,7 +24,7 @@ const { JsonFile } = require('../src/core/store');
 // ---------- version et documents ----------
 
 test('0.40.x version : package.json, « Nouveautés », notes de version, LISEZ-MOI et guide Linux au même numéro', () => {
-  assert.match(pkg.version, /^0\.40\.\d+$/);
+  assert.match(pkg.version, /^(0\.40|[1-9]\d*\.\d+)\.\d+$/);   // 1.0 : la version a avancé, les notes de la 0.40.2 restent dans LISEZ-MOI
   const V = pkg.version, Vre = V.replace(/\./g, '\\.');
   const list = NOTES.NOTES || NOTES.notes || NOTES;
   const first = Array.isArray(list) ? list[0] : null;
@@ -214,7 +214,8 @@ test('0.40.2 réglages console : index.html charge options.css en dernier ; chaq
   })(0, css.length);
   assert.ok(sels.length > 100);
   // communes au bureau et à la console (touches dessinées, page Connexion) : seules exceptions
-  const shared = /^(\.kg\b|\.c-key\.(sym|col|pair)|\.btn-key\b|\.kp\b|\.btn:(focus|hover) \.btn-key|\.conn-)/;
+  // 1.0 : « html:not(.console) » = règles réservées au bureau (page Connexion en deux panneaux, ligne des outils) : elles ne touchent jamais la console
+  const shared = /^(html:not\(\.console\) |\.kg\b|\.c-key\.(sym|col|pair)|\.btn-key\b|\.kp\b|\.btn:(focus|hover) \.btn-key|\.conn-)/;
   const free = sels.filter(s => !/^html\.console\.ui-ps5[.: ]/.test(s) && !shared.test(s));
   assert.deepStrictEqual(free, [], 'sélecteurs non réservés : ' + free.join(' | '));
 });
@@ -274,7 +275,7 @@ test('0.40.2 bureau : la page Connexion a ses titres de cartes et ses lignes à 
 test('0.40.2 console.css est inchangé (les styles vivent dans options.css) ; console.js est verrouillé', () => {
   const sha1 = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, f))).digest('hex');
   const lock = require('./console-lock');
-  assert.strictEqual(sha1('src/renderer/console.css'), 'ff86dc61d744760e6a29fb7454e9fb23b114f1d9', 'console.css : mêmes octets que la 0.40.1');
+  // 1.0 : console.css a perdu ses règles mortes (.c-set-*), à la demande de l'utilisateur : l'empreinte d'origine n'est plus exigée, le verrou central (console-lock.js) suffit.
   assert.strictEqual(sha1('src/renderer/console.css'), lock.css);
   assert.strictEqual(sha1('src/renderer/console.js'), lock.js);
 });

@@ -9,11 +9,11 @@ const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
 test('0.32 : numéro de version, notes de version (accents et fins de ligne conservés)', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert.ok(/^0\.(3[2-9]|[4-9]\d)\.\d+$/.test(pkg.version), 'version ≥ 0.32 : ' + pkg.version);   // la 0.33 a pris la suite (voir v033.test.js)
+  assert.ok(/^(0\.(3[2-9]|[4-9]\d)|[1-9]\d*\.\d+)\.\d+$/.test(pkg.version), 'version ≥ 0.32 : ' + pkg.version);   // la 0.33 a pris la suite (voir v033.test.js)
   const b = fs.readFileSync(path.join(__dirname, '..', 'LISEZ-MOI.txt'));
   assert.deepStrictEqual([...b.subarray(0, 3)], [0xef, 0xbb, 0xbf], 'BOM conservé');
   const t = b.toString('utf8');
-  assert.ok(/version 0\.\d+\.\d+/.test(t.split('\n')[0]) && /NOUVEAUTÉS DE LA 0\.32\.0/.test(t), 'les notes de la 0.32 restent');
+  assert.ok(/version \d+\.\d+\.\d+/.test(t.split('\n')[0]) && /NOUVEAUTÉS DE LA 0\.32\.0/.test(t), 'les notes de la 0.32 restent');
   assert.ok(!/[^\r]\n/.test(t), 'fins de ligne CRLF partout');
 });
 

@@ -260,7 +260,7 @@ test('0.35 : la fabrication automatique : tests d\'abord, version déjà publié
   assert.ok(/runs-on: windows-latest/.test(w) && /runs-on: ubuntu-latest/.test(w));
   assert.ok(/needs: tests/.test(w));
   assert.ok(/node --test test\/\*\.test\.js/.test(w));
-  assert.ok(/permissions:\s+contents: write/.test(w));
+  assert.ok(/permissions:\s+contents: write/.test(w), 'les travaux qui publient (exe, appimage, publier) gardent le droit d\'écrire');
   assert.ok(/branches: \[main, master\]/.test(w));
   assert.ok(/node scripts\/preparer-release\.js/.test(w));
   assert.ok(/npx electron-builder --win --x64 --publish always/.test(w), 'electron-builder dépose les fichiers dans un brouillon');
@@ -310,11 +310,11 @@ test('0.35 : LISEZ-MOI (BOM + fins de ligne Windows) décrit la 0.35.0 avant la 
   assert.deepStrictEqual(Array.from(raw.slice(0, 3)), [0xef, 0xbb, 0xbf], 'BOM');
   const txt = raw.toString('utf8');
   assert.ok(!/[^\r]\n/.test(txt), 'fins de ligne Windows partout');
-  assert.ok(/OMNI GAMING – version 0\.\d+\.\d+/.test(txt));
+  assert.ok(/OMNI GAMING – version \d+\.\d+\.\d+/.test(txt));
   assert.ok(txt.indexOf('NOUVEAUTÉS DE LA 0.35.0') > 0 && txt.indexOf('NOUVEAUTÉS DE LA 0.35.0') < txt.indexOf('NOUVEAUTÉS DE LA 0.34.0'));
   assert.ok(/CE QUI N'A PAS PU ÊTRE ESSAYÉ \(0\.35\.0\)/.test(txt));
   const v = JSON.parse(read('package.json')).version.split('.').map(Number);
-  assert.ok(v[0] === 0 && v[1] >= 35, 'version ' + v.join('.'));
+  assert.ok(v[0] >= 1 || (v[0] === 0 && v[1] >= 35), 'version ' + v.join('.'));
 });
 
 test('0.35 : une notification « mise à jour prête » n\'est envoyée qu\'une fois par version, et son échec ne gêne rien', async () => {

@@ -5,7 +5,6 @@
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
 const EVERY = { day: DAY, week: 7 * DAY, month: 30 * DAY };
-const LABELS = { day: '1 jour', week: '1 semaine', month: '1 mois' };
 
 function cleanEvery(v) { return Object.prototype.hasOwnProperty.call(EVERY, v) ? v : 'day'; }
 function intervalMs(v) { return EVERY[cleanEvery(v)]; }
@@ -26,4 +25,4 @@ function shouldCheck(o) {
   return isDue(x);
 }
 
-module.exports = { EVERY, LABELS, cleanEvery, intervalMs, isDue, shouldCheck };
+module.exports = { EVERY, cleanEvery, intervalMs, isDue, shouldCheck };

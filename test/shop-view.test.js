@@ -1369,3 +1369,62 @@ test('0.34 : le script de la page relance AVEC le son quand Omni le demande (__o
   const main = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
   assert.ok(/winBuild: process\.platform === 'win32'/.test(main) && /split\('\.'\)\[2\]/.test(main));
 });
+
+// ----- 1.0 (audit P2) : une boutique masquée depuis plus de 10 minutes est fermée, la mémoire est rendue -----
+test('P2 : une boutique masquée depuis 10 minutes est fermée (connexion écrite avant), l\'affichée et Discord/Element ne le sont jamais', async () => {
+  let t = 1000000;
+  const env = fakeEnv({ now: () => t, sweepEveryMs: 3600000 });
+  const R = { x: 0, y: 0, width: 100, height: 100 };
+  env.sv.show('steam', '', R);
+  env.sv.show('epic', '', R);          // Steam passe à l'arrière
+  env.sv.show('discord', '', R);       // Epic passe à l'arrière
+  env.sv.show('element', '', R);       // Discord passe à l'arrière
+  env.sv.show('gog', '', R);           // Element passe à l'arrière ; GOG est à l'écran
+  const [steam, epic, discord, element, gog] = env.views;
+  assert.deepStrictEqual(await env.sv.sweepIdle(), [], 'rien n\'est fermé tout de suite');
+  t += 9 * 60 * 1000;
+  assert.deepStrictEqual(await env.sv.sweepIdle(), [], 'ni après 9 minutes');
+  t += 2 * 60 * 1000;                  // 11 minutes
+  const closed = await env.sv.sweepIdle();
+  assert.deepStrictEqual(closed.sort(), ['epic', 'steam'], 'Steam et Epic fermées ; Discord et Element gardées ; GOG est affichée');
+  assert.strictEqual(steam.webContents.closed, true);
+  assert.strictEqual(epic.webContents.closed, true);
+  assert.strictEqual(discord.webContents.closed, false, 'Discord reste ouverte (appels, notifications)');
+  assert.strictEqual(element.webContents.closed, false, 'Element reste ouverte');
+  assert.strictEqual(gog.webContents.closed, false, 'la boutique à l\'écran n\'est jamais fermée');
+  assert.ok(env.sessions.get('persist:shop-steam').cookiesFlushed >= 1, 'la connexion de Steam est écrite sur le disque avant la fermeture');
+  assert.ok(env.logs.some(l => /Boutique steam : fermée après 11 min/.test(l)));
+  assert.ok(!env.sv._views.has('steam') && !env.sv._views.has('epic') && env.sv._views.has('discord'));
+  env.sv.destroy();
+});
+
+test('P2 : une boutique fermée se rouvre à neuf quand on y revient ; une page qui joue du son n\'est pas fermée', async () => {
+  let t = 5000000;
+  const env = fakeEnv({ now: () => t, sweepEveryMs: 3600000 });
+  const R = { x: 0, y: 0, width: 100, height: 100 };
+  env.sv.show('steam', '', R);
+  env.sv.show('epic', '', R);
+  env.views[0].webContents.isCurrentlyAudible = () => true;     // Steam joue une vidéo
+  t += 30 * 60 * 1000;
+  assert.deepStrictEqual(await env.sv.sweepIdle(), [], 'une page qui joue du son reste ouverte');
+  env.views[0].webContents.isCurrentlyAudible = () => false;
+  assert.deepStrictEqual(await env.sv.sweepIdle(), ['steam'], 'dès qu\'elle se tait, elle est fermée');
+  const before = env.views.length;
+  const r = env.sv.show('steam', '', R);
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(env.views.length, before + 1, 'une vue neuve est créée au retour');
+  assert.strictEqual(env.views[before].webContents.loads.length, 1, 'elle charge l\'accueil de la boutique');
+  assert.strictEqual(env.views[before].opts.webPreferences.partition, 'persist:shop-steam', 'même session : la connexion est retrouvée');
+  assert.deepStrictEqual(await env.sv.sweepIdle(), [], 'la boutique affichée n\'est pas fermée');
+  env.sv.destroy();
+});
+
+test('P2 : le minuteur ne retient pas le programme et s\'arrête avec destroy()', () => {
+  const env = fakeEnv({ sweepEveryMs: 20 });
+  env.sv.show('steam', '', { x: 0, y: 0, width: 10, height: 10 });
+  env.sv.destroy();
+  assert.strictEqual(env.sv._views.size, 0);
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'shop-view.js'), 'utf8');
+  assert.match(src, /sweeper\.unref\(\)/);
+  assert.match(src, /if \(sweeper\) \{ clearInterval\(sweeper\); sweeper = null; \}/);
+});

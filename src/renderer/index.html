@@ -2,7 +2,7 @@
 <html lang="fr" class="ui-studio ui-ps5">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://*.gog-statics.com https://*.gog.com https://*.media-amazon.com https://*.ssl-images-amazon.com; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://*.gog-statics.com https://*.gog.com https://*.media-amazon.com https://*.ssl-images-amazon.com https://*.itch.zone; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Omni Gaming</title>
 <link rel="stylesheet" href="styles.css">
@@ -46,6 +46,7 @@
   </aside>
   <main id="main" tabindex="-1"></main>
 </div>
+<div id="onb-root"></div>
 <div id="modal-root"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="c-hints" hidden></div>
@@ -63,13 +64,17 @@
 <script src="../shared/spatial.js"></script>
 <script src="../shared/backdrop.js"></script>
 <script src="../shared/uipreview.js"></script>
+<script src="../shared/i18n.js"></script>
+<script src="../shared/lang-en.js"></script>
 <script src="../shared/a11y.js"></script>
 <script src="../shared/helpdata.js"></script>
 <script src="../shared/sound.js"></script>
+<script src="../shared/iconpack.js"></script>
 <script src="../shared/modetransition.js"></script>
 <script src="../shared/bgfx.js"></script>
   <script src="../shared/framerate.js"></script>
 <script src="app.js"></script>
 <script src="console.js"></script>
+<script src="onboarding.js"></script>
 </body>
 </html>

@@ -129,6 +129,8 @@ test('densité de la grille : Normal par défaut, trois valeurs seulement, tout 
 
 test('succès : demandés en français (paramètre de langue et cookie), reconnus comme à jour seulement s\'ils sont en français', () => {
   const src = require('fs').readFileSync(path.join(__dirname, '..', 'src', 'core', 'service.js'), 'utf8');
-  assert.ok(/language: 'french'/.test(src) && /Steam_Language=french/.test(src), 'les deux chemins (session Steam et anonyme) demandent le français');
-  assert.ok(/a\.lang = 'fr'/.test(src), 'les succès enregistrés portent la langue');
+  // 1.0 : la langue suit celle d'Omni Gaming (steamLang() : « french » ou « english ») ; en français, comme avant.
+  assert.ok(/language: this\.steamLang\(\)/.test(src) && /Steam_Language=' \+ this\.steamLang\(\)/.test(src), 'les deux chemins (session Steam et anonyme) demandent la langue d\'Omni Gaming');
+  assert.ok(/steamLang\(\) \{ return [^}]*'french'/.test(src), 'le français est la langue par défaut');
+  assert.ok(/a\.lang = this\.settings[^;]*'fr'/.test(src), 'les succès enregistrés portent la langue');
 });

@@ -9,7 +9,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
 test('0.33.1 : version, LISEZ-MOI (BOM + fins de ligne Windows) et nouveautés', () => {
   const v = JSON.parse(read('package.json')).version.split('.').map(Number);
-  assert.ok(v[0] === 0 && (v[1] > 33 || (v[1] === 33 && v[2] >= 1)), 'version ' + v.join('.'));
+  assert.ok(v[0] >= 1 || (v[0] === 0 && (v[1] > 33 || (v[1] === 33 && v[2] >= 1))), 'version ' + v.join('.'));
   const raw = fs.readFileSync(path.join(__dirname, '..', 'LISEZ-MOI.txt'));
   assert.deepStrictEqual(Array.from(raw.slice(0, 3)), [0xef, 0xbb, 0xbf], 'BOM');
   const txt = raw.toString('utf8');

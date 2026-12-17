@@ -12,7 +12,6 @@ const { Service } = require('../src/core/service');
 const { JsonFile } = require('../src/core/store');
 const lib = require('../src/core/library');
 const G = require('../src/shared/glyphs');
-const Sound = require('../src/shared/sound');
 
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -146,40 +145,7 @@ test('0.40 console : le « Flou d\'arrière-plan » de l\'accueil est plus lége
 
 // ---------- Sons de navigation ----------
 
-test('0.40 sons : les sons de navigation utilisent les notes de la signature (sol majeur), un timbre doux (triangle + filtre) et restent courts', () => {
-  const GMAJ = [392, 440, 493.88, 587.33, 659.25, 739.99, 783.99, 880, 987.77, 1174.66];
-  const near = f => GMAJ.some(g => Math.abs(g - f) < 0.02);
-  for (const name of ['move', 'tab', 'ok', 'back']) {
-    const notes = Sound.SOUNDS[name];
-    assert.ok(notes.length >= 1 && notes.length <= 3, name);
-    for (const n of notes) {
-      assert.ok(near(n.f), name + ' : ' + n.f + ' Hz est une note de sol majeur');
-      if (n.to) assert.ok(near(n.to), name + ' : ' + n.to + ' Hz');
-      assert.ok(n.at + n.d <= 0.25, name + ' : bref');
-    }
-    assert.ok(notes.some(n => n.type === 'triangle' && n.cut >= 1500 && n.cut <= 4000), name + ' : timbre doux');
-  }
-  assert.ok(Sound.SOUNDS.ok[0].f < Sound.SOUNDS.ok[1].f, 'valider monte');
-  assert.ok(Sound.SOUNDS.back[0].f > Sound.SOUNDS.back[0].to, 'retour descend');
-});
-
-test('0.40 sons : le filtre doux est branché (oscillateur → filtre → gain) quand le navigateur le permet, et ignoré sinon', () => {
-  const mk = (withFilter) => {
-    const rec = { filters: 0, chain: [] };
-    class Ctx {
-      constructor() { this.state = 'running'; this.currentTime = 1; this.destination = {}; }
-      createOscillator() { const o = { frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect(n) { rec.chain.push(['osc', n.kind || 'x']); }, start() {}, stop() {} }; o.kind = 'osc'; return o; }
-      createGain() { const g = { kind: 'gain', gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }; return g; }
-    }
-    if (withFilter) Ctx.prototype.createBiquadFilter = function () { rec.filters++; return { kind: 'filter', Q: {}, frequency: { setValueAtTime() {} }, connect() {} }; };
-    return { Ctx, rec };
-  };
-  const a = mk(true);
-  assert.strictEqual(Sound.create({ AudioContext: a.Ctx, getLevel: () => 'medium', now: () => 0 }).play('ok'), true);
-  assert.strictEqual(a.rec.filters, Sound.SOUNDS.ok.filter(n => n.cut).length, 'un filtre par note adoucie');
-  const b = mk(false);
-  assert.strictEqual(Sound.create({ AudioContext: b.Ctx, getLevel: () => 'medium', now: () => 0 }).play('ok'), true, 'sans filtre : le son joue quand même');
-});
+// (1.0 : les sons de navigation ont deux packs, « ps5 » et « xbox » : leur test est dans sound.test.js)
 
 // ---------- Transition : le satellite et sa petite traînée ----------
 

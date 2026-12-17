@@ -1,9 +1,9 @@
-/* Effets du fond du mode console (0.40, réglage « Effets du fond », coupé par défaut).
+/* Particules du fond du mode console (0.40 ; 1.0 : réglage « Particules et lumière du fond », activé par défaut, sur tous les écrans de la console).
    De petites particules lumineuses qui montent doucement derrière l'interface, dessinées sur un petit canevas (la moitié de la taille de l'écran,
    étiré par le navigateur : les points sont flous, donc cela ne se voit pas et ça coûte quatre fois moins de mémoire).
    Le zoom très lent de l'image, lui, est fait en CSS (ps5.css, classe « ui-fx »).
    Règles : rien ne tourne tant que le réglage est coupé ; tout s'arrête dès que la fenêtre est cachée, que les animations sont réduites,
-   que la transition de mode joue, ou qu'on n'est plus sur un écran avec image de fond. Aucun accès réseau, aucune donnée lue.
+   que la transition de mode joue, qu'un jeu tourne, que la fenêtre n'a plus le focus ou que l'écran de bienvenue est ouvert. Aucun accès réseau, aucune donnée lue.
    Module « UMD » : testé sous Node, utilisé tel quel dans la page. */
 (function (root, factory) {
   const api = factory();
@@ -62,7 +62,7 @@
     const has = (c) => root.classList.contains(c);
     const calm = () => has('a11y-calm') || !!(win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
     function wanted() {
-      return has('console') && has('ui-fx') && has('on-art') && !has('mt-busy') && !calm() && !doc.hidden;
+      return has('console') && has('ui-fx') && !has('mt-busy') && !has('game-running') && !has('win-blur') && !has('onb-open') && !calm() && !doc.hidden;
     }
 
     function ensureCanvas() {

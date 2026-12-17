@@ -506,7 +506,9 @@ test('0.38.2 nouveautés : la première entrée est la version du programme, tou
 });
 
 test('0.38.2 nouveautés : montré une seule fois par version, les versions sautées sont regroupées (3 au plus), première installation = la dernière seulement', () => {
-  const P = nouveautes.pending;
+  // Depuis la 1.0 le pop-up ne garde que la version en cours : la logique est essayée sur une fausse liste (troisième paramètre).
+  const FAKE = ['0.38.2', '0.38.1', '0.38.0'].map(v => ({ version: v, title: 'Version ' + v, items: ['un élément assez long pour la liste ' + v, 'deux éléments assez longs ' + v, 'trois éléments assez longs ' + v] }));
+  const P = (seen, cur) => nouveautes.pending(seen, cur, FAKE);
   assert.deepStrictEqual(P('', '0.38.2').map(n => n.version), ['0.38.2'], 'rien d\'enregistré (installation neuve, ou première fois avec cette fonction)');
   assert.deepStrictEqual(P('0.38.2', '0.38.2'), [], 'déjà vu');
   assert.deepStrictEqual(P('0.38.1', '0.38.2').map(n => n.version), ['0.38.2']);
@@ -516,10 +518,11 @@ test('0.38.2 nouveautés : montré une seule fois par version, les versions saut
   assert.deepStrictEqual(P('0.38.1', '0.38.5').map(n => n.version), ['0.38.2'], 'version sans note à elle : on montre les notes qui existent');
   assert.deepStrictEqual(P('0.38.1', ''), []);
   assert.deepStrictEqual(P('n\'importe quoi', '0.38.2').map(n => n.version), ['0.38.2']);
-  assert.deepStrictEqual(nouveautes.latest('0.38.2', 2).map(n => n.version), ['0.38.2', '0.38.1']);
+  assert.deepStrictEqual(nouveautes.latest('0.38.2', 2, FAKE).map(n => n.version), ['0.38.2', '0.38.1']);
+  assert.deepStrictEqual(nouveautes.pending('0.40.3', '1.0.0').map(n => n.version), ['1.0.0'], 'vraie liste : de la 0.40.3 à la 1.0, on montre la 1.0');
   const copy = P('', '0.38.2')[0];
   copy.items.push('x');
-  assert.ok(!nouveautes.NOTES[0].items.includes('x'), 'ce qu\'on rend est une copie');
+  assert.ok(!FAKE[0].items.includes('x'), 'ce qu\'on rend est une copie');
   assert.strictEqual(nouveautes.cleanSeen(' 0.38.2 '), '0.38.2');
   assert.strictEqual(nouveautes.cleanSeen('0.38'), '');
   assert.strictEqual(nouveautes.cleanSeen(null), '');
@@ -553,8 +556,8 @@ test('0.38.2 interface : le bouton « Tester la lecture des succès » existe et
 });
 
 test('0.38.2 version : package.json, notes de version, LISEZ-MOI et guide Linux à la même version ; mode console intact', () => {
-  assert.match(pkg.version, /^0\.(38|39|40)\.\d+$/);   // 0.39.0 : la version a avancé ; les notes de la 0.38.2 restent dans les documents
-  assert.match(read('docs/notes-de-version.md'), /\n## Omni Gaming 0\.38\.2\r?\n/);
+  assert.match(pkg.version, /^(0\.(38|39|40)|[1-9]\d*\.\d+)\.\d+$/);   // 0.39.0 : la version a avancé ; les notes de la 0.38.2 restent dans les documents
+  assert.match(read('docs/historique-des-versions.md'), /\n## Omni Gaming 0\.38\.2\r?\n/);
   const lisez = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'), 'utf8');
   assert.ok(lisez.includes('0.38.2') && lisez.includes('NOUVEAUTÉS DE LA 0.38.2'));
   assert.ok(read('linux/GUIDE-LINUX-NIXOS.txt').includes('0.38.2'));

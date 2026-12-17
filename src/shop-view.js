@@ -24,6 +24,12 @@ const FLUSH_AFTER_MS = 4000;   // après un chargement ou un changement de page,
 const TOKEN_PRESENT_JS = '(function(){try{var f=document.createElement("iframe");f.style.display="none";document.body.appendChild(f);var v=f.contentWindow.localStorage.getItem("token");f.parentNode.removeChild(f);return v!==null&&v!==undefined&&String(v).length>0;}catch(e){return null;}})()';
 const DISCORD_NOTE_DELAY_MS = 8000;
 const SAVE_LOGIN_EVERY_MS = 5 * 60 * 1000;
+// 1.0 (audit P2) : une boutique que l'utilisateur a quittée depuis plus de 10 minutes est fermée pour rendre sa mémoire (une page web ouverte pèse
+// facilement 150 Mo ou plus). La connexion est gardée (même session) : en revenant, la boutique se rouvre sur son accueil.
+// Jamais fermées : Discord et Element (appels et notifications gardés vivants, voir keepsAlive), ni une page qui joue du son.
+const IDLE_CLOSE_MS = 10 * 60 * 1000;
+const SWEEP_EVERY_MS = 60 * 1000;
+const keepsAlive = (id) => id === 'discord' || id === 'element';
 const UNLOAD_WAIT_MS = 1200;       // fermeture « pour de vrai » de la page de Discord avant de quitter : on attend 1,2 s au plus
 const DIAG_PREFIX = '[omni-diag] ';
 // Secours si le script de démarrage n'a pas pu s'exécuter : même correction de taille, appliquée dès que le document est prêt.
@@ -180,7 +186,11 @@ function createShopView(deps) {
   const d = deps || {};
   const log = d.log || (() => {});
   const emit = d.emit || (() => {});
-  const views = new Map();   // id de boutique -> { view, loaded }
+  const views = new Map();   // id de boutique -> { view, loaded, hiddenAt }
+  const now = typeof d.now === 'function' ? d.now : () => Date.now();
+  const idleMs = Number(d.idleCloseMs) >= 0 && d.idleCloseMs != null ? Number(d.idleCloseMs) : IDLE_CLOSE_MS;
+  const sweepMs = Number(d.sweepEveryMs) > 0 ? Number(d.sweepEveryMs) : SWEEP_EVERY_MS;
+  let sweeper = null;
   let discordNow = null;     // réglages Discord (micro, sortie audio, zoom) ; lus dans les réglages de l'utilisateur au premier besoin
   const discordPrefs = () => {
     if (!discordNow) discordNow = discordCore.cleanPrefs(typeof d.getDiscordPrefs === 'function' ? d.getDiscordPrefs() : null);
@@ -420,6 +430,17 @@ function createShopView(deps) {
     Promise.resolve(storageDiag.summarize(ses, { fs: d.fs })).then(t => log('Discord : session sur le disque ' + when + ' — ' + t + '.')).catch(() => {});
   }
 
+  // 1.0 : langue des sites (en-tête « Accept-Language ») = celle d'Omni Gaming.
+  const siteLang = () => (typeof d.getLang === 'function' ? (d.getLang() && d.getLang() !== 'fr' ? 'en' : 'fr') : '');   // sans réglage de langue : adresses d'origine, comme avant
+  const acceptLanguages = () => (siteLang() === 'en' ? 'en-US,en' : 'fr-FR,fr,en');
+  // Changement de langue : en-tête remis à jour, et chaque boutique reprendra sa page d'accueil dans la nouvelle langue à sa prochaine ouverture.
+  function setLang() {
+    for (const [id, entry] of views) {
+      try { const ses = d.session.fromPartition(shops.partitionOf(id)); ses.setUserAgent(ses.getUserAgent(), acceptLanguages()); } catch (e) { /* sans gravité */ }
+      if (id !== current) entry.loaded = false;
+    }
+  }
+
   const configuredSessions = new WeakSet();   // une page sociale partage la session de la boutique du même launcher : réglée une seule fois
 
   function create(id) {
@@ -438,15 +459,16 @@ function createShopView(deps) {
         try { ses.setDisplayMediaRequestHandler((request, callback) => onDisplayRequest(shop, request, callback), { useSystemPicker: false }); } catch (e) { log('Discord : partage d\'écran non branché (' + clipName(e && e.message || e) + ').'); }
       }
       ses.on('will-download', e => { e.preventDefault(); log('Boutique ' + id + ' : un téléchargement a été refusé.'); });
-      try { ses.setUserAgent(browserAgent(ses.getUserAgent())); } catch (e) { /* agent par défaut */ }
+      try { ses.setUserAgent(browserAgent(ses.getUserAgent()), acceptLanguages()); } catch (e) { /* agent par défaut */ }
     }
     const prefsWeb = { partition, contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, spellcheck: false };
     // Discord seulement : petit script de démarrage (taille de fenêtre vue par la page, mesures du partage d'écran) : voir discord-preload.js.
     // Il n'ouvre aucun accès à l'application : il ne fait qu'exécuter du code dans la page.
     if (id === 'discord' && d.discordPreload) prefsWeb.preload = d.discordPreload;
-    if (id === 'discord' || id === 'element') prefsWeb.backgroundThrottling = false;   // 0.39 : Element aussi (appels et notifications gardés vivants)
+    if (keepsAlive(id)) prefsWeb.backgroundThrottling = false;   // 0.39 : Element aussi (appels et notifications gardés vivants)
     const view = new d.WebContentsView({ webPreferences: prefsWeb });
     const wc = view.webContents;
+    if (typeof d.onCtrlR === 'function' && typeof d.isCtrlR === 'function') wc.on('before-input-event', (e, input) => { if (d.isCtrlR(input)) { e.preventDefault(); d.onCtrlR(); } });   // 1.0 : Ctrl + R = « Redémarrer Omni ? », même dans une boutique
     // Bloqueur de publicités et de traqueurs (jamais pour Discord, dont les appels doivent rester intacts) : seulement les requêtes de CETTE vue.
     // Instant Gaming : chaque page ouverte ici porte le lien partenaire (« igr=… » à la fin de l'adresse). Une page qui nous renverrait
     // aussitôt vers la même adresse sans le lien ne provoque jamais de boucle : on ne réécrit pas deux fois la même adresse en 5 secondes.
@@ -546,7 +568,7 @@ function createShopView(deps) {
       }
       if (current === id) push();
     });
-    const entry = { view, loaded: false, failed: '', stuck: false, retried: 0, ses };
+    const entry = { view, loaded: false, failed: '', stuck: false, retried: 0, ses, hiddenAt: 0 };
     // Connexion gardée d'un démarrage à l'autre : cookies ET stockage de la page (là où Discord garde sa connexion) sont écrits sur le disque peu après
     // chaque chargement / changement de page, au lieu d'attendre l'écriture périodique (une fermeture rapide perdait la connexion).
     let flushTimer = null;
@@ -593,6 +615,7 @@ function createShopView(deps) {
       if (entry.saver && typeof entry.saver.unref === 'function') entry.saver.unref();
     }
     views.set(id, entry);
+    startSweeper();
     return entry;
   }
 
@@ -601,8 +624,35 @@ function createShopView(deps) {
     const win = d.getWindow();
     const entry = views.get(current);
     try { if (win && entry) win.contentView.removeChildView(entry.view); } catch (e) { /* déjà retirée */ }
+    if (entry) entry.hiddenAt = now();   // 1.0 : depuis quand la boutique n'est plus à l'écran (voir sweepIdle)
     current = null;
     parked = false;
+  }
+
+  // 1.0 (audit P2) : ferme les boutiques masquées depuis IDLE_CLOSE_MS (sauf Discord, Element et une page qui joue du son). Appelée chaque minute par un
+  // minuteur qui ne retient pas le programme ; renvoie les identifiants fermés (pratique pour les tests).
+  async function sweepIdle() {
+    const closed = [];
+    for (const [id, entry] of Array.from(views.entries())) {
+      if (id === current || keepsAlive(id) || !entry.hiddenAt || now() - entry.hiddenAt < idleMs) continue;
+      const wc = entry.view.webContents;
+      let audible = false;
+      try { audible = typeof wc.isCurrentlyAudible === 'function' && !!wc.isCurrentlyAudible(); } catch (e) { audible = false; }
+      if (audible) continue;   // de la musique ou une vidéo joue : on la laisse tranquille
+      views.delete(id);
+      if (entry.saver) clearInterval(entry.saver);
+      await flushSession(entry.ses);   // la connexion est écrite sur le disque avant la fermeture
+      try { wc.close(); } catch (e) { /* déjà fermée */ }
+      log('Boutique ' + id + ' : fermée après ' + Math.round((now() - entry.hiddenAt) / 60000) + ' min hors de l\'écran (mémoire rendue ; la connexion est gardée).');
+      closed.push(id);
+    }
+    if (!views.size && sweeper) { clearInterval(sweeper); sweeper = null; }
+    return closed;
+  }
+  function startSweeper() {
+    if (sweeper) return;
+    sweeper = setInterval(() => { sweepIdle().catch(() => {}); }, sweepMs);
+    if (sweeper && typeof sweeper.unref === 'function') sweeper.unref();
   }
 
   // pageUrl (facultatif) : une page précise de CETTE boutique (la fiche d'un jeu), acceptée seulement si elle est en https sur le site de la boutique.
@@ -612,6 +662,7 @@ function createShopView(deps) {
     const shop = shops.findShop(id);
     if (!shop) return { ok: false, message: 'Boutique inconnue.' };
     const entry = views.get(id) || create(id);
+    entry.hiddenAt = 0;
     const wasAttached = current === id;
     const wasParked = parked && wasAttached;
     parked = false;
@@ -627,7 +678,7 @@ function createShopView(deps) {
     const go = pageUrl && shops.pageAllowed(id, pageUrl) ? String(pageUrl) : '';
     if (!entry.loaded || q || go) {
       entry.loaded = true;
-      load(entry, id, go || shops.shopUrl(id, q));
+      load(entry, id, go || shops.shopUrl(id, q, siteLang()));
     }
     push();
     return { ok: true, info: snapshot() };
@@ -677,7 +728,7 @@ function createShopView(deps) {
       const entry = views.get(current);
       const url = String(wc.getURL() || '');
       // Page vide ou jamais arrivée : « actualiser » repart de l'accueil ; deuxième essai de suite sur une page en échec : sans le cache.
-      if (!url || url === 'about:blank') load(entry, current, shops.shopUrl(current, ''));
+      if (!url || url === 'about:blank') load(entry, current, shops.shopUrl(current, '', siteLang()));
       else if (entry.failed && typeof wc.reloadIgnoringCache === 'function') wc.reloadIgnoringCache();
       else wc.reload();
     }
@@ -688,14 +739,14 @@ function createShopView(deps) {
       const entry = views.get(current);
       if (entry.stuck) return rebuild(current);
       entry.failed = '';
-      load(entry, current, shops.shopUrl(current, ''));
+      load(entry, current, shops.shopUrl(current, '', siteLang()));
     }
     else if (action === 'browser') {
       // La page en cours si elle est sur un site de boutique connu, sinon l'accueil de la boutique.
       let url = String(wc.getURL() || '');
       let ok = false;
       try { ok = isHttps(url) && shops.HOSTS.includes(new URL(url).hostname); } catch (e) { ok = false; }
-      if (!ok) url = shops.shopUrl(current, '');
+      if (!ok) url = shops.shopUrl(current, '', siteLang());
       try { await d.openExternal(url); } catch (e) { return { ok: false, message: 'Je n\'ai pas pu ouvrir le navigateur : ' + (e && e.message ? e.message : e) }; }
     }
     push();
@@ -762,6 +813,7 @@ function createShopView(deps) {
 
   function destroy() {
     endPick('annulé (fermeture)');
+    if (sweeper) { clearInterval(sweeper); sweeper = null; }
     detach();
     for (const entry of views.values()) {
       if (entry.saver) clearInterval(entry.saver);
@@ -770,7 +822,7 @@ function createShopView(deps) {
     views.clear();
   }
 
-  return { show, setBounds, hide, nav, destroy, flushAll, snapshot, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
+  return { show, setBounds, hide, nav, destroy, flushAll, sweepIdle, snapshot, setLang, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
 }
 
 module.exports = { createShopView, browserAgent, cleanRect, isHttps, sameSite, discordPageKind, describeDiag, describePageLog, PAGE_SIZE_FIX_JS, TOKEN_PRESENT_JS, micAllowed, discordAllowed, socialAllowed, siteAllowed, NAV_ACTIONS };

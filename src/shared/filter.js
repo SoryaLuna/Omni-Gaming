@@ -100,7 +100,7 @@
 
   function blankFilter() {
     return {
-      query: '', launcher: 'Tous', launchers: [], dupOnly: false, familyOnly: false, installedOnly: false, favOnly: false, recentOnly: false,
+      query: '', launcher: 'Tous', launchers: [], dupOnly: false, familyOnly: false, installedOnly: false, favOnly: false, recentOnly: false, softwareOnly: false,
       genres: [], tags: [], tagMode: 'any', categories: [], userCats: [], hours: [], studios: [], sort: 'played'
     };
   }
@@ -122,6 +122,23 @@
   // Jeu prêté par la Steam Famille : au moins un launcher de ce jeu est marqué « famille » (détecté ou choisi à la main dans la fiche).
   function isFamily(g) {
     return (g.sources || []).some(s => s.origin === 'family');
+  }
+
+  // 1.0 : « Logiciel » : un outil ou un logiciel de création rangé dans la bibliothèque (pas un jeu). Détection automatique d'après les genres de la fiche
+  // (Steam : Utilitaires, Conception et illustration, Montage vidéo…, en français comme en anglais) ; le choix fait à la main dans la fiche prime toujours.
+  const SOFTWARE_GENRES = new Set([
+    'utilities', 'utilitaires', 'design illustration', 'conception et illustration', 'video production', 'production video', 'montage video',
+    'audio production', 'production audio', 'animation modeling', 'animation et modelisation', 'photo editing', 'retouche photo',
+    'software training', 'formation logicielle', 'formation de logiciel', 'web publishing', 'creation de sites web', 'publication web',
+    'game development', 'developpement de jeux', 'accounting', 'comptabilite', 'software', 'logiciel'
+  ]);
+  function softwareByGenre(g) {
+    return (g.genres || []).some(x => SOFTWARE_GENRES.has(fold(x).replace(/&/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()));
+  }
+  function isSoftware(g) {
+    if (g.software === true) return true;
+    if (g.software === false) return false;
+    return softwareByGenre(g);
   }
 
   // Une mise à jour attend d'être téléchargée (Steam, d'après les fichiers du client sur ce PC) : seulement pour un jeu installé.
@@ -190,6 +207,7 @@
     if (f.familyOnly && !isFamily(g)) return false;
     if (f.installedOnly && !isInstalled(g)) return false;
     if (f.favOnly && !g.favorite) return false;
+    if (f.softwareOnly && !isSoftware(g)) return false;
     if (f.recentOnly && !isRecent(g)) return false;
     if (f.genres.length && !(g.genres || []).some(x => f.genres.includes(x))) return false;
     if (f.studios && f.studios.length) {
@@ -228,12 +246,15 @@
       out.sort((a, b) => (releaseKey(a) === 0) - (releaseKey(b) === 0) || releaseKey(a) - releaseKey(b) || a.title.localeCompare(b.title, 'fr'));
     }
     else out.sort((a, b) => String(b.addedAt || '').localeCompare(String(a.addedAt || '')));
-    return out;
+    // 1.0 : les favoris passent toujours en premier, quel que soit le tri (le tri reste le même à l'intérieur des favoris, puis des autres jeux).
+    const favs = [], rest = [];
+    for (const g of out) (g.favorite ? favs : rest).push(g);
+    return favs.length && rest.length ? favs.concat(rest) : out;
   }
 
   function activeCount(f) {
     return f.genres.length + f.tags.length + f.categories.length + (f.userCats ? f.userCats.length : 0) + f.hours.length + (f.studios ? f.studios.length : 0) +
-      (f.dupOnly ? 1 : 0) + (f.familyOnly ? 1 : 0) + (f.installedOnly ? 1 : 0) + (f.favOnly ? 1 : 0) + (f.recentOnly ? 1 : 0) + (f.launcher !== 'Tous' ? 1 : 0) + (f.launchers ? f.launchers.length : 0);
+      (f.dupOnly ? 1 : 0) + (f.familyOnly ? 1 : 0) + (f.installedOnly ? 1 : 0) + (f.favOnly ? 1 : 0) + (f.recentOnly ? 1 : 0) + (f.softwareOnly ? 1 : 0) + (f.launcher !== 'Tous' ? 1 : 0) + (f.launchers ? f.launchers.length : 0);
   }
 
   // Compte les jeux par valeur (genres, tags...) pour afficher « (12) » à côté des options.
@@ -379,5 +400,5 @@
   const sagaInfo = (games, g) => Sagas.infoOf(games, g);
   const SAGA_NONE = Sagas.NO_SAGA;
 
-  return { setUserCats, getUserCats, annotateUserCats, cleanUserCats, userCatName, USERCAT_MAX, USERCAT_NAME_MAX, sagaInfo, SAGA_NONE, updateAvailable, canUpdate, updateIndex, UPDATE_LAUNCHERS, acquiredOf, familyOwnerOf, padSupport, letterOf, lettersOf, letterIndex, nearestLetter, stepLetter, releaseKey, studioKey, studiosOf, studioNames, studioFacet, sourceHours, isFamily, HOURS, NO_GENRE, COLLECTION_KINDS, collections, fold, blankFilter, gameHours, lastPlayedAt, isRecent, launchersOf, isInstalled, categoriesOf, bucket, matches, apply, activeCount, facet };
+  return { isSoftware, softwareByGenre, setUserCats, getUserCats, annotateUserCats, cleanUserCats, userCatName, USERCAT_MAX, USERCAT_NAME_MAX, sagaInfo, SAGA_NONE, updateAvailable, canUpdate, updateIndex, UPDATE_LAUNCHERS, acquiredOf, familyOwnerOf, padSupport, letterOf, lettersOf, letterIndex, nearestLetter, stepLetter, releaseKey, studioKey, studiosOf, studioNames, studioFacet, sourceHours, isFamily, HOURS, NO_GENRE, COLLECTION_KINDS, collections, fold, blankFilter, gameHours, lastPlayedAt, isRecent, launchersOf, isInstalled, categoriesOf, bucket, matches, apply, activeCount, facet };
 });

@@ -8,12 +8,12 @@ const path = require('path');
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
 test('0.33 : version, LISEZ-MOI (BOM + fins de ligne Windows) et nouveautés', () => {
-  assert.ok(/^0\.(3[3-9]|[4-9]\d)\.\d+$/.test(JSON.parse(read('package.json')).version), 'version ≥ 0.33 (la 0.34 a pris la suite : voir v034.test.js)');
+  assert.ok(/^(0\.(3[3-9]|[4-9]\d)|[1-9]\d*\.\d+)\.\d+$/.test(JSON.parse(read('package.json')).version), 'version ≥ 0.33 (la 0.34 a pris la suite : voir v034.test.js)');
   const raw = fs.readFileSync(path.join(__dirname, '..', 'LISEZ-MOI.txt'));
   assert.deepStrictEqual(Array.from(raw.slice(0, 3)), [0xef, 0xbb, 0xbf], 'BOM');
   const txt = raw.toString('utf8');
   assert.ok(!/[^\r]\n/.test(txt), 'fins de ligne Windows partout');
-  assert.ok(/version 0\.\d+\.\d+/.test(txt.split('\n')[0]) && /NOUVEAUTÉS DE LA 0\.33\.0/.test(txt));
+  assert.ok(/version \d+\.\d+\.\d+/.test(txt.split('\n')[0]) && /NOUVEAUTÉS DE LA 0\.33\.0/.test(txt));
 });
 
 test('0.33 : « Détails » = liste + fiche rapide (plus de tableau), images comme le mode console', () => {
@@ -30,7 +30,8 @@ test('0.33 : « Détails » = liste + fiche rapide (plus de tableau), images com
   // les succès se lisent sans redessiner toute la liste
   assert.ok(/loadSteamAchievements\(gameId, idx, manual, quiet\)/.test(app) && /mdRepaintIf\(gameId\)/.test(app));
   // Collections : la liste simple
-  assert.ok(/S\.view === 'library' \? mdRow\(g\) : listRow\(g, 'liste'\)/.test(app));
+  // (1.0 : itemFor choisit selon le mode ; hors Bibliothèque, toujours les lignes de la « Liste »)
+  assert.ok(/if \(S\.view !== 'library'\) return listRow\(g, 'liste'\);/.test(app) && /return mdRow\(g\);/.test(app));
 });
 
 test('0.33 : le mode console n\'est pas touché', () => {

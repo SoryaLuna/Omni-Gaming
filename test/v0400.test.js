@@ -68,13 +68,12 @@ test('0.40 arborescence : le README montre le nouvel arbre et les images pointen
 
 test('0.40.x version : package.json, notes de version, nouveautés, LISEZ-MOI (double BOM + CRLF) et guide Linux à la même version', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert.match(pkg.version, /^0\.40\.\d+$/);
+  assert.match(pkg.version, /^(0\.40|[1-9]\d*\.\d+)\.\d+$/);   // 1.0 : la version a avancé ; la 0.40.0 reste dans les documents (la version en cours est vérifiée par v100-version.test.js)
   const V = pkg.version, Vre = V.replace(/\./g, '\\.');
   assert.match(read('docs/notes-de-version.md'), new RegExp('^## Omni Gaming ' + Vre + '\\r?\\n'));
-  assert.ok(read('docs/notes-de-version.md').includes('## Omni Gaming 0.40.0'), 'les notes de la 0.40.0 restent');
+  assert.ok(read('docs/historique-des-versions.md').includes('## Omni Gaming 0.40.0'), 'le détail de la 0.40.0 reste dans l\'historique');
   const nouveautes = require('../src/core/nouveautes');
   assert.strictEqual(nouveautes.NOTES[0].version, V);
-  assert.ok(nouveautes.NOTES.some(n => n.version === '0.40.0' && n.items.length >= 5 && n.items.every(s => s.length > 40)));
   assert.ok(nouveautes.NOTES[0].items.length >= 3 && nouveautes.NOTES[0].items.every(s => s.length > 40));
   const raw = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'));
   assert.deepStrictEqual([...raw.slice(0, 6)], [0xef, 0xbb, 0xbf, 0xef, 0xbb, 0xbf], 'double BOM d\'origine conservé');

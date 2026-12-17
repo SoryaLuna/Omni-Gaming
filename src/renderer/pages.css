@@ -66,7 +66,7 @@ html.console.ui-ps5 .c-what .wz-info .btn,html.console.ui-ps5 .c-what .wz-card .
 html.console .c-backbar{height:60px;padding:0 20px}
 html.console .c-backbar .c-backbtn{height:44px;padding:0 20px;font-size:19px}
 html.console .c-backbar .c-bartitle{font-size:26px}
-html.console.c-fullpage #main{padding:68px 10px 10px;gap:0}
+html.console.c-fullpage #main{padding:68px 10px 10px;gap:0;background:var(--bg)}   /* 1.0 : fond plein comme la barre du haut (l'image du jeu ne traverse plus les onglets et les réglages) */
 html.console.c-fullpage #main.shop-mode{height:100vh}
 html.console.c-fullpage #c-hints{display:none}   /* ces pages se font à la souris et au clavier : la barre d'aide du bas leur prend de la place pour rien (« Retour » et « M : menu » sont dans la barre du haut) */
 html.console.c-fullpage #main.shop-mode>:not(.shop-page):not(.page-head):not(.c-backbar){display:none}

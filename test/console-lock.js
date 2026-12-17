@@ -1,6 +1,15 @@
 'use strict';
 // Verrou du mode console : empreintes SHA-1 de console.js et console.css.
 // Le mode console ne doit changer QUE pour une demande explicite. Quand on le change exprès, on met ces deux lignes à jour (et on dit pourquoi).
+//   1.0 (audit, demandé) : (« supprimer les classes mortes .c-set-* ; remplacer la fenêtre de son du Centre de contrôle par la barre de volume ; recycler la grille de la bibliothèque (oui, corrige aussi le mode console) »)
+//            console.js : carte « Son » du Centre de contrôle = barre de volume (volumeBar, ccApi : bouton couper / rétablir, curseur, molette, LB / RB, X), plus d'openVolume ; aide du bas de la carte Son ;
+//            grille de la bibliothèque recyclée (A.makeRecycler, recycle.watch / start / stop). console.css : retrait des règles mortes .c-set-grid / .c-set-btn / .c-set-cards (les styles de la barre vivent dans dock.css).
+//            + retour de l'utilisateur après la livraison : « bande d'image sous la barre du haut » → console.css : .c-head::before (fond plein de l'en-tête jusqu'à la barre) ; pages.css : fond plein derrière Social / Boutiques.
+//   1.0 : (demandé, notes de la 1.0 : « menu du bas dans le nouvel ordre ; barre d'aide : Jouer · Détails · Favori · 10 jeux d'un coup · Changer de section · Menu ; onglets de la bibliothèque
+//            (Tous · Installés · Doublons · Logiciel · Steam · Steam Famille · Epic … · Rockstar · itch.io · Autres) ; un clic de souris sélectionne seulement ; batterie du PC portable ;
+//            espace requis / utilisé dans la fiche ; glisser-défiler de la liste de l'accueil avec un peu d'inertie ; « Flou d'arrière-plan » supprimé »)
+//            console.js : menu (openGuide), hintList, pillList / TAB_ORDER_*, rTile (clic = sélection), ribbonDrag, batterie (paintBattery / startBattery), fait « Espace requis / utilisé » (loadSpaceFact),
+//            plus de flou d'arrière-plan. console.css reste INCHANGÉ (les nouveaux styles vivent dans dock.css).
 //   0.40.3 : (demandé : « la fenêtre Éteindre / Redémarrer à deux grandes cartes (mode console ou bureau au prochain démarrage) ; les boutons de la barre d'aide du bas
 //            doivent réagir à la souris ; « Changer d'écran » dans le menu, avec la même interface que « Éteindre » ; mention du jeu installé à la main dans la fiche »)
 //            console.js : la liste « Arrêt » devient Éteindre / Redémarrer (askPowerMode : deux cartes, dernier choix rappelé) / Quitter le mode console / Quitter Omni, plus de ligne
@@ -27,6 +36,6 @@
 //            previewTransition / testTransitionSound), la garde de la manette sous l'overlay (« mt-busy ») et l'attribut data-title des tuiles ; console.css est INCHANGÉ (le style PS5 vit dans ps5.css).
 //   0.39.0 : Ctrl + F, surbrillance à la souris, bouton « Trier », bouton « Forcer la fermeture » (demandés dans le texte de la 0.39.0).
 module.exports = {
-  js: 'ef3a8000c1e2e7838d3974aeddd5d841f63ba9c2',
-  css: 'ff86dc61d744760e6a29fb7454e9fb23b114f1d9'
+  js: '58537e2075beac2fce92f77fc965ebbd6155280b',
+  css: '0fecfbe9d19745d74b9dfa65a376e472af2d7a5b'
 };

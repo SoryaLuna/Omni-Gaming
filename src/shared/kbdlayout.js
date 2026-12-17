@@ -31,7 +31,11 @@
     const listeners = [];
     const changed = () => { for (const f of listeners) { try { f(); } catch (e) { /* un abonné ne doit pas gêner les autres */ } } };
 
+    // 1.0 : en « English (United States) », l'aide affiche toujours les lettres d'un clavier QWERTY (Q·E), quel que soit le clavier réel.
+    let forced = null;
+
     function label(code) {
+      if (forced === 'qwerty') { const q = /^Key([A-Z])$/.exec(code); if (q) return q[1]; }
       if (learned[code]) return learned[code];
       if (map && typeof map.get === 'function') { const v = map.get(code); if (v) return nice(v); }
       if (kind === 'azerty' && AZERTY[code]) return AZERTY[code];
@@ -66,9 +70,10 @@
 
     return {
       label, load, learn, is,
+      force: (k) => { const v = k === 'qwerty' ? 'qwerty' : null; if (v !== forced) { forced = v; changed(); } },
       pairLabel: () => label(POS.lb) + '·' + label(POS.rb),
       onChange: (f) => { listeners.push(f); },
-      kind: () => (map && map.get && map.get('KeyQ') ? (String(map.get('KeyQ')).toLowerCase() === 'a' ? 'azerty' : 'qwerty') : kind)
+      kind: () => forced || (map && map.get && map.get('KeyQ') ? (String(map.get('KeyQ')).toLowerCase() === 'a' ? 'azerty' : 'qwerty') : kind)
     };
   }
 

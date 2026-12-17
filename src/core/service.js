@@ -11,9 +11,12 @@ const { canonicalLauncher } = require('./launchers');
 const epicCore = require('./epic');
 const disksCore = require('./disks');
 const diskscan = require('./diskscan');
+const i18n = require('../shared/i18n');          // 1.0 : langues (français, English United States)
+const onboardingCore = require('./onboarding');   // 1.0 : écran de bienvenue (quand il s'affiche, jusqu'où l'utilisateur en est)
 const linuxgames = require('./linuxgames');
 const gogCore = require('./gog');
 const amazonCore = require('./amazon');
+const itchCore = require('./itch');               // 1.0 : itch.io (clé API personnelle + jeux installés par l'application itch)
 const shops = require('./shops');
 const { normalizeTitle } = require('./normalize');
 const backupCore = require('./backup');
@@ -87,7 +90,7 @@ const clipText = (t) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim().s
 const CONSOLE_THEME_IDS = palette.CONSOLE_THEMES.map(p => p.id);   // 0.40.2 : thèmes réservés au mode console (réglage « consoleTheme », vide = aucun)
 const validConsoleTheme = (id) => id === '' || CONSOLE_THEME_IDS.includes(id);
 const validTheme = (id, extras) => THEMES.includes(id) || (Array.isArray(extras) && extras.some(x => x.id === id));
-const SOUND_LEVELS = require('../shared/sound').LEVEL_IDS;
+const { LEVEL_IDS: SOUND_LEVELS, cleanVolume, volumeToLevel } = require('../shared/sound');
 const TRANSITION_SPEEDS = ['standard', 'fast'];   // 0.40 : durée de la nouvelle transition (3 s ou 1,2 s)
 const TITLE_MATCH_V = 2;   // version de la recherche de fiche Steam par titre (2 : jeux connus + noms proches)
 // Images officielles lues sur la fiche Steam : l'en-tête (image de secours) et quelques captures d'écran (grandes images larges pour le fond d'écran),
@@ -102,10 +105,15 @@ function noteStoreImages(g, data) {
 }
 const STORE_IMAGES_COOLDOWN_MS = 10 * 60 * 1000;   // une fiche qui n'a pas répondu (erreur, limite de Steam) n'est pas redemandée avant 10 minutes
 
-const VIEW_MODES = ['jaquettes', 'details'];   // façons d'afficher la bibliothèque : jaquettes ou Panorama (0.39 : « Icônes » et « Liste » ont été retirés)
-const LEGACY_VIEW_MODES = { icones: 'jaquettes', liste: 'details' };   // anciens réglages : ils retombent sur la vue la plus proche
-const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleFx: false, consoleStick: 'normal', consoleGlyphs: 'auto', consoleBgBlur: false, autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], consoleTheme: '', consoleNextMode: 'console', consoleScreen: null, diskSearch: true, diskSearchNetwork: false, diskSearchFolders: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '' };
+const VIEW_MODES = ['jaquettes', 'details', 'liste', 'tableau'];   // façons d'afficher la bibliothèque : jaquettes, Panorama (« details »), Liste, Détail (« tableau ») ; 1.0 : « Liste » revient, compacte, et « Détail » est nouveau
+const LEGACY_VIEW_MODES = { icones: 'jaquettes' };   // ancien réglage : il retombe sur la vue la plus proche
+const TABLE_SORT_RE = /^(title|hours|last|size|ach|genre|release):(asc|desc)$/;   // 1.0 : tri du tableau « Détail » : colonne:sens
+const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleStick: 'normal', consoleGlyphs: 'auto', autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], consoleTheme: '', consoleNextMode: 'console', consoleScreen: null, diskSearch: true, diskSearchNetwork: false, diskSearchFolders: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '', lang: '', onboarding: null, consoleParticles: true, consoleSoundPack: 'ps5', consoleVolume: 55, consoleIconStyle: 'ps5', itchApiKey: '' };
 const STICK_MODES = ['normal', 'inverted', 'off'];
+// 1.0 : deux sons au choix (inspirations PS5 et Xbox) et trois styles d'icônes pour le mode console.
+const SOUND_PACKS = ['ps5', 'xbox'];
+const ICON_STYLES = ['ps5', 'xbox', 'classic'];
+// Volume du mode console : un curseur de 0 à 100. Avant la 1.0 il y avait quatre crans (off, low, medium, high) : ils deviennent 0, 25, 55 et 100.
 const GLYPH_CHOICES = ['auto', 'xbox', 'playstation', 'nintendo'];
 const SYNC_EVERY = [0, 15, 30, 60, 120, 240, 480];   // minutes ; 0 = jamais (en dehors du démarrage)
 
@@ -131,6 +139,7 @@ class Service {
     this.fileExists = deps.fileExists;
     this.emit = deps.emit || (() => {});
     this.onLaunched = deps.onLaunched || null;   // appelé après le lancement réussi d'un jeu (hors installation) : voir core/gamewindow.js
+    this.systemLocale = deps.systemLocale || '';   // 1.0 : langue du système (première installation : français si le système est en français, sinon anglais)
     this.sleep = deps.sleep || (ms => new Promise(r => setTimeout(r, ms)));
     this.now = deps.now || (() => new Date().toISOString());
     this.steamOpts = deps.steamOpts || {};
@@ -158,6 +167,9 @@ class Service {
     this.amazonCache = null;
     this.amazonBusy = false;
     this.amazonPending = null;   // données de connexion préparées par Nile pour la connexion « par mon navigateur »
+    // itch.io : { readdir, readFile } (lecture seule des dossiers de l'application itch) ; par défaut, le vrai disque.
+    this.itchFs = deps.itchFs || { readdir: (d) => require('fs/promises').readdir(d), readFile: (f) => require('fs/promises').readFile(f) };
+    this.itchBusy = false;
     // Temps de jeu suivi par Omni Gaming (jeux hors Steam lancés d'ici) : délais réglables pour les tests.
     // pollMs : toutes les 10 s (0.30 ; avant 30 s) : une partie terminée est reconnue en 10 à 20 s au lieu de 30 à 60 s, donc Omni revient plus vite.
     this.track = Object.assign({ startWaitMs: 120000, startPollMs: 3000, pollMs: 10000, flushEvery: 60, minSeconds: 60, untrackedGraceMs: 60000 }, deps.track || {});
@@ -206,6 +218,7 @@ class Service {
   async init() {
     await this.libraryFile.load();
     await this.settingsFile.load();
+    this.fresh = !this.settingsFile.data || Object.keys(this.settingsFile.data).length === 0;   // 1.0 : première installation (aucun réglage enregistré avant)
     const L = this.libraryFile.data;
     if (!L || !Array.isArray(L.games)) this.libraryFile.data = lib.emptyLibrary();
     lib.migrate(this.libraryFile.data); // couches « brut » / « modifié par toi » (anciennes bibliothèques comprises)
@@ -225,6 +238,7 @@ class Service {
     this.settings.a11y = a11y.clean(this.settings.a11y);   // 0.39 : accessibilité (police, espacement, daltonisme, contraste…)
     if (LEGACY_VIEW_MODES[this.settings.viewMode]) this.settings.viewMode = LEGACY_VIEW_MODES[this.settings.viewMode];
     if (!VIEW_MODES.includes(this.settings.viewMode)) this.settings.viewMode = DEFAULT_SETTINGS.viewMode;
+    if (this.settings.tableSort !== undefined && !(typeof this.settings.tableSort === 'string' && TABLE_SORT_RE.test(this.settings.tableSort))) delete this.settings.tableSort;
     this.settings.consoleAutoStart = this.settings.consoleAutoStart === true;
     this.settings.minimizeOnLaunch = this.settings.minimizeOnLaunch !== false;
     this.settings.closeToTray = this.settings.closeToTray !== false;   // 0.34 : oui par défaut
@@ -249,12 +263,20 @@ class Service {
     this.settings.diskSearch = this.settings.diskSearch !== false;   // 0.40.3 : chercher aussi les jeux installés sur les autres disques (oui par défaut)
     this.settings.diskSearchNetwork = this.settings.diskSearchNetwork === true;
     this.settings.diskSearchFolders = cleanFolders(this.settings.diskSearchFolders);
+    // 1.0 : langue (une première installation suit la langue du système ; une mise à jour garde le français), écran de bienvenue, particules, son, icônes, clé itch.io.
+    this.settings.lang = i18n.LANGS.some(l => l[0] === this.settings.lang) ? this.settings.lang : (this.fresh && this.systemLocale ? i18n.fromSystem(this.systemLocale) : 'fr');
+    this.settings.onboarding = onboardingCore.prepare(this.settings.onboarding, this.version);
+    this.settings.consoleParticles = this.settings.consoleParticles !== false;
+    if (!SOUND_PACKS.includes(this.settings.consoleSoundPack)) this.settings.consoleSoundPack = DEFAULT_SETTINGS.consoleSoundPack;
+    this.settings.consoleVolume = cleanVolume(this.settings.consoleVolume, this.settings.consoleSound);
+    if (!ICON_STYLES.includes(this.settings.consoleIconStyle)) this.settings.consoleIconStyle = DEFAULT_SETTINGS.consoleIconStyle;
+    this.settings.itchApiKey = typeof this.settings.itchApiKey === 'string' ? this.settings.itchApiKey.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80) : '';
+    delete this.settings.consoleBgBlur;   // 1.0 : l'option « Flou d'arrière-plan » est supprimée : le fond du mode console est toujours net
     this.settings.modeTransition = this.settings.modeTransition !== false;
     // 0.40 : le nouveau style (bureau « Studio », console « PS5 », nouvelle transition) est le seul : les anciens interrupteurs d'essai disparaissent du fichier.
     delete this.settings.newTransition; delete this.settings.uiStudio; delete this.settings.uiPs5;
     if (!TRANSITION_SPEEDS.includes(this.settings.transitionSpeed)) this.settings.transitionSpeed = DEFAULT_SETTINGS.transitionSpeed;
-    this.settings.consoleFx = this.settings.consoleFx === true;
-    this.settings.consoleBgBlur = this.settings.consoleBgBlur === true;   // fond du mode console : net par défaut, flou seulement si on le demande
+    delete this.settings.consoleFx;   // 1.0 : remplacé par « consoleParticles » (particules et lumière du fond, activées par défaut)
     if (!STICK_MODES.includes(this.settings.consoleStick)) this.settings.consoleStick = DEFAULT_SETTINGS.consoleStick;
     if (!GLYPH_CHOICES.includes(this.settings.consoleGlyphs)) this.settings.consoleGlyphs = DEFAULT_SETTINGS.consoleGlyphs;
     this.settings.updateFeedUrl = appUpdateCore.cleanFeedUrl(this.settings.updateFeedUrl);
@@ -268,17 +290,27 @@ class Service {
     return this.getState();
   }
 
+  // 1.0 : la clé API d'itch.io ne part jamais vers l'interface (seulement « clé enregistrée : oui/non »).
+  settingsForUi() {
+    const s = Object.assign({}, this.settings);
+    s.itchKeySet = !!s.itchApiKey;
+    delete s.itchApiKey;
+    return s;
+  }
+
   getState() {
     return {
       games: this.library.games,
-      settings: this.settings,
+      settings: this.settingsForUi(),
       busy: this.busy,
       running: this.runningList(),
       steamDl: this.steamDl,
       shops: shops.SHOPS.map(x => ({ id: x.id, launcher: x.launcher, label: x.label, about: x.about, canSearch: !!x.search, standalone: !!x.standalone })),
       social: shops.SOCIAL.map(x => ({ id: x.id, launcher: x.launcher, label: x.label, about: x.about })),
       socialApps: shops.SOCIAL_APPS.map(x => ({ launcher: x.launcher, label: x.label, note: x.note, unavailable: !!x.unavailable })),
-      notice: [this.libraryFile.recovered, this.settingsFile.recovered].filter(Boolean).join(' ') || null
+      notice: [this.libraryFile.recovered, this.settingsFile.recovered].filter(Boolean).join(' ') || null,
+      onboardingPending: onboardingCore.isPending(this.settings.onboarding, this.version),   // 1.0 : l'écran de bienvenue doit-il s'afficher ?
+      fresh: this.fresh === true
     };
   }
 
@@ -334,11 +366,17 @@ class Service {
     if (typeof p.consoleNextMode === 'string' && ['console', 'bureau'].includes(p.consoleNextMode)) s.consoleNextMode = p.consoleNextMode;   // 0.40.3 : dernier choix de la fenêtre « Éteindre / Redémarrer »
     if (typeof p.gridDensity === 'string' && ['compact', 'normal', 'large'].includes(p.gridDensity)) s.gridDensity = p.gridDensity;
     if (typeof p.viewMode === 'string' && VIEW_MODES.includes(LEGACY_VIEW_MODES[p.viewMode] || p.viewMode)) s.viewMode = LEGACY_VIEW_MODES[p.viewMode] || p.viewMode;
+    if (typeof p.tableSort === 'string') { if (TABLE_SORT_RE.test(p.tableSort)) s.tableSort = p.tableSort; else delete s.tableSort; }
     if (Array.isArray(p.userCats)) s.userCats = filterCore.cleanUserCats(p.userCats);
     if (typeof p.modeTransition === 'boolean') s.modeTransition = p.modeTransition;
-    if (typeof p.consoleFx === 'boolean') s.consoleFx = p.consoleFx;
     if (typeof p.transitionSpeed === 'string' && TRANSITION_SPEEDS.includes(p.transitionSpeed)) s.transitionSpeed = p.transitionSpeed;
-    if (typeof p.consoleBgBlur === 'boolean') s.consoleBgBlur = p.consoleBgBlur;
+    if (typeof p.lang === 'string' && i18n.LANGS.some(l => l[0] === p.lang)) s.lang = p.lang;
+    if (p.onboarding && typeof p.onboarding === 'object') s.onboarding = onboardingCore.apply(s.onboarding, p.onboarding, this.version);
+    if (typeof p.consoleParticles === 'boolean') s.consoleParticles = p.consoleParticles;
+    if (typeof p.consoleSoundPack === 'string' && SOUND_PACKS.includes(p.consoleSoundPack)) s.consoleSoundPack = p.consoleSoundPack;
+    if (p.consoleVolume !== undefined) { s.consoleVolume = cleanVolume(p.consoleVolume, s.consoleSound); s.consoleSound = volumeToLevel(s.consoleVolume); }
+    if (typeof p.consoleIconStyle === 'string' && ICON_STYLES.includes(p.consoleIconStyle)) s.consoleIconStyle = p.consoleIconStyle;
+    if (typeof p.itchApiKey === 'string') s.itchApiKey = p.itchApiKey.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
     if (typeof p.consoleStick === 'string' && STICK_MODES.includes(p.consoleStick)) s.consoleStick = p.consoleStick;
     if (typeof p.consoleGlyphs === 'string' && GLYPH_CHOICES.includes(p.consoleGlyphs)) s.consoleGlyphs = p.consoleGlyphs;
     if (typeof p.autoSyncStart === 'boolean') s.autoSyncStart = p.autoSyncStart;
@@ -578,6 +616,7 @@ class Service {
         for (const g of installed.games) {
           const inc = Object.assign({
             title: g.name, launcher: 'Steam', externalId: g.appid, installed: g.installed, installPath: g.installPath, updateAvailable: !!g.updateAvailable,
+            sizeOnDisk: g.installed && g.sizeOnDisk > 0 ? g.sizeOnDisk : 0,   // 1.0 : taille lue dans le fichier du jeu (vue « Détail » de la bibliothèque) ; rien à calculer
             detectedBy: g.installed ? (this.platform === 'linux' ? 'steam-linux' : 'steam-manifest') : undefined
           }, steam.coverUrls(g.appid));
           // Dernière partie notée par Steam sur ce PC : jamais plus ancienne que ce qu'on sait déjà.
@@ -704,7 +743,7 @@ class Service {
     for (const id of list) {
       if (this.cancelFlag) break;
       let r;
-      try { r = await steam.fetchStoreDetails(id, { fetchImpl: this.fetchImpl, regionFallback: true }); } catch (e) { r = { status: 'error' }; }
+      try { r = await steam.fetchStoreDetails(id, { fetchImpl: this.fetchImpl, regionFallback: true, lang: this.steamLang() }); } catch (e) { r = { status: 'error' }; }
       if (r.status === 'ratelimited') { limited = true; break; }
       tried++;
       if (r.status === 'ok' && r.type === 'game' && r.name) games.push({ appid: id, name: r.name, hours: 0, lastPlayed: null });
@@ -766,6 +805,7 @@ class Service {
         await this._step('Autres launchers (jeux installés)', () => this._syncLaunchers()),
         await this._step('GOG', () => this._syncGog()),
         await this._step('Amazon Games', () => this._syncAmazon()),
+        await this._step('itch.io', () => this._syncItch()),
         await this._step('EA, Ubisoft, Rockstar…', () => this._syncWeb(), { selfReport: true }),
         await this._step('Heroic et Lutris (Linux)', () => this._syncLinuxLaunchers()),
         await this._step('Recherche sur les disques', () => this._syncDiskSearch())
@@ -868,7 +908,7 @@ class Service {
         if (idByCatalog.has(k)) ext = idByCatalog.get(k);
       }
       const r = lib.upsert(L, {
-        title: g.title, launcher: 'Epic', externalId: ext, installed: true, installPath: g.installPath, detectedBy: 'epic-item',
+        title: g.title, launcher: 'Epic', externalId: ext, installed: true, installPath: g.installPath, detectedBy: 'epic-item', sizeOnDisk: g.installSize > 0 ? g.installSize : undefined,
         launchUri: g.launchUri, installUri: epicCore.launchUri(g.appName, g.namespace, g.catalogItemId, true)
       }, now);
       if (r && r.created) added++;
@@ -1367,6 +1407,89 @@ class Service {
     return { ok: true, added, warnings, message: 'Amazon : ' + plural(owned.length, 'jeu possédé', 'jeux possédés') + ' · ' + plural(added, 'nouveau jeu ajouté', 'nouveaux jeux ajoutés') + '.' };
   }
 
+  // ---------- itch.io (1.0) ----------
+  // Connexion = la clé API personnelle (créée par la personne dans les réglages de son compte itch.io). Le mot de passe n'est jamais vu ; la clé reste dans les
+  // réglages d'Omni Gaming, ne va jamais dans une adresse ni dans le journal, et n'est pas envoyée à l'interface.
+  itchStatus() {
+    const key = itchCore.cleanKey(this.settings.itchApiKey);
+    return { ok: true, available: true, loggedIn: !!key, account: key ? String(this.settings.itchAccount || '') : '' };
+  }
+
+  async itchLogin(text) {
+    if (this.itchBusy) return { ok: false, message: 'Une connexion à itch.io est déjà en cours.' };
+    this.itchBusy = true;
+    try {
+      let r;
+      try { r = await itchCore.checkKey({ apiKey: text, fetchImpl: this.fetchImpl }); }
+      catch (e) {
+        this.log('Connexion itch.io : refusée (' + (e && e.code ? e.code : 'erreur') + ').');
+        return { ok: false, message: e && e.message ? e.message : 'itch.io n\'a pas répondu.' };
+      }
+      this.settings.itchApiKey = r.key;
+      this.settings.itchAccount = r.account || '';
+      await this.settingsFile.save();
+      this.log('Connexion à itch.io : clé enregistrée' + (r.account ? ' (compte lu)' : '') + '.');
+      return { ok: true, account: r.account || '', message: 'Connecté à itch.io' + (r.account ? ' : ' + r.account : '') + '.' };
+    } finally {
+      this.itchBusy = false;
+    }
+  }
+
+  async itchLogout() {
+    this.settings.itchApiKey = '';
+    this.settings.itchAccount = '';
+    await this.settingsFile.save();
+    this.log('Déconnexion d\'itch.io');
+    return { ok: true, message: 'Déconnecté d\'itch.io (ta clé a été effacée d\'ici ; tu peux aussi la supprimer dans les réglages de ton compte itch.io).' };
+  }
+
+  // Bibliothèque (jeux possédés, avec la clé) + jeux installés par l'application itch (reçus dans ses dossiers). L'un peut exister sans l'autre.
+  async _syncItch() {
+    const warnings = [];
+    const key = itchCore.cleanKey(this.settings.itchApiKey);
+    let owned = null;
+    if (key) {
+      try {
+        owned = (await itchCore.fetchOwned({ apiKey: key, fetchImpl: this.fetchImpl, sleep: this.sleep, log: this.log })).games;
+        if (!this.settings.itchAccount) {
+          try { const a = await itchCore.fetchAccount({ apiKey: key, fetchImpl: this.fetchImpl }); if (a) { this.settings.itchAccount = a; await this.settingsFile.save(); } } catch (e) { /* le nom est facultatif */ }
+        }
+      } catch (e) {
+        this.log('itch.io : bibliothèque illisible (' + (e && e.code ? e.code : 'erreur') + ') : ' + (e && e.message ? e.message : e));
+        warnings.push(e && e.code === 'login' ? e.message : 'itch.io : ' + (e && e.message ? e.message : 'bibliothèque illisible') + ' (détails dans journal.txt).');
+      }
+    }
+    let inst = { dirs: 0, games: [] };
+    try {
+      inst = await itchCore.scanInstalled({ platform: this.platform, env: this.env, home: this.home || os.homedir(), readdir: this.itchFs.readdir, readFile: this.itchFs.readFile });
+    } catch (e) { this.log('itch.io : jeux installés illisibles : ' + (e && e.message ? e.message : e)); }
+    if (!owned && !inst.games.length) return { ok: false, skipped: true, warnings };
+    const L = this.library;
+    const now = this.now();
+    // Le dossier de l'application itch fait foi : ce qui n'y est plus n'est plus « installé » (seulement si le dossier a pu être lu).
+    if (inst.dirs > 0) for (const g of L.games) for (const src of g.sources) if (src.launcher === 'itch.io' && src.externalId && !src.installedManual) src.installed = false;
+    const byId = new Map();
+    for (const g of owned || []) byId.set(g.id, { title: g.title, url: g.url, cover: g.cover, acquiredAt: g.acquiredAt });
+    for (const g of inst.games) byId.set(g.id, Object.assign({}, byId.get(g.id) || {}, { title: (byId.get(g.id) && byId.get(g.id).title) || g.title, installPath: g.installPath }));
+    let added = 0;
+    for (const [id, g] of byId) {
+      const uri = itchCore.gameUri(id);
+      const inc = { title: g.title, launcher: 'itch.io', externalId: id, launchUri: uri, installUri: uri };
+      if (g.url) inc.storeUrl = g.url;
+      if (g.cover) inc.cover = g.cover;
+      if (g.acquiredAt) inc.acquiredAt = g.acquiredAt;
+      if (g.installPath) { inc.installed = true; inc.installPath = g.installPath; inc.detectedBy = 'itch-receipt'; }
+      const r = lib.upsert(L, inc, now);
+      if (r && r.created) added++;
+    }
+    this.log('itch.io : ' + (owned ? owned.length + ' jeu(x) possédé(s)' : 'bibliothèque non lue') + ', ' + inst.games.length + ' installé(s) (dossiers de l\'application itch lus : ' + inst.dirs + ').');
+    await this.persist();
+    const bits = [];
+    if (owned) bits.push(plural(owned.length, 'jeu possédé', 'jeux possédés'));
+    if (inst.games.length) bits.push(plural(inst.games.length, 'jeu installé', 'jeux installés'));
+    return { ok: true, added, warnings, message: 'itch.io : ' + bits.join(' · ') + ' · ' + plural(added, 'nouveau jeu ajouté', 'nouveaux jeux ajoutés') + '.' };
+  }
+
   // ---------- Discord : ouvre l'application déjà installée (sinon la version web dans le navigateur) ----------
 
   async openDiscord() {
@@ -1553,7 +1676,7 @@ class Service {
               if (this.enrichDelayMs && appid) await this.sleep(this.enrichDelayMs);
             }
           }
-          if (!r) r = await steam.fetchStoreDetails(appid, { fetchImpl: this.fetchImpl, regionFallback: true });
+          if (!r) r = await steam.fetchStoreDetails(appid, { fetchImpl: this.fetchImpl, regionFallback: true, lang: this.steamLang() });
           if (byTitle && r.status === 'ok') g.meta.matchedSteamId = appid;
         } catch (e) {
           r = { status: 'error', detail: clipText(e && e.message ? e.message : 'inconnue') };   // ex. « getaddrinfo ENOTFOUND » : le journal dit pourquoi (réseau, pare-feu…)
@@ -1668,7 +1791,7 @@ class Service {
     const isSteamGame = (g.sources || []).some(x => x.launcher === 'Steam' && /^\d+$/.test(String(x.externalId || '')));
     if (isSteamGame && this.steamAppIdOf(g) !== appid) return { ok: false, message: 'Ce jeu vient de Steam : sa fiche est déjà la bonne.' };
     let r;
-    try { r = await steam.fetchStoreDetails(appid, { fetchImpl: this.fetchImpl }); } catch (e) { r = { status: 'error' }; }
+    try { r = await steam.fetchStoreDetails(appid, { fetchImpl: this.fetchImpl, lang: this.steamLang() }); } catch (e) { r = { status: 'error' }; }
     if (r.status === 'ratelimited') return { ok: false, message: 'Steam demande de ralentir : réessaie dans quelques minutes.' };
     if (r.status === 'missing') return { ok: false, message: 'Steam n\'a pas de fiche publique avec le numéro ' + appid + '.' };
     if (r.status !== 'ok') return { ok: false, message: 'Je n\'ai pas pu lire la fiche Steam (réseau ?). Réessaie plus tard.' };
@@ -1946,7 +2069,7 @@ class Service {
     if ((this._storeCool.get(id) || 0) > now) return view();
     const run = (this._storeChain || Promise.resolve()).then(async () => {
       let r;
-      try { r = await steam.fetchStoreDetails(appid, { fetchImpl: this.fetchImpl, regionFallback: true }); } catch (e) { r = { status: 'error' }; }
+      try { r = await steam.fetchStoreDetails(appid, { fetchImpl: this.fetchImpl, regionFallback: true, lang: this.steamLang() }); } catch (e) { r = { status: 'error' }; }
       if (this.enrichDelayMs) await this.sleep(Math.min(this.enrichDelayMs, 1200));
       return r;
     });
@@ -1977,7 +2100,7 @@ class Service {
     const apiKey = String(this.settings.steamApiKey || '').trim();
     if (/^[0-9A-Fa-f]{32}$/.test(apiKey)) {
       try {
-        const r = await steam.fetchAchievementsViaKey({ apiKey, steamId, appid: src.externalId, fetchImpl: this.fetchImpl, language: 'french' });
+        const r = await steam.fetchAchievementsViaKey({ apiKey, steamId, appid: src.externalId, fetchImpl: this.fetchImpl, language: this.steamLang() });
         return await this._applyAchievements(src, r, silent, 'clé API');
       } catch (e) {
         keyProblem = e && e.privateProfile ? 'private' : (e && e.keyRefused ? 'refused' : 'other');
@@ -1994,18 +2117,20 @@ class Service {
       // 0.38.2 : le jeton de la communauté d'abord (la boutique ou l'aide peuvent le refuser avec une erreur 400), jusqu'à 3 jetons.
       for (const token of steam.preferCommunityTokens(tokens).slice(0, 3)) {
         try {
-          const r = await steam.fetchAchievementsViaToken({ accessToken: token, steamId, appid: src.externalId, fetchImpl: this.fetchImpl, language: 'french' });
+          const r = await steam.fetchAchievementsViaToken({ accessToken: token, steamId, appid: src.externalId, fetchImpl: this.fetchImpl, language: this.steamLang() });
           this._achApiOk();
           if (r.none) {
-            src.achievements = this._stampAchievements(src, { unlocked: 0, total: 0 });
+            if (this._achKeep(src, { unlocked: 0, total: 0 }, 'API')) return this._achKept(src);
+            src.achievements = this._stampAchievements(src, { unlocked: 0, total: 0 }, 'API');
             if (!silent) await this.persist();
             return { ok: false, none: true, message: 'Ce jeu n\'a pas de succès sur Steam.' };
           }
+          if (this._achKeep(src, r, 'API')) return this._achKept(src);
           // les icônes déjà connues (lues autrefois par la page XML) sont gardées
           const icons = new Map(((src.achievements && src.achievements.list) || []).filter(x => x && x.icon).map(x => [x.name, x.icon]));
           if (r.list) for (const e of r.list) if (icons.has(e.name)) e.icon = icons.get(e.name);
           const before = src.achievements && src.achievements.total > 0 ? src.achievements.unlocked : null;
-          src.achievements = this._stampAchievements(src, r);
+          src.achievements = this._stampAchievements(src, r, 'API');
           this._noteAchievements(src, before, r, 'API', silent);
           if (!silent) { await this.persist(); this.emit('library', { reason: 'achievements' }); }
           return { ok: true, achievements: r, message: r.unlocked + ' succès sur ' + r.total + '.' };
@@ -2016,11 +2141,11 @@ class Service {
       if (apiNote) this._achApiFailed(apiNote);
     }
     // « t » : une adresse différente à chaque demande, pour qu'aucun cache (Steam, navigateur intégré) ne ressorte d'anciens succès.
-    const url = 'https://steamcommunity.com/profiles/' + steamId + '/stats/' + src.externalId + '/?xml=1&l=french&t=' + this.clock();
+    const url = 'https://steamcommunity.com/profiles/' + steamId + '/stats/' + src.externalId + '/?xml=1&l=' + this.steamLang() + '&t=' + this.clock();
     let text = '';
     try {
-      if (viaSession) text = (await this.steamSession.fetchText(url, { language: 'french' })).text;
-      else text = await (await this.fetchImpl(url, { headers: { 'Accept-Language': 'fr-FR,fr;q=0.9', Cookie: 'Steam_Language=french' } })).text();
+      if (viaSession) text = (await this.steamSession.fetchText(url, { language: this.steamLang() })).text;
+      else text = await (await this.fetchImpl(url, { headers: { 'Accept-Language': this.steamLang() === 'english' ? 'en-US,en;q=0.9' : 'fr-FR,fr;q=0.9', Cookie: 'Steam_Language=' + this.steamLang() } })).text();
     } catch (e) {
       this.log('Succès Steam : ' + e.message);
       return { ok: false, message: 'Steam n\'a pas répondu : ' + e.message };
@@ -2035,7 +2160,8 @@ class Service {
       // Connecté avec ta session, tu vois toujours tes propres statistiques : une réponse « pas de statistiques » veut dire que le jeu n'a pas
       // de succès. On le note (pour ne pas redemander à chaque ouverture de la fiche) ; sans session, impossible de distinguer d'un profil privé.
       if (viaSession && /<playerstats/i.test(text)) {
-        src.achievements = this._stampAchievements(src, { unlocked: 0, total: 0 });
+        if (this._achKeep(src, { unlocked: 0, total: 0 }, 'page')) return this._achKept(src);
+        src.achievements = this._stampAchievements(src, { unlocked: 0, total: 0 }, 'page');
         if (!silent) await this.persist();
         return { ok: false, none: true, message: 'Ce jeu n\'a pas de succès sur Steam.' };
       }
@@ -2044,8 +2170,9 @@ class Service {
       if (!viaSession && kind === 'private') return { ok: false, message: 'Ton profil Steam est privé : Steam ne donne pas tes succès. Connecte-toi à Steam dans la page « Connexion » (ou mets « Détails des jeux » en public dans ton profil Steam).' };
       return { ok: false, message: 'Steam ne donne pas les succès de ce jeu : il n\'en a peut-être pas, ou ton profil (« Détails des jeux ») n\'est pas public. Connecte-toi à Steam dans la page « Connexion » pour les voir malgré tout.' + (apiKey ? '' : ' Pour lire la liste détaillée des succès de façon fiable, tu peux aussi indiquer ta clé API Steam (gratuite) dans les Options.') };
     }
+    if (this._achKeep(src, a, 'page')) return this._achKept(src);
     const before = src.achievements && src.achievements.total > 0 ? src.achievements.unlocked : null;
-    src.achievements = this._stampAchievements(src, a);   // lus en français (marque « lang ») : les succès d'avant la 0.24 sont relus à l'ouverture de la fiche
+    src.achievements = this._stampAchievements(src, a, 'page');   // lus en français (marque « lang ») : les succès d'avant la 0.24 sont relus à l'ouverture de la fiche
     this._noteAchievements(src, before, a, 'page', silent);
     if (!silent) { await this.persist(); this.emit('library', { reason: 'achievements' }); }
     return { ok: true, achievements: a, message: a.unlocked + ' succès sur ' + a.total + '.' };
@@ -2053,15 +2180,16 @@ class Service {
 
   // 0.40.3 : range des succès lus par l'API (clé personnelle) comme le fait la méthode par jeton : icônes déjà connues gardées, marque de lecture, journal.
   async _applyAchievements(src, r, silent, route) {
+    if (this._achKeep(src, r.none ? { unlocked: 0, total: 0 } : r, route)) return this._achKept(src);
     if (r.none) {
-      src.achievements = this._stampAchievements(src, { unlocked: 0, total: 0 });
+      src.achievements = this._stampAchievements(src, { unlocked: 0, total: 0 }, route);
       if (!silent) await this.persist();
       return { ok: false, none: true, message: 'Ce jeu n\'a pas de succès sur Steam.' };
     }
     const icons = new Map(((src.achievements && src.achievements.list) || []).filter(x => x && x.icon).map(x => [x.name, x.icon]));
     if (r.list) for (const e of r.list) if (icons.has(e.name)) e.icon = icons.get(e.name);
     const before = src.achievements && src.achievements.total > 0 ? src.achievements.unlocked : null;
-    src.achievements = this._stampAchievements(src, r);
+    src.achievements = this._stampAchievements(src, r, route);
     this._noteAchievements(src, before, r, route, silent);
     if (!silent) { await this.persist(); this.emit('library', { reason: 'achievements' }); }
     return { ok: true, achievements: r, message: r.unlocked + ' succès sur ' + r.total + '.' };
@@ -2100,9 +2228,37 @@ class Service {
 
   // Marque des succès lus : heure de lecture, langue, et l'état du jeu à ce moment-là (heures, dernière partie). Au prochain « Synchroniser »,
   // un jeu dont les heures ou la dernière partie ont bougé depuis est relu : c'est là que de nouveaux succès ont pu tomber (0.37).
-  _stampAchievements(src, a) {
+  // 1.0 : les succès lus par deux méthodes différentes (progression groupée, API, page de la communauté) ne doivent plus se contredire : avant, une méthode qui voyait
+  // « 0 sur 18 » (profil privé, jeton refusé…) effaçait les « 18 sur 18 » lus par l'autre, puis la lecture suivante remettait 18 : le chiffre sautait à chaque synchronisation.
+  // Règle : une AUTRE méthode ne peut jamais faire baisser un nombre déjà lu (surtout pas jusqu'à 0) ; la même méthode, elle, peut le corriger (des succès remis à zéro
+  // dans Steam, par exemple). On garde donc la lecture qui voit le plus, et le journal le dit (une fois par jeu).
+  // 1.0 : langue des pages et de l'API Steam (descriptions, genres, noms des succès) : celle d'Omni Gaming.
+  steamLang() { return this.settings && this.settings.lang && this.settings.lang !== 'fr' ? 'english' : 'french'; }
+
+  _achKeep(src, next, via) {
+    const cur = src.achievements;
+    if (!cur || !(cur.total > 0) || !(cur.unlocked > 0)) return false;
+    if (!cur.via || cur.via === via) return false;   // lecture d'avant la 1.0 (méthode inconnue) : on l'accepte une fois, la méthode est notée ensuite
+    const seen = next && next.total > 0 ? Number(next.unlocked) || 0 : 0;
+    if (seen >= cur.unlocked) return false;
+    this._achKeptLog = this._achKeptLog || new Set();
+    const key = src.externalId + '|' + via;
+    if (!this._achKeptLog.has(key)) {
+      if (this._achKeptLog.size > 500) this._achKeptLog.clear();
+      this._achKeptLog.add(key);
+      this.log('Succès Steam (jeu ' + src.externalId + ') : ' + via + ' voit ' + seen + ' sur ' + (next && next.total || 0) + ', mais ' + (cur.via || 'une autre lecture') + ' en avait vu ' + cur.unlocked + ' sur ' + cur.total + ' : on garde ' + cur.unlocked + '.');
+    }
+    return true;
+  }
+  _achKept(src) {
+    const a = src.achievements;
+    return { ok: true, achievements: a, message: a.unlocked + ' succès sur ' + a.total + '.' };
+  }
+
+  _stampAchievements(src, a, via) {
+    if (via) a.via = via;
     a.fetchedAt = this.clock();
-    a.lang = 'fr';
+    a.lang = this.settings && this.settings.lang && this.settings.lang !== 'fr' ? 'en' : 'fr';   // langue des noms et descriptions de succès : changer de langue fait relire la liste à l'ouverture de la fiche
     a.hoursAt = Number(src.hours) || 0;
     a.lastAt = String(src.lastPlayed || '');
     a.localAt = Number(src.localHours) || 0;
@@ -2138,7 +2294,7 @@ class Service {
         let r = null;
         let lastErr = null;
         for (const token of tokens) {
-          try { r = await steam.fetchAchievementsProgress({ accessToken: token, steamId, appids: batch, fetchImpl: this.fetchImpl, language: 'french' }); break; }
+          try { r = await steam.fetchAchievementsProgress({ accessToken: token, steamId, appids: batch, fetchImpl: this.fetchImpl, language: this.steamLang() }); break; }
           catch (e) { lastErr = e; if (!(e && (e.status === 400 || e.status === 401 || e.status === 403))) break; }   // un jeton refusé : on essaie le suivant ; autre panne : inutile d'insister
         }
         if (!r) {
@@ -2154,12 +2310,15 @@ class Service {
           for (const { g, src, index } of byApp.get(appid) || []) {
             const a = src.achievements;
             if (!a || !(a.total > 0)) {
-              src.achievements = this._stampAchievements(src, { unlocked: p.unlocked, total: p.total, countOnly: true });
+              src.achievements = this._stampAchievements(src, { unlocked: p.unlocked, total: p.total, countOnly: true }, 'progression');
               out.filled++;
+            } else if (this._achKeep(src, p, 'progression')) {
+              // une autre lecture avait vu plus de succès : on la garde (voir _achKeep) ; repères de lecture remis à jour seulement
+              this._stampAchievements(src, a);
             } else if (a.unlocked !== p.unlocked || a.total !== p.total) {
               const hadList = !!(a.list && a.list.length);
               if (hadList) out.reread.push({ id: g.id, index, title: g.title });
-              src.achievements = this._stampAchievements(src, { unlocked: p.unlocked, total: p.total, countOnly: true });   // l'ancienne liste ne correspond plus : écartée
+              src.achievements = this._stampAchievements(src, { unlocked: p.unlocked, total: p.total, countOnly: true }, 'progression');   // l'ancienne liste ne correspond plus : écartée
               out.changed++;
               this._noteAchievements(src, a.unlocked, src.achievements, 'progression', true);
             } else {
@@ -2213,13 +2372,13 @@ class Service {
         say('Liste des jeux et heures de jeu (API) avec le ' + label + ' : OK, ' + plural(games.length, 'jeu', 'jeux') + ', ' + games.filter(g => g.hours > 0).length + ' avec des heures.');
       } catch (e) { say('Liste des jeux et heures de jeu (API) avec le ' + label + ' : refusée -> ' + clean(e) + (e && e.status ? ' (HTTP ' + e.status + ')' : '')); }
       try {
-        const r = await steam.fetchAchievementsProgress({ accessToken: token, steamId, appids: [appid], fetchImpl: this.fetchImpl, language: 'french' });
+        const r = await steam.fetchAchievementsProgress({ accessToken: token, steamId, appids: [appid], fetchImpl: this.fetchImpl, language: this.steamLang() });
         const p = r.byApp[appid];
         out.progress = true;
         say('Progression (API) avec le ' + label + ' : OK, ' + (p ? p.unlocked + ' sur ' + p.total + ' succès obtenus.' : 'ce jeu n\'est pas dans la réponse (sans succès, ou non listé).'));
       } catch (e) { say('Progression (API) avec le ' + label + ' : refusée -> ' + clean(e)); }
       try {
-        const r = await steam.fetchAchievementsViaToken({ accessToken: token, steamId, appid, fetchImpl: this.fetchImpl, language: 'french' });
+        const r = await steam.fetchAchievementsViaToken({ accessToken: token, steamId, appid, fetchImpl: this.fetchImpl, language: this.steamLang() });
         out.perGame = true;
         say('Succès du jeu (API) avec le ' + label + ' : OK, ' + (r.none ? 'ce jeu n\'a pas de succès.' : r.unlocked + ' sur ' + r.total + ' succès obtenus.'));
       } catch (e) { say('Succès du jeu (API) avec le ' + label + ' : refusée -> ' + clean(e)); }
@@ -2229,7 +2388,7 @@ class Service {
     else if (!/^[0-9A-Fa-f]{32}$/.test(keyNow)) say('Succès du jeu (API) avec ta clé API personnelle : la clé indiquée n\'a pas la bonne forme (32 caractères, lettres A-F et chiffres).');
     else {
       try {
-        const r = await steam.fetchAchievementsViaKey({ apiKey: keyNow, steamId, appid, fetchImpl: this.fetchImpl, language: 'french' });
+        const r = await steam.fetchAchievementsViaKey({ apiKey: keyNow, steamId, appid, fetchImpl: this.fetchImpl, language: this.steamLang() });
         out.perGame = true;
         say('Succès du jeu (API) avec ta clé API personnelle : OK, ' + (r.none ? 'ce jeu n\'a pas de succès.' : r.unlocked + ' sur ' + r.total + ' succès obtenus.'));
       } catch (e) {
@@ -2237,10 +2396,10 @@ class Service {
       }
     }
     try {
-      const url = 'https://steamcommunity.com/profiles/' + steamId + '/stats/' + appid + '/?xml=1&l=french&t=' + this.clock();
+      const url = 'https://steamcommunity.com/profiles/' + steamId + '/stats/' + appid + '/?xml=1&l=' + this.steamLang() + '&t=' + this.clock();
       const text = session.loggedIn && this.steamSession && typeof this.steamSession.fetchText === 'function'
-        ? (await this.steamSession.fetchText(url, { language: 'french' })).text
-        : await (await this.fetchImpl(url, { headers: { 'Accept-Language': 'fr-FR,fr;q=0.9', Cookie: 'Steam_Language=french' } })).text();
+        ? (await this.steamSession.fetchText(url, { language: this.steamLang() })).text
+        : await (await this.fetchImpl(url, { headers: { 'Accept-Language': this.steamLang() === 'english' ? 'en-US,en;q=0.9' : 'fr-FR,fr;q=0.9', Cookie: 'Steam_Language=' + this.steamLang() } })).text();
       const a = steam.parseSteamAchievements(text);
       const kind = steam.classifyStatsResponse(text);
       if (a) { out.page = true; say('Page de la communauté : OK, ' + a.unlocked + ' sur ' + a.total + ' succès obtenus.'); }
@@ -2397,7 +2556,8 @@ class Service {
     }
     if (mode !== 'install' && mode !== 'update') {
       g.lastLaunchedAt = this.now();
-      await this.persist();
+      // 1.0 (audit B3) : le jeu est déjà parti. Un disque plein ou un fichier verrouillé ne doit ni annoncer une erreur ni couper le suivi du temps de jeu.
+      try { await this.persist(); } catch (e) { this.log('Enregistrement après lancement impossible : ' + (e && e.message ? e.message : e)); }
       this._trackPlaytime(g, src);
       // « tracked » : la fin de la partie sera reconnue (programme ou dossier connus) ; sinon Omni ne se met pas au second plan (il ne saurait pas revenir).
       try { if (this.onLaunched) this.onLaunched(g, src, { tracked: this.trackEntries.has(g.id + '|' + src.launcher) }); } catch (e) { /* un souci d'affichage ne doit pas gêner le lancement */ }
@@ -2510,7 +2670,7 @@ class Service {
     const now = this.clock();
     const todo = (ids || []).map(String).filter(id => /^\d{17}$/.test(id) && !people[id] && !(miss.get(id) > now - 6 * 3600 * 1000)).slice(0, 12);
     if (!todo.length) return 0;
-    const readText = this.steamSession && typeof this.steamSession.fetchText === 'function' ? (u => this.steamSession.fetchText(u, { language: 'french' })) : undefined;
+    const readText = this.steamSession && typeof this.steamSession.fetchText === 'function' ? (u => this.steamSession.fetchText(u, { language: this.steamLang() })) : undefined;
     const r = await steam.fetchPersonaNames(todo, { fetchImpl: this.fetchImpl, apiKey: apiKey || '', readText });
     let learned = 0;
     for (const id of todo) {

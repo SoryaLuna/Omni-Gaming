@@ -294,19 +294,15 @@ test('synchronisation Epic : la grande image est enregistrée dans meta.hero', a
   assert.strictEqual(BD.candidates(g, [])[0], 'https://cdn1.epicgames.com/offer/s/wide.jpg');
 });
 
-test('réglage « Flou d\'arrière-plan » : désactivé par défaut, enregistré, jamais autre chose qu\'un booléen, exporté avec les réglages', async () => {
+test('1.0 : l\'option « Flou d\'arrière-plan » n\'existe plus (fond toujours net), même dans un ancien fichier de réglages ou une sauvegarde', async () => {
   const svc = await makeService(async () => ({ ok: false, status: 404 }));
-  assert.strictEqual(svc.settings.consoleBgBlur, false, 'net par défaut');
+  assert.strictEqual(svc.settings.consoleBgBlur, undefined, 'plus de réglage');
   await svc.saveSettings({ consoleBgBlur: true });
-  assert.strictEqual(svc.settings.consoleBgBlur, true);
-  await svc.saveSettings({ consoleBgBlur: 'oui' });
-  assert.strictEqual(svc.settings.consoleBgBlur, true, 'une valeur qui n\'est pas un booléen est ignorée');
-  await svc.saveSettings({ consoleBgBlur: false });
-  assert.strictEqual(svc.settings.consoleBgBlur, false);
+  assert.strictEqual(svc.settings.consoleBgBlur, undefined, 'une demande de flou est ignorée');
   const backup = require('../src/core/backup');
-  assert.ok(backup.SETTINGS_EXPORTED.includes('consoleBgBlur'));
-  const old = await makeService(async () => ({ ok: false, status: 404 }), { consoleBgBlur: 'x' });
-  assert.strictEqual(old.settings.consoleBgBlur, false, 'un fichier de réglages abîmé retombe sur « net »');
+  assert.ok(!backup.SETTINGS_EXPORTED.includes('consoleBgBlur'), 'plus exporté');
+  const old = await makeService(async () => ({ ok: false, status: 404 }), { consoleBgBlur: true });
+  assert.strictEqual(old.settings.consoleBgBlur, undefined, 'un ancien réglage « flou » est effacé au démarrage');
 });
 
 test('0.33 : numéros Steam d\'un jeu et jeu de base d\'une extension (vue « Détails » de la bibliothèque, comme le mode console)', () => {

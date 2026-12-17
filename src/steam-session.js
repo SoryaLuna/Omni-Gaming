@@ -356,7 +356,7 @@ function createSteamSession(opts) {
       redirect: 'follow',
       credentials: 'include',
       cache: 'no-store',
-      headers: { 'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8', 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+      headers: { 'Accept-Language': opts && opts.language === 'english' ? 'en-US,en;q=0.9' : 'fr-FR,fr;q=0.9,en;q=0.8', 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
     });
     const text = await res.text();
     return { ok: res.ok, status: res.status, url: res.url, text };

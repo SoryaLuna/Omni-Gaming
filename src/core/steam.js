@@ -363,7 +363,7 @@ async function fetchPersonaNames(ids, opts) {
   // 0.34.1 : connecté, on lit le profil avec la session (Steam limite beaucoup moins les demandes d'un compte connecté que celles d'une adresse anonyme :
   // l'erreur 429 du journal venait de là) ; sans session, ou si elle ne répond pas, la demande anonyme comme avant.
   const get = async (id) => {
-    const url = 'https://steamcommunity.com/profiles/' + id + '/?xml=1&l=french';
+    const url = 'https://steamcommunity.com/profiles/' + id + '/?xml=1&l=french';   // (profil : pseudo et identifiant seulement, la langue n'a pas d'effet)
     if (typeof o.readText === 'function') {
       try {
         const r = await o.readText(url);

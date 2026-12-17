@@ -413,7 +413,7 @@ test('0.39.0 relance après mise à jour : la nouvelle Omni attend l\'ancienne (
 // ---------- Bibliothèque : modes d'affichage, « Lancés récemment » ----------
 
 test('0.39.0 bibliothèque : « Icônes » et « Liste » sont retirés ; les anciens réglages retombent sur Jaquettes / Panorama', async () => {
-  for (const [old, now] of [['icones', 'jaquettes'], ['liste', 'details'], ['jaquettes', 'jaquettes'], ['details', 'details'], ['bizarre', 'details']]) {
+  for (const [old, now] of [['icones', 'jaquettes'], ['liste', 'liste'], ['tableau', 'tableau'], ['jaquettes', 'jaquettes'], ['details', 'details'], ['bizarre', 'details']]) {   // 1.0 : « Liste » et « Détail » (tableau) existent de nouveau
     const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'ludo-v0390vm-'));
     try {
       await fsp.writeFile(path.join(dir, 'settings.json'), JSON.stringify({ viewMode: old, viewModeV034: true }));
@@ -427,14 +427,16 @@ test('0.39.0 bibliothèque : « Icônes » et « Liste » sont retirés ; les an
       assert.strictEqual(svc.settings.viewMode, now, old + ' → ' + now);
       // les réglages enregistrés par une ancienne fenêtre passent aussi
       await svc.saveSettings({ viewMode: 'liste' });
-      assert.strictEqual(svc.settings.viewMode, 'details');
+      assert.strictEqual(svc.settings.viewMode, 'liste');
+      await svc.saveSettings({ viewMode: 'bizarre' });
+      assert.strictEqual(svc.settings.viewMode, 'liste', 'une valeur inconnue est ignorée');
       await svc.saveSettings({ viewMode: 'icones' });
       assert.strictEqual(svc.settings.viewMode, 'jaquettes');
     } finally { rm(dir); }
   }
   const app = read('src/renderer/app.js');
-  assert.ok(!/\['icones', 'Icônes'/.test(app) && !/\['liste', 'Liste'/.test(app));
-  assert.match(app, /const LEGACY_VIEW = \{ icones: 'jaquettes', liste: 'details' \}/);
+  assert.ok(!/\['icones', 'Icônes'/.test(app));
+  assert.match(app, /const LEGACY_VIEW = \{ icones: 'jaquettes' \}/);
 });
 
 test('0.39.0 bibliothèque : « Lancés récemment » : installés d\'abord, puis désinstallés ; chacun du plus récent au plus ancien', () => {
@@ -561,7 +563,8 @@ test('0.39.0 Element : micro (audio seulement), partage d\'écran et notificatio
   assert.strictEqual(sv.discordAllowed({ mic: true, audio: true, screen: true }, dc, 'notifications', 'https://discord.com/app', null), false);
   const sh = read('src/shop-view.js');
   assert.match(sh, /function hasScreen\(id\)/);
-  assert.match(sh, /id === 'discord' \|\| id === 'element'\) prefsWeb\.backgroundThrottling = false/);
+  assert.match(sh, /keepsAlive\(id\)\) prefsWeb\.backgroundThrottling = false/);   // 1.0 : keepsAlive(id) = Discord ou Element
+  assert.match(sh, /const keepsAlive = \(id\) => id === 'discord' \|\| id === 'element';/);
 });
 
 // ---------- Mode console : seulement ce qui était demandé ----------
@@ -698,17 +701,16 @@ test('0.39.0 réglages : « Steam Famille » et « redémarrage automatique » s
 // ---------- Version, notes, documents ----------
 
 test('0.39.0 version : package.json, notes de version, nouveautés, LISEZ-MOI (double BOM + CRLF) et guide Linux à la même version', () => {
-  assert.match(pkg.version, /^0\.(39|40)\.\d+$/);   // 0.40.0 : la version a avancé ; les notes de la 0.39.0 restent dans les documents
-  assert.match(read('docs/notes-de-version.md'), /^## Omni Gaming 0\.39\.0\r?\n/m);
-  const nouveautes = require('../src/core/nouveautes');
-  assert.ok(nouveautes.NOTES.some(n => n.version === '0.39.0'));
+  assert.match(pkg.version, /^(0\.(39|40)|[1-9]\d*\.\d+)\.\d+$/);   // 0.40.0 : la version a avancé ; les notes de la 0.39.0 restent dans les documents
+  assert.match(read('docs/historique-des-versions.md'), /^## Omni Gaming 0\.39\.0\r?\n/m);
+  assert.ok(read('docs/historique-des-versions.md').includes('## Omni Gaming 0.39.0'), 'la 0.39.0 reste dans l\'historique (le pop-up ne montre plus que la version en cours)');
   const raw = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'));
   assert.deepStrictEqual([...raw.slice(0, 6)], [0xef, 0xbb, 0xbf, 0xef, 0xbb, 0xbf], 'double BOM d\'origine conservé');
   const txt = raw.toString('utf8');
-  assert.ok(/version 0\.(39|40)\.\d+/.test(txt.slice(0, 200)) && txt.includes('NOUVEAUTÉS DE LA 0.39.0'));
+  assert.ok(/version \d+\.\d+\.\d+/.test(txt.slice(0, 200)) && txt.includes('NOUVEAUTÉS DE LA 0.39.0'));
   assert.ok(!/[^\r]\n/.test(txt), 'LISEZ-MOI.txt : fins de ligne CRLF partout');
   const guide = read('linux/GUIDE-LINUX-NIXOS.txt');
-  assert.ok(/0\.(39|40)\.\d+/.test(guide.split('\n').slice(0, 8).join('\n')) && guide.includes('NOUVEAUTÉS DE LA 0.39.0'));
+  assert.ok(/\d+\.\d+\.\d+/.test(guide.split('\n').slice(0, 8).join('\n')) && guide.includes('NOUVEAUTÉS DE LA 0.39.0'));
   assert.ok(!/\r/.test(guide), 'guide Linux : fins de ligne LF');
   for (const f of ['scripts/publier-release.sh', 'scripts/completer-brouillon.sh', 'linux/construire-appimage.sh', 'linux/demarrer.sh', 'linux/lancer-appimage.sh', 'linux/lancer-nixos.sh']) {
     if (fs.existsSync(path.join(ROOT, f))) assert.ok(!/\r/.test(read(f)), f + ' : LF');

@@ -1,5 +1,5 @@
-﻿﻿OMNI GAMING – version 0.40.3
-============================
+﻿﻿OMNI GAMING – version 1.0.0
+===========================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
 une recherche, des filtres en temps réel, la détection des doublons.
@@ -9,6 +9,66 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
 (Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
 
+
+NOUVEAUTÉS DE LA 1.0.0
+----------------------
+Mot d'ordre : une première version « complète » : deux langues, un accueil pas à
+pas, itch.io, de nouveaux affichages et un mode console plus vivant. Windows et
+Linux : même numéro de version. Aucun jeu et aucun réglage n'est touché.
+- Langues : Omni Gaming existe en français et en English (United States), au
+  bureau comme en mode console. Tu choisis dans Options > Général > Langue (ou à
+  la première ouverture) et le changement est immédiat. Les boutiques et le
+  Social s'ouvrent dans la même langue. Seul le journal technique (journal.txt)
+  reste en français. Le texte anglais a été écrit par moi, pas par une personne
+  dont c'est la langue : dis-moi si une phrase sonne bizarrement.
+- Accueil pas à pas : à la première ouverture (et une seule fois si tu viens de
+  la 0.40.3 ou d'une version plus ancienne), un écran de bienvenue te guide :
+  langue, mode bureau ou console (avec « Ouvrir en mode console au démarrage »),
+  connexion de tes comptes, mises à jour, quelques conseils. Chaque étape peut
+  être passée, sauf la toute première (le choix de la langue).
+- itch.io : page « Connexion » > itch.io. Tu colles ta clé API itch.io (Omni
+  Gaming ne voit jamais ton mot de passe, et la clé n'est jamais réaffichée).
+  Tes jeux possédés arrivent dans la bibliothèque, les jeux installés avec
+  l'application itch sont détectés, et la boutique itch.io est dans « Boutiques ».
+  Pour un jeu itch.io, « Jouer » ouvre la page du jeu dans l'application itch.
+- Bibliothèque : deux nouvelles façons d'afficher, « Liste » (une ligne par jeu,
+  compacte) et « Détail » (un tableau : clique sur le titre d'une colonne pour
+  trier). Les favoris passent toujours en premier, quel que soit le tri. Un
+  filtre « Logiciel » regroupe les outils qui ne sont pas des jeux (trouvés tout
+  seuls d'après leur genre, ou marqués à la main sur la fiche : « C'est un
+  logiciel »). La fiche d'un jeu indique la place nécessaire et la place utilisée.
+- Mode console : une barre de volume dans le Centre de contrôle (carte « Son » :
+  glisse le curseur, molette, flèches, LB / RB ; la touche X de la manette ou D
+  du clavier coupe et rétablit le son), choix du style des sons,
+  trois styles d'icônes (avec un aperçu des trois dans Options > Mode console),
+  petites lumières flottantes en fond (un interrupteur
+  les coupe), indicateur de batterie sur un PC portable, onglets de la
+  bibliothèque dans un ordre plus logique (Tous · Installés · Doublons ·
+  Logiciel · Steam · Steam Famille · Epic · GOG · Amazon · EA · Battle.net ·
+  Ubisoft · Xbox · XIVLauncher · Rockstar · itch.io · Autres). En anglais, le
+  clavier est affiché en QWERTY (Q · E).
+- Ctrl + R redémarre Omni Gaming, après la question « Redémarrer Omni ? ». Il
+  se rouvre dans le même mode (bureau ou console) et la mémoire repart de zéro.
+- Mémoire : au repos, Omni Gaming utilise quelques centaines de Mo de RAM. Avec
+  les boutiques, le Social et beaucoup d'images ouverts, il peut monter jusqu'à
+  environ 2 Go. Un redémarrage (Ctrl + R) la libère. Tu ne perds rien.
+- Mémoire, en plus : la bibliothèque ne garde en mémoire que les jeux proches de
+  l'écran (même avec des milliers de jeux), et les pages de boutique ou de
+  Social que tu n'utilises plus se ferment après 10 minutes (Discord, Element
+  et une page qui joue du son restent ouverts).
+- Audit complet avant la 1.0 : tes clés API Steam et itch.io sont rangées dans un
+  fichier privé du profil de l'application (plus dans « Mes Données ») ; un
+  fichier .bat se lance correctement sous Windows ; les jaquettes itch.io
+  s'affichent ; après une erreur imprévue, un message te propose de continuer
+  ou de redémarrer ; importer une sauvegarde montre d'abord les programmes
+  qu'elle contient et demande une deuxième confirmation.
+- Succès Steam : le nombre de succès ne saute plus d'une valeur à l'autre : Omni
+  Gaming garde la méthode qui voit le plus de succès.
+- Aide : de nouvelles réponses dans Options > Aide (mémoire, langue, itch.io).
+- Pas essayé sur un vrai Windows, un vrai Linux (ni Wayland), à la manette, avec
+  un vrai compte ou une vraie application itch, avec le son, les lumières sur
+  une vraie carte graphique ni avec une vraie batterie : navigateur de test et
+  tests automatiques seulement. Dis-moi ce qui ne va pas.
 
 NOUVEAUTÉS DE LA 0.40.3
 -----------------------
@@ -2357,4 +2417,7 @@ nouvelle version :
   journal.txt, et envoie-le moi : je corrige.
 - Dans l'application, F12 ouvre les outils de diagnostic : l'onglet « Console »
   montre les erreurs éventuelles.
+- Omni Gaming devient lent ou prend beaucoup de mémoire (jusqu'à environ 2 Go quand les
+  boutiques et le Social restent ouverts) : appuie sur Ctrl + R pour le redémarrer. Il se
+  rouvre dans le même mode et la mémoire repart de zéro.
 

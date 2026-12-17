@@ -38,7 +38,6 @@ async function exeRunning(name, exec, platform) {
 // chemin Windows (« Z:\\home\\moi\\...\\Jeu.exe ») : on reconnaît aussi cette forme. Les programmes qui ne sont pas à toi ne sont pas lisibles : ignorés.
 const LINUX_HELPER_RE = /^(unins\w*|uninstall|setup|vcredist.*|dxsetup|dotnetfx.*|oalinst|crashreport.*|crashhandler.*|crashpad.*|unitycrashhandler.*|ue4prereq.*|installer|redist.*|beservice.*|easyanticheat.*)(\.exe)?$/i;
 const MAX_PIDS = 6000;
-const READ_MAX = 65536;
 
 async function listPids(root, fsx) {
   let names = [];

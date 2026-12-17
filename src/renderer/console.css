@@ -128,6 +128,8 @@ html.console .r-tile:focus{outline:4px solid var(--accent);outline-offset:4px;bo
 
 /* ---------- Bibliothèque en grille ---------- */
 .c-head{position:sticky;top:100px;z-index:10;background:var(--bg);margin:-6px -60px 0;padding:14px 60px 14px;display:flex;flex-direction:column;gap:14px}
+/* 1.0 : en haut de la page, l'en-tête commence plus bas que la barre du haut (130 px de marge) : une bande de l'image de fond restait visible entre les deux. Le fond plein de l'en-tête monte jusqu'à la barre. */
+.c-head::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:72px;background:var(--bg);pointer-events:none}
 .c-head-top{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
 .c-head h1{font-size:40px;margin:0}
 .c-count{color:var(--muted);font-size:20px}
@@ -187,10 +189,6 @@ html.console #toast{bottom:150px}
 /* ---------- Menu du bas (centre de contrôle) : voir dock.css ---------- */
 
 /* ---------- Réglages ---------- */
-.c-set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
-.c-set-btn{height:96px;border-radius:16px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:20px;font-weight:600;display:flex;align-items:center;gap:16px;padding:0 24px;text-align:left}
-.c-set-btn svg{width:32px;height:32px;color:var(--accent-text)}
-.c-set-btn small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:3px}
 .c-pad-state{font-size:16px;color:var(--text2);line-height:1.5}
 
 /* ---------- Portrait (écran vertical) ---------- */
@@ -278,8 +276,6 @@ html.console .r-tile:hover{outline:4px solid var(--accent);outline-offset:4px;bo
 @keyframes c-spin{to{transform:rotate(360deg)}}
 .c-head-top .c-backbtn{gap:8px}
 .c-head-top .c-backbtn[hidden]{display:none}
-.c-set-cards{display:flex;flex-direction:column;gap:18px}
-.c-set-cards>.page-col{display:flex;flex-direction:column;gap:18px}
 
 /* Collections : une carte par genre, avec trois jaquettes */
 .c-grid-coll{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
@@ -454,4 +450,3 @@ html.console .c-settab[aria-current="page"]{background:var(--accent);border-colo
 html.console .c-settab[aria-current="page"] svg{color:inherit}
 html.console .c-settab:focus{outline:4px solid var(--accent);outline-offset:3px}
 html.console .c-settab-back{margin-right:18px;background:transparent}
-html.console .c-set-grid{grid-template-columns:repeat(3,minmax(0,1fr))}

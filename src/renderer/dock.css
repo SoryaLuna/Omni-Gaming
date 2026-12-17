@@ -29,6 +29,26 @@ html.a11y-calm .g-scrim,html.a11y-calm .cc-stack{animation:none}
 .cc-lines{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .cc-body .g-glyphs{margin-top:0}
 
+/* 1.0 : la barre de volume de la carte « Son » : bouton rond (couper / rétablir), curseur en dégradé, valeur */
+.cc-vol{display:flex;align-items:center;gap:20px;width:100%;box-sizing:border-box;padding:10px 26px 10px 10px;border-radius:99px;background:rgba(var(--shade),.6);border:1px solid var(--border)}
+.cc-mute{flex:none;width:60px;height:60px;border-radius:50%;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.cc-mute:hover{transform:scale(1.06)}
+.cc-mute:active{transform:scale(.94)}
+.cc-mute.is-muted{background:color-mix(in srgb,var(--danger) 22%,transparent);color:var(--danger)}
+.cc-mute:focus-visible,.cc-mute:focus{outline:3px solid var(--accent);outline-offset:3px}
+.cc-vol-track{flex:1;min-width:0;display:flex;align-items:center}
+.cc-vol-range{width:100%;height:44px;margin:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:99px}
+.cc-vol-range::-webkit-slider-runnable-track{height:14px;border-radius:99px;border:1px solid var(--border);background:linear-gradient(90deg,transparent var(--p,55%),var(--surface2) var(--p,55%)),linear-gradient(90deg,#22d3ee,var(--accent),#8b5cf6)}
+.cc-vol-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:var(--text);border:3px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .15s}
+.cc-vol.is-dragging .cc-vol-range::-webkit-slider-thumb,.cc-vol-range:active::-webkit-slider-thumb{transform:scale(1.18)}
+.cc-vol.is-muted .cc-vol-range::-webkit-slider-thumb{border-color:var(--muted)}
+.cc-vol-range:focus{outline:3px solid var(--accent);outline-offset:4px}
+.cc-vol-out{flex:none;min-width:104px;text-align:right;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+.cc-vol.is-muted .cc-vol-out{color:var(--muted)}
+.cc-vol-hint{margin:0}
+html.a11y-calm .cc-mute,html.a11y-calm .cc-vol-range::-webkit-slider-thumb{transition:none}
+@media (prefers-reduced-motion:reduce){.cc-mute,.cc-vol-range::-webkit-slider-thumb{transition:none}}
+
 /* la barre arrondie d'icônes rondes */
 .cc-dock{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;padding:12px 22px;border-radius:999px;max-width:96vw;box-sizing:border-box}
 .cc-sep{flex:none;width:2px;height:34px;border-radius:1px;background:var(--border);margin:0 4px}
@@ -112,3 +132,125 @@ html.console .sc-card:hover,html.console .sc-card:focus{outline:none;background:
 html.console .sc-card:hover svg,html.console .sc-card:focus svg,html.console .sc-card:hover .sb,html.console .sc-card:focus .sb,html.console .sc-card:hover .md,html.console .sc-card:focus .md{color:var(--bg)}
 html.console .sc-card:hover .sc-tag,html.console .sc-card:focus .sc-tag{color:var(--bg);border-color:var(--bg)}
 .sc-count{margin:14px 0 0;font-size:17px;color:var(--text2)}
+
+/* =====================================================================================================================
+   Écran de bienvenue (1.0) : une grande fenêtre en cinq étapes (langue + mode, comptes, mises à jour, à savoir, terminé), dans #onb-root.
+   Même écran au bureau et en console ; en console : fond lumineux et petites particules (canevas #onb-fx), grosses zones, contour de sélection épais.
+   Il reste sous les vraies fenêtres (celle d'Accessibilité s'ouvre par-dessus). Tout vient des couleurs du thème choisi.
+   ===================================================================================================================== */
+#onb-root .onb-overlay{z-index:45;padding:24px;background:radial-gradient(1100px 620px at 18% 8%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 62%),radial-gradient(900px 560px at 92% 92%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 62%),var(--bg)}
+html.console #onb-root .onb-overlay{z-index:80}
+#onb-root .onb-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+#onb-root .onb-console .onb-fx{display:block}
+#onb-root .onb-console{background:radial-gradient(1200px 700px at 15% 0%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 62%),linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,#03050d),#03050d 72%)}
+#onb-root .onb-console::before,#onb-root .onb-console::after{content:"";position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(38% 30% at 30% 40%,rgba(125,211,252,.17),transparent 70%);animation:onb-wave 22s ease-in-out infinite alternate}
+#onb-root .onb-console::after{background:radial-gradient(34% 28% at 70% 66%,rgba(167,139,250,.15),transparent 70%);animation-duration:31s;animation-direction:alternate-reverse}
+@keyframes onb-wave{from{transform:translate3d(-4%,-2%,0) scale(1)}to{transform:translate3d(5%,3%,0) scale(1.12)}}
+@keyframes onb-slide{from{margin-left:-35%}to{margin-left:100%}}
+@media (prefers-reduced-motion:reduce){#onb-root .onb-console::before,#onb-root .onb-console::after,#onb-root .onb-bar-fill.wait{animation:none}}
+html.a11y-calm #onb-root .onb-console::before,html.a11y-calm #onb-root .onb-console::after,html.a11y-calm #onb-root .onb-bar-fill.wait{animation:none}
+
+#onb-root .onb-modal{position:relative;z-index:1;width:min(840px,100%);max-height:calc(100vh - 48px);border-radius:22px;background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+html.console #onb-root .onb-modal{width:min(1120px,94vw);max-height:calc(100vh - 150px);border-radius:30px;font-size:1.12em}
+.onb-top{display:flex;align-items:center;gap:12px;padding:18px 26px 4px}
+.onb-logo{flex:none;color:var(--text)}
+.onb-brand{font-weight:800;letter-spacing:.01em}
+.onb-grow{flex:1}
+.onb-dots{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+.onb-dot{width:9px;height:9px;border-radius:50%;background:var(--border);transition:transform .2s ease,background .2s ease}
+.onb-dot.past{background:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.onb-dot.on{background:var(--accent);transform:scale(1.35)}
+.onb-count{color:var(--muted);font-size:13px;min-width:92px;text-align:right}
+.onb-body{padding:8px 26px 16px;gap:20px}
+.onb-title{font-size:30px;margin:6px 0 0;line-height:1.15}
+html.console .onb-title{font-size:38px}
+.onb-lead{margin:0;color:var(--text2);line-height:1.6}
+.onb-h{font-size:15px;margin:0 0 8px;color:var(--text)}
+.onb-note{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+html.console .onb-note{font-size:15px}
+.onb-block{display:flex;flex-direction:column;align-items:flex-start}
+.onb-block>.btn{margin-top:8px}
+.onb-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.onb-choice{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px 18px;border-radius:16px;border:2px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;transition:border-color .16s ease,background .16s ease,transform .16s ease}
+.onb-choice:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--border))}
+.onb-choice.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 17%,var(--surface2))}
+.onb-choice:focus{outline:3px solid var(--accent);outline-offset:2px}
+html.console .onb-choice:focus{outline-width:4px;outline-offset:3px;transform:scale(1.02)}
+.onb-choice-t{font-weight:800;font-size:17px}
+.onb-choice-d{color:var(--text2);font-size:14px;line-height:1.45}
+.onb-auto{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer}
+.onb-auto[hidden],.onb-conn[hidden],.onb-bar[hidden]{display:none}
+.onb-conn{margin-top:14px;max-height:40vh;overflow:auto;padding:2px}
+.onb-conn .conn-wrap{max-width:none}
+.onb-upd{display:flex;flex-direction:column;align-items:flex-start;width:100%}
+.onb-bar{width:100%;height:12px;margin-top:16px;border-radius:99px;overflow:hidden;background:var(--surface2);border:1px solid var(--border)}
+.onb-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#7dd3fc));transition:width .3s ease}
+.onb-bar-fill.wait{width:35%!important;animation:onb-slide 1.4s ease-in-out infinite}
+.onb-restart{margin-top:16px;padding:14px 16px;border:1px solid var(--accent);border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,transparent);width:100%;box-sizing:border-box}
+.onb-restart .btn{margin-top:10px}
+.onb-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px;line-height:1.6;color:var(--text2)}
+.onb-sum{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.onb-sum li{display:flex;gap:12px;padding:12px 16px;border-radius:14px;background:var(--surface2)}
+.onb-k{min-width:110px;color:var(--muted)}
+.onb-v{font-weight:700}
+.onb-foot{align-items:center}
+.onb-back{width:auto;padding:0 16px;font-size:15px;font-weight:700;color:var(--text2)}
+.onb-spacer{width:1px;height:1px}
+@media (max-width:640px){.onb-choices{grid-template-columns:1fr}.onb-count{display:none}}
+
+/* ---------- Volume des sons (1.0) : curseur d'Options et fenêtre « Volume » du Menu de la console ---------- */
+.vol-box{display:flex;flex-direction:column;gap:14px;width:100%}
+.vol-row{display:flex;align-items:center;gap:16px;width:100%}
+.vol-out{min-width:104px;text-align:right;font-weight:700;color:var(--text)}
+.vol-range{flex:1;min-width:0;height:34px;margin:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
+.vol-range::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--accent) var(--p,55%),var(--surface2) var(--p,55%));border:1px solid var(--border)}
+.vol-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--text);border:3px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.vol-range::-moz-range-track{height:10px;border-radius:99px;background:var(--surface2);border:1px solid var(--border)}
+.vol-range::-moz-range-progress{height:10px;border-radius:99px;background:var(--accent)}
+.vol-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--text);border:3px solid var(--accent)}
+.vol-range:focus{outline:3px solid var(--accent);outline-offset:4px;border-radius:99px}
+html.console .vol-range{height:44px}
+html.console .vol-range::-webkit-slider-runnable-track{height:14px}
+html.console .vol-range::-webkit-slider-thumb{width:34px;height:34px;margin-top:-13px}
+html.console .vol-out{font-size:22px;min-width:150px}
+
+/* ---------- Bandeau « jeu en cours » en mode console (1.0) : en haut, sous la barre, et devant le menu du bas et l'aide (avant, il passait derrière : on ne pouvait plus cliquer « Forcer la fermeture ») ---------- */
+html.console .run-bar{top:112px;bottom:auto;z-index:95;font-size:1.1em}
+
+/* ---------- Fond de la console (1.0) : le voile sombre du bas monte moins haut (50 % de la hauteur au lieu de 62 %) : même courbe que SHADE.bottom de shared/backdrop.js ---------- */
+#c-bg .bg-shade{background:
+  linear-gradient(90deg,rgba(var(--shade),.92) 0%,rgba(var(--shade),.76) 30%,rgba(var(--shade),.34) 55%,rgba(var(--shade),.08) 80%,rgba(var(--shade),0) 100%),
+  linear-gradient(0deg,rgba(var(--shade),.97) 0%,rgba(var(--shade),.82) 20%,rgba(var(--shade),.38) 35%,rgba(var(--shade),0) 50%)}
+
+/* ---------- Accueil console (1.0) : la rangée de jeux se fait glisser à la souris (clic maintenu) ---------- */
+html.console .r-view{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+html.console .r-view.dragging{cursor:grabbing}
+html.console .r-view.dragging .r-tile{pointer-events:none}
+
+/* ---------- Batterie du PC portable, à côté de l'heure (1.0) ---------- */
+html.console .c-battery{display:inline-flex;align-items:center;gap:8px;font-size:22px;font-weight:700;letter-spacing:.02em}
+html.console .c-battery[hidden]{display:none}
+html.console .c-battery .bat-body{position:relative;display:inline-block;width:34px;height:17px;border:2px solid currentColor;border-radius:4px;opacity:.95}
+html.console .c-battery .bat-body::after{content:"";position:absolute;right:-6px;top:3px;width:3px;height:7px;border-radius:0 2px 2px 0;background:currentColor}
+html.console .c-battery .bat-fill{position:absolute;left:1px;top:1px;bottom:1px;width:calc((100% - 2px) * var(--bat,0) / 100);background:currentColor;border-radius:2px;transition:width .4s ease}
+html.console .c-battery.low{color:#ff6b6b}
+html.console .c-battery.charging{color:#7be0a0}
+html.console .c-battery .bat-bolt{display:none;position:absolute;left:50%;top:50%;width:11px;height:15px;transform:translate(-50%,-50%);background:#0b0c10;clip-path:polygon(60% 0,15% 55%,48% 55%,36% 100%,85% 42%,52% 42%)}
+html.console .c-battery.charging .bat-bolt{display:block}
+@media (max-width:900px){html.console .c-battery .bat-pct{display:none}}
+
+/* ---------- Fiche d'un jeu en console (1.0) : trois « faits » côte à côte (dernière partie, temps de jeu, espace disque) ---------- */
+html.console .c-facts .c-fact{min-width:200px}
+
+/* 1.0 : aperçu du style des icônes du mode console (Options, bureau et console ; dans dock.css car options.css est réservé à la console) : au bureau (colonne étroite) le nom au-dessus des icônes, en mode console le nom à gauche */
+.icon-box{display:flex;flex-direction:column;gap:12px;width:100%}
+.icon-prev{display:flex;flex-direction:column;gap:8px}
+.icon-prev-row{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 14px;border-radius:16px;border:1px solid var(--border);background:var(--surface2)}
+.icon-prev-row.on{border-color:var(--accent);background:var(--accent-soft)}
+.icon-prev-name{font-weight:600;color:var(--text)}
+.icon-prev-icons{display:flex;flex-wrap:wrap;gap:8px}
+.icon-prev-i{width:38px;height:38px;border-radius:50%;background:var(--surface);color:var(--text);display:inline-flex;align-items:center;justify-content:center}
+.icon-prev-row.on .icon-prev-i{background:var(--accent-soft);color:var(--accent-text)}
+html.console .icon-prev-row{flex-direction:row;align-items:center;gap:16px;padding:8px 14px}
+html.console .icon-prev-name{flex:none;width:min(300px,38%);font-size:19px}
+html.console .icon-prev-i{width:54px;height:54px}

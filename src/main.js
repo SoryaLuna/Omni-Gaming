@@ -5,10 +5,12 @@ const fs = require('fs');
 const fsp = require('fs/promises');
 const os = require('os');
 const { spawn } = require('child_process');
+const winbat = require('./core/winbat');
+const { createCrashNotice } = require('./core/crashnotice');
 
 const { Service } = require('./core/service');
-const { JsonFile } = require('./core/store');
-const { emptyLibrary, LAUNCH_PROTOCOLS, STORE_HOSTS } = require('./core/library');
+const { JsonFile, SplitJsonFile } = require('./core/store');
+const { emptyLibrary, LAUNCH_PROTOCOLS, STORE_HOSTS, isStoreHost } = require('./core/library');
 const { createSteamSession } = require('./steam-session');
 const { ToolManager } = require('./core/tools');
 const { PythonRuntime } = require('./core/pyruntime');
@@ -25,6 +27,7 @@ const weblibs = require('./core/weblibs');
 const scanCore = require('./core/scan');
 const shopsCore = require('./core/shops');
 const { defaultExec } = require('./core/exec');
+const batteryCore = require('./core/battery');
 const { AppUpdater } = require('./core/appupdate');
 const { ExeUpdater } = require('./core/exeupdate');
 const autostart = require('./core/autostart');
@@ -43,6 +46,8 @@ const datamove = require('./core/datamove');
 const gamewindow = require('./core/gamewindow');
 const windowstate = require('./core/windowstate');
 const nouveautes = require('./core/nouveautes');
+const i18n = require('./shared/i18n');   // 1.0 : langues (menu de la zone de notification, boîtes de dialogue)
+i18n.register('en-US', require('./shared/lang-en'));
 const savesCore = require('./core/saves/manager');
 const logtail = require('./core/logtail');
 const power = require('./core/power');
@@ -216,11 +221,28 @@ ipcMain.on('omni:ig-notice', (event, text) => {
 
 const onSessionCreated = ses => { applyPasskeyPolicy(ses); applyNoticeGuard(ses); keepLogins(ses); };
 
-process.on('uncaughtException', e => log('Erreur : ' + (e && e.stack ? e.stack : e)));
+// 1.0 (audit B4) : une erreur inattendue reste dans le journal, et l'utilisateur en est maintenant averti (une seule fois par tranche de 10 minutes, 3 fois
+// au plus par lancement) avec le choix de redémarrer. « crashRestart » est branché plus bas, quand le redémarrage est prêt.
+const crashNotice = createCrashNotice();
+let crashRestart = null;
+process.on('uncaughtException', e => {
+  log('Erreur : ' + (e && e.stack ? e.stack : e));
+  try {
+    if (!app.isReady() || !crashNotice.shouldNotify()) return;
+    const restart = typeof crashRestart === 'function' ? crashRestart : null;
+    const buttons = restart ? [i18n.tr('Continuer'), i18n.tr('Redémarrer Omni')] : [i18n.tr('Continuer')];
+    dialog.showMessageBox({
+      type: 'warning', title: 'Omni Gaming', buttons, defaultId: 0, cancelId: 0, noLink: true,
+      message: i18n.tr('Une erreur inattendue est survenue.'),
+      detail: i18n.tr('Omni Gaming peut continuer. Si quelque chose ne répond plus, redémarre-le. Les détails sont dans le journal (page Système › Voir le journal).')
+    }).then(r => { if (restart && r && r.response === 1) restart(); }).catch(() => {});
+  } catch (e2) { /* l'avertissement ne doit jamais provoquer une autre erreur */ }
+});
 process.on('unhandledRejection', e => log('Promesse rejetée : ' + (e && e.stack ? e.stack : e)));
 
 // ----- Zone de notification (0.34) : la croix réduit Omni Gaming près de l'horloge (voir tray.js) -----
 const trayMode = createTrayMode({
+  tr: (x) => i18n.tr(x),   // 1.0 : menu et bulle dans la langue choisie
   app, Tray, Menu, nativeImage, Notification, log, platform: process.platform,
   iconPath: path.join(__dirname, 'assets', 'icon.png'),
   getWin: () => win, getSettings: () => (service ? service.settings : null), getUiMode: () => uiMode,
@@ -256,7 +278,7 @@ function bootInstance() {
   });
   app.whenReady().then(start).catch(e => {
     log('Démarrage impossible : ' + (e && e.stack ? e.stack : e));
-    dialog.showErrorBox('Omni Gaming ne peut pas démarrer', String(e && e.message ? e.message : e));
+    dialog.showErrorBox(i18n.tr('Omni Gaming ne peut pas démarrer'), String(e && e.message ? e.message : e));
     app.quit();
   });
   app.on('window-all-closed', () => app.quit());
@@ -341,7 +363,7 @@ function isAllowedExternal(uri) {
     const u = new URL(uri);
     if (u.protocol === 'https:') {
       if (u.hostname === 'steamdb.info') return /^\/app\/\d{1,10}\/$/.test(u.pathname) && !u.search && !u.hash && !u.username && !u.password;   // seulement la page d'un jeu, ouverte dans le navigateur
-      return STORE_HOSTS.includes(u.hostname) || shopsCore.HOSTS.includes(u.hostname) || HELP_LINKS.includes(uri);
+      return isStoreHost(u.hostname) || shopsCore.HOSTS.includes(u.hostname) || HELP_LINKS.includes(uri);
     }
     return LAUNCH_PROTOCOLS.includes(u.protocol.toLowerCase());
   } catch (e) {
@@ -353,8 +375,15 @@ function spawnDetached(exe, args, cwd) {
   if (/\.(lnk|url)$/i.test(exe)) {
     return shell.openPath(exe).then(err => { if (err) throw new Error(err); });
   }
+  // 1.0 : un .bat ou .cmd (Windows) passe par cmd.exe, sans quoi Node le refuse (EINVAL) ; voir core/winbat.js.
+  let file = exe, fileArgs = args, extra = {};
+  if (process.platform === 'win32' && winbat.isBatch(exe)) {
+    const b = winbat.batchLaunch(exe, args, { comspec: process.env.ComSpec });
+    if (b.error) return Promise.reject(new Error(b.error));
+    file = b.file; fileArgs = b.args; extra = b.options;
+  }
   return new Promise((resolve, reject) => {
-    const child = spawn(exe, args, { cwd, detached: true, stdio: 'ignore', windowsHide: false });
+    const child = spawn(file, fileArgs, Object.assign({ cwd, detached: true, stdio: 'ignore', windowsHide: false }, extra));
     child.once('error', reject);
     child.once('spawn', () => { child.unref(); resolve(); });
   });
@@ -411,6 +440,8 @@ async function start() {
   logFile = path.join(dataDir, 'journal.txt');
   nextStartDir = appDataDir;
   log('Démarrage — Electron ' + process.versions.electron + ', Node ' + process.versions.node);
+  // Linux (1.0, audit S4) : le lanceur a retiré le bac à sable de Chromium (raison dans la variable) : on le note aussi dans le journal.
+  if (process.platform === 'linux' && process.env.OMNI_SANDBOX_NOTE) log('Linux : ' + String(process.env.OMNI_SANDBOX_NOTE).slice(0, 200) + ' (détails : ~/.local/state/omni-gaming/lanceur.log).');
   log('Données : ' + dataDir + ' (' + where.state + ')' + (where.message ? ' — ' + where.message : ''));
 
   // Outils de connexion (Legendary, gogdl, Nile) : mises à jour contrôlées, voir core/tools.js.
@@ -490,7 +521,7 @@ async function start() {
     // Une petite notification du système, une seule fois par version : sans elle, personne ne saurait que la mise à jour attend la vraie fermeture.
     onReady: v => {
       const quit = process.platform === 'win32' ? 'clic droit sur l\'icône près de l\'horloge › Quitter' : 'ferme la fenêtre d\'Omni Gaming';
-      if (Notification.isSupported()) new Notification({ title: 'Omni Gaming ' + v + ' est prêt', body: 'La mise à jour s\'installe quand tu quittes Omni Gaming (' + quit + '), ou tout de suite avec « Redémarrer et installer » dans Options.', silent: true }).show();
+      if (Notification.isSupported()) new Notification({ title: i18n.tr('Omni Gaming {} est prêt').replace('{}', v), body: i18n.tr('La mise à jour s\'installe quand tu quittes Omni Gaming (' + quit + '), ou tout de suite avec « Redémarrer et installer » dans Options.'), silent: true }).show();
     }
   });
 
@@ -521,7 +552,7 @@ async function start() {
 
   // GOG : gogdl garde la session dans un fichier à part (hors du dossier « donnees »).
   const parentWin = () => (win && !win.isDestroyed() ? win : null);
-  const gogLogin = createWebLogin({ title: 'Connexion à GOG', partition: 'persist:gog', getParent: parentWin, log, codeFromUrl: gogCore.codeFromUrl });
+  const gogLogin = createWebLogin({ title: i18n.tr('Connexion à GOG'), partition: 'persist:gog', getParent: parentWin, log, codeFromUrl: gogCore.codeFromUrl });
   const gogdl = gogCore.createGogdl({
     resolveTool: () => tools.resolve('gogdl'),
     authFile: path.join(app.getPath('userData'), 'gog', 'auth.json'),
@@ -536,7 +567,7 @@ async function start() {
   };
 
   // Amazon : Nile garde la session dans son propre dossier (hors du dossier « donnees »).
-  const amazonLogin = createWebLogin({ title: 'Connexion à Amazon Games', partition: 'persist:amazon', getParent: parentWin, log, codeFromUrl: amazonCore.codeFromUrl });
+  const amazonLogin = createWebLogin({ title: i18n.tr('Connexion à Amazon Games'), partition: 'persist:amazon', getParent: parentWin, log, codeFromUrl: amazonCore.codeFromUrl });
   const nile = amazonCore.createNile({
     resolveTool: () => tools.resolve('nile'),
     configDir: path.join(app.getPath('userData'), 'nile'),
@@ -560,7 +591,7 @@ async function start() {
   const webAccounts = {};
   for (const [name, platform] of Object.entries(weblibs.PLATFORMS)) {
     if (platform.setAside) continue;   // Ubisoft et Rockstar : voir weblibs.js
-    webLogins[name] = createWebLogin({ title: 'Connexion à ' + platform.label, partition: platform.partition, getParent: parentWin, log, pollMs: platform.pollMs, diag: true });
+    webLogins[name] = createWebLogin({ title: i18n.tr('Connexion à ') + platform.label, partition: platform.partition, getParent: parentWin, log, pollMs: platform.pollMs, diag: true });
     webAccounts[name] = weblibs.createWebAccount({
       platform, log,
       fetchSession: async (partition, url, opts) => {
@@ -568,7 +599,7 @@ async function start() {
         const init = {
           redirect: 'follow', credentials: 'include',
           cache: 'no-store',   // 0.37 : jamais d'ancienne liste de jeux gardée en mémoire par le navigateur intégré
-          headers: Object.assign({ 'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8', 'Cache-Control': 'no-cache' }, o.headers || {})
+          headers: Object.assign({ 'Accept-Language': service && service.settings && service.settings.lang && service.settings.lang !== 'fr' ? 'en-US,en;q=0.9' : 'fr-FR,fr;q=0.9,en;q=0.8', 'Cache-Control': 'no-cache' }, o.headers || {})
         };
         if (o.method === 'POST' && typeof o.body === 'string' && o.body.length < 20000) { init.method = 'POST'; init.body = o.body; }
         const res = await session.fromPartition(partition).fetch(url, init);
@@ -626,6 +657,8 @@ async function start() {
     discordPreload: path.join(__dirname, 'discord-preload.js'),
     getWindow: () => (win && !win.isDestroyed() ? win : null),
     openExternal,
+    onCtrlR: askRestart, isCtrlR,
+    getLang: () => (service && service.settings ? service.settings.lang : 'fr'),
     emit: (channel, payload) => {
       if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
     },
@@ -683,9 +716,11 @@ async function start() {
   gameWindow = gamewindow.createGameWindow({ getWin: () => win, enabled: () => (process.platform === 'win32' || process.platform === 'linux') && (!service || service.settings.minimizeOnLaunch !== false), keepVisible: onSecondaryScreen, afterFront: () => focusMain(), log });
   service = new Service({
     version: app.getVersion(),
+    systemLocale: app.getLocale ? app.getLocale() : '',   // 1.0 : langue proposée à une première installation
     enrichRateRetries: 12,   // Steam limite à environ 200 fiches par 5 minutes : on attend puis on reprend tout seul (jusqu'à 1 h)
     libraryFile: new JsonFile(path.join(dataDir, 'bibliotheque.json'), emptyLibrary),
-    settingsFile: new JsonFile(path.join(dataDir, 'reglages.json'), () => ({})),
+    // 1.0 (audit S1) : les clés d'API (Steam, itch.io) ne sont plus dans Documents ; elles sont dans le dossier privé de l'application.
+    settingsFile: new SplitJsonFile(path.join(dataDir, 'reglages.json'), () => ({}), { keys: ['steamApiKey', 'itchApiKey'], secretFile: path.join(app.getPath('userData'), 'prive', 'cles-api.json') }),
     fetchImpl: (url, opts) => fetch(url, opts),
     openExternal,
     openLoginBrowser,
@@ -763,6 +798,7 @@ async function start() {
     log
   });
   await service.init();
+  i18n.setLang(service.settings.lang);   // 1.0 : le processus principal parle la langue choisie
   applyMenuEntry();   // Linux : raccourci du menu (avant la fenêtre, pour que la barre des tâches la relie tout de suite à son icône)
   if (service.settings && service.settings.autoStartOs) applyAutostart();   // le dossier d'Omni a pu changer de place : on remet l'entrée de démarrage à jour
   service.startDownloadWatch();
@@ -996,6 +1032,18 @@ function windowFront() {
   try { return !!(win && !win.isDestroyed() && win.isVisible() && !win.isMinimized() && win.isFocused()); } catch (e) { return true; }
 }
 
+// 1.0 : Ctrl + R demande « Redémarrer Omni ? » (jamais de rechargement de la page : le menu est supprimé, et sur une boutique ce serait la page web qui se rechargerait).
+// Ces deux fonctions sont au niveau du fichier : createWindow() (écoute des touches de la fenêtre) ET le démarrage (vues des boutiques) s'en servent.
+// (1.0, corrigé après un retour : elles étaient déclarées dans start() seulement, donc « isCtrlR is not defined » à CHAQUE touche pressée dans la fenêtre.)
+function askRestart() {
+  if (!win || win.isDestroyed()) return;
+  try { focusMain(); } catch (e) { /* la fenêtre répondra quand même */ }
+  win.webContents.send('askRestart');
+}
+function isCtrlR(input) {
+  return !!input && input.type === 'keyDown' && !!input.control && !input.shift && !input.alt && !input.meta && String(input.key).toLowerCase() === 'r';
+}
+
 function focusMain() {
   try {
     if (!win || win.isDestroyed()) return;
@@ -1043,7 +1091,7 @@ function createWindow() {
     fullscreen: uiMode === 'console',
     show: false,
     backgroundColor: consoleTheme ? palette.derive(consoleTheme).vars['--bg'] : (theme === 'perso' || /^x\d+$/.test(String(theme)) || palette.THEME_PRESETS.some(p => p.id === theme)) ? palette.derive(theme === 'perso' ? service.settings.customTheme : (palette.THEME_PRESETS.find(p => p.id === theme) || (service.settings.themeExtras || []).find(x => x.id === theme) || {})).vars['--bg'] : (theme === 'clair' ? '#F3F4F8' : (theme === 'noir' ? '#000000' : '#0E1014')),
-    title: 'Omni Gaming',
+    title: i18n.tr('Omni Gaming'),
     icon: path.join(__dirname, 'assets', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
@@ -1085,6 +1133,7 @@ function createWindow() {
   win.webContents.on('render-process-gone', (_e, d) => log('Interface arrêtée : ' + d.reason));
   // F12 ou Ctrl+Maj+I : ouvre les outils de diagnostic (utile pour copier une erreur).
   win.webContents.on('before-input-event', (e, input) => {
+    if (isCtrlR(input)) { e.preventDefault(); askRestart(); return; }
     if (input.type === 'keyDown' && (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i'))) {
       win.webContents.toggleDevTools();
       e.preventDefault();
@@ -1113,6 +1162,8 @@ function registerIpc(dataDir, dataState) {
   });
 
   on('getState', () => Object.assign(service.getState(), { startConsole: START_MODE === 'console', startDesktop: START_MODE === 'bureau', scaleMethod: SCALE_METHOD, winFocused: windowFront(), displayHz: windowDisplayHz() }));
+  // 1.0 : la langue a changé dans la page : le processus principal la suit (boîtes de dialogue, menu de la zone de notification).
+  on('languageChanged', (l) => { const v = i18n.setLang(String(l || '')); try { if (shopView && shopView.setLang) shopView.setLang(); } catch (e) { /* sans gravité */ } try { trayMode.relabel(); } catch (e) { /* sans gravité */ } return { ok: true, lang: v }; });
   on('saveSettings', async p => {
     const r = await service.saveSettings(p);
     if (p && typeof p === 'object' && p.autoStartOs !== undefined) applyAutostart();   // « Démarrer avec Windows »
@@ -1128,6 +1179,7 @@ function registerIpc(dataDir, dataState) {
   on('whatsNew', (force) => {
     const version = app.getVersion();
     const seen = service.settings.whatsNewSeen || '';
+    if (force !== true && service.getState().onboardingPending) return { ok: true, version, seen, notes: [] };   // 1.0 : pendant l'écran de bienvenue, pas de pop-up par-dessus
     return { ok: true, version, seen, notes: force === true ? nouveautes.latest(version, nouveautes.MAX_SHOWN) : nouveautes.pending(seen, version) };
   });
   on('whatsNewSeen', async () => { await service.saveSettings({ whatsNewSeen: app.getVersion() }); return { ok: true }; });
@@ -1135,7 +1187,6 @@ function registerIpc(dataDir, dataState) {
   on('installSize', id => service.installSize(String(id)));
   on('syncAll', () => service.syncAll());
   on('detectionTest', () => service.detectionTest());
-  on('detectionReport', () => service.detectionReport());
   on('diskSearchNow', () => service.diskSearchNow());
   on('storageOverview', () => service.storageOverview());
   on('systemInfo', () => service.systemInfo());
@@ -1146,6 +1197,12 @@ function registerIpc(dataDir, dataState) {
     uiMode = on ? 'console' : 'bureau';
     try { win.setFullScreen(on); } catch (e) { log('Plein écran : ' + e.message); }
     return { ok: true, console: on, zoom: applyUiScale() };
+  });
+  // 1.0 : le PC a-t-il une batterie ? (indicateur de la console : seulement sur un PC portable). Réponse gardée : on ne la demande qu'une fois.
+  let batteryAnswer = null;
+  on('hasBattery', async () => {
+    if (batteryAnswer === null) batteryAnswer = batteryCore.hasBattery({ platform: process.platform, exec: defaultExec, readdir: fsp.readdir, readFile: (f) => fsp.readFile(f, 'utf8') });
+    try { return { ok: true, present: !!(await batteryAnswer) }; } catch (e) { batteryAnswer = null; return { ok: true, present: false }; }
   });
   // 0.40.3 : « Changer d'écran » (mode console). La liste suit les écrans branchés ; le déplacement quitte le plein écran, pose la fenêtre sur l'écran visé,
   // puis repasse en plein écran (c'est la seule façon fiable sous Windows). Sous Wayland, Electron ne sait pas poser une fenêtre : on le dit (« unsupported »)
@@ -1192,6 +1249,25 @@ function registerIpc(dataDir, dataState) {
     }
   });
   on('quitApp', () => { setTimeout(() => app.quit(), 50); return { ok: true }; });
+  // 1.0 : « Redémarrer Omni » (Ctrl+R, écran de bienvenue après une mise à jour) : relance le même programme dans le même mode, puis quitte proprement
+  // (la sortie normale écrit d'abord les connexions sur le disque). Sous Linux (AppImage) on relance le fichier AppImage, pas son dossier temporaire.
+  const restartOmni = (mode) => {
+    const wanted = mode === 'console' || mode === 'bureau' ? mode : uiMode;
+    try {
+      const rest = process.argv.slice(1).filter(a => a !== power.CONSOLE_FLAG && a !== power.DESKTOP_FLAG);
+      const opts = { args: rest.concat(wanted === 'console' ? power.CONSOLE_FLAG : power.DESKTOP_FLAG) };
+      if (process.platform === 'linux' && process.env.APPIMAGE) opts.execPath = stableAppImage(process.env.APPIMAGE) || process.env.APPIMAGE;
+      app.relaunch(opts);
+    } catch (e) {
+      log('Redémarrage d\'Omni impossible : ' + (e && e.message ? e.message : e));
+      return { ok: false, message: 'Le redémarrage a échoué : ferme Omni Gaming puis rouvre-le.' };
+    }
+    log('Redémarrage d\'Omni demandé (mode ' + wanted + ').');
+    setTimeout(() => app.quit(), 50);
+    return { ok: true };
+  };
+  on('restartOmni', restartOmni);
+  crashRestart = () => restartOmni();
   // « Le jeu est fermé » : quand Omni croit encore qu'un jeu tourne et que ce n'est plus vrai.
   on('forgetRunning', id => service.forgetRunning(typeof id === 'string' ? id : ''));
   on('forceCloseGame', id => service.forceCloseGame(typeof id === 'string' ? id : ''));
@@ -1250,6 +1326,9 @@ function registerIpc(dataDir, dataState) {
   on('epicStatus', force => service.epicStatus(!!force));
   on('epicLogin', () => service.epicLogin());
   on('epicLogout', () => service.epicLogout());
+  on('itchStatus', () => service.itchStatus());
+  on('itchLogin', (text) => service.itchLogin(String(text == null ? '' : text).slice(0, 400)));
+  on('itchLogout', () => service.itchLogout());
   on('gogStatus', force => service.gogStatus(!!force));
   on('gogLogin', () => service.gogLogin());
   on('gogLoginManual', (step, text) => service.gogLoginManual(String(step), String(text == null ? '' : text).slice(0, 4000)));
@@ -1308,17 +1387,26 @@ function registerIpc(dataDir, dataState) {
   });
   // « Vérifier les mises à jour » : tout est vérifié, et ce qui est plus récent est téléchargé et préparé tout de suite, sans question ;
   // l'application reste utilisable pendant ce temps (elle ne redémarre jamais toute seule : la mise en place se fait au prochain lancement).
+  // 1.0 : chaque étape est annoncée à l'interface (évènement « updates ») pour la barre de progression de l'écran de bienvenue ; rien n'est lu ni envoyé d'autre que des noms d'étapes.
   on('updatesRun', async () => {
     const msgs = [];
+    const toolList = tools.status();
+    const total = toolList.length * 2 + 2;
+    let done = 0;
+    const tick = (text) => { try { if (win && !win.isDestroyed()) win.webContents.send('updates', { done: Math.min(done, total), total, text }); } catch (e) { /* fenêtre en fermeture */ } };
     try {
-      for (const t of tools.status()) await tools.check(t.name);
+      for (const t of toolList) { tick('Vérification de ' + t.label + '…'); await tools.check(t.name); done++; }
       for (const t of tools.status()) {
         if (t.state === 'update' && t.installable) {
+          tick('Mise à jour de ' + t.label + '…');
           const r = await tools.install(t.name);
           msgs.push(t.label + ' : ' + (r.message || (r.ok ? 'mis à jour.' : 'échec.')));
         }
+        done++;
       }
     } catch (e) { msgs.push('Outils : ' + (e && e.message ? e.message : e)); }
+    done = toolList.length * 2;
+    tick('Vérification d\'Electron…');
     try {
       const st = await electronUpdater.check();
       if (st.supported && st.available && st.pending !== st.available) {
@@ -1326,10 +1414,14 @@ function registerIpc(dataDir, dataState) {
         msgs.push(r.message);
       } else if (st.lastError) msgs.push('Electron : ' + st.lastError + '.');
     } catch (e) { msgs.push('Electron : ' + (e && e.message ? e.message : e)); }
+    done++;
+    tick('Vérification d\'Omni Gaming…');
     try {
       const a = await appUpd().run();
       if (a.message) msgs.push(a.message);
     } catch (e) { msgs.push('Omni Gaming : ' + (e && e.message ? e.message : e)); }
+    done = total;
+    tick('Terminé.');
     const elState = await electronUpdater.status();
     const appState = await appUpd().status();
     const note = (!appState.feed && appState.supported) ? ' (Pour qu\'Omni Gaming se mette aussi à jour tout seul, indique l\'adresse du flux de mise à jour ci-dessous.)' : '';
@@ -1375,25 +1467,25 @@ function registerIpc(dataDir, dataState) {
   });
   on('pickExe', async () => {
     const r = await dialog.showOpenDialog(win, {
-      title: 'Choisir le fichier qui lance le jeu',
+      title: i18n.tr('Choisir le fichier qui lance le jeu'),
       properties: ['openFile'],
-      filters: [{ name: 'Programmes et raccourcis', extensions: ['exe', 'lnk', 'bat', 'cmd', 'sh', 'AppImage'] }, { name: 'Tous les fichiers', extensions: ['*'] }]
+      filters: [{ name: i18n.tr('Programmes et raccourcis'), extensions: ['exe', 'lnk', 'bat', 'cmd', 'sh', 'AppImage'] }, { name: i18n.tr('Tous les fichiers'), extensions: ['*'] }]
     });
     return r.canceled || !r.filePaths[0] ? { ok: false, canceled: true } : { ok: true, path: r.filePaths[0] };
   });
   on('pickDiskFolder', async () => {
-    const r = await dialog.showOpenDialog(win, { title: 'Choisir un dossier qui contient des jeux', properties: ['openDirectory'] });
+    const r = await dialog.showOpenDialog(win, { title: i18n.tr('Choisir un dossier qui contient des jeux'), properties: ['openDirectory'] });
     return r.canceled || !r.filePaths[0] ? { ok: false, canceled: true } : { ok: true, path: r.filePaths[0] };
   });
   on('pickSteamDir', async () => {
-    const r = await dialog.showOpenDialog(win, { title: 'Choisir le dossier d\'installation de Steam', properties: ['openDirectory'] });
+    const r = await dialog.showOpenDialog(win, { title: i18n.tr('Choisir le dossier d\'installation de Steam'), properties: ['openDirectory'] });
     return r.canceled || !r.filePaths[0] ? { ok: false, canceled: true } : { ok: true, path: r.filePaths[0] };
   });
   on('csvPick', async () => {
     const r = await dialog.showOpenDialog(win, {
-      title: 'Choisir un fichier JSON ou CSV',
+      title: i18n.tr('Choisir un fichier JSON ou CSV'),
       properties: ['openFile'],
-      filters: [{ name: 'Fichiers JSON ou CSV', extensions: ['json', 'csv', 'txt'] }, { name: 'Tous les fichiers', extensions: ['*'] }]
+      filters: [{ name: i18n.tr('Fichiers JSON ou CSV'), extensions: ['json', 'csv', 'txt'] }, { name: i18n.tr('Tous les fichiers'), extensions: ['*'] }]
     });
     if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
     const file = r.filePaths[0];
@@ -1423,18 +1515,18 @@ function registerIpc(dataDir, dataState) {
   });
   // Les dossiers viennent toujours d'une boîte de dialogue, jamais de la page.
   on('savesExport', async () => {
-    const r = await dialog.showOpenDialog(win, { title: 'Choisir où exporter les sauvegardes de jeux (clé USB, disque, OneDrive…)', properties: ['openDirectory', 'createDirectory'] });
+    const r = await dialog.showOpenDialog(win, { title: i18n.tr('Choisir où exporter les sauvegardes de jeux (clé USB, disque, OneDrive…)'), properties: ['openDirectory', 'createDirectory'] });
     if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
     return saves.exportTo(r.filePaths[0]);
   });
   on('savesImport', async () => {
-    const r = await dialog.showOpenDialog(win, { title: 'Choisir le dossier « Sauvegarde jeux Omni » (ou celui qui le contient)', properties: ['openDirectory'] });
+    const r = await dialog.showOpenDialog(win, { title: i18n.tr('Choisir le dossier « Sauvegarde jeux Omni » (ou celui qui le contient)'), properties: ['openDirectory'] });
     if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
     return saves.importFrom(r.filePaths[0]);
   });
   on('backupInfo', () => service.backupInfo());
   on('backupPickFolder', async () => {
-    const r = await dialog.showOpenDialog(win, { title: 'Choisir le dossier de l\'export', properties: ['openDirectory', 'createDirectory'], defaultPath: service.backupInfo().folder || undefined });
+    const r = await dialog.showOpenDialog(win, { title: i18n.tr('Choisir le dossier de l\'export'), properties: ['openDirectory', 'createDirectory'], defaultPath: service.backupInfo().folder || undefined });
     return r.canceled || !r.filePaths[0] ? { ok: false, canceled: true } : { ok: true, path: r.filePaths[0] };
   });
   on('backupExport', opts => service.exportBackup(Object.assign({}, opts, { appVersion: app.getVersion() })));
@@ -1446,9 +1538,9 @@ function registerIpc(dataDir, dataState) {
   // Le chemin du fichier à importer vient toujours de la boîte de dialogue, jamais de la page.
   on('backupPickFile', async () => {
     const r = await dialog.showOpenDialog(win, {
-      title: 'Choisir une sauvegarde d’Omni Gaming',
+      title: i18n.tr('Choisir une sauvegarde d’Omni Gaming'),
       properties: ['openFile'],
-      filters: [{ name: 'Sauvegarde Omni Gaming (.zip)', extensions: ['zip'] }, { name: 'Tous les fichiers', extensions: ['*'] }]
+      filters: [{ name: i18n.tr('Sauvegarde Omni Gaming (.zip)'), extensions: ['zip'] }, { name: i18n.tr('Tous les fichiers'), extensions: ['*'] }]
     });
     if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
     return service.importInspect(r.filePaths[0]);

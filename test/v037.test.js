@@ -156,7 +156,7 @@ test('0.37 succès : la lecture de Steam par la session ne garde rien en cache (
   assert.match(src, /'Cache-Control': 'no-cache'/);
   assert.match(src, /extraHeaders: 'Cache-Control: no-cache\\nPragma: no-cache'/);
   assert.match(src, /cache:"no-store"/, 'requête interne de la page');
-  assert.match(read('src/core/service.js'), /xml=1&l=french&t=' \+ this\.clock\(\)/);
+  assert.match(read('src/core/service.js'), /xml=1&l=' \+ this\.steamLang\(\) \+ '&t=' \+ this\.clock\(\)/);
   assert.match(read('src/renderer/app.js'), /ACH_FRESH = 30 \* 60 \* 1000/);
 });
 

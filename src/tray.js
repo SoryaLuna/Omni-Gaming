@@ -38,16 +38,24 @@ function createTrayMode(d) {
     w.focus();
   }
 
+  // 1.0 : le menu suit la langue choisie (d.tr traduit un texte français ; sans lui, le français).
+  const tr = (x) => (typeof d.tr === 'function' ? d.tr(x) : x);
+  function menu() {
+    return d.Menu.buildFromTemplate([
+      { label: tr('Ouvrir Omni Gaming'), click: () => showMainWindow() },
+      { type: 'separator' },
+      { label: tr('Quitter Omni Gaming'), click: () => d.app.quit() }
+    ]);
+  }
+  // La langue vient de changer : le menu de l'icône est refait.
+  function relabel() { try { if (alive()) tray.setContextMenu(menu()); } catch (e) { /* sans gravité */ } }
+
   function ensureTray() {
     if (alive()) return tray;
     try {
       tray = new d.Tray(image());
       tray.setToolTip('Omni Gaming');
-      tray.setContextMenu(d.Menu.buildFromTemplate([
-        { label: 'Ouvrir Omni Gaming', click: () => showMainWindow() },
-        { type: 'separator' },
-        { label: 'Quitter Omni Gaming', click: () => d.app.quit() }
-      ]));
+      tray.setContextMenu(menu());
       tray.on('click', () => showMainWindow());
       tray.on('double-click', () => showMainWindow());
     } catch (e) {
@@ -67,8 +75,8 @@ function createTrayMode(d) {
     try {
       if (settings().trayHintShown === true) return;
       if (typeof d.saveSettings === 'function') Promise.resolve(d.saveSettings({ trayHintShown: true })).catch(() => {});
-      const title = 'Omni Gaming reste actif';
-      const content = 'Il continue en arrière-plan (Discord, synchronisations). Clique sur son icône près de l\'horloge pour le rouvrir ; clic droit > Quitter pour le fermer pour de bon.';
+      const title = tr('Omni Gaming reste actif');
+      const content = tr('Il continue en arrière-plan (Discord, synchronisations). Clique sur son icône près de l\'horloge pour le rouvrir ; clic droit > Quitter pour le fermer pour de bon.');
       if (alive() && typeof tray.displayBalloon === 'function') tray.displayBalloon({ iconType: 'info', title, content });
       else if (d.Notification && d.Notification.isSupported()) new d.Notification({ title, body: content, silent: true }).show();
     } catch (e) { /* sans gravité */ }
@@ -93,7 +101,7 @@ function createTrayMode(d) {
     if (patch && typeof patch === 'object' && patch.closeToTray === false && w && w.isVisible()) destroyTray();
   }
 
-  return { enabled, showMainWindow, ensureTray, destroyTray, onWindowClose, markQuitting, onSettingsSaved, hasIcon: alive };
+  return { enabled, showMainWindow, ensureTray, destroyTray, onWindowClose, markQuitting, onSettingsSaved, relabel, hasIcon: alive };
 }
 
 module.exports = { createTrayMode };

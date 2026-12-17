@@ -487,3 +487,42 @@ html.console #btn-console-help{display:none}
 .md-txt .md-name{flex:none}
 .md-fam,.lv-fam{font-size:11px;font-weight:600;color:var(--accent-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lv-text{min-width:0}
+
+/* ---- 1.0 : modes « Liste » (compacte) et « Détail » (tableau trié par colonne) ---- */
+html:not(.console) .grid.dt-grid[data-vm="tableau"]{grid-template-columns:minmax(0,1fr);gap:2px}   /* sélecteurs assez précis pour passer devant « .grid » du style Studio */
+html:not(.console) .grid.lc-grid[data-vm="liste"]{grid-template-columns:minmax(0,1fr);gap:2px}
+.lv-compact{padding:4px 10px}
+.lv-compact .lv-cover{width:32px;height:44px}
+.lv-compact .lv-main{flex:1 1 auto}
+.lv-compact .lv-plat{flex:0 0 240px}
+.lv-compact .lv-state{flex:0 0 86px;color:var(--muted)}
+.lv-compact .lv-state.on{color:#4ADE80;font-weight:600}
+.lv-compact .lv-go,.lv-compact .lv-slot{flex:none}
+.lv-star{color:#F5B84B}
+/* tableau : une rangée d'en-têtes qui reste visible sous la barre de la bibliothèque, puis une rangée par jeu (mêmes colonnes) */
+.dt-head,.dt-row{display:grid;grid-template-columns:minmax(0,3.4fr) minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,2.2fr);column-gap:16px;align-items:center}
+.dt-head{position:sticky;top:calc(var(--hdr) + var(--lib-barh,130px));z-index:20;padding:8px 13px;background:var(--bg);border-bottom:1px solid var(--border);margin-bottom:4px}
+.dt-head .dt-c{display:flex;flex-wrap:wrap;gap:2px 14px;min-width:0}
+.dt-sort{display:inline-flex;align-items:center;gap:6px;padding:4px 6px;margin:-4px -6px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.dt-sort:hover,.dt-sort:focus-visible{background:var(--sel);color:var(--text)}
+.dt-sort.on{color:var(--accent-text,var(--accent))}
+.dt-arrow{font-size:9px}
+.dt-note{grid-column:1 / -1;font-size:12px;color:var(--muted);min-height:0}
+.dt-note:empty{display:none}
+.dt-row{padding:6px 12px;gap:0 16px;flex-direction:row}
+.dt-row .dt-c{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px;color:var(--text)}
+.dt-row .dt-game{flex-direction:row}
+.dt-row .lv-cover{width:36px;height:48px}
+.dt-main{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt-sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt-none{color:var(--muted)}
+.dt-bar{display:block;height:5px;border-radius:3px;background:var(--surface2);overflow:hidden;max-width:140px}
+.dt-bar>span{display:block;height:100%;background:var(--accent)}
+@media (max-width:1100px){.dt-head,.dt-row{grid-template-columns:minmax(0,3fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.8fr);column-gap:10px}}
+
+/* ---- 1.0 : Options › Général sur trois colonnes ---- */
+html:not(.console) .opts-panel .page-cols.opts.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-width:auto;gap:16px;align-items:start;max-width:none}
+html:not(.console) .opts-panel .page-cols.opts.three>.page-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+html:not(.console) .opts-panel .page-cols.opts.three>.page-col>*{margin:0}
+@media (max-width:1300px){html:not(.console) .opts-panel .page-cols.opts.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){html:not(.console) .opts-panel .page-cols.opts.three{grid-template-columns:minmax(0,1fr)}}

@@ -2,9 +2,10 @@
 
 **Tous tes jeux de tous tes launchers au même endroit.**
 
-Omni Gaming réunit dans une seule bibliothèque les jeux de Steam, Epic, GOG, Amazon Games, EA, Ubisoft, Battle.net, Xbox (détection locale) et Rockstar.
+Omni Gaming réunit dans une seule bibliothèque les jeux de Steam, Epic, GOG, Amazon Games, EA, Ubisoft, Battle.net, Xbox (détection locale), Rockstar et itch.io.
 Il offre une recherche, des filtres en temps réel, la détection des doublons, un mode bureau et un mode console (plein écran, à la manette),
 des thèmes, la sauvegarde de tes sauvegardes de jeux, une page de boutiques, une page Social (Discord, Element, chat Steam) et des mises à jour automatiques.
+Il existe en **français** et en **English (United States)**, au bureau comme en mode console.
 
 Pour lancer un jeu, Omni Gaming demande simplement à ton launcher officiel de le faire, comme si tu cliquais toi-même dans Steam.
 
@@ -40,6 +41,12 @@ Ce que cela veut dire concrètement :
 - les tests automatiques du dossier `test` en vérifient une grande partie, mais pas tout : certaines fonctions (par exemple la synchronisation avec certains
   services, ou le partage d'écran avec le son dans Discord) ne peuvent être essayées que sur de vrais comptes et de vrais PC, et peuvent ne pas marcher chez toi ;
 - les remarques, les signalements de problèmes (« Issues ») et les propositions de correction de la part de personnes qui s'y connaissent sont les bienvenus.
+
+## Mémoire utilisée
+
+Au repos, Omni Gaming utilise quelques centaines de Mo de mémoire (RAM). Quand les boutiques, le Social et une grande bibliothèque d'images restent ouverts,
+il peut monter jusqu'à environ 2 Go : c'est le prix des pages web intégrées. **Redémarrer Omni Gaming (Ctrl + R, après confirmation) libère la mémoire** ;
+il se rouvre dans le même mode et tu ne perds rien.
 
 ## Ce qu'Omni Gaming ne fait jamais
 
@@ -88,7 +95,7 @@ Omni Gaming/
 ├─ windows/            Creer-exe.bat (fabriquer le .exe), verifier-node.bat, installer-node.ps1,
 │                      Nettoyer-ancienne-version.bat (range les fichiers d'avant la 0.40)
 ├─ linux/              demarrer.sh, lancer-appimage.sh, lancer-nixos.sh, construire-appimage.sh, GUIDE-LINUX-NIXOS.txt
-├─ docs/               notes-de-version.md (texte de chaque version sur GitHub), captures/
+├─ docs/               notes-de-version.md (texte court de la version sur GitHub), historique-des-versions.md (détail de toutes les versions), captures/
 ├─ assets/             logo/, scale-method.txt
 ├─ src/                le programme    build/ icônes et emballage    scripts/ outils GitHub    test/ tests automatiques
 └─ .github/            fabrication automatique du .exe et de l'AppImage

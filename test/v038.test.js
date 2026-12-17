@@ -106,8 +106,9 @@ test('0.38 pastilles de plateforme : visibles sur le thème noir, sombre et clai
 
 test('0.38 bibliothèque : Panorama avant Icônes ; pastilles installé / mise à jour de même taille', () => {
   const a = read('src/renderer/app.js');
-  // 0.39 : les modes « Icônes » et « Liste » sont retirés : il ne reste que les jaquettes et le Panorama.
-  assert.ok(a.indexOf("['details', 'Panorama'") > 0 && a.indexOf("['icones', 'Icônes'") < 0 && a.indexOf("['liste', 'Liste'") < 0, 'seuls les jaquettes et le Panorama restent');
+  // 0.39 : « Icônes » retiré ; 1.0 : « Liste » (lignes compactes) et « Détail » (tableau) reviennent après le Panorama.
+  const iPano = a.indexOf("['details', 'Panorama'"), iListe = a.indexOf("['liste', 'Liste'"), iTab = a.indexOf("['tableau', 'Détail'");
+  assert.ok(iPano > 0 && a.indexOf("['icones', 'Icônes'") < 0 && iListe > iPano && iTab > iListe, 'jaquettes, Panorama, Liste, Détail (dans cet ordre)');
   const mos = read('src/renderer/mosaique.css'), css = read('src/renderer/styles.css');
   const size = (src, cls) => { const m = new RegExp('\\.' + cls + '\\{[^}]*width:(\\d+)px;height:(\\d+)px').exec(src); return m && [m[1], m[2]]; };
   assert.deepStrictEqual(size(mos, 'inst-dot'), size(css, 'upd-dot'));
@@ -269,7 +270,7 @@ test('0.38 fabrication : .exe, puis AppImage (même version), puis publication ;
   const pkg = JSON.parse(read('package.json'));
   assert.strictEqual(pkg.build.linux.artifactName, 'OmniGaming-${version}-x86_64.${ext}');
   assert.deepStrictEqual(pkg.build.linux.target, [{ target: 'AppImage', arch: ['x64'] }]);
-  assert.ok(/^0\.(38|39|40)\.\d+$/.test(pkg.version), pkg.version);
+  assert.ok(/^(0\.(38|39|40)|[1-9]\d*\.\d+)\.\d+$/.test(pkg.version), pkg.version);
 });
 
 test('0.38 fabrication : latest-linux.yml écrit à la main si electron-builder ne l\'a pas produit (format attendu par electron-updater)', () => {
@@ -349,8 +350,8 @@ test('0.38 publication : il manque le .exe = rien n\'est publié, même avec l\'
 // ---------- Version, notes, guides ----------
 
 test('0.38 version, notes et guide Linux', () => {
-  assert.ok(/^0\.(38|39|40)\.\d+$/.test(JSON.parse(read('package.json')).version));
-  const notes = read('docs/notes-de-version.md');
+  assert.ok(/^(0\.(38|39|40)|[1-9]\d*\.\d+)\.\d+$/.test(JSON.parse(read('package.json')).version));
+  const notes = read('docs/historique-des-versions.md');
   assert.ok(/0\.38\.0/.test(notes) && /AppImage/.test(notes) && /Panorama/.test(notes));
   const lisez = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'));
   assert.deepStrictEqual([...lisez.slice(0, 6)], [0xef, 0xbb, 0xbf, 0xef, 0xbb, 0xbf], 'double BOM d\'origine conservé');

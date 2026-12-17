@@ -33,32 +33,33 @@ async function makeService() {
 
 // ---------- Réglages ----------
 
-test('0.40 réglages : le nouveau style est le SEUL (plus d\'interrupteurs d\'essai) ; effets du fond coupés, transition « standard » par défaut', async () => {
+test('0.40 réglages : le nouveau style est le SEUL (plus d\'interrupteurs d\'essai) ; particules du fond allumées (1.0), transition « standard » par défaut', async () => {
   const { svc, dir } = await makeService();
   for (const k of ['uiStudio', 'uiPs5', 'newTransition']) assert.ok(!(k in svc.settings), k + ' n\'existe plus');
-  assert.strictEqual(svc.settings.consoleFx, false);
+  assert.strictEqual(svc.settings.consoleParticles, true, '1.0 : particules et lumière du fond allumées par défaut');
+  assert.ok(!('consoleFx' in svc.settings), 'l\'ancien réglage « Effets du fond » n\'existe plus');
   assert.strictEqual(svc.settings.transitionSpeed, 'standard');
   assert.strictEqual(svc.settings.modeTransition, true);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('0.40 réglages : seuls « vrai » et « faux » sont acceptés pour les effets du fond, et seules « standard » / « fast » pour la durée ; les anciens interrupteurs sont ignorés', async () => {
+test('0.40 réglages : seuls « vrai » et « faux » sont acceptés pour les particules du fond, et seules « standard » / « fast » pour la durée ; les anciens interrupteurs sont ignorés', async () => {
   const { svc, dir } = await makeService();
-  await svc.saveSettings({ consoleFx: true, transitionSpeed: 'fast', uiStudio: true, uiPs5: true, newTransition: true });
-  assert.strictEqual(svc.settings.consoleFx, true);
+  await svc.saveSettings({ consoleParticles: false, transitionSpeed: 'fast', uiStudio: true, uiPs5: true, newTransition: true, consoleFx: true });
+  assert.strictEqual(svc.settings.consoleParticles, false);
   assert.strictEqual(svc.settings.transitionSpeed, 'fast');
-  for (const k of ['uiStudio', 'uiPs5', 'newTransition']) assert.ok(!(k in svc.settings), k + ' : ignoré');
-  await svc.saveSettings({ consoleFx: 'true', transitionSpeed: 'turbo' });
-  assert.strictEqual(svc.settings.consoleFx, true, 'valeur absurde ignorée');
+  for (const k of ['uiStudio', 'uiPs5', 'newTransition', 'consoleFx']) assert.ok(!(k in svc.settings), k + ' : ignoré');
+  await svc.saveSettings({ consoleParticles: 'true', transitionSpeed: 'turbo' });
+  assert.strictEqual(svc.settings.consoleParticles, false, 'valeur absurde ignorée');
   assert.strictEqual(svc.settings.transitionSpeed, 'fast', 'durée inconnue ignorée');
-  await svc.saveSettings({ consoleFx: false });
-  assert.strictEqual(svc.settings.consoleFx, false);
+  await svc.saveSettings({ consoleParticles: true });
+  assert.strictEqual(svc.settings.consoleParticles, true);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('0.40 réglages : un fichier de réglages abîmé (ou venant de la première passe) retombe sur « coupé » et « standard » ; les anciens interrupteurs disparaissent', async () => {
+test('0.40 réglages : un fichier de réglages abîmé (ou venant de la première passe) retombe sur « allumé » (1.0) et « standard » ; les anciens interrupteurs disparaissent', async () => {
   const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'ludo-v0400f-'));
-  fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ uiStudio: true, uiPs5: true, newTransition: true, consoleFx: [], transitionSpeed: 'warp' }));
+  fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ uiStudio: true, uiPs5: true, newTransition: true, consoleFx: true, consoleParticles: [], transitionSpeed: 'warp' }));
   const svc = new Service({
     libraryFile: new JsonFile(path.join(dir, 'library.json'), lib.emptyLibrary),
     settingsFile: new JsonFile(path.join(dir, 'settings.json'), () => ({})),
@@ -66,14 +67,15 @@ test('0.40 réglages : un fichier de réglages abîmé (ou venant de la premièr
     sleep: async () => {}, enrichDelayMs: 0, achDelayMs: 0, achAfterGameMs: -1, emit: () => {}, log: () => {}
   });
   await svc.init();
-  assert.strictEqual(svc.settings.consoleFx, false);
+  assert.strictEqual(svc.settings.consoleParticles, true);
   assert.strictEqual(svc.settings.transitionSpeed, 'standard');
-  for (const k of ['uiStudio', 'uiPs5', 'newTransition']) assert.ok(!(k in svc.settings), k);
+  for (const k of ['uiStudio', 'uiPs5', 'newTransition', 'consoleFx']) assert.ok(!(k in svc.settings), k);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('0.40 sauvegarde : les réglages de la 0.40 voyagent dans l\'export / import des réglages (les anciens interrupteurs d\'essai n\'y sont plus)', () => {
-  for (const k of ['transitionSpeed', 'consoleFx', 'uiScale', 'uiScaleConsole']) assert.ok(backup.SETTINGS_EXPORTED.includes(k), k);
+  for (const k of ['transitionSpeed', 'consoleParticles', 'uiScale', 'uiScaleConsole']) assert.ok(backup.SETTINGS_EXPORTED.includes(k), k);
+  assert.ok(!backup.SETTINGS_EXPORTED.includes('consoleFx'), 'remplacé par consoleParticles');
   for (const k of ['newTransition', 'uiStudio', 'uiPs5']) assert.ok(!backup.SETTINGS_EXPORTED.includes(k), k);
 });
 
@@ -115,7 +117,7 @@ test('0.40 isolation : chaque règle de ps5.css est réservée à « html.consol
   const sels = selectors(read('src/renderer/ps5.css'));
   assert.ok(sels.length > 25);
   const ok = s => /^html\.console\.ui-ps5(?:[.: >#\[]|$)/.test(s) || /^html\.console\.t-clair\.ui-ps5(?:[.: ]|$)/.test(s) || /^html\.console\.ui-fx[.: ]/.test(s)
-    || /^html\.a11y-calm(\.console\.ui-fx)?[.: ]/.test(s) || /^html\.mt-busy #c-bg/.test(s) || /^#c-fx$/.test(s);
+    || /^html\.a11y-calm(\.console\.ui-fx)?[.: ]/.test(s) || /^html\.(mt-busy|game-running|win-blur) #c-bg/.test(s) || /^html\.onb-open #c-fx/.test(s) || /^#c-fx$/.test(s);   // 1.0 : le fond se fige pendant un jeu, une fenêtre en arrière-plan et l\'écran de bienvenue
   const bad = sels.filter(s => !ok(s));
   assert.deepStrictEqual(bad, [], 'sélecteurs non réservés : ' + bad.join(' | '));
   assert.ok(!/@media[^{]*\{[^}]*html\.console\s+#main\b/.test(read('src/renderer/ps5.css')));
@@ -145,13 +147,13 @@ test('0.40 console : la transition est prise si elle est permise (interrupteur �
 test('0.40 Options : plus d\'onglet « Essais » ; la durée, « Voir la transition », « Tester le son » et « Effets du fond » sont dans Options > Mode console ; le nouveau style est posé d\'office', () => {
   const js = read('src/renderer/app.js');
   assert.ok(!/\['essais', 'Essais'/.test(js) && !js.includes('buildTrialCards'), 'onglet Essais supprimé');
-  for (const id of ['s-console-fx', 's-transition-speed', 'btn-trial-transition', 'btn-trial-sound']) assert.ok(js.includes("'" + id + "'"), id);
+  for (const id of ['s-console-particles', 's-transition-speed', 'btn-trial-transition', 'btn-trial-sound']) assert.ok(js.includes("'" + id + "'"), id);
   for (const id of ['s-ui-studio', 's-ui-ps5', 's-new-transition']) assert.ok(!js.includes("'" + id + "'"), id + ' supprimé');
-  assert.match(js, /cl?assList\.toggle\('ui-fx', s\.consoleFx === true\)/);
+  assert.match(js, /cl?assList\.toggle\('ui-fx', s\.consoleParticles !== false\)/);
   assert.ok(!/toggle\('ui-studio'|toggle\('ui-ps5'/.test(js), 'les classes ne dépendent plus d\'un réglage');
   assert.match(read('src/renderer/index.html'), /<html lang="fr" class="ui-studio ui-ps5">/);
   const card = js.slice(js.indexOf('function buildConsoleCard'), js.indexOf('// Affichage (Réglages du mode console)'));
-  for (const id of ['s-transition-speed', 'btn-trial-transition', 'btn-trial-sound', 's-console-fx']) assert.ok(card.includes("'" + id + "'"), id + ' est dans la carte Mode console');
+  for (const id of ['s-transition-speed', 'btn-trial-transition', 'btn-trial-sound', 's-console-particles']) assert.ok(card.includes("'" + id + "'"), id + ' est dans la carte Mode console');
 });
 
 // ---------- Particules ----------
@@ -187,8 +189,8 @@ test('0.40 effets : réglage coupé = aucun canevas, aucune animation', () => {
   assert.strictEqual(e.calls.raf.length, 0);
 });
 
-test('0.40 effets : allumé dans la console avec image de fond = un petit canevas (moitié de la fenêtre) et des particules qui bougent', () => {
-  const e = fakeEnv(['console', 'on-art', 'ui-fx']);
+test('0.40 effets : allumé dans la console = un petit canevas (moitié de la fenêtre) et des particules qui bougent, avec ou sans image de fond (1.0 : partout)', () => {
+  const e = fakeEnv(['console', 'ui-fx']);
   const fx = bgfx.create({ document: e.doc, window: e.win, random: (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })() });
   fx.sync();
   assert.strictEqual(e.canvases.length, 1);
@@ -200,9 +202,10 @@ test('0.40 effets : allumé dans la console avec image de fond = un petit caneva
   assert.ok(fx.particles().some((p, i) => p.y !== y0[i]), 'elles se déplacent');
 });
 
-test('0.40 effets : tout s\'arrête (fenêtre cachée, animations réduites, transition en cours, pas d\'image de fond) et le canevas disparaît quand on coupe', () => {
+test('0.40 effets : tout s\'arrête (fenêtre cachée, animations réduites, transition en cours, jeu lancé, fenêtre en arrière-plan, écran de bienvenue) et le canevas disparaît quand on coupe', () => {
   for (const [name, mk] of [['fenêtre cachée', e => { e.doc.hidden = true; }], ['animations réduites (système)', null], ['« calme »', e => e.cls.add('a11y-calm')],
-    ['transition en cours', e => e.cls.add('mt-busy')], ['pas d\'image de fond', e => e.cls.delete('on-art')]]) {
+    ['transition en cours', e => e.cls.add('mt-busy')], ['jeu lancé', e => e.cls.add('game-running')], ['fenêtre en arrière-plan', e => e.cls.add('win-blur')],
+    ['écran de bienvenue', e => e.cls.add('onb-open')]]) {
     const e = fakeEnv(['console', 'on-art', 'ui-fx'], { reduced: name.startsWith('animations') });
     if (mk) mk(e);
     const fx = bgfx.create({ document: e.doc, window: e.win });

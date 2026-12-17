@@ -39,6 +39,14 @@ userns_ok() {
   fi
   [ "$(cat /proc/sys/user/max_user_namespaces 2>/dev/null || echo 0)" -gt 0 ]
 }
+# 1.0 (audit S4) : tout retrait du bac à sable de Chromium est écrit dans un petit fichier (et signalé au programme, qui le met dans son journal).
+if [ -n "$XDG_STATE_HOME" ]; then STATE="$XDG_STATE_HOME/omni-gaming"; else STATE="$HOME/.local/state/omni-gaming"; fi
+LOG="$STATE/lanceur.log"
+note() {
+  mkdir -p "$STATE" 2>/dev/null || return 0
+  if [ -f "$LOG" ] && [ "$(wc -c < "$LOG" 2>/dev/null || echo 0)" -gt 50000 ]; then tail -n 100 "$LOG" > "$LOG.tmp" 2>/dev/null && mv "$LOG.tmp" "$LOG"; fi
+  echo "$(date '+%Y-%m-%d %H:%M:%S') $1" >> "$LOG" 2>/dev/null
+}
 BASE=""
 if [ -n "$OMNI_X11" ]; then BASE="--ozone-platform=x11"; else BASE="--ozone-platform-hint=auto"; fi
 if [ -n "$OMNI_SANS_GPU" ]; then BASE="$BASE --disable-gpu"; fi
@@ -48,7 +56,14 @@ if [ "$1" = "--sans-sandbox" ] || [ -n "$OMNI_SANS_SANDBOX" ]; then
   SANDBOX="--no-sandbox"; FORCED=1
 elif ! userns_ok; then
   SANDBOX="--no-sandbox"
+  OMNI_SANDBOX_NOTE="sans bac à sable : ce système interdit les espaces de noms utilisateur"
+  note "bac à sable de Chromium retiré : ce système interdit les espaces de noms utilisateur (voir le guide Linux)."
 fi
+if [ -n "$FORCED" ] && [ -n "$SANDBOX" ]; then
+  OMNI_SANDBOX_NOTE="sans bac à sable : demandé avec OMNI_SANS_SANDBOX"
+  note "bac à sable de Chromium retiré : demandé avec OMNI_SANS_SANDBOX ou --sans-sandbox."
+fi
+export OMNI_SANDBOX_NOTE
 
 START=$(date +%s)
 ./node_modules/.bin/electron . $BASE $SANDBOX
@@ -56,6 +71,9 @@ CODE=$?
 # Arrêt immédiat avec le bac à sable : un seul nouvel essai sans, annoncé clairement.
 if [ "$CODE" -ne 0 ] && [ -z "$FORCED" ] && [ -z "$SANDBOX" ] && [ $(( $(date +%s) - START )) -lt 15 ]; then
   echo "Omni Gaming s'est arrêté tout de suite (code $CODE) : nouvel essai sans le bac à sable de Chromium."
+  note "arrêt immédiat avec le bac à sable (code $CODE) : nouvel essai SANS le bac à sable de Chromium."
+  OMNI_SANDBOX_NOTE="sans bac à sable : nouvel essai après un arrêt immédiat (code $CODE)"
+  export OMNI_SANDBOX_NOTE
   exec ./node_modules/.bin/electron . $BASE --no-sandbox
 fi
 exit "$CODE"
