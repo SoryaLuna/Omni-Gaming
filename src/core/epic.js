@@ -9,6 +9,7 @@ const path = require('path');
 const os = require('os');
 const fsp = require('fs/promises');
 const { execFile, spawn } = require('child_process');
+const { killTree } = require('./dlrun');
 
 const LOGIN_URL = 'https://www.epicgames.com/id/login?responseType=code';
 // Agent utilisateur du launcher : c'est ce qu'utilise Heroic pour que la page de connexion renvoie un code.
@@ -321,6 +322,16 @@ function parseInstalledJson(text) {
   return out;
 }
 
+// « legendary list-installed --tsv » : colonnes « App name, …, Update available, … » (1.1.3).
+function parseUpdatesTsv(text) {
+  const rows = String(text || '').split(/\r?\n/).filter(Boolean).map(l => l.split('\t'));
+  const head = rows.shift() || [];
+  const iName = head.indexOf('App name');
+  const iUp = head.indexOf('Update available');
+  if (iName < 0 || iUp < 0) return [];
+  return rows.filter(r => r[iName]).map(r => ({ appName: r[iName], update: /^true$/i.test(String(r[iUp] || '').trim()) }));
+}
+
 async function readInstalledFromLegendary(configDir) {
   try {
     return parseInstalledJson(await fsp.readFile(path.join(configDir, 'installed.json'), 'utf8'));
@@ -438,16 +449,46 @@ function createLegendary(opts) {
 
   // Installation dans le dossier choisi. Retourne tout de suite { done, cancel } ; « done » se termine avec
   // { code, canceled, tail } (tail : dernières lignes du journal de Legendary, pour expliquer un échec).
-  async function startInstall(appName, basePath, onProgress) {
+  async function startInstall(appName, basePath, onProgress, extra) {
     if (!APP_NAME_RE.test(String(appName || ''))) throw new Error('Nom de jeu Epic invalide.');
+    const x = extra || {};
+    const mode = x.mode || 'install';
     const base = String(basePath || '');
-    if (!base || base.startsWith('-') || !(path.isAbsolute(base) || path.win32.isAbsolute(base))) throw new Error('Dossier d\'installation invalide.');
+    if (mode === 'install' && (!base || base.startsWith('-') || !(path.isAbsolute(base) || path.win32.isAbsolute(base)))) throw new Error('Dossier d\'installation invalide.');
     const tool = await resolveTool();
     if (!tool || !tool.ok) { const e = new Error('Legendary n\'est pas installé.'); e.code = 'notool'; throw e; }
     await fsp.mkdir(configDir, { recursive: true });
     const env = Object.assign({}, baseEnv, { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
     // -y : répond « oui » aux questions ; sans DLC ni téléchargements optionnels : le jeu de base seulement.
-    const args = ['-y', 'install', appName, '--base-path', base, '--skip-dlcs', '--skip-sdl'];
+    // 1.1.3 : « update » (mise à jour seulement) et « repair » (vérifie les fichiers et retélécharge les abîmés) ; DLC possédés à la demande.
+    const modeArgs = mode === 'update' ? ['--update-only'] : mode === 'repair' ? ['--repair', '--repair-and-update'] : [];
+    const workers = x.workers > 0 ? ['--max-workers', String(Math.min(16, Math.round(x.workers)))] : [];
+    // 1.1.4 : « dlcApps » = les seuls DLC choisis. Le jeu de base d'abord sans DLC, puis chaque DLC choisi avec son propre nom Legendary.
+    const picked = x.dlc && Array.isArray(x.dlcApps) ? x.dlcApps.filter(v => APP_NAME_RE.test(String(v))) : null;
+    const args = ['-y', 'install', appName, ...modeArgs];
+    if (mode === 'install') args.push('--base-path', base);
+    args.push(x.dlc && !picked ? '--with-dlcs' : '--skip-dlcs', '--skip-sdl', ...workers);
+    const base1 = runInstall(tool, env, args, onProgress);
+    if (!picked || !picked.length) return base1;
+    let current = base1, stopped = false;
+    const done = (async () => {
+      const first = await base1.done;
+      if (first.code !== 0 || first.canceled || stopped) return first;
+      let failed = 0;
+      for (const app of picked) {
+        if (stopped) return Object.assign({}, first, { canceled: true });
+        current = runInstall(tool, env, ['-y', 'install', app, ...modeArgs, '--skip-sdl', ...workers], onProgress);
+        const d = await current.done;
+        if (d.canceled || stopped) return d;
+        if (d.code !== 0) failed++;
+      }
+      return failed ? Object.assign({}, first, { dlcFailed: failed }) : first;
+    })();
+    return { done, cancel: () => { stopped = true; current.cancel(); } };
+  }
+
+  // Une exécution de « legendary install » : avancement lu dans son journal.
+  function runInstall(tool, env, args, onProgress) {
     const child = spawnImpl(tool.path, args, { env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     const tail = [];
     let canceled = false;
@@ -478,11 +519,23 @@ function createLegendary(opts) {
         end({ code: typeof code === 'number' ? code : -1, canceled, tail: tail.join('\n') });
       });
     });
-    return { done, cancel: () => { canceled = true; try { child.kill(); } catch (e) { /* déjà terminé */ } } };
+    // 1.0.1 : sous Windows, l'arrêt vise aussi les programmes lancés par Legendary (voir core/dlrun.js).
+    return { done, cancel: () => { canceled = true; killTree(child, process.platform); } };
   }
 
   // Taille d'un jeu avant de l'installer : Legendary la calcule puis demande « Do you wish to install ? ».
   // On répond « n » : rien n'est téléchargé. Le dossier de travail est un dossier temporaire vide, supprimé ensuite.
+  // 1.1.3 : les jeux installés avec Legendary et s'ils ont une version plus récente.
+  async function checkUpdates() {
+    const r = await run(['list-installed', '--check-updates', '--tsv'], 180000);
+    if (r.code !== 0 || /Not checking for updates/i.test(r.stderr || '')) {
+      const e = new Error('Legendary n\'a pas pu chercher les mises à jour.');
+      if (LOGIN_ERRORS.test(r.stderr || '') || /Login failed/i.test(r.stderr || '')) e.code = 'login';
+      throw e;
+    }
+    return parseUpdatesTsv(r.stdout);
+  }
+
   async function installSize(appName) {
     if (!APP_NAME_RE.test(String(appName || ''))) throw new Error('Nom de jeu Epic invalide.');
     const tool = await resolveTool();
@@ -550,16 +603,17 @@ function createLegendary(opts) {
 
   // Lance un jeu installé par Legendary. Si le lancement échoue tout de suite (connexion expirée,
   // fichier manquant...), on le dit ; sinon on laisse le jeu tourner tout seul.
-  async function launch(appName) {
+  async function launch(appName, extra) {
     if (!APP_NAME_RE.test(String(appName || ''))) return { ok: false, message: 'Nom de jeu Epic invalide.' };
     const tool = await resolveTool();
     if (!tool || !tool.ok) return { ok: false, message: 'Legendary n\'est pas installé.' };
     await fsp.mkdir(configDir, { recursive: true });
-    const env = Object.assign({}, baseEnv, { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
+    const x = extra || {};   // 1.1.3 : Linux : Proton ou Wine (core/linuxrun.js)
+    const env = Object.assign({}, x.env || baseEnv, { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
     return new Promise(resolve => {
       let child;
       try {
-        child = spawnImpl(tool.path, ['launch', appName], { env, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+        child = spawnImpl(tool.path, ['launch', appName].concat(x.args || []), { env, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
       } catch (e) {
         resolve({ ok: false, message: 'Le lancement a échoué : ' + e.message });
         return;
@@ -587,14 +641,14 @@ function createLegendary(opts) {
     });
   }
 
-  return { status, auth, logout, listOwned, startInstall, installSize, installed, uninstall, registerInLauncher, launch };
+  return { status, auth, logout, listOwned, startInstall, checkUpdates, installSize, installed, uninstall, registerInLauncher, launch };
 }
 
 function lastLines(text) {
   return String(text || '').trim().split(/\r?\n/).slice(-3).join(' | ').slice(0, 500);
 }
 
-module.exports = {
+module.exports = { parseUpdatesTsv,
   LOGIN_URL, LOGIN_USER_AGENT, manifestsDir, readInstalledFromLauncher, installedDatPath, readInstalledDat, installationsPath, readInstallations, launchUri,
   parseOwned, parseStatus, pickImages, storeUrl, codeFromUrl, codeFromRedirectPage, createLegendary,
   parseInstalledJson, readInstalledFromLegendary, parseProgress, parseSizeLines, APP_NAME_RE

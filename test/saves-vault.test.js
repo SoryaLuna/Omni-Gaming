@@ -186,6 +186,9 @@ test('restore : remet les fichiers, met l\'ancien état de côté, puis « annul
   } finally { rm(root); }
 });
 
+// Deux écritures à quelques millisecondes d'écart peuvent recevoir la même date de fichier : on avance la seconde, comme dans la vraie vie.
+const later = f => { const t = new Date(Date.now() + 2000); fs.utimesSync(f, t, t); };
+
 test('restore : retour arrière automatique sur la version précédente si la dernière est abîmée', async () => {
   const root = tmpdir();
   try {
@@ -193,6 +196,7 @@ test('restore : retour arrière automatique sur la version précédente si la de
     const v = mkVault(path.join(root, 'coffre'));
     const r1 = await v.backup(GAME, itemsOf(base, ['Jeu/a.sav']));
     fs.writeFileSync(path.join(base, 'Jeu', 'a.sav'), 'version 2');
+    later(path.join(base, 'Jeu', 'a.sav'));
     const r2 = await v.backup(GAME, itemsOf(base, ['Jeu/a.sav']));
     const gdir = v.gameDir(GAME.key, GAME.title);
     fs.writeFileSync(path.join(gdir, r2.versionId, 'files', 'winAppData', 'Jeu', 'a.sav'), 'version X');     // abîmée
@@ -214,6 +218,7 @@ test('restore : version choisie abîmée → on ne touche à rien ; toutes abîm
     const v = mkVault(path.join(root, 'coffre'));
     const r1 = await v.backup(GAME, itemsOf(base, ['Jeu/a.sav']));
     fs.writeFileSync(path.join(base, 'Jeu', 'a.sav'), 'v2');
+    later(path.join(base, 'Jeu', 'a.sav'));
     const r2 = await v.backup(GAME, itemsOf(base, ['Jeu/a.sav']));
     const gdir = v.gameDir(GAME.key, GAME.title);
     fs.writeFileSync(path.join(gdir, r2.versionId, 'files', 'winAppData', 'Jeu', 'a.sav'), 'XX');

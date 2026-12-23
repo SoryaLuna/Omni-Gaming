@@ -4,6 +4,7 @@
 // sans accès à Omni Gaming ni à Node. Seul https est permis ; rien n'est téléchargé ; aucune permission n'est accordée.
 // Les dépendances d'Electron sont passées en paramètre (voir main.js) pour pouvoir tester sans Electron.
 const shops = require('./core/shops');
+const { showSite } = require('./core/sitetitle');
 const adblock = require('./core/adblock');
 const discordCore = require('./core/discordpage');
 const storageDiag = require('./core/storagediag');
@@ -26,12 +27,32 @@ const DISCORD_NOTE_DELAY_MS = 8000;
 const SAVE_LOGIN_EVERY_MS = 5 * 60 * 1000;
 // 1.0 (audit P2) : une boutique que l'utilisateur a quittée depuis plus de 10 minutes est fermée pour rendre sa mémoire (une page web ouverte pèse
 // facilement 150 Mo ou plus). La connexion est gardée (même session) : en revenant, la boutique se rouvre sur son accueil.
-// Jamais fermées : Discord et Element (appels et notifications gardés vivants, voir keepsAlive), ni une page qui joue du son.
+// Jamais fermées : une page qui joue du son ; Discord et Element pendant qu'ils utilisent le micro, ou quand « Rester ouvert » est activé.
 const IDLE_CLOSE_MS = 10 * 60 * 1000;
 const SWEEP_EVERY_MS = 60 * 1000;
 const keepsAlive = (id) => id === 'discord' || id === 'element';
+const canStayOpen = (id) => keepsAlive(id) || id === 'soc-steam';   // 1.1.3 : le chat Steam peut aussi « Rester ouvert »
+// 1.1.7 (demandé) : avec le pop-up des messages, une page de discussion déjà ouverte n'est plus fermée (sinon rien n'arrivait après 10 minutes).
+const chatKeptOpen = (settings, id) => !!settings && (settings.msgPopup !== false || !!settings[(id === 'soc-steam' ? 'steamChat' : String(id)) + 'KeepOpen']);
+// 1.1.2 : un appel ne doit pas être coupé, même quand personne ne parle au moment du contrôle : la page note les micros ouverts
+// (Discord le fait déjà pour son interrupteur « Micro » ; Element reçoit ce petit script). Omni ne lit qu'un oui ou un non.
+const MIC_WATCH_JS = '(function(){try{if(window.__omniMic)return;var live=window.__omniMic=[];var md=navigator.mediaDevices;if(!md||!md.getUserMedia)return;var g=md.getUserMedia.bind(md);md.getUserMedia=function(c){return g(c).then(function(s){try{s.getAudioTracks().forEach(function(t){live.push(t);});}catch(e){}return s;});};}catch(e){}})()';
+const MIC_CHECK_JS = '(function(){try{var a=(window.__omni&&window.__omni.tracks)||window.__omniMic||[];return a.some(function(t){return t.readyState==="live";});}catch(e){return false;}})()';
 const UNLOAD_WAIT_MS = 1200;       // fermeture « pour de vrai » de la page de Discord avant de quitter : on attend 1,2 s au plus
 const DIAG_PREFIX = '[omni-diag] ';
+const MSG_PREFIX = '[omni-msg] ';   // 1.1.3 : notification préparée par une page sociale (voir social-preload.js)
+const MSG_PAGES = ['discord', 'element', 'soc-steam'];
+
+// Titre et début d'un message reçu, nettoyés (une ligne, sans caractères de contrôle), ou null.
+function parseMessage(text) {
+  const t = String(text == null ? '' : text);
+  if (!t.startsWith(MSG_PREFIX)) return null;
+  let o;
+  try { o = JSON.parse(t.slice(MSG_PREFIX.length)); } catch (e) { return null; }
+  const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim().slice(0, n);
+  const title = o && typeof o === 'object' ? clean(o.t, 120) : '';
+  return title ? { title, body: clean(o.b, 300) } : null;
+}
 // Secours si le script de démarrage n'a pas pu s'exécuter : même correction de taille, appliquée dès que le document est prêt.
 const PAGE_SIZE_FIX_JS = '(function(){try{["Width","Height"].forEach(function(k){Object.defineProperty(window,"outer"+k,{configurable:true,enumerable:true,get:function(){return window["inner"+k];},set:function(){}});});}catch(e){}return true;})()';
 
@@ -79,7 +100,7 @@ function describeDiag(text) {
 const PAGE_LOG_TOPIC = /rtc|voice|stream|screen ?share|go ?live|display ?media|capture|\b(?:ice|dtls|sdp)\b/i;
 function describePageLog(text, level) {
   let t = String(text == null ? '' : text);
-  if (t.startsWith(DIAG_PREFIX) || !PAGE_LOG_TOPIC.test(t) || /token|authorization|password|cookie/i.test(t)) return null;
+  if (t.startsWith(DIAG_PREFIX) || t.startsWith(MSG_PREFIX) || !PAGE_LOG_TOPIC.test(t) || /token|authorization|password|cookie/i.test(t)) return null;
   t = t.replace(/https?:\/\/([^\/\s:?#]+)[^\s]*/gi, '$1')
     .replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, 'x.x.x.x')
     .replace(/[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){3,7}/gi, 'ipv6')
@@ -123,6 +144,19 @@ function browserAgent(ua) {
 
 // Erreurs réseau passagères (connexion coupée, délai, protocole) : la page est rechargée une fois toute seule.
 const TRANSIENT = new Set([-7, -100, -101, -102, -103, -104, -105, -106, -109, -118, -324, -337, -355]);
+
+// 1.1.2 (demandé) : dans le chat Steam, « Jouer » sur une invitation ouvre le lien du jeu avec Steam. Seules ces formes exactes passent.
+const STEAM_JOIN = [
+  /^steam:\/\/joinlobby\/\d{1,10}\/\d{1,20}(\/\d{1,20})?\/?$/,
+  /^steam:\/\/rungameid\/\d{1,20}\/?$/,
+  /^steam:\/\/run\/\d{1,10}(\/\/[A-Za-z0-9_+.:=%-]{0,200})?\/?$/,
+  /^steam:\/\/rungame\/\d{1,10}\/\d{1,20}(\/[A-Za-z0-9_+.:=%-]{0,200})?\/?$/,
+  /^steam:\/\/connect\/[A-Za-z0-9.-]{1,100}(:\d{1,5})?\/?$/
+];
+function isSteamInvite(url) {
+  const u = String(url || '');
+  return u.length <= 300 && !u.includes('..') && STEAM_JOIN.some(re => re.test(u));
+}
 
 // La page appartient-elle au site de cette boutique (https, même domaine ou sous-domaine) ?
 function sameSite(shop, url) {
@@ -188,6 +222,8 @@ function createShopView(deps) {
   const emit = d.emit || (() => {});
   const views = new Map();   // id de boutique -> { view, loaded, hiddenAt }
   const now = typeof d.now === 'function' ? d.now : () => Date.now();
+  // 1.1.1 : Discord et Element sont « gardés ouverts » seulement si la personne l'a demandé (« Rester ouvert ») ; sans réglage fourni (tests), l'ancien comportement : toujours.
+  const keepsOpen = (id) => canStayOpen(id) && (typeof d.getKeepOpen === 'function' ? !!d.getKeepOpen(id) : keepsAlive(id));
   const idleMs = Number(d.idleCloseMs) >= 0 && d.idleCloseMs != null ? Number(d.idleCloseMs) : IDLE_CLOSE_MS;
   const sweepMs = Number(d.sweepEveryMs) > 0 ? Number(d.sweepEveryMs) : SWEEP_EVERY_MS;
   let sweeper = null;
@@ -380,6 +416,12 @@ function createShopView(deps) {
   }
   const push = () => { try { emit('shop', snapshot()); } catch (e) { /* la fenêtre se ferme */ } };
 
+  // 1.1.10 (audit B2) : une page qui n'a pas pu s'ouvrir restait blanche et cachait tout message. La vue est alors masquée : Omni explique au milieu.
+  function setFailed(entry, reason) {
+    entry.failed = reason;
+    try { if (typeof entry.view.setVisible === 'function') entry.view.setVisible(!reason); } catch (e) { /* sans gravité */ }
+  }
+
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Attend la promesse au plus ms millisecondes ; rend fallback si elle est trop longue (le minuteur est toujours arrêté).
   const withTimeout = (promise, ms, fallback) => new Promise(resolve => {
@@ -465,7 +507,9 @@ function createShopView(deps) {
     // Discord seulement : petit script de démarrage (taille de fenêtre vue par la page, mesures du partage d'écran) : voir discord-preload.js.
     // Il n'ouvre aucun accès à l'application : il ne fait qu'exécuter du code dans la page.
     if (id === 'discord' && d.discordPreload) prefsWeb.preload = d.discordPreload;
+    else if (MSG_PAGES.includes(id) && d.socialPreload) prefsWeb.preload = d.socialPreload;   // 1.1.3 : messages reçus
     if (keepsAlive(id)) prefsWeb.backgroundThrottling = false;   // 0.39 : Element aussi (appels et notifications gardés vivants)
+    if (id === 'soc-steam') prefsWeb.backgroundThrottling = false;   // 1.1.3 : les messages du chat Steam arrivent aussi en arrière-plan   // 0.39 : Element aussi (appels et notifications gardés vivants)
     const view = new d.WebContentsView({ webPreferences: prefsWeb });
     const wc = view.webContents;
     if (typeof d.onCtrlR === 'function' && typeof d.isCtrlR === 'function') wc.on('before-input-event', (e, input) => { if (d.isCtrlR(input)) { e.preventDefault(); d.onCtrlR(); } });   // 1.0 : Ctrl + R = « Redémarrer Omni ? », même dans une boutique
@@ -493,6 +537,11 @@ function createShopView(deps) {
         adblock.attach(ses, { enabled: d.adblockEnabled || (() => false), isTarget: wcId => wcId === wc.id, ownHosts, onBlock: d.onAdBlocked, rewrite });
         if (typeof d.adblockEnabled === 'function') wc.on('did-finish-load', () => { adblock.hideSlots(wc, d.adblockEnabled); });
       } catch (e) { log('Boutique ' + id + ' : bloqueur non branché (' + (e && e.message ? e.message : e) + ').'); }
+    }
+    if (id === 'element') {
+      wc.on('dom-ready', () => {
+        try { if (typeof wc.executeJavaScript === 'function') Promise.resolve(wc.executeJavaScript(MIC_WATCH_JS, true)).catch(() => {}); } catch (e) { /* page pas prête */ }
+      });
     }
     if (id === 'discord') {
       // micro, son et zoom sont rétablis à chaque chargement de la page (Chromium remet le zoom et le micro à zéro à chaque rechargement)
@@ -526,13 +575,48 @@ function createShopView(deps) {
       });
     }
     // Une nouvelle fenêtre demandée par la page s'ouvre dans la même vue (https seulement).
-    wc.setWindowOpenHandler(({ url }) => {
-      if (isHttps(url)) { Promise.resolve(wc.loadURL(url)).catch(() => {}); }
+    // 1.1.1 : sauf un vrai pop-up (window.open avec une taille : disposition « new-window ») d'une boutique : il s'ouvre dans une VRAIE petite fenêtre, https seulement,
+    // avec la même session et sans aucun accès à l'application. Les pages de paiement (validation dans l'appli du téléphone, 3-D Secure, PayPal…) parlent à la page qui les
+    // a ouvertes (window.opener) puis se ferment seules : chargées à la place de la boutique, elles ne pouvaient jamais lui dire « payé », d'où l'absence de confirmation d'achat.
+    // Les liens ordinaires (« nouvel onglet ») continuent de s'ouvrir dans la même vue ; Discord et Element gardent l'ancien comportement.
+    const kids = new Set();
+    const closeKids = () => { for (const k of Array.from(kids)) { try { if (typeof k.isDestroyed !== 'function' || !k.isDestroyed()) k.close(); } catch (e) { /* déjà fermée */ } } kids.clear(); };
+    let lastJoin = -1e9;
+    // Lien « Jouer » du chat Steam : ouvert avec Steam, seulement depuis la page du chat (steamcommunity.com), une fois toutes les trois secondes au plus.
+    const chatLink = (url) => {
+      if (id !== 'soc-steam' || !isSteamInvite(url) || typeof wc.getURL !== 'function' || !sameSite(shop, wc.getURL())) return false;
+      if (now() - lastJoin < 3000) return true;
+      lastJoin = now();
+      log('Chat Steam : invitation à jouer ouverte avec Steam.');
+      Promise.resolve().then(() => d.openExternal(url)).catch(() => log('Chat Steam : Steam n\'a pas pu être ouvert.'));
+      return true;
+    };
+    wc.setWindowOpenHandler(({ url, disposition }) => {
+      if (!isHttps(url)) { chatLink(url); return { action: 'deny' }; }
+      if (disposition === 'new-window' && !keepsAlive(id) && kids.size < 3) {
+        const win = d.getWindow();
+        return { action: 'allow', overrideBrowserWindowOptions: { parent: win || undefined, width: 520, height: 720, autoHideMenuBar: true, title: 'Omni Gaming', webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true } } };
+      }
+      Promise.resolve(wc.loadURL(url)).catch(() => {});
       return { action: 'deny' };
     });
-    const guard = (e, url) => { if (!isHttps(url)) { e.preventDefault(); log('Boutique ' + id + ' : navigation refusée (pas en https).'); } };
+    wc.on('did-create-window', (child, details) => {
+      const cwc = child && child.webContents;
+      if (!cwc) return;
+      kids.add(child);
+      showSite(child, 'Omni Gaming', details && details.url);   // 1.1.10 (audit S3) : on voit sur quel site on tape
+      try { if (typeof child.removeMenu === 'function') child.removeMenu(); } catch (e) { /* sans gravité */ }
+      const cguard = (e, url) => { if (!isHttps(url)) { e.preventDefault(); log('Boutique ' + id + ' : navigation refusée dans la fenêtre de paiement (pas en https).'); } };
+      cwc.on('will-navigate', cguard);
+      cwc.on('will-redirect', cguard);
+      cwc.setWindowOpenHandler(({ url }) => { if (isHttps(url)) { Promise.resolve(cwc.loadURL(url)).catch(() => {}); } return { action: 'deny' }; });
+      child.on('closed', () => { kids.delete(child); });
+      log('Boutique ' + id + ' : une fenêtre de paiement ou de connexion s\'est ouverte.');
+    });
+    const guard = (e, url) => { if (!isHttps(url)) { e.preventDefault(); if (!chatLink(url)) log('Boutique ' + id + ' : navigation refusée (pas en https).'); } };
     wc.on('will-navigate', guard);
     wc.on('will-redirect', guard);
+    wc.on('will-frame-navigate', (e) => { if (e && e.isMainFrame === false && /^steam:/i.test(String(e.url))) { e.preventDefault(); chatLink(e.url); } });   // lien ouvert depuis un cadre de la page
     for (const ev of ['did-start-loading', 'did-stop-loading', 'did-navigate', 'did-navigate-in-page', 'page-title-updated']) {
       wc.on(ev, () => { if (current === id) push(); });
     }
@@ -555,12 +639,25 @@ function createShopView(deps) {
       if (!/cloudflare|turnstile|challenge|captcha/i.test(text)) return;
       diag('message de la vérification : ' + text.replace(/[A-Za-z0-9_\-.]{24,}/g, '…').replace(/\s+/g, ' ').slice(0, 140));
     });
+    // 1.1.3 (demandé) : message reçu -> pop-up d'Omni Gaming. Seulement depuis le site de la page, une fois par seconde au plus ; rien dans le journal.
+    if (MSG_PAGES.includes(id) && typeof d.onMessage === 'function') {
+      let lastMessage = -1e9;
+      wc.on('console-message', (ev, lvl, msg) => {
+        const m = parseMessage(ev && typeof ev.message === 'string' ? ev.message : msg);
+        if (!m || now() - lastMessage < 1000) return;
+        let url = '';
+        try { url = wc.getURL(); } catch (e) { url = ''; }
+        if (!siteAllowed(shop, url)) return;
+        lastMessage = now();
+        d.onMessage({ id, label: shop.label, title: m.title, body: m.body, visible: current === id && !parked, covered: !!current });
+      });
+    }
     wc.on('did-fail-load', (_e, code, desc, url, isMain) => {
       if (!isMain || code === -3) return;
       log('Boutique ' + id + ' : page non chargée (' + desc + ', ' + code + ').');
       const e = views.get(id);
       if (!e) return;
-      e.failed = desc ? String(desc).replace(/^ERR_/, '').toLowerCase().replace(/_/g, ' ') : 'erreur ' + code;
+      setFailed(e, desc ? String(desc).replace(/^ERR_/, '').toLowerCase().replace(/_/g, ' ') : 'erreur ' + code);
       // erreur passagère : une seule nouvelle tentative automatique, après un court délai
       if (TRANSIENT.has(code) && e.retried < 1) {
         e.retried++;
@@ -568,7 +665,7 @@ function createShopView(deps) {
       }
       if (current === id) push();
     });
-    const entry = { view, loaded: false, failed: '', stuck: false, retried: 0, ses, hiddenAt: 0 };
+    const entry = { view, loaded: false, failed: '', stuck: false, retried: 0, ses, hiddenAt: 0, closePopups: closeKids };
     // Connexion gardée d'un démarrage à l'autre : cookies ET stockage de la page (là où Discord garde sa connexion) sont écrits sur le disque peu après
     // chaque chargement / changement de page, au lieu d'attendre l'écriture périodique (une fermeture rapide perdait la connexion).
     let flushTimer = null;
@@ -591,7 +688,7 @@ function createShopView(deps) {
       if (!isMain) return;
       if (code === 403 || code === 429 || code === 503) log('Boutique ' + id + ' : le site a répondu HTTP ' + code + ' (' + (isHttps(url) ? new URL(url).hostname : '?') + ') : vérification anti-robot ou trop de demandes.');
     });
-    wc.on('did-start-navigation', (_e, _url, _inPlace, isMain) => { if (isMain && entry.failed) { entry.failed = ''; } });
+    wc.on('did-start-navigation', (_e, _url, _inPlace, isMain) => { if (isMain && entry.failed) { setFailed(entry, ''); if (current === id) push(); } });
     wc.on('did-finish-load', () => { entry.retried = 0; });
     if (id === 'discord') {
       // Journal : 8 s après chaque chargement complet, la page est-elle connectée ou sur l'écran de connexion ? (6 lignes au plus)
@@ -634,15 +731,29 @@ function createShopView(deps) {
   async function sweepIdle() {
     const closed = [];
     for (const [id, entry] of Array.from(views.entries())) {
-      if (id === current || keepsAlive(id) || !entry.hiddenAt || now() - entry.hiddenAt < idleMs) continue;
+      if (id === current || keepsOpen(id) || !entry.hiddenAt || now() - entry.hiddenAt < idleMs) continue;
       const wc = entry.view.webContents;
       let audible = false;
       try { audible = typeof wc.isCurrentlyAudible === 'function' && !!wc.isCurrentlyAudible(); } catch (e) { audible = false; }
-      if (audible) continue;   // de la musique ou une vidéo joue : on la laisse tranquille
+      if (audible) {   // de la musique, une vidéo ou un appel joue : on la laisse tranquille
+        if (!entry.audibleNoted) { entry.audibleNoted = true; log('Boutique ' + id + ' : reste ouverte (du son est détecté).'); }
+        continue;
+      }
+      entry.audibleNoted = false;
+      if (keepsAlive(id) && typeof wc.executeJavaScript === 'function') {   // un appel silencieux à cet instant : le micro reste ouvert
+        let talking = false;
+        try { talking = (await withTimeout(wc.executeJavaScript(MIC_CHECK_JS, true), 1000, false)) === true; } catch (e) { talking = false; }
+        if (id === current || views.get(id) !== entry || !entry.hiddenAt) continue;   // la page est revenue à l'écran pendant la question
+        if (talking) {
+          if (!entry.micNoted) { entry.micNoted = true; log('Boutique ' + id + ' : reste ouverte (le micro est utilisé).'); }
+          continue;
+        }
+        entry.micNoted = false;
+      }
       views.delete(id);
       if (entry.saver) clearInterval(entry.saver);
       await flushSession(entry.ses);   // la connexion est écrite sur le disque avant la fermeture
-      try { wc.close(); } catch (e) { /* déjà fermée */ }
+      try { if (entry.closePopups) entry.closePopups(); wc.close(); } catch (e) { /* déjà fermée */ }
       log('Boutique ' + id + ' : fermée après ' + Math.round((now() - entry.hiddenAt) / 60000) + ' min hors de l\'écran (mémoire rendue ; la connexion est gardée).');
       closed.push(id);
     }
@@ -738,7 +849,7 @@ function createShopView(deps) {
       // s'est arrêté, la vue est reconstruite à neuf (même session, donc même connexion).
       const entry = views.get(current);
       if (entry.stuck) return rebuild(current);
-      entry.failed = '';
+      setFailed(entry, '');
       load(entry, current, shops.shopUrl(current, '', siteLang()));
     }
     else if (action === 'browser') {
@@ -766,7 +877,7 @@ function createShopView(deps) {
     // Discord : l'ancienne page est fermée pour de vrai (elle remet sa connexion dans le stockage) AVANT que la nouvelle ne s'ouvre : la nouvelle
     // partage la même session et lirait sinon un stockage encore vide.
     if (id === 'discord') { try { await saveLogin(old, { unload: true }); } catch (e) { /* sans gravité */ } }
-    try { old.view.webContents.close(); } catch (e) { /* déjà fermée */ }
+    try { if (old.closePopups) old.closePopups(); old.view.webContents.close(); } catch (e) { /* déjà fermée */ }
     log('Boutique ' + id + ' : page reconstruite.');
     return show(id, '', r, '');
   }
@@ -817,12 +928,55 @@ function createShopView(deps) {
     detach();
     for (const entry of views.values()) {
       if (entry.saver) clearInterval(entry.saver);
-      try { entry.view.webContents.close(); } catch (e) { /* déjà fermée */ }
+      try { if (entry.closePopups) entry.closePopups(); entry.view.webContents.close(); } catch (e) { /* déjà fermée */ }
     }
     views.clear();
   }
 
-  return { show, setBounds, hide, nav, destroy, flushAll, sweepIdle, snapshot, setLang, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
+  // ---------- 1.1.3 (demandé) : curseur à la manette dans la page affichée (mode console) ----------
+  // La page web est par-dessus l'interface d'Omni : le curseur est donc dessiné DANS la page (un rond sans effet sur les clics), et les
+  // clics / le défilement sont envoyés à la vue comme ceux d'une vraie souris. Rien n'est lu dans la page.
+  let ptr = null;   // { id, x, y } en points de la vue
+  function pointerDraw(wc, on) {
+    const z = typeof wc.getZoomFactor === 'function' ? (wc.getZoomFactor() || 1) : 1;
+    const x = ptr ? ptr.x / z : 0, y = ptr ? ptr.y / z : 0;
+    const js = on
+      ? '(function(){var d=document,r=d.documentElement,e=d.getElementById("__omniPtr");if(!e){e=d.createElement("div");e.id="__omniPtr";var s=e.style;s.position="fixed";s.left="0";s.top="0";s.width="30px";s.height="30px";s.margin="-15px 0 0 -15px";s.borderRadius="50%";s.border="3px solid #7dd3fc";s.background="rgba(125,211,252,.25)";s.boxShadow="0 0 0 2px rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.45)";s.zIndex="2147483647";s.pointerEvents="none";s.boxSizing="border-box";r.appendChild(e);}e.style.transform="translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)";})()'
+      : '(function(){var e=document.getElementById("__omniPtr");if(e)e.remove();})()';
+    try { Promise.resolve(wc.executeJavaScript(js, true)).catch(() => {}); } catch (e) { /* page en cours de chargement */ }
+  }
+  function pointer(action, a, b) {
+    const entry = current && views.get(current);
+    const wc = entry && !parked && entry.view.webContents;
+    if (action === 'hide') {
+      const old = ptr && views.get(ptr.id);
+      ptr = null;
+      if (old) pointerDraw(old.view.webContents, false);
+      return { ok: true };
+    }
+    if (!wc) return { ok: false };
+    const box = entry.view.getBounds();
+    const clamp = (v, max) => Math.max(1, Math.min(Math.max(1, max - 2), v));
+    if (!ptr || ptr.id !== current) ptr = { id: current, x: Math.round(box.width / 2), y: Math.round(box.height / 2) };
+    const num = v => Math.max(-2000, Math.min(2000, Number(v) || 0));
+    const at = () => ({ x: Math.round(ptr.x), y: Math.round(ptr.y) });
+    if (action === 'show' || action === 'move') {
+      ptr.x = clamp(ptr.x + num(a), box.width);
+      ptr.y = clamp(ptr.y + num(b), box.height);
+      pointerDraw(wc, true);
+      wc.sendInputEvent(Object.assign({ type: 'mouseMove' }, at()));
+    } else if (action === 'click') {
+      pointerDraw(wc, true);
+      try { wc.focus(); } catch (e) { /* sans gravité */ }   // un champ de texte cliqué doit recevoir le clavier
+      wc.sendInputEvent(Object.assign({ type: 'mouseDown', button: 'left', clickCount: 1 }, at()));
+      wc.sendInputEvent(Object.assign({ type: 'mouseUp', button: 'left', clickCount: 1 }, at()));
+    } else if (action === 'scroll') {
+      wc.sendInputEvent(Object.assign({ type: 'mouseWheel', deltaX: 0, deltaY: -num(a), canScroll: true }, at()));
+    } else return { ok: false };
+    return { ok: true };
+  }
+
+  return { pointer, show, setBounds, hide, nav, destroy, flushAll, sweepIdle, snapshot, setLang, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
 }
 
-module.exports = { createShopView, browserAgent, cleanRect, isHttps, sameSite, discordPageKind, describeDiag, describePageLog, PAGE_SIZE_FIX_JS, TOKEN_PRESENT_JS, micAllowed, discordAllowed, socialAllowed, siteAllowed, NAV_ACTIONS };
+module.exports = { chatKeptOpen, parseMessage, createShopView, browserAgent, cleanRect, isHttps, sameSite, isSteamInvite, discordPageKind, describeDiag, describePageLog, PAGE_SIZE_FIX_JS, TOKEN_PRESENT_JS, micAllowed, discordAllowed, socialAllowed, siteAllowed, NAV_ACTIONS };

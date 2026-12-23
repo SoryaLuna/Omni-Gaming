@@ -44,6 +44,17 @@ html.ui-studio:not(.console) #btn-add,html.ui-studio:not(.console) #btn-console,
 html.ui-studio:not(.console) #btn-add{width:34px;padding:0;min-width:34px}
 html.ui-studio:not(.console) #btn-add .lbl,html.ui-studio:not(.console) .lbl-long{display:none}
 html.ui-studio:not(.console) .lbl-short{display:inline}
+/* 1.1.10 (audit B1) : fenêtre étroite : la barre se resserre ; si les onglets ne tiennent toujours pas, ils défilent et les boutons de droite restent visibles. */
+html.ui-studio:not(.console) #nav{flex:0 1 auto}
+@media (max-width:1500px){
+  html.ui-studio:not(.console) #side{gap:6px;padding-left:12px;padding-right:12px}
+  html.ui-studio:not(.console) #nav{gap:0;margin-left:0}
+  html.ui-studio:not(.console) .nav-item{padding:0 6px;font-size:12.5px}
+}
+@media (max-width:999px){
+  html.ui-studio:not(.console) .nav-item{padding:0 5px;font-size:12px}
+  html.ui-studio:not(.console) #btn-console{padding:0 10px}
+}
 html.ui-studio:not(.console) #btn-console{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 html.ui-studio:not(.console) #btn-console:hover{filter:brightness(1.08);background:var(--accent)}
 html.ui-studio:not(.console) #btn-console-help{width:34px;height:34px;border-radius:var(--st-r)}
@@ -74,18 +85,16 @@ html.ui-studio:not(.console) .lib-tools .vmodes{padding:2px;background:var(--sur
 html.ui-studio:not(.console) .lib-tools .vmodes .seg-btn{height:30px;border-radius:calc(var(--st-r) - 2px)}
 html.ui-studio:not(.console) .lib-info #summary{font-size:13px;font-weight:500;color:var(--muted)}
 
-/* le bouton « Filtres » n'existe que dans ce style */
-.lib-fbtn{display:none}
-html.ui-studio:not(.console) .lib-fbtn{display:inline-flex;align-items:center;gap:8px}
-html.ui-studio:not(.console) .lib-fbtn .c{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
-html.ui-studio:not(.console) .lib-fbtn .c[hidden]{display:none}
-html.ui-studio:not(.console) #lib-full.fopen .lib-fbtn{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
-
-/* le tiroir : une feuille qui se déploie sous la barre, sans pousser la bibliothèque (donc sans faire sauter la page) */
-html.ui-studio:not(.console) .lib-drawer{display:none}
-html.ui-studio:not(.console) #lib-full.fopen .lib-drawer{display:flex;flex-direction:column;gap:10px;position:absolute;left:var(--padx);right:var(--padx);top:calc(100% + 6px);z-index:35;padding:14px 16px;border-radius:var(--st-r2);background:var(--surface);border:1px solid var(--border);box-shadow:0 22px 50px -18px rgba(0,0,0,.65)}
+/* 1.1.4 : les filtres (plateformes, tri, genres…) sont toujours affichés, sous les onglets rapides */
+html.ui-studio:not(.console) .lib-drawer{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 html.ui-studio:not(.console) .lib-drawer .lib-filters{gap:8px 10px}
 html.ui-studio:not(.console) .lib-drawer .ucats{margin:0}
+/* 1.1.4 : sur un écran étroit (1366 de large), la ligne des filtres reste d'un seul tenant */
+@media (max-width:1550px){
+  html.ui-studio:not(.console) .lib-drawer .lib-filters{gap:6px}
+  html.ui-studio:not(.console) .lib-drawer .lib-filters .chips{gap:6px}
+  html.ui-studio:not(.console) .lib-drawer .lib-filters .chip,html.ui-studio:not(.console) .lib-drawer .lib-filters .fchip{padding:0 10px;gap:5px;font-size:12.5px}
+}
 html.ui-studio:not(.console) .lib-bar>.achips{margin-top:8px}
 
 /* ---------- Bibliothèque « Panorama » : colonne des jeux pleine hauteur à gauche, grande fiche qui touche les bords à droite ---------- */
@@ -214,7 +223,7 @@ html.ui-studio:not(.console) .shop-page>.shop-bar{grid-column:2;grid-row:1;min-w
 html.ui-studio:not(.console) .shop-page>#shop-more-row{grid-column:1/-1;grid-row:2;margin-top:8px}
 html.ui-studio:not(.console) .shop-page>#shop-affiliate{grid-column:1/-1;grid-row:3;margin-top:8px}
 html.ui-studio:not(.console) .shop-page>.social-native,html.ui-studio:not(.console) .shop-page>#social-keyboard-note{grid-column:1/-1;grid-row:2;margin-top:12px;align-self:start}
-html.ui-studio:not(.console) .shop-page>.discord-bar{grid-column:1/-1;grid-row:4;margin-top:8px;padding:0 2px}
+html.ui-studio:not(.console) .shop-page>.chat-bars{grid-column:1/-1;grid-row:4;margin-top:8px;padding:0 2px}
 html.ui-studio:not(.console) .shop-page>.shop-frame{grid-column:1/-1;grid-row:5;margin-top:8px;align-self:stretch;min-height:200px;border-radius:var(--st-r2)}
 html.ui-studio:not(.console) .shop-tabs{gap:4px}
 html.ui-studio:not(.console) .shop-tabs .btn{height:34px;border-radius:var(--st-r);border-color:transparent;background:transparent;color:var(--text2);font-weight:500}
@@ -234,7 +243,6 @@ html.ui-studio:not(.console) .opts-tab{border-radius:var(--st-r)}
 
 html.ui-studio.t-clair:not(.console) .what-card{box-shadow:0 24px 50px -34px rgba(60,40,120,.45)}
 html.ui-studio.t-clair:not(.console) .what-sug{box-shadow:0 18px 36px -26px rgba(60,40,120,.5)}
-html.ui-studio.t-clair:not(.console) .lib-drawer,html.ui-studio.t-clair:not(.console) #lib-full.fopen .lib-drawer{box-shadow:0 18px 40px -22px rgba(60,40,120,.45)}
 html.ui-studio.t-clair:not(.console) .card:hover .cover,html.ui-studio.t-clair:not(.console) .card:focus-within .cover{box-shadow:0 18px 30px -18px rgba(60,40,120,.5)}
 
 /* ---------- Animations d'entrée (douces, courtes) ---------- */
@@ -242,7 +250,6 @@ html.ui-studio.t-clair:not(.console) .card:hover .cover,html.ui-studio.t-clair:n
 @keyframes st-row{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 @keyframes st-card{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes st-pane{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes st-drawer{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){
   html.ui-studio:not(.console) #lib-full.enter .lib-bar{animation:st-view .4s var(--st-ease) both}
   html.ui-studio:not(.console) #lib-full.enter .md-row{animation:st-row .38s var(--st-ease) both}
@@ -265,7 +272,6 @@ html.ui-studio.t-clair:not(.console) .card:hover .cover,html.ui-studio.t-clair:n
   html.ui-studio:not(.console) #lib-full.enter .grid>.card:nth-child(7){animation-delay:180ms}
   html.ui-studio:not(.console) #lib-full.enter .grid>.card:nth-child(8){animation-delay:210ms}
   html.ui-studio:not(.console) #lib-full.enter .grid>.card:nth-child(n+9){animation-delay:240ms}
-  html.ui-studio:not(.console) #lib-full.fopen .lib-drawer{animation:st-drawer .22s var(--st-ease) both}
   html.ui-studio:not(.console) .what-card,html.ui-studio:not(.console) .coll-grid>.coll-card{animation:st-card .4s var(--st-ease) both}
 }
 @media (prefers-reduced-motion:reduce){
@@ -298,13 +304,13 @@ html.ui-studio.t-clair:not(.console) .card:hover .cover,html.ui-studio.t-clair:n
   html.ui-studio:not(.console) .shop-page>.shop-bar{grid-column:1;grid-row:2;margin-top:6px}
   html.ui-studio:not(.console) .shop-page>#shop-more-row{grid-row:3}
   html.ui-studio:not(.console) .shop-page>#shop-affiliate{grid-row:4}
-  html.ui-studio:not(.console) .shop-page>.discord-bar{grid-row:5}
+  html.ui-studio:not(.console) .shop-page>.chat-bars{grid-row:5}
   html.ui-studio:not(.console) .shop-page>.shop-frame{grid-row:6}
   html.ui-studio:not(.console) .shop-page{grid-template-rows:auto auto auto auto auto minmax(0,1fr)}
 }
 @media (max-width:1000px){
   html.ui-studio:not(.console) .lib-tools .vmodes{display:none}
-  html.ui-studio:not(.console) #btn-lib-sync span,html.ui-studio:not(.console) .lib-fbtn span:not(.c){display:none}
+  html.ui-studio:not(.console) #btn-lib-sync span{display:none}
 }
 /* écrans de moins de 760 px de haut (portables 1366×768 avec échelle 100 %, fenêtre réduite) : on gagne de la hauteur */
 @media (max-height:760px){

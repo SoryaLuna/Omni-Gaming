@@ -23,9 +23,9 @@ test('0.32 : le menu du bureau n\'a plus Instant Gaming ni Système ; ils sont d
   assert.ok(!/\['instant'/.test(nav) && !/\['system'/.test(nav), 'plus d\'entrée dans le menu du bureau');
   assert.ok(/\['shops', 'Boutiques'/.test(nav) && /\['sources', 'Options'/.test(nav));
   assert.ok(!/\['discord', 'Discord'/.test(nav), '0.37 : Discord est maintenant un onglet de la page Social');
-  // onglet Système d'Options : placé juste avant « Données », bureau seulement, construit à l'ouverture
-  assert.ok(/if \(!S\.console\) TABS\.splice\(TABS\.findIndex\(t => t\[0\] === 'donnees'\), 0, \['systeme'/.test(app));
-  assert.ok(/lazyTab\[4\] && !panels\[id\]\.firstChild/.test(app));
+  // 1.1.9 : au bureau, les rubriques sont dans un menu à gauche ; le panneau Système est dans « Mises à jour et PC », construit à l'ouverture
+  assert.ok(/\['systeme', 'Mises à jour et PC',[^\n]*\(\) => buildSystemPanel\(true\)/.test(app) && /if \(!S\.console\) TABS\.splice\(0, TABS\.length, \.\.\.deskTabs\(\)\);/.test(app));
+  assert.ok(/lazyTab\[4\] && !panels\[id\]\.dataset\.full/.test(app));
   // Instant Gaming : onglet de Boutiques placé juste après Steam, avec la mention du lien partenaire
   assert.ok(/!x\.standalone \|\| x\.id === 'instant'/.test(app) && /shops\.splice\(shops\.findIndex\(x => x\.id === 'steam'\) \+ 1, 0, it\)/.test(app));
   assert.ok(/id: 'shop-affiliate'/.test(app) && /Lien partenaire/.test(app));

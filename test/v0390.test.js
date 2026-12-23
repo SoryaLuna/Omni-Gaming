@@ -583,7 +583,7 @@ test('0.39.0 mode console : Ctrl+F, survol à la souris, bouton « Trier » (mê
   assert.match(con, /id: 'c-leave-force'/);
   assert.match(css, /\.c-sortbtn/);
   // les touches de la manette n'ont pas changé : même table de boutons, même navigation
-  assert.match(con, /const BTN = \{ 0: 'ok', 1: 'back', 2: 'x', 3: 'y', 4: 'lb', 5: 'rb', 6: 'lt', 7: 'rt', 9: 'menu', 16: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' \};/);
+  assert.match(con, /const BTN = \{ 0: 'ok', 1: 'back', 2: 'x', 3: 'y', 4: 'lb', 5: 'rb', 6: 'lt', 7: 'rt', 9: 'menu', 11: 'cursor', 16: 'menu', 17: 'touch', 12: 'up', 13: 'down', 14: 'left', 15: 'right' \};/);   // 1.1.2 : R3 et pavé tactile = curseur
   // le saut par lettre ne s'applique qu'au tri A → Z
   assert.match(con, /sortId\(\) === 'az' \? F\.apply\(S\.games, S\.filter\) : null/);
   // chaque tri du bureau est un tri que le filtre sait faire
@@ -620,7 +620,7 @@ test('0.39.0 Aide : tout ce qui est écrit entre « » existe dans l\'applicatio
   const missing = [...quoted].filter(q => !NOT_BUTTONS.has(q) && !code.includes(q));
   assert.deepStrictEqual(missing, [], 'cités dans l\'Aide mais absents de l\'application : ' + missing.join(' | '));
   assert.ok(code.includes('est en cours') && code.includes('Connexion '), 'les deux exceptions existent bel et bien (bandeau, lignes du journal)');
-  assert.deepStrictEqual(H.SECTIONS.map(s => s.id), ['start', 'library', 'legend', 'play', 'console', 'faq']);
+  assert.deepStrictEqual(H.SECTIONS.map(s => s.id), ['start', 'library', 'legend', 'play', 'console', 'data', 'faq']);
   for (const s of H.SECTIONS) assert.ok(H.textOf(s).length > 200, s.id);
   assert.ok(H.search('daltonisme').some(s => s.id === 'faq'));
   assert.ok(H.search('DALTONISME ').length >= 1, 'majuscules et espaces ignorés');

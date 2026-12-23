@@ -18,4 +18,10 @@ function maskUser(text, home) {
   return s;
 }
 
-module.exports = { maskUser };
+// 1.1.10 (audit S5) : le nom d'un compte (pseudo, adresse e-mail, numéro) n'est affiché nulle part : il n'est donc pas envoyé à l'interface.
+function noAccount(result) {
+  if (!result || typeof result !== 'object' || Array.isArray(result) || !result.account) return result;
+  return Object.assign({}, result, { account: '' });
+}
+
+module.exports = { maskUser, noAccount };

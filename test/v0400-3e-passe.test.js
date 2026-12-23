@@ -110,17 +110,17 @@ test('0.40 accessibilité : « Ne pas compter sur la couleur » est activé par 
 
 // ---------- Console : bouton Options, boutons homogènes, touches colorées, flou ----------
 
-test('0.40 console : plus de bouton Options en haut à droite (les Options restent dans le menu du bas et avec LB / RB)', () => {
+test('0.40 console : plus de bouton Options en haut à droite (les Options restent dans le menu du bas)', () => {
   const js = read('src/renderer/console.js');
   assert.ok(!js.includes("id: 'c-settings'") && !js.includes('paintGear'), 'bouton retiré');
   assert.ok(js.includes("['settings', 'Options'") || /'settings', 'Options'/.test(js), 'Options toujours dans le menu du bas');
-  assert.match(js, /const SECTIONS = \['installed', 'library', 'collections', 'fav', 'what', 'settings'\]/);
+  assert.match(js, /const SECTIONS = \['installed', 'library', 'collections', 'fav', 'what'\]/);   // 1.1.2 (demandé) : LB / RB ne mènent plus aux Options
 });
 
 test('0.40 console : les boutons (Accueil, Bibliothèque, Jouer, Favori, Détails, fiche) et l\'aide du bas ont la même matière que le menu du bas', () => {
   const css = read('src/renderer/ps5.css');
   for (const frag of ['html.console.ui-ps5 .nav-item', 'html.console.ui-ps5 .h-play', 'html.console.ui-ps5 .h-round', 'html.console.ui-ps5 .c-actions .btn', 'html.console.ui-ps5 #c-hints', 'html.console.ui-ps5 .c-key.col']) assert.ok(css.includes(frag), frag);
-  assert.match(css, /\.nav-item:focus,html\.console\.ui-ps5 \.nav-item:hover[^{]*\{[^}]*background:var\(--text\);color:var\(--bg\)/, 'la sélection s\'inverse comme dans le menu du bas');
+  assert.match(css, /\.nav-item:focus,html\.console\.ui-ps5 \.nav-item:hover[^{]*\{[^}]*background:var\(--accent\);color:var\(--on-accent\)/, 'la sélection prend la couleur du thème, comme dans le menu du bas (1.1.2, demandé)');
   assert.match(css, /html\.console\.ui-ps5 #c-hints\{[^}]*border-radius:999px/, 'capsule de verre');
 });
 

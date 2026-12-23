@@ -9,7 +9,7 @@ const con = read('src/renderer/console.js');
 const dock = read('src/renderer/dock.css');
 
 test('aide du bas : chaque touche simple devient un vrai bouton qui fait ce que fait la touche', () => {
-  assert.match(con, /const HINT_ACT = \{ ok: \['ok'\], back: \['back'\], x: \['x'\], y: \['y'\], menu: \['menu'\], lt: \['lt', 'rt'\], lbrb: \['lb', 'rb'\] \};/);
+  assert.match(con, /const HINT_ACT = \{ r3: \['cursor'\], ok: \['ok'\], back: \['back'\], x: \['x'\], y: \['y'\], menu: \['menu'\], lt: \['lt', 'rt'\], lbrb: \['lb', 'rb'\] \};/);
   assert.match(con, /h\('button', \{\s*type: 'button', class: 'c-hint click'/);
   assert.match(con, /onclick: \(e\) => hintClick\(acts, e\)/);
   assert.match(con, /function hintClick\(acts, ev\)/);

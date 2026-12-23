@@ -95,7 +95,7 @@ const HEROIC = { kind: 'natif', file: '/usr/bin/heroic', args: [], env: { PATH: 
 const addGame = (svc, src, title) => { lib.upsert(svc.library, Object.assign({ title: title || 'Jeu test' }, src), '2026-01-01'); const g = svc.library.games[svc.library.games.length - 1]; return { g, i: g.sources.length - 1 }; };
 
 test('Linux : « Installer » un jeu GOG / Epic / Amazon ouvre Heroic sur ce jeu (pas le launcher officiel)', async () => {
-  for (const [launcher, id, runner] of [['GOG', '1207664643', 'gog'], ['Epic', 'Ibis', 'legendary'], ['Amazon', 'amzn1.adg.product.x', 'nile']]) {
+  for (const [launcher, id] of [['GOG', '1207664643'], ['Epic', 'Ibis'], ['Amazon', 'amzn1.adg.product.x']]) {
     const { svc, calls } = await mkService({ linuxApps: { find: async () => HEROIC } });
     const { g, i } = addGame(svc, { launcher, externalId: id, installed: false, installUri: 'goggalaxy://openGameView/' + id });
     const r = await svc.launch(g.id, i, 'install');
@@ -103,25 +103,26 @@ test('Linux : « Installer » un jeu GOG / Epic / Amazon ouvre Heroic sur ce jeu
     assert.deepEqual(calls.open, [], 'le lien du launcher officiel n\'est pas ouvert');
     assert.equal(calls.spawn.length, 1);
     assert.equal(calls.spawn[0].file, '/usr/bin/heroic');
-    assert.deepEqual(calls.spawn[0].args, ['heroic://launch?appName=' + id + '&runner=' + runner]);
+    assert.deepEqual(calls.spawn[0].args, [], '1.1.3 : Heroic est ouvert normalement (son lien d\'installation n\'affiche rien)');
+    assert.equal(r.copy, 'Jeu test', 'le nom du jeu est rendu pour la recherche de Heroic');
     assert.deepEqual(calls.spawn[0].env, HEROIC.env, 'environnement propre transmis');
     assert.match(r.message, /Heroic s'ouvre/);
   }
 });
 
-test('Linux : Heroic en Flatpak = « flatpak run … » + le lien', async () => {
+test('Linux : Heroic en Flatpak = « flatpak run … », sans lien', async () => {
   const { svc, calls } = await mkService({ linuxApps: { find: async () => ({ kind: 'flatpak', file: '/usr/bin/flatpak', args: ['run', 'com.heroicgameslauncher.hgl'], env: {} }) } });
   const { g, i } = addGame(svc, { launcher: 'GOG', externalId: '5', installed: false, installUri: 'goggalaxy://openGameView/5' });
   await svc.launch(g.id, i, 'install');
-  assert.deepEqual(calls.spawn[0].args, ['run', 'com.heroicgameslauncher.hgl', 'heroic://launch?appName=5&runner=gog']);
+  assert.deepEqual(calls.spawn[0].args, ['run', 'com.heroicgameslauncher.hgl']);
 });
 
-test('Linux : Heroic introuvable = le lien est confié au système, avec un message clair ; une erreur de lancement est annoncée', async () => {
+test('Linux : Heroic introuvable = l\'ouverture est demandée au système, avec un message clair ; une erreur de lancement est annoncée', async () => {
   const a = await mkService({ linuxApps: { find: async () => null } });
   const ga = addGame(a.svc, { launcher: 'Epic', externalId: 'Ibis', installed: false, installUri: 'com.epicgames.launcher://apps/x' });
   const r = await a.svc.launch(ga.g.id, ga.i, 'install');
   assert.equal(r.ok, true);
-  assert.deepEqual(a.calls.open, ['heroic://launch?appName=Ibis&runner=legendary']);
+  assert.deepEqual(a.calls.open, ['heroic://ping']);
   assert.match(r.message, /Heroic/);
   assert.match(r.message, /pas installé/);
   const b = await mkService({ linuxApps: { find: async () => HEROIC }, spawnDetached: async () => { throw new Error('EACCES'); } });
@@ -136,23 +137,23 @@ test('Linux : Heroic introuvable = le lien est confié au système, avec un mess
   assert.deepEqual(c.calls.open, ['goggalaxy://openGameView/9']);
 });
 
-test('Linux : identifiant inutilisable = message clair, rien n\'est lancé ; « Mettre à jour » ouvre seulement Heroic', async () => {
+test('Linux : identifiant inhabituel = Heroic s\'ouvre quand même (seul le nom sert) ; « Mettre à jour » ouvre seulement Heroic', async () => {
   const { svc, calls } = await mkService({ linuxApps: { find: async () => HEROIC } });
   const a = addGame(svc, { launcher: 'GOG', externalId: 'a b', installed: false, installUri: 'goggalaxy://x' }, 'Un');
   const r = await svc.launch(a.g.id, a.i, 'install');
-  assert.equal(r.ok, false);
-  assert.match(r.message, /identifiant/);
-  assert.equal(calls.spawn.length, 0);
+  assert.equal(r.ok, true);
+  assert.equal(r.copy, 'Un');
+  assert.deepEqual(calls.spawn[0].args, []);
   const b = addGame(svc, { launcher: 'Amazon', externalId: 'amzn1.adg.product.z', installed: true, detectedBy: 'heroic' }, 'Deux');
   const u = await svc.launch(b.g.id, b.i, 'update');
   assert.equal(u.ok, true);
-  assert.deepEqual(calls.spawn[0].args, [], 'Heroic seul, sans lien');
+  assert.deepEqual(calls.spawn[1].args, [], 'Heroic seul, sans lien');
   assert.match(u.message, /mise à jour/);
   // mise à jour d'un jeu non installé : pas de route Heroic
   const c = addGame(svc, { launcher: 'GOG', externalId: '3', installed: false }, 'Trois');
   const n = await svc.launch(c.g.id, c.i, 'update');
   assert.equal(n.ok, false);
-  assert.equal(calls.spawn.length, 1);
+  assert.equal(calls.spawn.length, 2, 'la mise à jour refusée ne lance rien');
 });
 
 test('Windows : rien ne change (le launcher officiel reçoit toujours son lien) ; Steam et EA non plus sous Linux', async () => {

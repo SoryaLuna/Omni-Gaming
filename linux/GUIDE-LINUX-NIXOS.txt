@@ -1,10 +1,10 @@
-OMNI GAMING 1.1.0 – VERSION LINUX (AppImage)
+OMNI GAMING 1.2.0 – VERSION LINUX (AppImage)
 ============================================
 
 Omni Gaming existe sous Linux sous la forme d'un seul fichier, une AppImage, publiée sur la page « Releases » du projet sur GitHub avec la
 version Windows et LE MÊME NUMÉRO DE VERSION :
 
-  OmniGaming-1.1.0-x86_64.AppImage
+  OmniGaming-1.2.0-x86_64.AppImage
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -17,6 +17,132 @@ L'environnement où le programme est écrit n'a pas Internet pour installer Elec
 sur une vraie distribution avant cette version. Elle est fabriquée par GitHub (sur un PC Linux de GitHub) en même temps que le .exe.
 Plus de 1 100 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
 précisément ce qu'il reste à essayer. Si quelque chose ne va pas, c'est normal à ce stade : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉS DE LA 1.2.0
+----------------------
+- Installation directe par Omni des jeux Epic, GOG et Amazon (avec Proton ou Wine),
+  ou via Heroic au choix. Page « Téléchargements ».
+- La « Roue des choix » est intégrée ; page « Pour toi » ; DLC et suivi sur la fiche.
+- Mode console : curseur à la manette, écran de veille, boutons échangeables.
+- Sauvegardes : un programme de jeu n'est repris qu'avec ton accord. F12 ne fait
+  plus rien.
+- L'écran de bienvenue revient une fois pour tout le monde.
+- Les retouches propres à Linux sont prévues pour la 1.3.0.
+
+NOUVEAUTÉS DE LA 1.1.10 (version de test)
+-----------------------------------------
+- Sauvegardes : un programme de jeu n'est repris qu'avec ton accord, jamais par la
+  synchronisation par dossier.
+- Fenêtres de connexion et de paiement : le nom du site est écrit dans le titre.
+- F12 et Ctrl+Maj+I n'ouvrent plus les outils de diagnostic.
+- journal.txt masque ton nom d'utilisateur.
+- Petite fenêtre : « Console » et « ? » restent visibles. Boutique sans réseau : un
+  message et « Réessayer ».
+
+NOUVEAUTÉS DE LA 1.1.9 (version de test)
+----------------------------------------
+- Paramètres du mode bureau rangés : un menu à gauche dans Options, une seule colonne,
+  moins de texte. « Démarrage et fermeture » reste dans Options > Général.
+
+NOUVEAUTÉS DE LA 1.1.8 (version de test)
+----------------------------------------
+- Roue des choix en mode console : même écran qu'en mode bureau, utilisable à la
+  manette (« + » crée une roue, la corbeille la supprime, LB et RB changent de roue).
+- Manette DualSense : pavé tactile utilisable comme souris dans la roue, manette
+  reconnue aussi en Bluetooth (si Linux donne l'accès au périphérique ; non essayé).
+- Page Social en mode console : boutons un peu plus petits.
+- journal.txt : pas de fausse erreur sur les succès Steam sans connexion Steam.
+
+NOUVEAUTÉS DE LA 1.1.7 (version de test)
+----------------------------------------
+- Roue des choix à la manette : le cadre de sélection reste visible même après un
+  clic de souris. « Changer de roue » fonctionne en mode console et propose
+  « Nouvelle roue ».
+- Messages : avec le pop-up activé, une page de discussion déjà ouverte ne se ferme
+  plus.
+- Page Social : les réglages ne se chevauchent plus.
+
+NOUVEAUTÉS DE LA 1.1.6 (version de test)
+----------------------------------------
+- Roue des choix en mode console : dans la liste, A modifie, X supprime, Y règle le
+  poids, B ou gauche revient à la roue. La liste est plus grande.
+- Clavier à l'écran réparé : il passe devant les petites fenêtres de la roue, et ton
+  vrai clavier écrit aussi dedans.
+
+NOUVEAUTÉS DE LA 1.1.5 (version de test)
+----------------------------------------
+- Roue des choix : l'image à partager reprend ton style, tu choisis les cartes aux
+  flèches ou à la croix de la manette, liste sur le côté en mode console.
+- Mode console : L1 / R1 changent de page dans la Boutique et le Social.
+- GOG : les DLC ne sont plus affichés comme des jeux, et un jeu installé
+  retrouve son programme (« Lancement non configuré »).
+- Sous Linux, les jeux Steam se téléchargent toujours par Steam.
+
+
+NOUVEAUTÉS DE LA 1.1.4 (version de test)
+----------------------------------------
+- Roue des choix : « Booster », un paquet de 10 cartes qu'on déchire.
+- « Pour toi » est dans le menu : jeux offerts Epic et GOG, liste de souhaits
+  avec images et tri.
+- Les jeux désinstallés ailleurs ne restent plus « installés ».
+- « Tout supprimer » : tu coches ce que tu gardes, copié dans le dossier
+  « Omni Gaming données » du Bureau ; l'AppImage part à la Corbeille et les
+  fichiers créés par Omni sont retirés. Tes jeux ne sont pas touchés.
+- Mode console : sons « Orbite » avec les thèmes Xbox.
+
+
+NOUVEAUTÉS DE LA 1.1.3 (version de test)
+----------------------------------------
+- Thèmes appliqués tout de suite, au bureau comme en mode console.
+- Fiche d'un jeu : liste des DLC Steam, Epic et GOG, possédés ou non.
+- NOUVEAU sous Linux : Omni télécharge lui-même les jeux Epic, GOG et Amazon (versions Windows), avec pause, reprise, mises à jour et « Vérifier les fichiers ».
+  Il faut être connecté à la boutique dans la page « Connexion ». À l'installation, choisis « Directement dans Omni » ou « Via Heroic ».
+- Pour lancer ces jeux, il faut « umu-launcher » (Proton) ou Wine. Sur GLF-OS / NixOS, umu-launcher s'installe en même temps que Faugus Launcher ou Heroic
+  dans beaucoup de cas ; sinon ajoute le paquet « umu-launcher » à ta configuration. Au premier lancement, Proton est téléchargé : ça peut prendre quelques minutes.
+- Les jeux vont dans « Omni Games » (dossier personnel, ou le disque choisi) ; chaque jeu a son dossier Proton dans « Omni Games/Prefixes » (souvent avec tes
+  sauvegardes : il n'est pas supprimé quand tu désinstalles le jeu). Tous les jeux ne marchent pas sous Linux : essaie d'abord un petit jeu.
+- Social : petit pop-up quand un message arrive (Discord, Element, chat Steam). Outils : « Bloquer les mises à jour » pour Legendary, gogdl et Nile.
+- Roue des choix : gagnant sous la roue, image à partager aux couleurs de la roue, bouton « Importer » en mode console.
+- Mode console : le curseur à la manette marche aussi dans Boutique et Social (enfonce le stick droit ; stick droit pour défiler).
+- Bureau : le bouton « Filtres » est à gauche de « Toutes les plateformes ».
+- Omni lui-même : Options > Données > « Remise à zéro et désinstallation » (désinstaller met l'AppImage à la Corbeille). Tes jeux, leurs sauvegardes et tes
+  roues ne sont jamais supprimés.
+- Nouveau bouton « Effacer le journal » (pages Aide et Système) ; dans le journal, chaque jour commence par sa date en toutes lettres.
+- « Pour toi » (la cloche à côté du « + ») : notifications, jeux offerts, liste de souhaits, statistiques, captures d'écran, amis Steam (clé API Steam nécessaire).
+- Fiche d'un jeu : « Mon suivi », ta jaquette, actualités, compatibilité Linux (ProtonDB, Steam Deck) et options de lancement par jeu (Epic, GOG, Amazon).
+- Import depuis Heroic et GOG Galaxy, export CSV ou JSON, « Ajouter à Steam » (Steam fermé), raccourci dans le menu, partage des réglages par un dossier.
+- Recherche des jeux automatique ou manuelle, launcher par launcher (accueil et Options > Outils). Options > Données > « Chercher les anciens dossiers ».
+- Options > Accessibilité : boutons de la manette et raccourcis clavier au choix. « À quoi jouer ? » : « Choix rapide ». Options > Outils > « Versions précédentes ».
+- Heroic : son lien d'installation n'ouvre pas la fenêtre d'installation (défaut de Heroic). « Installer » ouvre donc Heroic et copie le nom du jeu : colle-le
+  dans la recherche de Heroic (Ctrl + V), ouvre le jeu et clique sur « Installer ».
+- Même numéro de version que Windows : 1.2.0.
+
+NOUVEAUTÉS DE LA 1.1.2 (version de test)
+----------------------------------------
+- Roue des choix : dans « À quoi jouer ? », au bureau comme en mode console (à la manette). Tes fichiers vont dans Documents > Omni > Roue Des choix.
+- Un jeu installé (Steam, Heroic…) passe à « installé » tout seul quand tu reviens sur Omni, sans « Synchroniser ». Pas de choix de méthode sous Linux :
+  c'est Steam ou Heroic qui s'ouvre, comme avant.
+- Raccourci sur le Bureau pour un jeu installé. Selon ton bureau, il peut falloir l'autoriser (clic droit > Autoriser le lancement).
+- Mode console : cinq sections en haut, curseur à la manette (enfonce le stick droit ; le pavé tactile Sony fait déjà bouger la souris sous Linux), nouveaux
+  sons de style PS5, écran de veille avec le satellite qui tourne.
+- « Écran principal » (menu du bas, avec 2 écrans ou plus) : les jeux se lancent sur le même écran qu'Omni. Il passe par kscreen-doctor (KDE Plasma, donc
+  GLF-OS) ou par xrandr (session X11). Pas encore essayé sur un vrai PC.
+- Aussi : thèmes du bureau et de la console séparés, synchronisation après chaque partie, « Économie d'énergie », page Aide à jour.
+- Même numéro de version que Windows : 1.1.2.
+
+NOUVEAUTÉS DE LA 1.1.1 (version de test)
+----------------------------------------
+- Installer depuis Omni (Epic, GOG, Amazon, Steam) : Windows seulement pour l'instant. Sous Linux, rien ne change : « Installer » ouvre Heroic (GOG, Epic,
+  Amazon) ou Steam comme avant (le téléchargement par Omni demanderait de gérer Wine / Proton, comme Heroic : ce sera pour plus tard).
+- Heroic : le message d'installation est plus précis. Heroic s'ouvre sur le jeu, tu cliques sur « Oui » puis sur « Installer » dans sa fenêtre, et c'est Heroic
+  qui lance le téléchargement (Omni Gaming ne peut pas le faire à sa place).
+- Écran de veille du mode console : après un moment sans rien toucher (15 minutes au départ), le logo d'Omni bouge doucement avec l'heure. N'importe quel
+  bouton le réveille sans rien valider. Réglage dans Options > Mode console (jamais, 1, 5, 15 ou 30 minutes). Il ne se lance jamais pendant un jeu. Pas encore
+  essayé sous Wayland ni avec une vraie manette.
+- La page « Téléchargements » existe aussi sous Linux (bureau) : elle montre ce que télécharge le client Steam, en lecture seule. En mode console,
+  « Téléchargements » est dans le menu du bas, après « Boutique ».
+- Discord et Element ont un interrupteur « Rester ouvert », et le fichier journal.txt est plus lisible.
+- Même numéro de version que Windows : 1.1.1.
 
 NOUVEAUTÉS DE LA 1.1.0
 ----------------------

@@ -40,7 +40,7 @@ html.console.ui-ps5 .c-what .wz-intro{font-size:22px}
 html.console.ui-ps5 .c-what .wz-opts{gap:12px}
 html.console.ui-ps5 .c-what .wz-opt{border-radius:20px;padding:20px 26px;font-size:23px;background:var(--gl-bg);border-color:var(--gl-bd)}
 html.console.ui-ps5 .c-what .wz-opt.on{border-color:var(--accent);background:var(--sel)}
-html.console.ui-ps5 .c-what .wz-opt:focus-visible,html.console.ui-ps5 .c-what .wz-opt:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
+html.console.ui-ps5 .c-what .wz-opt:focus-visible,html.console.ui-ps5 .c-what .wz-opt:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 html.console.ui-ps5 .c-what .wz-tick{width:30px;height:30px;border-radius:9px;font-size:19px}
 html.console.ui-ps5 .c-what .wz-foot{gap:14px;padding-top:20px}
 html.console.ui-ps5 .c-what .wz-foot .btn,html.console.ui-ps5 .c-what .wz-next{height:60px;font-size:20px;border-radius:30px}
@@ -77,7 +77,10 @@ html.console.c-fullpage .shop-page>.shop-bar{grid-column:2;grid-row:1;min-width:
 html.console.c-fullpage .shop-page>#shop-more-row{grid-column:1/-1;grid-row:2;margin-top:8px}
 html.console.c-fullpage .shop-page>#shop-affiliate{grid-column:1/-1;grid-row:3;margin-top:8px}
 html.console.c-fullpage .shop-page>.social-native{grid-column:1/-1;grid-row:2;margin-top:14px;align-self:start}
-html.console.c-fullpage .shop-page>.discord-bar{grid-column:1/-1;grid-row:4;margin-top:8px;padding:0 2px}
+html.console.c-fullpage .shop-page>.chat-bars{grid-column:1/-1;grid-row:4;margin-top:8px;padding:0 2px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+html.console.c-fullpage .chat-bars>.discord-bar{padding:0}
+html.console.c-fullpage .chat-bars .dbar-lab{font-size:17px}
+html.console.c-fullpage .keep-bar>.status-line{display:none}   /* les explications restent en mode bureau et dans l'Aide : ici la page a besoin de la place */
 html.console.c-fullpage .shop-page>.shop-frame{grid-column:1/-1;grid-row:5;margin-top:8px;align-self:stretch;min-height:200px;border-radius:18px}
 html.console.c-fullpage .shop-tabs .btn,html.console.c-fullpage .shop-bar .btn,html.console.c-fullpage .discord-bar .btn{height:46px;padding:0 20px;font-size:18px;border-radius:14px;white-space:nowrap;flex:none}
 html.console.c-fullpage .shop-bar .btn{min-width:46px;padding:0 14px}
@@ -86,12 +89,21 @@ html.console.c-fullpage .shop-where{font-size:16px}
 html.console.c-fullpage .shop-search input{height:46px;font-size:18px}
 html.console.c-fullpage .shop-search svg{top:12px}
 html.console.c-fullpage .status-line{font-size:17px}
+/* 1.1.8 : page Social, boutons et interrupteurs un peu plus petits (retour d'essai) */
+html.console.c-fullpage .shop-page:has(#social-tabs) .btn{height:38px;padding:0 14px;font-size:16px;border-radius:12px}
+html.console.c-fullpage .shop-page:has(#social-tabs) .shop-bar .btn{min-width:38px;padding:0 12px}
+html.console.c-fullpage .shop-page:has(#social-tabs) .chat-bars .dbar-lab{font-size:15px}
+html.console.c-fullpage .shop-page:has(#social-tabs) .switch{min-height:40px;gap:10px}
+html.console.c-fullpage .shop-page:has(#social-tabs) .sw-track{width:52px;height:28px;border-radius:14px}
+html.console.c-fullpage .shop-page:has(#social-tabs) .sw-knob{top:3px;left:3px;width:22px;height:22px}
+html.console.c-fullpage .shop-page:has(#social-tabs) .switch input:checked~.sw-track .sw-knob{transform:translateX(24px)}
+html.console.c-fullpage .shop-page:has(#social-tabs) .sw-state{min-width:72px;font-size:15px}
 /* Boutiques : beaucoup d'onglets, donc deux lignes (onglets, puis navigation et recherche) pour que rien ne soit coupé ; Social garde une seule ligne */
 html.console.c-fullpage .shop-page:has(#shop-tabs){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto minmax(0,1fr)}
 html.console.c-fullpage .shop-page:has(#shop-tabs)>#shop-tabs{grid-column:1;grid-row:1;flex-wrap:nowrap;overflow:hidden}
 html.console.c-fullpage .shop-page:has(#shop-tabs)>#shop-more-row{grid-column:1;grid-row:2;margin-top:6px;flex-wrap:wrap}
 html.console.c-fullpage .shop-page:has(#shop-tabs)>#shop-affiliate{grid-column:1;grid-row:3;margin-top:6px}
 html.console.c-fullpage .shop-page:has(#shop-tabs)>.shop-bar{grid-column:1;grid-row:4;margin-top:8px}
-html.console.c-fullpage .shop-page:has(#shop-tabs)>.discord-bar{grid-column:1;grid-row:5}
+html.console.c-fullpage .shop-page:has(#shop-tabs)>.chat-bars{grid-column:1;grid-row:5}
 html.console.c-fullpage .shop-page:has(#shop-tabs)>.shop-frame{grid-column:1;grid-row:6}
 html.console.c-fullpage .shop-page:has(#shop-tabs)>.shop-bar .shop-search{flex:1 1 280px;max-width:520px}

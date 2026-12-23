@@ -277,7 +277,7 @@ test('S2 : inspect() liste les programmes (et arguments) que la partie « jeux a
   const part = op.available.find(p => p.id === 'sideloaded');
   assert.ok(part, 'la partie existe');
   assert.strictEqual(part.programTotal, 8, 'le total compte les programmes (le jeu sans programme est ignoré)');
-  assert.strictEqual(part.programs.length, 6, 'six au plus sont montrés');
+  assert.strictEqual(part.programs.length, 8, 'tous les programmes sont montrés (liste qui défile)');
   assert.ok(part.programs.some(x => x.args === '-fenetre -x'), 'les arguments sont montrés');
   assert.ok(part.programs.every(x => x.exe && x.title));
   assert.strictEqual(op.available.find(p => p.id === 'general').programs, undefined, 'les autres parties n\'ont pas cette liste');
@@ -368,7 +368,7 @@ test('S4 : demarrer.sh (dossier décompressé) a le même journal, en fins de li
 // ----- P1 / P2 / P3 : mémoire -----
 test('P3 : les pages débranchent ce qu\'elles ont branché sur la fenêtre (resize, mises à jour, sauvegardes)', () => {
   const app = read('src', 'renderer', 'app.js');
-  assert.match(app, /function showView\(view, opts\) \{\s*leavePage\(\);/);
+  assert.match(app, /function showView\(view, opts\) \{[^\n]*\n[^\n]*placeNow\(\)[^\n]*\n\s*leavePage\(\);/);
   assert.match(app, /onLeavePage\(\(\) => \{ window\.removeEventListener\('resize', onResize\); clearTimeout\(timer\); \}\)/);
   assert.match(app, /onLeavePage\(\(\) => UPD\.subs\.delete\(onUpd\)\)/);
   assert.match(app, /onLeavePage\(\(\) => \{ if \(S\.savesUi === savesHandler\) S\.savesUi = null; \}\)/);

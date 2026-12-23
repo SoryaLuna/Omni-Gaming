@@ -234,6 +234,7 @@ test('réglages : adresse du flux https seulement, mise à jour automatique acti
   assert.strictEqual(svc2.getState().settings.updateFeedUrl, 'https://exemple.org/flux.json');
   // sauvegarde exportable
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'core', 'backup.js'), 'utf8');
-  assert.ok(/'appAutoUpdate'/.test(src) && /'updateFeedUrl'/.test(src));
+  assert.ok(/'appAutoUpdate'/.test(src));
+  assert.ok(!backup.SETTINGS_EXPORTED.includes('updateFeedUrl'), 'l\'adresse des mises à jour ne voyage pas par une sauvegarde (1.1.10)');
   assert.ok(backup);
 });

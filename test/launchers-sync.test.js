@@ -289,7 +289,7 @@ test('boutiques : la liste est dans l\'état (l\'ouverture se fait dans la page 
   const { svc } = await makeService();
   const st = svc.getState();
   assert.ok(st.shops.length >= 6);
-  assert.deepStrictEqual(Object.keys(st.shops[0]).sort(), ['about', 'canSearch', 'id', 'label', 'launcher', 'standalone']);
+  assert.deepStrictEqual(Object.keys(st.shops[0]).sort(), ['about', 'canSearch', 'free', 'id', 'label', 'launcher', 'standalone']);
   assert.strictEqual(svc.openShop, undefined, 'plus de méthode d\'ouverture dans le navigateur : la page Boutiques affiche les boutiques elle-même');
 });
 

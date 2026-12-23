@@ -1428,3 +1428,70 @@ test('P2 : le minuteur ne retient pas le programme et s\'arrête avec destroy()'
   assert.match(src, /sweeper\.unref\(\)/);
   assert.match(src, /if \(sweeper\) \{ clearInterval\(sweeper\); sweeper = null; \}/);
 });
+
+test('1.1.1 pop-up de paiement : un vrai window.open (disposition « new-window ») s\'ouvre dans une petite fenêtre https sans accès à l\'application, les liens ordinaires restent dans la même vue, Discord garde l\'ancien comportement', () => {
+  const env = fakeEnv();
+  env.sv.show('steam', '', { x: 0, y: 0, width: 10, height: 10 });
+  const wc = env.views[0].webContents;
+  const before = wc.loads.length;
+  // lien « nouvel onglet » : même vue, comme avant
+  assert.deepStrictEqual(wc.openHandler({ url: 'https://store.steampowered.com/x', disposition: 'foreground-tab' }), { action: 'deny' });
+  assert.strictEqual(wc.loads.length, before + 1);
+  // vrai pop-up : fenêtre autorisée, réglages sûrs
+  const r = wc.openHandler({ url: 'https://checkout.steampowered.com/checkout/approvetxn/1', disposition: 'new-window' });
+  assert.strictEqual(r.action, 'allow');
+  assert.strictEqual(wc.loads.length, before + 1, 'la boutique n\'est pas remplacée par la page de paiement');
+  const wp = r.overrideBrowserWindowOptions.webPreferences;
+  assert.deepStrictEqual([wp.nodeIntegration, wp.contextIsolation, wp.sandbox], [false, true, true]);
+  // pas d'http, pas de file:
+  for (const bad of ['http://x.example/', 'file:///C:/x', 'javascript:1']) assert.deepStrictEqual(wc.openHandler({ url: bad, disposition: 'new-window' }), { action: 'deny' }, bad);
+  // la fenêtre créée : https seulement, ses propres pop-ups restent dans la même fenêtre, fermée avec la boutique
+  const child = { webContents: { h: {}, loads: [], on(ev, fn) { this.h[ev] = fn; }, setWindowOpenHandler(fn) { this.open = fn; }, loadURL(u) { this.loads.push(u); return Promise.resolve(); } }, h: {}, closed: false, on(ev, fn) { this.h[ev] = fn; }, close() { this.closed = true; this.h.closed && this.h.closed(); }, removeMenu() {} };
+  wc.emit('did-create-window', child);
+  const e = { prevented: false, preventDefault() { this.prevented = true; } };
+  child.webContents.h['will-navigate'](e, 'http://pas-https.example/');
+  assert.strictEqual(e.prevented, true);
+  assert.deepStrictEqual(child.webContents.open({ url: 'https://paypal.example/ok' }), { action: 'deny' });
+  assert.strictEqual(child.webContents.loads.at(-1), 'https://paypal.example/ok');
+  env.sv.destroy();
+  assert.strictEqual(child.closed, true, 'la fenêtre de paiement se ferme avec la boutique');
+  // Discord / Element : ancien comportement
+  const env2 = fakeEnv();
+  env2.sv.show('discord', '', { x: 0, y: 0, width: 10, height: 10 });
+  const dwc = env2.views[0].webContents;
+  assert.deepStrictEqual(dwc.openHandler({ url: 'https://discord.com/x', disposition: 'new-window' }), { action: 'deny' });
+});
+
+test('1.1.1 « Rester ouvert » : sans réglage, Discord et Element se ferment comme les boutiques après 10 min hors de l\'écran ; avec le réglage, ou si du son est détecté, ils restent', async () => {
+  let t = 1000000;
+  const keep = { discord: false, element: false };
+  const env = fakeEnv({ now: () => t, sweepEveryMs: 3600000, getKeepOpen: id => !!keep[id] });
+  const R = { x: 0, y: 0, width: 100, height: 100 };
+  env.sv.show('discord', '', R);
+  env.sv.show('element', '', R);       // Discord passe à l'arrière
+  env.sv.show('gog', '', R);           // Element passe à l'arrière
+  const [discord, element, gog] = env.views;
+  discord.webContents.isCurrentlyAudible = () => true;   // un appel est en cours sur Discord
+  t += 11 * 60 * 1000;
+  assert.deepStrictEqual(await env.sv.sweepIdle(), ['element'], 'Element se ferme ; Discord reste : du son est détecté');
+  assert.strictEqual(discord.webContents.closed, false);
+  assert.ok(env.logs.some(l => /Boutique discord : reste ouverte \(du son est détecté\)/.test(l)));
+  assert.strictEqual(env.logs.filter(l => /reste ouverte/.test(l)).length, 1, 'une seule ligne, pas une par minute');
+  discord.webContents.isCurrentlyAudible = () => false;
+  assert.deepStrictEqual(await env.sv.sweepIdle(), ['discord'], 'le son s\'arrête : Discord se ferme à son tour');
+  // avec « Rester ouvert »
+  const env2 = fakeEnv({ now: () => t, sweepEveryMs: 3600000, getKeepOpen: id => id === 'discord' });
+  env2.sv.show('discord', '', R); env2.sv.show('element', '', R); env2.sv.show('gog', '', R);
+  t += 11 * 60 * 1000;
+  assert.deepStrictEqual(await env2.sv.sweepIdle(), ['element'], 'Discord « Rester ouvert » : gardée ; Element : fermée');
+  assert.strictEqual(gog.webContents.closed, false);
+});
+
+test('1.1.1 « Rester ouvert » : réglages Discord et Element enregistrés tels quels (oui / non seulement)', async () => {
+  const fs = require('fs'), path = require('path');
+  const svc = fs.readFileSync(path.join(__dirname, '..', 'src', 'core', 'service.js'), 'utf8');
+  assert.ok(/discordKeepOpen: false, elementKeepOpen: false/.test(svc), 'désactivés par défaut');
+  assert.ok(/typeof p\.discordKeepOpen === 'boolean'/.test(svc) && /typeof p\.elementKeepOpen === 'boolean'/.test(svc));
+  const main = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
+  assert.ok(/getKeepOpen: \(id\)/.test(main));
+});

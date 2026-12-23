@@ -67,6 +67,8 @@ async function probeDir(dir, entries, io) {
     if (e.isFile() && /^goggame-\d+\.info$/i.test(e.name)) {
       const j = json(await read(join(e.name)));
       const id = (/(\d+)/.exec(e.name) || [])[1];
+      // 1.1.5 : le fichier d'un DLC (« rootGameId » = le jeu de base) ne compte pas comme un jeu, et ne prend plus la place du jeu.
+      if (j && j.rootGameId && j.gameId && String(j.rootGameId) !== String(j.gameId)) { if (io.dlc) io.dlc.add(String(j.gameId)); continue; }
       if (j && (j.gameId || id)) hits.push({ launcher: 'GOG', title: String(j.name || folder), installPath: dir, externalId: String(j.gameId || id) });
       else if (id) hits.push({ launcher: 'GOG', title: folder, installPath: dir, externalId: id });
     }
@@ -114,7 +116,7 @@ async function scanRoot(root, o) {
   const opt = o || {};
   const now = opt.now || Date.now;
   const start = now();
-  const io = { readdir: opt.fs.readdir, readFile: opt.fs.readFile, errors: 0, dirs: 0 };
+  const io = { readdir: opt.fs.readdir, readFile: opt.fs.readFile, errors: 0, dirs: 0, dlc: new Set() };
   const hits = [];
   const seen = new Set();
   let timeout = false;
@@ -149,7 +151,7 @@ async function scanRoot(root, o) {
     }
   }
   await walk(root, 0, false);
-  return { root, hits, folders: io.dirs, errors: io.errors, timeout, ms: now() - start };
+  return { root, hits, dlcIds: Array.from(io.dlc), folders: io.dirs, errors: io.errors, timeout, ms: now() - start };
 }
 
 // Plusieurs racines (disques, dossiers ajoutés) : { hits, disks: [{ root, folders, found, errors, timeout }], ms }.
@@ -159,10 +161,12 @@ async function findOnDisks(roots, o) {
   const t0 = now();
   const disks = [];
   const hits = [];
+  const dlcIds = new Set();
   const seenHit = new Set();
   for (const r of roots || []) {
     let res;
     try { res = await scanRoot(r.path, opt); } catch (e) { disks.push({ root: r.path, label: r.label || '', folders: 0, found: 0, errors: 1, timeout: false, failed: String(e && e.message || e).slice(0, 80) }); continue; }
+    for (const id of res.dlcIds || []) dlcIds.add(id);
     for (const h of res.hits) {
       const k = h.launcher + '|' + lower(h.installPath);
       if (seenHit.has(k)) continue;   // un dossier ajouté à la main qui se trouve déjà dans un disque examiné
@@ -171,7 +175,7 @@ async function findOnDisks(roots, o) {
     }
     disks.push({ root: r.path, label: r.label || '', folders: res.folders, found: res.hits.length, errors: res.errors, timeout: res.timeout });
   }
-  return { hits, disks, ms: now() - t0 };
+  return { hits, disks, dlcIds: Array.from(dlcIds), ms: now() - t0 };
 }
 
 // Mise en relation d'un jeu trouvé avec une source de la bibliothèque (même launcher d'abord) : { game, src, index, how } ou null.

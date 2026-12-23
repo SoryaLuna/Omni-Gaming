@@ -33,7 +33,12 @@ call npx electron-builder --win --x64
 if not errorlevel 1 goto :ok
 
 echo.
-echo  Premier essai echoue. Nouvel essai en mode simplifie (sans icone ni signature)...
+echo  Premier essai echoue. Nouvel essai sans signature (l'icone est gardee)...
+call npx electron-builder --win --x64 -c.win.signExecutable=false
+if not errorlevel 1 goto :ok
+
+echo.
+echo  Nouvel echec. Dernier essai en mode simplifie (sans icone dans le .exe)...
 call npx electron-builder --win --x64 -c.win.signAndEditExecutable=false
 if errorlevel 1 goto :echec
 

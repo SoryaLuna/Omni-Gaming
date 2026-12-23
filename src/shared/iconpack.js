@@ -22,6 +22,7 @@
   users: 'social',
   cog: 'settings',
   bell: 'notifications',
+  gift: 'gift',
   pad: 'controller',
   volume: 'audio',
   mute: 'muted',
@@ -46,7 +47,7 @@
   search: 'search',
   sliders: 'sliders',
   disk: 'disk',
-  down: 'down',
+  down: 'download',   // 1.1.3 (demandé) : une flèche qui tombe dans un bac, pour dire « télécharger »
   chev: 'down'
 };
   const PACKS = {
@@ -74,6 +75,7 @@
     help: "<circle cx='12' cy='12' r='9.4' fill='currentColor' fill-opacity='0.28'/><path fill-rule='evenodd' clip-rule='evenodd' d='M12 2.6C6.80852 2.6 2.6 6.80852 2.6 12C2.6 17.1915 6.80852 21.4 12 21.4C17.1915 21.4 21.4 17.1915 21.4 12C21.4 6.80852 17.1915 2.6 12 2.6ZM12.1 7.2C10.1 7.2 8.7 8.4 8.7 10.1C8.7 10.7 9.1 11.1 9.7 11.1C10.2 11.1 10.6 10.7 10.7 10.2C10.8 9.5 11.3 9.1 12.1 9.1C12.9 9.1 13.5 9.6 13.5 10.3C13.5 10.9 13.1 11.3 12.3 11.8C11.4 12.3 11 12.9 11 13.8V14.2C11 14.8 11.4 15.2 12 15.2C12.6 15.2 13 14.8 13 14.2V14C13 13.5 13.3 13.2 14 12.8C15 12.2 15.6 11.3 15.6 10.2C15.6 8.4 14.1 7.2 12.1 7.2ZM12 18.2C12.718 18.2 13.3 17.618 13.3 16.9C13.3 16.182 12.718 15.6 12 15.6C11.282 15.6 10.7 16.182 10.7 16.9C10.7 17.618 11.282 18.2 12 18.2Z' fill='currentColor'/>",
     info: "<circle cx='12' cy='12' r='9.4' fill='currentColor' fill-opacity='0.28'/><path fill-rule='evenodd' clip-rule='evenodd' d='M12 2.6C6.80852 2.6 2.6 6.80852 2.6 12C2.6 17.1915 6.80852 21.4 12 21.4C17.1915 21.4 21.4 17.1915 21.4 12C21.4 6.80852 17.1915 2.6 12 2.6ZM12 9.4C12.7732 9.4 13.4 8.7732 13.4 8C13.4 7.2268 12.7732 6.6 12 6.6C11.2268 6.6 10.6 7.2268 10.6 8C10.6 8.7732 11.2268 9.4 12 9.4ZM12 11C11.3925 11 10.9 11.4925 10.9 12.1V16.4C10.9 17.0075 11.3925 17.5 12 17.5C12.6075 17.5 13.1 17.0075 13.1 16.4V12.1C13.1 11.4925 12.6075 11 12 11Z' fill='currentColor'/>",
     back: "<circle cx='12' cy='12' r='9.4' fill='currentColor' fill-opacity='0.22'/><path d='M14.2 7.5L9.5 12L14.2 16.5' stroke='currentColor' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/>",
+    gift: "<rect x='4' y='10.5' width='16' height='10.3' rx='2.2' fill='currentColor' fill-opacity='0.35'/><rect x='2.8' y='6.8' width='18.4' height='4.2' rx='1.6' fill='currentColor'/><path d='M12 7V20.8' stroke='currentColor' stroke-width='2.4'/><path d='M12 6.8C10.8 3.4 6.6 2.9 6.6 5C6.6 6.6 9.4 6.8 12 6.8C14.6 6.8 17.4 6.6 17.4 5C17.4 2.9 13.2 3.4 12 6.8Z' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round'/>",
     shop: "<path d='M5.2 8.2H18.8L19.9 19.2C20 20.1 19.3 20.8 18.4 20.8H5.6C4.7 20.8 4 20.1 4.1 19.2L5.2 8.2Z' fill='currentColor' fill-opacity='0.9'/><path d='M8.6 10.6V7.7C8.6 5.7 10.1 4.1 12 4.1C13.9 4.1 15.4 5.7 15.4 7.7V10.6' stroke='currentColor' stroke-width='2.4' stroke-linecap='round'/>",
     restart: "<circle cx='12' cy='12' r='9.2' fill='currentColor' fill-opacity='0.22'/><path d='M18.3 8.4A7 7 0 1 0 19 12.4' stroke='currentColor' stroke-width='2.5' stroke-linecap='round'/><path d='M18.9 4.6V8.9H14.6' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>",
     exit: "<rect x='3.8' y='3.5' width='8.4' height='17' rx='2.2' fill='currentColor' fill-opacity='0.22'/><path d='M10 4H6.4C5.6 4 5 4.6 5 5.4V18.6C5 19.4 5.6 20 6.4 20H10' stroke='currentColor' stroke-width='2.5' stroke-linecap='round'/><path d='M14.6 8L18.6 12L14.6 16M18.4 12H9.8' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>",
@@ -81,6 +83,7 @@
     search: "<circle cx='10.6' cy='10.6' r='6.4' fill='currentColor' fill-opacity='0.22'/><circle cx='10.6' cy='10.6' r='6.4' stroke='currentColor' stroke-width='2.5' stroke-linecap='round'/><path d='M15.4 15.4L20.2 20.2' stroke='currentColor' stroke-width='3' stroke-linecap='round'/>",
     sliders: "<path d='M4 7H20M4 17H20' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-opacity='0.48'/><circle cx='9' cy='7' r='3' fill='currentColor'/><circle cx='15.4' cy='17' r='3' fill='currentColor'/>",
     disk: "<path fill-rule='evenodd' clip-rule='evenodd' d='M3.6 13.4L6.2 6C6.5 5.2 7.2 4.7 8 4.7H16C16.8 4.7 17.5 5.2 17.8 6L20.4 13.4V18.2C20.4 19 19.7 19.7 18.9 19.7H5.1C4.3 19.7 3.6 19 3.6 18.2V13.4ZM8.9 16.5C8.9 15.8 8.3 15.2 7.6 15.2C6.9 15.2 6.3 15.8 6.3 16.5C6.3 17.2 6.9 17.8 7.6 17.8C8.3 17.8 8.9 17.2 8.9 16.5Z' fill='currentColor'/><path d='M4 13.2H20' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-opacity='0.4'/>",
+    download: "<path d='M4.2 13.6V17.6C4.2 19 5.3 20.2 6.8 20.2H17.2C18.7 20.2 19.8 19 19.8 17.6V13.6' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/><path d='M12 3.4V14M7.6 10L12 14.4L16.4 10' stroke='currentColor' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/>",
     down: "<path d='M7 9.6L12 14.8L17 9.6' stroke='currentColor' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/>"
   },
   xbox: {
@@ -107,6 +110,7 @@
     help: "<path fill-rule='evenodd' clip-rule='evenodd' d='M12 2.5C6.75 2.5 2.5 6.75 2.5 12C2.5 17.25 6.75 21.5 12 21.5C17.25 21.5 21.5 17.25 21.5 12C21.5 6.75 17.25 2.5 12 2.5ZM12 7C9.9 7 8.5 8.3 8.5 10.3H10.7C10.7 9.4 11.2 8.9 12 8.9C12.8 8.9 13.4 9.4 13.4 10.2C13.4 10.8 13 11.2 12.1 11.8C11.2 12.4 10.9 13 10.9 14.2V14.6H13.1V14.2C13.1 13.6 13.3 13.2 14.1 12.7C15.1 12.1 15.7 11.2 15.7 10.1C15.7 8.2 14.2 7 12 7ZM10.8 16H13.2V18.3H10.8V16Z' fill='currentColor'/>",
     info: "<path fill-rule='evenodd' clip-rule='evenodd' d='M12 2.5C6.75 2.5 2.5 6.75 2.5 12C2.5 17.25 6.75 21.5 12 21.5C17.25 21.5 21.5 17.25 21.5 12C21.5 6.75 17.25 2.5 12 2.5ZM10.8 6.8H13.2V9.1H10.8V6.8ZM10.8 10.8H13.2V17.4H10.8V10.8Z' fill='currentColor'/>",
     back: "<path d='M14.8 6.8L9.2 12L14.8 17.2' stroke='currentColor' stroke-width='3' stroke-linecap='square'/>",
+    gift: "<path d='M4 10.5H20V21H4Z' fill='currentColor' fill-opacity='0.45'/><path d='M2.8 6.5H21.2V11H2.8Z' fill='currentColor'/><path d='M12 6.5V21' stroke='currentColor' stroke-width='2.6'/><path d='M12 6.5L7 3V6.5H12L17 3V6.5Z' stroke='currentColor' stroke-width='2' stroke-linejoin='miter'/>",
     shop: "<path d='M4.4 8H19.6L20.6 20.6H3.4L4.4 8Z' fill='currentColor'/><path d='M8.4 10.4V7.6C8.4 5.6 10 4 12 4C14 4 15.6 5.6 15.6 7.6V10.4' stroke='currentColor' stroke-width='2.6' stroke-linecap='square'/>",
     restart: "<path d='M18.4 8.6A7.2 7.2 0 1 0 19.4 12.6' stroke='currentColor' stroke-width='2.8' stroke-linecap='square'/><path d='M20.4 3.6V10.4H13.6L20.4 3.6Z' fill='currentColor'/>",
     exit: "<path d='M10.4 3.6H4.4V20.4H10.4' stroke='currentColor' stroke-width='2.8' stroke-linecap='square'/><path d='M18.4 12H9.6' stroke='currentColor' stroke-width='2.8' stroke-linecap='square'/><path d='M14.4 6.6L20.2 12L14.4 17.4V6.6Z' fill='currentColor'/>",
@@ -114,6 +118,7 @@
     search: "<circle cx='10.4' cy='10.4' r='6.2' stroke='currentColor' stroke-width='2.8' stroke-linecap='square'/><path d='M15.2 15.2L20.6 20.6' stroke='currentColor' stroke-width='3.2' stroke-linecap='square'/>",
     sliders: "<path d='M3.5 7H20.5M3.5 17H20.5' stroke='currentColor' stroke-width='2.6' stroke-linecap='square'/><rect x='6.4' y='4' width='5.6' height='6' fill='currentColor'/><rect x='12' y='14' width='5.6' height='6' fill='currentColor'/>",
     disk: "<path fill-rule='evenodd' clip-rule='evenodd' d='M3.2 13.2L5.8 5.2H18.2L20.8 13.2V19.6H3.2V13.2ZM8.8 16.4C8.8 15.7 8.2 15.2 7.5 15.2C6.8 15.2 6.2 15.7 6.2 16.4C6.2 17.1 6.8 17.6 7.5 17.6C8.2 17.6 8.8 17.1 8.8 16.4Z' fill='currentColor'/>",
+    download: "<path d='M4 13.5V20H20V13.5' stroke='currentColor' stroke-width='2.8' stroke-linecap='square'/><path d='M12 3.5V14M7.4 9.6L12 14.2L16.6 9.6' stroke='currentColor' stroke-width='2.9' stroke-linecap='square'/>",
     down: "<path d='M6.8 9.4L12 15L17.2 9.4' stroke='currentColor' stroke-width='3' stroke-linecap='square'/>"
   }
   };

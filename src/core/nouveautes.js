@@ -1,5 +1,5 @@
 'use strict';
-// Pop-up « Nouveautés » (0.38.2 ; 0.39.0 : entrée en haut ; 1.0 : seule la version 1.0 reste ici, les anciennes sont dans docs/historique-des-versions.md) : à la première ouverture après une installation ou une mise à jour, Omni Gaming montre en français simple ce qui a changé,
+// Pop-up « Nouveautés » (0.38.2 ; 0.39.0 : entrée en haut ; 1.0 : les anciennes versions sont dans docs/historique-des-versions.md ; 1.1.1 : la version en cours et la précédente publique) : à la première ouverture après une installation ou une mise à jour, Omni Gaming montre en français simple ce qui a changé,
 // pour que celles et ceux qui ne vont jamais sur GitHub le sachent quand même.
 //
 // Les notes sont écrites à la main ici (dans src/, donc dans l'application installée : notes-de-version.md, lui, n'y est pas). À chaque nouvelle version,
@@ -7,6 +7,19 @@
 // Fonctions pures (testées) : le processus principal fournit la version installée et la dernière version déjà vue.
 
 const NOTES = [
+  {
+    version: '1.2.0',
+    title: 'Omni Gaming 1.2 : installations, Roue des choix, « Pour toi »',
+    items: [
+      'Windows : installe tes jeux Epic, GOG, Amazon et Steam depuis Omni, sur le disque de ton choix. La page « Téléchargements » permet de mettre en pause, reprendre et changer l\'ordre.',
+      'Steam : pour les téléchargements, connecte-toi avec le QR code, ou tape ton mot de passe dans Omni : il est donné à l\'outil Aurelia puis oublié.',
+      'La « Roue des choix » est intégrée, au bureau comme à la manette, avec un booster : un paquet de 10 cartes à déchirer, la dernière désigne le jeu.',
+      'Nouvelle page « Pour toi » : notifications, jeux offerts, liste de souhaits Steam, statistiques, captures et amis. La fiche d\'un jeu montre aussi ses DLC et son suivi.',
+      'Mode console : curseur à la manette, sons façon PS5 ou Xbox, écran de veille et boutons échangeables. Au bureau, les Options sont rangées par rubriques à gauche.',
+      'Sécurité : une sauvegarde importée ne change plus le programme d\'un jeu sans ton accord, les fenêtres de connexion affichent le nom du site et F12 ne fait plus rien.',
+      'Linux : Omni peut installer directement les jeux Epic, GOG et Amazon, lancés avec Proton ou Wine. Pas encore essayé avec un vrai compte sur un vrai PC.'
+    ]
+  },
   {
     version: '1.1.0',
     title: 'Omni Gaming 1.1 : Heroic, Faugus et Lutris sous Linux, Panorama',
@@ -16,19 +29,6 @@ const NOTES = [
       'Linux : Lutris est aussi reconnu pour Battle.net, Epic et itch.io, et le bouton « Jouer » apparaît pour un jeu vu par Heroic, Lutris ou Faugus même quand le launcher d\'origine n\'a pas de lien de lancement (EA, Battle.net).',
       'Linux : « Mettre à jour » ouvre aussi Heroic pour GOG, Epic et Amazon ; si Heroic, Faugus ou Lutris est introuvable, un message te le dit. Rien ne change sous Windows ni pour les jeux Steam.',
       'Panorama (Windows et Linux) : en revenant de la fiche d\'un jeu, la liste de gauche reste au même endroit au lieu de remonter tout en haut.'
-    ]
-  },
-  {
-    version: '1.0.0',
-    title: 'Omni Gaming 1.0 : langues, accueil guidé, itch.io et nouveaux affichages',
-    items: [
-      'Langues : Omni Gaming existe en français et en English (United States), au bureau comme en mode console. Les boutiques et le Social s\'ouvrent dans la même langue. Tu choisis dans Options › Général (ou à la première ouverture).',
-      'Premier lancement : un écran de bienvenue pas à pas (langue, mode bureau ou console, connexion de tes comptes, mises à jour, quelques conseils). Chaque étape peut être passée. Il s\'affiche aussi une fois si tu viens d\'une version 0.40.3 ou plus ancienne.',
-      'itch.io : connexion par clé API (ton mot de passe n\'est jamais vu), jeux possédés et jeux installés avec l\'application itch, et la boutique itch.io dans Boutiques. Pas encore essayé avec une vraie application itch : dis-moi ce qui ne va pas.',
-      'Bibliothèque : deux nouvelles vues, « Liste » (une ligne par jeu) et « Détail » (un tableau qu\'on trie en cliquant sur une colonne) ; les favoris passent toujours en premier ; un filtre « Logiciel » pour les outils qui ne sont pas des jeux ; l\'espace requis et l\'espace utilisé sur la fiche d\'un jeu.',
-      'Mode console : une barre de volume dans le Centre de contrôle (carte Son : glisse, molette, flèches ou LB / RB, et X pour couper le son), le choix du style des sons, trois styles d\'icônes, de petites lumières flottantes en fond (avec un interrupteur), la batterie d\'un PC portable, des onglets plus logiques et le clavier QWERTY avec l\'anglais.',
-      'Mémoire : la bibliothèque ne garde plus que les jeux proches de l\'écran, et les pages de boutique ou de social que tu n\'utilises plus se ferment après 10 minutes (Discord et Element restent ouverts). Ctrl + R redémarre Omni Gaming (après confirmation) pour tout libérer. Au repos, quelques centaines de Mo.',
-      'Corrections : tes clés API Steam et itch.io sont rangées dans un fichier privé, les fichiers .bat se lancent bien sous Windows, les jaquettes itch.io s\'affichent, et un message te propose de continuer ou de redémarrer après une erreur imprévue. Succès Steam : le nombre ne saute plus. Pas essayé sur un vrai Windows, un vrai Linux ni à la manette : dis-moi ce qui ne va pas.'
     ]
   }
 ];

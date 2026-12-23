@@ -161,6 +161,8 @@ function upsert(lib, inc, nowIso) {
   return { game, created, sourceCreated };
 }
 
+const STATUSES = ['todo', 'playing', 'done', 'dropped'];
+
 function updateGame(lib, id, patch, nowIso) {
   const game = lib.games.find(g => g.id === id);
   if (!game) return null;
@@ -188,6 +190,9 @@ function updateGame(lib, id, patch, nowIso) {
   recompute(game);
   if (typeof p.favorite === 'boolean') game.favorite = p.favorite;
   if (typeof p.notes === 'string') game.notes = p.notes;
+  // 1.1.3 : suivi (« À jouer », « Terminé »…) et jaquette choisie par toi (petite image intégrée, jamais une adresse).
+  if (typeof p.status === 'string') { if (STATUSES.includes(p.status)) game.status = p.status; else delete game.status; }
+  if (typeof p.customCover === 'string') { if (/^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(p.customCover) && p.customCover.length < 600000) game.customCover = p.customCover; else delete game.customCover; }
   // Date d'achat (AAAA-MM-JJ, vraie date) et saga : renseignées à la main dans la fiche.
   if (typeof p.purchasedAt === 'string') {
     const d = p.purchasedAt.trim();
@@ -223,6 +228,7 @@ function updateSource(lib, id, index, patch) {
   else if (p.origin === '') { delete src.originManual; }
   if (typeof p.exe === 'string') src.exe = p.exe.trim();
   if (typeof p.args === 'string') src.args = p.args;
+  if (typeof p.env === 'string') { if (p.env.trim()) src.env = p.env.trim().slice(0, 1000); else delete src.env; }   // 1.1.3 : options de lancement Linux
   if (typeof p.installed === 'boolean') src.installed = p.installed;
   if (typeof p.installedManual === 'boolean') { if (p.installedManual) src.installedManual = true; else delete src.installedManual; }   // 0.40.3 : « installé » indiqué à la main
   return src;
@@ -256,6 +262,7 @@ function splitArgs(text) {
 const UPDATE_LAUNCHERS = ['Steam', 'Epic', 'GOG', 'Amazon', 'EA', 'Ubisoft', 'Battle.net', 'Xbox'];
 function updateCommand(src) {
   if (!src || !src.installed) return null;
+  if (src.omniInstalled) return null;   // 1.0.1 (test) : installé par Omni Gaming : pas de launcher à ouvrir pour la mise à jour
   switch (src.launcher) {
     case 'Steam': return { type: 'uri', uri: 'steam://nav/downloads' };
     case 'Epic': return src.legendaryApp ? null : { type: 'uri', uri: 'com.epicgames.launcher://' };
@@ -290,6 +297,8 @@ function launchCommand(src, mode) {
   // Jeu Epic installé par Omni Gaming (via Legendary) : le launcher Epic ne le connaît pas, même si le jeu
   // garde son lien de lancement du launcher (la synchronisation l'enregistre pour tous les jeux possédés).
   if (src.launcher === 'Epic' && src.legendaryApp && src.installed) return { type: 'legendary', app: src.legendaryApp };
+  // 1.0.1 (test) : un jeu Amazon installé par Omni Gaming (Nile) se lance par Nile (le lien « amazon-games:// » dépend de l'application Amazon Games).
+  if (src.launcher === 'Amazon' && src.nileApp && src.installed) return { type: 'nile', app: src.nileApp };
   // 1.1 (Linux) : un jeu vu par Faugus Launcher se lance par « faugus-launcher --game <identifiant> » (voir service.launch) ; « faugus:run/… » est un repère interne, jamais ouvert comme lien.
   if (src.installed && src.detectedBy === 'faugus' && typeof src.altLaunchUri === 'string') {
     const f = /^faugus:run\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,79})$/.exec(src.altLaunchUri);

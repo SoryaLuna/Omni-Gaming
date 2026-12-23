@@ -1,7 +1,7 @@
 {
   "name": "omni-gaming",
   "productName": "Omni Gaming",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Omni Gaming : tous mes jeux de tous mes launchers au même endroit",
   "main": "src/main.js",
   "desktopName": "omni-gaming.desktop",
@@ -36,6 +36,12 @@
       "!**/*.map"
     ],
     "asar": true,
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "omni-icon.ico"
+      }
+    ],
     "afterPack": "build/linux-afterpack.js",
     "linux": {
       "target": [

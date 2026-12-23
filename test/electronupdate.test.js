@@ -221,3 +221,37 @@ test('Demarrer.bat : mise en place rapide d\'Electron déjà prêt, avec retour 
   // chaque étiquette appelée existe
   for (const m of bat.matchAll(/goto :(\w+)/g)) if (m[1] !== 'eof') assert.ok(bat.includes('\r\n:' + m[1] + '\r\n'), 'étiquette manquante : ' + m[1]);
 });
+
+test('1.1.1 : npm réussit mais n\'a pas téléchargé le moteur (path.txt absent) : Omni lance lui-même install.js ; sinon le message dit la vraie raison', async () => {
+  const fs = require('fs');
+  const put = (o, v) => {
+    const d = path.join(o.cwd.endsWith('electron') ? path.dirname(path.dirname(o.cwd)) : o.cwd, 'node_modules', 'electron');
+    fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ version: v }));
+    return d;
+  };
+  // 1) npm pose le paquet sans moteur ; « node install.js » écrit path.txt
+  const calls = [];
+  const run = async (cmd, args, o) => {
+    calls.push(cmd);
+    if (cmd === 'npm') { put(o, '45.6.0'); return { code: 0, out: 'added 13 packages in 3s' }; }
+    if (cmd === 'node') { fs.writeFileSync(path.join(o.cwd, 'path.txt'), 'dist/electron.exe'); return { code: 0, out: '' }; }
+    return { code: 1, out: '' };
+  };
+  const a = await makeUpdater({ run });
+  const ra = await a.u.prepare('45.6.0');
+  assert.strictEqual(ra.ok, true, ra.message);
+  assert.deepStrictEqual(calls, ['npm', 'node']);
+  // 2) le moteur ne vient pas même après install.js : la raison exacte est donnée (pas « npm a échoué »)
+  const b = await makeUpdater({ run: async (cmd, args, o) => { if (cmd === 'npm') { put(o, '45.6.0'); return { code: 0, out: 'added 13 packages in 3s' }; } return { code: 0, out: '' }; } });
+  const rb = await b.u.prepare('45.6.0');
+  assert.strictEqual(rb.ok, false);
+  assert.ok(/path\.txt absent/.test(rb.message) && !/npm a échoué/.test(rb.message), rb.message);
+  // 3) mauvaise version posée
+  const c = await makeUpdater({ run: async (cmd, args, o) => { put(o, '45.5.9'); return { code: 0, out: '' }; } });
+  const rc = await c.u.prepare('45.6.0');
+  assert.ok(/45\.5\.9 au lieu de 45\.6\.0/.test(rc.message), rc.message);
+  // 4) npm lui-même échoue : on le dit avec son code
+  const d = await makeUpdater({ run: async () => ({ code: 1, out: 'ECONNRESET' }) });
+  assert.ok(/npm a échoué \(code 1\)/.test((await d.u.prepare('45.6.0')).message));
+});

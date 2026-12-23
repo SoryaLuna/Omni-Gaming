@@ -41,7 +41,7 @@ test('la liste « gardés » est bien formée et ne double rien', () => {
   for (const k of all) assert.ok(!Object.prototype.hasOwnProperty.call(dict, k), 'à la fois gardé et traduit : ' + k.slice(0, 60));
 });
 
-test('chaque phrase anglaise est bien faite (trous, vides, français oublié)', () => {
+test('chaque phrase anglaise est bien faite (trous, vides, français oublié ; 1.0.1 : les trous nommés de I18N.t, comme {size}, sont permis)', () => {
   const problems = [];
   const KNOWN_FR = /Mes Données|Sauvegarde jeux|<utilisateur>|Français/;   // noms de dossiers et repères du programme : restent tels quels
   for (const [k, v] of Object.entries(dict)) {
@@ -51,7 +51,7 @@ test('chaque phrase anglaise est bien faite (trous, vides, français oublié)', 
     const plain = (v.match(/\{\}/g) || []).length;
     if (plain > n) problems.push('trop de {} (' + plain + ' pour ' + n + ') : ' + k.slice(0, 60));
     if (refs.length && Math.max(...refs) >= n) problems.push('trou {' + Math.max(...refs) + '} qui n\'existe pas : ' + k.slice(0, 60));
-    if (n === 0 && /\{[^}]*\}/.test(v) && !/\{\d/.test(v)) problems.push('accolades dans une phrase sans trou : ' + k.slice(0, 60));
+    if (n === 0 && /\{[^}]*\}/.test(v.replace(/\{[A-Za-z_][A-Za-z0-9_]*\}/g, '')) && !/\{\d/.test(v)) problems.push('accolades dans une phrase sans trou : ' + k.slice(0, 60));
     if (/[éèêëàâùûüôîïçœ«»]/.test(v) && !KNOWN_FR.test(v)) problems.push('français resté dans l\'anglais : ' + v.slice(0, 60));
     if (/  /.test(v.trim()) && !/  /.test(k.trim())) problems.push('double espace : ' + v.slice(0, 60));
   }

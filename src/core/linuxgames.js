@@ -52,35 +52,38 @@ function entriesOf(data, listKeys) {
   return Object.entries(data).filter(([, v]) => v && typeof v === 'object' && !Array.isArray(v));
 }
 
-function parseLegendary(data) {
+function parseLegendary(data, isAbs) {
+  const ok = isAbs || abs;   // 1.1.2 : Heroic sous Windows donne des chemins « C:\\… »
   const out = [];
   for (const [key, e] of entriesOf(data, ['installed'])) {
     if (!e || e.is_dlc === true) continue;
     const app = clip(e.app_name || e.appName || key, 120);
     const dir = e.install_path || e.installPath || '';
-    if (app && abs(dir)) out.push({ runner: 'legendary', appName: app, title: clip(e.title || '', 200), installPath: dir });
+    if (app && ok(dir)) out.push({ runner: 'legendary', appName: app, title: clip(e.title || '', 200), installPath: dir });
   }
   return out;
 }
 
-function parseGog(data) {
+function parseGog(data, isAbs) {
+  const ok = isAbs || abs;   // 1.1.2 : Heroic sous Windows donne des chemins « C:\\… »
   const out = [];
   for (const [key, e] of entriesOf(data, ['installed'])) {
     if (!e || e.is_dlc === true) continue;
     const app = clip(e.appName || e.app_name || e.id || key, 60);
     const dir = e.install_path || e.installPath || e.path || '';
-    if (app && abs(dir)) out.push({ runner: 'gog', appName: app, title: clip(e.title || '', 200), installPath: dir });
+    if (app && ok(dir)) out.push({ runner: 'gog', appName: app, title: clip(e.title || '', 200), installPath: dir });
   }
   return out;
 }
 
-function parseNile(data) {
+function parseNile(data, isAbs) {
+  const ok = isAbs || abs;   // 1.1.2 : Heroic sous Windows donne des chemins « C:\\… »
   const out = [];
   for (const [key, e] of entriesOf(data, ['installed'])) {
     if (!e) continue;
     const app = clip(e.id || e.appName || e.app_name || key, 120);
     const dir = e.path || e.install_path || e.installPath || '';
-    if (app && abs(dir)) out.push({ runner: 'nile', appName: app, title: clip(e.title || '', 200), installPath: dir });
+    if (app && ok(dir)) out.push({ runner: 'nile', appName: app, title: clip(e.title || '', 200), installPath: dir });
   }
   return out;
 }

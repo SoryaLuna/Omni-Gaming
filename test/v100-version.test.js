@@ -13,7 +13,7 @@ const sha1 = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROO
 
 test('1.0 version : package.json, Nouveautés, patch note, LISEZ-MOI, guide Linux et historique au même numéro', () => {
   // 1.1 : la version en cours est lue dans package.json ; les notes de la 1.0 restent dans le pop-up (de la 0.40.3 à la 1.1, on montre les deux), dans LISEZ-MOI et dans l'historique.
-  assert.equal(pkg.version, '1.1.0');
+  assert.match(pkg.version, /^1\.[12]\.\d+$/);   // 1.1.1 : version de test (le dernier chiffre n'est pas 0), construite sur la 1.1.0 ; 1.2.0 : version publique suivante
   const nouveautes = require('../src/core/nouveautes');
   assert.ok(nouveautes.NOTES.length <= 2, 'le pop-up ne garde que la version en cours et la 1.0 : le reste est dans l\'historique');
   assert.equal(nouveautes.NOTES[0].version, pkg.version);
@@ -37,7 +37,7 @@ test('1.0 patch note GitHub : format fixe (résumé, Nouveautés, À savoir, Té
   const n = read('docs/notes-de-version.md');
   assert.match(n, new RegExp('^## Omni Gaming ' + pkg.version.replace(/\./g, '\\.') + '\\r?\\n'));
   for (const h of ['### Nouveautés', '### À savoir', '### Télécharger']) assert.ok(n.includes(h), h);
-  assert.ok(n.includes('> [!NOTE]') && n.includes('> [!WARNING]') && n.includes('**Mise à jour depuis la 1.0.0 :**'));
+  assert.ok(n.includes('> [!NOTE]') && n.includes('> [!WARNING]') && n.includes('**Mise à jour depuis la 1.1.0 :**'));
   assert.ok(n.length > 300 && n.length < 100000, 'sous la limite de GitHub (125 000 caractères)');
   assert.equal((n.match(/^## /gm) || []).length, 1, 'une seule version : on ne rappelle pas les anciennes modifications');
   assert.ok(!n.includes('\r'), 'LF');

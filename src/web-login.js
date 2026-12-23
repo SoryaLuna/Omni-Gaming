@@ -3,6 +3,7 @@
 // À la fin, le service renvoie un code à usage unique (lu dans l'adresse) ; il est confié à l'outil libre correspondant.
 // Omni Gaming ne voit jamais le mot de passe, et le code n'est jamais écrit dans le journal.
 const { BrowserWindow, session } = require('electron');
+const { showSite } = require('./core/sitetitle');
 
 function isHttps(url) {
   try { return new URL(url).protocol === 'https:'; } catch (e) { return false; }
@@ -84,6 +85,7 @@ function createWebLogin(opts) {
         resolve(result);
       };
       w.once('ready-to-show', () => w.show());
+      showSite(w, o.title || 'Connexion', startUrl);
       w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
       const inspect = (e, url) => {

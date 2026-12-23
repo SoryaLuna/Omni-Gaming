@@ -6,6 +6,8 @@ const { acquiredFrom } = require('./acquired');
 const path = require('path');
 const fsp = require('fs/promises');
 const { defaultExec, lastLines, lastJson } = require('./exec');
+const dlrun = require('./dlrun');
+const { spawn } = require('child_process');
 
 const CODE_RE = /^[A-Za-z0-9_.~-]{6,800}$/;
 const CLIENT_ID_RE = /^[A-Fa-f0-9]{20,300}$/;
@@ -172,7 +174,83 @@ function createNile(opts) {
     return parseInstalled(await readJson('installed.json'));
   }
 
-  return { status, prepareLogin, register, logout, listOwned, installed };
+  // ---------- Installation, lancement, désinstallation (1.0.1, test) ----------
+  const ID_RE = /^[A-Za-z0-9._:-]{1,160}$/;
+  const abs = p => path.isAbsolute(p) || path.win32.isAbsolute(p);
+
+  // Installation dans le dossier exact donné. Retourne tout de suite { done, cancel } (voir core/dlrun.js).
+  // 1.1.3 : numéros des jeux installés qui ont une version plus récente.
+  async function checkUpdates() {
+    const r = await run(['list-updates', '--json'], 180000);
+    if (r.code !== 0) { const e = new Error('Nile n\'a pas pu chercher les mises à jour.'); e.tail = lastLines(r.stderr); throw e; }
+    let list = null;
+    for (const line of String(r.stdout || '').split(/\r?\n/).reverse()) {
+      try { const v = JSON.parse(line); if (Array.isArray(v)) { list = v; break; } } catch (e) { /* ligne de journal */ }
+    }
+    return (list || []).map(String).filter(x => ID_RE.test(x));
+  }
+
+  async function startInstall(id, exactPath, onProgress, extra) {
+    if (!ID_RE.test(String(id || '')) || String(id).startsWith('-')) { const e = new Error('Identifiant de jeu Amazon invalide.'); e.code = 'invalid'; throw e; }
+    const dir = String(exactPath || '');
+    if (!dir || dir.startsWith('-') || !abs(dir)) { const e = new Error('Dossier d\'installation invalide.'); e.code = 'invalid'; throw e; }
+    const tool = await resolveTool();
+    if (!tool || !tool.ok) { const e = new Error('Nile n\'est pas installé.'); e.code = 'notool'; throw e; }
+    await fs.mkdir(configDir, { recursive: true });
+    const env = Object.assign({}, baseEnv, { NILE_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' });
+    const x = extra || {};
+    const args = [x.mode === 'update' ? 'update' : x.mode === 'repair' ? 'verify' : 'install', String(id), '--path', dir];
+    if (x.workers > 0) args.push('--max-workers', String(Math.min(16, Math.round(x.workers))));
+    return dlrun.runDownload({ file: tool.path, args, env, spawn: o.spawn, parseLine: dlrun.parseNileProgress, onProgress, log, label: 'Nile install', platform: o.platform });
+  }
+
+  // Désinstallation par Nile (il supprime les fichiers du jeu).
+  async function uninstall(id) {
+    if (!ID_RE.test(String(id || '')) || String(id).startsWith('-')) { const e = new Error('Identifiant de jeu Amazon invalide.'); e.code = 'invalid'; throw e; }
+    const r = await run(['uninstall', String(id)], 10 * 60 * 1000);
+    if (r.code !== 0) { const e = new Error(r.timedOut ? 'Nile a mis trop de temps à répondre.' : 'Nile n\'a pas pu désinstaller le jeu.'); e.tail = lastLines(r.stderr + ' ' + r.stdout); throw e; }
+    return { ok: true };
+  }
+
+  // Lance un jeu installé par Nile. Si le lancement échoue tout de suite, on le dit ; sinon on laisse le jeu tourner tout seul.
+  async function launch(id, extra) {
+    if (!ID_RE.test(String(id || '')) || String(id).startsWith('-')) return { ok: false, message: 'Identifiant de jeu Amazon invalide.' };
+    const tool = await resolveTool();
+    if (!tool || !tool.ok) return { ok: false, message: 'Nile n\'est pas installé.' };
+    await fs.mkdir(configDir, { recursive: true });
+    const x = extra || {};   // 1.1.3 : Linux : Proton ou Wine (core/linuxrun.js)
+    const env = Object.assign({}, x.env || baseEnv, { NILE_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
+    const spawnImpl = o.spawn || spawn;
+    const windowMs = o.launchWindowMs === undefined ? 8000 : o.launchWindowMs;
+    return new Promise(resolve => {
+      let child;
+      try {
+        child = spawnImpl(tool.path, ['launch', String(id)].concat(x.args || []), { env, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+      } catch (e) { resolve({ ok: false, message: 'Le lancement a échoué : ' + e.message }); return; }
+      const lines = [];
+      let settled = false;
+      const finish = (r) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (r.ok) { try { if (child.stderr) child.stderr.destroy(); child.unref(); } catch (e) { /* tant pis */ } }
+        resolve(r);
+      };
+      if (child.stderr) child.stderr.on('data', c => { for (const l of String(c).split(/\r|\n/)) if (l.trim()) lines.push(l.trim()); if (lines.length > 12) lines.splice(0, lines.length - 12); });
+      child.once('error', e => finish({ ok: false, message: 'Le lancement a échoué : ' + e.message }));
+      child.once('close', code => {
+        if (code === 0) { finish({ ok: true }); return; }
+        const text = lines.join(' | ');
+        log('Nile launch : code ' + code + ' — ' + text.slice(-400));
+        finish({ ok: false, message: /not logged in|login|expired|token/i.test(text)
+          ? 'Ta connexion à Amazon a expiré : reconnecte-toi dans la page « Connexion ».'
+          : 'Nile n\'a pas pu lancer le jeu (détails dans journal.txt).' });
+      });
+      const timer = setTimeout(() => finish({ ok: true }), windowMs);
+    });
+  }
+
+  return { status, prepareLogin, register, logout, listOwned, installed, startInstall, checkUpdates, uninstall, launch };
 }
 
 module.exports = { CODE_RE, codeFromUrl, codeFromText, isLoginUrl, parseLoginData, parseLibrary, parseInstalled, createNile };

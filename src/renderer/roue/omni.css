@@ -1,0 +1,166 @@
+/* Roue des choix dans Omni Gaming (1.1.2). Le style d'origine de la roue reste dans roue.html ; ici seulement ce qui change dans Omni :
+   centre (logo Omni fixe, satellite en rotation), roue plus grande et boutons plus petits, même habillage quel que soit le style, mode console. */
+
+/* ---------- même habillage de l'interface quels que soient la palette, le style de roue et le thème ---------- */
+html.omni-embed[data-skin][data-skin] {
+  --head: Outfit, Inter, "Segoe UI", system-ui, sans-serif;
+  --head-w: 700;
+  --r-btn: 999px;
+  --r-panel: 1.1rem;
+  --sw-on: var(--accent);
+  --acc-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --sp-bg: var(--accent);
+  --sp-bgh: color-mix(in srgb, var(--accent) 84%, #000);
+  --sp-fg: var(--acc-ink);
+  --sp-bd: transparent;
+  --sp-bw: 0;
+  --sp-rad: 999px;
+  --sp-sh: 0 0.3rem 1rem rgba(0, 0, 0, 0.35);
+  --sp-font: Inter, "Segoe UI", system-ui, sans-serif;
+  --sp-w: 700;
+  --sp-ls: 0.02em;
+  --sp-tt: none;
+  --sp-bf: none;
+  --sp-hf: none;
+}
+html.omni-embed[data-skin] h1,
+html.omni-embed[data-skin] .result { text-transform: none; font-family: var(--head); }
+/* Le gagnant : le même bandeau partout (y compris le style « anneau », qui l'écrivait au centre : le centre est maintenant le logo). */
+html.omni-embed[data-skin] .winner {
+  background: color-mix(in srgb, var(--panel2) 94%, transparent);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  border-radius: 1.2rem;
+  font-family: var(--head);
+  box-shadow: 0 0.6rem 2.4rem rgba(0, 0, 0, 0.55);
+  text-transform: none;
+  letter-spacing: normal;
+  text-shadow: none;
+}
+html.omni-embed[data-skin] .winner.show { opacity: 1 !important; }
+/* 1.1.3 (demandé) : le gagnant ne s'affiche plus au centre de la roue, mais juste sous elle. */
+html.omni-embed[data-skin][data-skin] .winner { top: var(--wheel) !important; transform: translate(-50%, -42%) scale(0.9); }
+html.omni-embed[data-skin][data-skin] .winner.show { transform: translate(-50%, -42%) scale(1); }
+html.omni-embed[data-skin] .winner .ic { color: var(--accent); }
+.brand, .rail-brand { color: var(--text); }
+
+/* « Résultat : » n'est plus affiché (déjà sur la roue et dans Partager) ; il reste lu par les lecteurs d'écran. */
+html.omni-embed .result {
+  position: absolute !important;
+  width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- centre : logo Omni fixe, satellite qui tourne en boucle (comme la transition entre les modes) ---------- */
+.omni-hub {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--wheel) / 2);
+  width: calc(var(--wheel) * 0.25);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid var(--line2);
+  background: radial-gradient(circle at 50% 38%, var(--panel2), var(--panel));
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  z-index: 6;
+  cursor: pointer;
+  box-shadow: 0 0.4rem 1.4rem rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s;
+}
+.omni-hub:hover { transform: translate(-50%, -50%) scale(1.03); }
+.omni-hub:active { transform: translate(-50%, -50%) scale(0.96); }
+.omni-hub:focus-visible { outline: 3px solid var(--accent); outline-offset: 12%; }
+.omni-hub .logo { width: 74%; height: 74%; }
+.omni-hub .user-img { width: 92%; height: 92%; border-radius: 50%; object-fit: cover; }
+.omni-hub .user-txt { font: 800 calc(var(--wheel) * 0.05) var(--head); }
+.omni-orbit { position: absolute; inset: -9%; border-radius: 50%; pointer-events: none; animation: omni-spin 5.2s linear infinite; will-change: transform; }
+.omni-orbit::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 62%, rgba(125, 211, 252, 0) 62%, rgba(125, 211, 252, 0.75) 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+}
+.omni-orbit::after {
+  content: ""; position: absolute; left: 50%; top: -2px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%;
+  background: #e8f6ff; box-shadow: 0 0 10px 3px rgba(125, 211, 252, 0.85);
+}
+.omni-hub.fast .omni-orbit { animation-duration: 1.4s; }
+@keyframes omni-spin { to { transform: rotate(360deg); } }
+.altmode .omni-hub { display: none; }
+html.reduce .omni-orbit { animation-duration: 16s; }
+@media (prefers-reduced-motion: reduce) { .omni-orbit { animation-duration: 16s; } }
+
+/* ---------- la roue est l'élément central, les boutons en dessous sont petits ---------- */
+html.omni-desktop { --wheel: max(16rem, min(calc(var(--H) - 16rem), calc(100vw - 35rem))); }
+html.omni-desktop .btn-spin { width: auto; font-size: 1.02rem; padding: 0.5rem 1.5rem; margin-top: 0.55rem; align-self: center; }
+html.omni-desktop .btn-spin .kc { font-size: 0.7rem; height: 1.3rem; }
+html.omni-desktop .modebar { margin-top: 0.45rem; transform: scale(0.9); transform-origin: top center; margin-bottom: -0.3rem; }
+html.omni-desktop .chiprow { margin-top: 0.3rem; font-size: 0.85rem; }
+html.omni-desktop .hint { display: none; }
+html.omni-desktop .wheel-wrapper { display: flex; flex-direction: column; align-items: center; }
+html.omni-desktop .wheel-wrapper canvas { align-self: center; }
+html.omni-desktop body.focus .layout,
+html.omni-desktop body.obs .layout { --wheel: max(16rem, min(calc(var(--H) - 7rem), calc(100vw - 4rem))); }
+body.obs .omni-hub { box-shadow: none; }
+
+/* La soirée active : un rappel visible sur la roue. */
+.omni-night { display: none; position: absolute; left: 50%; top: calc(var(--wheel) * 0.88); transform: translateX(-50%); z-index: 5;
+  padding: 0.25rem 0.8rem; border-radius: 999px; background: color-mix(in srgb, var(--panel2) 90%, transparent); border: 1px solid var(--accent); color: var(--accent); font-size: 0.82rem; white-space: nowrap; pointer-events: none; }
+html.omni-night-on .omni-night { display: block; }
+.altmode .omni-night { display: none; }
+
+/* ---------- mode console (télé, manette) ---------- */
+/* 1.1.8 (demandé) : la même roue qu'en mode bureau, rendue utilisable à la manette. Ici seulement : le cadre de sélection, la ligne
+   d'aide des boutons en bas et la liste des fichiers à importer. */
+html.omni-console { --sab: 2.5rem; }   /* la place de la ligne d'aide : la page se mesure au-dessus d'elle */
+html.omni-console.omni-desktop { --wheel: max(15rem, min(calc(var(--H) - 17rem), calc(100vw - 35rem))); }
+html.omni-console .toast { bottom: calc(var(--sab) + .9rem); }   /* les messages passent au-dessus de la ligne d'aide */
+html.omni-console :focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
+/* 1.1.7 : à la manette, le cadre reste visible même après un clic de souris (avant, la sélection bougeait sans se voir). */
+html.omni-console :focus:not(dialog), html.omni-pad :focus:not(dialog) { outline: 4px solid var(--accent); outline-offset: 3px; }
+html.omni-console .omni-hub:focus, html.omni-pad .omni-hub:focus { outline: 3px solid var(--accent); outline-offset: 12%; }
+html.omni-console .wheelmenu .wm-w, html.omni-console .wheelmenu .wm-f.go { border-radius: 0.6rem; }
+.omni-help { display: none; }
+html.omni-console .omni-help {
+  display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 2.5rem; z-index: 30; justify-content: center; align-items: center; gap: 1.4rem;
+  white-space: nowrap; overflow: hidden; padding: 0 1rem; background: var(--panel); border-top: 1px solid var(--line); font-size: 0.86rem; color: var(--muted);
+}
+.omni-help > span { display: inline-flex; align-items: center; gap: 0.4rem; }
+html.omni-console .omni-help .omni-help-row, html.omni-console .omni-help .omni-help-weigh { display: none; }
+html.omni-console.omni-in-list .omni-help .omni-help-row, html.omni-console.omni-weigh .omni-help .omni-help-weigh { display: inline-flex; }
+html.omni-console.omni-in-list .omni-help .omni-help-main, html.omni-console.omni-weigh .omni-help .omni-help-main { display: none; }
+.omni-gl { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 0.35rem; border-radius: 999px; background: #3b4252; color: #fff; font-size: 0.75rem; font-weight: 800; line-height: 1; }
+.omni-files { display: flex; flex-direction: column; gap: 0.5rem; max-height: 46vh; overflow: auto; margin: 0.8rem 0; padding: 4px; }
+.omni-file { display: flex; justify-content: space-between; gap: 1rem; align-items: center; text-align: left; padding: 0.8rem 1rem; border-radius: 0.8rem; border: 1px solid var(--line2); background: var(--panel2); color: var(--text); cursor: pointer; font: inherit; }
+.omni-file small { color: var(--muted); }
+/* 1.1.5 : la carte choisie aux flèches ou à la manette se voit (elle se soulève) */
+html.omni-embed .ch.pick { transition: translate .15s ease; }
+html.omni-embed .ch.pick:focus { outline: 4px solid var(--accent); outline-offset: 4px; border-radius: 12px; translate: 0 -24px; z-index: 30; }
+
+/* ---------- 1.1.4 : bandeau des dés et de la pièce plus bas, curseur et clavier à la manette, fichiers à cocher ---------- */
+html.omni-embed[data-skin][data-skin] .winner.omni-low { top: calc(var(--wheel) * 1.04) !important; transform: translate(-50%, 0) scale(0.9); }
+html.omni-embed[data-skin][data-skin] .winner.omni-low.show { transform: translate(-50%, 0) scale(1); }
+.omni-cursor { position: fixed; left: 0; top: 0; width: 26px; height: 26px; margin: -3px 0 0 -3px; z-index: 9999; pointer-events: none; }
+.omni-cursor::before { content: ""; position: absolute; inset: 0; background: var(--text); clip-path: polygon(0 0, 100% 42%, 56% 56%, 42% 100%); filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 6px var(--accent)); }
+.omni-check { flex: none; width: 1.3rem; height: 1.3rem; border-radius: 0.35rem; border: 2px solid var(--line2); display: inline-grid; place-items: center; }
+.omni-file[aria-checked="true"] { border-color: var(--accent); }
+.omni-file[aria-checked="true"] .omni-check { background: var(--accent); border-color: var(--accent); }
+.omni-file[aria-checked="true"] .omni-check::after { content: "✓"; color: var(--acc-ink); font-weight: 800; font-size: 0.9rem; }
+.omni-file b { flex: 1; }
+#omni-kb { position: fixed; z-index: 120; width: min(46rem, 96vw); padding: 1rem; border-radius: 1.4rem; background: var(--panel); border: 1px solid var(--line2); box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.65); display: flex; flex-direction: column; gap: 0.5rem; }
+.omni-kb-field { flex: none; min-height: 2.6rem; max-height: 8rem; padding: 0.5rem 0.9rem; border-radius: 0.8rem; background: var(--field); border: 2px solid var(--accent); font-size: 1.3rem; white-space: pre-wrap; overflow: hidden auto; }
+/* 1.1.6 : le clavier est une fenêtre modale (devant tout le reste). Pas de « transform » : le curseur R3 posé dessus garderait un décalage. */
+dialog#omni-kb { inset: auto 0 1rem 0; margin: 0 auto; max-width: none; max-height: calc(100vh - 2rem); color: var(--text); overflow: visible; transform: none; animation: none; }
+dialog#omni-kb::backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: none; }
+.omni-kb-row { display: flex; justify-content: center; gap: 0.4rem; }
+.omni-kb-key { flex: 1; max-width: 3.6rem; height: 3rem; border-radius: 0.7rem; border: 1px solid var(--line2); background: var(--panel2); color: var(--text); font: 700 1.15rem Inter, "Segoe UI", sans-serif; cursor: pointer; }
+.omni-kb-key.wide { max-width: 10rem; font-size: 0.95rem; }
+.omni-kb-key.ok { background: var(--accent); color: var(--acc-ink); border-color: var(--accent); }
+
+/* 1.1.6 : dans la liste des choix, le choix sélectionné se voit bien. */
+html.omni-console aside.panel .lrow:focus-within { background: var(--panel2); border-color: var(--accent); }
+html.omni-console aside.panel .lrow input.wt:focus { outline: 3px solid var(--accent); outline-offset: 2px; padding-right: 0.25rem; }
+html.omni-console aside.panel .lrow .wtw { gap: 0.45rem; }

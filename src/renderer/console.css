@@ -85,6 +85,18 @@ html.console #main.c-home{height:100vh;padding:130px 0 70px;gap:0;display:flex;f
 .h-meta{font-size:24px;color:var(--text2)}
 .h-actions{display:flex;align-items:center;gap:16px;margin-top:6px}
 .h-play{height:72px;padding:0 44px;border-radius:36px;border:0;background:var(--accent);color:var(--on-accent);font-size:25px;font-weight:700;display:inline-flex;align-items:center;gap:14px}
+/* 1.1.2 : curseur à la manette (stick droit enfoncé ou pavé tactile) */
+#c-ptr{position:fixed;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:0 0 0 2px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.45);z-index:100400;pointer-events:none;will-change:transform}
+#c-ptr[hidden]{display:none}
+#c-ptr::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+html:not(.console) #c-ptr{display:none}
+
+/* 1.1.2 : « Forcer la fermeture » sur l'accueil, quand un jeu est en cours (le bandeau flottant est alors caché sur cette page) */
+.h-force{height:72px;padding:0 30px;border-radius:36px;border:2px solid var(--danger);background:rgba(var(--shade),.55);color:var(--text);font-size:21px;font-weight:700;display:inline-flex;align-items:center;gap:12px}
+.h-force[hidden]{display:none}
+html.console .h-force:focus,html.console .h-force:hover{outline:none;border-radius:36px;background:var(--danger);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 80%,transparent);transform:translateY(-3px) scale(1.03)}
+.h-chip.run{max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:34px;border-color:var(--danger)}
+html.console.c-home-force .run-bar{display:none}
 .h-play svg{width:28px;height:28px}
 .h-round{width:72px;height:72px;border-radius:50%;padding:0;border:1px solid var(--border);background:rgba(var(--shade),.55);color:var(--text);display:inline-flex;align-items:center;justify-content:center}
 .h-round.on{color:var(--accent);border-color:var(--accent)}
@@ -192,6 +204,22 @@ html.console #toast{bottom:150px}
 .c-pad-state{font-size:16px;color:var(--text2);line-height:1.5}
 
 /* ---------- Portrait (écran vertical) ---------- */
+/* 1.1.2 : cinq sections en haut (Collections, Favoris et À quoi jouer ? en plus) : elles se resserrent sur les écrans moins larges. */
+@media (max-width:1680px) and (orientation:landscape){
+  html.console #side{padding:0 32px;gap:18px}
+  html.console #nav{gap:8px}
+  html.console .nav-item{padding:0 16px;gap:9px;font-size:18px}
+  html.console .nav-item svg{width:22px;height:22px}
+  html.console #c-pad-pill-text{display:none}
+}
+@media (max-width:1280px) and (orientation:landscape){
+  html.console #side{padding:0 20px;gap:12px}
+  html.console .nav-item{padding:0 12px;font-size:16px}
+  html.console .nav-item .soon{display:none}
+}
+@media (max-width:1040px) and (orientation:landscape){html.console .nav-item svg{display:none}}
+@media (orientation:portrait) and (max-width:900px){html.console .nav-item svg{display:none}}
+
 @media (orientation:portrait){
   html.console{scroll-padding:150px 0 110px}
   html.console #side{height:88px;padding:0 24px;gap:12px}

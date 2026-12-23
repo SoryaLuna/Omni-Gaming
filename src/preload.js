@@ -4,11 +4,13 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const NAMES = [
   'getState', 'saveSettings', 'languageChanged', 'restartOmni', 'hasBattery', 'syncAll', 'steamStatus', 'steamLogin', 'steamLogout',
-  'ensureStoreImages', 'installSize', 'epicStatus', 'epicLogin', 'epicLogout', 'itchStatus', 'itchLogin', 'itchLogout', 'gogStatus', 'gogLogin', 'gogLoginManual', 'gogLogout', 'amazonStatus', 'amazonLogin', 'amazonLoginManual', 'amazonLogout', 'systemInfo', 'listScreens', 'moveToScreen', 'detectionTest', 'copyDiagnostic', 'copyText', 'consoleMode', 'quitApp', 'forgetRunning', 'forceCloseGame', 'socialApp', 'screenPick', 'focusMain', 'powerAction', 'openDiscord', 'backupInfo', 'backupPickFolder', 'backupExport', 'backupShowFile', 'backupPickFile', 'backupApply', 'loadAchievements', 'achievementsDiagnose', 'whatsNew', 'whatsNewSeen', 'webStatus', 'webLogin', 'webLogout', 'shopShow', 'shopBounds', 'shopHide', 'shopNav', 'adblockStats', 'discordSet', 'storageOverview', 'requiredSpace', 'uninstall', 'enrichSteam', 'repairMetadata', 'cancelEnrich',
-  'addManual', 'updateGame', 'updateSource', 'removeGame', 'removeSource', 'resetLibrary',
-  'toolsStatus', 'toolsInstall', 'toolsRollback', 'electronStatus', 'electronSchedule', 'electronCancel', 'appUpdateStatus', 'appInstallNow', 'appUpdateAct', 'updatesRun',
-  'launch', 'openStore', 'linkSteamApp', 'openSteamDb', 'pickExe', 'pickSteamDir', 'pickDiskFolder', 'diskSearchNow', 'csvPick', 'csvCommit',
-  'openDataFolder', 'dataInfo', 'openLog', 'openLink', 'log',
+  'ensureStoreImages', 'installSize', 'epicStatus', 'epicLogin', 'epicLogout', 'itchStatus', 'itchLogin', 'itchLogout', 'gogStatus', 'gogLogin', 'gogLoginManual', 'gogLogout', 'amazonStatus', 'amazonLogin', 'amazonLoginManual', 'amazonLogout', 'systemInfo', 'listScreens', 'moveToScreen', 'setPrimaryFollow', 'restorePrimary', 'makePrimary', 'detectionTest', 'copyDiagnostic', 'copyText', 'consoleMode', 'quitApp', 'forgetRunning', 'forceCloseGame', 'socialApp', 'screenPick', 'focusMain', 'powerAction', 'openDiscord', 'backupInfo', 'backupPickFolder', 'backupExport', 'backupShowFile', 'backupPickFile', 'backupApply', 'loadAchievements', 'achievementsDiagnose', 'whatsNew', 'whatsNewSeen', 'webStatus', 'webLogin', 'webLogout', 'shopShow', 'shopBounds', 'shopHide', 'shopNav', 'webPointer', 'uninstallPlan', 'gameDlcs', 'openDlc', 'installPause', 'installResume', 'installFirst', 'maintain', 'maintainInfo', 'installLangs', 'checkUpdates', 'pendingUpdates', 'omniInfo', 'omniReset', 'omniUninstall', 'omniRemovalInfo', 'omniReinstall', 'adblockStats', 'discordSet', 'storageOverview', 'requiredSpace', 'uninstall', 'installInfo', 'installGame', 'installViaHeroic', 'installCancel', 'installsList', 'steamDlStatus', 'steamDlLogin', 'steamDlLoginCancel', 'steamDlPasswordLogin', 'steamDlGuardCode', 'steamDlLoginWindow', 'steamDlLogout', 'enrichSteam', 'repairMetadata', 'cancelEnrich',
+  'addManual', 'updateGame', 'updateSource', 'gameExtras', 'openGameLink', 'pickCover', 'extrasStats', 'extrasNotifs', 'extrasReadNotifs', 'extrasFree', 'wishList', 'wishAdd', 'wishRemove', 'wishImport', 'wishPrices', 'openForYou', 'removeGame', 'removeSource', 'resetLibrary',
+  'toolsStatus', 'toolsInstall', 'toolsRollback', 'toolsLock', 'electronStatus', 'electronSchedule', 'electronCancel', 'appUpdateStatus', 'appInstallNow', 'appUpdateAct', 'updatesRun',
+  'launch', 'createShortcut', 'wantShortcut', 'openStore', 'linkSteamApp', 'openSteamDb', 'pickExe', 'pickSteamDir', 'pickDiskFolder', 'diskSearchNow', 'csvPick', 'csvCommit',
+  'openDataFolder', 'dataInfo', 'openLog', 'clearLog', 'openLink', 'log',
+  'roueWrite', 'roueOpen', 'roueImage', 'roueList', 'roueRead', 'roueCards',
+  'capturesList', 'captureOpen', 'captureFolder', 'capturesPickDir', 'importHeroic', 'importGalaxy', 'exportLibrary', 'syncPickDir', 'syncStop', 'syncNow', 'addToSteam', 'detectInfo', 'detectApply', 'oldDirsInfo', 'oldDirsOpen', 'oldDirsMove', 'steamFriends', 'openOldVersions',
   'savesStatus', 'savesDownload', 'savesScan', 'savesBackup', 'savesList', 'savesVersions', 'savesRestore', 'savesUndo', 'savesRestorePlan', 'savesRestoreAll', 'savesOpenFolder', 'savesExport', 'savesImport'
 ];
 
@@ -35,6 +37,16 @@ api.onSteamDl = (cb) => {
   const handler = (_event, payload) => cb(payload);
   ipcRenderer.on('steamdl', handler);
   return () => ipcRenderer.removeListener('steamdl', handler);
+};
+api.onInstalls = (cb) => {   // 1.0.1 (test) : avancement des installations faites par Omni Gaming
+  const handler = (_event, payload) => cb(payload);
+  ipcRenderer.on('installs', handler);
+  return () => ipcRenderer.removeListener('installs', handler);
+};
+api.onSteamQr = (cb) => {   // 1.0.2 (test) : QR de connexion Steam (téléchargements) donné par Aurelia
+  const handler = (_event, payload) => cb(payload);
+  ipcRenderer.on('steamqr', handler);
+  return () => ipcRenderer.removeListener('steamqr', handler);
 };
 api.onGame = (cb) => {
   const handler = (_event, payload) => cb(payload);
@@ -85,6 +97,21 @@ api.onShop = (cb) => {
   const handler = (_event, payload) => cb(payload);
   ipcRenderer.on('shop', handler);
   return () => ipcRenderer.removeListener('shop', handler);
+};
+api.onFreeGames = (cb) => {   // 1.1.4 : nouveaux jeux offerts
+  const handler = (_event, payload) => cb(payload);
+  ipcRenderer.on('free-games', handler);
+  return () => ipcRenderer.removeListener('free-games', handler);
+};
+api.onSocialMsg = (cb) => {   // 1.1.3 : message reçu (Discord, Element, chat Steam)
+  const handler = (_event, payload) => cb(payload);
+  ipcRenderer.on('social-msg', handler);
+  return () => ipcRenderer.removeListener('social-msg', handler);
+};
+api.onNotice = (cb) => {   // 1.1.2 : petit message venu du programme (raccourci du Bureau)
+  const handler = (_event, payload) => cb(payload);
+  ipcRenderer.on('notice', handler);
+  return () => ipcRenderer.removeListener('notice', handler);
 };
 
 contextBridge.exposeInMainWorld('api', api);

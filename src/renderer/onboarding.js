@@ -97,14 +97,16 @@
       save();
     }
     if (st.accounts === true) A.renderConnexion(panel, true);
+    const detect = A.detectPanel();
     return {
       body: [
         h('h1', { class: 'display onb-title', id: 'onb-title' }, 'Connecter tes comptes ?'),
-        h('p', { class: 'onb-lead' }, 'Relie tes plateformes pour retrouver tous tes jeux. Omni Gaming ne voit jamais tes mots de passe : tu les tapes sur la page officielle de chaque plateforme.'),
-        group, panel
+        h('p', { class: 'onb-lead' }, 'Relie tes plateformes pour retrouver tous tes jeux. La connexion se fait sur la page officielle de chaque plateforme. Une exception : les téléchargements Steam, expliqués à l\'étape « À savoir ».'),
+        group, panel,
+        h('div', { class: 'onb-block' }, h('h2', { class: 'onb-h' }, 'Quels jeux chercher ?'), detect)   // 1.1.3
       ],
       back: true, skip: true,
-      next: { label: 'Suivant', id: 'onb-next', disabled: st.accounts === null, onclick: () => goto(2) }
+      next: { label: 'Suivant', id: 'onb-next', disabled: st.accounts === null, onclick: async () => { if (await detect.flush()) goto(2); } }
     };
   }
 
@@ -137,8 +139,8 @@
       body: [
         h('h1', { class: 'display onb-title', id: 'onb-title' }, 'À savoir avant de commencer'),
         h('ul', { class: 'onb-list' },
-          li('Les launchers officiels restent nécessaires. Omni Gaming ne remplace ni Steam, ni Epic, ni les autres : il les réunit au même endroit, et c\'est toujours le launcher officiel qui installe et met à jour tes jeux.'),
-          li('Tes mots de passe ne passent jamais par Omni Gaming : la connexion se fait toujours sur la page officielle de la plateforme.'),
+          li('Les launchers officiels restent utiles : Omni Gaming les réunit au même endroit. Sous Windows, il peut aussi installer lui-même les jeux Steam, Epic, GOG et Amazon.'),
+          li('La connexion à tes comptes se fait sur la page officielle de chaque plateforme. Une exception, si tu veux télécharger tes jeux Steam dans Omni : ton mot de passe est tapé dans Omni, donné à l\'outil Aurelia puis oublié. Le QR code évite de le taper.'),
           li('En mode console, un clavier et une souris restent recommandés pour certaines fonctions (écrire un message, se connecter à un compte, parcourir les boutiques).'),
           li('Omni Gaming utilise quelques centaines de Mo de mémoire au repos, et jusqu\'à environ 2 Go quand les boutiques et le social sont ouverts. Pour la libérer, redémarre-le avec Ctrl + R.'))
       ],

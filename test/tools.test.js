@@ -297,3 +297,56 @@ test('installation par défaut : les outils manquants s\'installent d\'eux-même
   await win.init();
   assert.deepStrictEqual(await win.ensureInstalled(), []);
 });
+
+test('1.1.1 : quand GitHub limite les demandes, Omni attend (au plus 1 h), ne réessaie pas à chaque outil et n\'écrit qu\'une ligne dans le journal', async () => {
+  let now = Date.parse('2026-12-01T10:00:00Z');
+  const lines = [];
+  const m = make([{ tag: '0.21.1' }], { now: () => now, log: l => lines.push(l) });
+  await m.init();
+  m.gh.status = 403;
+  let s = await m.check('legendary');
+  assert.ok(/limite/.test(s.lastError));
+  const calls = m.gh.calls ? m.gh.calls.length : null;
+  s = await m.check('legendary');
+  s = await m.check('legendary');
+  assert.ok(/limite/.test(s.lastError));
+  if (calls !== null) assert.strictEqual(m.gh.calls.length, calls, 'pas de nouvelle demande pendant la pause');
+  assert.strictEqual(lines.filter(l => /vérification de/.test(l)).length, 1, 'une seule ligne dans le journal');
+  now += 61 * 60 * 1000;
+  m.gh.status = 0;
+  s = await m.check('legendary');
+  assert.strictEqual(s.lastError, null, 'après la pause, la vérification reprend');
+});
+
+// 1.1.5 : sous Windows l'antivirus tient parfois le fichier tout juste téléchargé (« EPERM » au renommage).
+const eperm = () => Promise.reject(Object.assign(new Error('EPERM: operation not permitted, rename'), { code: 'EPERM' }));
+
+test('fichier tenu quelques secondes : on réessaie et l\'installation réussit', async () => {
+  let tries = 0;
+  const m = make([{ tag: '0.21.1' }], { sleep: async () => {}, rename: async (a, b) => { if (++tries < 4) return eperm(); return fs.promises.rename(a, b); } });
+  await m.init();
+  const r = await m.install('legendary');
+  assert.ok(r.ok, r.message);
+  assert.strictEqual(tries, 4);
+  assert.ok((await m.resolve('legendary')).ok);
+});
+
+test('renommage toujours refusé : le contenu est copié et revérifié', async () => {
+  const m = make([{ tag: '0.21.1' }], { sleep: async () => {}, rename: eperm });
+  await m.init();
+  const r = await m.install('legendary');
+  assert.ok(r.ok, r.message);
+  const p = await m.resolve('legendary');
+  assert.strictEqual(fs.readFileSync(p.path, 'utf8'), 'binaire-0.21.1');
+  assert.strictEqual(fs.existsSync(p.path + '.part'), false);
+});
+
+test('le même fichier déjà présent (programme de fond ouvert) est gardé sans retélécharger', async () => {
+  const m = make([{ tag: '0.21.1' }], { rename: eperm, sleep: async () => {} });
+  await m.init();
+  fs.mkdirSync(path.join(m.dir, 'legendary', '0.21.1'), { recursive: true });
+  fs.writeFileSync(path.join(m.dir, 'legendary', '0.21.1', 'legendary_linux_x64'), 'binaire-0.21.1');
+  const r = await m.install('legendary');
+  assert.ok(r.ok, r.message);
+  assert.strictEqual(m.gh.calls.filter(u => /releases\/download\//.test(u)).length, 0);
+});

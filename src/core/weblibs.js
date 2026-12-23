@@ -88,8 +88,7 @@ async function fetchBattlenetOwned(ctx) {
   const games = parseBattlenetGames(data);
   if (!ctx.quiet) ctx.log('Battle.net : champs reçus : ' + shapeOf(data) + ' → ' + games.length + ' jeu(x) lisible(s).');
   if (!games.length && !Array.isArray(data.games)) throw formatError('Battle.net a répondu, mais la liste des jeux n\'a pas le format attendu (détails dans journal.txt).');
-  const account = pick(data, ['battleTag', 'accountName', 'email']) || '';
-  return { games, account };
+  return { games, account: '' };   // 1.1.10 (audit S5) : ni pseudo ni adresse e-mail
 }
 
 // ---------- EA ----------

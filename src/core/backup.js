@@ -21,12 +21,14 @@ const PARTS = [
   { id: 'categories', label: 'Catégories personnalisées', description: 'Les catégories que tu as données à tes jeux (Solo, Coop, À faire…).', defaultOn: true }
 ];
 
-const SETTINGS_EXPORTED = ['theme', 'consoleTheme', 'customTheme', 'themeDots', 'autoEnrich', 'toolsAutoUpdate', 'toolsAutoInstall', 'electronAutoUpdate', 'appAutoUpdate', 'appUpdateEvery', 'appUpdateAtStart', 'updateFeedUrl', 'installDialog', 'consoleAutoStart', 'uiScale', 'uiScaleConsole', 'blockPasskeys', 'adblock', 'discordMic', 'discordAudio', 'discordScreen', 'discordZoom', 'consoleSound', 'modeTransition', 'transitionSpeed', 'consoleParticles', 'consoleSoundPack', 'consoleVolume', 'consoleIconStyle', 'lang', 'consoleStick', 'consoleGlyphs', 'autoSyncStart', 'autoSyncEvery', 'gridDensity', 'viewMode', 'tableSort', 'userCats', 'minimizeOnLaunch', 'savesAuto', 'closeToTray'];
+const SETTINGS_EXPORTED = ['energySaver', 'autoSyncAfterGame', 'shortcutOnInstall', 'theme', 'consoleTheme', 'customTheme', 'themeDots', 'autoEnrich', 'toolsAutoUpdate', 'toolsAutoInstall', 'steamDlRestart', 'electronAutoUpdate', 'appAutoUpdate', 'appUpdateEvery', 'appUpdateAtStart', 'installDialog', 'consoleAutoStart', 'uiScale', 'uiScaleConsole', 'blockPasskeys', 'adblock', 'discordMic', 'discordAudio', 'discordScreen', 'discordZoom', 'consoleSound', 'modeTransition', 'transitionSpeed', 'consoleParticles', 'consoleSoundPack', 'consoleVolume', 'consoleIconStyle', 'lang', 'consoleStick', 'consoleGlyphs', 'autoSyncStart', 'autoSyncEvery', 'gridDensity', 'viewMode', 'tableSort', 'userCats', 'minimizeOnLaunch', 'savesAuto', 'closeToTray'];
 // Les seuls fichiers de connexion qu'on exporte / importe (liste fermée : rien d'autre n'est jamais écrit sur le disque).
 const AUTH_NAMES = ['legendary/user.json', 'gog/auth.json', 'nile/user.json'];
 const MAX_AUTH_BYTES = 200 * 1024;
 
 // « Ajouté à la main » : launcher « Manuel », ou jeu ajouté avec un fichier à lancer mais sans identifiant de boutique.
+// 1.1.3 : suivi et jaquette choisie.
+const userExtras = g => Object.assign({}, g.status ? { status: g.status } : {}, g.customCover ? { customCover: g.customCover } : {});
 const isManual = s => s.launcher === 'Manuel' || (!s.externalId && !!s.exe);
 const json = v => JSON.stringify(v, null, 2);
 const sourceId = s => ({ launcher: s.launcher, externalId: s.externalId || '' });
@@ -72,16 +74,16 @@ function buildEntries(input) {
   if (wanted.has('sideloaded')) {
     const list = games.map(g => {
       const sources = (g.sources || []).filter(isManual).map(s => ({ launcher: s.launcher, externalId: s.externalId || '', exe: s.exe || '', args: s.args || '', hours: s.hours || 0 }));
-      return sources.length ? Object.assign(gameBasics(g), { sources, raw: g.raw || {}, user: g.user || {}, favorite: !!g.favorite, notes: g.notes || '' }, typeof g.software === 'boolean' ? { software: g.software } : {}) : null;
+      return sources.length ? Object.assign(gameBasics(g), { sources, raw: g.raw || {}, user: g.user || {}, favorite: !!g.favorite, notes: g.notes || '' }, typeof g.software === 'boolean' ? { software: g.software } : {}, userExtras(g)) : null;
     }).filter(Boolean);
     add('parts/sideloaded.json', list, list.length);
   }
   if (wanted.has('gameSettings')) {
     const list = games.map(g => {
-      const sources = (g.sources || []).filter(s => !isManual(s) && (s.exe || s.args)).map(s => Object.assign(sourceId(s), { exe: s.exe || '', args: s.args || '' }));
+      const sources = (g.sources || []).filter(s => !isManual(s) && (s.exe || s.args || s.env)).map(s => Object.assign(sourceId(s), { exe: s.exe || '', args: s.args || '' }, s.env ? { env: s.env } : {}));
       const user = g.user && Object.keys(g.user).filter(k => k !== 'categories').reduce((o, k) => { o[k] = g.user[k]; return o; }, {});
-      if (!g.favorite && !g.notes && !(user && Object.keys(user).length) && !sources.length && typeof g.software !== 'boolean') return null;
-      return Object.assign(gameBasics(g), { favorite: !!g.favorite, notes: g.notes || '', user: user || {}, sources }, typeof g.software === 'boolean' ? { software: g.software } : {});
+      if (!g.favorite && !g.notes && !(user && Object.keys(user).length) && !sources.length && typeof g.software !== 'boolean' && !g.status && !g.customCover) return null;
+      return Object.assign(gameBasics(g), { favorite: !!g.favorite, notes: g.notes || '', user: user || {}, sources }, typeof g.software === 'boolean' ? { software: g.software } : {}, userExtras(g));
     }).filter(Boolean);
     add('parts/game-settings.json', list, list.length);
   }
@@ -123,6 +125,38 @@ function parseJsonEntry(map, name, fallback) {
   try { return JSON.parse(e.data.toString('utf8').replace(/^﻿/, '')); } catch (err) { return fallback; }
 }
 
+const MAX_SHOWN = 200;   // programmes montrés à l'écran avant un import
+
+// 1.1.10 (audit S1) : ce qu'une sauvegarde veut changer dans le lancement d'un jeu (programme, options, variables).
+function launchPatch(s) {
+  const out = {};
+  if (s && s.exe) out.exe = String(s.exe);
+  if (s && s.args) out.args = String(s.args);
+  if (s && s.env) out.env = String(s.env).slice(0, 1000);
+  return out;
+}
+
+// La liste des changements que « Paramètres des jeux » ferait sur ce PC. Rien n'est appliqué sans un choix explicite (state.launch dans apply).
+function launchChanges(opened, library) {
+  const list = [];
+  const data = parseJsonEntry(opened.map, 'parts/game-settings.json', []);
+  const cut = v => (v.length > 400 ? v.slice(0, 400) + '…' : v);
+  for (const g of Array.isArray(data) ? data : []) {
+    if (!g) continue;
+    const game = findByKey(library, g.key);
+    for (const s of Array.isArray(g.sources) ? g.sources : []) {
+      const next = launchPatch(s);
+      const src = game && s ? findSource(game, s) : null;
+      const changed = Object.keys(next).filter(k => next[k] !== String((src && src[k]) || ''));
+      if (!changed.length) continue;
+      const item = { title: String((game && game.title) || g.title || '').slice(0, 120) };
+      for (const k of changed) item[k] = cut(next[k]);
+      list.push(item);
+    }
+  }
+  return list;
+}
+
 // Ouvre un zip et dit ce qu'il contient. Aucun effet sur la bibliothèque.
 function inspect(buf) {
   const entries = readZip(buf);
@@ -140,7 +174,7 @@ function inspect(buf) {
   if (has('parts/sideloaded.json')) {
     push('sideloaded', count('parts/sideloaded.json'));
     // 1.0 (audit S2) : ces jeux apportent un programme (et ses arguments) que le bouton Jouer lancera. On liste ce que la sauvegarde ajouterait pour que
-    // l'utilisateur le voie avant d'importer (max. 6 affichés + le nombre total).
+    // l'utilisateur le voie avant d'importer (max. 200 affichés + le nombre total).
     const p = available[available.length - 1];
     const seen = new Set(), programs = [];
     const list = parseJsonEntry(map, 'parts/sideloaded.json', []);
@@ -155,7 +189,7 @@ function inspect(buf) {
       }
     }
     p.programTotal = programs.length;
-    p.programs = programs.slice(0, 6);
+    p.programs = programs.slice(0, MAX_SHOWN);
   }
   if (has('parts/game-settings.json')) push('gameSettings', count('parts/game-settings.json'));
   if (has('parts/playtime.json')) push('playtime', count('parts/playtime.json'));
@@ -220,6 +254,7 @@ async function apply(opened, selected, state, deps) {
         if (g.notes && !r.game.notes) r.game.notes = g.notes;
         if (typeof g.software === 'boolean') r.game.software = g.software;
         if (g.user && typeof g.user === 'object') lib.updateGame(L, r.game.id, g.user, now);
+        lib.updateGame(L, r.game.id, userExtras(g), now);
       }
     }
     result.summary.sideloaded = added;
@@ -235,12 +270,11 @@ async function apply(opened, selected, state, deps) {
       if (typeof g.notes === 'string' && g.notes) patch.notes = g.notes;
       if (typeof g.software === 'boolean') patch.software = g.software;   // 1.0 : « C'est un logiciel »
       for (const f of ['genres', 'tags', 'description', 'releaseDate']) if (g.user && g.user[f] !== undefined) patch[f] = g.user[f];
-      lib.updateGame(L, game.id, patch, now);
-      for (const s of g.sources || []) {
+      lib.updateGame(L, game.id, Object.assign(patch, userExtras(g)), now);
+      // 1.1.10 (audit S1) : programme, options et variables de lancement seulement si on l'a demandé (jamais par la synchronisation).
+      for (const s of (state.launch === true && g.sources) || []) {
         const src = findSource(game, s);
-        if (!src) continue;
-        if (s.exe) src.exe = s.exe;
-        if (s.args) src.args = s.args;
+        if (src) Object.assign(src, launchPatch(s));
       }
       n++;
     }
@@ -302,4 +336,4 @@ async function apply(opened, selected, state, deps) {
   return result;
 }
 
-module.exports = { PARTS, partsInfo, exportFileName, buildEntries, buildZip, inspect, apply, AUTH_NAMES, SETTINGS_EXPORTED };
+module.exports = { PARTS, partsInfo, exportFileName, buildEntries, buildZip, inspect, apply, launchChanges, MAX_SHOWN, AUTH_NAMES, SETTINGS_EXPORTED };

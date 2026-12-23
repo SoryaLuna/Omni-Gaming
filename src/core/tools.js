@@ -1,5 +1,5 @@
 'use strict';
-// Mises à jour contrôlées des outils de connexion (Legendary pour Epic, gogdl pour GOG, Nile pour Amazon).
+// Mises à jour contrôlées des outils de connexion (Legendary pour Epic, gogdl pour GOG, Nile pour Amazon, Aurelia pour les téléchargements Steam).
 //
 // Principes :
 //  - les fichiers viennent uniquement des dépôts officiels sur github.com ;
@@ -47,6 +47,15 @@ const TOOLS = {
     assets: {
       'win32-x64': 'nile_windows_x86_64.exe',
       'linux-x64': 'nile_linux_x86_64', 'linux-arm64': 'nile_linux_arm64'
+    }
+  },
+  // 1.0.2 (test) : Aurelia, client Steam sans fenêtre (celui de Heroic 3.0) : il télécharge les jeux Steam dans les bibliothèques de Steam.
+  // Windows seulement pour l'instant (sous Linux l'installation intégrée n'existe pas encore : l'outil n'est donc pas téléchargé).
+  aurelia: {
+    label: 'Aurelia', usedFor: 'Steam (téléchargements)', repo: 'Drackrath/Aurelia',
+    validated: { version: '0.6.2', tag: 'v0.6.2' },
+    assets: {
+      'win32-x64': 'aurelia_windows_x86_64.exe', 'win32-arm64': 'aurelia_windows_arm64.exe'
     }
   }
 };
@@ -100,9 +109,13 @@ class ToolManager {
     // 0.38.1 : Python (système ou téléchargé) pour les outils Linux qui sont des scripts Python ; voir core/pyruntime.js.
     this.python = o.python || null;
     this.tools = o.tools || TOOLS;
+    this.rename = o.rename || fsp.rename;
+    this.sleep = o.sleep || (ms => new Promise(r => setTimeout(r, ms)));
     this.stateFile = new JsonFile(path.join(this.dir, 'etat.json'), () => ({ tools: {} }));
     this.queue = Promise.resolve();
     this.busy = null;
+    // 1.1.1 : quand GitHub dit « trop de demandes » (403 / 429), on s'arrête pour tous les outils jusqu'à l'heure donnée par GitHub (1 h au plus tard), sans réessayer ni remplir le journal.
+    this.blockedUntil = 0;
   }
 
   async init() {
@@ -146,7 +159,7 @@ class ToolManager {
     return {
       name, label: def.label, usedFor: def.usedFor, supported, state,
       installed: st.current, previous: st.previous,
-      target: plan.target, pending: plan.pending, installable: supported && !!plan.target,
+      target: plan.target, pending: plan.pending, installable: supported && !!plan.target && !(st.locked && st.current), locked: !!st.locked,
       validated: def.validated.version, lastCheck: st.lastCheck, lastError: st.lastError,
       busy: this.busy === name
     };
@@ -183,7 +196,10 @@ class ToolManager {
       st.lastError = null;
     } catch (e) {
       st.lastError = e.message;
-      this.log('Outils : vérification de ' + def.label + ' impossible — ' + e.message);
+      if (!this._loggedBlock || !this.blockedUntil || this._loggedBlock !== this.blockedUntil) {
+        this.log('Outils : vérification de ' + def.label + ' impossible — ' + e.message);
+        if (this.blockedUntil) this._loggedBlock = this.blockedUntil;
+      }
     }
     st.lastCheck = new Date(this.now()).toISOString();
     await this.stateFile.save();
@@ -191,7 +207,48 @@ class ToolManager {
   }
 
   // Installe (ou met à jour vers) la version proposée par le plan.
-  install(name) { return this._serial(name, () => this._install(name)); }
+  install(name) {
+    return this._serial(name, () => {
+      const st = this._entry(name);
+      if (st.locked && st.current) return { ok: false, message: this._def(name).label + ' : les mises à jour sont bloquées (réglable sur la ligne de cet outil, dans les Options).', status: this._describe(name) };
+      return this._install(name);
+    });
+  }
+
+  // 1.1.3 (demandé) : bloquer (ou débloquer) les mises à jour d'un outil ; l'installation s'il manque reste possible.
+  setLock(name, on) {
+    return this._serial(name, async () => {
+      this._def(name);
+      this._entry(name).locked = on === true;
+      await this.stateFile.save();
+      const label = this._def(name).label;
+      return { ok: true, message: on === true ? label + ' : mises à jour bloquées.' : label + ' : mises à jour de nouveau permises.', status: this._describe(name) };
+    });
+  }
+
+  async _sameFile(file, size, digest) {
+    try {
+      if ((await fsp.stat(file)).size !== size) return false;
+      return crypto.createHash('sha256').update(await fsp.readFile(file)).digest('hex') === digest;
+    } catch (e) { return false; }
+  }
+
+  // 1.1.5 : sous Windows, le fichier tout juste écrit est souvent tenu quelques secondes (antivirus) : renommer donne « EPERM ».
+  // On réessaie (environ 15 secondes), puis on copie le contenu ; l'empreinte est revérifiée.
+  async _moveIntoPlace(part, finalFile, size, digest) {
+    const waits = [200, 500, 1000, 1500, 2000, 2500, 3000, 4000];
+    for (let i = 0; ; i++) {
+      try { await this.rename(part, finalFile); return; }
+      catch (e) {
+        if (!e || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e;
+        if (i < waits.length) { await this.sleep(waits[i]); continue; }
+        try { await fsp.copyFile(part, finalFile); } catch (e2) { /* le message ci-dessous l'explique */ }
+        if (await this._sameFile(finalFile, size, digest)) { await fsp.rm(part, { force: true }).catch(() => {}); return; }
+        this.log('Outils : fichier bloqué (' + e.code + ') après plusieurs essais.');
+        throw new Error('Windows bloque le fichier de l\'outil (souvent l\'antivirus, ou un programme resté ouvert). Redémarre l\'ordinateur, puis réessaie.');
+      }
+    }
+  }
 
   async _install(name) {
     const def = this._def(name);
@@ -234,16 +291,19 @@ class ToolManager {
     const part = finalFile + '.part';
     try {
       await fsp.mkdir(folder, { recursive: true });
-      const res = await this.fetchImpl(info.browser_download_url, { headers: { 'User-Agent': 'Omni-Gaming' } });
-      if (!res || !res.ok) throw new Error('Téléchargement impossible (code ' + (res && res.status) + ').');
-      const announced = Number(res.headers && res.headers.get && res.headers.get('content-length'));
-      if (announced > MAX_BYTES) throw new Error('Fichier anormalement gros : téléchargement arrêté.');
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length !== info.size) throw new Error('Le fichier téléchargé est incomplet.');
-      const sum = crypto.createHash('sha256').update(buf).digest('hex');
-      if (sum !== digest) throw new Error('L\'empreinte du fichier ne correspond pas : fichier rejeté.');
-      await fsp.writeFile(part, buf, { mode: 0o755 });
-      await fsp.rename(part, finalFile);
+      // 1.1.5 : le même fichier (même empreinte) est déjà là, par exemple resté ouvert par un programme de fond : on le garde.
+      if (!(await this._sameFile(finalFile, info.size, digest))) {
+        const res = await this.fetchImpl(info.browser_download_url, { headers: { 'User-Agent': 'Omni-Gaming' } });
+        if (!res || !res.ok) throw new Error('Téléchargement impossible (code ' + (res && res.status) + ').');
+        const announced = Number(res.headers && res.headers.get && res.headers.get('content-length'));
+        if (announced > MAX_BYTES) throw new Error('Fichier anormalement gros : téléchargement arrêté.');
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (buf.length !== info.size) throw new Error('Le fichier téléchargé est incomplet.');
+        const sum = crypto.createHash('sha256').update(buf).digest('hex');
+        if (sum !== digest) throw new Error('L\'empreinte du fichier ne correspond pas : fichier rejeté.');
+        await fsp.writeFile(part, buf, { mode: 0o755 });
+        await this._moveIntoPlace(part, finalFile, info.size, digest);
+      }
       if (this.platform !== 'win32') await fsp.chmod(finalFile, 0o755);
     } catch (e) {
       await this._removeDir(folder);
@@ -393,7 +453,7 @@ class ToolManager {
     const done = [];
     for (const name of Object.keys(this.tools)) {
       const st = this._entry(name);
-      if (!st.current) continue;
+      if (!st.current || st.locked) continue;   // 1.1.3 : mises à jour bloquées pour cet outil
       const last = st.lastCheck ? Date.parse(st.lastCheck) : 0;
       if (this.now() - last < CHECK_EVERY_MS) continue;
       await this.check(name);
@@ -419,6 +479,7 @@ class ToolManager {
 
   async _fetchRelease(def, tag) {
     const url = API + def.repo + '/releases/' + (tag ? 'tags/' + encodeURIComponent(tag) : 'latest');
+    if (this.blockedUntil && this.now() < this.blockedUntil) throw new Error('GitHub limite temporairement les demandes ; réessaie plus tard.');
     let res;
     try {
       res = await this.fetchImpl(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Omni-Gaming', 'X-GitHub-Api-Version': '2022-11-28' } });
@@ -426,7 +487,19 @@ class ToolManager {
       throw new Error('Pas de connexion à GitHub pour le moment.');
     }
     if (!res.ok) {
-      if (res.status === 403 || res.status === 429) throw new Error('GitHub limite temporairement les demandes ; réessaie plus tard.');
+      if (res.status === 403 || res.status === 429) {
+        // L'en-tête x-ratelimit-reset (secondes) ou retry-after dit quand GitHub reprend ; sans réponse claire : une heure.
+        let wait = 3600 * 1000;
+        try {
+          const h = res.headers && typeof res.headers.get === 'function' ? res.headers : null;
+          const reset = h ? Number(h.get('x-ratelimit-reset')) : NaN;
+          const retry = h ? Number(h.get('retry-after')) : NaN;
+          if (Number.isFinite(retry) && retry > 0) wait = retry * 1000;
+          else if (Number.isFinite(reset) && reset > 0) wait = reset * 1000 - this.now();
+        } catch (e) { /* une heure */ }
+        this.blockedUntil = this.now() + Math.min(Math.max(wait, 60 * 1000), 3600 * 1000);
+        throw new Error('GitHub limite temporairement les demandes ; réessaie plus tard.');
+      }
       throw new Error('GitHub ne répond pas comme prévu (code ' + res.status + ').');
     }
     const body = await res.json();

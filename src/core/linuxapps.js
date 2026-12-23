@@ -1,7 +1,7 @@
 'use strict';
 // 1.1 (Linux) : retrouver et ouvrir Heroic et Faugus Launcher depuis Omni Gaming.
 //
-//   Heroic  : « heroic://launch?appName=…&runner=… » (le seul lien que Heroic comprend). Si le jeu n'est pas installé, Heroic propose de l'installer.
+//   Heroic  : « heroic://launch?appName=…&runner=… » (le seul lien que Heroic comprend). Pour LANCER un jeu installé (pour installer, Heroic est ouvert sans lien, voir service.js).
 //   Faugus  : « faugus-launcher --game <identifiant> » (identifiant lu dans games.json). Flatpak : « flatpak run io.github.Faugus.faugus-launcher --game … ».
 //
 // Aucune commande n'est jamais construite à partir d'un texte libre : un programme trouvé sur le disque + une liste d'arguments (jamais de shell).

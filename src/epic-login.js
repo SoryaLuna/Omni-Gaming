@@ -4,6 +4,7 @@
 // Omni Gaming ne voit jamais le mot de passe, et le code n'est jamais écrit dans le journal.
 const { BrowserWindow, session } = require('electron');
 const { LOGIN_URL, LOGIN_USER_AGENT, codeFromUrl, codeFromRedirectPage } = require('./core/epic');
+const { showSite } = require('./core/sitetitle');
 
 const PARTITION = 'persist:epic';
 
@@ -67,6 +68,7 @@ function createEpicLogin(opts) {
       };
 
       w.once('ready-to-show', () => w.show());
+      showSite(w, 'Connexion à Epic Games', LOGIN_URL);
       w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
       const inspect = (e, url) => {

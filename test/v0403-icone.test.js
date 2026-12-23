@@ -20,6 +20,18 @@ test('icône : réglages donnés à Windows (identifiant, icône du programme, c
   assert.strictEqual(appDetails({ platform: 'win32', packaged: true, execPath: '' }), null);
 });
 
+test('icône (1.1.6) : lancé par Demarrer.bat, la barre des tâches reçoit le fichier icon.ico d\'Omni, jamais electron.exe', () => {
+  const d = appDetails({ platform: 'win32', packaged: false, execPath: 'C:\\Omni\\node_modules\\electron\\dist\\electron.exe', iconFile: 'C:\\Omni\\src\\assets\\icon.ico', launcher: 'C:\\Omni Gaming\\Demarrer.bat' });
+  assert.strictEqual(d.appIconPath, 'C:\\Omni\\src\\assets\\icon.ico');
+  assert.strictEqual(d.relaunchCommand, '"C:\\Omni Gaming\\Demarrer.bat"');
+  assert.strictEqual(d.relaunchDisplayName, 'Omni Gaming');
+  assert.ok(!JSON.stringify(d).includes('electron.exe'));
+  assert.strictEqual(appDetails({ platform: 'linux', packaged: false, iconFile: '/x.ico' }), null);
+  const ico = fs.readFileSync(path.join(root, 'src', 'assets', 'icon.ico'));
+  assert.strictEqual(ico.readUInt16LE(2), 1, 'un vrai fichier .ico');
+  assert.ok(ico.equals(fs.readFileSync(path.join(root, 'build', 'icon.ico'))), 'le même logo que l\'installateur');
+});
+
 test('icône : l\'identifiant est le même que celui d\'electron-builder et de main.js ; relance + nom vont ensemble', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.strictEqual(pkg.build.appId, APP_ID);

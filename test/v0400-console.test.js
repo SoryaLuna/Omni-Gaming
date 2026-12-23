@@ -32,26 +32,28 @@ function selectors(css) {
   return out;
 }
 
-test('0.40 console : la barre du haut n\'a que « Accueil » et « Bibliothèque »', () => {
+test('1.1.2 console : la barre du haut a Accueil, Bibliothèque, Collections, Favoris et À quoi jouer ? (demandé)', () => {
   const at = con.indexOf('hooks.navItems = () => [');
   const body = con.slice(at, con.indexOf('];', at));
   const items = [...body.matchAll(/\['(\w+)', '([^']+)'/g)].map(m => [m[1], m[2]]);
-  assert.deepStrictEqual(items, [['home', 'Accueil'], ['library', 'Bibliothèque']]);
-  assert.match(con, /if \(id === 'home'\) return view === 'home';/);
+  assert.deepStrictEqual(items, [['home', 'Accueil'], ['library', 'Bibliothèque'], ['collections', 'Collections'], ['fav', 'Favoris'], ['what', 'À quoi jouer ?']]);
+  assert.match(con, /if \(id === 'home'\) return view === 'home' && C\.tab !== 'fav';/);
 });
 
 test('0.40 console : le menu du bas a les huit entrées demandées + Activité, Manette, Son + Arrêt, dans cet ordre', () => {
   const at = con.indexOf('const nav = [');
   const nav = [...con.slice(at, con.indexOf('];', at)).matchAll(/\['(\w+)', '([^']+)', '(\w+)'/g)].map(m => m[2]);
   // 1.0 : ordre demandé : Accueil · Bibliothèque · Favoris · Collections · À quoi jouer ? · Social · Boutique · Activité · Manette · Son · Changer d'écran · Options · Extinction
-  assert.deepStrictEqual(nav, ['Accueil', 'Bibliothèque', 'Favoris', 'Collections', 'À quoi jouer ?', 'Social', 'Boutique']);
+  // 1.0.2 (demandé) : « Téléchargements » juste après « Boutique »
+  // 1.1.4 (demandé) : « Pour toi » dans le menu principal, juste après « Boutique »
+  assert.deepStrictEqual(nav, ['Accueil', 'Bibliothèque', 'Favoris', 'Collections', 'À quoi jouer ?', 'Social', 'Boutique', 'Pour toi', 'Téléchargements']);
   const tAt = con.indexOf('const tools = [');
   const tools = [...con.slice(tAt, con.indexOf('].concat(', tAt)).matchAll(/\['(\w+)', '([^']+)', '(\w+)'/g)].map(m => m[2]);
   assert.deepStrictEqual(tools, ['Activité', 'Manette', 'Son']);   // 0.40.3 : + « Écran » (seulement avec 2 écrans ou plus, voir v0403-ecrans.test.js) ; 1.0 : puis « Options »
   assert.match(con, /\[\],? ?\[\s*\['settings', 'Options', 'cog'/, '« Options » vient juste avant « Arrêt »');
   assert.match(con, /const powerItem = \['power', 'Arrêt', 'power'/);
   // chaque icône existe
-  for (const ic of ['home', 'grid', 'layers', 'star', 'dice', 'users', 'shop', 'cog', 'bell', 'pad', 'volume', 'power', 'restart', 'exit']) assert.match(app, new RegExp('\\n\\s+' + ic + ": '"), 'icône ' + ic);
+  for (const ic of ['home', 'grid', 'layers', 'star', 'dice', 'users', 'shop', 'gift', 'down', 'cog', 'bell', 'pad', 'volume', 'power', 'restart', 'exit']) assert.match(app, new RegExp('\\n\\s+' + ic + ": '"), 'icône ' + ic);
 });
 
 test('0.40.3 console : la liste « Arrêt » : quatre actions (le redémarrage en mode console est devenu un choix de la même fenêtre) ; éteindre / redémarrer ouvrent la fenêtre à deux cartes', () => {
@@ -70,7 +72,7 @@ test('0.40.3 console : la liste « Arrêt » : quatre actions (le redémarrage e
 
 test('0.40 console : touches — Menu / Start, M, C ouvrent le menu ; Retour le ferme (la liste « Arrêt » d\'abord) ; Retour sur l\'accueil l\'ouvre', () => {
   assert.match(con, /e\.key === 'm' \|\| e\.key === 'M' \|\| e\.key === 'c' \|\| e\.key === 'C'\) k = 'menu'/);
-  assert.match(con, /9: 'menu', 16: 'menu'/, 'Start / Menu de la manette');
+  assert.match(con, /9: 'menu', 11: 'cursor', 16: 'menu'/, 'Start / Menu de la manette');
   assert.match(con, /if \(guideOpen\(\)\) \{ if \(powerMenuOpen\(\)\) closePowerMenu\(true\); else closeGuide\(\); return; \}/);
   assert.match(con, /openGuide\(\);   \/\/ sur l'accueil, Retour \(B \/ Échap\) ouvre le menu du bas/);
   // la liste ouverte est seule dans la zone de navigation (les flèches ne sautent pas vers la carte)
@@ -79,7 +81,7 @@ test('0.40 console : touches — Menu / Start, M, C ouvrent le menu ; Retour le 
 });
 
 test('0.40 console : L1 / R1 parcourent toujours toutes les sections', () => {
-  assert.match(con, /const SECTIONS = \['installed', 'library', 'collections', 'fav', 'what', 'settings'\];/);
+  assert.match(con, /const SECTIONS = \['installed', 'library', 'collections', 'fav', 'what'\];/);
 });
 
 test('0.40 console : Social et Boutique ouvrent une page web sur tout l\'écran, avec une barre « Retour » (Échap, B ou clic) qui revient où l\'on était', () => {

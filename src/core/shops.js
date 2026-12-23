@@ -83,7 +83,7 @@ const UNTOUCHED = ['ubisoft', 'rockstar', 'gog', 'instant'];
 
 // Pages d'une boutique que l'application peut ouvrir directement (la fiche d'un jeu) : https et sur un site de cette boutique seulement.
 const PAGE_HOSTS = {
-  steam: ['store.steampowered.com'], epic: ['store.epicgames.com'], gog: ['www.gog.com'],
+  steam: ['store.steampowered.com'], epic: ['store.epicgames.com'], gog: ['www.gog.com'], amazon: ['luna.amazon.com'],
   'soc-steam': ['steamcommunity.com']
 };
 function pageAllowed(id, url) {
@@ -94,6 +94,13 @@ function pageAllowed(id, url) {
     return own.includes(u.hostname);
   } catch (e) { return false; }
 }
+
+// 1.1.4 : la page des jeux offerts (bouton « Jeux offerts » de la Boutique).
+const FREE_PAGES = {
+  epic: { fr: 'https://store.epicgames.com/fr/free-games', en: 'https://store.epicgames.com/en-US/free-games' },
+  gog: { fr: 'https://www.gog.com/fr/games?priceRange=0,0&discounted=true', en: 'https://www.gog.com/en/games?priceRange=0,0&discounted=true' },
+  amazon: { fr: 'https://luna.amazon.com/claims/home', en: 'https://luna.amazon.com/claims/home' }
+};
 
 // Adresse à ouvrir : la recherche de la boutique si elle en a une et qu'un texte est donné, sinon sa page d'accueil.
 // 1.0 : lang = 'en' → la version anglaise du site (« en » de la boutique) ; lang = 'fr' → la version française quand elle doit être demandée (Steam, qui retient la langue
@@ -107,4 +114,4 @@ function shopUrl(id, query, lang) {
   return withAffiliate(v.home || shop.home);
 }
 
-module.exports = { SHOPS, SOCIAL, SOCIAL_APPS, findShop, partitionOf, HOSTS, UNTOUCHED, AFFILIATE, withAffiliate, PAGE_HOSTS, pageAllowed, shopUrl };
+module.exports = { SHOPS, SOCIAL, SOCIAL_APPS, findShop, partitionOf, HOSTS, UNTOUCHED, AFFILIATE, withAffiliate, PAGE_HOSTS, FREE_PAGES, pageAllowed, shopUrl };

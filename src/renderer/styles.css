@@ -198,6 +198,7 @@ table.sample th,table.sample td{border-bottom:1px solid var(--border);padding:6p
 .disk-row.pick{cursor:pointer}
 .disk-row.pick:hover,.disk-row.pick:focus-visible{border-color:var(--accent);outline:none}
 .disk-row.off{opacity:.6}
+.disk-row.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}   /* 1.0.1 : disque choisi pour l'installation */
 .disk-row.off .disk-name{text-decoration:none}
 .disk-act{font-size:13px;font-weight:600;color:var(--accent-text);margin-left:auto;padding-left:16px}
 .dl-line{font-size:14px;color:var(--text2)}
@@ -244,6 +245,7 @@ table.sample th,table.sample td{border-bottom:1px solid var(--border);padding:6p
 .shop-bar [hidden]{display:none!important}
 .shop-search input{height:38px}
 .shop-search svg{top:9px}
+.shop-failed{text-align:center;padding:24px;max-width:460px;line-height:1.5}.shop-failed strong{display:block;color:var(--text);font-size:18px}.shop-failed p{margin:8px 0}.shop-failed-why{font-size:12px;opacity:.75;overflow-wrap:anywhere}
 .shop-frame{flex:1 1 auto;min-height:260px;border:1px solid var(--border);border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--muted)}
 
 /* Connexion de secours « par mon navigateur » (GOG, Amazon) */
@@ -318,6 +320,7 @@ html.console body.dropping::after{display:none}
 .dbar-grp{display:flex;align-items:center;gap:8px}
 .dbar-lab{font-size:13px;color:var(--text2);font-weight:600}
 .discord-bar .btn{min-width:44px}
+.discord-bar .switch input:disabled+.sw-track{opacity:.55}   /* 1.1.7 : « Rester ouvert » imposé par le pop-up */
 .discord-bar #shop-discord-zoom{min-width:72px}
 .discord-bar .status-line{flex:1 0 100%;margin:0}
 .discord-bar .status-line[hidden]{display:none}
@@ -597,3 +600,196 @@ html.a11y-targets .switch{min-height:46px}
 
 /* 0.39 : décompte avant le redémarrage automatique (fenêtre de mise à jour) */
 .upd-count{font-size:30px;font-weight:800;text-align:center;padding:14px 0;color:var(--accent-text);font-variant-numeric:tabular-nums}
+
+/* 1.0.1 (test) : panneau « Téléchargements » (installations faites par Omni Gaming + téléchargements Steam, en lecture seule). */
+.dl-tray{position:fixed;right:16px;bottom:16px;width:340px;max-width:calc(100vw - 32px);max-height:60vh;overflow:auto;z-index:850;display:flex;flex-direction:column;gap:10px;padding:12px 14px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
+.dl-head{display:flex;align-items:center;justify-content:space-between}
+.dl-title{font-weight:700;font-size:13px;letter-spacing:.02em;color:var(--text2)}
+.dl-item{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--border)}
+.dl-item:first-of-type{border-top:0;padding-top:0}
+.dl-top{display:flex;align-items:center;gap:8px;min-width:0}
+.dl-name{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-store{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.dl-x{width:24px;height:24px;line-height:20px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--text2);font-size:18px;cursor:pointer}
+.dl-x:hover,.dl-x:focus-visible{background:var(--surface2);color:var(--text);outline:none}
+.dl-bar{height:6px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.dl-fill{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .6s linear}
+.dl-bar.indet .dl-fill{width:38%;animation:dl-slide 1.4s ease-in-out infinite}
+@keyframes dl-slide{0%{margin-left:-38%}100%{margin-left:100%}}
+.dl-meta{font-size:12px;color:var(--text2);line-height:1.4}
+.dl-error .dl-meta,.dl-warn .dl-meta{color:var(--danger)}
+.dl-done .dl-meta{color:var(--text)}
+@media (prefers-reduced-motion:reduce){.dl-bar.indet .dl-fill{animation:none;width:100%;opacity:.5}.dl-fill{transition:none}}
+/* Mode console : le panneau reste affiché mais ne se manie pas (pas de souris) et se place sous la barre du haut. */
+html.console .dl-tray{top:78px;bottom:auto;right:14px;pointer-events:none}
+html.console .dl-x{display:none}
+/* 1.0.2 (test) : page « Téléchargements » et connexion Steam par QR code. */
+.nav-item .dl-badge{margin-left:6px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);font-size:11px;font-weight:700;line-height:20px;text-align:center}
+.nav-item .dl-badge[hidden]{display:none}
+.dl-page{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.dl-sec{font-size:15px;font-weight:700;margin:6px 0 0;color:var(--text2)}
+.dl-sec-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.dl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.dl-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.dl-card-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.dl-card-name{flex:1 1 200px;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-note{font-size:12px;color:var(--text2)}
+.dl-card-actions{display:flex;flex-wrap:wrap;gap:8px}
+.dl-card-actions:empty{display:none}
+.dl-card .dl-bar{height:8px}
+.dl-card.dl-error .dl-meta,.dl-card.dl-warn .dl-meta{color:var(--danger)}
+.dl-empty{margin:0;line-height:1.6}
+.conn-row:has(>.conn-sub:not([hidden])){flex-wrap:wrap}
+.conn-row>.conn-sub{flex:1 1 100%}
+.conn-sub{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.conn-sub[hidden]{display:none}
+.conn-sub-title{font-weight:700;font-size:14px}
+.conn-sub-actions{display:flex;flex-wrap:wrap;gap:10px}
+/* 1.1.5 : identifiant, mot de passe et code Steam */
+.steam-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.steam-field{display:flex;flex-direction:column;gap:4px;flex:1 1 180px;min-width:0;font-size:13px;font-weight:600}
+.steam-field.steam-code{flex:0 1 150px}
+.steam-wait{display:flex;flex-direction:column;gap:8px}
+.conn-err{color:var(--danger,#ff6b6b)}
+.conn-check{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:var(--text2);cursor:pointer}
+.conn-check input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--accent)}
+.qr-panel{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.qr-canvas{width:232px;height:232px;max-width:100%;image-rendering:pixelated;border-radius:8px;background:#fff;flex:none}
+.qr-text{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.qr-text p{margin:0}
+/* Mode console : la page se manie à la manette ; les boutons du panneau du coin (.dl-x) restent cachés, ceux de la page non. */
+html.console .dl-page{margin-top:10px}
+html.console .dl-card{font-size:18px}
+html.console .dl-card-name{font-size:20px}
+html.console .dl-meta{font-size:15px}
+
+/* 1.1.2 (demandé) : changement de thème en fondu, au bureau comme en console. */
+#theme-veil { position: fixed; inset: 0; z-index: 100500; pointer-events: none; opacity: 0; }
+
+/* 1.1.2 (demandé) : « Comment installer ? » : une grande case par méthode. */
+.method-list{display:flex;flex-direction:column;gap:10px}
+.method{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;padding:14px 18px;border-radius:14px;border:2px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;cursor:pointer}
+.method b{font-size:1.06em}
+.method span{color:var(--text2);line-height:1.5}
+.method .ver{color:var(--muted);font-size:.86em}
+.method:hover,.method:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+html.console .method:focus{outline:none;border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent)}
+
+/* 1.1.3 : DLC de la fiche (bureau et console) et réglages des téléchargements */
+.dlc-head{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:14px;margin-top:4px}
+.dlc-count{color:var(--text2);font-weight:600}
+.dlc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+/* 1.1.4 (demandé) : au bureau, la liste des DLC défile dans son cadre (en console, c'est la page qui défile) */
+html:not(.console) .dlc-list{max-height:340px;overflow-y:auto;padding-right:4px}
+.dlc-item{display:flex;width:100%;gap:12px;align-items:center;justify-content:space-between;text-align:left;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text2);font:inherit;cursor:pointer}
+.dlc-item:hover{border-color:var(--accent)}
+.dlc-item.on{color:var(--text)}
+.dlc-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlc-tag{flex:0 0 auto;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid var(--border);color:var(--text2)}
+.dlc-item.on .dlc-tag{border-color:var(--accent);color:var(--text)}
+.dlc-install,.dlc-retry{align-self:flex-start}
+html.console .dlc-item{padding:12px 16px;font-size:16px}
+#dl-options{margin-top:24px}
+
+/* 1.1.3 : pop-up des messages reçus (Discord, Element, chat Steam) */
+#omni-msgs{position:fixed;top:14px;right:14px;z-index:100300;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 28px))}
+.omni-msg{display:flex;gap:6px;align-items:flex-start;background:var(--surface);color:var(--text);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:10px 8px 10px 12px}
+.omni-msg-open{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:0}
+.omni-msg-from{font-size:12px;color:var(--text2)}
+.omni-msg-from b{color:var(--text)}
+.omni-msg-body{font-size:13px;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-word}
+.omni-msg-close{background:none;border:0;color:var(--text2);cursor:pointer;font-size:18px;line-height:1;padding:2px 6px}
+html.console #omni-msgs{width:min(460px,calc(100vw - 40px));font-size:18px}
+html.console .omni-msg-from{font-size:15px}
+html.console .omni-msg-body{font-size:16px}
+
+/* 1.1.3 : suivi, actualités, compatibilité (fiche d'un jeu) */
+.live-box { display: contents; }
+.news-list { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.news-list li { display: flex; flex-direction: column; gap: 2px; }
+.news-list small { color: var(--text2); }
+#launch-panel .input { width: 100%; margin: 2px 0 8px; }
+
+/* 1.1.3 : « Pour toi » (cloche, notifications, jeux offerts, souhaits, statistiques) */
+#btn-foryou { position: relative; }
+html.console #btn-foryou { display: none; }
+html:not(.console) #btn-foryou { order: 6; flex: none; }
+html.ui-studio:not(.console) #btn-foryou { width: 34px; min-width: 34px; height: 34px; padding: 0; border-radius: var(--st-r); }
+html.ui-studio:not(.console) #btn-foryou .lbl { display: none; }
+.fy-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.fy-badge[hidden] { display: none; }
+.fy-body { display: flex; flex-direction: column; gap: 16px; }
+#fy-tabs { align-self: flex-start; margin-bottom: 16px; flex-wrap: wrap; }
+.fy-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; }
+.fy-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.fy-list li > b, .fy-list li > span:first-child { flex: 1 1 220px; min-width: 0; }
+.fy-list small { color: var(--text2); white-space: pre-wrap; }
+.fy-list li.fy-new > span:first-child { font-weight: 700; }
+.fy-list li.fy-sale small { color: var(--accent-text); font-weight: 600; }
+.fy-actions { display: flex; gap: 8px; }
+/* 1.1.4 (demandé) : l'image du jeu dans la liste de souhaits et les jeux offerts */
+.fy-list li.fy-card { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; grid-template-areas: "art name act" "art info act"; column-gap: 14px; row-gap: 2px; }
+.fy-card > .fy-art { grid-area: art; width: 120px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--border); }
+.fy-card > b { grid-area: name; align-self: end; overflow-wrap: anywhere; }
+.fy-card > small { grid-area: info; align-self: start; }
+.fy-card > .fy-actions { grid-area: act; }
+@media (max-width: 640px) { .fy-list li.fy-card { grid-template-columns: 88px minmax(0, 1fr); grid-template-areas: "art name" "art info" "act act"; } .fy-card > .fy-art { width: 88px; height: 42px; } }
+.fy-sort { align-items: center; }
+.fy-sort-k { color: var(--text2); }
+#fy-free-pop .fy-list { margin: 0; max-height: 340px; overflow-y: auto; }
+.keep-list { display: flex; flex-direction: column; gap: 10px; }
+.keep-list .note { margin: 0; }
+.fy-row { flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.fy-row .input { flex: 1 1 260px; }
+.fy-check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.fy-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.fy-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.fy-bar { display: grid; grid-template-columns: minmax(90px, 34%) 1fr auto; align-items: center; gap: 12px; }
+.fy-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fy-track { height: 10px; border-radius: 5px; background: var(--surface2); overflow: hidden; }
+.fy-track i { display: block; height: 100%; background: var(--accent); }
+.fy-val { color: var(--text2); font-size: 13px; }
+.fy-months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; height: 140px; margin: 8px 0 14px; }
+.fy-month { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+.fy-month i { display: block; width: 100%; max-width: 34px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.fy-month small { color: var(--text2); font-size: 11px; }
+html:not(.console) #btn-foryou { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+html:not(.console) #btn-foryou:hover { background: var(--sel); }
+/* 1.1.3 : captures d'écran */
+.fy-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.fy-shot { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fy-thumb { padding: 0; border: 1px solid var(--line, rgba(127, 127, 127, .3)); border-radius: 10px; overflow: hidden; background: none; cursor: pointer; aspect-ratio: 16 / 9; color: inherit; }
+.fy-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fy-shot figcaption { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.fy-shot figcaption b { flex: 1 1 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fy-shot figcaption small { flex: 1; color: var(--text2); }
+/* 1.1.3 : recherche des jeux, une case par launcher */
+.detect-box { display: flex; flex-direction: column; gap: 10px; }
+.detect-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.detect-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line, rgba(127, 127, 127, .3)); border-radius: 10px; cursor: pointer; min-width: 0; }
+.detect-item input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.detect-item:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 1.1.3 : anciens dossiers */
+.old-dirs { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 320px; text-align: right; overflow-wrap: anywhere; }
+
+/* 1.1.3 : amis Steam */
+.fy-list li.fy-friend > :first-child { flex: none; width: 36px; height: 36px; border-radius: 8px; background: var(--border); object-fit: cover; }
+.fy-list li.fy-friend > b { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.fy-list li.fy-friend.ingame small { color: var(--accent-text); font-weight: 600; }
+.fy-list li.fy-friend.offline b { color: var(--text2); }
+/* 1.1.3 : boutons de la manette */
+.pad-map .set-row { padding-top: 6px; padding-bottom: 6px; }
+.pad-btn { display: inline-block; min-width: 110px; text-align: center; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; font-weight: 600; }
+.pad-btn.none { color: var(--text2); font-weight: 400; }
+/* 1.1.3 : « À quoi jouer ? », choix rapide */
+.what-quick { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 18px; }
+.what-quick-t { margin: 0; font-size: 1rem; }
+.what-quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.what-quick-l { min-width: 56px; color: var(--text2); }
+/* 1.1.4 : place gardée pour « Effacer » quand le raccourci est vide (les boutons « Changer » restent alignés). */
+.pad-map .btn.is-empty{visibility:hidden}
+/* 1.1.4 : choix des DLC à l'installation. */
+.inst-dlcs{display:flex;flex-direction:column;gap:6px}
+.inst-dlc-list{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow-y:auto;padding:4px 4px 4px 26px;border-left:2px solid var(--border)}
+.dlc-bonus{margin-left:8px;font-size:.82em;color:var(--text2);border:1px solid var(--border);border-radius:999px;padding:0 8px;white-space:nowrap}
+.copied-name{margin:10px 0 0;padding:8px 12px;border:1px dashed var(--border);border-radius:8px;font-weight:700;word-break:break-word;user-select:all}

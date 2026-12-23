@@ -1,9 +1,12 @@
 'use strict';
 const path = require('path');
 const os = require('os');
+const fsp = require('fs/promises');
 const { maskUser } = require('./privacy');
 const detectreport = require('./detectreport');
 const screensCore = require('./screens');
+const primaryCore = require('./primary');
+const { skippedOff } = require('./service-detect');   // 1.1.3
 const lib = require('./library');
 const steam = require('./steam');
 const csv = require('./csv');
@@ -15,6 +18,7 @@ const i18n = require('../shared/i18n');          // 1.0 : langues (français, En
 const onboardingCore = require('./onboarding');   // 1.0 : écran de bienvenue (quand il s'affiche, jusqu'où l'utilisateur en est)
 const linuxgames = require('./linuxgames');
 const linuxapps = require('./linuxapps');
+const linuxrun = require('./linuxrun');
 const gogCore = require('./gog');
 const amazonCore = require('./amazon');
 const itchCore = require('./itch');               // 1.0 : itch.io (clé API personnelle + jeux installés par l'application itch)
@@ -33,6 +37,9 @@ const syncReport = require('../shared/syncreport');
 const filterCore = require('../shared/filter');
 const playsession = require('./playsession');
 const a11y = require('../shared/a11y');
+const padmap = require('../shared/padmap');   // 1.1.3
+const keymap = require('../shared/keys');      // 1.1.3 : raccourcis clavier
+const veille = require('../shared/veille');   // 1.1.1 : écran de veille du mode console (liste des délais permis)
 const steamlocal = require('./steamlocal');
 const discord = require('./discord');
 
@@ -89,7 +96,8 @@ function cleanTokenDead(v) {
 }
 const clipText = (t) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, 160);
 const CONSOLE_THEME_IDS = palette.CONSOLE_THEMES.map(p => p.id);   // 0.40.2 : thèmes réservés au mode console (réglage « consoleTheme », vide = aucun)
-const validConsoleTheme = (id) => id === '' || CONSOLE_THEME_IDS.includes(id);
+// 1.1.2 : la console peut aussi avoir un thème « normal » ou personnalisé, choisi à part du bureau.
+const validConsoleTheme = (id, extras) => id === '' || CONSOLE_THEME_IDS.includes(id) || THEMES.includes(id) || (Array.isArray(extras) && extras.some(x => x.id === id));
 const validTheme = (id, extras) => THEMES.includes(id) || (Array.isArray(extras) && extras.some(x => x.id === id));
 const { LEVEL_IDS: SOUND_LEVELS, cleanVolume, volumeToLevel } = require('../shared/sound');
 const TRANSITION_SPEEDS = ['standard', 'fast'];   // 0.40 : durée de la nouvelle transition (3 s ou 1,2 s)
@@ -109,7 +117,7 @@ const STORE_IMAGES_COOLDOWN_MS = 10 * 60 * 1000;   // une fiche qui n'a pas rép
 const VIEW_MODES = ['jaquettes', 'details', 'liste', 'tableau'];   // façons d'afficher la bibliothèque : jaquettes, Panorama (« details »), Liste, Détail (« tableau ») ; 1.0 : « Liste » revient, compacte, et « Détail » est nouveau
 const LEGACY_VIEW_MODES = { icones: 'jaquettes' };   // ancien réglage : il retombe sur la vue la plus proche
 const TABLE_SORT_RE = /^(title|hours|last|size|ach|genre|release):(asc|desc)$/;   // 1.0 : tri du tableau « Détail » : colonne:sens
-const DEFAULT_SETTINGS = { theme: 'sombre', customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleStick: 'normal', consoleGlyphs: 'auto', autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], consoleTheme: '', consoleNextMode: 'console', consoleScreen: null, diskSearch: true, diskSearchNetwork: false, diskSearchFolders: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '', lang: '', onboarding: null, consoleParticles: true, consoleSoundPack: 'ps5', consoleVolume: 55, consoleIconStyle: 'ps5', itchApiKey: '' };
+const DEFAULT_SETTINGS = { theme: 'sombre', freeAlerts: true, dlResume: true, dlAutoUpdate: false, dlSlow: false, dlNotify: true, customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', shortcutOnInstall: false, autoSyncAfterGame: true, energySaver: 'auto', screenPrimaryFollow: false, screenPrimaryMemo: null, autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, steamDlRestart: false, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordKeepOpen: false, elementKeepOpen: false, steamChatKeepOpen: false, msgPopup: true, msgPreview: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleStick: 'normal', consoleSaver: '15', consoleGlyphs: 'auto', autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], consoleTheme: '', consoleNextMode: 'console', consoleScreen: null, diskSearch: true, diskSearchNetwork: false, diskSearchFolders: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '', lang: '', onboarding: null, consoleParticles: true, consoleSoundPack: 'ps5', consoleVolume: 55, consoleIconStyle: 'ps5', itchApiKey: '' };
 const STICK_MODES = ['normal', 'inverted', 'off'];
 // 1.0 : deux sons au choix (inspirations PS5 et Xbox) et trois styles d'icônes pour le mode console.
 const SOUND_PACKS = ['ps5', 'xbox'];
@@ -150,6 +158,12 @@ class Service {
     this.epicCache = null;
     this.disks = deps.disks || null; // { list: async () => [disques] } : voir core/disks.js
     this.linuxDetect = deps.linuxDetect || null; // 0.40.3 : async () => résultat de linuxgames.detect() (Heroic, Lutris, Faugus ; Linux seulement)
+    this.heroicWin = deps.heroicWin || null;   // 1.1.2 : Windows seulement : { env, exists, readFile, exec } pour trouver et lire Heroic
+    this.queueFile = deps.queueFile || null;   // 1.1.3 : file des téléchargements gardée d'une fois sur l'autre
+    this.notify = deps.notify || null;         // 1.1.3 : (modèle, nom du jeu) => notification du système
+    this.onSession = deps.onSession || null;   // 1.1.3 : fin d'une partie (statistiques)
+    this.winUninstall = deps.winUninstall || null;   // 1.1.3 : Windows seulement : { exec, exists, trash } (désinstaller sans le launcher)
+    this.linuxRun = deps.linuxRun || null;   // 1.1.3 : Linux seulement : { home, env, exists, mkdir, readdir, spawn } (core/linuxrun.js)
     this.linuxApps = deps.linuxApps || null; // 1.1 : { find: async (nom) => { kind, file, args, env } | null } : retrouve Heroic et Faugus (core/linuxapps.js ; Linux seulement)
     this.diskFinder = deps.diskFinder || null; // 0.40.3 : { roots: async ({ network, extra }) => [{ path, label }], fs: { readdir, readFile }, now? } : recherche des jeux sur les disques (core/diskscan.js)
     this.isProcessRunning = deps.isProcessRunning || null; // async (nom.exe) => booléen ; lecture seule
@@ -169,6 +183,11 @@ class Service {
     this.amazonCache = null;
     this.amazonBusy = false;
     this.amazonPending = null;   // données de connexion préparées par Nile pour la connexion « par mon navigateur »
+    // 1.0.2 : Steam téléchargé par Aurelia : { toolReady, installTool, aurelia: { status, startQrLogin, openLoginWindow, logout, sizeOf, startInstall, shutdown } }
+    this.steamdl = deps.steamdl || null;
+    this.steamDlCache = null;
+    this.steamDlBusy = false;
+    this.steamQr = null;
     // itch.io : { readdir, readFile } (lecture seule des dossiers de l'application itch) ; par défaut, le vrai disque.
     this.itchFs = deps.itchFs || { readdir: (d) => require('fs/promises').readdir(d), readFile: (f) => require('fs/promises').readFile(f) };
     this.itchBusy = false;
@@ -209,6 +228,14 @@ class Service {
     this.dlTimer = null;
     this.steamDirCache = null;
     this.pendingUninstalls = new Map();       // appid -> heure de la demande : on surveille la disparition du jeu
+    this.installer = null;                    // 1.0.1 (test) : file d'installation intégrée (voir core/service-install.js)
+    this.shortcuts = deps.shortcuts || null;  // 1.1.2 : écriture des raccourcis du Bureau (voir main.js et core/shortcut.js)
+    this.watchedInstalls = new Map();         // 1.1.2 : installations demandées à un launcher, surveillées (voir core/service-watch.js)
+    this.installWatchTimer = null;
+    this.installWatchMs = 0;                  // 0 : pas de minuterie (les tests appellent checkPendingInstalls eux-mêmes)
+    this.checkingInstalls = false;
+    this.installFs = deps.installFs || null;  // pour les tests : faux disque
+    this.installProbeMs = deps.installProbeMs;
     this.cancelFlag = false;
     this.pendingCsv = new Map();
     this.csvCounter = 0;
@@ -225,12 +252,14 @@ class Service {
     if (!L || !Array.isArray(L.games)) this.libraryFile.data = lib.emptyLibrary();
     lib.migrate(this.libraryFile.data); // couches « brut » / « modifié par toi » (anciennes bibliothèques comprises)
     this.settingsFile.data = Object.assign({}, DEFAULT_SETTINGS, this.settingsFile.data);
+    // 1.1.10 (audit S5) : un pseudo itch.io écrit par une ancienne version est effacé du fichier de réglages.
+    if (this.settings.itchAccount) { this.settings.itchAccount = ''; await this.settingsFile.save(); }
     this.settings.themeExtras = cleanThemeExtras(this.settings.themeExtras);
     this.settings.steamPeople = cleanSteamPeople(this.settings.steamPeople);
     this.settings.syncReport = syncReport.clean(this.settings.syncReport);
     this.settings.steamTokenDead = cleanTokenDead(this.settings.steamTokenDead);
     if (!validTheme(this.settings.theme, this.settings.themeExtras)) this.settings.theme = DEFAULT_SETTINGS.theme;
-    if (typeof this.settings.consoleTheme !== 'string' || !validConsoleTheme(this.settings.consoleTheme)) this.settings.consoleTheme = '';
+    if (typeof this.settings.consoleTheme !== 'string' || !validConsoleTheme(this.settings.consoleTheme, this.settings.themeExtras)) this.settings.consoleTheme = '';
     if (!uiscale.PREF_IDS.includes(this.settings.uiScale)) this.settings.uiScale = DEFAULT_SETTINGS.uiScale;
     // 0.40 : la taille de l'interface a un réglage pour le bureau (uiScale) et un autre pour la console (uiScaleConsole).
     // Première fois (ancien fichier de réglages) : la console reprend la taille déjà choisie, rien ne saute à l'écran.
@@ -262,6 +291,9 @@ class Service {
     if (!SOUND_LEVELS.includes(this.settings.consoleSound)) this.settings.consoleSound = DEFAULT_SETTINGS.consoleSound;
     if (!['console', 'bureau'].includes(this.settings.consoleNextMode)) this.settings.consoleNextMode = DEFAULT_SETTINGS.consoleNextMode;
     this.settings.consoleScreen = screensCore.cleanSaved(this.settings.consoleScreen);
+    if (!['auto', 'on', 'off'].includes(this.settings.energySaver)) this.settings.energySaver = 'auto';   // 1.1.2 : économie d'énergie
+    this.settings.screenPrimaryFollow = this.settings.screenPrimaryFollow === true;   // 1.1.2 : écran principal
+    this.settings.screenPrimaryMemo = primaryCore.cleanMemo(this.settings.screenPrimaryMemo);
     this.settings.diskSearch = this.settings.diskSearch !== false;   // 0.40.3 : chercher aussi les jeux installés sur les autres disques (oui par défaut)
     this.settings.diskSearchNetwork = this.settings.diskSearchNetwork === true;
     this.settings.diskSearchFolders = cleanFolders(this.settings.diskSearchFolders);
@@ -270,6 +302,11 @@ class Service {
     this.settings.onboarding = onboardingCore.prepare(this.settings.onboarding, this.version);
     this.settings.consoleParticles = this.settings.consoleParticles !== false;
     if (!SOUND_PACKS.includes(this.settings.consoleSoundPack)) this.settings.consoleSoundPack = DEFAULT_SETTINGS.consoleSoundPack;
+    // 1.1.4 (demandé) : une seule fois, un thème Xbox déjà choisi passe aux sons « Orbite ».
+    if (!this.settings.soundByTheme) {
+      if (/^xbox-/.test(this.settings.consoleTheme || '')) this.settings.consoleSoundPack = 'xbox';
+      this.settings.soundByTheme = true;
+    }
     this.settings.consoleVolume = cleanVolume(this.settings.consoleVolume, this.settings.consoleSound);
     if (!ICON_STYLES.includes(this.settings.consoleIconStyle)) this.settings.consoleIconStyle = DEFAULT_SETTINGS.consoleIconStyle;
     this.settings.itchApiKey = typeof this.settings.itchApiKey === 'string' ? this.settings.itchApiKey.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80) : '';
@@ -280,6 +317,7 @@ class Service {
     if (!TRANSITION_SPEEDS.includes(this.settings.transitionSpeed)) this.settings.transitionSpeed = DEFAULT_SETTINGS.transitionSpeed;
     delete this.settings.consoleFx;   // 1.0 : remplacé par « consoleParticles » (particules et lumière du fond, activées par défaut)
     if (!STICK_MODES.includes(this.settings.consoleStick)) this.settings.consoleStick = DEFAULT_SETTINGS.consoleStick;
+    this.settings.consoleSaver = veille.normalize(this.settings.consoleSaver);
     if (!GLYPH_CHOICES.includes(this.settings.consoleGlyphs)) this.settings.consoleGlyphs = DEFAULT_SETTINGS.consoleGlyphs;
     this.settings.updateFeedUrl = appUpdateCore.cleanFeedUrl(this.settings.updateFeedUrl);
     this.settings.appAutoUpdate = this.settings.appAutoUpdate !== false;
@@ -287,6 +325,7 @@ class Service {
     this.settings.appUpdateAtStart = this.settings.appUpdateAtStart !== false;
     this.settings.appUpdateLastCheck = Number.isFinite(Number(this.settings.appUpdateLastCheck)) && Number(this.settings.appUpdateLastCheck) > 0 ? Math.round(Number(this.settings.appUpdateLastCheck)) : 0;
     this.settings.autoSyncStart = this.settings.autoSyncStart !== false;
+    this.settings.autoSyncAfterGame = this.settings.autoSyncAfterGame !== false;
     if (!SYNC_EVERY.includes(this.settings.autoSyncEvery)) this.settings.autoSyncEvery = DEFAULT_SETTINGS.autoSyncEvery;
     delete this.settings.xboxClientId;   // ancien réglage : la connexion Xbox n'existe plus
     return this.getState();
@@ -307,7 +346,7 @@ class Service {
       busy: this.busy,
       running: this.runningList(),
       steamDl: this.steamDl,
-      shops: shops.SHOPS.map(x => ({ id: x.id, launcher: x.launcher, label: x.label, about: x.about, canSearch: !!x.search, standalone: !!x.standalone })),
+      shops: shops.SHOPS.map(x => ({ id: x.id, launcher: x.launcher, label: x.label, about: x.about, canSearch: !!x.search, standalone: !!x.standalone, free: shops.FREE_PAGES[x.id] || null })),
       social: shops.SOCIAL.map(x => ({ id: x.id, launcher: x.launcher, label: x.label, about: x.about })),
       socialApps: shops.SOCIAL_APPS.map(x => ({ launcher: x.launcher, label: x.label, note: x.note, unavailable: !!x.unavailable })),
       notice: [this.libraryFile.recovered, this.settingsFile.recovered].filter(Boolean).join(' ') || null,
@@ -322,10 +361,13 @@ class Service {
     if (Array.isArray(p.themeExtras)) s.themeExtras = cleanThemeExtras(p.themeExtras);
     if (typeof p.theme === 'string' && validTheme(p.theme, s.themeExtras)) s.theme = p.theme;
     else if (!validTheme(s.theme, s.themeExtras)) s.theme = DEFAULT_SETTINGS.theme;   // le thème choisi vient d'être supprimé
-    if (typeof p.consoleTheme === 'string' && validConsoleTheme(p.consoleTheme)) s.consoleTheme = p.consoleTheme;   // 0.40.2 : thème réservé à la console (vide : on garde celui du bureau)
+    if (typeof p.consoleTheme === 'string' && validConsoleTheme(p.consoleTheme, s.themeExtras)) s.consoleTheme = p.consoleTheme;   // thème du mode console
+    else if (!validConsoleTheme(s.consoleTheme, s.themeExtras)) s.consoleTheme = DEFAULT_SETTINGS.theme;   // le thème de la console vient d'être supprimé
     if (p.customTheme && typeof p.customTheme === 'object') s.customTheme = palette.normalizeCustom(Object.assign({}, s.customTheme, p.customTheme));
     if (typeof p.themeDots === 'boolean') s.themeDots = p.themeDots;
     if (p.a11y && typeof p.a11y === 'object') s.a11y = a11y.clean(Object.assign({}, s.a11y, p.a11y));   // 0.39 : accessibilité
+    if (p.padMap && typeof p.padMap === 'object') s.padMap = padmap.clean(p.padMap);   // 1.1.3 : boutons de la manette
+    if (p.keys && typeof p.keys === 'object') s.keys = keymap.clean(p.keys);             // 1.1.3 : raccourcis clavier
     for (const k of ['steamApiKey', 'steamId', 'steamDir']) {
       if (typeof p[k] === 'string') s[k] = p[k].trim();
     }
@@ -333,7 +375,11 @@ class Service {
     if (typeof p.toolsAutoUpdate === 'boolean') s.toolsAutoUpdate = p.toolsAutoUpdate;
     if (typeof p.toolsAutoInstall === 'boolean') s.toolsAutoInstall = p.toolsAutoInstall;
     if (typeof p.installDialog === 'boolean') s.installDialog = p.installDialog;
+    if (typeof p.shortcutOnInstall === 'boolean') s.shortcutOnInstall = p.shortcutOnInstall;   // 1.1.2
+    for (const k of ['dlResume', 'dlAutoUpdate', 'dlSlow', 'dlNotify', 'freeAlerts']) if (typeof p[k] === 'boolean') s[k] = p[k];   // 1.1.3 : téléchargements
+    if (typeof p.steamDlRestart === 'boolean') s.steamDlRestart = p.steamDlRestart;   // 1.0.2 : Aurelia ferme puis rouvre Steam autour d'une installation
     if (typeof p.backupDir === 'string') s.backupDir = p.backupDir.trim();
+    for (const k of ['syncDir', 'capturesDir']) if (typeof p[k] === 'string') s[k] = p[k].trim().slice(0, 1000);   // 1.1.3
     if (typeof p.consoleAutoStart === 'boolean') s.consoleAutoStart = p.consoleAutoStart;
     if (typeof p.minimizeOnLaunch === 'boolean') s.minimizeOnLaunch = p.minimizeOnLaunch;
     if (typeof p.savesAuto === 'boolean') s.savesAuto = p.savesAuto;
@@ -347,6 +393,9 @@ class Service {
     if (typeof p.uiScaleConsole === 'string' && uiscale.PREF_IDS.includes(p.uiScaleConsole)) s.uiScaleConsole = p.uiScaleConsole;
     if (typeof p.blockPasskeys === 'boolean') s.blockPasskeys = p.blockPasskeys;
     if (typeof p.adblock === 'boolean') s.adblock = p.adblock;
+    for (const k of ['steamChatKeepOpen', 'msgPopup', 'msgPreview']) if (typeof p[k] === 'boolean') s[k] = p[k];   // 1.1.3 : messages reçus
+    if (typeof p.discordKeepOpen === 'boolean') s.discordKeepOpen = p.discordKeepOpen;   // 1.1.1 : « Rester ouvert » (sinon la page se ferme après 10 min hors de l'écran, sauf si du son est détecté)
+    if (typeof p.elementKeepOpen === 'boolean') s.elementKeepOpen = p.elementKeepOpen;
     if (typeof p.discordMic === 'boolean') s.discordMic = p.discordMic;
     if (typeof p.discordAudio === 'boolean') s.discordAudio = p.discordAudio;
     if (typeof p.discordScreen === 'boolean') s.discordScreen = p.discordScreen;
@@ -364,6 +413,9 @@ class Service {
     if (typeof p.diskSearch === 'boolean') s.diskSearch = p.diskSearch;   // 0.40.3 : recherche des jeux sur les disques
     if (typeof p.diskSearchNetwork === 'boolean') s.diskSearchNetwork = p.diskSearchNetwork;
     if (p.diskSearchFolders !== undefined) s.diskSearchFolders = cleanFolders(p.diskSearchFolders);
+    if (['auto', 'on', 'off'].includes(p.energySaver)) s.energySaver = p.energySaver;
+    if (typeof p.screenPrimaryFollow === 'boolean') s.screenPrimaryFollow = p.screenPrimaryFollow;
+    if (p.screenPrimaryMemo !== undefined) s.screenPrimaryMemo = primaryCore.cleanMemo(p.screenPrimaryMemo);
     if (p.consoleScreen !== undefined) s.consoleScreen = screensCore.cleanSaved(p.consoleScreen);   // 0.40.3 : écran choisi pour le mode console (nom, taille, place ; jamais un numéro d'écran)
     if (typeof p.consoleNextMode === 'string' && ['console', 'bureau'].includes(p.consoleNextMode)) s.consoleNextMode = p.consoleNextMode;   // 0.40.3 : dernier choix de la fenêtre « Éteindre / Redémarrer »
     if (typeof p.gridDensity === 'string' && ['compact', 'normal', 'large'].includes(p.gridDensity)) s.gridDensity = p.gridDensity;
@@ -380,8 +432,10 @@ class Service {
     if (typeof p.consoleIconStyle === 'string' && ICON_STYLES.includes(p.consoleIconStyle)) s.consoleIconStyle = p.consoleIconStyle;
     if (typeof p.itchApiKey === 'string') s.itchApiKey = p.itchApiKey.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
     if (typeof p.consoleStick === 'string' && STICK_MODES.includes(p.consoleStick)) s.consoleStick = p.consoleStick;
+    if (typeof p.consoleSaver === 'string' && veille.CHOICES.includes(p.consoleSaver)) s.consoleSaver = p.consoleSaver;
     if (typeof p.consoleGlyphs === 'string' && GLYPH_CHOICES.includes(p.consoleGlyphs)) s.consoleGlyphs = p.consoleGlyphs;
     if (typeof p.autoSyncStart === 'boolean') s.autoSyncStart = p.autoSyncStart;
+    if (typeof p.autoSyncAfterGame === 'boolean') s.autoSyncAfterGame = p.autoSyncAfterGame;   // 1.1.2
     if (SYNC_EVERY.includes(p.autoSyncEvery)) s.autoSyncEvery = p.autoSyncEvery;
     await this.settingsFile.save();
     return s;
@@ -442,6 +496,13 @@ class Service {
       const buf = await d.readFile(String(filePath || ''));
       const opened = backupCore.inspect(buf);
       this.pendingImport = opened;
+      // 1.1.10 (audit S1) : ce que « Paramètres des jeux » changerait dans le lancement, pour le montrer avant.
+      const gs = opened.available.find(a => a.id === 'gameSettings');
+      if (gs) {
+        const changes = backupCore.launchChanges(opened, this.library);
+        gs.launchTotal = changes.length;
+        gs.launchChanges = changes.slice(0, backupCore.MAX_SHOWN);
+      }
       return {
         ok: true,
         exportedAt: opened.manifest.exportedAt || '',
@@ -455,7 +516,7 @@ class Service {
     }
   }
 
-  async importApply(selected) {
+  async importApply(selected, opts) {
     const d = this.backupDeps;
     const opened = this.pendingImport;
     if (!d || !opened) return { ok: false, message: 'Choisis d\'abord une sauvegarde à importer.' };
@@ -463,7 +524,7 @@ class Service {
     if (!ids.length) return { ok: false, message: 'Coche au moins une partie à importer.' };
     try {
       const before = JSON.stringify(this.library);
-      const r = await backupCore.apply(opened, ids, { library: this.library, now: this.now() }, { fileExists: p => this.fileExists(p) });
+      const r = await backupCore.apply(opened, ids, { library: this.library, now: this.now(), launch: !!(opts && opts.launch === true) }, { fileExists: p => this.fileExists(p) });
       if (r.settingsPatch && Object.keys(r.settingsPatch).length) await this.saveSettings(r.settingsPatch);
       if (r.authFiles.length && d.authStore) {
         await d.authStore.write(r.authFiles);
@@ -507,6 +568,7 @@ class Service {
   }
 
   async _syncSteam() {
+    if (this.isOff('Steam')) return skippedOff();
     {
       const s = this.settings;
       const L = this.library;
@@ -574,7 +636,22 @@ class Service {
             : 'Jeux possédés : ' + e.message + ' (détails dans journal.txt). L\'import de ton fichier Playnite reste possible.');
         }
       }
-      if (!owned && !session.loggedIn && !(s.steamApiKey && apiId)) {
+      // 1.1.6 (demandé) : une seule connexion suffit. Sans connexion par page web ni clé, Aurelia (connecté pour les téléchargements) donne aussi la liste.
+      let viaAurelia = false;
+      if (!owned && this.platform === 'win32' && this.steamdl && this.steamdl.aurelia && this.steamdl.aurelia.ownedGames) {
+        try {
+          if ((await this.steamDlStatus()).loggedIn) {
+            viaAurelia = true;
+            owned = await this.steamdl.aurelia.ownedGames();
+            ownedBy = 'aurelia';
+            this.log('Steam : ' + owned.length + ' jeux possédés lus par Aurelia.');
+          }
+        } catch (e) {
+          this.log('Steam : liste des jeux par Aurelia illisible : ' + (e && e.message ? e.message : e) + (e && e.tail ? ' — ' + e.tail : ''));
+          warnings.push('Jeux possédés : Aurelia n\'a pas donné la liste cette fois (détails dans journal.txt).');
+        }
+      }
+      if (!owned && !viaAurelia && !session.loggedIn && !(s.steamApiKey && apiId)) {
         warnings.push('Pour voir aussi tes jeux Steam non installés, connecte-toi à Steam dans la page « Connexion ».');
       }
 
@@ -584,7 +661,7 @@ class Service {
 
       // Si on a pu lire le disque, tout ce qui n'est plus trouvé est considéré comme désinstallé.
       if (installed) {
-        for (const g of L.games) for (const src of g.sources) if (src.launcher === 'Steam') src.installed = false;
+        for (const g of L.games) for (const src of g.sources) if (src.launcher === 'Steam' && !src.manifestOnly) src.installed = false;   // manifestOnly : vérifié à part (1.1.2)
       }
 
       if (owned) {
@@ -607,7 +684,7 @@ class Service {
         const people = Object.assign({}, this.settings.steamPeople);
         let changed = false;
         for (const u of local.users || []) {
-          const nm = String(u.persona || u.account || '').trim();
+          const nm = String(u.persona || '').trim();   // le pseudo seulement, jamais le nom de compte
           if (/^\d{17}$/.test(String(u.steamId)) && nm && people[u.steamId] !== nm) { people[u.steamId] = nm; changed = true; }
         }
         if (changed) { this.settings.steamPeople = cleanSteamPeople(people); await this.settingsFile.save(); }
@@ -687,7 +764,15 @@ class Service {
               const r = lib.upsert(L, Object.assign({ title: info.name, launcher: 'Steam', externalId: id, installed: false, hours: st.hours, lastPlayed: st.lastPlayed || undefined }, steam.coverUrls(id)), now);
               if (r && r.created) { added++; localAdded++; }
             }
-          } catch (e) { this.log('Steam (local) : appinfo.vdf non lu (' + e.message + ').'); }
+          } catch (e) {
+            // 1.1.1 : fichier absent (dossier Steam déplacé ou disque débranché) : une seule ligne par dossier et par lancement d'Omni, pas une par synchronisation (16 fois en 3 jours).
+            this._appinfoLogged = this._appinfoLogged || new Set();
+            const key = String(steamDir) + '|' + String(e && e.code || e && e.message);
+            if (!this._appinfoLogged.has(key)) {
+              this._appinfoLogged.add(key);
+              this.log('Steam (local) : appinfo.vdf non lu (' + e.message + ')' + (e && e.code === 'ENOENT' ? ' : le dossier Steam indiqué n\'existe plus ou son disque est absent (Options › Comptes et boutiques › Réglages avancés de Steam)' : '') + '.');
+            }
+          }
         }
       }
       await this.persist();
@@ -711,7 +796,8 @@ class Service {
   async _steamFamilyShared({ owned, ownedBy, me, L, now }) {
     const token = owned && owned.webToken ? owned.webToken : '';
     if (!token) {
-      const why = ownedBy === 'api' ? 'avec une clé API, Steam ne donne pas la liste de la famille : connecte-toi à Steam dans la page « Connexion »' : 'jeton web indisponible cette fois';
+      const why = ownedBy === 'api' ? 'avec une clé API, Steam ne donne pas la liste de la famille : connecte-toi à Steam dans la page « Connexion »'
+        : ownedBy === 'aurelia' ? 'Aurelia ne donne pas la famille : connecte-toi aussi à Steam dans la page « Connexion »' : 'jeton web indisponible cette fois';
       this.log('Steam Famille : liste partagée non lue (' + why + ').');
       return { note: owned ? 'Steam Famille : liste complète indisponible (' + why + '), seuls les jeux installés sont reconnus' : '', count: 0, added: 0 };
     }
@@ -810,8 +896,10 @@ class Service {
         await this._step('itch.io', () => this._syncItch()),
         await this._step('EA, Ubisoft, Rockstar…', () => this._syncWeb(), { selfReport: true }),
         await this._step('Heroic, Lutris et Faugus (Linux)', () => this._syncLinuxLaunchers()),
+        ...(this.platform === 'win32' && this.heroicWin ? [await this._step('Heroic (Windows)', () => this._syncHeroicWindows())] : []),
         await this._step('Recherche sur les disques', () => this._syncDiskSearch())
       ];
+      try { await this._tidyGog(); } catch (e) { this.log('GOG (DLC) : ' + (e && e.message ? e.message : e)); }   // 1.1.5
       await this._verifyManualInstalls();
       await this._saveReport();
       if (results[0] && results[0].ok) this._queueAchievementRefresh();
@@ -840,6 +928,7 @@ class Service {
       const r = await this._step('Epic Games', () => this._syncEpic());
       await this._verifyManualInstalls();
       await this._saveReport();
+      if (r.skipped && this.isOff('Epic')) return r;
       if (r.skipped) return { ok: false, message: 'Aucun jeu Epic trouvé : ni launcher Epic sur ce PC, ni connexion à Epic.', warnings: r.warnings };
       return r;
     } finally {
@@ -848,6 +937,7 @@ class Service {
   }
 
   async _syncEpic() {
+    if (this.isOff('Epic')) return skippedOff();
     const warnings = [];
     if (!this.epic) return { ok: false, skipped: true, warnings };
     const L = this.library;
@@ -1040,9 +1130,11 @@ class Service {
     for (const [name, res] of Object.entries(r.launchers || {})) {
       if (!res || !res.ok) continue;
       const launcher = canonicalLauncher(name);
+      if (this.isOff(launcher)) continue;   // 1.1.3
       // Le dossier d'installation fait foi : ce qui n'y est plus n'est plus « installé ». Les sources ajoutées à la main
       // (sans identifiant) ne sont pas touchées.
-      for (const g of L.games) for (const src of g.sources) if (src.launcher === launcher && src.externalId && !src.installedManual) src.installed = false;
+      for (const g of L.games) for (const src of g.sources) if (src.launcher === launcher && src.externalId && !src.installedManual && !src.omniInstalled) src.installed = false;   // 1.0.1 : un jeu installé par Omni Gaming reste installé (son dossier est vérifié à part)
+      if (res.dlcIds && res.dlcIds.length) this._dropGogDlc(res.dlcIds);   // 1.1.5 : les DLC de GOG ne sont pas des jeux
       for (const g of res.games || []) {
         const inc = { title: g.title, launcher, externalId: g.externalId, installed: true, installPath: g.installPath, detectedBy: 'launcher-scan' };
         for (const f of ['launchUri', 'exe', 'args', 'watchExe']) if (g[f]) inc[f] = g[f];
@@ -1068,7 +1160,7 @@ class Service {
     }
     try {
       const st = await this.gog.gogdl.status();
-      const account = st.loggedIn ? ((this.gogCache && this.gogCache.account) || ('compte n° ' + st.userId)) : '';
+      const account = st.loggedIn ? ((this.gogCache && this.gogCache.account) || '') : '';
       this.gogCache = { loggedIn: st.loggedIn, account, at: Date.now() };
       return { ok: true, available: true, toolReady: true, loggedIn: st.loggedIn, account };
     } catch (e) {
@@ -1106,7 +1198,7 @@ class Service {
       this.log('Connexion GOG : gogdl a refusé le code (' + (e.code || 'erreur') + ').');
       return { ok: false, message: e.message };
     }
-    let account = 'compte n° ' + creds.userId;
+    let account = '';
     try {
       const name = await gogCore.fetchUserName(creds.accessToken, this.fetchImpl);
       if (name) account = name;
@@ -1153,6 +1245,7 @@ class Service {
   }
 
   async _syncGog() {
+    if (this.isOff('GOG')) return skippedOff();
     const warnings = [];
     if (!this.gog) return { ok: false, skipped: true, warnings };
     let st;
@@ -1174,6 +1267,9 @@ class Service {
     const L = this.library;
     const now = this.now();
     let added = 0;
+    const types = await this._gogTypes(owned.map(g => g.id));   // 1.1.5 : les DLC ne sont pas ajoutés comme des jeux
+    const dlc = owned.filter(g => types[g.id] === 'dlc').map(g => g.id);
+    if (dlc.length) { this._dropGogDlc(dlc); owned = owned.filter(g => types[g.id] !== 'dlc'); }
     for (const g of owned) {
       const r = lib.upsert(L, {
         title: g.title, launcher: 'GOG', externalId: g.id, installUri: 'goggalaxy://openGameView/' + g.id,
@@ -1184,6 +1280,72 @@ class Service {
     this.log('GOG : ' + owned.filter(g => g.acquiredAt).length + ' jeu(x) sur ' + owned.length + ' avec une date d\'ajout fournie par GOG.');
     await this.persist();
     return { ok: true, added, warnings, message: 'GOG : ' + plural(owned.length, 'jeu possédé', 'jeux possédés') + ' · ' + plural(added, 'nouveau jeu ajouté', 'nouveaux jeux ajoutés') + '.' };
+  }
+
+  // ---------- 1.1.5 : DLC de GOG et jeux sans fichier à lancer ----------
+
+  // Type de chaque produit GOG (« game », « dlc »…), gardé dans la bibliothèque : GOG n'est interrogé qu'une fois par numéro.
+  async _gogTypes(ids) {
+    const L = this.library;
+    if (!L.gogTypes || typeof L.gogTypes !== 'object') L.gogTypes = {};
+    const unknown = Array.from(new Set((ids || []).map(String))).filter(id => /^\d+$/.test(id) && !L.gogTypes[id]);
+    if (unknown.length && this.fetchImpl) Object.assign(L.gogTypes, await gogCore.fetchTypes(unknown, this.fetchImpl, this.log));
+    return L.gogTypes;
+  }
+
+  // Retire les DLC pris pour des jeux. Une fiche à laquelle tu as touché (favori, note, suivi, temps de jeu…) est gardée, seulement notée « non installée ».
+  _dropGogDlc(ids) {
+    const L = this.library;
+    const set = new Set((ids || []).map(String));
+    if (!set.size) return 0;
+    if (!L.gogTypes || typeof L.gogTypes !== 'object') L.gogTypes = {};
+    for (const id of set) L.gogTypes[id] = 'dlc';
+    let removed = 0;
+    for (const g of L.games.slice()) {
+      for (let i = g.sources.length - 1; i >= 0; i--) {
+        const s = g.sources[i];
+        if (s.launcher !== 'GOG' || !set.has(String(s.externalId)) || s.installedManual) continue;
+        const kept = g.favorite || g.notes || g.status || g.customCover || g.purchasedAt || g.lastLaunchedAt || Object.keys(g.user || {}).length || (Number(s.hours) || 0) > 0;
+        if (kept) { s.installed = false; continue; }
+        this.log('GOG : « ' + g.title + ' » est un DLC, pas un jeu : retiré de la bibliothèque.');
+        lib.removeSource(L, g.id, i);
+        removed++;
+      }
+    }
+    return removed;
+  }
+
+  // Après une synchronisation : les DLC qui restent sont retirés, et un jeu GOG installé sans fichier à lancer le retrouve dans son dossier.
+  async _tidyGog() {
+    if (this.isOff('GOG')) return false;
+    const ids = [];
+    for (const g of this.library.games) for (const s of g.sources) if (s.launcher === 'GOG' && s.externalId) ids.push(String(s.externalId));
+    let changed = 0;
+    if (ids.length) {
+      const types = await this._gogTypes(ids);
+      changed += this._dropGogDlc(ids.filter(id => types[id] === 'dlc'));
+    }
+    changed += await this._repairGogLaunch();
+    if (changed) await this.persist();
+    return changed > 0;
+  }
+
+  async _repairGogLaunch() {
+    const fsx = this.installFs || fsp;
+    let fixed = 0;
+    for (const g of this.library.games) for (const s of g.sources) {
+      if (s.launcher !== 'GOG' || !s.installed || s.exe || s.launchUri || s.installedManual || !s.installPath || !/^\d+$/.test(String(s.externalId || ''))) continue;
+      const P = String(s.installPath).startsWith('/') ? path.posix : path.win32;
+      let play = null;
+      try { play = gogCore.parseGameInfo(await fsx.readFile(P.join(s.installPath, 'goggame-' + s.externalId + '.info'), 'utf8'), s.installPath); } catch (e) { play = null; }
+      if (!play) continue;
+      if (this.platform === 'linux' && this.linuxRun && this.linuxRun.readdir) play.exe = await linuxrun.fixCase(s.installPath, play.exe, this.linuxRun.readdir);
+      s.exe = play.exe;
+      s.args = play.args || '';
+      fixed++;
+      this.log('GOG : fichier à lancer retrouvé pour « ' + g.title + ' ».');
+    }
+    return fixed;
   }
 
   // ---------- Amazon Games ----------
@@ -1337,6 +1499,7 @@ class Service {
     let added = 0;
     let any = false;
     for (const [name, acct] of Object.entries(this.webAccounts)) {
+      if (this.isOff(name)) continue;   // 1.1.3
       const st = await this.webStatus(name);
       if (!st.loggedIn) continue;
       let owned;
@@ -1379,6 +1542,7 @@ class Service {
   }
 
   async _syncAmazon() {
+    if (this.isOff('Amazon')) return skippedOff();
     const warnings = [];
     if (!this.amazon) return { ok: false, skipped: true, warnings };
     let st;
@@ -1414,7 +1578,7 @@ class Service {
   // réglages d'Omni Gaming, ne va jamais dans une adresse ni dans le journal, et n'est pas envoyée à l'interface.
   itchStatus() {
     const key = itchCore.cleanKey(this.settings.itchApiKey);
-    return { ok: true, available: true, loggedIn: !!key, account: key ? String(this.settings.itchAccount || '') : '' };
+    return { ok: true, available: true, loggedIn: !!key, account: '' };
   }
 
   async itchLogin(text) {
@@ -1428,10 +1592,10 @@ class Service {
         return { ok: false, message: e && e.message ? e.message : 'itch.io n\'a pas répondu.' };
       }
       this.settings.itchApiKey = r.key;
-      this.settings.itchAccount = r.account || '';
+      this.settings.itchAccount = '';   // 1.1.10 (audit S5) : le pseudo n'est pas écrit sur le disque
       await this.settingsFile.save();
       this.log('Connexion à itch.io : clé enregistrée' + (r.account ? ' (compte lu)' : '') + '.');
-      return { ok: true, account: r.account || '', message: 'Connecté à itch.io' + (r.account ? ' : ' + r.account : '') + '.' };
+      return { ok: true, account: r.account || '', message: 'Connecté à itch.io.' };
     } finally {
       this.itchBusy = false;
     }
@@ -1447,15 +1611,13 @@ class Service {
 
   // Bibliothèque (jeux possédés, avec la clé) + jeux installés par l'application itch (reçus dans ses dossiers). L'un peut exister sans l'autre.
   async _syncItch() {
+    if (this.isOff('itch.io')) return skippedOff();
     const warnings = [];
     const key = itchCore.cleanKey(this.settings.itchApiKey);
     let owned = null;
     if (key) {
       try {
         owned = (await itchCore.fetchOwned({ apiKey: key, fetchImpl: this.fetchImpl, sleep: this.sleep, log: this.log })).games;
-        if (!this.settings.itchAccount) {
-          try { const a = await itchCore.fetchAccount({ apiKey: key, fetchImpl: this.fetchImpl }); if (a) { this.settings.itchAccount = a; await this.settingsFile.save(); } } catch (e) { /* le nom est facultatif */ }
-        }
       } catch (e) {
         this.log('itch.io : bibliothèque illisible (' + (e && e.code ? e.code : 'erreur') + ') : ' + (e && e.message ? e.message : e));
         warnings.push(e && e.code === 'login' ? e.message : 'itch.io : ' + (e && e.message ? e.message : 'bibliothèque illisible') + ' (détails dans journal.txt).');
@@ -1905,10 +2067,12 @@ class Service {
     const L = this.library;
     const notInLibrary = [];
     const rescued = [];
+    if (res.dlcIds && res.dlcIds.length && !this.isOff('GOG') && this._dropGogDlc(res.dlcIds)) await this.persist();   // 1.1.5
     for (const h of res.hits) {
       const m = diskscan.matchHit(h, L);
       if (!m) { notInLibrary.push({ title: h.title, launcher: h.launcher, path: h.installPath }); continue; }
       const src = m.src;
+      if (this.isOff(src.launcher)) continue;   // 1.1.3
       if (src.installed) continue;   // déjà connu comme installé (par le launcher, ou à la main) : on ne change rien
       src.installed = true;
       if (!src.installPath) src.installPath = h.installPath;
@@ -1946,6 +2110,7 @@ class Service {
     for (const g of r.games || []) {
       const m = linuxgames.match(g, L);
       const where = g.via === 'heroic' ? 'Heroic' : g.via === 'faugus' ? 'Faugus' : 'Lutris';
+      if (m && this.isOff(m.src.launcher)) continue;   // 1.1.3
       if (!m) { notInLibrary.push({ title: g.title || g.appName || '?', launcher: where, path: g.installPath || '' }); continue; }
       const src = m.src;
       const link = linuxgames.launchLink(g);
@@ -1983,7 +2148,7 @@ class Service {
 
   // 0.40.3 : les jeux « installés à la main » dont le fichier a disparu repassent à « à installer » (et le journal le dit).
   async _verifyManualInstalls() {
-    let changed = 0;
+    let changed = await this._verifyOmniInstalls();   // 1.0.1 : jeux installés par Omni Gaming (GOG, Amazon)
     for (const g of this.library.games) for (const src of g.sources) {
       if (!src.installedManual) continue;
       let ok = false;
@@ -2223,6 +2388,14 @@ class Service {
       this.log('Succès Steam : l\'API avec le jeton de la session n\'a pas répondu -> ' + note + ' ; essai par la page de la communauté.');
       a.lastLogged = note;
     }
+    // 1.1.1 : « Required parameter 'key' is missing » = l'API des succès veut la clé API personnelle (que la personne n'a pas donnée) : le jeton de la session ne suffira jamais.
+    // Inutile de réessayer toutes les 30 minutes : une seule ligne dans le journal, puis une pause de 24 h (la page de la communauté donne les succès).
+    if (/'?key'? is missing|missing.{0,20}key/i.test(String(note))) {
+      a.pausedUntil = this.clock() + 24 * 3600 * 1000;
+      a.fails = 0;
+      this.log('Succès Steam : l\'API demande une clé API personnelle (Options › Comptes et boutiques › Réglages avancés de Steam) : sans elle, les succès sont lus par la page de la communauté ; l\'API ne sera pas réessayée avant 24 h.');
+      return;
+    }
     if (a.fails >= 3) {
       a.pausedUntil = this.clock() + 30 * 60 * 1000;
       a.fails = 0;
@@ -2389,7 +2562,7 @@ class Service {
       } catch (e) { say('Succès du jeu (API) avec le ' + label + ' : refusée -> ' + clean(e)); }
     }
     const keyNow = String(s.steamApiKey || '').trim();
-    if (!keyNow) say('Succès du jeu (API) avec ta clé API personnelle : pas de clé indiquée (Options › clé API Steam). C\'est la méthode officielle de Steam pour la liste détaillée des succès.');
+    if (!keyNow) say('Succès du jeu (API) avec ta clé API personnelle : pas de clé indiquée (Options › Comptes et boutiques › Réglages avancés de Steam). C\'est la méthode officielle de Steam pour la liste détaillée des succès.');
     else if (!/^[0-9A-Fa-f]{32}$/.test(keyNow)) say('Succès du jeu (API) avec ta clé API personnelle : la clé indiquée n\'a pas la bonne forme (32 caractères, lettres A-F et chiffres).');
     else {
       try {
@@ -2467,6 +2640,13 @@ class Service {
   // Combien de jeux Steam n'ont encore jamais eu leurs succès lus (pour le dire dans le journal : « il en reste »).
   _achievementBacklog() { return this._achievementCandidates().filter(c => c.prio === 5).length; }
 
+  // Sait-on de qui lire les succès ? (identifiant dans les Options, ou connexion Steam faite dans Omni)
+  async _achKnowsWho() {
+    if (/^\d{17}$/.test(String(this.settings.steamId || ''))) return true;
+    if (!this.steamSession) return false;
+    try { const st = await this.steamSession.status(); return !!(st && st.loggedIn && /^\d{17}$/.test(String(st.steamId))); } catch (e) { return false; }
+  }
+
   // Relit les succès Steam des jeux qui en ont besoin, un par un et doucement. Un seul passage à la fois ; au plus « limit » jeux par passage
   // (le reste vient aux synchronisations suivantes).
   refreshAchievements(opts) {
@@ -2483,6 +2663,12 @@ class Service {
       const waiting = list.length;
       list.splice(limit);
       if (!list.length) return res;
+      // 1.1.8 : sans connexion Steam ni identifiant, rien ne peut être lu : on n'essaie pas (avant : 5 échecs puis « Steam ne répond pas », à tort).
+      if (!(await this._achKnowsWho())) {
+        if (!this._achNoWhoSaid) { this._achNoWhoSaid = true; this.log('Succès Steam : relecture mise de côté : connecte-toi à Steam (page « Connexion ») ou indique ton identifiant Steam dans les Options.'); }
+        res.stopped = 'pas connecté à Steam';
+        return res;
+      }
       this.log('Succès Steam : ' + plural(list.length, 'jeu à relire', 'jeux à relire') + ' (heures ou dernière partie changées, ou jamais lus)' + (waiting > list.length ? ' ; ' + (waiting - list.length) + ' autre(s) aux prochaines synchronisations' : '') + '.');
       let fails = 0;
       for (const c of list) {
@@ -2537,23 +2723,22 @@ class Service {
   }
 
   // 1.1 (Linux) : « Installer » / « Mettre à jour » un jeu GOG, Epic ou Amazon = ouvrir Heroic (les launchers officiels n'existent pas sous Linux).
-  // Heroic propose lui-même d'installer le jeu quand il ne l'est pas (il faut être connecté à la boutique dans Heroic).
+  // 1.1.3 : Heroic est ouvert NORMALEMENT, sans lien « heroic://launch » (dans Heroic 2.22, la fenêtre d'installation ne s'affiche jamais après « Oui »).
+  // Le nom du jeu est rendu à l'interface, qui le copie pour la recherche de Heroic (il faut être connecté à la boutique dans Heroic).
   async _launchViaHeroic(g, src, mode) {
-    const link = mode === 'install' ? linuxapps.heroicLink(src) : '';
-    if (mode === 'install' && !link) return { ok: false, message: 'Je n\'ai pas l\'identifiant de « ' + g.title + ' » pour Heroic. Ouvre Heroic et cherche le jeu dans ta bibliothèque ' + src.launcher + '.' };
+    const verb = mode === 'update' ? 'lance sa mise à jour depuis sa fiche' : 'ouvre le jeu et clique sur « Installer »';
+    let message = 'Heroic s\'ouvre. Le nom « ' + g.title + ' » est copié : colle-le dans sa recherche (Ctrl + V) puis ' + verb + '.';
     try {
-      if (!(await this._runLinuxApp('heroic', link ? [link] : []))) {
-        if (!link) return { ok: false, message: 'Heroic est introuvable sur cet ordinateur. Installe-le (Flatpak ou paquet de ta distribution), puis reclique.' };
-        await this.openExternal(link);   // dernier recours : le système cherche lui-même le programme qui gère les liens « heroic:// »
-        this.log('Heroic : programme introuvable, lien envoyé au système (' + src.launcher + ').');
-        return { ok: true, message: 'Demande envoyée à Heroic. S\'il ne s\'ouvre pas, il n\'est pas installé : installe-le (Flatpak ou paquet de ta distribution), puis reclique.' };
+      if (!(await this._runLinuxApp('heroic', []))) {
+        await this.openExternal('heroic://ping');   // dernier recours : le système ouvre le programme qui gère les liens « heroic:// »
+        this.log('Heroic : programme introuvable, ouverture demandée au système (' + src.launcher + ').');
+        message = 'Demande envoyée à Heroic. Le nom « ' + g.title + ' » est copié. S\'il ne s\'ouvre pas, il n\'est pas installé : installe-le (Flatpak ou paquet de ta distribution), puis reclique.';
       }
     } catch (e) {
       return { ok: false, message: 'Heroic n\'a pas pu s\'ouvrir : ' + (e && e.message ? e.message : e) };
     }
-    return { ok: true, message: mode === 'update'
-      ? 'Heroic s\'ouvre : lance la mise à jour de « ' + g.title + ' » depuis sa fiche.'
-      : 'Heroic s\'ouvre : confirme l\'installation de « ' + g.title + ' » (connecte-toi à ' + src.launcher + ' dans Heroic si besoin).' };
+    if (mode === 'install') this._watchInstall(g, src);
+    return { ok: true, copy: g.title, message };
   }
 
   async launch(id, index, mode) {
@@ -2564,6 +2749,10 @@ class Service {
         && !(mode === 'install' && src.installed) && !(mode === 'update' && !src.installed)) {
       return this._launchViaHeroic(g, src, mode);
     }
+    // 1.1.2 : un jeu installé avec Heroic (Windows) se met à jour dans Heroic.
+    if (this.platform === 'win32' && mode === 'update' && src.detectedBy === 'heroic') {
+      return (await this.openHeroic([])) ? { ok: true, message: 'Heroic s\'ouvre : lance la mise à jour de « ' + g.title + ' » depuis sa fiche.' } : { ok: false, message: 'Heroic n\'est pas installé sur ce PC.' };
+    }
     const cmd = lib.launchCommand(src, mode);
     if (!cmd) {
       return { ok: false, message: mode === 'update'
@@ -2572,16 +2761,23 @@ class Service {
         ? 'L\'installation depuis l\'application n\'est pas encore disponible pour ' + src.launcher + '. Ouvre le launcher pour l\'installer.'
         : 'Je ne sais pas encore lancer ce jeu depuis ' + src.launcher + '. Indique son fichier .exe dans la fiche du jeu (« Modifier »).' };
     }
+    let firstProton = false;
     try {
-      if (cmd.type === 'uri') {
+      if (this.platform === 'linux' && this.linuxRun && mode !== 'install' && mode !== 'update' && linuxrun.needsRunner(cmd)) {
+        const r = await this._launchOnLinux(g, src, cmd);
+        if (!r.ok) return r;
+        firstProton = !!r.first;
+      } else if (cmd.type === 'uri') {
         const coldExe = mode === 'install' ? COLD_START[src.launcher] : '';
         const cold = !!coldExe && !!this.isProcessRunning && !(await this.isProcessRunning(coldExe).catch(() => true));
         if (cold) {
           await this._startColdLauncher(src.launcher);
           this._followUpUri(cmd.uri, coldExe, src.launcher);
+          this._watchInstall(g, src);
           return { ok: true, message: src.launcher + ' démarre : l\'installation lui sera demandée toute seule dès qu\'il est prêt (après sa « Recherche de mises à jour »). Si rien ne se passe, reclique sur « Installer ».' };
         }
-        await this.openExternal(cmd.uri);
+        // 1.1.2 : un lien Heroic est donné directement à Heroic (sous Windows, le lien n'est pas toujours enregistré auprès du système).
+        if (!(/^heroic:/.test(cmd.uri) && this.platform === 'win32' && await this.openHeroic([cmd.uri]))) await this.openExternal(cmd.uri);
       } else if (cmd.type === 'faugus') {
         const args = linuxapps.faugusArgs(cmd.gameid);
         if (!args.length) return { ok: false, message: 'L\'identifiant Faugus de ce jeu n\'est pas valide : ouvre Faugus Launcher pour le lancer.' };
@@ -2589,6 +2785,10 @@ class Service {
       } else if (cmd.type === 'legendary') {
         if (!this.epic || !this.epic.legendary || !this.epic.legendary.launch) return { ok: false, message: 'Le lancement par Legendary n\'est pas disponible ici.' };
         const r = await this.epic.legendary.launch(cmd.app);
+        if (!r.ok) return { ok: false, message: r.message };
+      } else if (cmd.type === 'nile') {
+        if (!this.amazon || !this.amazon.nile || !this.amazon.nile.launch) return { ok: false, message: 'Le lancement par Nile n\'est pas disponible ici.' };
+        const r = await this.amazon.nile.launch(cmd.app);
         if (!r.ok) return { ok: false, message: r.message };
       } else {
         if (!(await this.fileExists(cmd.exe))) return { ok: false, message: 'Fichier introuvable : ' + cmd.exe };
@@ -2605,8 +2805,12 @@ class Service {
       // « tracked » : la fin de la partie sera reconnue (programme ou dossier connus) ; sinon Omni ne se met pas au second plan (il ne saurait pas revenir).
       try { if (this.onLaunched) this.onLaunched(g, src, { tracked: this.trackEntries.has(g.id + '|' + src.launcher) }); } catch (e) { /* un souci d'affichage ne doit pas gêner le lancement */ }
     }
+    if (mode === 'install') this._watchInstall(g, src);   // 1.1.2 : la fiche passera à « installé » toute seule
+    // 1.1.4 (demandé) : Amazon Games n'a pas de lien vers la fiche : le nom du jeu est copié pour sa recherche.
+    if (mode === 'install' && src.launcher === 'Amazon') return { ok: true, copy: g.title, message: 'Amazon Games s\'ouvre et le nom « ' + g.title + ' » est copié : dans « Tous les jeux », colle-le dans la recherche (Ctrl + V), puis clique sur « Installer ».' };
     return { ok: true, message: mode === 'update' ? src.launcher + ' s\'ouvre : lance la mise à jour de « ' + g.title + ' » depuis ses téléchargements.'
       : mode === 'install' ? (src.launcher === 'EA' ? 'L\'application EA s\'ouvre : clique sur « ' + g.title + ' » dans ta bibliothèque, puis sur sa flèche de téléchargement.' : 'Installation demandée à ' + src.launcher + '.')
+      : firstProton ? '« ' + g.title + ' » est en cours de lancement. Au premier lancement, Proton est préparé : ça peut prendre quelques minutes.'
       : '« ' + g.title + ' » est en cours de lancement.' };
   }
 
@@ -2757,6 +2961,7 @@ class Service {
     const isSteam = src.launcher === 'Steam';
     let seconds = 0;
     let ran = false;   // le jeu a bien démarré (0.37 : pour un jeu Steam, ses succès sont relus peu après sa fermeture)
+    let played = 0;    // 1.1.3 : durée de la partie, pour les statistiques
     const flush = async () => {
       if (seconds < t.minSeconds) return false;
       const h = Math.round(((Number(isSteam ? src.localHours : src.hours) || 0) + seconds / 3600) * 100) / 100;
@@ -2780,7 +2985,7 @@ class Service {
       let polls = 0;
       while (misses < 2 && !entry.stop) {
         await this.sleep(t.pollMs);
-        if (await this._isRunning(target)) { misses = 0; seconds += t.pollMs / 1000; } else misses++;
+        if (await this._isRunning(target)) { misses = 0; seconds += t.pollMs / 1000; played += t.pollMs / 1000; } else misses++;
         if (++polls % t.flushEvery === 0) await flush();
       }
       await flush();
@@ -2789,6 +2994,7 @@ class Service {
         // Si « le jeu est fermé » a été demandé puis le jeu relancé, la clé appartient déjà à la nouvelle partie : on n'y touche pas.
         if (this.trackEntries.get(key) === entry) { this.tracking.delete(key); this.trackEntries.delete(key); this._clearRunning(g); }
         this.trackJobs.delete(job);
+        if (ran && this.onSession) { try { this.onSession({ title: g.title, launcher: src.launcher, minutes: played / 60 }); } catch (e) { /* facultatif */ } }
         if (ran && isSteam) this._scheduleAchievementsAfterGame(g.id);
       });
     this.trackJobs.add(job);
@@ -2819,11 +3025,12 @@ class Service {
 
   // ---------- Place nécessaire avant d'installer ----------
 
-  async requiredSpace(gameId, index) {
+  // 1.0.2 : « precise » (fenêtre Installer) : pour Steam, la taille exacte est demandée à Aurelia (une requête réseau) quand il est connecté.
+  async requiredSpace(gameId, index, precise) {
     const g = this.library.games.find(x => x.id === gameId);
     const src = g && g.sources[index];
     if (!src) return { ok: false, bytes: 0 };
-    if (src.launcher === 'Steam' && /^\d+$/.test(src.externalId || '')) return this._steamRequiredSpace(src.externalId);
+    if (src.launcher === 'Steam' && /^\d+$/.test(src.externalId || '')) return this._steamRequiredSpace(src.externalId, !!precise && src.origin !== 'family');
     if (src.launcher === 'Epic' && src.externalId && this.epic && this.epic.legendary && this.epic.legendary.installSize) {
       const key = 'epic:' + src.externalId;
       if (this.sizeCache.has(key)) return this.sizeCache.get(key);
@@ -2841,6 +3048,10 @@ class Service {
         return { ok: false, bytes: 0 };
       }
     }
+    if (src.launcher === 'GOG' && this.platform === 'win32' && /^\d+$/.test(src.externalId || '')) {   // 1.0.1 : taille lue par gogdl (rien n'est téléchargé)
+      const r = await this._gogRequiredSpace(src);
+      if (r.ok) return r;
+    }
     // 0.37 : un jeu d'un autre launcher (GOG, Amazon…) dont la fiche Steam est connue (trouvée par le titre, ou donnée à la main) : l'espace demandé par l'éditeur
     // sur Steam vaut aussi pour sa copie.
     const sid = this.steamAppIdOf(g);
@@ -2848,7 +3059,21 @@ class Service {
     return { ok: false, bytes: 0 };
   }
 
-  async _steamRequiredSpace(appid) {
+  async _steamRequiredSpace(appid, precise) {
+    if (precise && this.platform === 'win32' && this.steamdl && this.steamdl.aurelia && this.steamdl.aurelia.sizeOf) {
+      const k2 = 'aurelia:' + appid;
+      if (this.sizeCache.has(k2)) return this.sizeCache.get(k2);
+      try {
+        if (await this.steamdl.toolReady() && (await this.steamDlStatus()).loggedIn) {
+          const r = await this.steamdl.aurelia.sizeOf(appid);
+          if (r && r.installBytes) {
+            const out = { ok: true, bytes: r.installBytes, downloadBytes: r.downloadBytes || 0, kind: 'aurelia' };
+            this.sizeCache.set(k2, out);
+            return out;
+          }
+        }
+      } catch (e) { this.log('Place nécessaire (Steam ' + appid + ', Aurelia) illisible : ' + (e && e.message ? e.message : e)); }
+    }
     const key = 'steam:' + appid;
     if (this.sizeCache.has(key)) return this.sizeCache.get(key);
     let r;
@@ -2906,13 +3131,15 @@ class Service {
       it.etaSeconds = speed > 0 && it.bytesTotal > it.bytesDone ? Math.round((it.bytesTotal - it.bytesDone) / speed) : null;
       it.gameId = g ? g.id : '';
     }
-    for (const k of Array.from(this.dlPrev.keys())) if (!seen.has(k)) this.dlPrev.delete(k);
+    const gone = Array.from(this.dlPrev.keys()).filter(k => !seen.has(k));
+    for (const k of gone) this.dlPrev.delete(k);
     items.sort((a, b) => (a.state === 'running' ? 0 : 1) - (b.state === 'running' ? 0 : 1) || a.name.localeCompare(b.name));
     const next = { items, at: new Date(now).toISOString() };
     const changed = JSON.stringify(next.items) !== JSON.stringify(this.steamDl.items);
     this.steamDl = next;
     if (changed) this.emit('steamdl', next);
     if (this.pendingUninstalls.size) await this._checkSteamUninstalls();
+    if (gone.length) await this._steamDownloadsDone(gone);   // 1.1.2 : téléchargement fini : la fiche passe à « installé »
     return next;
   }
 
@@ -2946,11 +3173,12 @@ class Service {
 
   // ---------- Désinstaller ----------
 
-  async uninstall(gameId, index) {
+  async uninstall(gameId, index, kind) {
     const g = this.library.games.find(x => x.id === gameId);
     const src = g && g.sources[index];
     if (!src) return { ok: false, message: 'Jeu introuvable.' };
     if (!src.installed) return { ok: false, message: 'Ce jeu n\'est pas installé.' };
+    if (kind === 'uninstaller' || kind === 'trash' || kind === 'aurelia') return this._uninstallConfirmed(g, src, kind);   // 1.1.3 : sans le launcher
     if (src.launcher === 'Steam' && /^\d+$/.test(src.externalId || '')) {
       try {
         await this.openExternal('steam://uninstall/' + src.externalId);
@@ -2960,6 +3188,13 @@ class Service {
       this.pendingUninstalls.set(src.externalId, this.clock());
       return { ok: true, message: 'Steam s\'ouvre pour désinstaller « ' + g.title + ' ». La bibliothèque se met à jour toute seule ensuite.' };
     }
+    // 1.1.2 : installé avec Heroic : c'est Heroic qui désinstalle (le launcher officiel ne le connaît pas).
+    if (src.detectedBy === 'heroic') {
+      let open = false;
+      try { open = this.platform === 'linux' ? await this._runLinuxApp('heroic', []) : await this.openHeroic([]); } catch (e) { open = false; }
+      return open ? { ok: true, message: 'Heroic s\'ouvre : désinstalle « ' + g.title + ' » depuis sa fiche dans Heroic.' } : { ok: false, message: 'Ce jeu a été installé avec Heroic : ouvre Heroic pour le désinstaller.' };
+    }
+    if (src.omniInstalled && src.launcher !== 'Epic') return this._uninstallOmni(g, src);   // 1.0.1 : GOG, Amazon installés par Omni Gaming
     if (src.launcher === 'Epic' && src.legendaryApp) {
       if (!this.epic || !this.epic.legendary || !this.epic.legendary.uninstall) return { ok: false, message: 'La désinstallation n\'est pas disponible ici.' };
       try {
@@ -3016,6 +3251,22 @@ class Service {
 
   // ---------- Import CSV (Playnite, GOG Galaxy via exports, tableur...) ----------
 
+  // 1.1.3 : jeux lus dans un autre logiciel (Heroic, GOG Galaxy) : ils sont ajoutés ou rattachés, rien n'est retiré.
+  async importGames(list, from) {
+    let added = 0, merged = 0;
+    const now = this.now();
+    for (const g of list || []) {
+      const inc = { title: g.title, launcher: g.launcher, externalId: g.externalId || '' };
+      if (g.exe) { inc.exe = g.exe; inc.installed = this.fileExists ? !!(await this.fileExists(g.exe)) : false; }
+      if (canonicalLauncher(g.launcher) === 'Steam' && inc.externalId) Object.assign(inc, steam.coverUrls(inc.externalId));
+      const r = lib.upsert(this.library, inc, now);
+      if (!r) continue;
+      if (r.created) added++; else merged++;
+    }
+    await this.persist();
+    return { ok: true, added, merged, message: from + ' : ' + plural(added, 'jeu ajouté', 'jeux ajoutés') + ', ' + plural(merged, 'rattaché à un jeu existant', 'rattachés à des jeux existants') + '.' };
+  }
+
   csvPreview(text, fileName) {
     const r = csv.readAny(text);
     if (r.error === 'html') return { ok: false, message: 'Les fichiers HTML ne peuvent pas être lus (c\'est une page, pas une liste). Utilise plutôt l\'export JSON ou CSV.' };
@@ -3065,5 +3316,16 @@ class Service {
     };
   }
 }
+
+// 1.0.1 (test) : installation intégrée Epic / GOG / Amazon (voir core/service-install.js).
+Object.assign(Service.prototype, require('./service-install').methods);
+Object.assign(Service.prototype, require('./service-heroic').methods);    // 1.1.2 : Heroic sous Windows
+Object.assign(Service.prototype, require('./service-steam').methods);
+Object.assign(Service.prototype, require('./service-watch').methods);   // 1.1.2 : mise à jour toute seule après une installation
+Object.assign(Service.prototype, require('./shortcut').methods);        // 1.1.2 : raccourci d'un jeu sur le Bureau
+Object.assign(Service.prototype, require('./service-uninstall').methods);   // 1.1.3 : désinstaller sans le launcher
+Object.assign(Service.prototype, require('./service-dlc').methods);         // 1.1.3 : DLC possédés / non possédés
+Object.assign(Service.prototype, require('./service-sync').methods);        // 1.1.3 : réglages partagés par un dossier
+Object.assign(Service.prototype, require('./service-detect').methods);      // 1.1.3 : recherche automatique ou manuelle, par launcher
 
 module.exports = { Service, THEMES, CONSOLE_THEME_IDS, DEFAULT_SETTINGS, cleanThemeExtras, validTheme, validConsoleTheme, cleanSteamPeople };

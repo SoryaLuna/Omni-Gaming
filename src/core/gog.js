@@ -6,6 +6,7 @@ const { acquiredFrom } = require('./acquired');
 const path = require('path');
 const fsp = require('fs/promises');
 const { defaultExec, lastLines, lastJson } = require('./exec');
+const dlrun = require('./dlrun');
 
 // Adresse de connexion et de fin : celles du client GOG Galaxy (identifiant public du client).
 const LOGIN_URL = 'https://auth.gog.com/auth?client_id=46899977096215655&redirect_uri=https%3A%2F%2Fembed.gog.com%2Fon_login_success%3Forigin%3Dclient&response_type=code&layout=client2';
@@ -93,7 +94,141 @@ function createGogdl(opts) {
     return { ok: true };
   }
 
-  return { auth, credentials, status, logout };
+  // Taille et langues avant l'installation (rien n'est téléchargé). null si gogdl ne répond pas comme prévu.
+  async function info(id, appLang) {
+    if (!GAME_ID_RE.test(String(id || ''))) { const e = new Error('Numéro de jeu GOG invalide.'); e.code = 'invalid'; throw e; }
+    const r = await run(['info', String(id), '--platform', 'windows', '--skip-dlcs'], 120000);
+    const j = r.code === 0 ? lastJson(r.stdout) : undefined;
+    if (!j || typeof j !== 'object') return null;
+    const first = parseInfo(j, '');
+    const lang = pickLang(first.languages, appLang);
+    return Object.assign(parseInfo(j, lang), { lang });
+  }
+
+  // Installation dans <base>/<dossier du jeu>. Retourne tout de suite { done, cancel } (voir core/dlrun.js).
+  async function startInstall(id, basePath, appLang, onProgress, extra) {
+    if (!GAME_ID_RE.test(String(id || ''))) { const e = new Error('Numéro de jeu GOG invalide.'); e.code = 'invalid'; throw e; }
+    const base = String(basePath || '');
+    if (!base || base.startsWith('-') || !(path.isAbsolute(base) || path.win32.isAbsolute(base))) { const e = new Error('Dossier d\'installation invalide.'); e.code = 'invalid'; throw e; }
+    const tool = await resolveTool();
+    if (!tool || !tool.ok) { const e = new Error('gogdl n\'est pas installé.'); e.code = 'notool'; throw e; }
+    await fs.mkdir(path.dirname(authFile), { recursive: true });
+    const x = extra || {};
+    const lang = x.lang && LANG_RE.test(x.lang) ? x.lang : '';
+    // 1.1.3 : « update » et « repair » prennent le dossier du jeu lui-même (basePath) ; « download » ajoute son propre sous-dossier.
+    const command = x.mode === 'update' || x.mode === 'repair' ? x.mode : 'download';
+    // 1.1.4 : « dlcApps » = les seuls DLC choisis (numéros de produit) ; sans liste, tous les DLC possédés ou aucun.
+    const picked = Array.isArray(x.dlcApps) ? x.dlcApps.filter(v => /^\d{1,20}$/.test(String(v))) : null;
+    const args = ['--auth-config-path', authFile, command, String(id), '--platform', 'windows', '--path', base,
+      x.dlc && !(picked && !picked.length) ? '--with-dlcs' : '--skip-dlcs'];
+    if (x.dlc && picked && picked.length) args.push('--dlcs', picked.join(','));
+    if (lang) args.push('--lang', lang);
+    if (x.workers > 0) args.push('--max-workers', String(Math.min(16, Math.round(x.workers))));
+    const env = Object.assign({}, baseEnv, { PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' });
+    return dlrun.runDownload({ file: tool.path, args, env, spawn: o.spawn, parseLine: dlrun.parseGogProgress, onProgress, log, label: 'gogdl download', platform: o.platform });
+  }
+
+  return { auth, credentials, status, logout, info, startInstall };
+}
+
+// ---------- Installation (1.0.1, test) ----------
+
+const GAME_ID_RE = /^\d{1,20}$/;
+const LANG_RE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,4})?$/;
+
+// Réponse de « gogdl info » : { size: { '*': { download_size, disk_size }, 'fr-FR': {…} }, folder_name, languages: [...], buildId, … }.
+// Lecture tolérante : ce qui manque donne 0 / '' / [].
+function parseInfo(json, lang) {
+  const j = json && typeof json === 'object' ? json : {};
+  const sizes = j.size && typeof j.size === 'object' ? j.size : {};
+  const pick = (sizes[lang] && typeof sizes[lang] === 'object' ? sizes[lang] : null)
+    || (sizes['*'] && typeof sizes['*'] === 'object' ? sizes['*'] : null)
+    || Object.values(sizes).find(v => v && typeof v === 'object') || {};
+  const num = v => (Number(v) > 0 ? Math.round(Number(v)) : 0);
+  const folder = typeof j.folder_name === 'string' ? j.folder_name.trim() : '';
+  const langs = (Array.isArray(j.languages) ? j.languages : []).map(x => String(x == null ? '' : x).trim()).filter(x => LANG_RE.test(x));
+  return {
+    installBytes: num(pick.disk_size), downloadBytes: num(pick.download_size), languages: langs,
+    folderName: folder && !/[\\/]|^\.\.?$/.test(folder) ? folder : '',
+    ...(/^\d{1,24}$/.test(String(j.buildId || '')) ? { buildId: String(j.buildId) } : {})
+  };
+}
+
+// Langue du jeu : celle de l'application si le jeu la propose, sinon l'anglais, sinon la première. '' = ne rien demander (gogdl prend alors en-US).
+function pickLang(languages, appLang) {
+  const list = (languages || []).filter(x => LANG_RE.test(x));
+  const want = String(appLang || '').toLowerCase().slice(0, 2);
+  const exact = list.find(x => x.toLowerCase() === want);
+  const same = list.find(x => x.toLowerCase().slice(0, 2) === want);
+  return exact || same || list.find(x => x.toLowerCase() === 'en-us') || list.find(x => x.toLowerCase().startsWith('en')) || list[0] || '';
+}
+
+// goggame-<id>.info : le fichier que GOG range dans chaque jeu (tâches de lancement). Retourne { exe, args, workDir } ou null.
+// L'exécutable reste obligatoirement dans le dossier du jeu.
+function parseGameInfo(text, installDir) {
+  let j;
+  try { j = JSON.parse(String(text || '').replace(/^\uFEFF/, '')); } catch (e) { return null; }
+  const tasks = Array.isArray(j && j.playTasks) ? j.playTasks : [];
+  const files = tasks.filter(t => t && typeof t.path === 'string' && t.path && (!t.type || /^FileTask$/i.test(t.type)));
+  const t = files.find(x => x.isPrimary) || files.find(x => /^game$/i.test(x.category || '')) || files[0];
+  if (!t) return null;
+  // 1.1.3 : sous Linux, le dossier est un chemin « / » : le fichier de GOG (écrit pour Windows) est converti.
+  const posix = String(installDir).startsWith('/');
+  const P = posix ? path.posix : path.win32;
+  const conv = s => posix ? String(s).replace(/\\/g, '/') : String(s).replace(/\//g, '\\');
+  const root = P.resolve(installDir);
+  const low = s => posix ? s : s.toLowerCase();
+  const inside = p => low(p + P.sep).startsWith(low(root).replace(/[\\/]+$/, '') + P.sep);
+  const exe = P.resolve(root, conv(t.path));
+  if (/^[A-Za-z]:/.test(t.path) && posix) return null;
+  if (!inside(exe)) return null;
+  const wd = t.workingDir ? P.resolve(root, conv(t.workingDir)) : '';
+  return { exe, args: typeof t.arguments === 'string' ? t.arguments.trim() : '', workDir: wd && inside(wd) ? wd : '' };
+}
+
+// 1.1.5 : un DLC n'est pas un jeu. Dans son fichier goggame-<id>.info, « rootGameId » désigne le jeu de base.
+function isDlcInfo(info) {
+  let j = info;
+  if (typeof j === 'string') { try { j = JSON.parse(j.replace(/^\uFEFF/, '')); } catch (e) { return false; } }
+  return !!(j && typeof j === 'object' && j.rootGameId && j.gameId && String(j.rootGameId) !== String(j.gameId));
+}
+
+// 1.1.5 : « game », « dlc » ou « pack » pour des numéros de produits GOG (adresse publique, sans compte). Ce qui n'est pas lisible manque dans la réponse.
+async function fetchTypes(ids, fetchImpl, log) {
+  const out = {};
+  const list = (ids || []).map(String).filter(x => /^\d+$/.test(x));
+  if (!fetchImpl) return out;
+  for (let i = 0; i < list.length && i < 5000; i += 50) {
+    const part = list.slice(i, i + 50);
+    try {
+      const res = await fetchImpl('https://api.gog.com/products?ids=' + part.join(','), { headers: { 'User-Agent': 'OmniGaming' } });
+      if (!res || !(res.status === undefined ? res.ok : res.status < 300)) continue;
+      const j = await res.json();
+      const found = Array.isArray(j) ? j : (j && Array.isArray(j.products) ? j.products : null);
+      if (!found) continue;
+      for (const p of found) if (p && p.id != null && typeof p.game_type === 'string') out[String(p.id)] = p.game_type.toLowerCase();
+      for (const id of part) if (!out[id]) out[id] = 'unknown';   // réponse lue, produit absent : inutile de redemander
+    } catch (e) {
+      if (log) log('GOG : type des produits illisible : ' + (e && e.message ? e.message : e));
+      break;
+    }
+  }
+  return out;
+}
+
+// Dossier du jeu après le téléchargement : <base>/<folder_name> ; à défaut, le sous-dossier qui contient goggame-<id>.info.
+async function findInstallDir(base, id, folderName, fs) {
+  const fsx = fs || fsp;
+  const has = async (dir) => { try { await fsx.access(path.join(dir, 'goggame-' + id + '.info')); return true; } catch (e) { return false; } };
+  if (folderName) {
+    const d = path.join(base, folderName);
+    try { const st = await fsx.stat(d); if (st.isDirectory()) return d; } catch (e) { /* on cherche autrement */ }
+  }
+  if (await has(base)) return base;
+  let names = [];
+  try { names = await fsx.readdir(base); } catch (e) { return ''; }
+  for (const n of names) { const d = path.join(base, n); if (await has(d)) return d; }
+  return '';
 }
 
 // ---------- Liste des jeux possédés ----------
@@ -176,7 +311,7 @@ function dedupe(list) {
   return list.filter(g => (seen.has(g.id) ? false : seen.add(g.id)));
 }
 
-module.exports = { LOGIN_URL, codeFromUrl, codeFromText, createGogdl, parseFilteredProducts, fetchOwned, httpsImage, CODE_RE };
+module.exports = { isDlcInfo, fetchTypes, LOGIN_URL, codeFromUrl, codeFromText, createGogdl, parseFilteredProducts, fetchOwned, httpsImage, CODE_RE, parseInfo, pickLang, parseGameInfo, findInstallDir };
 
 // Nom du compte (facultatif) : GET /userData.json.
 async function fetchUserName(accessToken, fetchImpl) {

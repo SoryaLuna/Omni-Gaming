@@ -101,7 +101,7 @@
   function blankFilter() {
     return {
       query: '', launcher: 'Tous', launchers: [], dupOnly: false, familyOnly: false, installedOnly: false, favOnly: false, recentOnly: false, softwareOnly: false,
-      genres: [], tags: [], tagMode: 'any', categories: [], userCats: [], hours: [], studios: [], sort: 'played'
+      genres: [], tags: [], tagMode: 'any', categories: [], userCats: [], statuses: [], hours: [], studios: [], sort: 'played'
     };
   }
 
@@ -150,7 +150,7 @@
   // Même liste que le programme : un test vérifie qu'elles restent identiques.
   const UPDATE_LAUNCHERS = ['Steam', 'Epic', 'GOG', 'Amazon', 'EA', 'Ubisoft', 'Battle.net', 'Xbox'];
   function canUpdate(src) {
-    return !!src && !!src.installed && UPDATE_LAUNCHERS.indexOf(src.launcher) >= 0 && !(src.launcher === 'Epic' && src.legendaryApp);
+    return !!src && !!src.installed && UPDATE_LAUNCHERS.indexOf(src.launcher) >= 0 && !(src.launcher === 'Epic' && src.legendaryApp) && !src.omniInstalled;   // 1.0.1 : un jeu installé par Omni Gaming n'a pas de launcher à ouvrir
   }
   // Index de la première source dont on peut ouvrir le launcher pour mettre à jour ; -1 sinon.
   function updateIndex(g) {
@@ -222,6 +222,7 @@
     if (f.categories.length && !categoriesOf(g).some(x => f.categories.includes(x))) return false;
     if (f.userCats && f.userCats.length && !(g.userCats || []).some(x => f.userCats.includes(x))) return false;   // « Mes catégories » (voir plus bas)
     if (f.hours.length && !f.hours.includes(bucket(gameHours(g)))) return false;
+    if (f.statuses && f.statuses.length && !f.statuses.includes(g.status || '')) return false;   // 1.1.3 : suivi
     const q = fold(f.query).trim();
     if (q) {
       const hay = fold(g.title) + ' ' + launchers.map(fold).join(' ');
@@ -253,7 +254,7 @@
   }
 
   function activeCount(f) {
-    return f.genres.length + f.tags.length + f.categories.length + (f.userCats ? f.userCats.length : 0) + f.hours.length + (f.studios ? f.studios.length : 0) +
+    return f.genres.length + f.tags.length + f.categories.length + (f.userCats ? f.userCats.length : 0) + (f.statuses ? f.statuses.length : 0) + f.hours.length + (f.studios ? f.studios.length : 0) +
       (f.dupOnly ? 1 : 0) + (f.familyOnly ? 1 : 0) + (f.installedOnly ? 1 : 0) + (f.favOnly ? 1 : 0) + (f.recentOnly ? 1 : 0) + (f.softwareOnly ? 1 : 0) + (f.launcher !== 'Tous' ? 1 : 0) + (f.launchers ? f.launchers.length : 0);
   }
 

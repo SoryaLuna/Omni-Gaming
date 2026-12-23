@@ -33,10 +33,10 @@
   }
 
   const SETS = {
-    xbox:        { ok: 'A', back: 'B', x: 'X', y: 'Y', lt: 'LT·RT', lbrb: 'LB·RB', menu: '≡', rs: 'Stick D' },
-    playstation: { ok: '✕', back: '○', x: '□', y: '△', lt: 'L2·R2', lbrb: 'L1·R1', menu: 'Options', rs: 'Stick D' },
+    xbox:        { ok: 'A', back: 'B', x: 'X', y: 'Y', lt: 'LT·RT', lbrb: 'LB·RB', menu: '≡', rs: 'Stick D', r3: 'R3' },
+    playstation: { ok: '✕', back: '○', x: '□', y: '△', lt: 'L2·R2', lbrb: 'L1·R1', menu: 'Options', rs: 'Stick D', r3: 'R3' },
     // Disposition Nintendo : le bouton du bas s'appelle B, celui de droite A, celui de gauche Y, celui du haut X.
-    nintendo:    { ok: 'B', back: 'A', x: 'Y', y: 'X', lt: 'ZL·ZR', lbrb: 'L·R', menu: '+', rs: 'Stick D' }
+    nintendo:    { ok: 'B', back: 'A', x: 'Y', y: 'X', lt: 'ZL·ZR', lbrb: 'L·R', menu: '+', rs: 'Stick D', r3: 'R3' }
   };
 
   // 0.40 : couleurs des boutons de face, comme sur les vraies manettes (A vert, B rouge, X bleu, Y jaune chez Xbox ; ✕ bleu, ○ rouge, □ rose, △ vert chez PlayStation).
@@ -75,7 +75,7 @@
     }
     if (key === 'lbrb' || key === 'lt') return { kind: 'pair', parts: text.split('·'), text };
     if (key === 'menu') return { kind: 'menu', style: fam === 'nintendo' ? 'plus' : 'lines', text: fam === 'playstation' ? 'Options' : 'Menu' };
-    if (key === 'rs') return { kind: 'stick', text };
+    if (key === 'rs' || key === 'r3') return { kind: 'stick', text };
     return { kind: 'text', text };
   }
 

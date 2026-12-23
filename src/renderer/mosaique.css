@@ -385,9 +385,14 @@ html:not(.console) .md-row:focus-visible{outline:2px solid var(--accent);outline
 .md-hero[data-bg="hero"] .pill.ok,.md-hero[data-bg="cover"] .pill.ok{color:#4ADE80}
 /* Jouer / Installer, favori, catégories, « … », repères */
 .md-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+/* 1.1.4 (demandé) : suivi en un clic dans la vue Panorama */
+.md-track{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.md-track-k{color:var(--muted);font-weight:700;font-size:13px}
+.md-track .status-chips{display:flex;flex-wrap:wrap;gap:8px}
+.md-track .chip{height:32px;padding:0 12px}
 .md-play{height:48px;min-width:190px;padding:0 28px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
 .md-play:hover,.md-play:focus-visible{filter:brightness(1.1)}
-.md-play.none{background:var(--surface2);color:var(--muted);cursor:not-allowed;filter:none;font-weight:600;font-size:14px}
+.md-play.none{background:var(--surface2);color:var(--muted);cursor:pointer;filter:none;font-weight:600;font-size:14px}
 .md-fiche{height:48px;padding:0 20px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent-text);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;white-space:nowrap}
 .md-fiche:hover,.md-fiche:focus-visible{background:var(--accent-soft)}
 .md-ico{width:48px;height:48px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
@@ -442,8 +447,7 @@ html:not(.console) .opts-panel .page-cols.opts.n1,html:not(.console) .opts-panel
 html:not(.console) .opts-panel .page-cols.opts.n1>.page-col>*,html:not(.console) .opts-panel .page-cols.opts.n2>.page-col>*,html:not(.console) .opts-panel .page-cols.opts.n3>.page-col>*{margin-bottom:0}
 html:not(.console) .opts-panel .page-cols.opts.n1{max-width:620px}
 html:not(.console) .opts-panel .page-cols.opts.n2{max-width:1260px}
-html:not(.console) #main.page-opts>.page-head .sub{display:none}
-html:not(.console) #main.page-opts>.page-head{margin-bottom:10px}
+html:not(.console) #main.page-opts .page-head .sub{display:none}
 html:not(.console) #main.page-opts .opts-top{margin-bottom:14px}
 .opts-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:0 0 18px}
 .opts-top .opts-tabs{margin:0}
@@ -526,3 +530,24 @@ html:not(.console) .opts-panel .page-cols.opts.three>.page-col{display:flex;flex
 html:not(.console) .opts-panel .page-cols.opts.three>.page-col>*{margin:0}
 @media (max-width:1300px){html:not(.console) .opts-panel .page-cols.opts.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){html:not(.console) .opts-panel .page-cols.opts.three{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- 1.1.9 (demandé) : Options au bureau, menu à gauche et une seule colonne ---- */
+html:not(.console) #main.page-opts>.opts-layout{width:100%;max-width:1120px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+html:not(.console) .opts-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;align-items:start}
+/* Le bloc de gauche (titre, recherche, menu) ne bouge pas : il colle exactement là où il commence (barre du haut + marge de la page). */
+html:not(.console) body #main.page-opts{--opts-pt:clamp(18px,3vh,32px);padding-top:var(--opts-pt)}
+html:not(.console) .opts-side{position:sticky;top:calc(var(--hdr) + var(--opts-pt));display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - var(--hdr) - var(--opts-pt) - 56px);overflow-y:auto;padding:0 2px 2px}
+html:not(.console) .opts-side .page-head{flex:none;margin:0 0 4px}
+html:not(.console) .opts-side .opts-search{flex:none;max-width:none;min-width:0}
+html:not(.console) .opts-side .opts-tabs{display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;width:auto;margin:0;padding:0;border:0;background:transparent}
+html:not(.console) .opts-side .opts-tab{display:flex;align-items:center;gap:12px;width:100%;text-align:left;white-space:normal;padding:10px 14px}
+html:not(.console) .opts-side .opts-tab svg{flex:none}
+html:not(.console) .opts-searching .opts-side .opts-tabs{opacity:.55}
+html:not(.console) .opts-main{min-width:0}
+html:not(.console) .opts-panel .page-cols.opts.one{display:block;column-width:auto;max-width:none}
+html:not(.console) .opts-panel .page-cols.opts.one>.page-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+html:not(.console) .opts-panel .page-cols.opts.one>.page-col>*{margin:0}
+html:not(.console) .opts-main .opts-panel:not([hidden])~.opts-panel:not([hidden]){margin-top:14px}
+html:not(.console) .opts-main #sys-box{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+html:not(.console) .opts-main .opts-panel#opts-panel-systeme>*+*{margin-top:14px}
+@media (max-width:860px){html:not(.console) .opts-layout{grid-template-columns:minmax(0,1fr)}html:not(.console) .opts-side{position:static;max-height:none}html:not(.console) .opts-side .opts-tabs{flex-direction:row;flex-wrap:wrap}html:not(.console) .opts-side .opts-tab{width:auto}}

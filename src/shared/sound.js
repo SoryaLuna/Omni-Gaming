@@ -3,7 +3,11 @@
   else root.LudoSound = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  // Sons du mode console, fabriqués par le navigateur (Web Audio) : aucun fichier audio, rien à télécharger, rien à copier.
+  // Sons du mode console (Web Audio). Rien à télécharger.
+  //
+  // 1.1.2 : le pack « ps5 » joue les sons enregistrés de shared/sons-ps5.js (option « samples »), avec des sons propres au bord de liste,
+  // à l'ouverture et à la fermeture d'un panneau et au lancement d'un jeu. La synthèse ci-dessous reste le secours.
+  // 1.1.4 (demandé) : le pack « xbox » joue de la même façon les sons « Orbite » de shared/sons-orbite.js (option « samplesXbox »).
   //
   // 1.0 : deux « packs » de sons de navigation (réglage « Sons du mode console ») :
   //  - « ps5 »  : léger et aérien. Une goutte de verre très brève pour se déplacer, deux cloches de verre à la validation, un espace vaste et clair (réverbération) ;
@@ -20,6 +24,15 @@
   const LEVEL_IDS = Object.keys(LEVEL_VOLUME);
   const DEFAULT_VOLUME = 55;
   const NAV = { move: 'move', tab: 'switch', ok: 'confirm', back: 'back' };   // son de l'interface → événement du pack
+  // 1.1.2 : sons qui n'existent qu'en version enregistrée (pack « ps5 ») : bord de liste, ouverture et fermeture d'un panneau, lancement d'un jeu.
+  const EXTRA = { edge: 'edge', open: 'open', close: 'close', launch: 'launch' };
+  // Événement → fichier(s) enregistré(s). Plusieurs variantes : l'une d'elles est prise au hasard.
+  const SAMPLE_FILES = {
+    up: ['navigation_haut_1', 'navigation_haut_2'], down: ['navigation_bas_1', 'navigation_bas_2'], left: ['navigation_gauche'], right: ['navigation_droite'],
+    confirm: ['valider'], back: ['retour'], switch: ['onglet'], edge: ['bord_de_liste'], open: ['ouvrir_panneau'], close: ['fermer_panneau'], launch: ['lancer_jeu']
+  };
+  const SAMPLE_GAIN = 0.9;
+  const SAMPLE_LATE_MS = 300;   // un son décodé trop tard n'est plus joué
 
   // Signature du changement de mode : deux courtes montées ou descentes de hauteur. f = fréquence de départ (Hz), to = arrivée, at = décalage (s), d = durée (s), g = force (0 à 1).
   const TRANSITION = {
@@ -28,7 +41,7 @@
   };
 
   // Anti-rafale : une manette qui répète une direction ne doit pas faire crépiter.
-  const MIN_GAP_MS = { move: 35, tab: 60, ok: 60, back: 60, enter: 200, leave: 200 };
+  const MIN_GAP_MS = { move: 35, tab: 60, ok: 60, back: 60, enter: 200, leave: 200, edge: 300, open: 80, close: 80, launch: 800 };
   const MAX_MOVES = 3;
 
   function normalizePack(v) { return PACKS.includes(v) ? v : DEFAULT_PACK; }
@@ -65,7 +78,8 @@
   }
 
   // opts : { AudioContext (le constructeur du navigateur), getVolume: () => 0..100, getPack: () => 'ps5' | 'xbox',
-  //          getLevel?: () => 'off' | 'low' | 'medium' | 'high' (ancien réglage, utilisé seulement si getVolume manque), now?: () => ms }
+  //          getLevel?: () => 'off' | 'low' | 'medium' | 'high' (ancien réglage, utilisé seulement si getVolume manque), now?: () => ms,
+  //          samples?: { nom_de_fichier: 'OGG en base64' } (sons enregistrés du pack « ps5 »), samplesXbox?: idem pour le style « xbox » (1.1.4 : « Orbite ») }
   function create(opts) {
     const o = opts || {};
     const now = o.now || (() => Date.now());
@@ -76,6 +90,9 @@
     let noise = null;
     let lastMoveAt = 0;
     const active = [];         // déplacements en cours (polyphonie limitée)
+    const sets = { ps5: o.samples || null, xbox: o.samplesXbox || null };   // 1.1.4 : un jeu de sons enregistrés par style
+    const buffers = {};        // « style/fichier » → AudioBuffer, promesse de décodage, ou null (illisible)
+    const decodedAll = {};
 
     function context() {
       if (ctx) return ctx;
@@ -146,6 +163,46 @@
       src.connect(f); f.connect(g); g.connect(dest);
       src.start(p.t, Math.random() * 0.8, p.dur + 0.02);
       src.onended = () => { try { src.disconnect(); f.disconnect(); g.disconnect(); } catch (e) { /* déjà détaché */ } };
+    }
+
+    // ---------- Sons enregistrés ----------
+    const sampleFiles = (p, event) => (SAMPLE_FILES[event] || []).filter(f => sets[p] && sets[p][f]);
+    function decode(c, p, file) {
+      const key = p + '/' + file;
+      if (buffers[key] !== undefined) return buffers[key];
+      buffers[key] = null;
+      try {
+        const bin = atob(sets[p][file]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const job = c.decodeAudioData(bytes.buffer);
+        if (job && typeof job.then === 'function') buffers[key] = job.then(buf => (buffers[key] = buf || null), () => (buffers[key] = null));
+      } catch (e) { buffers[key] = null; }
+      return buffers[key];
+    }
+    function canSample(c, p) { return !!sets[p] && typeof c.decodeAudioData === 'function' && typeof c.createBufferSource === 'function'; }
+    function startSample(c, dest, buf) {
+      const src = c.createBufferSource();
+      const g = c.createGain();
+      g.gain.value = SAMPLE_GAIN;
+      src.buffer = buf;
+      src.connect(g); g.connect(dest);
+      src.start(0);
+      src.onended = () => { try { src.disconnect(); g.disconnect(); } catch (e) { /* déjà détaché */ } };
+    }
+    // Joue l'événement avec un son enregistré. Retourne la durée (s), ou 0 quand il n'y en a pas (la synthèse prend alors le relais).
+    function playSample(c, dest, p, event) {
+      if (!canSample(c, p)) return 0;
+      const files = sampleFiles(p, event);
+      if (!files.length) return 0;
+      if (!decodedAll[p]) { decodedAll[p] = true; for (const f of Object.keys(sets[p])) decode(c, p, f); }   // tout est décodé au premier son
+      const file = files[files.length > 1 ? Math.floor(Math.random() * files.length) : 0];
+      const b = decode(c, p, file);
+      if (!b) return 0;
+      if (typeof b.then !== 'function') { startSample(c, dest, b); return b.duration || 1.2; }
+      const asked = now();
+      b.then(buf => { if (buf && now() - asked < SAMPLE_LATE_MS) { try { startSample(c, dest, buf); } catch (e) { /* tant pis */ } } });
+      return 1.6;
     }
 
     // ---------- Les deux packs ----------
@@ -241,12 +298,12 @@
       return net;
     }
 
-    // Sons de navigation : retourne la durée de la queue (s).
+    // Sons de navigation : retourne false quand il n'y a rien à jouer.
     function playNav(c, name, extra) {
       const p = pack();
       const n = network(c, p);
       setParam(n.master.gain, volumeGain(volume()), c.currentTime || 0, 0.015);
-      const type = NAV[name];
+      const type = NAV[name] || EXTRA[name];
       const dir = extra && Number(extra.dir) > 0 ? 1 : extra && Number(extra.dir) < 0 ? -1 : 0;
       const t0 = (c.currentTime || 0) + 0.005;
       const tms = now();
@@ -264,14 +321,22 @@
       const post = typeof c.createStereoPanner === 'function' ? c.createStereoPanner() : c.createGain();
       if (post.pan) post.pan.value = type === 'move' ? dir * 0.12 : 0;
       ev.connect(post); post.connect(n.dry);
-      const rv = n.reverbs[p];
       let send = null;
-      if (rv) {
-        send = c.createGain();
-        send.gain.value = type === 'confirm' || type === 'switch' ? 1 : type === 'move' ? 0.55 : 0.8;
-        post.connect(send); send.connect(rv.input);
+      let tail = 0;
+      if (sets[p]) {
+        const key = extra && SAMPLE_FILES[extra.key] && /^(up|down|left|right)$/.test(extra.key) ? extra.key : dir < 0 ? 'left' : 'right';
+        tail = playSample(c, ev, p, type === 'move' ? key : type);   // la réverbération est déjà dans le fichier
       }
-      const tail = (p === 'ps5' ? synthPs5 : synthXbox)(c, ev, t0, type, 1, dir, rapid);
+      if (!tail) {
+        if (EXTRA[name]) { try { ev.disconnect(); post.disconnect(); } catch (e) { /* déjà détaché */ } return false; }
+        const rv = n.reverbs[p];
+        if (rv) {
+          send = c.createGain();
+          send.gain.value = type === 'confirm' || type === 'switch' ? 1 : type === 'move' ? 0.55 : 0.8;
+          post.connect(send); send.connect(rv.input);
+        }
+        tail = (p === 'ps5' ? synthPs5 : synthXbox)(c, ev, t0, type, 1, dir, rapid);
+      }
       const rec = { kind: type, ev, dead: false };
       active.push(rec);
       const timer = setTimeout(() => {
@@ -280,6 +345,7 @@
         if (i >= 0) active.splice(i, 1);
       }, (tail + 0.3) * 1000);
       if (timer && typeof timer.unref === 'function') timer.unref();
+      return true;
     }
 
     // Sons simples du changement de mode.
@@ -302,10 +368,13 @@
       }
     }
 
-    // Retourne true si un son a été lancé. « extra » : { dir } = -1 (gauche, haut), +1 (droite, bas), pour la nuance de hauteur et le léger panoramique.
+    // Retourne true si un son a été lancé. « extra » : { dir } = -1 (gauche, haut), +1 (droite, bas), pour la nuance de hauteur et le léger panoramique ;
+    // { key } = 'up' | 'down' | 'left' | 'right' pour le son enregistré du déplacement. Les sons « edge », « open », « close » et « launch »
+    // n'existent qu'avec le pack « ps5 » enregistré : ailleurs, play() retourne false et l'appelant garde son son habituel.
     function play(name, extra) {
       if (broken) return false;
-      if (!NAV[name] && !TRANSITION[name]) return false;
+      if (!NAV[name] && !TRANSITION[name] && !EXTRA[name]) return false;
+      if (EXTRA[name] && !sampleFiles(pack(), name).length) return false;
       const vol = volume();
       if (!vol) return false;
       const t = now();
@@ -317,8 +386,9 @@
           const r = c.resume();
           if (r && typeof r.catch === 'function') r.catch(() => { /* pas de périphérique audio */ });
         }
-        if (TRANSITION[name]) playTransition(c, name, vol); else playNav(c, name, extra);
+        if (TRANSITION[name]) playTransition(c, name, vol); else if (!playNav(c, name, extra)) return false;
         lastAt[name] = t;
+        if (name === 'launch') lastAt.ok = t;   // le bouton « Jouer » ne fait pas entendre en plus le son de validation
         return true;
       } catch (e) {
         return false;   // un son raté ne doit jamais gêner la navigation
@@ -328,5 +398,5 @@
     return { play };
   }
 
-  return { PACKS, DEFAULT_PACK, DEFAULT_VOLUME, LEVEL_VOLUME, LEVEL_IDS, TRANSITION, NAV, normalizePack, normalizeLevel, cleanVolume, volumeToLevel, volumeGain, transitionGain, create };
+  return { PACKS, DEFAULT_PACK, DEFAULT_VOLUME, LEVEL_VOLUME, LEVEL_IDS, TRANSITION, NAV, EXTRA, SAMPLE_FILES, normalizePack, normalizeLevel, cleanVolume, volumeToLevel, volumeGain, transitionGain, create };
 });

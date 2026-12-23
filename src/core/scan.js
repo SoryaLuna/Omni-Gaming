@@ -169,7 +169,8 @@ function parseGogGames(dumps) {
       if (!/^\d+$/.test(id) || out.has(id)) continue;
       const p = trimSlashes(val(sub.values, 'path'));
       if (!p) continue;
-      out.set(id, { id, title: val(sub.values, 'gameName'), installPath: p });
+      const dependsOn = String(val(sub.values, 'dependsOn') || '').trim();   // 1.1.5 : présent pour un DLC
+      out.set(id, Object.assign({ id, title: val(sub.values, 'gameName'), installPath: p }, dependsOn ? { dependsOn } : {}));
     }
   }
   return Array.from(out.values());
@@ -182,7 +183,8 @@ function parseGogInfo(text) {
   if (!j || typeof j !== 'object') return null;
   const tasks = asArray(j.playTasks).filter(t => t && (!t.type || /file/i.test(t.type)) && t.path);
   const main = tasks.find(t => t.isPrimary) || tasks[0] || null;
-  return { name: typeof j.name === 'string' ? j.name.trim() : '', exe: main ? String(main.path) : '', args: main && main.arguments ? String(main.arguments) : '' };
+  const dlc = !!(j.rootGameId && j.gameId && String(j.rootGameId) !== String(j.gameId));   // 1.1.5
+  return Object.assign({ name: typeof j.name === 'string' ? j.name.trim() : '', exe: main ? String(main.path) : '', args: main && main.arguments ? String(main.arguments) : '' }, dlc ? { dlc: true } : {});
 }
 
 // ---------- Ubisoft Connect ----------
@@ -375,9 +377,12 @@ async function scanWindows(deps) {
     if (galaxyExe && !(await exists(galaxyExe))) galaxyExe = '';
     const found = parseGogGames(rd.gog);
     let missing = 0;
+    const dlcIds = [];
     for (const g of found) {
+      if (g.dependsOn) { dlcIds.push(g.id); continue; }   // 1.1.5 : un DLC n'est pas un jeu
       if (!(await exists(g.installPath))) { missing++; continue; }
       const info = parseGogInfo(await readText(join(g.installPath, 'goggame-' + g.id + '.info')));
+      if (info && info.dlc) { dlcIds.push(g.id); continue; }
       const title = g.title || (info && info.name) || '';
       if (!title) continue;
       const game = { launcher: 'GOG', externalId: g.id, title, installed: true, installPath: g.installPath };
@@ -390,7 +395,7 @@ async function scanWindows(deps) {
       }
       games.push(game);
     }
-    out.launchers.GOG = { ok: true, games, launcherFound: !!galaxyExe };
+    out.launchers.GOG = { ok: true, games, launcherFound: !!galaxyExe, dlcIds };
     note('GOG', games.length + ' jeu(x) installé(s)' + (missing ? ', ' + missing + ' entrée(s) du registre sans dossier ignorée(s)' : '') + (galaxyExe ? ', GOG Galaxy trouvé' : ', GOG Galaxy introuvable (lancement direct de l\'exécutable)') + '.');
   }
 

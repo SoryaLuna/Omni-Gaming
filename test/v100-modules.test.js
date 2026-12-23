@@ -34,8 +34,8 @@ test('accueil : première installation = affiché ; la 0.40.3 qui passe à la 1.
 
 test('accueil : état abîmé ou valeurs absurdes = valeurs sûres ; rien d\'autre que étape, mode, comptes, fin n\'est accepté', () => {
   const c = onb.clean({ v: 'x', startedIn: 5, startedFor: -3, step: 99, mode: 'pirate', accounts: 'oui', extra: { a: 1 } });
-  assert.deepEqual(c, { v: 0, startedIn: '', startedFor: 0, step: onb.LAST_STEP, mode: 'desktop', accounts: null });
-  assert.deepEqual(onb.clean(null), { v: 0, startedIn: '', startedFor: 0, step: 0, mode: 'desktop', accounts: null });
+  assert.deepEqual(c, { v: 0, startedIn: '', startedFor: 0, testSeen: '', step: onb.LAST_STEP, mode: 'desktop', accounts: null });
+  assert.deepEqual(onb.clean(null), { v: 0, startedIn: '', startedFor: 0, testSeen: '', step: 0, mode: 'desktop', accounts: null });
   const s = onb.apply(onb.prepare(undefined, '1.0.0'), { step: -5, mode: 'x', accounts: 'x', done: 'oui', v: 99, startedIn: 'z', evil: true }, '1.0.0');
   assert.equal(s.step, 0); assert.equal(s.v, 0); assert.equal(s.mode, 'desktop'); assert.equal(s.accounts, null); assert.equal(s.startedIn, '1.0.0');
   assert.ok(!('evil' in s));

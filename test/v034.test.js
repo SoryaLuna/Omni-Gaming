@@ -307,7 +307,7 @@ test('0.34 : la zone de notification est branchée dans main.js, le réglage dan
   assert.ok(/win\.on\('close', e => \{ trayMode\.onWindowClose\(e\); \}\)/.test(main));
   assert.ok(/win\.on\('session-end', \(\) => trayMode\.markQuitting\(\)\)/.test(main), 'arrêt de Windows : rien n\'est retenu');
   assert.ok(/app\.on\('before-quit', \(event\) => \{\s*trayMode\.markQuitting\(\)/.test(main), 'Quitter : la croix ne retient plus la fenêtre');
-  assert.ok(/trayMode\.destroyTray\(\)/.test(main) && /app\.on\('second-instance', \(_event, argv\) => \{\s*trayMode\.showMainWindow\(\)/.test(main));
+  assert.ok(/trayMode\.destroyTray\(\)/.test(main) && /app\.on\('second-instance', \(_event, argv\) => \{[\s\S]{0,300}?trayMode\.showMainWindow\(\)/.test(main));   // 1.1.2 : un raccourci de jeu passe avant, sans montrer la fenêtre
   assert.ok(/trayMode\.onSettingsSaved\(p\)/.test(main));
   const svc = read('src/core/service.js');
   assert.ok(/closeToTray: true/.test(svc) && /typeof p\.closeToTray === 'boolean'/.test(svc) && /typeof p\.trayHintShown === 'boolean'/.test(svc));

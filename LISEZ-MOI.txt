@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 1.1.0
+﻿﻿OMNI GAMING – version 1.2.0
 ===========================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -7,8 +7,272 @@ une recherche, des filtres en temps réel, la détection des doublons.
 Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
 désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
-(Steam…) de le faire, comme si tu cliquais toi-même dans Steam.
+(Steam…) de le faire, comme si tu cliquais toi-même dans Steam. Exception (1.1.1,
+Windows) : les jeux Epic, GOG et Amazon que tu installes depuis Omni Gaming se
+lancent directement (Legendary, Nile, ou le fichier du jeu). Les jeux Steam, même
+téléchargés par Omni (1.1.1), se lancent toujours par Steam. Un jeu installé
+par Heroic se lance par Heroic.
 
+
+NOUVEAUTÉS DE LA 1.2.0
+----------------------
+- Installer les jeux Epic, GOG, Amazon et Steam depuis Omni (Windows), avec la page
+  « Téléchargements » : pause, reprise, ordre, mises à jour, désinstallation.
+- Steam : pour télécharger, QR code, ou mot de passe tapé dans Omni, donné à Aurelia
+  puis oublié (ni enregistré, ni noté dans le journal).
+- La « Roue des choix » est intégrée, avec un mode booster à 10 cartes.
+- Page « Pour toi » : notifications, jeux offerts, liste de souhaits Steam,
+  statistiques, captures et amis. Fiche d'un jeu : DLC et suivi.
+- Mode console : curseur à la manette, sons façon PS5 ou Xbox, écran de veille,
+  boutons échangeables.
+- Options du mode bureau rangées par rubriques, à gauche.
+- Sauvegardes : un programme de jeu n'est repris qu'avec ton accord. Le nom du site
+  est écrit en haut des fenêtres de connexion. F12 ne fait plus rien.
+- Linux : installation directe des jeux Epic, GOG et Amazon (Proton ou Wine).
+- L'écran de bienvenue revient une fois pour tout le monde.
+
+NOUVEAUTÉS DE LA 1.1.10 (version de test)
+-----------------------------------------
+- Sauvegardes : à l'import, Omni montre les programmes qu'une sauvegarde veut changer
+  et ne les change que si tu coches « Appliquer aussi ces changements ».
+- La synchronisation par dossier ne change plus jamais le programme d'un jeu.
+- Fenêtres de connexion et de paiement : le nom du site est écrit en haut. Vérifie-le.
+- F12 et Ctrl+Maj+I n'ouvrent plus les outils de diagnostic.
+- Vie privée : le pseudo itch.io n'est plus écrit, et journal.txt masque ton nom
+  d'utilisateur.
+- Petite fenêtre : « Console » et « ? » ne sortent plus de l'écran.
+- Boutique sans Internet : un message au milieu avec « Réessayer ».
+
+NOUVEAUTÉS DE LA 1.1.9 (version de test)
+----------------------------------------
+- Windows : au démarrage, le .exe retire les vieux raccourcis des versions de test
+  (souvent nommés « Electron ») qui remplaçaient le logo d'Omni par une page blanche
+  dans la barre des tâches. S'il est épinglé, il est réparé au lieu d'être retiré.
+- Si l'icône reste blanche, redémarre le PC.
+- Paramètres du mode bureau rangés : un menu à gauche dans Options, une seule colonne,
+  moins de texte. Nouvelles rubriques « Mes jeux », « Comptes et boutiques »,
+  « Manette et clavier », « Sauvegardes et données » et « Mises à jour et PC ».
+  Le mode console ne change pas.
+
+NOUVEAUTÉS DE LA 1.1.8 (version de test)
+----------------------------------------
+- Roue des choix en mode console : c'est maintenant le même écran qu'en mode bureau,
+  utilisable à la manette. « + » crée une roue, la corbeille la supprime, X lance le
+  tournoi, Y coupe le son, LB et RB changent de roue. L'aide est écrite en bas.
+- Manette PS5 (DualSense) : le pavé tactile sert de souris dans la roue, et la
+  manette est aussi reconnue sans fil (Bluetooth). En Bluetooth, si un jeu ne la voit
+  plus après ça, éteins-la puis rallume-la.
+- Windows (.exe) : le logo d'Omni dans la barre des tâches. Refais le .exe avec
+  Creer-exe.bat, réinstalle, détache l'ancienne icône épinglée puis épingle la
+  nouvelle.
+- Page Social en mode console : boutons un peu plus petits.
+- journal.txt : moins de fausses erreurs (mise à jour d'un .exe fait à la main,
+  succès Steam quand on n'est pas connecté à Steam).
+
+NOUVEAUTÉS DE LA 1.1.7 (version de test)
+----------------------------------------
+- Roue des choix à la manette : le cadre de sélection reste visible même après un
+  clic de souris (la croix et le joystick semblaient ne rien faire).
+- Le clavier à l'écran se parcourt rangée par rangée. En mode console, « Changer de
+  roue » fonctionne et propose « Nouvelle roue ».
+- Windows : nouveau correctif de l'icône dans la barre des tâches. Détache l'ancienne
+  icône épinglée, lance Demarrer.bat, puis épingle la nouvelle. Au premier lancement,
+  Omni range son raccourci « Omni Gaming (zip) » dans le menu Démarrer.
+- Messages : avec le pop-up activé, une page Discord, Element ou Chat Steam déjà
+  ouverte ne se ferme plus. Ouvre-la une fois après avoir lancé Omni.
+- Page Social : les réglages ne se dessinent plus les uns sur les autres.
+
+NOUVEAUTÉS DE LA 1.1.6 (version de test)
+----------------------------------------
+- Steam : la connexion des téléchargements (cases « Nom de compte » et « Mot de passe »
+  dans la page « Connexion ») suffit aussi pour voir tes jeux possédés. La « Connexion à
+  Steam » par la page de Steam reste utile pour la Steam Famille et les succès.
+- Roue des choix en mode console : dans la liste, A modifie, X supprime, Y règle le
+  poids, B ou gauche revient à la roue. La liste est plus grande.
+- Clavier à l'écran réparé : il passe devant les petites fenêtres de la roue, et ton
+  vrai clavier écrit aussi dedans.
+- Windows : le logo d'Omni (et non celui d'Electron) dans la barre des tâches.
+
+
+NOUVEAUTÉS DE LA 1.1.5 (version de test)
+----------------------------------------
+- Steam : dans la page « Connexion » (bloc « Télécharger les jeux Steam »), tape ton
+  nom de compte et ton mot de passe, puis le code Steam Guard quand il arrive. Le mot
+  de passe est donné à Aurelia puis oublié : ni enregistré, ni noté dans le journal.
+  Le QR code et l'installation d'Aurelia (erreur « EPERM ») sont réparés.
+- Steam : une connexion réussie n'est plus annoncée comme échouée.
+- Plus aucun identifiant de compte n'est affiché à l'écran.
+- GOG : les DLC ne sont plus affichés comme des jeux (retirés à la prochaine
+  synchronisation), et un jeu installé retrouve son programme (« Lancement non
+  configuré »).
+- Roue des choix : l'image à partager reprend ton style, tu choisis les cartes aux
+  flèches ou à la croix de la manette, liste sur le côté en mode console.
+- Mode console : L1 / R1 changent de page dans la Boutique et le Social.
+- Version de test : dis-moi ce qui ne va pas (le fichier journal.txt aide).
+
+
+NOUVEAUTÉS DE LA 1.1.4 (version de test)
+----------------------------------------
+- Roue des choix : « Booster », un paquet de 10 cartes qu'on déchire ; la
+  dernière carte désigne le gagnant, avec les mêmes chances que sur la roue.
+- « Pour toi » est dans le menu : jeux offerts (Epic et GOG, petite fenêtre quand
+  il y en a de nouveaux) et liste de souhaits avec images, triée par réduction,
+  prix ou nom. La Boutique a un bouton « Jeux offerts ».
+- Installer et désinstaller : « Installer via Omni » pour Steam ; les jeux
+  désinstallés ailleurs ne restent plus « installés ».
+- « Tout supprimer » (Options > Données) : tu coches ce que tu gardes, copié dans
+  le dossier « Omni Gaming données » du Bureau, puis Omni se désinstalle. Tes
+  jeux installés ne sont pas touchés.
+- Bureau : plus de bouton « Filtres », image du jeu sur les raccourcis (recrée
+  les anciens), suivi en un clic en Panorama.
+- Mode console : sons « Orbite » avec les thèmes Xbox ; navigation des Options
+  corrigée.
+- Version de test : dis-moi ce qui ne va pas (le fichier journal.txt aide).
+
+
+NOUVEAUTÉS DE LA 1.1.3 (version de test)
+----------------------------------------
+Mot d'ordre : corriger ce que tu as remarqué et ajouter la liste d'idées. Aucun
+jeu n'est touché.
+
+Ce que tu avais demandé
+- Thèmes : ils s'appliquent tout de suite, au bureau et en mode console.
+- Roue des choix : le gagnant s'affiche sous la roue, l'image à partager suit
+  le style et les couleurs de ta roue, et tu peux « Importer » en mode console.
+- Mode console : le curseur à la manette marche aussi dans Boutique et Social
+  (enfonce le stick droit ; stick droit pour défiler). Nouvelle icône de
+  téléchargement. Le message de la roue ne cache plus les boutons.
+- Bureau : le bouton « Filtres » est à gauche de « Toutes les plateformes ».
+- Désinstaller un jeu : même sans son launcher, Omni ouvre le désinstalleur du
+  jeu ou met son dossier à la Corbeille, après confirmation (Windows). Essaie
+  d'abord sur un petit jeu.
+- Omni lui-même : Options > Données > « Remise à zéro et désinstallation ».
+  Tes jeux, leurs sauvegardes et tes roues ne sont jamais supprimés.
+- Jeux Epic : « Via Epic Games Launcher » est proposé.
+- Heroic : son lien d'installation n'ouvre pas la fenêtre d'installation. Omni
+  ouvre donc Heroic et copie le nom du jeu : colle-le dans la recherche de
+  Heroic (Ctrl + V), ouvre le jeu et clique sur « Installer ».
+- Journal : bouton « Effacer le journal » (pages Aide et Système) ; chaque jour
+  commence par sa date en toutes lettres.
+
+Téléchargements et fiche des jeux
+- Pause, reprise (même après une extinction du PC ou une coupure d'Internet),
+  « Passer en premier », « Télécharger doucement », notification à la fin.
+- Jeux installés par Omni : mises à jour et « Vérifier les fichiers » ; DLC au
+  choix (Epic, GOG) et langue (GOG).
+- Liste des DLC Steam, Epic et GOG, possédés ou non, même si le jeu n'est pas
+  installé.
+- « Mon suivi » (À jouer, En cours, Terminé, Abandonné), ta propre jaquette,
+  les actualités du jeu et sa compatibilité Linux.
+
+Pour toi (la cloche à côté du « + » ; en mode console, la carte « Activité »)
+- Notifications, jeux offerts par Epic, liste de souhaits avec les prix Steam,
+  statistiques de jeu, captures d'écran.
+- Onglet « Amis » : tes amis Steam en ligne (il faut ta clé API Steam et une
+  liste d'amis publique).
+
+Importer, exporter, partager
+- Import depuis Heroic et GOG Galaxy (Playnite par fichier), export CSV ou JSON.
+- « Ajouter à Steam », raccourci dans le menu Démarrer, lien omni://.
+- Partage des réglages entre deux PC par un dossier de ton choix, sans serveur.
+
+Réglages
+- Recherche des jeux automatique ou manuelle, une case par launcher (accueil et
+  Options > Outils). Décocher met les jeux de côté sans les perdre et
+  déconnecte le compte, après confirmation.
+- Options > Données > « Chercher les anciens dossiers » recopie les anciennes
+  données dans le nouveau dossier ; l'ancien est gardé.
+- Options > Accessibilité : échange les boutons de la manette et choisis tes
+  raccourcis clavier.
+- « À quoi jouer ? » : un « Choix rapide » (temps, envie, nombre de joueurs).
+- Options > Outils > « Versions précédentes » : si une mise à jour pose
+  problème, réinstalle la version d'avant par-dessus. Rien ne se fait tout seul.
+
+Aussi
+- Linux : Omni télécharge lui-même les jeux Epic, GOG et Amazon et les lance
+  avec Proton (umu-launcher) ou Wine.
+- Social : un petit pop-up quand un message arrive (Discord, Element, chat
+  Steam), avec ou sans aperçu. Le chat Steam peut « Rester ouvert ».
+- Outils : « Bloquer les mises à jour » pour Legendary, gogdl, Nile et Aurelia.
+- Pas encore essayé sur du vrai matériel : dis-moi ce qui ne va pas, le fichier
+  journal.txt aide beaucoup.
+
+
+NOUVEAUTÉS DE LA 1.1.2 (version de test)
+----------------------------------------
+Mot d'ordre : la Roue des choix, un mode console plus pratique, et des
+corrections. Aucun jeu n'est touché.
+- Roue des choix : dans « À quoi jouer ? », clique sur « Roue des choix ».
+  Au bureau tu crées et modifies tes roues ; en mode console tu en choisis une
+  et tu tournes à la manette (A tourne, B revient, X soirée, Y style). Tes
+  fichiers vont dans Documents > Omni > Roue Des choix.
+- Jeux installés : après un téléchargement ou une installation, le jeu passe à
+  « installé » tout seul, sans « Synchroniser ».
+- Choix de la méthode (Windows) : quand plusieurs façons d'installer sont
+  possibles, une fenêtre te demande laquelle (Directement dans Omni, Via Heroic,
+  Via Steam ou Via Aurelia).
+- Raccourci sur le Bureau : sur la fiche d'un jeu installé, ou en cochant la
+  case au moment de l'installer.
+- Mode console : cinq sections en haut ; curseur à la manette (enfonce le stick
+  droit) ; nouveaux sons de style PS5 ; écran de veille avec le satellite qui
+  tourne ; bouton « Forcer la fermeture » sur l'accueil.
+- Écrans : ils sont montrés dans le menu du bas. Avec « Écran principal », les
+  jeux se lancent sur le même écran qu'Omni. « Remettre l'écran principal
+  d'avant » revient en arrière.
+- Le bureau et la console ont chacun leur thème. Au départ, la console reprend
+  celui du bureau.
+- Aussi : synchronisation après chaque partie, « Économie d'énergie » dans
+  Options > Général, invitations « Jouer » du chat Steam, appels Discord
+  silencieux plus coupés, page Aide à jour.
+- Pas encore essayé sur du vrai matériel : dis-moi ce qui ne va pas, le fichier
+  journal.txt aide beaucoup.
+
+
+NOUVEAUTÉS DE LA 1.1.1 (version de test)
+----------------------------------------
+Mot d'ordre : installer les jeux depuis Omni Gaming (Epic, GOG, Amazon et Steam),
+un écran de veille pour le mode console, et des correctifs. Windows et Linux :
+même numéro de version ; sous Linux, seul le message de Heroic change. Aucun jeu
+et aucun réglage n'est touché. Le client Steam doit rester installé.
+- Installer depuis Omni (Windows) : pour un jeu Epic, GOG, Amazon ou Steam, le
+  bouton « Installer » ouvre une fenêtre où tu choisis le disque. Omni télécharge
+  et installe le jeu lui-même, avec ton compte (Omni ne voit jamais ton mot de
+  passe). Epic, GOG et Amazon vont dans le dossier « Omni Games » du disque ;
+  pour Steam, grâce à Aurelia (un programme libre, installé et vérifié tout seul
+  comme les autres petits outils d'Omni), le jeu va dans une bibliothèque Steam
+  de ce disque et Steam le voit comme installé. Il faut d'abord être connecté
+  dans « Connexion » ; sans connexion, le launcher s'ouvre comme avant.
+- Connexion Steam pour les téléchargements : dans « Connexion > Steam », un bloc
+  te connecte avec un QR code, à scanner avec l'application Steam Mobile. Si ça
+  ne marche pas, « Ouvrir la fenêtre d'Aurelia » ouvre une fenêtre noire où tu
+  tapes toi-même tes identifiants ; Omni voit tout seul quand tu es connecté.
+  Corrigé dans cette version : le QR code se fermait trop tôt.
+- Lancer, désinstaller, inviter tes amis pour un jeu Steam : rien ne change,
+  c'est Steam. Si Steam ne voit pas le jeu après un téléchargement, ferme-le puis
+  rouvre-le, ou coche « Redémarrer Steam après un téléchargement ».
+- Page « Téléchargements » (bureau) et petit panneau en bas à droite : ce qui se
+  télécharge (Omni Gaming et le client Steam), un bouton pour annuler, puis ce
+  qui est fini. Si tu annules ou si Internet se coupe, « Installer » reprend où
+  c'était arrêté. En mode console, « Téléchargements » est dans le menu du bas.
+- Écran de veille du mode console : après un moment sans rien toucher (15
+  minutes au départ), le logo d'Omni bouge doucement avec l'heure ; c'est aussi
+  une protection pour les écrans OLED. N'importe quel bouton le réveille, sans
+  rien valider. Il ne se lance jamais pendant un jeu ni sur une page web (Boutique,
+  Social, Discord). Réglage dans Options > Mode console : jamais, 1, 5, 15 ou
+  30 minutes, avec un bouton pour le voir tout de suite. Sur batterie, il bouge
+  encore moins.
+- Boutiques et réseaux : les fenêtres de paiement s'ouvrent dans une vraie
+  fenêtre ; Discord et Element ont un interrupteur « Rester ouvert » ; pour
+  itch.io, un bouton « Me connecter sur itch.io » aide à trouver ta clé, et
+  « Ouvrir mes clés API » fonctionne de nouveau.
+- Écran de bienvenue : sur une version de test, il revient une fois après la
+  mise à jour (tu peux le passer) et propose la connexion Steam pour les
+  téléchargements. Le fichier journal.txt est plus lisible : une ligne par
+  événement avec l'heure et le niveau, et un résumé de chaque jour.
+- Jamais essayé avec de vrais comptes ni de vrais téléchargements, ni dans le
+  vrai Electron (l'endroit où Omni est écrit n'a pas Internet). Les dépendances
+  d'un jeu GOG (par exemple Visual C++) ne sont pas installées. Dis-moi ce qui ne
+  va pas ; le fichier journal.txt (Options > Aide) aide beaucoup.
 
 NOUVEAUTÉS DE LA 1.1.0
 ----------------------

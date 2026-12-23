@@ -179,7 +179,9 @@
   // ----- Le traducteur de la page (navigateur seulement) -----
   // Il traduit les textes et les attributs au moment où ils apparaissent ou changent, et retraduit toute la page quand la langue change.
   // Chaque texte garde son français d'origine : revenir en français remet les mots exacts, sans recharger.
-  function attach(doc) {
+  // « opts.keep(texte) » (1.1.2) : textes écrits par la personne (noms de ses roues, de ses choix) qu'on ne traduit jamais.
+  function attach(doc, opts) {
+    const keep = opts && typeof opts.keep === 'function' ? opts.keep : null;
     const d = doc || (typeof document !== 'undefined' ? document : null);
     if (!d || typeof d.createElement !== 'function') return { setLang: (l) => setLang(l), retranslate() {}, detach() {} };
     let orig = new WeakMap();      // nœud de texte → français d'origine
@@ -190,6 +192,8 @@
     const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1 };
 
     const skipEl = (el) => !!(el && (SKIP[el.nodeName] || (el.closest && el.closest('[data-notr]'))));
+    // 1.1.2 : le contenu d'une zone de texte est à la personne (jamais traduit), mais son texte d'aide (placeholder, title…) est à Omni.
+    const skipAttr = (el) => !!(el && el.nodeName === 'TEXTAREA' ? el.closest && el.closest('[data-notr]') : skipEl(el));
 
     function text(node) {
       const p = node.parentNode;
@@ -199,18 +203,18 @@
       const w = wrote.get(node);
       if (w !== undefined && v === w) return;            // c'est notre propre écriture
       orig.set(node, v);                                 // nouveau texte écrit par le programme : c'est du français
-      const out = cur === 'fr' ? v : tr(v);
+      const out = cur === 'fr' || (keep && keep(v)) ? v : tr(v);
       if (out !== v) { wrote.set(node, out); node.nodeValue = out; } else wrote.delete(node);
     }
 
     function attr(el, name) {
-      if (!el.hasAttribute || !el.hasAttribute(name) || skipEl(el)) return;
+      if (!el.hasAttribute || !el.hasAttribute(name) || skipAttr(el)) return;
       const v = el.getAttribute(name);
       const wr = aWrote.get(el) || {};
       if (wr[name] !== undefined && wr[name] === v) return;
       const og = aOrig.get(el) || {};
       og[name] = v; aOrig.set(el, og);
-      const out = cur === 'fr' ? v : tr(v);
+      const out = cur === 'fr' || (keep && keep(v)) ? v : tr(v);
       if (out !== v) { wr[name] = out; aWrote.set(el, wr); el.setAttribute(name, out); } else if (wr[name] !== undefined) { delete wr[name]; }
     }
 
@@ -220,6 +224,7 @@
       const t = n.nodeType;
       if (t === 3) { fnText(n); return; }
       if (t === 1) {
+        if (n.nodeName === 'TEXTAREA' && !n.hasAttribute('data-notr')) { fnEl(n); return; }
         if (SKIP[n.nodeName] || (n.hasAttribute && n.hasAttribute('data-notr'))) return;
         fnEl(n);
       } else if (t !== 9 && t !== 11) return;
@@ -227,7 +232,7 @@
     }
     const attrsOf = (el) => { for (const a of ATTRS) attr(el, a); };
     function walk(n) {
-      if (n && n.nodeType === 1 && skipEl(n)) return;
+      if (n && n.nodeType === 1 && skipEl(n) && skipAttr(n)) return;
       if (n && n.nodeType === 3 && n.parentNode && skipEl(n.parentNode)) return;
       visit(n, text, attrsOf);
     }
@@ -246,7 +251,7 @@
         if (!/\S/.test(n.nodeValue || '')) return;
         const src = orig.has(n) ? orig.get(n) : n.nodeValue;
         if (!orig.has(n)) orig.set(n, src);
-        const out = cur === 'fr' ? src : tr(src);
+        const out = cur === 'fr' || (keep && keep(src)) ? src : tr(src);
         if (out !== n.nodeValue) n.nodeValue = out;
         if (out !== src) wrote.set(n, out); else wrote.delete(n);
       }, (el) => {
@@ -256,7 +261,7 @@
           const wr = aWrote.get(el) || {};
           const src = og[a] !== undefined ? og[a] : el.getAttribute(a);
           og[a] = src; aOrig.set(el, og);
-          const out = cur === 'fr' ? src : tr(src);
+          const out = cur === 'fr' || (keep && keep(src)) ? src : tr(src);
           if (out !== el.getAttribute(a)) el.setAttribute(a, out);
           if (out !== src) wr[a] = out; else delete wr[a];
           aWrote.set(el, wr);

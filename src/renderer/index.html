@@ -2,7 +2,7 @@
 <html lang="fr" class="ui-studio ui-ps5">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://*.gog-statics.com https://*.gog.com https://*.media-amazon.com https://*.ssl-images-amazon.com https://*.itch.zone; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://*.gog-statics.com https://*.gog.com https://*.media-amazon.com https://*.ssl-images-amazon.com https://*.itch.zone; connect-src 'none'; frame-src omni-roue:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Omni Gaming</title>
 <link rel="stylesheet" href="styles.css">
@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="ps5.css">
 <link rel="stylesheet" href="options.css">
 <link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="veille.css">
+<link rel="stylesheet" href="roue-host.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -35,6 +37,7 @@
     <nav id="nav" aria-label="Navigation principale"></nav>
     <div id="c-top-right"></div>
     <button type="button" id="btn-add" class="btn-dashed"></button>
+    <button type="button" id="btn-foryou" class="btn-dashed"></button>
     <div class="side-sources">
       <div class="side-title">Sources</div>
       <div id="side-sources"></div>
@@ -61,6 +64,10 @@
 <script src="../shared/kbdlayout.js"></script>
 <script src="../shared/vkeys.js"></script>
 <script src="../shared/padfilter.js"></script>
+<script src="../shared/padmap.js"></script>
+<script src="../shared/keys.js"></script>
+<script src="../shared/pointer.js"></script>
+<script src="../shared/touchpad.js"></script>
 <script src="../shared/spatial.js"></script>
 <script src="../shared/backdrop.js"></script>
 <script src="../shared/uipreview.js"></script>
@@ -68,13 +75,20 @@
 <script src="../shared/lang-en.js"></script>
 <script src="../shared/a11y.js"></script>
 <script src="../shared/helpdata.js"></script>
+<script src="../shared/sons-ps5.js"></script>
+<script src="../shared/sons-orbite.js"></script>
 <script src="../shared/sound.js"></script>
+<script src="../shared/veille.js"></script>
 <script src="../shared/iconpack.js"></script>
+<script src="../shared/wishsort.js"></script>
 <script src="../shared/modetransition.js"></script>
 <script src="../shared/bgfx.js"></script>
   <script src="../shared/framerate.js"></script>
+  <script src="../shared/qr.js"></script>
 <script src="app.js"></script>
+<script src="extras.js"></script>
 <script src="console.js"></script>
 <script src="onboarding.js"></script>
+<script src="roue-host.js"></script>
 </body>
 </html>

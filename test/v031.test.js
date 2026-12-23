@@ -106,12 +106,13 @@ test('socialApp : un lien qui ne s\'ouvre pas donne un message, pas une exceptio
   assert.ok(/refusé/.test(r.message));
 });
 
-test('la liste d\'amis Steam n\'existe plus (0.31.1) : ni commande, ni code, ni fichier', () => {
-  const m = read('src/main.js'); const p = read('src/preload.js'); const v = read('src/core/service.js');
-  for (const n of ['steamFriends', 'socialOpen']) {
-    assert.ok(!new RegExp(n).test(m + p + v + read('src/renderer/app.js')), n + ' devrait avoir disparu');
-  }
-  assert.ok(!fs.existsSync(path.join(__dirname, '..', 'src', 'core', 'steamfriends.js')));
+// 1.1.3 : la liste d'amis Steam, retirée en 0.31.1, est revenue à la demande de l'utilisateur, dans « Pour toi » (pas dans la page Social).
+test('1.1.3 : la liste d\'amis Steam vit dans « Pour toi » : lecture seule par la méthode officielle ; l\'ancien « socialOpen » reste absent', () => {
+  const all = read('src/main.js') + read('src/preload.js') + read('src/core/service.js') + read('src/renderer/app.js');
+  assert.ok(!/socialOpen/.test(all), 'socialOpen devrait avoir disparu');
+  assert.ok(/'steamFriends'/.test(read('src/preload.js')) && /on\('steamFriends'/.test(read('src/main.js')));
+  const src = read('src/core/steamfriends.js');
+  assert.ok(/GetFriendList/.test(src) && !/method:\s*'(POST|PUT|DELETE)'/.test(src), 'lecture seule');
 });
 
 // ---------- Branchements (main, preload, interface) ----------

@@ -1,0 +1,51 @@
+/* 1.1.4 : tirage « Booster » de la Roue des choix. Le texte des cartes est toujours écrit en clair sur un bandeau sombre uni. */
+#booster { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; background: radial-gradient(ellipse at 50% 46%, #252a5c 0%, #0c0e1e 62%, #07080f 100%); color: #fff; font-family: Inter, "Segoe UI", sans-serif; overflow: hidden; }
+.bo-head { display: flex; gap: 0.8rem; align-items: baseline; padding: 0.8rem 1rem 0; max-width: 100%; }
+.bo-head b { font-family: Outfit, Inter, sans-serif; font-size: 1.3rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.bo-wheel { color: #b9c0e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bo-scene { position: relative; flex: 1; width: 100%; min-height: 0; perspective: 1400px; }
+.bo-pack { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 30; touch-action: none; cursor: grab; }
+.bo-status { min-height: 1.5rem; padding: 0 1rem; text-align: center; font-weight: 600; color: #dfe3ff; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bo-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; justify-content: center; padding: 0.6rem 1rem 1rem; }
+.bo-actions .btn-action { min-height: 2.6rem; padding: 0 1.3rem; }
+
+.bo-card { position: absolute; left: 50%; top: 50%; width: var(--cw); height: var(--ch); transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.bo-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1.1); }
+.bo-card.turned .bo-inner { transform: rotateY(180deg); }
+.bo-back, .bo-face { position: absolute; inset: 0; box-sizing: border-box; border-radius: calc(var(--ch) * 0.04); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; box-shadow: 0 0.5rem 1.4rem rgba(0, 0, 0, 0.5); }
+.bo-back { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--ch) * 0.04); background: linear-gradient(150deg, #1b2150, #43328f 55%, #14406e); border: calc(var(--ch) * 0.018) solid #cfd6ff; }
+.bo-back svg { width: 62%; color: #eef2ff; }
+.bo-back span { font-family: Outfit, Inter, sans-serif; font-weight: 900; font-size: calc(var(--ch) * 0.07); letter-spacing: 0.14em; }
+.bo-face { transform: rotateY(180deg); display: flex; flex-direction: column; gap: calc(var(--ch) * 0.018); padding: calc(var(--ch) * 0.028); background: #12152b; border: calc(var(--ch) * 0.02) solid var(--card, #6c7ae0); }
+.bo-art { order: 2; position: relative; flex: 0 0 50%; display: flex; align-items: center; justify-content: center; border-radius: calc(var(--ch) * 0.02); overflow: hidden; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--card, #6c7ae0) 55%, #1b1f3d), #0c0e1e); }
+.bo-art svg { width: 68%; max-height: 90%; color: #eef2ff; }
+.bo-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.bo-name { order: 1; flex: 0 0 auto; background: #0b0d1c; border-radius: calc(var(--ch) * 0.018); padding: calc(var(--ch) * 0.012) calc(var(--ch) * 0.02); text-align: center; }
+.bo-name span { display: block; font-family: Outfit, Inter, sans-serif; font-weight: 800; font-size: calc(var(--ch) * 0.06); line-height: 1.15; max-height: 2.35em; overflow: hidden; overflow-wrap: anywhere; }
+.bo-moves { order: 3; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--ch) * 0.012); overflow: hidden; }
+.bo-move { display: flex; align-items: center; gap: 0.5em; background: #1d2142; border-radius: 0.5em; padding: 0.22em 0.6em; font-size: calc(var(--ch) * 0.042); font-weight: 700; }
+.bo-move i { flex: none; width: 0.85em; height: 0.85em; border-radius: 50%; background: var(--card, #6c7ae0); box-shadow: 0 0 0 0.12em rgba(255, 255, 255, 0.7); }
+.bo-move span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bo-foot { order: 4; display: flex; justify-content: space-between; gap: 0.6em; font-size: calc(var(--ch) * 0.031); color: #aab2de; white-space: nowrap; }
+.bo-foot span:first-child { overflow: hidden; text-overflow: ellipsis; }
+
+/* la carte gagnante : image sur toute la carte, reflet arc-en-ciel */
+.bo-card.full .bo-face { border-color: #ffd86b; justify-content: space-between; box-shadow: 0 0 0 2px #fff8 inset, 0 0 2.4rem rgba(255, 216, 107, 0.65); }
+.bo-card.full .bo-art { position: absolute; inset: 0; border-radius: 0; z-index: 0; }
+.bo-card.full .bo-art svg { width: 76%; }
+.bo-card.full .bo-name, .bo-card.full .bo-moves, .bo-card.full .bo-foot, .bo-ribbon { position: relative; z-index: 2; }
+.bo-card.full .bo-name { order: 1; background: rgba(8, 10, 22, 0.9); border: 1px solid #ffd86b; }
+.bo-card.full .bo-moves { order: 4; flex: 0 0 auto; margin-top: auto; }
+.bo-card.full .bo-move { background: rgba(8, 10, 22, 0.88); }
+.bo-card.full .bo-foot { order: 5; background: rgba(8, 10, 22, 0.88); border-radius: 0.5em; padding: 0.2em 0.6em; color: #e6e9ff; }
+.bo-ribbon { order: 2; align-self: center; padding: 0.25em 0.9em; border-radius: 999px; background: linear-gradient(90deg, #ffd86b, #fff3c4, #ffd86b); color: #2a1c00; font-weight: 900; font-size: calc(var(--ch) * 0.034); letter-spacing: 0.06em; white-space: nowrap; }
+.bo-holo { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0.34; background: linear-gradient(115deg, transparent 20%, #ff4d8d 32%, #ffd93d 42%, #4dff9a 52%, #4dc3ff 62%, #b14dff 72%, transparent 84%); background-size: 260% 260%; animation: bo-holo 2.6s linear infinite; }
+.bo-card.charging { animation: bo-shake 0.16s linear infinite; }
+.bo-card.charging .bo-back { box-shadow: 0 0 2.6rem 0.6rem rgba(255, 216, 107, 0.9); }
+.bo-rays { position: absolute; left: 50%; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; z-index: 45; pointer-events: none; opacity: 0.2; background: repeating-conic-gradient(from 0deg, #ffe27a 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, transparent 12%, #000 16%, transparent 52%); mask: radial-gradient(circle, transparent 12%, #000 16%, transparent 52%); animation: bo-turn 14s linear infinite; }
+.bo-spark { position: absolute; left: 50%; width: 9px; height: 9px; margin: -4px; border-radius: 50%; z-index: 70; pointer-events: none; opacity: 0; animation: bo-spark 1.3s ease-out forwards; }
+@keyframes bo-holo { from { background-position: 100% 100%; } to { background-position: 0% 0%; } }
+@keyframes bo-shake { 0%, 100% { margin-left: -2px; } 50% { margin-left: 2px; } }
+@keyframes bo-turn { to { transform: rotate(360deg); } }
+@keyframes bo-spark { 0% { opacity: 1; transform: translate(0, 0) scale(0.4); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .bo-card, .bo-inner { transition-duration: 0.01s; } .bo-holo, .bo-rays, .bo-card.charging { animation: none; } .bo-spark { display: none; } }

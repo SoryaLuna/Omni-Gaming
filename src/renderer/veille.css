@@ -1,0 +1,65 @@
+/* Écran de veille du mode console (1.1.1). Seules les propriétés transform et opacity sont animées : composition par la carte graphique,
+   aucun flou ni aucune ombre animés. Le mode économie (classe « vl-eco ») coupe les étoiles et la respiration et ralentit tout le reste. */
+.vl{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;overflow:hidden;cursor:none;color:#fff;user-select:none;
+  background:radial-gradient(ellipse at 50% 55%,#0b1122 0%,#05070d 62%,#020308 100%);opacity:0;transition:opacity 1.4s ease}
+.vl[hidden]{display:none}
+.vl.on{opacity:1}
+.vl:not(.on){pointer-events:none;transition-duration:.45s}
+
+.vl-stars{position:absolute;inset:0;pointer-events:none}
+.vl-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#cfe9ff;opacity:0;animation:vl-twinkle 7s ease-in-out infinite}
+@keyframes vl-twinkle{0%,100%{opacity:0}50%{opacity:.55}}
+
+/* Dérive lente : deux durées différentes, le logo ne repasse jamais par le même chemin (protège les écrans OLED). */
+.vl-dx{animation:vl-dx 53s ease-in-out infinite alternate;will-change:transform}
+.vl-dy{animation:vl-dy 37s ease-in-out infinite alternate;will-change:transform}
+@keyframes vl-dx{from{transform:translateX(-20vw)}to{transform:translateX(20vw)}}
+@keyframes vl-dy{from{transform:translateY(-14vh)}to{transform:translateY(14vh)}}
+
+.vl-stage{position:relative;width:min(30vmin,420px);display:grid;justify-items:center}
+.vl-aura{position:absolute;left:50%;top:0;width:170%;aspect-ratio:1;margin-left:-85%;margin-top:-35%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(0,240,255,.16) 0%,rgba(99,102,241,.11) 38%,rgba(139,92,246,0) 68%);animation:vl-aura 9s ease-in-out infinite}
+@keyframes vl-aura{0%,100%{opacity:.55}50%{opacity:1}}
+
+.vl-logo{position:relative;width:100%;aspect-ratio:1;opacity:.95;animation:vl-breath 7s ease-in-out infinite;will-change:transform}
+@keyframes vl-breath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+
+/* Le satellite (1.1.2) : orbite inclinée (-26°), aplatie (27/84), puis rotation continue ; « unspin » et « unsquash » gardent le point bien rond.
+   Deux exemplaires : « back » visible sur la moitié haute (derrière l'anneau), « front » sur la moitié basse (devant). */
+.vl-art,.vl-side,.vl-tilt,.vl-squash,.vl-spin,.vl-part,.vl-arm,.vl-fix,.vl-unspin,.vl-unsquash,.vl-depth{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.vl-tilt{transform:rotate(-26deg)}
+.vl-squash{transform:scaleY(.32143)}
+.vl-unsquash{transform:scaleY(3.11111)}
+.vl-arm{transform:translateX(42%)}
+.vl-spin{animation:vl-spin 9s linear infinite;will-change:transform}
+.vl-unspin{animation:vl-unspin 9s linear infinite;will-change:transform}
+.vl-depth{animation:vl-depth 9s linear infinite}
+@keyframes vl-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes vl-unspin{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes vl-depth{0%,100%{transform:scale(1)}25%{transform:scale(1.18)}50%{transform:scale(1)}75%{transform:scale(.82)}}
+.vl-front{animation:vl-front 9s steps(1,end) infinite}
+.vl-back{opacity:0;animation:vl-back 9s steps(1,end) infinite}
+@keyframes vl-front{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
+@keyframes vl-back{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.vl-sat,.vl-trail{position:absolute;border-radius:50%}
+.vl-sat{background:radial-gradient(circle closest-side,#fff 0 31%,rgba(186,230,253,.55) 37%,rgba(125,211,252,0) 100%)}
+.vl-trail{background:#8ff5ff}
+
+.vl-clock{margin-top:5vmin;text-align:center;line-height:1.1}
+.vl-time{font-size:clamp(28px,6.2vmin,90px);font-weight:200;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.82)}
+.vl-date{margin-top:1.2vmin;font-size:clamp(13px,2.2vmin,30px);font-weight:300;letter-spacing:.04em;color:rgba(255,255,255,.5)}
+.vl-date::first-letter{text-transform:uppercase}
+
+/* La consigne n'apparaît que quelques secondes, de temps en temps. */
+.vl-hint{position:absolute;left:0;right:0;bottom:5vh;margin:0;text-align:center;font-size:clamp(13px,2vmin,26px);font-weight:300;letter-spacing:.05em;
+  color:rgba(255,255,255,.6);opacity:0;animation:vl-hint 50s ease-in-out infinite}
+@keyframes vl-hint{0%,2%{opacity:0}5%,12%{opacity:1}15%,100%{opacity:0}}
+
+/* Mode économie : batterie, « Réduire les animations » ou demande du système. */
+.vl-eco .vl-stars{display:none}
+.vl-eco .vl-aura{animation:none;opacity:.6}
+.vl-eco .vl-logo{animation:none;will-change:auto}
+.vl-eco .vl-tail{display:none}
+.vl-eco .vl-spin,.vl-eco .vl-unspin,.vl-eco .vl-depth,.vl-eco .vl-front,.vl-eco .vl-back{animation-duration:24s}
+.vl-eco .vl-dx{animation-duration:120s}
+.vl-eco .vl-dy{animation-duration:85s}

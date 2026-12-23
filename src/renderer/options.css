@@ -39,7 +39,7 @@ html.console.ui-ps5 .c-settab[aria-current="page"]{color:var(--text)}
 html.console.ui-ps5 .c-settab[aria-current="page"] svg{color:var(--accent-text)}
 html.console.ui-ps5 .c-settab-back{background:var(--gl-bg);border-color:var(--gl-bd);margin:0}
 html.console.ui-ps5 .c-settab:focus,html.console.ui-ps5 .c-settab:hover,html.console.ui-ps5 .c-settab[aria-current="page"]:focus,html.console.ui-ps5 .c-settab[aria-current="page"]:hover{
-  outline:none;background:var(--text);color:var(--bg);border-color:transparent;transform:translateY(-2px) scale(1.04);box-shadow:0 10px 22px rgba(0,0,0,.4)}
+  outline:none;background:var(--accent);color:var(--on-accent);border-color:transparent;transform:translateY(-2px) scale(1.04);box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 80%,transparent),0 12px 26px rgba(0,0,0,.35)}
 html.console.ui-ps5 .c-settab:focus svg,html.console.ui-ps5 .c-settab:hover svg{color:inherit}
 
 /* pastilles de thème : Noir OLED · Sombre · Clair · (le thème choisi, s'il n'est pas l'un des trois) · Personnalisé (ou « Personnalisés ▾ ») */
@@ -50,7 +50,7 @@ html.console.ui-ps5 .c-dots .theme-btn{position:relative;flex:none;width:42px;he
 html.console.ui-ps5 .c-dots .theme-btn .theme-label{display:none}
 html.console.ui-ps5 .c-dots .theme-btn .swatch{display:block;width:24px;height:24px;border-radius:50%;border:1px solid rgba(128,128,128,.55)}
 html.console.ui-ps5 .c-dots .theme-btn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
-html.console.ui-ps5 .c-dots .theme-btn:focus,html.console.ui-ps5 .c-dots .theme-btn:hover{outline:none;background:var(--text);border-color:transparent;transform:scale(1.18);box-shadow:0 8px 18px rgba(0,0,0,.4)}
+html.console.ui-ps5 .c-dots .theme-btn:focus,html.console.ui-ps5 .c-dots .theme-btn:hover{outline:none;background:var(--accent);border-color:transparent;transform:scale(1.18);box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 80%,transparent),0 12px 26px rgba(0,0,0,.35)}
 /* « Personnalisés » : la pastille a une petite flèche (dessinée, pas écrite) pour dire qu'elle ouvre une liste */
 html.console.ui-ps5 .c-dots .theme-btn[data-menu]::after{content:"";position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;background:var(--surface2);border:1px solid var(--gl-bd)}
 html.console.ui-ps5 .c-dots .theme-btn[data-menu]::before{content:"";position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;z-index:1;background:var(--text);
@@ -62,7 +62,7 @@ html.console.ui-ps5 .theme-pop{z-index:95;min-width:340px;max-width:480px;paddin
 html.console.ui-ps5 .theme-pop-item{min-height:58px;padding:0 20px;gap:16px;border-radius:999px;border:2px solid transparent;font-size:20px;font-weight:700;color:var(--text);background:transparent;transition:background .16s ease,color .16s ease,transform .18s ease}
 html.console.ui-ps5 .theme-pop-item .swatch{width:28px;height:28px}
 html.console.ui-ps5 .theme-pop-item[aria-checked="true"]{border-color:var(--accent)}
-html.console.ui-ps5 .theme-pop-item:hover,html.console.ui-ps5 .theme-pop-item:focus,html.console.ui-ps5 .theme-pop-item:focus-visible{outline:none;background:var(--text);color:var(--bg);transform:translateX(3px)}
+html.console.ui-ps5 .theme-pop-item:hover,html.console.ui-ps5 .theme-pop-item:focus,html.console.ui-ps5 .theme-pop-item:focus-visible{outline:none;background:var(--accent);color:var(--on-accent);transform:translateX(3px)}
 html.console.ui-ps5 .theme-pop-item .tp-check .ico,html.console.ui-ps5 .theme-pop-item .tp-check svg{width:20px;height:20px}
 
 /* ---------- Liste de gauche ---------- */
@@ -76,7 +76,7 @@ html.console.ui-ps5 .c-rail .c-rail-item .rl{flex:1;min-width:0;overflow:hidden;
 html.console.ui-ps5 .c-rail .opts-tab[aria-selected="true"],html.console.ui-ps5 .c-rail .c-rail-item[aria-current="true"]{border-color:var(--accent);background:var(--gl-bg);color:var(--text)}
 html.console.ui-ps5 .c-rail .opts-tab[aria-selected="true"] svg,html.console.ui-ps5 .c-rail .c-rail-item[aria-current="true"] svg{color:var(--accent-text)}
 html.console.ui-ps5 .c-rail .opts-tab:hover,html.console.ui-ps5 .c-rail .opts-tab:focus,html.console.ui-ps5 .c-rail .c-rail-item:hover,html.console.ui-ps5 .c-rail .c-rail-item:focus{
-  outline:none;background:var(--text);color:var(--bg);border-color:transparent;transform:translateX(5px) scale(1.02);box-shadow:0 12px 24px rgba(0,0,0,.4)}
+  outline:none;background:var(--accent);color:var(--on-accent);border-color:transparent;transform:translateX(5px) scale(1.02);box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 80%,transparent),0 12px 26px rgba(0,0,0,.35)}
 html.console.ui-ps5 .c-rail .opts-tab:hover svg,html.console.ui-ps5 .c-rail .opts-tab:focus svg,html.console.ui-ps5 .c-rail .c-rail-item:hover svg,html.console.ui-ps5 .c-rail .c-rail-item:focus svg{color:inherit}
 /* la recherche d'un réglage, tout en bas de la liste */
 html.console.ui-ps5 .c-rail .opts-search{flex:none;width:100%;max-width:none;min-width:0;margin-top:8px}
@@ -115,9 +115,7 @@ html.console.ui-ps5 .c-pane .set-row.stack{padding-bottom:18px}
 html.console.ui-ps5 .c-pane .set-title{font-size:21px;font-weight:700}
 html.console.ui-ps5 .c-pane .set-ctl{flex:none;gap:12px;flex-wrap:wrap;justify-content:flex-end;max-width:58%}
 html.console.ui-ps5 .c-pane .set-row.stack .set-ctl{max-width:none;justify-content:flex-start}
-html.console.ui-ps5 .c-pane .set-row:not(:has(.theme-cards)):has(:focus),html.console.ui-ps5 .c-pane .set-row:not(:has(.theme-cards)):hover{background:var(--text);color:var(--bg);transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.4);border-color:transparent}
-html.console.ui-ps5 .c-pane .set-row:not(:has(.theme-cards)):has(:focus) .set-desc,html.console.ui-ps5 .c-pane .set-row:not(:has(.theme-cards)):hover .set-desc{color:color-mix(in srgb,var(--bg) 80%,var(--text))}
-html.console.ui-ps5 .c-pane .set-row:not(:has(.theme-cards)):has(:focus) .status-line,html.console.ui-ps5 .c-pane .set-row:not(:has(.theme-cards)):hover .status-line{color:color-mix(in srgb,var(--bg) 80%,var(--text))}
+html.console.ui-ps5 .c-pane .set-row:not(:has(.theme-cards)):has(:focus),html.console.ui-ps5 .c-pane .set-row:not(:has(.theme-cards)):hover{background:color-mix(in srgb,var(--accent) 20%,var(--surface));color:var(--text);border-color:var(--accent);transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.4)}
 
 /* interrupteurs : l'état s'écrit à côté, la piste prend la couleur d'accent quand c'est activé */
 html.console.ui-ps5 .c-pane .switch{min-height:52px;gap:16px}
@@ -128,11 +126,6 @@ html.console.ui-ps5 .c-pane .switch input:checked~.sw-track .sw-knob{background:
 html.console.ui-ps5 .c-pane .sw-state{font-size:18px;font-weight:700;color:var(--text2)}
 html.console.ui-ps5 .c-pane .switch input:checked~.sw-state{color:var(--text)}
 html.console.ui-ps5 .c-pane .switch:has(input:focus) .sw-track{outline:none}
-html.console.ui-ps5 .c-pane .set-row:has(:focus) .sw-state,html.console.ui-ps5 .c-pane .set-row:hover .sw-state{color:inherit}
-html.console.ui-ps5 .c-pane .set-row:has(:focus) .sw-track,html.console.ui-ps5 .c-pane .set-row:hover .sw-track{background:color-mix(in srgb,var(--bg) 30%,transparent)}
-html.console.ui-ps5 .c-pane .set-row:has(:focus) .sw-knob,html.console.ui-ps5 .c-pane .set-row:hover .sw-knob{background:var(--bg)}
-html.console.ui-ps5 .c-pane .set-row:has(:focus) .switch input:checked~.sw-track,html.console.ui-ps5 .c-pane .set-row:hover .switch input:checked~.sw-track{background:var(--bg)}
-html.console.ui-ps5 .c-pane .set-row:has(:focus) .switch input:checked~.sw-track .sw-knob,html.console.ui-ps5 .c-pane .set-row:hover .switch input:checked~.sw-track .sw-knob{background:var(--text)}
 
 /* choix (« Normal · Rapide · Lent… ») : des capsules ; celle qui est choisie a le contour d'accent et une coche dessinée */
 html.console.ui-ps5 .c-pane .seg{padding:0;gap:8px;background:transparent;border:0;border-radius:0}
@@ -144,7 +137,6 @@ html.console.ui-ps5 .c-pane .seg-btn[aria-pressed="true"]:focus{box-shadow:0 0 0
 html.console.ui-ps5 .c-pane .seg-btn[aria-pressed="true"]::before{content:"";flex:none;width:16px;height:16px;background:var(--accent-text);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
-html.console.ui-ps5 .c-pane .set-row:has(:focus) .seg-btn[aria-pressed="true"],html.console.ui-ps5 .c-pane .set-row:hover .seg-btn[aria-pressed="true"]{background:var(--bg);color:var(--text);border-color:var(--bg)}
 
 /* boutons d'action, listes déroulantes, champs */
 html.console.ui-ps5 .c-pane .btn{height:52px;padding:0 26px;border-radius:999px;border:2px solid transparent;background:var(--gl-bg);color:var(--text);font-size:18px;font-weight:700;
@@ -152,12 +144,11 @@ html.console.ui-ps5 .c-pane .btn{height:52px;padding:0 26px;border-radius:999px;
 html.console.ui-ps5 .c-pane .btn.small{height:48px;font-size:17px}
 html.console.ui-ps5 .c-pane .btn.primary{background:var(--accent);color:var(--on-accent);font-weight:800}
 html.console.ui-ps5 .c-pane .btn.danger{background:transparent;border-color:var(--danger);color:color-mix(in srgb,var(--danger) 55%,var(--text))}
-html.console.ui-ps5 .c-pane .btn:focus,html.console.ui-ps5 .c-pane .btn:hover:not(:disabled){outline:none;background:var(--text);color:var(--bg);border-color:transparent;transform:translateY(-3px) scale(1.03);box-shadow:0 14px 28px rgba(0,0,0,.45)}
+html.console.ui-ps5 .c-pane .btn:focus,html.console.ui-ps5 .c-pane .btn:hover:not(:disabled){outline:none;background:var(--accent);color:var(--on-accent);border-color:transparent;transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 80%,transparent),0 12px 26px rgba(0,0,0,.35)}
 html.console.ui-ps5 .c-pane .btn:disabled{opacity:.5}
 html.console.ui-ps5 .c-pane .row{gap:14px;flex-wrap:wrap}
 html.console.ui-ps5 .c-pane .input,html.console.ui-ps5 .c-pane select,html.console.ui-ps5 .c-pane .select{min-height:52px;border-radius:999px;padding:0 22px;font-size:18px;background:rgba(var(--shade),.55);border:2px solid var(--gl-bd);color:var(--text)}
 html.console.ui-ps5 .c-pane .input:focus,html.console.ui-ps5 .c-pane select:focus,html.console.ui-ps5 .c-pane .select:focus{outline:none;border-color:var(--accent)}
-html.console.ui-ps5 .c-pane .set-row:has(:focus) .input,html.console.ui-ps5 .c-pane .set-row:hover .input,html.console.ui-ps5 .c-pane .set-row:has(:focus) select,html.console.ui-ps5 .c-pane .set-row:hover select{background:rgba(0,0,0,.08);color:var(--bg);border-color:rgba(0,0,0,.28)}
 
 /* thèmes (Options > Apparence) : des cartes en grille ; les quatre thèmes réservés à la console ont leur rangée */
 html.console.ui-ps5 .c-pane .theme-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:20px 18px;width:100%;align-items:stretch}
@@ -170,8 +161,7 @@ html.console.ui-ps5 .c-pane .tc-label{font-size:19px;font-weight:700;color:inher
 html.console.ui-ps5 .c-pane .tc-name{max-width:none}
 html.console.ui-ps5 .c-pane .theme-card[aria-pressed="true"]{border-color:var(--accent)}
 html.console.ui-ps5 .c-pane .theme-card[aria-pressed="true"] .tc-prev{border-color:var(--accent)}
-html.console.ui-ps5 .c-pane .theme-card:hover,html.console.ui-ps5 .c-pane .theme-card:focus{outline:none;background:var(--text);color:var(--bg);border-color:transparent;transform:translateY(-3px) scale(1.02);box-shadow:0 14px 28px rgba(0,0,0,.45)}
-html.console.ui-ps5 .c-pane .theme-card:hover .tc-check,html.console.ui-ps5 .c-pane .theme-card:focus .tc-check{color:var(--bg)}
+html.console.ui-ps5 .c-pane .theme-card:hover,html.console.ui-ps5 .c-pane .theme-card:focus{outline:none;background:color-mix(in srgb,var(--accent) 20%,var(--surface));color:var(--text);border-color:var(--accent);transform:translateY(-3px) scale(1.02);box-shadow:0 14px 28px rgba(0,0,0,.45)}
 html.console.ui-ps5 .c-pane .tc-sub{display:block;padding:0 4px;font-size:15px;line-height:1.35;opacity:.78;min-height:2.7em}
 html.console.ui-ps5 .c-pane .tc-group{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin-top:10px;padding:16px 4px 0;border-top:1px solid var(--gl-bd);font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 html.console.ui-ps5 .c-pane .theme-card.tc-add .tc-plus{border-color:var(--dash)}
@@ -226,8 +216,7 @@ html.console.ui-ps5 .c-help .hb{font-size:16.5px;line-height:1.4;color:var(--tex
 /* mode console : la même page, en verre et en capsules */
 html.console.ui-ps5 .conn-row{border:2px solid transparent;border-radius:24px;padding:16px 22px;background:color-mix(in srgb,var(--text) 6%,rgba(var(--shade),.35));gap:22px}
 html.console.ui-ps5 .conn-row:hover{border-color:transparent;background:color-mix(in srgb,var(--text) 6%,rgba(var(--shade),.35))}
-html.console.ui-ps5 .conn-row:has(:focus){background:var(--text);color:var(--bg);transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.4)}
-html.console.ui-ps5 .conn-row:has(:focus) .status-line{color:color-mix(in srgb,var(--bg) 80%,var(--text))}
+html.console.ui-ps5 .conn-row:has(:focus){background:color-mix(in srgb,var(--accent) 20%,var(--surface));color:var(--text);border-color:var(--accent);transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.4)}
 html.console.ui-ps5 .conn-row:has(:focus) .conn-ok{color:inherit}
 html.console.ui-ps5 .conn-badge{width:58px;height:58px;font-size:25px}
 html.console.ui-ps5 .conn-name{font-size:22px}

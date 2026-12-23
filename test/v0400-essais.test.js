@@ -105,12 +105,11 @@ function selectors(css) {
   return out;
 }
 
-test('0.40 isolation : chaque règle de studio.css est réservée à « html.ui-studio » (sauf le bouton Filtres, masqué par défaut)', () => {
+test('0.40 isolation : chaque règle de studio.css est réservée à « html.ui-studio »', () => {
   const sels = selectors(read('src/renderer/studio.css'));
   assert.ok(sels.length > 60);
   const free = sels.filter(s => !/^html\.ui-studio[.: ]/.test(s));
-  assert.deepStrictEqual(free, ['.lib-fbtn'], 'sélecteurs non réservés : ' + free.join(' | '));
-  assert.match(read('src/renderer/studio.css'), /\.lib-fbtn\{display:none\}/);
+  assert.deepStrictEqual(free, [], 'sélecteurs non réservés : ' + free.join(' | '));   // 1.1.4 : le bouton « Filtres » a été retiré (demandé)
 });
 
 test('0.40 isolation : chaque règle de ps5.css est réservée à « html.console.ui-ps5 » / « ui-fx » (ou au canevas des particules)', () => {
@@ -149,7 +148,7 @@ test('0.40 Options : plus d\'onglet « Essais » ; la durée, « Voir la transit
   assert.ok(!/\['essais', 'Essais'/.test(js) && !js.includes('buildTrialCards'), 'onglet Essais supprimé');
   for (const id of ['s-console-particles', 's-transition-speed', 'btn-trial-transition', 'btn-trial-sound']) assert.ok(js.includes("'" + id + "'"), id);
   for (const id of ['s-ui-studio', 's-ui-ps5', 's-new-transition']) assert.ok(!js.includes("'" + id + "'"), id + ' supprimé');
-  assert.match(js, /cl?assList\.toggle\('ui-fx', s\.consoleParticles !== false\)/);
+  assert.match(js, /cl?assList\.toggle\('ui-fx', s\.consoleParticles !== false && !ecoNow\(\)\)/);   // 1.1.2 : coupé aussi en économie d'énergie
   assert.ok(!/toggle\('ui-studio'|toggle\('ui-ps5'/.test(js), 'les classes ne dépendent plus d\'un réglage');
   assert.match(read('src/renderer/index.html'), /<html lang="fr" class="ui-studio ui-ps5">/);
   const card = js.slice(js.indexOf('function buildConsoleCard'), js.indexOf('// Affichage (Réglages du mode console)'));

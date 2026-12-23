@@ -1,6 +1,20 @@
 'use strict';
 // Verrou du mode console : empreintes SHA-1 de console.js et console.css.
 // Le mode console ne doit changer QUE pour une demande explicite. Quand on le change exprès, on met ces deux lignes à jour (et on dit pourquoi).
+//   1.2.0 (demandé : « oui, corrige la phrase ») : console.js : l'aide « Plateformes » dit l'exception des téléchargements Steam pour le mot de passe. Rien d'autre. console.css INCHANGÉ.
+//   1.1.3 (demandé : idées « rebinder les boutons de la manette » et « raccourcis clavier réglables »)
+//            console.js : la table des boutons de la manette vient du réglage (btnTable, keyName / keyParts montrent le bouton réellement choisi, pause pendant qu'on appuie sur un bouton à enregistrer). console.css INCHANGÉ.
+//   1.1.3 (demandé : idées « centre de notifications », « jeux gratuits », « statistiques », « liste de souhaits ») : console.js : page « Pour toi », ouverte par un bouton dans la carte « Activité » (le menu du bas ne change pas). console.css INCHANGÉ.
+//   1.1.3 (demandé : idées « suivi de la pile de jeux », « compatibilité Linux », « actualités des jeux ») : console.js : ces cadres dans detailPanels (dessinés par extras.js). console.css INCHANGÉ.
+//   1.1.3 (demandé : « sur la fiche des jeux (bureau et console), afficher la liste des DLC possédés et non possédés » ; boutons de mise à jour et de vérification)
+//            console.js : cadre « DLC » dans detailPanels (dessiné par app.js), boutons « Mettre à jour » / « Vérifier les fichiers » pour les jeux installés par Omni.
+//            console.css reste INCHANGÉ (les styles vivent dans styles.css).
+//   1.1.2 (demandé : nouveaux sons PS5 fournis en WAV / OGG pour le mode console)
+//            console.js : sons enregistrés passés à LudoSound (samples), sons d'ouverture / fermeture de panneau et de bord de liste (act, panelDepth), son de
+//            lancement (launchChoice). console.css reste INCHANGÉ.
+//   1.0.2 (demandé : « rajouter dans le menu « téléchargement » sur le mode console » ; page « Téléchargements » au bureau)
+//            console.js : entrée « Téléchargements » dans le menu du bas (openGuide : id « downloads », pastille de la page courante et carte de départ) et vue « downloads » dans hooks.view
+//            (page dessinée par app.js, comme « À quoi jouer ? »). console.css reste INCHANGÉ (les styles de la page vivent dans styles.css).
 //   1.0 (audit, demandé) : (« supprimer les classes mortes .c-set-* ; remplacer la fenêtre de son du Centre de contrôle par la barre de volume ; recycler la grille de la bibliothèque (oui, corrige aussi le mode console) »)
 //            console.js : carte « Son » du Centre de contrôle = barre de volume (volumeBar, ccApi : bouton couper / rétablir, curseur, molette, LB / RB, X), plus d'openVolume ; aide du bas de la carte Son ;
 //            grille de la bibliothèque recyclée (A.makeRecycler, recycle.watch / start / stop). console.css : retrait des règles mortes .c-set-grid / .c-set-btn / .c-set-cards (les styles de la barre vivent dans dock.css).
@@ -35,7 +49,12 @@
 //   0.40.0 : (demandé : nouvelle transition entre bureau et console, et style PS5 en option) console.js reçoit le crochet de la transition (hooks.enter /
 //            previewTransition / testTransitionSound), la garde de la manette sous l'overlay (« mt-busy ») et l'attribut data-title des tuiles ; console.css est INCHANGÉ (le style PS5 vit dans ps5.css).
 //   0.39.0 : Ctrl + F, surbrillance à la souris, bouton « Trier », bouton « Forcer la fermeture » (demandés dans le texte de la 0.39.0).
+// 1.1.2 (demandé) : menu du haut à cinq sections, Options retirées du tour LB / RB, « Forcer la fermeture » sur l'accueil, curseur à la manette.
+// 1.1.4 (demandé) : sons « Orbite » des thèmes Xbox, navigation des Options à la manette et fond de l'accueil, « Pour toi » dans le menu du bas ; console.css inchangé.
+// 1.1.5 (demandé) : L1 / R1 changent de page dans la Boutique et le Social ; console.css inchangé.
+// 1.1.8 (demandé : « le pavé tactile ne fonctionne pas et la manette PS5 n'est pas détectée en sans fil ») : console.js : le pavé déplace aussi le curseur de la roue,
+//            lecture de la manette Sony en Bluetooth (shared/touchpad.js). console.css inchangé.
 module.exports = {
-  js: '58537e2075beac2fce92f77fc965ebbd6155280b',
-  css: '0fecfbe9d19745d74b9dfa65a376e472af2d7a5b'
+  js: '204486a67f848d25cf772cf90fb7df3a9c6fdebc',
+  css: '4699221ae8d549ee75ba381cd66438f147855d30'
 };

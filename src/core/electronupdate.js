@@ -103,6 +103,16 @@ class ElectronUpdater {
     } catch (e) { return false; }
   }
 
+  // 1.1.1 : pourquoi Electron n'est-il pas prêt ? (le journal disait « npm a échoué : added 13 packages » alors que npm avait réussi : le moteur n'était pas téléchargé)
+  async whyNotPrepared(version) {
+    const dir = path.join(this.prepDir(), 'node_modules', 'electron');
+    let pkg = null;
+    try { pkg = JSON.parse(await fsp.readFile(path.join(dir, 'package.json'), 'utf8')); } catch (e) { return 'le paquet Electron n\'a pas été posé'; }
+    if (pkg.version !== String(version).trim()) return 'version trouvée ' + String(pkg.version).slice(0, 20) + ' au lieu de ' + String(version).trim();
+    try { await fsp.access(path.join(dir, 'path.txt')); } catch (e) { return 'le moteur d\'Electron n\'a pas été téléchargé (path.txt absent)'; }
+    return '';
+  }
+
   // Télécharge Electron (≈ 100 Mo) dans un dossier à part PENDANT que l'application tourne : au prochain lancement, la mise à jour ne prend que
   // quelques secondes. Rien du dossier node_modules en service n'est touché ici.
   async prepare(version) {
@@ -118,7 +128,19 @@ class ElectronUpdater {
       await fsp.mkdir(this.prepDir(), { recursive: true });
       this.log('Electron : téléchargement de la version ' + v + ' en arrière-plan');
       const r = await this.run('npm', ['install', 'electron@' + v, '--prefix', '"' + this.prepDir() + '"', '--no-save', '--no-audit', '--no-fund', '--no-package-lock'], { cwd: this.prepDir(), timeout: PREP_TIMEOUT_MS });
-      if (!r || r.code !== 0 || !(await this.prepared(v))) throw new Error('npm a échoué' + (r && r.out ? ' : ' + String(r.out).slice(-200).replace(/\s+/g, ' ') : ''));
+      const tail = () => (r && r.out ? ' : ' + String(r.out).slice(-200).replace(/\s+/g, ' ') : '');
+      if (!r || r.code !== 0) throw new Error('npm a échoué (code ' + (r ? r.code : '?') + ')' + tail());
+      if (!(await this.prepared(v))) {
+        // npm a posé le paquet mais pas le moteur (réglage « ignore-scripts » de npm, ou téléchargement interrompu) : on lance nous-mêmes l'étape que npm saute.
+        const why1 = await this.whyNotPrepared(v);
+        if (/path\.txt/.test(why1)) {
+          const eDir = path.join(this.prepDir(), 'node_modules', 'electron');
+          this.log('Electron : ' + why1 + ' ; je lance moi-même son installation.');
+          const r2 = await this.run('node', ['"' + path.join(eDir, 'install.js') + '"'], { cwd: eDir, timeout: PREP_TIMEOUT_MS });
+          if (!r2 || r2.code !== 0) throw new Error('l\'installation du moteur a échoué (code ' + (r2 ? r2.code : '?') + ')' + (r2 && r2.out ? ' : ' + String(r2.out).slice(-200).replace(/\s+/g, ' ') : ''));
+        }
+        if (!(await this.prepared(v))) throw new Error((await this.whyNotPrepared(v)) || 'Electron n\'est pas prêt');
+      }
     } catch (e) {
       await fsp.rm(this.prepDir(), { recursive: true, force: true }).catch(() => {});
       const msg = 'téléchargement impossible (' + (e && e.message ? e.message : 'erreur') + ')';

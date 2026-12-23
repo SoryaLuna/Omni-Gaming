@@ -1,14 +1,17 @@
 'use strict';
-const { app, BrowserWindow, WebContentsView, ipcMain, dialog, shell, Menu, session, screen, clipboard, desktopCapturer, Tray, nativeImage, Notification } = require('electron');
+const { app, net, BrowserWindow, WebContentsView, ipcMain, dialog, shell, Menu, session, screen, clipboard, desktopCapturer, Tray, nativeImage, Notification, protocol } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const fsp = require('fs/promises');
 const os = require('os');
 const { spawn } = require('child_process');
 const winbat = require('./core/winbat');
+const gameinfo = require('./core/gameinfo');
+const { Extras, msUntilParis } = require('./core/extras');
 const { createCrashNotice } = require('./core/crashnotice');
 
 const { Service } = require('./core/service');
+const privacy = require('./core/privacy');
 const { JsonFile, SplitJsonFile } = require('./core/store');
 const { emptyLibrary, LAUNCH_PROTOCOLS, STORE_HOSTS, isStoreHost } = require('./core/library');
 const { createSteamSession } = require('./steam-session');
@@ -24,6 +27,7 @@ const { createEpicLogin } = require('./epic-login');
 const { createWebLogin } = require('./web-login');
 const gogCore = require('./core/gog');
 const amazonCore = require('./core/amazon');
+const steamdlCore = require('./core/steamdl');
 const weblibs = require('./core/weblibs');
 const scanCore = require('./core/scan');
 const shopsCore = require('./core/shops');
@@ -34,14 +38,21 @@ const { ExeUpdater } = require('./core/exeupdate');
 const autostart = require('./core/autostart');
 const stablelink = require('./core/stablelink');
 const desktopentry = require('./core/desktopentry');
+const capturesCore = require('./core/captures');   // 1.1.3
+const importsCore = require('./core/imports');
+const steamshortcut = require('./core/steamshortcut');
 const updateSchedule = require('./core/updateschedule');
 const procwatch = require('./core/procwatch');
-const { createShopView, browserAgent } = require('./shop-view');
+const { createShopView, browserAgent, chatKeptOpen } = require('./shop-view');
 const { createTrayMode } = require('./tray');
 const { createSessionKeeper, targetsFor } = require('./core/sessionkeeper');
 const uiscale = require('./core/uiscale');
 const cookiesCore = require('./core/cookies');
 const palette = require('./shared/palette');
+const journalCore = require('./core/journal');   // 1.1.1 : journal lisible
+const oldfolders = require('./core/oldfolders');
+const steamfriends = require('./core/steamfriends');
+const safestart = require('./core/safestart');
 const datadir = require('./core/datadir');
 const datamove = require('./core/datamove');
 const gamewindow = require('./core/gamewindow');
@@ -52,8 +63,16 @@ i18n.register('en-US', require('./shared/lang-en'));
 const savesCore = require('./core/saves/manager');
 const logtail = require('./core/logtail');
 const power = require('./core/power');
+const shortcut = require('./core/shortcut');       // 1.1.2 : raccourci d'un jeu sur le Bureau
+const selfmanage = require('./core/selfmanage');   // 1.1.3 : remise à zéro, désinstallation, réinstallation d'Omni
+const zipshortcut = require('./core/zipshortcut');   // 1.1.7 : raccourci et icône de la version zip sous Windows
+const roue = require('./core/roue');               // 1.1.2 : la « Roue des choix »
+const roucards = require('./core/roucards');
+const shortcuticon = require('./core/shortcuticon');
 const nextstart = require('./core/nextstart');
 const screensCore = require('./core/screens');
+const primaryCore = require('./core/primary');   // 1.1.2 : écran principal qui suit la console
+let checkPrimary = () => {};
 
 // Redémarrage « puis mode console (ou bureau) » : Windows (RunOnce) ou le démarrage automatique de Linux rouvre Omni Gaming avec un drapeau (voir core/power.js).
 // 0.40.3 : le mode du prochain démarrage peut aussi venir d'un petit fichier daté (core/nextstart.js), lu puis effacé à chaque lancement.
@@ -93,7 +112,10 @@ const HELP_LINKS = [
   'https://www.pcgamingwiki.com/',
   'https://github.com/mtkennerly/ludusavi-manifest',
   'https://github.com/SoryaLuna/Omni-Gaming',
-  'https://github.com/SoryaLuna/Omni-Gaming/issues'
+  'https://github.com/SoryaLuna/Omni-Gaming/issues',
+  'https://itch.io/login',                          // 1.1.1 : connexion à itch.io, puis la page des clés API (le bouton « Ouvrir mes clés API » était refusé : il n'était pas dans cette liste)
+  'https://itch.io/user/settings/api-keys',
+  'https://creativecommons.org/licenses/by-nc-sa/3.0/deed.fr'   // 1.1.1 : lien de la licence affiché dans Options (il était refusé lui aussi)
 ];
 const MAX_CSV_BYTES = 30 * 1024 * 1024;
 
@@ -104,6 +126,22 @@ try {
     app.setPath('userData', datadir.pickUserDataDir(app.getPath('appData'), p => { try { return fs.existsSync(p); } catch (e) { return false; } }));
   }
 } catch (e) { /* on garde le dossier par défaut d'Electron */ }
+// 1.1.2 : la « Roue des choix » a son propre protocole (page isolée du reste d'Omni). À déclarer AVANT le démarrage d'Electron.
+try {
+  if (protocol && typeof protocol.registerSchemesAsPrivileged === 'function') protocol.registerSchemesAsPrivileged([{ scheme: roue.SCHEME, privileges: { standard: true, secure: true } }]);
+} catch (e) { /* la roue affichera un message */ }
+// Sert les seuls fichiers de la roue (liste fermée, voir core/roue.js).
+function serveRoue() {
+  if (!protocol || typeof protocol.handle !== 'function') return;
+  try {
+    protocol.handle(roue.SCHEME, async (request) => {
+      const found = roue.resolve(request.url, __dirname);
+      if (!found) return new Response('', { status: 404 });
+      try { return new Response(await fsp.readFile(found.file), { headers: { 'content-type': found.type, 'x-content-type-options': 'nosniff' } }); }
+      catch (e) { return new Response('', { status: 404 }); }
+    });
+  } catch (e) { log('Roue des choix : protocole impossible : ' + (e && e.message ? e.message : e)); }
+}
 // Dossier « Documents » de l'utilisateur (null s'il est introuvable) : voir core/datamove.js.
 function safeDocumentsDir() {
   try { return app.getPath('documents') || null; } catch (e) { return null; }
@@ -123,6 +161,26 @@ try {
 // montrait encore « Electron » et le nom d'Omni, et la vérification tournait en boucle (cause mesurée et décrite par d'autres projets Electron).
 try { if (typeof app.userAgentFallback === 'string' && app.userAgentFallback) app.userAgentFallback = browserAgent(app.userAgentFallback); } catch (e) { /* agent par défaut */ }
 try { if (process.platform === 'win32' && typeof app.setAppUserModelId === 'function') app.setAppUserModelId('fr.omnigaming.app'); } catch (e) { /* sans importance */ }
+// 1.1.7 : version zip (Demarrer.bat) : nom et identifiant propres, pour que son raccourci et son icône ne se mélangent pas avec la version installée.
+const ZIP_WIN = process.platform === 'win32' && app.isPackaged === false;
+const EXE_WIN = process.platform === 'win32' && app.isPackaged === true;   // 1.1.8 : la version installée
+// Le logo d'Omni en vrai fichier .ico : à côté du programme installé (voir « extraResources » dans package.json), dans src sinon.
+function winIconFile() {
+  if (!app.isPackaged) return path.join(__dirname, 'assets', 'icon.ico');
+  const f = path.join(process.resourcesPath || '', 'omni-icon.ico');
+  try { return fs.existsSync(f) ? f : ''; } catch (e) { return ''; }
+}
+try {
+  if (ZIP_WIN) {
+    if (typeof app.setName === 'function') {
+      app.setPath('userData', app.getPath('userData'));   // le dossier des données est figé avant de changer de nom
+      app.setName(zipshortcut.ZIP.name);
+    }
+    if (typeof app.setAppUserModelId === 'function') app.setAppUserModelId(zipshortcut.ZIP.appId);
+    if (typeof app.setToastActivatorCLSID === 'function') app.setToastActivatorCLSID(zipshortcut.ZIP.clsid);
+  }
+  if (EXE_WIN && typeof app.setToastActivatorCLSID === 'function') app.setToastActivatorCLSID(zipshortcut.INSTALLED.clsid);
+} catch (e) { /* au pire : l'ancienne icône */ }
 // Linux (0.38) : nom du fichier .desktop d'Omni Gaming ; la barre des tâches (KDE, GNOME…) s'en sert pour relier la fenêtre à son icône et à son épinglage.
 try { if (process.platform === 'linux' && typeof app.setDesktopName === 'function') app.setDesktopName(desktopentry.DESKTOP_NAME); } catch (e) { /* sans importance */ }
 
@@ -137,6 +195,7 @@ let appUpdater = null;
 let exeUpdater = null;   // version installée avec l'installateur .exe : mise à jour par GitHub (voir core/exeupdate.js)
 let gameWindow = null;
 let saves = null;     // sauvegardes de jeux (voir core/saves/)
+let extras = null;    // 1.1.3 : « Pour toi » (voir core/extras.js)
 let logFile = null;
 let uiMode = 'bureau';   // 'bureau' ou 'console' (plein écran, grande interface)
 // Méthode de mise à l'échelle de cette version (A ou B) : une lettre dans assets/scale-method.txt (voir core/uiscale.js).
@@ -149,10 +208,13 @@ const SCALE_METHOD = (() => {
 })();
 let uiZoom = 1;          // zoom appliqué à l'interface (voir core/uiscale.js)
 
+let journalWriter = null;
 function log(message) {
   try {
     if (!logFile) return;
-    fs.appendFileSync(logFile, '[' + new Date().toISOString() + '] ' + message + '\n');
+    // 1.1.1 : journal lisible (heure locale, un titre par jour, résumé du jour) : voir core/journal.js.
+    if (!journalWriter || journalWriter.file !== logFile) { journalWriter = journalCore.createWriter({ fs, file: logFile }); journalWriter.file = logFile; }
+    journalWriter.write(privacy.maskUser(message));   // 1.1.10 (audit S5) : pas de nom d'utilisateur dans les chemins
   } catch (e) { /* le journal ne doit jamais faire planter l'application */ }
 }
 
@@ -235,7 +297,7 @@ process.on('uncaughtException', e => {
     dialog.showMessageBox({
       type: 'warning', title: 'Omni Gaming', buttons, defaultId: 0, cancelId: 0, noLink: true,
       message: i18n.tr('Une erreur inattendue est survenue.'),
-      detail: i18n.tr('Omni Gaming peut continuer. Si quelque chose ne répond plus, redémarre-le. Les détails sont dans le journal (page Système › Voir le journal).')
+      detail: i18n.tr('Omni Gaming peut continuer. Si quelque chose ne répond plus, redémarre-le. Les détails sont dans le journal (Options › Mises à jour et PC › Voir le journal ; en mode console : page Système).')
     }).then(r => { if (restart && r && r.response === 1) restart(); }).catch(() => {});
   } catch (e2) { /* l'avertissement ne doit jamais provoquer une autre erreur */ }
 });
@@ -265,9 +327,139 @@ function waitForInstanceLock(maxMs) {
     setTimeout(tick, 250);
   });
 }
+// La première image lisible parmi des adresses (jaquette choisie, puis celles des launchers).
+const fetchImage = async (u) => {
+  if (u.startsWith('data:')) return Buffer.from(u.slice(u.indexOf(',') + 1), 'base64');
+  const r = await net.fetch(u, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return null;
+  const b = Buffer.from(await r.arrayBuffer());
+  return b.length && b.length <= roucards.MAX_IMAGE ? b : null;
+};
+const coverCache = new Map();
+const coverData = async (sources) => {
+  for (const u of sources) {
+    if (coverCache.has(u)) return coverCache.get(u);
+    try {
+      const buf = await fetchImage(u);
+      if (!buf) continue;
+      const img = nativeImage.createFromBuffer(buf);
+      let data = '';
+      if (!img.isEmpty()) data = 'data:image/jpeg;base64,' + img.resize({ height: 420, quality: 'good' }).toJPEG(84).toString('base64');
+      else if (buf.length < 700000) data = 'data:image/webp;base64,' + buf.toString('base64');   // WebP : la page sait l'afficher
+      if (!data) continue;
+      if (coverCache.size > 120) coverCache.clear();
+      coverCache.set(u, data);
+      return data;
+    } catch (e) { /* adresse suivante */ }
+  }
+  return '';
+};
+// 1.1.4 (demandé) : icône d'un raccourci de jeu : sa jaquette, sinon le logo d'Omni Gaming (voir core/shortcuticon.js).
+async function shortcutIcon(g) {
+  const win32 = process.platform === 'win32';
+  let img = null;
+  try {
+    const data = await coverData(roucards.imageSources(g));
+    if (data) img = nativeImage.createFromDataURL(data);
+  } catch (e) { img = null; }
+  const own = !img || img.isEmpty();
+  if (own) img = nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png'));
+  if (img.isEmpty()) return '';
+  const size = img.getSize();
+  const to = shortcuticon.fit(size.width, size.height);
+  const small = img.resize({ width: to.width, height: to.height, quality: 'best' });
+  const real = small.getSize();
+  const square = shortcuticon.squareBitmap(small.toBitmap(), real.width, real.height);
+  if (!square) return '';
+  const png = nativeImage.createFromBitmap(square, { width: shortcuticon.SIZE, height: shortcuticon.SIZE }).toPNG();
+  const dir = path.join(app.getPath('userData'), 'icones');
+  await fsp.mkdir(dir, { recursive: true });
+  const file = path.join(dir, shortcuticon.fileName(own ? 'omni' : g.id, process.platform));
+  await fsp.writeFile(file, win32 ? shortcuticon.icoFromPng(png) : png);
+  return file;
+}
+// 1.1.2 : raccourci d'un jeu sur le Bureau (voir core/shortcut.js).
+async function writeShortcut(g, src, where) {
+  const menu = where === 'menu';
+  const desktopDir = !menu ? app.getPath('desktop')
+    : process.platform === 'win32' ? path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Omni Gaming')
+      : path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'applications');
+  if (menu) await fsp.mkdir(desktopDir, { recursive: true });
+  const file = path.join(desktopDir, (menu && process.platform !== 'win32' ? 'omni-jeu-' + String(g.id).replace(/[^\w-]/g, '') : shortcut.safeName(g.title)) + (process.platform === 'win32' ? '.lnk' : '.desktop'));
+  const args = (app.isPackaged ? [] : [app.getAppPath()]).concat(shortcut.launchArgs(g.id, src.launcher));
+  if (process.platform === 'win32') {
+    const options = { target: process.execPath, args: args.map(shortcut.winQuote).join(' '), cwd: path.dirname(process.execPath), description: 'Omni Gaming' };
+    // Le logo du jeu quand son programme est connu, sinon sa jaquette, sinon le logo d'Omni Gaming.
+    if (src.exe && /\.exe$/i.test(src.exe) && fs.existsSync(src.exe)) { options.icon = src.exe; options.iconIndex = 0; }
+    else {
+      let icon = '';
+      try { icon = await shortcutIcon(g); } catch (e) { log('Raccourci : icône impossible (' + (e && e.message ? e.message : e) + ').'); }
+      if (icon) { options.icon = icon; options.iconIndex = 0; }
+    }
+    if (!shell.writeShortcutLink(file, fs.existsSync(file) ? 'replace' : 'create', options)) throw new Error('raccourci refusé par Windows');
+    return file;
+  }
+  const exec = process.env.APPIMAGE ? (stableAppImage(process.env.APPIMAGE) || process.env.APPIMAGE) : process.execPath;
+  await fsp.mkdir(desktopDir, { recursive: true });
+  let icon = '';
+  try { icon = await shortcutIcon(g); } catch (e) { log('Raccourci : icône impossible (' + (e && e.message ? e.message : e) + ').'); }
+  await fsp.writeFile(file, shortcut.linuxEntry(g.title, [exec].concat(args), icon), 'utf8');
+  await fsp.chmod(file, 0o755);   // sans ce droit, le bureau refuse d'ouvrir le raccourci
+  return file;
+}
+// 1.1.3 : « omni://launch/<jeu> » : seulement pour la version installée (jamais depuis les sources).
+async function registerOmniLinks() {
+  if (!app.isPackaged) return;
+  if (process.platform === 'win32') { app.setAsDefaultProtocolClient('omni'); return; }
+  if (process.platform !== 'linux') return;
+  const exec = process.env.APPIMAGE ? (stableAppImage(process.env.APPIMAGE) || process.env.APPIMAGE) : process.execPath;
+  const dir = path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'applications');
+  await fsp.mkdir(dir, { recursive: true });
+  const name = 'omni-gaming-liens.desktop';
+  await fsp.writeFile(path.join(dir, name), ['[Desktop Entry]', 'Type=Application', 'Name=Omni Gaming (liens)', 'Exec=' + autostart.quoteArg(exec) + ' %u', 'NoDisplay=true', 'Terminal=false', 'MimeType=x-scheme-handler/omni;', ''].join('\n'), 'utf8');
+  await defaultExec('xdg-mime', ['default', name, 'x-scheme-handler/omni'], { timeout: 10000 });
+}
+async function launchFromShortcut(wanted) {
+  let r;
+  try { r = await service.launchShortcut(wanted); } catch (e) { r = { ok: false, message: 'Le lancement a échoué : ' + (e && e.message ? e.message : e) }; }
+  log('Raccourci du Bureau : ' + (r.ok ? 'jeu lancé.' : r.message));
+  if (!r.ok) trayMode.showMainWindow();
+  if (win && !win.isDestroyed()) win.webContents.send('notice', { message: r.message, error: !r.ok });
+}
+// 1.1.3 : « Remettre Omni à zéro » demandé avant le redémarrage : les fichiers sont supprimés ici, avant toute page et toute connexion.
+let resetDone = null;
+function applyPendingReset() {
+  try {
+    const userData = app.getPath('userData');
+    if (!selfmanage.takeReset(userData, fs, selfmanage.installMark(process.platform === 'win32' ? selfmanage.findUninstaller(process.execPath) : ''))) return;
+    resetDone = selfmanage.applyReset({ userData, appData: app.getPath('appData'), documentsDir: safeDocumentsDir() });
+  } catch (e) { resetDone = { done: false, copy: '', errors: [e && e.message ? e.message : String(e)] }; }
+}
+// 1.1.3 : « Chercher les anciens dossiers » a été confirmé avant le redémarrage : la copie se fait ici, avant toute page et toute connexion.
+// Réussie, Omni repart une fois de plus pour s'installer proprement dans le nouveau dossier (verrou « une seule fenêtre » compris).
+function applyPendingMove() {
+  try {
+    const userData = app.getPath('userData');
+    if (!oldfolders.takeMove(userData, fs)) return false;
+    const to = path.join(app.getPath('appData'), datadir.NEW_NAME);
+    const r = oldfolders.applyMove({ from: userData, to, fsx: fs });
+    oldfolders.writeResult(r.done ? to : userData, { done: r.done, from: userData, error: r.error, at: new Date().toISOString() }, fs);
+    if (!r.done) return false;
+    const opts = { args: process.argv.slice(1) };
+    if (process.platform === 'linux' && process.env.APPIMAGE) opts.execPath = stableAppImage(process.env.APPIMAGE) || process.env.APPIMAGE;
+    app.relaunch(opts);
+    app.exit(0);
+    return true;
+  } catch (e) { return false; }
+}
 function bootInstance() {
+  if (applyPendingMove()) return;
+  applyPendingReset();
   app.on('session-created', onSessionCreated);
   app.on('second-instance', (_event, argv) => {
+    // 1.1.2 : un raccourci de jeu lance le jeu sans remettre Omni devant.
+    const wanted = shortcut.parseArgs(argv);
+    if (wanted && service) { launchFromShortcut(wanted); return; }
     trayMode.showMainWindow();   // un second lancement rouvre la fenêtre, même réduite dans la zone de notification
     // 0.40.3 : un lancement demandé par un redémarrage (--omni-console / --omni-bureau) met la fenêtre dans le mode choisi, même si Omni était déjà ouvert.
     const mode = takeNextStart(argv);
@@ -296,10 +488,13 @@ function bootInstance() {
     const writes = [];
     if (sessionKeeper) writes.push(sessionKeeper.flushAll());
     if (shopView) writes.push(shopView.flushAll());
+    if (service && service.settings.syncDir) writes.push(service.syncFolder());   // 1.1.3 : les derniers réglages partent dans le dossier
     const wait = new Promise(resolve => { const t = setTimeout(resolve, 2500); if (t && t.unref) t.unref(); });
     Promise.race([Promise.all(writes.map(p => Promise.resolve(p).catch(() => {}))).then(() => new Promise(r => setTimeout(r, 300))), wait]).then(() => {
       try { if (shopView) shopView.destroy(); } catch (e) { /* déjà fermées */ }
       try { if (service) service.stopDownloadWatch(); } catch (e) { /* tant pis */ }
+      try { if (service) service.stopInstallWatch(); } catch (e) { /* tant pis */ }
+      try { if (service) service.stopInstalls(); } catch (e) { /* tant pis */ }   // 1.0.1 : les téléchargements d'Omni Gaming s'arrêtent avec lui (ils reprendront)
       try { if (saves) saves.stop(); } catch (e) { /* tant pis */ }
       trayMode.destroyTray();   // sinon l'icône reste affichée jusqu'au passage de la souris
       app.quit();
@@ -441,9 +636,35 @@ async function start() {
   logFile = path.join(dataDir, 'journal.txt');
   nextStartDir = appDataDir;
   log('Démarrage — Electron ' + process.versions.electron + ', Node ' + process.versions.node);
+  // 1.1.7 : AVANT la première notification, sinon Electron crée son propre raccourci avec son logo.
+  if (ZIP_WIN) {
+    try {
+      const done = zipshortcut.prepare({ appData: app.getPath('appData'), localAppData: process.env.LOCALAPPDATA, execPath: process.execPath,
+        appPath: app.getAppPath(), iconFile: path.join(__dirname, 'assets', 'icon.ico') }, { fs, shell });
+      let desktop = '';
+      try { desktop = app.getPath('desktop'); } catch (e) { /* pas de bureau : on passe */ }
+      done.push(...zipshortcut.sweep({ appData: app.getPath('appData'), desktop, replacement: null }, { fs, shell }));
+      log('Barre des tâches : ' + done.join(', ') + '.');
+    } catch (e) { log('Barre des tâches : ' + (e && e.message ? e.message : e)); }
+  }
+  if (EXE_WIN) {
+    try {
+      const iconFile = winIconFile();
+      let desktop = '';
+      try { desktop = app.getPath('desktop'); } catch (e) { /* pas de bureau : on passe */ }
+      const installed = !!selfmanage.findUninstaller(process.execPath);
+      const done = iconFile ? zipshortcut.prepareInstalled({ appData: app.getPath('appData'), desktop, execPath: process.execPath, iconFile, installed }, { fs, shell }) : [];
+      // 1.1.9 : les vieux raccourcis des versions de test sont retirés, quel que soit leur nom.
+      done.push(...zipshortcut.sweep({ appData: app.getPath('appData'), desktop, replacement: zipshortcut.installedOptions(process.execPath, iconFile) }, { fs, shell }));
+      log('Barre des tâches : ' + (done.length ? done.join(', ') : 'raccourcis déjà bons') + '.');
+    } catch (e) { log('Barre des tâches : ' + (e && e.message ? e.message : e)); }
+  }
   // Linux (1.0, audit S4) : le lanceur a retiré le bac à sable de Chromium (raison dans la variable) : on le note aussi dans le journal.
   if (process.platform === 'linux' && process.env.OMNI_SANDBOX_NOTE) log('Linux : ' + String(process.env.OMNI_SANDBOX_NOTE).slice(0, 200) + ' (détails : ~/.local/state/omni-gaming/lanceur.log).');
   log('Données : ' + dataDir + ' (' + where.state + ')' + (where.message ? ' — ' + where.message : ''));
+  if (resetDone) log('Remise à zéro : ' + (resetDone.done ? 'faite' + (resetDone.copy ? ', copie de la bibliothèque gardée' : '') : 'non faite') + (resetDone.errors.length ? ' (problèmes : ' + resetDone.errors.join(', ').slice(0, 200) + ')' : '') + '.');
+  const moved = oldfolders.readResult(app.getPath('userData'), fs);   // 1.1.3 : récupération des anciens dossiers
+  if (moved) log('Anciens dossiers : ' + (moved.done ? 'copiés depuis ' + moved.from + ' (gardé en secours).' : 'non copiés (' + String(moved.error || '').slice(0, 200) + ').'));
 
   // Outils de connexion (Legendary, gogdl, Nile) : mises à jour contrôlées, voir core/tools.js.
   // Sur Linux, Legendary et gogdl sont des scripts Python : Python du système, sinon Python autonome téléchargé (voir core/pyruntime.js).
@@ -534,6 +755,7 @@ async function start() {
     log
   });
   const epic = {
+    configDir: path.join(app.getPath('userData'), 'legendary'),   // 1.1.3 : liste des DLC (core/dlc.js)
     readInstalled: async () => {
       const r = await epicCore.readInstalledFromLauncher(epicCore.manifestsDir());
       try { r.dat = await epicCore.readInstalledDat(epicCore.installedDatPath()); } catch (e) { r.dat = { found: false, entries: [], warnings: [] }; }
@@ -582,9 +804,18 @@ async function start() {
     nile
   };
 
-  // La connexion au compte Xbox / Microsoft n'existe plus (version 0.14.1) : on efface l'ancienne session si elle avait été créée.
-  const oldXboxDir = path.join(app.getPath('userData'), 'xbox');
-  fsp.rm(oldXboxDir, { recursive: true, force: true }).then(() => log('Xbox : ancienne session de connexion effacée (si elle existait).')).catch(() => { /* rien à effacer */ });
+  // Steam (1.0.2, test) : Aurelia garde sa session dans son propre dossier (hors du dossier « donnees »).
+  const aurelia = steamdlCore.createAurelia({
+    resolveTool: () => tools.resolve('aurelia'),
+    configDir: path.join(app.getPath('userData'), 'aurelia'),
+    log
+  });
+  const steamdl = {
+    toolReady: async () => (await tools.resolve('aurelia')).ok,
+    installTool: () => tools.install('aurelia'),
+    aurelia
+  };
+
 
   // Battle.net et EA : on se connecte sur le site officiel (même session que la boutique de l'application),
   // puis la liste des jeux du compte est relue en lecture seule avec cette session.
@@ -612,6 +843,9 @@ async function start() {
         const w = new BrowserWindow({ show: false, width: 800, height: 600, webPreferences: { partition, contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, spellcheck: false } });
         try {
           w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+          const guard = (e, u) => { if (!/^https:/i.test(u)) e.preventDefault(); };   // 1.1.10 (audit S4)
+          w.webContents.on('will-navigate', guard);
+          w.webContents.on('will-redirect', guard);
           const loaded = Promise.resolve(w.loadURL(url)).catch(e => { if (!(e && (e.code === 'ERR_ABORTED' || e.errno === -3))) throw e; });
           await Promise.race([loaded, new Promise((_, rej) => setTimeout(() => rej(new Error('page trop lente')), 20000))]);
           await new Promise(r => setTimeout(r, 1500));   // le site range sa donnée de connexion juste après le chargement
@@ -651,11 +885,27 @@ async function start() {
     }
   };
 
+  // 1.1.3 (demandé) : un message reçu sur Discord, Element ou le chat Steam -> pop-up dans Omni ; si Omni n'est pas devant (ou qu'une autre page web
+  // le recouvre), notification du système (sauf Element, qui a déjà la sienne). Le contenu n'est jamais écrit dans le journal.
+  const showMessage = (m) => {
+    const s = service && service.settings;
+    if (!s || s.msgPopup === false || !win || win.isDestroyed()) return;
+    const focused = win.isFocused() && !win.isMinimized() && win.isVisible();
+    if (m.visible && focused) return;
+    const msg = { id: m.id, label: m.label, title: m.title, body: s.msgPreview === false ? '' : m.body };
+    if (focused && !m.covered) { win.webContents.send('social-msg', msg); return; }
+    if (m.id === 'element' || !Notification.isSupported()) return;
+    const n = new Notification({ title: msg.label + ' — ' + msg.title, body: msg.body, silent: true });
+    n.on('click', () => { trayMode.showMainWindow(); if (win && !win.isDestroyed()) win.webContents.send('social-msg', Object.assign({ open: true }, msg)); });
+    n.show();
+  };
   // Boutiques dans la fenêtre : une vue web séparée par boutique (voir shop-view.js).
   shopView = createShopView({
     WebContentsView, session, desktopCapturer,
     winBuild: process.platform === 'win32' ? (parseInt(String(os.release()).split('.')[2], 10) || 0) : 0,   // 10.0.22631 -> 22631 (le son par application demande 20348 ou plus)
     discordPreload: path.join(__dirname, 'discord-preload.js'),
+    socialPreload: path.join(__dirname, 'social-preload.js'),
+    onMessage: showMessage,
     getWindow: () => (win && !win.isDestroyed() ? win : null),
     openExternal,
     onCtrlR: askRestart, isCtrlR,
@@ -664,6 +914,7 @@ async function start() {
       if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
     },
     adblockEnabled: () => !service || service.settings.adblock !== false,
+    getKeepOpen: (id) => chatKeptOpen(service && service.settings, id),   // 1.1.1 : « Rester ouvert » ; 1.1.3 : chat Steam ; 1.1.7 : et avec le pop-up
     getDiscordPrefs: () => (service ? { mic: service.settings.discordMic, audio: service.settings.discordAudio, screen: service.settings.discordScreen, zoom: service.settings.discordZoom } : null),
     onAdBlocked: () => { adBlocked++; },
     log
@@ -715,11 +966,35 @@ async function start() {
     } catch (e) { return ''; }
   };
   gameWindow = gamewindow.createGameWindow({ getWin: () => win, enabled: () => (process.platform === 'win32' || process.platform === 'linux') && (!service || service.settings.minimizeOnLaunch !== false), keepVisible: onSecondaryScreen, afterFront: () => focusMain(), log });
+  extras = new Extras({
+    file: new JsonFile(path.join(dataDir, 'complements.json'), () => ({})),
+    fetchImpl: (url, opts) => fetch(url, opts), log,
+    notify: (template, name, kind) => {
+      if (!Notification.isSupported()) return;
+      const n = new Notification({ title: 'Omni Gaming', body: i18n.tr(template).replace('{}', () => name), silent: true });
+      // 1.1.4 : cliquer l'avis d'un jeu offert ouvre Omni sur « Jeux offerts ».
+      if (kind === 'free') n.on('click', () => {
+        if (!win || win.isDestroyed()) return;
+        if (win.isMinimized()) win.restore();
+        win.show();
+        win.focus();
+        win.webContents.send('free-games', { open: true });
+      });
+      n.show();
+    }
+  });
+  await extras.load();
   service = new Service({
     version: app.getVersion(),
+    onSession: s => extras.addSession(s),
     systemLocale: app.getLocale ? app.getLocale() : '',   // 1.0 : langue proposée à une première installation
     enrichRateRetries: 12,   // Steam limite à environ 200 fiches par 5 minutes : on attend puis on reprend tout seul (jusqu'à 1 h)
     libraryFile: new JsonFile(path.join(dataDir, 'bibliotheque.json'), emptyLibrary),
+    queueFile: new JsonFile(path.join(app.getPath('userData'), 'telechargements.json'), () => ({ items: [] })),   // 1.1.3 : file des téléchargements
+    notify: (template, title) => {   // 1.1.3 : fin d'un téléchargement, mises à jour disponibles
+      if (!Notification.isSupported()) return;
+      new Notification({ title: 'Omni Gaming', body: i18n.tr(template).replace('{}', title), silent: true }).show();
+    },
     // 1.0 (audit S1) : les clés d'API (Steam, itch.io) ne sont plus dans Documents ; elles sont dans le dossier privé de l'application.
     settingsFile: new SplitJsonFile(path.join(dataDir, 'reglages.json'), () => ({}), { keys: ['steamApiKey', 'itchApiKey'], secretFile: path.join(app.getPath('userData'), 'prive', 'cles-api.json') }),
     fetchImpl: (url, opts) => fetch(url, opts),
@@ -739,10 +1014,23 @@ async function start() {
     epic,
     gog,
     amazon,
+    steamdl,
     webAccounts,
     launchers,
     disks: { list: () => disksCore.listDisks() },
+    shortcuts: { write: (g, src, where) => writeShortcut(g, src, where) },   // 1.1.2
     // 0.40.3 (Linux) : jeux installés avec Heroic (natif, Flatpak) ou Lutris, en lecture seule (core/linuxgames.js)
+    // 1.1.2 : Heroic sous Windows (choix « Via Heroic » à l'installation, jeux installés avec lui).
+    heroicWin: process.platform === 'win32' ? { env: process.env, exec: defaultExec, readFile: f => fsp.readFile(f, 'utf8'), exists: async p => { try { await fsp.access(p); return true; } catch (e) { return false; } } } : null,
+    // 1.1.3 : désinstaller un jeu sans son launcher (désinstalleur de Windows, sinon Corbeille : voir core/desinstall.js).
+    winUninstall: process.platform === 'win32' ? { exec: defaultExec, exists: async p => { try { await fsp.access(p); return true; } catch (e) { return false; } }, trash: p => shell.trashItem(p) } : null,
+    // 1.1.3 (Linux) : installer et lancer les jeux Epic, GOG et Amazon avec Proton ou Wine (core/linuxrun.js)
+    linuxRun: process.platform === 'linux' ? {
+      home: os.homedir(), env: process.env, spawn: spawnDetached,
+      exists: async p => { try { await fsp.access(p); return true; } catch (e) { return false; } },
+      mkdir: d => fsp.mkdir(d, { recursive: true }),
+      readdir: d => fsp.readdir(d)
+    } : null,
     linuxDetect: process.platform === 'linux' ? () => linuxgames.detect({
       home: os.homedir(), env: process.env, exec: defaultExec,
       exists: async p => { try { await fsp.access(p); return true; } catch (e) { return false; } },
@@ -801,10 +1089,31 @@ async function start() {
     log
   });
   await service.init();
+  service.onNotif = (kind, template, name) => extras.addNotif(kind, template, name);
   i18n.setLang(service.settings.lang);   // 1.0 : le processus principal parle la langue choisie
   applyMenuEntry();   // Linux : raccourci du menu (avant la fenêtre, pour que la barre des tâches la relie tout de suite à son icône)
   if (service.settings && service.settings.autoStartOs) applyAutostart();   // le dossier d'Omni a pu changer de place : on remet l'entrée de démarrage à jour
   service.startDownloadWatch();
+  // 1.1.3 : la file des téléchargements reprend, puis les mises à jour des jeux sont cherchées (au plus une fois par jour).
+  service.resumeInstalls().catch(e => log('Reprise des téléchargements : ' + (e && e.message ? e.message : e)));
+  const lookForUpdates = () => service.autoUpdates().catch(e => log('Recherche de mises à jour : ' + (e && e.message ? e.message : e)));
+  for (const t of [setTimeout(lookForUpdates, 90 * 1000), setInterval(lookForUpdates, 3600 * 1000)]) if (t.unref) t.unref();
+  service.startInstallWatch();   // 1.1.2 : la bibliothèque se met à jour toute seule après un téléchargement
+  setTimeout(() => { service.checkRemovedInstalls(true).catch(e => log('Vérification des jeux retirés : ' + (e && e.message ? e.message : e))); }, 8000);   // 1.1.4 : jeux désinstallés pendant qu'Omni était fermé
+  // 1.1.3 : jeux offerts (toutes les 6 h) et soldes de la liste de souhaits (une fois par jour), seulement si les alertes sont activées.
+  const offers = force => {
+    if (service.settings.freeAlerts === false) return;
+    extras.free(!!force, true).then(r => { if (r.fresh && r.fresh.length && win && !win.isDestroyed()) win.webContents.send('free-games', { games: r.fresh }); })   // 1.1.4 : petite fenêtre
+      .catch(e => log('Jeux offerts : ' + (e && e.message ? e.message : e)));
+  };
+  // 1.1.4 (demandé) : Epic change ses jeux offerts à 17 h (heure de Paris) : vérification à 17 h 02, puis 17 h 10 et 17 h 30 au cas où la boutique tarde.
+  const atFive = minute => { const t = setTimeout(() => { offers(true); atFive(minute); }, msUntilParis(Date.now(), 17, minute)); if (t.unref) t.unref(); };
+  [2, 10, 30].forEach(atFive);
+  // 1.1.3 : synchronisation par dossier, au démarrage puis tous les quarts d'heure (seulement si un dossier est choisi).
+  const sync = () => { if (service.settings.syncDir) service.syncFolder().then(r => { if (r.pulled && win && !win.isDestroyed()) win.webContents.send('library', { reason: 'sync' }); }).catch(e => log('Synchronisation par dossier : ' + (e && e.message ? e.message : e))); };
+  for (const t of [setTimeout(sync, 20 * 1000), setInterval(sync, 15 * 60 * 1000)]) if (t.unref) t.unref();
+  const sales = () => { if (service.settings.freeAlerts !== false && extras.wishlist().length) extras.wishPrices(true).catch(e => log('Liste de souhaits : ' + (e && e.message ? e.message : e))); };
+  for (const t of [setTimeout(offers, 2 * 60 * 1000), setInterval(() => offers(), 6 * 3600 * 1000), setTimeout(sales, 3 * 60 * 1000), setInterval(sales, 24 * 3600 * 1000)]) if (t.unref) t.unref();
   saves = new savesCore.SaveManager({
     dataDir: path.join(appDataDir, 'outils', 'ludusavi'),
     vaultDir: () => datamove.savesDir(safeDocumentsDir()),
@@ -824,11 +1133,35 @@ async function start() {
 
   // Aucune permission (caméra, micro, notifications...) n'est jamais accordée.
   session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+  // 1.1.2 : seule exception, le pavé tactile des manettes Sony (curseur du mode console) : la page d'Omni (fichier local) peut lire ces manettes, rien d'autre.
+  session.defaultSession.setDevicePermissionHandler((d) => d.deviceType === 'hid' && !!d.device && d.device.vendorId === 0x054c && String(d.origin || '').startsWith('file://'));
   Menu.setApplicationMenu(null);
+  serveRoue();
   registerIpc(dataDir, where.state);
+  // 1.1.3 : la version précédente est proposée si les derniers démarrages n'ont pas abouti (voir core/safestart.js).
+  const boot = safestart.begin(appDataDir, app.getVersion(), fs);
+  if (boot.offer) {
+    log('Démarrage : ' + boot.failures + ' essais sans succès depuis la mise à jour (version précédente ' + boot.previous + ').');
+    const choice = await dialog.showMessageBox({
+      type: 'warning', title: 'Omni Gaming', noLink: true, defaultId: 0, cancelId: 1,
+      message: i18n.tr('Omni Gaming n\'a pas démarré correctement les dernières fois.'),
+      detail: i18n.tr('Tu peux télécharger la version précédente et l\'installer par-dessus : ta bibliothèque et tes réglages sont gardés.') + ' (' + boot.previous + ')',
+      buttons: [i18n.tr('Ouvrir la page des versions'), i18n.tr('Continuer')]
+    });
+    if (choice && choice.response === 0) shell.openExternal(safestart.RELEASES).catch(() => {});
+  }
   createWindow();
+  if (win) win.webContents.once('did-finish-load', () => { const t = setTimeout(() => safestart.ok(appDataDir, fs), 15000); if (t.unref) t.unref(); });
+  app.once('before-quit', () => safestart.ok(appDataDir, fs));   // fermé normalement : ce n'était pas un plantage
+  registerOmniLinks().catch(e => log('Liens omni:// : ' + (e && e.message ? e.message : e)));
+  // 1.1.2 : ouvert par un raccourci du Bureau : le jeu est lancé dès que la fenêtre est prête.
+  const wanted = shortcut.parseArgs(process.argv);
+  if (wanted && win) win.webContents.once('did-finish-load', () => { launchFromShortcut(wanted); });
+  if (moved && win) win.webContents.once('did-finish-load', () => {
+    win.webContents.send('notice', { message: moved.done ? 'Anciens dossiers récupérés. L\'ancien dossier est gardé en secours.' : 'Les anciens dossiers n\'ont pas pu être copiés : Omni continue avec l\'ancien (détails dans journal.txt).', error: !moved.done });
+  });
   // Écran changé, résolution ou échelle Windows modifiées : l'interface se réajuste toute seule.
-  if (typeof screen.on === 'function') { screen.on('display-metrics-changed', () => { applyUiScale(); sendDisplay(false); }); screen.on('display-added', () => { applyUiScale(); sendDisplay(false); }); screen.on('display-removed', () => { applyUiScale(); sendDisplay(false); }); }
+  if (typeof screen.on === 'function') { screen.on('display-metrics-changed', () => { applyUiScale(); sendDisplay(false); }); screen.on('display-added', () => { applyUiScale(); sendDisplay(false); }); screen.on('display-removed', () => { applyUiScale(); sendDisplay(false); checkPrimary(); }); }
   // Vérification discrète : 20 secondes après le démarrage, puis toutes les 6 heures (une fois par jour au maximum).
   // Les outils manquants (Legendary, gogdl, Nile) sont installés d'office, puis les petites corrections suivent.
   const autoTools = async () => {
@@ -977,7 +1310,7 @@ function applyAutostart() {
   if (process.platform !== 'win32' || typeof app.setLoginItemSettings !== 'function') return;
   try {
     const want = !!(service && service.settings && service.settings.autoStartOs);
-    app.setLoginItemSettings({ openAtLogin: want, path: process.execPath, args: app.isPackaged ? [] : [app.getAppPath()] });
+    app.setLoginItemSettings({ openAtLogin: want, name: 'fr.omnigaming.app', path: process.execPath, args: app.isPackaged ? [] : [app.getAppPath()] });
     log('Démarrage avec Windows : ' + (want ? 'activé' : 'désactivé') + '.');
   } catch (e) {
     log('Démarrage avec Windows : impossible de modifier (' + (e && e.message ? e.message : e) + ').');
@@ -1043,8 +1376,14 @@ function askRestart() {
   try { focusMain(); } catch (e) { /* la fenêtre répondra quand même */ }
   win.webContents.send('askRestart');
 }
+// 1.1.3 : la combinaison de « Redémarrer » est réglable (Options) ; « Ctrl+R » tant que rien n'a été choisi.
 function isCtrlR(input) {
-  return !!input && input.type === 'keyDown' && !!input.control && !input.shift && !input.alt && !input.meta && String(input.key).toLowerCase() === 'r';
+  if (!input || input.type !== 'keyDown') return false;
+  const set = typeof service !== 'undefined' && service && service.settings && service.settings.keys;
+  const want = set && typeof set.restart === 'string' ? set.restart : 'Ctrl+R';
+  const key = String(input.key);
+  const combo = (input.control ? 'Ctrl+' : '') + (input.alt ? 'Alt+' : '') + (input.shift ? 'Shift+' : '') + (input.meta ? 'Meta+' : '') + (key.length === 1 ? key.toUpperCase() : key);
+  return !!want && combo === want;
 }
 
 function focusMain() {
@@ -1070,8 +1409,9 @@ function createWindow() {
   log('Démarrage : mode demandé par le redémarrage : ' + (START_MODE ? START_MODE : 'non') + '.');
   uiMode = START_MODE === 'bureau' ? 'bureau' : (service.settings.consoleAutoStart || START_MODE === 'console' ? 'console' : 'bureau');
   // 0.40.2 : les quatre thèmes réservés au mode console (Sombre / Clair PS5, Sombre / Clair Xbox Series) comptent quand on démarre directement en console.
-  const consoleTheme = uiMode === 'console' ? palette.CONSOLE_THEMES.find(c => c.id === service.settings.consoleTheme) : null;
-  const theme = consoleTheme ? consoleTheme.id : service.settings.theme;
+  const ownTheme = uiMode === 'console' ? service.settings.consoleTheme : '';   // 1.1.2 : thème propre au mode console
+  const consoleTheme = ownTheme ? palette.CONSOLE_THEMES.find(c => c.id === ownTheme) : null;
+  const theme = consoleTheme ? consoleTheme.id : (ownTheme || service.settings.theme);
   const place = restoredWindowPlace(uiMode);   // 0.38.2 : { bounds, maximized, display } ou null
   // 0.40.3 : le mode console s'ouvre sur le dernier écran choisi (« Changer d'écran ») s'il est encore branché, sinon sur l'écran habituel.
   let consoleAt = null;
@@ -1095,7 +1435,8 @@ function createWindow() {
     show: false,
     backgroundColor: consoleTheme ? palette.derive(consoleTheme).vars['--bg'] : (theme === 'perso' || /^x\d+$/.test(String(theme)) || palette.THEME_PRESETS.some(p => p.id === theme)) ? palette.derive(theme === 'perso' ? service.settings.customTheme : (palette.THEME_PRESETS.find(p => p.id === theme) || (service.settings.themeExtras || []).find(x => x.id === theme) || {})).vars['--bg'] : (theme === 'clair' ? '#F3F4F8' : (theme === 'noir' ? '#000000' : '#0E1014')),
     title: i18n.tr('Omni Gaming'),
-    icon: path.join(__dirname, 'assets', 'icon.png'),
+    // Windows : le fichier .ico (plusieurs tailles) donne une icône nette dans la barre des tâches.
+    icon: path.join(__dirname, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -1109,9 +1450,14 @@ function createWindow() {
   if (place) log('Fenêtre : dernière position reprise (' + place.bounds.width + '×' + place.bounds.height + ' en ' + place.bounds.x + ', ' + place.bounds.y + (place.maximized ? ', agrandie' : '') + ').');
   if (place && place.maximized) { try { win.maximize(); } catch (e) { /* tant pis : taille normale */ } }
   win.once('ready-to-show', () => { win.show(); if (START_MODE === 'console') bringToFront(); });
+  // 1.1.3 : la durée du démarrage est notée (mesurée sur le vrai PC), pour voir ce qui mérite d'être accéléré.
+  win.once('show', () => log('Démarrage : fenêtre affichée ' + process.uptime().toFixed(1) + ' s après le lancement.'));
   // 0.40.3 : l'icône de la barre des tâches (et de la relance depuis la barre) est celle du programme, pas celle d'un ancien raccourci épinglé.
   try {
-    const details = require('./core/wintaskbar').appDetails({ platform: process.platform, packaged: app.isPackaged, execPath: process.execPath });
+    const bat = app.isPackaged ? '' : path.join(app.getAppPath(), 'Demarrer.bat');   // version zip : la relance passe par lui
+    const details = require('./core/wintaskbar').appDetails({ platform: process.platform, packaged: app.isPackaged, execPath: process.execPath,
+      iconFile: winIconFile(), launcher: bat && fs.existsSync(bat) ? bat : '',
+      appId: ZIP_WIN ? zipshortcut.ZIP.appId : undefined });
     if (details && typeof win.setAppDetails === 'function') win.setAppDetails(details);
   } catch (e) { log('Icône de la barre des tâches : ' + (e && e.message ? e.message : e)); }
   for (const ev of ['move', 'resize', 'maximize', 'unmaximize']) win.on(ev, rememberWindowPlaceSoon);   // 0.38.2 : mémoire de la position
@@ -1131,16 +1477,18 @@ function createWindow() {
   const sendFocus = () => { try { if (win && !win.isDestroyed()) win.webContents.send('winfocus', { focused: windowFront() }); } catch (e) { /* fenêtre en fermeture */ } };
   for (const ev of ['focus', 'blur', 'minimize', 'restore', 'show', 'hide']) win.on(ev, sendFocus);
   win.webContents.on('did-finish-load', sendFocus);
+  // 1.1.2 : en revenant d'un launcher, on regarde tout de suite si le jeu demandé est installé.
+  win.on('focus', () => {
+    if (!service) return;
+    service.checkPendingInstalls().catch(e => log('Vérification des installations : ' + (e && e.message ? e.message : e)));
+    service.checkRemovedInstalls().catch(e => log('Vérification des jeux retirés : ' + (e && e.message ? e.message : e)));   // 1.1.4
+  });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.on('render-process-gone', (_e, d) => log('Interface arrêtée : ' + d.reason));
-  // F12 ou Ctrl+Maj+I : ouvre les outils de diagnostic (utile pour copier une erreur).
+  // 1.1.10 (demandé) : plus de raccourci vers les outils de diagnostic (F12, Ctrl+Maj+I) ; seul Ctrl+R reste intercepté.
   win.webContents.on('before-input-event', (e, input) => {
     if (isCtrlR(input)) { e.preventDefault(); askRestart(); return; }
-    if (input.type === 'keyDown' && (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i'))) {
-      win.webContents.toggleDevTools();
-      e.preventDefault();
-    }
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.on('close', () => { rememberWindowPlace(); });   // 0.38.2 : dernière position, avant que la fenêtre se ferme ou se cache
@@ -1150,24 +1498,26 @@ function createWindow() {
 }
 
 function registerIpc(dataDir, dataState) {
+  // 1.1.10 (audit S4) : seule la page d'Omni (sa fenêtre principale, son cadre principal) peut appeler.
   const trusted = event => {
-    const url = event.senderFrame && event.senderFrame.url;
-    return !!url && url.startsWith('file://');
+    const frame = event.senderFrame;
+    return !!(win && !win.isDestroyed() && event.sender === win.webContents && frame && !frame.parent && String(frame.url).startsWith('file://'));
   };
   const on = (name, fn) => ipcMain.handle('api:' + name, async (event, ...args) => {
     if (!trusted(event)) throw new Error('Appel refusé.');
     try {
-      return await fn(...args);
+      return privacy.noAccount(await fn(...args));
     } catch (e) {
       log('Erreur dans ' + name + ' : ' + (e && e.stack ? e.stack : e));
       return { ok: false, message: 'Erreur inattendue : ' + (e && e.message ? e.message : e) };
     }
   });
 
-  on('getState', () => Object.assign(service.getState(), { startConsole: START_MODE === 'console', startDesktop: START_MODE === 'bureau', scaleMethod: SCALE_METHOD, winFocused: windowFront(), displayHz: windowDisplayHz() }));
+  on('getState', () => Object.assign(service.getState(), { platform: process.platform, startConsole: START_MODE === 'console', startDesktop: START_MODE === 'bureau', scaleMethod: SCALE_METHOD, winFocused: windowFront(), displayHz: windowDisplayHz() }));
   // 1.0 : la langue a changé dans la page : le processus principal la suit (boîtes de dialogue, menu de la zone de notification).
   on('languageChanged', (l) => { const v = i18n.setLang(String(l || '')); try { if (shopView && shopView.setLang) shopView.setLang(); } catch (e) { /* sans gravité */ } try { trayMode.relabel(); } catch (e) { /* sans gravité */ } return { ok: true, lang: v }; });
   on('saveSettings', async p => {
+    if (p && typeof p === 'object') delete p.screenPrimaryMemo;   // écrit seulement par le programme principal (écran principal)
     const r = await service.saveSettings(p);
     if (p && typeof p === 'object' && p.autoStartOs !== undefined) applyAutostart();   // « Démarrer avec Windows »
     if (p && typeof p === 'object' && p.menuEntry !== undefined) applyMenuEntry();
@@ -1214,10 +1564,18 @@ function registerIpc(dataDir, dataState) {
     try {
       const all = screen.getAllDisplays();
       const here = win && !win.isDestroyed() ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
-      return { ok: true, screens: screensCore.describe(all, { hereId: here && here.id, primaryId: screen.getPrimaryDisplay().id }), wayland: screensCore.waylandLikely(process.platform, process.env), confirmSeconds: screensCore.CONFIRM_SECONDS };
+      const primaryId = screen.getPrimaryDisplay().id;
+      const set = (service && service.settings) || {};
+      const memo = set.screenPrimaryMemo || null;
+      const before = memo ? primaryCore.findDisplay(memo.before, all) : null;
+      return {
+        ok: true, screens: screensCore.describe(all, { hereId: here && here.id, primaryId }), wayland: screensCore.waylandLikely(process.platform, process.env), confirmSeconds: screensCore.CONFIRM_SECONDS,
+        primary: { supported: primaryCore.supported(process.platform, process.env), follow: set.screenPrimaryFollow === true, canRestore: !!before }
+      };
     } catch (e) { return { ok: false, screens: [], message: e && e.message ? e.message : String(e) }; }
   });
-  on('moveToScreen', async (id) => {
+  // primaryId (facultatif) : au retour « écran d'avant », l'écran principal redevient celui d'avant le déplacement.
+  on('moveToScreen', async (id, primaryId) => {
     if (!win || win.isDestroyed()) return { ok: false, message: 'Fenêtre indisponible.' };
     const wait = (ev, ms) => new Promise(res => {
       let done = false;
@@ -1232,7 +1590,13 @@ function registerIpc(dataDir, dataState) {
       if (!target) return { ok: false, message: 'Cet écran n\'est plus branché.' };
       const hereId = () => screen.getDisplayMatching(win.getBounds()).id;
       const before = hereId();
-      if (before === target.id) return { ok: true, same: true, previousId: before };
+      const previousPrimaryId = screen.getPrimaryDisplay().id;
+      const follow = service && service.settings.screenPrimaryFollow === true;
+      const back = Number.isFinite(Number(primaryId)) ? all.find(d => d.id === Number(primaryId)) : null;
+      if (before === target.id) {
+        const p = follow ? await makePrimary(target) : null;   // déjà sur cet écran : il devient quand même le principal si l'option est activée
+        return { ok: true, same: true, previousId: before, previousPrimaryId, primary: p };
+      }
       log('Changer d\'écran : de l\'écran ' + before + ' vers ' + target.id + ' (' + (screensCore.signature(target) || {}).width + '×' + (screensCore.signature(target) || {}).height + ').');
       const wasFull = win.isFullScreen();
       if (wasFull) { win.setFullScreen(false); await wait('leave-full-screen', 2000); await pause(120); }
@@ -1243,21 +1607,124 @@ function registerIpc(dataDir, dataState) {
       const ok = moved && hereId() === target.id;
       if (!ok) { log('Changer d\'écran : la fenêtre n\'a pas pu être déplacée (' + process.platform + (screensCore.waylandLikely(process.platform, process.env) ? ', Wayland' : '') + ').'); return { ok: false, unsupported: true, previousId: before, message: 'La fenêtre n\'a pas pu être déplacée sur cet écran.' }; }
       if (service) service.saveSettings({ consoleScreen: screensCore.signature(target) }).catch(() => { /* on réessaiera au prochain déplacement */ });
+      let primaryResult = null;
+      if (back) primaryResult = await makePrimary(back);
+      else if (follow) primaryResult = await makePrimary(target);
       applyUiScale(); sendDisplay(true);
-      return { ok: true, previousId: before };
+      return { ok: true, previousId: before, previousPrimaryId, primary: primaryResult };
     } catch (e) {
       log('Changer d\'écran : ' + (e && e.message ? e.message : e));
       try { if (uiMode === 'console' && !win.isFullScreen()) win.setFullScreen(true); } catch (e2) { /* fenêtre fermée */ }
       return { ok: false, message: 'Le déplacement a échoué : ' + (e && e.message ? e.message : e) };
     }
   });
+  // 1.1.2 (demandé) : « Écran principal » activé / désactivé, et « Remettre l'écran principal d'avant ».
+  on('setPrimaryFollow', async (on_) => {
+    if (!service) return { ok: false, message: 'Fenêtre indisponible.' };
+    await service.saveSettings({ screenPrimaryFollow: on_ === true });
+    if (on_ !== true) return restorePrimary();
+    if (!win || win.isDestroyed()) return { ok: true };
+    return makePrimary(screen.getDisplayMatching(win.getBounds()));
+  });
+  on('restorePrimary', () => restorePrimary());
+  // Sous Wayland, la fenêtre ne peut pas être déplacée, mais l'écran principal peut changer (les jeux s'y lanceront).
+  on('makePrimary', async (id) => {
+    const d = screen.getAllDisplays().find(x => x.id === Number(id));
+    if (!d) return { ok: false, message: 'Cet écran n\'est plus branché.' };
+    return service && service.settings.screenPrimaryFollow === true ? makePrimary(d) : { ok: false, message: 'L\'option « Écran principal » est désactivée.' };
+  });
+  // Écran principal : les demandes passent une par une (brancher / débrancher peut en déclencher plusieurs d'un coup).
+  let primaryQueue = Promise.resolve();
+  const inTurn = (fn) => { const next = primaryQueue.then(fn, fn); primaryQueue = next.catch(() => {}); return next; };
+  const primaryMessage = (r) => r.reason === 'notfound' ? 'Cet écran n\'a pas été retrouvé par le système : l\'écran principal n\'a pas changé.'
+    : r.reason === 'unsupported' ? 'Sur ce système, Omni Gaming ne peut pas changer l\'écran principal.' : 'Le système a refusé de changer l\'écran principal.';
+  async function applyPrimary(display) {
+    const center = { x: display.bounds.x + Math.round(display.bounds.width / 2), y: display.bounds.y + Math.round(display.bounds.height / 2) };
+    const point = process.platform === 'win32' && typeof screen.dipToScreenPoint === 'function' ? screen.dipToScreenPoint(center) : center;
+    const r = await primaryCore.setPrimary({ platform: process.platform, env: linuxapps.cleanEnv(process.env), exec: defaultExec, display, point });
+    log('Écran principal : ' + (r.ok ? (r.already ? 'déjà sur cet écran.' : 'changé.') : 'échec (' + r.reason + (r.detail ? ', ' + r.detail : '') + ').'));
+    return r;
+  }
+  // Après un changement d'écran principal, les coordonnées bougent : la fenêtre de la console est remise sur son écran.
+  async function keepWindowOn(memo) {
+    await new Promise(r => setTimeout(r, 700));
+    if (!win || win.isDestroyed() || !memo) return;
+    const d = primaryCore.findDisplay(memo, screen.getAllDisplays());
+    if (!d || screen.getDisplayMatching(win.getBounds()).id === d.id) return;
+    const full = win.isFullScreen();
+    if (full) { win.setFullScreen(false); await new Promise(r => setTimeout(r, 400)); }
+    win.setBounds(screensCore.targetRect(d.bounds));
+    if (full) { await new Promise(r => setTimeout(r, 250)); win.setFullScreen(true); }
+  }
+  const rememberConsoleScreen = () => {
+    if (!win || win.isDestroyed() || uiMode !== 'console') return Promise.resolve();
+    return service.saveSettings({ consoleScreen: screensCore.signature(screen.getDisplayMatching(win.getBounds())) }).catch(() => {});
+  };
+  function makePrimary(display) {
+    return inTurn(async () => {
+      try {
+        const current = screen.getPrimaryDisplay();
+        const windows = process.platform === 'win32';   // sous Linux, c'est le système (pas Electron) qui dit quel écran est principal
+        if (windows && display.id === current.id) return { ok: true, already: true };
+        const here = win && !win.isDestroyed() ? primaryCore.memoOf(screen.getDisplayMatching(win.getBounds())) : null;
+        const memo = service.settings.screenPrimaryMemo;
+        const all = screen.getAllDisplays();
+        const chosen = primaryCore.memoOf(display);
+        const r = await applyPrimary(display);
+        if (!r.ok) return { ok: false, message: primaryMessage(r) };
+        if (r.already) return { ok: true, already: true };
+        const original = memo ? memo.before : primaryCore.memoOf(primaryCore.displayOfOutput(r.previous, all) || current);
+        const originalShown = primaryCore.findDisplay(original, all);
+        // Revenu sur l'écran d'origine : il n'y a plus rien à retenir.
+        await service.saveSettings({ screenPrimaryMemo: originalShown && originalShown.id === display.id ? null : { before: original, chosen } });
+        await keepWindowOn(here);
+        await rememberConsoleScreen();
+        return { ok: true };
+      } catch (e) {
+        log('Écran principal : ' + (e && e.message ? e.message : e));
+        return { ok: false, message: 'Le système a refusé de changer l\'écran principal.' };
+      }
+    });
+  }
+  function restorePrimary() {
+    return inTurn(async () => {
+      try {
+        const memo = service.settings.screenPrimaryMemo;
+        if (!memo) return { ok: true, nothing: true };
+        const before = primaryCore.findDisplay(memo.before, screen.getAllDisplays());
+        if (!before) return { ok: false, message: 'L\'écran principal d\'avant n\'est plus branché.' };
+        const here = win && !win.isDestroyed() ? primaryCore.memoOf(screen.getDisplayMatching(win.getBounds())) : null;
+        const r = await applyPrimary(before);
+        if (!r.ok) return { ok: false, message: primaryMessage(r) };
+        await service.saveSettings({ screenPrimaryMemo: null });
+        await keepWindowOn(here);
+        await rememberConsoleScreen();
+        return { ok: true, restored: true };
+      } catch (e) {
+        log('Écran principal : ' + (e && e.message ? e.message : e));
+        return { ok: false, message: 'Le système a refusé de changer l\'écran principal.' };
+      }
+    });
+  }
+  // L'écran choisi n'est plus détecté (éteint, débranché) : l'écran principal d'avant revient tout seul. Aussi vérifié au démarrage.
+  let primaryCheck = null;
+  checkPrimary = () => {
+    clearTimeout(primaryCheck);
+    primaryCheck = setTimeout(() => {
+      const memo = service && service.settings.screenPrimaryMemo;
+      if (!memo || primaryCore.findDisplay(memo.chosen, screen.getAllDisplays())) return;
+      log('Écran principal : l\'écran choisi n\'est plus détecté, retour à celui d\'avant.');
+      restorePrimary().then((r) => { if (r && r.restored && win && !win.isDestroyed()) win.webContents.send('notice', { message: 'L\'écran choisi n\'est plus détecté : l\'écran principal d\'avant est remis.' }); });
+    }, 1500);
+  };
+  checkPrimary();
   on('quitApp', () => { setTimeout(() => app.quit(), 50); return { ok: true }; });
   // 1.0 : « Redémarrer Omni » (Ctrl+R, écran de bienvenue après une mise à jour) : relance le même programme dans le même mode, puis quitte proprement
   // (la sortie normale écrit d'abord les connexions sur le disque). Sous Linux (AppImage) on relance le fichier AppImage, pas son dossier temporaire.
   const restartOmni = (mode) => {
     const wanted = mode === 'console' || mode === 'bureau' ? mode : uiMode;
     try {
-      const rest = process.argv.slice(1).filter(a => a !== power.CONSOLE_FLAG && a !== power.DESKTOP_FLAG);
+      const rest = process.argv.slice(1).filter(a => a !== power.CONSOLE_FLAG && a !== power.DESKTOP_FLAG && !shortcut.isLaunchArg(a));
       const opts = { args: rest.concat(wanted === 'console' ? power.CONSOLE_FLAG : power.DESKTOP_FLAG) };
       if (process.platform === 'linux' && process.env.APPIMAGE) opts.execPath = stableAppImage(process.env.APPIMAGE) || process.env.APPIMAGE;
       app.relaunch(opts);
@@ -1270,7 +1737,180 @@ function registerIpc(dataDir, dataState) {
     return { ok: true };
   };
   on('restartOmni', restartOmni);
+  on('openOldVersions', async () => { await shell.openExternal(safestart.RELEASES); return { ok: true }; });
+  // 1.1.3 : « Chercher les anciens dossiers » (Options, Données).
+  const oldFound = () => oldfolders.find({ appData: app.getPath('appData'), userData: app.getPath('userData'), fsx: fs });
+  on('oldDirsInfo', () => Object.assign({ ok: true }, oldFound()));
+  on('oldDirsOpen', async (index) => {
+    const dir = oldFound().old[index | 0];
+    if (!dir) return { ok: false, message: 'Ce dossier n\'existe plus.' };
+    const error = await shell.openPath(dir);
+    return error ? { ok: false, message: 'Je n\'ai pas pu ouvrir ce dossier.' } : { ok: true };
+  });
+  on('oldDirsMove', () => {
+    if (!oldFound().currentOld) return { ok: false, message: 'Omni se sert déjà du nouveau dossier.' };
+    const busy = omniBusy();
+    if (busy) return { ok: false, message: busy };
+    oldfolders.requestMove(app.getPath('userData'), fs);
+    log('Anciens dossiers : déplacement demandé, redémarrage.');
+    return restartOmni();
+  });
   crashRestart = () => restartOmni();
+  // 1.1.3 : remise à zéro, désinstallation et réinstallation d'Omni (voir core/selfmanage.js). Rien n'est fait pendant un jeu ou un téléchargement.
+  const omniKind = () => (process.platform === 'win32' ? (app.isPackaged && selfmanage.findUninstaller(process.execPath) ? 'exe' : 'dossier') : (process.env.APPIMAGE ? 'appimage' : 'dossier'));
+  const omniBusy = () => {
+    if (service.runningList().length) return 'Ferme d\'abord le jeu en cours.';
+    const snap = service.installsList();
+    const items = Array.isArray(snap) ? snap : (snap && (snap.items || snap.jobs)) || [];
+    return items.some(j => j && (j.state === 'waiting' || j.state === 'running')) ? 'Un téléchargement est en cours : attends sa fin ou annule-le.' : '';
+  };
+  // Le démarrage avec le PC est retiré du système (le réglage, lui, est gardé pour une réinstallation).
+  const stopAutostart = async () => {
+    try {
+      if (process.platform === 'win32') app.setLoginItemSettings({ openAtLogin: false, name: 'fr.omnigaming.app', path: process.execPath, args: app.isPackaged ? [] : [app.getAppPath()] });
+      else { const f = autostart.fileOnly({ env: process.env, home: os.homedir() }); if (f) await fsp.rm(f.file, { force: true }); }
+    } catch (e) { log('Démarrage automatique : non retiré (' + (e && e.message ? e.message : e) + ').'); }
+  };
+  // 1.1.4 : sous Windows on attend que le premier PowerShell ait lancé le nettoyage (voir selfmanage.cleanupCommand).
+  const runCleanup = cmd => new Promise(resolve => {
+    const c = require('child_process').spawn(cmd.file, cmd.args, { detached: !cmd.wait, stdio: 'ignore', windowsHide: true });
+    c.on('error', e => { log('Nettoyage : ' + e.message); resolve(false); });
+    if (!cmd.wait) { c.unref(); resolve(true); return; }
+    const t = setTimeout(() => resolve(true), 20000);
+    c.on('exit', code => { clearTimeout(t); resolve(code === 0); });
+  });
+  const omniExe = () => (process.platform === 'linux' && process.env.APPIMAGE ? (stableAppImage(process.env.APPIMAGE) || process.env.APPIMAGE) : process.execPath);
+  // Les listes « jeux non Steam » où Omni a été ajouté (bouton « Ajouter à Steam »).
+  const omniSteamFiles = async () => {
+    const out = [];
+    try {
+      const steamDir = await service.steamDirectory();
+      if (!steamDir) return out;
+      for (const u of (await fsp.readdir(path.join(steamDir, 'userdata'))).filter(x => /^\d+$/.test(x))) {
+        const file = path.join(steamDir, 'userdata', u, 'config', 'shortcuts.vdf');
+        try {
+          const before = await fsp.readFile(file);
+          const after = steamshortcut.removeOmni(before, omniExe());
+          if (after) out.push({ file, before, after });
+        } catch (e) { /* pas de liste, ou liste illisible : on n'y touche pas */ }
+      }
+    } catch (e) { /* Steam absent */ }
+    return out;
+  };
+  const steamRunning = async () => (process.platform === 'win32'
+    ? /steam\.exe/i.test((await defaultExec('tasklist', ['/FI', 'IMAGENAME eq steam.exe', '/NH'], { timeout: 10000 })).stdout)
+    : (await defaultExec('pgrep', ['-x', 'steam'], { timeout: 10000 })).code === 0);
+  // Raccourcis de jeux créés par Omni : seulement ceux qui lancent vraiment Omni avec un jeu.
+  const removeOwnShortcuts = async () => {
+    const win32 = process.platform === 'win32';
+    const menu = win32 ? path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Omni Gaming')
+      : path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'applications');
+    for (const dir of [app.getPath('desktop'), menu]) {
+      let names = [];
+      try { names = await fsp.readdir(dir); } catch (e) { continue; }
+      for (const name of names) {
+        const file = path.join(dir, name);
+        try {
+          const own = win32 ? /\.lnk$/i.test(name) && selfmanage.isOwnShortcut(shell.readShortcutLink(file), process.execPath)
+            : /\.desktop$/i.test(name) && selfmanage.isOwnDesktopEntry(await fsp.readFile(file, 'utf8'));
+          if (own) await fsp.rm(file, { force: true });
+        } catch (e) { log('Raccourci non retiré : ' + name); }
+      }
+    }
+    if (win32) await fsp.rmdir(menu).catch(() => {});   // seulement s'il est vide
+    // 1.1.7 : le raccourci que la version zip a préparé pour son icône.
+    if (win32 && !app.isPackaged) await fsp.rm(path.join(zipshortcut.programsDir(app.getPath('appData')), zipshortcut.ZIP.name + '.lnk'), { force: true }).catch(() => {});
+  };
+  const removeLinks = async () => {
+    try { if (app.isPackaged) app.removeAsDefaultProtocolClient('omni'); } catch (e) { /* jamais inscrit */ }
+    if (process.platform !== 'linux') return;
+    const config = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
+    const list = path.join(config, 'mimeapps.list');
+    try {
+      const text = await fsp.readFile(list, 'utf8');
+      const clean = text.replace(/^x-scheme-handler\/omni=omni-gaming-liens\.desktop;?\n?/gm, '');
+      if (clean !== text) await fsp.writeFile(list, clean, 'utf8');
+    } catch (e) { /* pas de liste */ }
+    await fsp.rm(path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'applications', 'omni-gaming-liens.desktop'), { force: true }).catch(() => {});
+  };
+  on('omniInfo', () => ({ ok: true, kind: omniKind(), platform: process.platform }));
+  // 1.1.4 : ce que « tout supprimer » propose de garder.
+  on('omniRemovalInfo', async () => {
+    const found = selfmanage.keepSources({ documentsDir: safeDocumentsDir(), userData: app.getPath('userData') });
+    return { ok: true, keep: selfmanage.KEEP.filter(k => found[k]), steam: (await omniSteamFiles()).length > 0 };
+  });
+  on('omniReset', () => {
+    const busy = omniBusy();
+    if (busy) return { ok: false, message: busy };
+    selfmanage.requestReset(app.getPath('userData'));
+    log('Remise à zéro demandée.');
+    return restartOmni('bureau');
+  });
+  on('omniUninstall', async (mode, keep) => {
+    const all = mode === 'all';
+    const busy = omniBusy();
+    if (busy) return { ok: false, message: busy };
+    const kind = omniKind();
+    if (kind === 'dossier') return { ok: false, message: 'Cette version d\'Omni se lance depuis son dossier : il suffit de supprimer ce dossier. « Remettre Omni à zéro » efface ses données avant.' };
+    const steamFiles = all ? await omniSteamFiles() : [];
+    if (steamFiles.length && await steamRunning()) return { ok: false, message: 'Omni est ajouté à Steam : ferme complètement Steam, puis recommence.' };
+    let kept = null;
+    if (all) {   // 1.1.4 : d'abord la copie de ce qui est gardé ; sans elle, rien n'est supprimé
+      const wanted = Array.isArray(keep) ? keep.map(String) : selfmanage.KEEP;
+      let desktopDir = '';
+      try { desktopDir = app.getPath('desktop'); } catch (e) { desktopDir = ''; }
+      kept = selfmanage.keepData({ keep: wanted, documentsDir: safeDocumentsDir(), desktopDir, userData: app.getPath('userData') });
+      if (!kept.ok) {
+        log('Désinstallation annulée : copie impossible (' + kept.error + ').');
+        return { ok: false, message: 'La copie dans « Omni Gaming données » a échoué : rien n\'a été supprimé.' };
+      }
+    }
+    if (kind === 'appimage') {
+      try {
+        const o = { env: process.env, home: os.homedir() };
+        const real = fs.realpathSync(process.env.APPIMAGE);
+        await shell.trashItem(real);
+        const entry = desktopentry.paths(o);
+        const link = stablelink.linkPath(o);
+        for (const f of [entry && entry.file, entry && entry.iconFile, link].filter(Boolean)) await fsp.rm(f, { force: true });
+      } catch (e) {
+        log('Désinstallation : AppImage non retirée (' + (e && e.message ? e.message : e) + ').');
+        return { ok: false, message: 'Je n\'ai pas pu mettre le fichier AppImage à la Corbeille : supprime-le toi-même.' };
+      }
+    }
+    await stopAutostart();
+    await removeOwnShortcuts();
+    await removeLinks();
+    for (const f of steamFiles) {
+      try { await fsp.writeFile(f.file + '.omni-bak', f.before); await fsp.writeFile(f.file, f.after); } catch (e) { log('Steam : Omni non retiré de la liste (' + e.message + ').'); }
+    }
+    const documentsDir = safeDocumentsDir();
+    const paths = all ? selfmanage.fullRemovalPaths({ userData: app.getPath('userData'), appData: app.getPath('appData'), documentsDir, localAppData: process.env.LOCALAPPDATA, platform: process.platform, env: process.env, home: os.homedir() }) : [];
+    const uninstaller = kind === 'exe' ? selfmanage.findUninstaller(process.execPath) : '';
+    log('Désinstallation d\'Omni demandée (' + (all ? 'en supprimant tout' : 'en gardant les données') + ').');
+    // La fenêtre d'information passe AVANT le nettoyage : il attend la fermeture d'Omni une minute au plus.
+    if (kept && kept.folder) await dialog.showMessageBox(win, { type: 'info', title: 'Omni Gaming', buttons: ['OK'], message: i18n.tr('Ce que tu gardes est copié ici :'), detail: kept.folder });
+    const cmd = selfmanage.cleanupCommand({ platform: process.platform, pid: process.pid, paths, uninstaller, silent: true, emptyDirs: all ? selfmanage.emptyAfter(documentsDir) : [] });
+    if (!(await runCleanup(cmd))) return { ok: false, message: 'La désinstallation n\'a pas pu être lancée. Désinstalle Omni depuis les paramètres de Windows.' };
+    setTimeout(() => app.quit(), 300);
+    const force = setTimeout(() => app.exit(0), 10000);   // filet : Omni doit se fermer
+    if (force.unref) force.unref();
+    return { ok: true };
+  });
+  on('omniReinstall', async (mode) => {
+    const busy = omniBusy();
+    if (busy) return { ok: false, message: busy };
+    if (omniKind() !== 'exe') return { ok: false, message: 'Ici, pour réinstaller, télécharge de nouveau Omni et remplace le fichier ou le dossier.' };
+    const r = await dialog.showOpenDialog(win, { title: i18n.tr('Choisir l\'installateur d\'Omni Gaming'), defaultPath: app.getPath('downloads'), properties: ['openFile'], filters: [{ name: i18n.tr('Installateur Omni Gaming'), extensions: ['exe'] }] });
+    const file = !r.canceled && r.filePaths && r.filePaths[0];
+    if (!file) return { ok: false, canceled: true, message: 'Réinstallation annulée.' };
+    if (!selfmanage.isOmniInstaller(file)) return { ok: false, message: 'Ce fichier n\'est pas un installateur d\'Omni Gaming (OmniGaming-…-installateur.exe).' };
+    if (mode === 'zero') selfmanage.requestReset(app.getPath('userData'), fs, selfmanage.installMark(selfmanage.findUninstaller(process.execPath)) || 'sans-repère');
+    const err = await shell.openPath(file);
+    if (err) { log('Réinstallation : installateur non ouvert (' + err + ').'); return { ok: false, message: 'Je n\'ai pas pu ouvrir l\'installateur.' }; }
+    setTimeout(() => app.quit(), 1500);
+    return { ok: true };
+  });
   // « Le jeu est fermé » : quand Omni croit encore qu'un jeu tourne et que ce n'est plus vrai.
   on('forgetRunning', id => service.forgetRunning(typeof id === 'string' ? id : ''));
   on('forceCloseGame', id => service.forceCloseGame(typeof id === 'string' ? id : ''));
@@ -1315,6 +1955,40 @@ function registerIpc(dataDir, dataState) {
     clipboard.writeText(text);
     return { ok: true };
   });
+  // 1.1.2 : la « Roue des choix » (sa page ne peut rien écrire elle-même : voir core/roue.js). Dossiers dans Documents › Omni › Roue Des choix.
+  on('roueWrite', async (folder, name, content) => {
+    const written = await roue.write(safeDocumentsDir(), String(folder || ''), String(name || ''), content);
+    return { ok: !!written, name: written };
+  });
+  on('roueList', async () => ({ ok: true, files: await roue.list(safeDocumentsDir()) }));
+  on('roueRead', async (folder, name) => {
+    const content = await roue.read(safeDocumentsDir(), String(folder || ''), String(name || ''));
+    return content === null ? { ok: false } : { ok: true, content };
+  });
+  on('roueOpen', async (folder) => {
+    const documentsDir = safeDocumentsDir();
+    if (!documentsDir || !roue.FOLDERS.includes(folder)) return { ok: false };
+    await roue.ensureFolders(documentsDir);
+    const err = await shell.openPath(roue.folderPath(documentsDir, folder));
+    return err ? { ok: false, message: err } : { ok: true };
+  });
+  // 1.1.4 : cartes du Booster. La page de la roue n'a pas le réseau : les jaquettes des jeux reconnus lui sont envoyées en données.
+  on('roueCards', async (names) => {
+    const found = roucards.lookup(names, service.library.games);
+    const cards = {};
+    await Promise.all(Object.keys(found).map(async (name) => {
+      const f = found[name];
+      cards[name] = { title: f.title, genres: f.genres, image: await coverData(f.sources) };
+    }));
+    return { ok: true, cards };
+  });
+  on('roueImage', (data) => {   // « Copier l'image » du partage
+    if (!(data instanceof ArrayBuffer || ArrayBuffer.isView(data)) || data.byteLength > roue.MAX_BYTES) return { ok: false };
+    const img = nativeImage.createFromBuffer(Buffer.from(data instanceof ArrayBuffer ? data : data.buffer));
+    if (img.isEmpty()) return { ok: false };
+    clipboard.writeImage(img);
+    return { ok: true };
+  });
   // Diagnostic à coller dans un message : version, configuration de l'affichage et dernières lignes du journal (nettoyées).
   on('copyDiagnostic', async () => {
     let text = '';
@@ -1324,29 +1998,49 @@ function registerIpc(dataDir, dataState) {
     clipboard.writeText(out.slice(0, 19000));
     return { ok: true, lines: out.split('\n').length };
   });
-  on('requiredSpace', (gameId, index) => service.requiredSpace(String(gameId), Number(index)));
-  on('uninstall', (gameId, index) => service.uninstall(String(gameId), Number(index)));
+  on('requiredSpace', (gameId, index, precise) => service.requiredSpace(String(gameId), Number(index), !!precise));
+  on('uninstall', (gameId, index, kind) => service.uninstall(String(gameId), Number(index), typeof kind === 'string' ? kind : undefined));
+  on('uninstallPlan', (gameId, index) => service.uninstallPlan(String(gameId), Number(index)));   // 1.1.3
+  on('createShortcut', (gameId, index, where) => service.createShortcut(String(gameId), Number(index), where === 'menu' ? 'menu' : 'desktop'));   // 1.1.2 : raccourci sur le Bureau
+  on('wantShortcut', (gameId, index, want) => service.wantShortcut(String(gameId), Number(index), want === true));
+  // 1.0.1 (test) : installation intégrée (Epic, GOG, Amazon)
+  on('installInfo', (gameId, index) => service.installInfo(String(gameId), Number(index)));
+  on('installGame', (gameId, index, diskId, opts) => service.installGame(String(gameId), Number(index), String(diskId == null ? '' : diskId).slice(0, 40), opts ? { dlc: !!opts.dlc, dlcList: Array.isArray(opts.dlcList) ? opts.dlcList.slice(0, 300).map(v => String(v).slice(0, 100)) : null, lang: String(opts.lang || '').slice(0, 12) } : undefined));
+  on('installViaHeroic', (gameId, index) => service.installViaHeroic(String(gameId || ''), Number(index) || 0));   // 1.1.2
+  on('installCancel', (id) => service.installCancel(String(id == null ? '' : id).slice(0, 40)));
+  on('installsList', () => service.installsList());
+  // 1.0.2 (test) : Steam téléchargé par Aurelia
+  on('steamDlStatus', force => service.steamDlStatus(!!force));
+  on('steamDlLogin', () => service.steamDlLogin().then(r => service.detectAfterLogin('Steam', r)));
+  on('steamDlPasswordLogin', form => service.steamDlPasswordLogin(form).then(r => service.detectAfterLogin('Steam', r)));
+  on('steamDlGuardCode', code => service.steamDlGuardCode(code));
+  on('steamDlLoginCancel', () => service.steamDlLoginCancel());
+  on('steamDlLoginWindow', () => service.steamDlLoginWindow());
+  on('steamDlLogout', () => service.steamDlLogout());
   on('epicStatus', force => service.epicStatus(!!force));
-  on('epicLogin', () => service.epicLogin());
+  on('epicLogin', () => service.epicLogin().then(r => service.detectAfterLogin('Epic', r)));
   on('epicLogout', () => service.epicLogout());
   on('itchStatus', () => service.itchStatus());
-  on('itchLogin', (text) => service.itchLogin(String(text == null ? '' : text).slice(0, 400)));
+  on('itchLogin', (text) => service.itchLogin(String(text == null ? '' : text).slice(0, 400)).then(r => service.detectAfterLogin('itch.io', r)));
   on('itchLogout', () => service.itchLogout());
   on('gogStatus', force => service.gogStatus(!!force));
-  on('gogLogin', () => service.gogLogin());
-  on('gogLoginManual', (step, text) => service.gogLoginManual(String(step), String(text == null ? '' : text).slice(0, 4000)));
+  on('gogLogin', () => service.gogLogin().then(r => service.detectAfterLogin('GOG', r)));
+  on('gogLoginManual', (step, text) => service.gogLoginManual(String(step), String(text == null ? '' : text).slice(0, 4000)).then(r => service.detectAfterLogin('GOG', r)));
   on('gogLogout', () => service.gogLogout());
   on('amazonStatus', force => service.amazonStatus(!!force));
-  on('amazonLogin', () => service.amazonLogin());
+  on('amazonLogin', () => service.amazonLogin().then(r => service.detectAfterLogin('Amazon', r)));
   on('amazonLoginManual', (step, text) => service.amazonLoginManual(String(step), String(text == null ? '' : text).slice(0, 4000)));
   on('amazonLogout', () => service.amazonLogout());
   on('webStatus', (name, force) => service.webStatus(String(name), !!force));
-  on('webLogin', name => service.webLogin(String(name)));
+  on('webLogin', name => service.webLogin(String(name)).then(r => service.detectAfterLogin(String(name), r)));
+  on('detectInfo', () => service.detectInfo());
+  on('detectApply', (off, confirmed) => service.detectApply(Array.isArray(off) ? off.map(String).slice(0, 40) : [], confirmed === true));
   on('webLogout', name => service.webLogout(String(name)));
   on('shopShow', (id, query, rect, pageUrl) => shopView.show(String(id), query == null ? '' : String(query), toWindowRect(rect), pageUrl == null ? '' : String(pageUrl).slice(0, 2000)));
   on('shopBounds', rect => shopView.setBounds(toWindowRect(rect)));
   on('shopHide', () => { const r = shopView.hide(); focusMain(); return r; });
   on('shopNav', action => shopView.nav(String(action)));
+  on('webPointer', (action, a, b) => (shopView ? shopView.pointer(String(action), a, b) : { ok: false }));   // 1.1.3 : curseur à la manette dans la page
   on('adblockStats', () => ({ blocked: adBlocked }));
   // Page Discord : micro, sortie audio et zoom, appliqués tout de suite (sans recharger) et enregistrés dans les réglages de l'utilisateur.
   on('discordSet', async p => {
@@ -1360,7 +2054,7 @@ function registerIpc(dataDir, dataState) {
   // Social : ouvre l'application d'un launcher (liste fixe d'Omni Gaming).
   on('socialApp', launcher => service.socialApp(typeof launcher === 'string' ? launcher : ''));
   on('steamStatus', () => service.steamStatus());
-  on('steamLogin', () => service.steamLogin());
+  on('steamLogin', () => service.steamLogin().then(r => service.detectAfterLogin('Steam', r)));
   on('steamLogout', () => service.steamLogout());
   on('toolsStatus', () => ({ ok: true, tools: tools.status() }));
   on('electronStatus', async () => ({ ok: true, electron: await electronUpdater.status() }));
@@ -1436,6 +2130,10 @@ function registerIpc(dataDir, dataState) {
     const r = await tools.install(String(name));
     return { ok: r.ok, message: r.message, tools: tools.status() };
   });
+  on('toolsLock', async (name, locked) => {
+    const r = await tools.setLock(String(name), locked === true);
+    return { ok: r.ok, message: r.message, tools: tools.status() };
+  });
   on('toolsRollback', async name => {
     const r = await tools.rollback(String(name));
     return { ok: r.ok, message: r.message, tools: tools.status() };
@@ -1446,11 +2144,187 @@ function registerIpc(dataDir, dataState) {
   on('addManual', f => service.addManual(f));
   on('updateGame', (id, patch) => service.updateGame(id, patch));
   on('updateSource', (id, i, patch) => service.updateSource(id, i, patch));
+  // 1.1.3 : actualités Steam et compatibilité Linux d'un jeu (seul le numéro Steam est envoyé).
+  const findGame = id => service.library.games.find(g => g.id === String(id));
+  on('gameExtras', id => gameinfo.gameExtras(service.steamAppIdOf(findGame(id)), (u, o) => net.fetch(u, o)));
+  on('openGameLink', async (id, which) => {
+    const appid = service.steamAppIdOf(findGame(id));
+    if (!appid) return { ok: false, message: 'Ce jeu n\'a pas de fiche Steam.' };
+    await shell.openExternal(which === 'proton' ? 'https://www.protondb.com/app/' + appid : 'https://store.steampowered.com/news/app/' + appid);
+    return { ok: true };
+  });
+  // 1.1.3 : « Pour toi » (statistiques, souhaits, jeux offerts, notifications).
+  const steamIdNow = async () => String((service.settings.steamId || '') || (await service.steamStatus()).steamId || '');
+  on('extrasStats', () => extras.stats(service.library.games));
+  on('extrasNotifs', () => extras.notifs());
+  on('extrasReadNotifs', clear => extras.readNotifs(!!clear));
+  on('extrasFree', force => extras.free(!!force, service.settings.freeAlerts));
+  on('wishList', () => extras.wishlist());
+  on('wishAdd', v => extras.wishAdd(String(v || '').slice(0, 200)));
+  on('wishRemove', id => extras.wishRemove(String(id)));
+  on('wishImport', async () => extras.wishImport(await steamIdNow()));
+  on('wishPrices', () => extras.wishPrices(false));
+  // 1.1.3 : amis Steam. Gardés une minute pour ne pas fatiguer Steam.
+  let friendsSeen = null;
+  on('steamFriends', async (force) => {
+    const apiKey = String(service.settings.steamApiKey || '').trim();
+    const steamId = await steamIdNow();
+    const sig = steamId + ':' + apiKey.length;
+    if (!force && friendsSeen && friendsSeen.sig === sig && Date.now() - friendsSeen.at < 60000) return friendsSeen.value;
+    const r = await steamfriends.fetchFriends({ apiKey, steamId, fetchImpl: (url, opts) => fetch(url, opts) });
+    const value = r.ok ? r : { ok: false, reason: r.reason, message: steamfriends.MESSAGES[r.reason] };
+    if (r.ok) friendsSeen = { at: Date.now(), sig, value };
+    else log('Amis Steam : liste non lue (' + r.reason + ').');
+    return value;
+  });
+  on('openForYou', async (kind, id) => {
+    const urls = {
+      epic: /^[a-z0-9-]{1,100}$/i.test(String(id || '')) ? 'https://store.epicgames.com/fr/p/' + id : 'https://store.epicgames.com/fr/free-games',
+      steam: /^\d{1,10}$/.test(String(id || '')) ? 'https://store.steampowered.com/app/' + id : '',
+      amazon: 'https://luna.amazon.com/claims/home',
+      gog: 'https://www.gog.com/fr/games?priceRange=0,0&discounted=true',
+      friend: /^\d{17}$/.test(String(id || '')) ? 'https://steamcommunity.com/profiles/' + id : ''
+    };
+    if (!urls[kind]) return { ok: false, message: 'Lien non autorisé.' };
+    await shell.openExternal(urls[kind]);
+    return { ok: true };
+  });
+  on('pickCover', async id => {
+    if (!findGame(id)) return { ok: false, message: 'Jeu introuvable.' };
+    const r = await dialog.showOpenDialog(win, { title: i18n.tr('Choisir une image pour la jaquette'), properties: ['openFile'], filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png'] }] });
+    const file = !r.canceled && r.filePaths && r.filePaths[0];
+    if (!file) return { ok: false, canceled: true };
+    let img = nativeImage.createFromPath(file);
+    if (img.isEmpty()) return { ok: false, message: 'Cette image ne peut pas être lue (utilise un fichier JPG ou PNG).' };
+    if (img.getSize().width > 420) img = img.resize({ width: 420, quality: 'good' });
+    const res = await service.updateGame(id, { customCover: 'data:image/jpeg;base64,' + img.toJPEG(84).toString('base64') });
+    return res.ok ? { ok: true, message: 'Jaquette changée.' } : res;
+  });
   on('removeGame', id => service.removeGame(id));
+
+  // ---------- 1.1.3 : captures d'écran ----------
+  let captureList = [];
+  on('capturesList', async page => {
+    const p = Math.max(0, Math.floor(Number(page) || 0));
+    if (p === 0 || !captureList.length) {
+      const appids = new Map();
+      for (const g of service.library.games) for (const s of g.sources || []) if (s.launcher === 'Steam' && s.externalId) appids.set(String(s.externalId), g.title);
+      captureList = await capturesCore.listCaptures({ fs: fsp, platform: process.platform, steamDir: await service.steamDirectory(), videosDir: app.getPath('videos'), extraDir: service.settings.capturesDir || '', names: id => appids.get(id) || '' });
+    }
+    const items = captureList.slice(p * 24, p * 24 + 24).map((c, i) => {
+      let thumb = '';
+      try { const img = nativeImage.createFromPath(c.file); if (!img.isEmpty()) thumb = 'data:image/jpeg;base64,' + img.resize({ width: 320, quality: 'good' }).toJPEG(72).toString('base64'); } catch (e) { /* image illisible */ }
+      return { id: p * 24 + i, at: c.at, game: c.game, thumb };
+    });
+    return { ok: true, items, total: captureList.length, page: p };
+  });
+  // La page ne donne qu'un numéro de la liste : aucun chemin ne vient d'elle.
+  on('captureOpen', async id => {
+    const c = captureList[Math.floor(Number(id))];
+    if (!c) return { ok: false, message: 'Capture introuvable.' };
+    const err = await shell.openPath(c.file);
+    return err ? { ok: false, message: 'Cette capture ne peut pas être ouverte.' } : { ok: true };
+  });
+  on('captureFolder', async id => {
+    const c = captureList[Math.floor(Number(id))];
+    if (!c) return { ok: false, message: 'Capture introuvable.' };
+    shell.showItemInFolder(c.file);
+    return { ok: true };
+  });
+  on('capturesPickDir', async () => {
+    const r = await dialog.showOpenDialog(win, { title: i18n.tr('Choisir un dossier de captures'), properties: ['openDirectory'] });
+    if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
+    captureList = [];
+    return service.saveSettings({ capturesDir: r.filePaths[0] });
+  });
+
+  // ---------- 1.1.3 : importer, exporter, synchroniser ----------
+  on('importHeroic', async () => {
+    const r = await importsCore.readHeroic({ platform: process.platform, env: process.env, home: os.homedir(), readFile: f => fsp.readFile(f, 'utf8') });
+    if (!r.found) return { ok: false, message: 'Heroic n\'a pas été trouvé sur cet appareil.' };
+    return service.importGames(r.games, 'Heroic');
+  });
+  on('importGalaxy', async () => {
+    let file = path.join(process.env.ProgramData || 'C:\\ProgramData', 'GOG.com', 'Galaxy', 'storage', 'galaxy-2.0.db');
+    if (!fs.existsSync(file)) {
+      const r = await dialog.showOpenDialog(win, { title: i18n.tr('Choisir le fichier galaxy-2.0.db de GOG Galaxy'), properties: ['openFile'], filters: [{ name: 'GOG Galaxy', extensions: ['db'] }] });
+      if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
+      file = r.filePaths[0];
+    }
+    const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'omni-galaxy-'));
+    try {
+      const copy = path.join(tmp, 'galaxy.db');
+      await fsp.copyFile(file, copy);
+      for (const ext of ['-wal', '-shm']) await fsp.copyFile(file + ext, copy + ext).catch(() => {});
+      return await service.importGames(importsCore.readGalaxy(copy), 'GOG Galaxy');
+    } catch (e) {
+      log('Import GOG Galaxy : ' + (e && e.message ? e.message : e));
+      return { ok: false, message: 'La bibliothèque de GOG Galaxy ne peut pas être lue (détails dans journal.txt).' };
+    } finally { await fsp.rm(tmp, { recursive: true, force: true }).catch(() => {}); }
+  });
+  on('exportLibrary', async format => {
+    const json = format === 'json';
+    const r = await dialog.showSaveDialog(win, { title: i18n.tr('Exporter la bibliothèque'), defaultPath: path.join(app.getPath('desktop'), 'omni-bibliotheque.' + (json ? 'json' : 'csv')), filters: [{ name: json ? 'JSON' : 'CSV', extensions: [json ? 'json' : 'csv'] }] });
+    if (r.canceled || !r.filePath) return { ok: false, canceled: true };
+    try { await fsp.writeFile(r.filePath, json ? importsCore.exportJson(service.library.games) : importsCore.exportCsv(service.library.games), 'utf8'); }
+    catch (e) { return { ok: false, message: 'Impossible d\'écrire ce fichier.' }; }
+    return { ok: true, message: 'Bibliothèque exportée.' };
+  });
+  on('syncPickDir', async () => {
+    const r = await dialog.showOpenDialog(win, { title: i18n.tr('Choisir le dossier de synchronisation'), properties: ['openDirectory', 'createDirectory'] });
+    if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
+    service.settings.syncStamp = '';
+    service.settings.syncHash = '';
+    await service.saveSettings({ syncDir: r.filePaths[0] });
+    return service.syncFolder();
+  });
+  on('syncStop', () => service.saveSettings({ syncDir: '' }));
+  on('syncNow', () => service.syncFolder());
+
+  // ---------- 1.1.3 : ajouter Omni Gaming à Steam ----------
+  on('addToSteam', async () => {
+    const steamDir = await service.steamDirectory();
+    if (!steamDir) return { ok: false, message: 'Steam n\'a pas été trouvé sur cet appareil.' };
+    const running = process.platform === 'win32'
+      ? /steam\.exe/i.test((await defaultExec('tasklist', ['/FI', 'IMAGENAME eq steam.exe', '/NH'], { timeout: 10000 })).stdout)
+      : (await defaultExec('pgrep', ['-x', 'steam'], { timeout: 10000 })).code === 0;
+    if (running) return { ok: false, message: 'Ferme complètement Steam, puis recommence (sinon Steam efface l\'ajout).' };
+    const exe = process.platform === 'linux' && process.env.APPIMAGE ? (stableAppImage(process.env.APPIMAGE) || process.env.APPIMAGE) : process.execPath;
+    const options = (app.isPackaged ? '' : '"' + app.getAppPath() + '" ') + power.CONSOLE_FLAG;
+    let users = [];
+    try { users = (await fsp.readdir(path.join(steamDir, 'userdata'))).filter(u => /^\d+$/.test(u) && u !== '0'); } catch (e) { /* aucun compte */ }
+    if (!users.length) return { ok: false, message: 'Connecte-toi une fois à Steam sur cet appareil, puis recommence.' };
+    let added = 0, present = 0, failed = 0;
+    for (const u of users) {
+      const file = path.join(steamDir, 'userdata', u, 'config', 'shortcuts.vdf');
+      try {
+        const before = await fsp.readFile(file).catch(e => { if (e && e.code === 'ENOENT') return null; throw e; });
+        const after = steamshortcut.addOmni(before, { exe, dir: path.dirname(exe), options });
+        if (!after) { present++; continue; }
+        if (before) await fsp.writeFile(file + '.omni-bak', before);
+        else await fsp.mkdir(path.dirname(file), { recursive: true });
+        await fsp.writeFile(file, after);
+        added++;
+      } catch (e) { failed++; log('Ajout à Steam : ' + (e && e.message ? e.message : e)); }
+    }
+    if (added) return { ok: true, message: 'Omni Gaming est ajouté à Steam. Démarre Steam pour le voir dans ta bibliothèque.' };
+    if (present && !failed) return { ok: true, message: 'Omni Gaming est déjà dans Steam.' };
+    return { ok: false, message: 'Impossible de modifier la liste des jeux non Steam (détails dans journal.txt). Rien n\'a été changé.' };
+  });
   on('removeSource', (id, i) => service.removeSource(id, i));
   on('resetLibrary', () => service.resetLibrary());
   on('launch', (id, i, mode) => service.launch(id, i, mode));
   on('openStore', (id, i) => service.openStore(id, i));
+  on('gameDlcs', (id, force) => service.gameDlcs(String(id), force === true));
+  on('openDlc', (id, launcher, dlcId) => service.openDlc(String(id), String(launcher), String(dlcId).slice(0, 100)));
+  on('installPause', id => service.installPause(String(id || '').slice(0, 40)));
+  on('installResume', id => service.installResume(String(id || '').slice(0, 40)));
+  on('installFirst', id => service.installFirst(String(id || '').slice(0, 40)));
+  on('maintain', (id, i, mode, opts) => service.maintain(String(id), Number(i), String(mode), { dlc: !!(opts && opts.dlc) }));
+  on('installLangs', (id, i) => service.installLangs(String(id), Number(i)));
+  on('maintainInfo', (id, i) => service.maintainInfo(String(id), Number(i)));
+  on('checkUpdates', () => service.checkUpdates());
+  on('pendingUpdates', () => ({ ok: true, updates: service.pendingUpdates(), lastCheck: Number(service.settings.lastUpdateCheck) || 0 }));
   on('linkSteamApp', (id, text) => service.linkSteamApp(String(id), String(text == null ? '' : text).slice(0, 300)));
   on('openSteamDb', id => service.openSteamDb(String(id)));
   on('log', msg => { log('Interface : ' + String(msg).slice(0, 2000)); return { ok: true }; });
@@ -1462,6 +2336,13 @@ function registerIpc(dataDir, dataState) {
   on('openLog', async () => {
     const err = await shell.openPath(logFile);
     return err ? { ok: false, message: err } : { ok: true };
+  });
+  // 1.1.3 (demandé) : vider journal.txt. L'écrivain est recréé : il remet son en-tête et repart avec des compteurs à zéro.
+  on('clearLog', async () => {
+    try { await fsp.writeFile(logFile, '', 'utf8'); } catch (e) { return { ok: false, message: 'Je n\'ai pas pu effacer le journal (fichier ouvert ailleurs ?).' }; }
+    journalWriter = null;
+    log('Journal effacé à ta demande. Omni Gaming ' + app.getVersion() + ' — ' + process.platform + ' ' + process.arch + '.');
+    return { ok: true };
   });
   on('openLink', async url => {
     if (!HELP_LINKS.includes(url)) return { ok: false, message: 'Lien non autorisé.' };
@@ -1548,6 +2429,6 @@ function registerIpc(dataDir, dataState) {
     if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
     return service.importInspect(r.filePaths[0]);
   });
-  on('backupApply', parts => service.importApply(parts));
+  on('backupApply', (parts, opts) => service.importApply(parts, { launch: !!(opts && opts.launch === true) }));
   on('csvCommit', (token, mapping, options) => service.csvCommit(token, mapping, options));
 }

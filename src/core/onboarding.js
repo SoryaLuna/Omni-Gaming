@@ -6,16 +6,21 @@
 //  - il ne revient PAS quand on passe de la 1.0 à la 1.1 ou plus (même si on l'avait fermé sans le terminer) ;
 //  - quelqu'un qui installe pour la première fois la 1.1 (ou plus) le voit ;
 //  - plus tard, l'auteur pourra le réafficher à tout le monde en augmentant VERSION ci-dessous (« sauf indication de ma part »).
+//  - 1.2.0 : demandé par l'auteur, exceptionnellement, il revient UNE fois pour tout le monde (VERSION passe de 1 à 2), à cause des changements depuis la 1.1.0.
+//  - 1.1.1 : sur une VERSION DE TEST (dernier chiffre différent de 0 : 1.1.1, 1.2.1…), il revient une fois après chaque mise à jour, pour que l'auteur vérifie que rien ne casse de ce côté.
+//    Les versions publiques (1.1.0, 1.2.0…) gardent la règle ci-dessus. « testSeen » garde la version de test pour laquelle il a déjà été (re)proposé.
 //
 // Comment : le réglage « onboarding » garde { v, startedIn, startedFor, step, mode, accounts }.
 //  - v : numéro de l'écran de bienvenue terminé (0 = jamais) ; l'écran est à faire tant que v < VERSION ;
 //  - startedIn / startedFor : version d'Omni (et numéro d'écran de bienvenue) à partir desquels il a été proposé la première fois.
 //    Il n'est montré que pendant cette même version « majeure.mineure » (1.0.0, 1.0.1… oui ; 1.1.0 non).
 // Module pur (aucune dépendance) : chargé par le processus principal et testé par Node.
-const VERSION = 1;
+const VERSION = 2;
 const MODES = ['desktop', 'console'];
 const LAST_STEP = 4;   // 0 bienvenue · 1 comptes · 2 mises à jour · 3 à savoir · 4 terminé
 
+// Version de test : le dernier chiffre n'est pas 0 (1.1.1, 1.2.2…). Les versions publiques finissent par 0.
+const isTestVersion = (v) => { const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(v || '')); return !!m && m[3] !== '0'; };
 const majorMinor = (v) => { const m = /^(\d+)\.(\d+)/.exec(String(v || '')); return m ? m[1] + '.' + m[2] : ''; };
 const int = (v, lo, hi, d) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 
@@ -25,6 +30,7 @@ function clean(o) {
     v: int(x.v, 0, 999, 0),
     startedIn: typeof x.startedIn === 'string' ? x.startedIn.slice(0, 20) : '',
     startedFor: int(x.startedFor, 0, 999, 0),
+    testSeen: typeof x.testSeen === 'string' ? x.testSeen.slice(0, 20) : '',
     step: int(x.step, 0, LAST_STEP, 0),
     mode: MODES.includes(x.mode) ? x.mode : 'desktop',
     accounts: x.accounts === true ? true : x.accounts === false ? false : null
@@ -34,6 +40,9 @@ function clean(o) {
 // Au démarrage : met l'état à jour pour la version d'Omni qui tourne.
 function prepare(existing, appVersion) {
   const o = clean(existing);
+  if (isTestVersion(appVersion) && o.testSeen !== String(appVersion)) {   // version de test jamais encore passée ici : l'écran revient (une fois par version de test)
+    return Object.assign(o, { v: 0, startedIn: String(appVersion), startedFor: VERSION, step: 0, testSeen: String(appVersion) });
+  }
   if (o.v >= VERSION) return o;                                  // déjà fait : plus jamais
   if (o.startedFor !== VERSION || !o.startedIn) {                // jamais proposé (installation neuve, ou mise à jour depuis une version sans cet écran)
     return Object.assign(o, { startedIn: String(appVersion || ''), startedFor: VERSION, step: 0 });
@@ -60,4 +69,4 @@ function apply(state, patch, appVersion) {
   return o;
 }
 
-module.exports = { VERSION, MODES, LAST_STEP, majorMinor, clean, prepare, isPending, apply };
+module.exports = { VERSION, MODES, LAST_STEP, majorMinor, isTestVersion, clean, prepare, isPending, apply };

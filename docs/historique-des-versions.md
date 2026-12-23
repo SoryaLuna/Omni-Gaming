@@ -2,6 +2,358 @@
 
 Ce fichier garde le détail de chaque version (le texte court affiché sur la page GitHub d'une version est dans `notes-de-version.md`).
 
+## Omni Gaming 1.2.0 (détail complet)
+
+**Version publique.** Elle réunit les changements des versions de test 1.1.1 à 1.1.10, détaillés plus bas. Windows et Linux partagent le même numéro.
+
+### Ajouté par rapport à la 1.1.10
+- **Écran de bienvenue** : demandé par l'auteur, il revient une fois pour tout le monde (`VERSION` passe de 1 à 2 dans `core/onboarding.js`). Il ne reviendra pas avec la 1.3.
+- **Mots de passe** : l'écran de bienvenue, l'aide, l'aide « Plateformes » du mode console, `README.md` et `docs/SECURITY.md` disent maintenant l'exception des téléchargements Steam (mot de passe tapé dans Omni, donné à Aurelia puis oublié). La règle elle-même date de la 1.1.5.
+- **Documents** : `README.md` et `docs/notes-de-version.md` réécrits pour les changements depuis la 1.1.0. Les captures d'écran du README sont gardées (choix de l'auteur).
+- **Linux** : l'AppImage est publiée comme d'habitude ; les retouches propres à Linux sont prévues pour la 1.3.0.
+
+### Ce qui n'a pas pu être vérifié
+- Les vrais téléchargements avec les quatre boutiques, les comptes et paiements réels, Linux avec Proton ou Wine et les manettes restent à essayer en conditions réelles, en dehors des essais de l'auteur sous Windows.
+- La mise à jour automatique d'une 1.1.0 installée vers la 1.2.0 ne peut être vue qu'après la publication.
+
+## Omni Gaming 1.1.10 (détail complet)
+
+Version de test, non publiée sur GitHub. Corrige les points de sécurité et les bugs de l'audit de la 1.1.9 (validés). Le code inutilisé et la consommation (processeur, mémoire) ne sont pas traités ici.
+
+### Sécurité
+- Import d'une sauvegarde, partie « Paramètres des jeux » : le programme, les options et les variables de lancement ne sont plus recopiés en silence. La liste des changements est montrée et rien n'est changé sans la case cochée (décochée par défaut). La synchronisation par dossier n'applique jamais ces valeurs.
+- L'adresse du flux de mise à jour de la version zip (updateFeedUrl) n'est plus exportée ni importée.
+- Fenêtres de connexion et de paiement : le titre montre le nom du site affiché, et la page ne peut pas le remplacer.
+- F12 et Ctrl+Maj+I retirés (demandé).
+- Seule la fenêtre principale d'Omni peut appeler le programme principal ; la page cachée de lecture refuse tout ce qui n'est pas en https ; les messages vers la roue ne visent qu'elle ; apostrophes typographiques doublées dans la commande PowerShell de lecture de version (Heroic).
+
+### Vie privée
+- Aucun nom de compte n'est envoyé à l'interface. Battle.net : ni pseudo ni e-mail lus. itch.io : pseudo non enregistré (l'ancien est effacé au démarrage).
+- journal.txt : nom d'utilisateur masqué dans les chemins.
+
+### Bugs
+- Barre du haut : sous 1500 px de large elle se resserre ; en dernier recours les onglets défilent à la molette et les boutons de droite restent visibles.
+- Boutiques et Social sans réseau : la vue web vide est masquée, un message et « Réessayer » sont affichés.
+- Deux chemins de menu périmés corrigés (fenêtre d'erreur, messages du journal sur Steam).
+- Tutoriel de la roue (point probable de l'audit) : vérifié, ce n'est pas un bug (« Suivant » est bien choisi, Entrée fonctionne).
+
+### Non vérifié
+- Ni vrai Windows, ni vraie machine Linux, ni manette, ni vrais comptes ou paiements, ni installateur .exe.
+
+## Omni Gaming 1.1.9 (détail complet)
+
+Version de test, non publiée sur GitHub. Faite à partir de la liste d'essais de la 1.1.8 (tout validé sauf la barre des tâches) et du journal.txt.
+
+### Paramètres du mode bureau
+- Demande : on s'y perd (trop de texte, réglages mal placés, trop de cartes côte à côte). Choix : un menu à gauche.
+- Retour après essai : le bloc de gauche (titre, recherche, menu) reste fixe au défilement et les cartes commencent à la hauteur du titre (elles étaient décalées de 14 px sur toutes les rubriques sauf la première).
+- Dix rubriques : Général (langue, démarrage, économie d'énergie) ; Apparence ; Mes jeux (recherche, synchronisation, détection, descriptions, rapport, import) ; Comptes et boutiques (outils Legendary, gogdl, Nile, Aurelia, fenêtres de connexion, boutiques, Steam) ; Manette et clavier ; Mode console ; Accessibilité ; Sauvegardes et données ; Mises à jour et PC (mises à jour, Electron, écrans, fluidité, machine, stockage) ; Aide.
+- Une seule colonne ; les explications longues se replient derrière « En savoir plus ».
+- Le mode console garde ses onglets ; l'Aide y cite les anciens chemins.
+
+### Barre des tâches Windows
+- Cause prouvée sur le PC (lecture seule des raccourcis, avec accord) : un raccourci « Electron » du menu Démarrer, laissé par la version zip 1.1.3, portait le même identifiant d'application que le .exe installé (`fr.omnigaming.app`) et visait un `electron.exe` d'un dossier qui n'existe plus.
+- La 1.1.8 ne regardait que les raccourcis nommés « Omni Gaming ». La 1.1.9 examine tous les raccourcis du menu Démarrer, du bureau et de la barre des tâches : ceux qui portent cet identifiant et visent un `electron.exe` sont retirés (réparés s'ils sont épinglés) ; un raccourci zip cassé est retiré. Les autres raccourcis ne sont jamais touchés.
+
+### Ce qui n'a pas pu être vérifié
+- Rien n'a été essayé sous Windows : Windows est simulé par les tests. Les paramètres ont été regardés dans Electron sous Linux (français et anglais), pas sous Windows.
+
+## Omni Gaming 1.1.8 (détail complet)
+
+Version de test, non publiée sur GitHub. Faite à partir de la liste d'essais remplie et du journal.txt de la 1.1.7.
+
+### Roue des choix en mode console
+- Demande : reprendre la roue du mode bureau et la rendre compatible à la manette. L'écran propre au mode console (rail et panneau masqués, barre de touches, liste à part) est retiré : un seul écran pour les deux modes, avec en console une ligne d'aide en bas et des cadres de sélection plus visibles.
+- « Nouvelle roue » passe par le bouton « + » de la roue (le bouton demandé n'était pas visible). La suppression passe par la corbeille, avec confirmation.
+- Manette : raccourcis du mode bureau (X tournoi, Y son, LB/RB/LT/RT changer de roue, menu : projecteur), couleurs modifiables au bouton A, import de fichiers par la fenêtre interne. Choisir une image de fond reste à la souris.
+- Curseur : R3, ou pavé tactile de la DualSense.
+
+### DualSense
+- Cause de « pas détectée sans fil » lue dans le code d'Omni : pour lire le pavé, Omni demandait le rapport 0x05, qui fait passer la manette en rapports complets (0x31) en Bluetooth ; l'API Gamepad de Chromium ne les lit pas. Omni décode maintenant ces rapports et présente une manette standard. Le rapport n'est plus demandé au démarrage, seulement en mode console.
+- La manette reste en rapports complets jusqu'à ce qu'elle soit éteinte.
+
+### Barre des tâches Windows (.exe installé)
+- Les correctifs précédents visaient la version zip, alors que la version utilisée est le .exe installé. Au démarrage, la version installée remet ses raccourcis (menu Démarrer, bureau, épinglé) avec un vrai fichier `omni-icon.ico` livré à côté du programme.
+- `Creer-exe.bat` : le premier repli ne coupe plus que la signature (`signExecutable=false`) et garde donc l'icône ; l'ancien repli reste en dernier recours.
+- Fabriqué ici sous Linux avec electron-builder 26 : le .exe porte bien les 7 tailles de l'icône d'Omni.
+
+### Page Social et journal
+- Console, page Social : boutons de 46 à 38 px, interrupteurs réduits. La Boutique n'est pas changée.
+- « vérification impossible (… sans adresse de mise à jour) » : pour un .exe fait à la main, une seule ligne d'information.
+- Succès Steam : sans connexion Steam ni identifiant, la relecture n'est plus tentée (avant : 5 échecs puis « Steam ne répond pas », à tort).
+
+### Ce qui n'a pas pu être vérifié
+- Rien n'a été essayé sous Windows ni avec de vraies manettes : manette simulée dans Electron sous Linux, rapports Bluetooth simulés par les tests.
+
+## Omni Gaming 1.1.7 (détail complet)
+
+Version de test, non publiée sur GitHub. Faite à partir de la liste d'essais remplie de la 1.1.6 et des réponses données (manettes DualSense et Xbox Elite ; « rien ne bouge » sur le clavier à l'écran).
+
+### Roue des choix à la manette
+- Cause reproduite dans le vrai Electron : après un clic de souris dans la roue, Chromium ne dessine plus le cadre `:focus-visible` sur les boutons. La sélection bougeait sans se voir (clavier à l'écran, bouton ↶, barre du bas). En mode console, et en mode bureau dès qu'un bouton de manette est pressé, le cadre est maintenant dessiné sur `:focus`.
+- « Changer de roue » : la liste s'ouvrait puis se refermait aussitôt (le clic du bouton était compté « à côté »). Les noms n'étaient pas sélectionnables, et « Nouvelle roue » n'existait pas en console. La liste de test de la 1.1.6 demandait ce bouton à tort.
+- Clavier à l'écran : déplacement par rangées (avant : au plus proche à l'écran, avec des sauts vers « Majuscule » ou « Valider »).
+- Sélection restée chez Omni (clic hors de la roue) : un bouton de manette la remet dans la roue ; le vrai clavier est transmis au clavier à l'écran.
+- Curseur à la manette affiché : la croix le range et reprend la navigation (avant : elle ne faisait rien).
+
+### Barre des tâches Windows (version zip)
+- Cause lue dans le code d'Electron 45 (`windows_toast_activator.cc`) : à la première notification, Electron crée « Omni Gaming.lnk » dans le menu Démarrer, cible `electron.exe`, sans icône. Le correctif de la 1.1.6 ne pouvait pas l'emporter.
+- La version zip a maintenant son nom et son identifiant propres (« Omni Gaming (zip) », `fr.omnigaming.app.zip`) et prépare ce raccourci avec `icon.ico` avant toute notification. L'ancien raccourci est retiré (ou rendu à la version installée si elle est présente).
+
+### Pop-ups et page Social
+- Avec « Pop-up des messages », les pages de discussion déjà ouvertes ne sont plus fermées après 10 minutes (choix demandé). « Rester ouvert » s'affiche alors activé.
+- Les deux barres de réglages occupaient la même case de la grille : réunies dans un seul bloc.
+
+### Ce qui n'a pas pu être vérifié
+- Rien n'a été essayé sous Windows (icône de la barre des tâches, raccourci) ni avec une vraie manette : la manette était simulée dans Electron sous Linux.
+- Pop-ups : vérifiés avec de fausses pages de discussion, pas avec de vrais comptes Discord, Element ou Steam.
+
+## Omni Gaming 1.1.6 (détail complet)
+
+Version de test, non publiée sur GitHub. Faite à partir de la liste d'essais remplie de la 1.1.5 (presque tout validé).
+
+### Une seule connexion Steam
+- Demandé : la connexion des téléchargements (Aurelia) donne aussi les jeux possédés (`aurelia list --json`). Utilisée quand il n'y a ni connexion par la page de Steam ni clé API.
+- Gardés : les jeux possédés, avec temps de jeu et dernière partie. Écartés : les jeux prêtés par la famille (Aurelia ne sait pas les télécharger), les bandes-son, DLC et outils.
+- La synchronisation est lancée juste après la connexion. La « Connexion à Steam » par page web reste proposée (Steam Famille, succès).
+
+### Roue des choix en mode console
+- Essai : « le clavier ne fonctionne pas sur le mode console » et liste « pas ergonomique ».
+- Cause trouvée en simulation : le clavier à l'écran s'ouvrait derrière les fenêtres de la roue (nom d'une roue, enregistrement), donc inutilisable. Il est maintenant une fenêtre modale, devant tout.
+- Autre cause : arrivé sur la case « % », gauche / droite changeaient le poids et la manette ne ressortait plus. La croix ne va plus que de nom en nom ; A modifie, X supprime (annulable avec la flèche ↶), Y règle le poids par pas de 5 (X : part égale), gauche ou B revient à la roue.
+- Le clavier à l'écran accepte aussi le vrai clavier ; en « Mode texte », une touche « Ligne » ajoute un choix.
+
+### Barre des tâches Windows
+- Version zip : la fenêtre reçoit maintenant `src/assets/icon.ico` au lieu du logo d'Electron (`setAppDetails`), et l'icône épinglée relance Omni par `Demarrer.bat`.
+
+### Tests
+- Un test de restauration des sauvegardes échouait parfois (deux écritures à quelques millisecondes avec la même date) : stabilisé, sans changement du programme.
+
+### Ce qui n'a pas pu être vérifié
+- Aucun essai dans le vrai Electron, sous Windows, avec un vrai compte Steam, le vrai Aurelia ou une vraie manette. Le clavier de la liste fonctionnait déjà en simulation à la manette : si le problème continue chez toi, il faudra le décrire (rien ne s'affiche, ou le clavier n'écrit pas).
+
+## Omni Gaming 1.1.5 (détail complet)
+
+Version de test, non publiée sur GitHub. Faite à partir des retours d'essai de la 1.1.4 (Windows ; Linux à essayer ensuite).
+
+### Connexion Steam dans Omni Gaming (Aurelia)
+- Choix validé : identifiant et mot de passe dans la page « Connexion », puis la case du code Steam Guard, affichée pendant la connexion. C'est la seule exception à la règle « Omni ne voit jamais un mot de passe ».
+- Le mot de passe passe par la variable d'environnement `AURELIA_PASSWORD` du seul programme de connexion (jamais sur la ligne de commande), avec `AURELIA_NO_DAEMON=1`. La case est vidée dès l'envoi ; rien n'est écrit sur le disque ni dans le journal (mot de passe, identifiant et longues suites de caractères sont masqués dans la ligne d'erreur).
+- Code Steam Guard : tapé pendant la connexion. Si Aurelia le demande, il est écrit sur son entrée standard ; si Aurelia attend une confirmation sur le téléphone (elle ne lit alors aucun code), la connexion est relancée avec `-g <code>` ; s'il est tapé trop tôt, il est gardé jusqu'à la demande. Le mot de passe reste en mémoire le temps de la connexion seulement.
+- Essai sous Windows : la connexion réussie était annoncée comme échouée. Après l'arrêt du programme de fond d'Aurelia, les commandes suivantes sont refusées quelques secondes (« the aurelia daemon is shutting down ») ; elles sont réessayées, puis lancées sans lui.
+- Essai sous Windows : plus aucun identifiant à l'écran (nom de compte Steam après la connexion des téléchargements, compte itch.io, case du nom de compte vidée après l'envoi, numéro Steam masqué dans Options).
+- Essai sous Windows : « service.steamLogin is not a function » sur « Connexion à Steam » après une connexion par les cases (erreur introduite par la connexion en deux temps : une variable portait le nom de la méthode). Variable renommée ; un test interdit désormais ce genre de doublon.
+- Essai sous Windows : l'installation d'Aurelia échouait (`EPERM` au renommage du fichier téléchargé, souvent l'antivirus). Le renommage est réessayé environ 15 secondes, puis le contenu est copié et l'empreinte revérifiée ; un fichier identique déjà présent est gardé.
+- Après la connexion, le programme de fond d'Aurelia est arrêté (sauf téléchargement en cours) pour qu'il reprenne la nouvelle session.
+- Bug trouvé dans le code d'Aurelia 0.6.2 : ses événements (dont l'adresse du QR code) sortent sur la sortie d'erreur ; seule la sortie normale était lue, le QR code ne pouvait donc pas s'afficher.
+
+### DLC GOG et « Lancement non configuré »
+- Un DLC se reconnaît à `rootGameId` différent de `gameId` (fichier `goggame-<id>.info`), à la valeur `dependsOn` du registre, ou au type donné par `api.gog.com/products?ids=` (par paquets de 50, gardé dans la bibliothèque sous `gogTypes`).
+- Ils ne sont plus ajoutés, et ceux déjà présents sont retirés sauf fiche favorite, annotée, suivie, modifiée ou avec du temps de jeu (elle est alors notée « non installée »).
+- Recherche sur les disques : le fichier d'un DLC pouvait prendre la place de celui du jeu dans le même dossier ; corrigé.
+- Un jeu GOG installé sans programme à lancer le retrouve dans son dossier (après la synchronisation et au retour sur la fenêtre).
+
+### Roue des choix et mode console
+- Image à partager : fond propre à chaque style de roue ; pour les cartes, dessin selon l'animation choisie (éventail, pile, booster avec la jaquette).
+- Cartes : flèches du clavier et croix de la manette, carte choisie soulevée. Hors de la roue, la manette part d'une carte ou d'un bouton visible (elle restait bloquée sur le centre caché).
+- Mode console : liste des choix sur le côté (écran d'au moins 900 points de large) ; droite / gauche passent de la roue à la liste.
+- L1 / R1 : page suivante / précédente dans Boutiques et Social, aussi avec le curseur affiché.
+
+### Ce qui n'a pas pu être vérifié
+- Aucun essai dans le vrai Electron, sous Windows, avec un vrai compte Steam, le vrai Aurelia, de vrais jeux GOG ou une vraie manette. La réponse de `api.gog.com` n'a pas pu être lue depuis l'atelier (site fermé aux robots) : le format attendu vient de la documentation publique.
+
+## Omni Gaming 1.1.4 (détail complet)
+
+**Version de test, pour son auteur (non publiée sur GitHub).** Construite sur la 1.1.3, à partir de la liste d'essais remplie et de nouvelles demandes.
+
+### Demandé
+- **Booster** (Roue des choix) : paquet de 10 cartes au logo Omni, déchiré en haut, cartes retournées une par une, la dernière « légendaire collector » gagne. Le gagnant est tiré avant, avec les chances de la roue ; s'il y a peu de choix, les autres cartes sont des doublons. Jeux : jaquette et genres. Sons fabriqués par le programme (déchirure, frottement, pose, carte gagnante).
+- **« Pour toi »** : entrée dans le menu principal (bureau et console) avec une icône cadeau. Liste de souhaits : image (fournie par la boutique Steam) et tri Réduction / Prix / Nom. Jeux offerts : Epic (promotions publiques) et GOG (catalogue : jeux payants passés à 0 %), images, vérification à 17 h 02, 17 h 10 et 17 h 30 (heure de Paris) en plus de toutes les 6 heures, fenêtre dans Omni (reportée pendant un jeu ou une autre fenêtre) et notification du système cliquable. Boutique : bouton « Jeux offerts » (Epic, GOG, Amazon). Amazon ne publie pas sa liste : lien direct seulement.
+- **Tout supprimer** : cases à cocher (bibliothèque et réglages, sauvegardes de jeux, roues ; cochées par défaut), copie vérifiée dans « Omni Gaming données » sur le Bureau, sinon dans Documents ; sans copie réussie, rien n'est supprimé. Puis : raccourcis de jeux créés par Omni, liens `omni://`, entrée ajoutée à Steam (Steam fermé), données, cache de mise à jour, désinstallateur silencieux. `Documents\Omni` n'est retiré que s'il est vide. Les connexions ne sont jamais copiées.
+- **Installations** : « Installer via Omni » (Steam), désinstallation par Omni des jeux installés par Omni, jeux retirés détectés au retour sur la fenêtre, DLC à choisir (Epic, GOG), proposition de reconnexion, fenêtre d'Aurelia avant le QR code, nom copié pour Heroic et Amazon.
+- **Bureau** : bouton « Filtres » retiré, icône des raccourcis, suivi en Panorama, DLC à faire défiler.
+- **Console** : sons « Orbite » (fournis par l'auteur) pour les thèmes Xbox ; choisir un thème Xbox ou PS5 change le style des sons.
+
+### Corrections
+- « Tout supprimer » ne faisait rien : la fenêtre de la première confirmation effaçait la seconde en se fermant. La correction vaut pour toutes les fenêtres enchaînées.
+- Windows : PowerShell lancé « détaché » par Node.js pouvait ne pas s'exécuter (problème connu) ; il est maintenant lancé par un premier PowerShell avec `Start-Process`.
+- Roue à la manette (curseur, croix, joystick), navigation des Options en console, fond de l'accueil, « null » en bas des statistiques.
+
+### Ce qui n'a pas pu être vérifié
+- Aucun essai dans le vrai Electron, ni sous Windows : désinstallation, copie sur le Bureau, raccourcis, notifications.
+- GOG : aucun jeu offert au moment du développement ; la lecture est essayée sur des données imitées.
+- Le problème de navigation des Options en console n'a pas pu être reproduit entièrement.
+- Amazon : pas de lien documenté vers « Tous les jeux » dans son application.
+
+## Omni Gaming 1.1.3 (détail complet)
+
+**Version de test, pour son auteur (non publiée sur GitHub) : thèmes, Roue des choix, curseur à la manette, installation.** Construite sur la 1.1.2.
+
+### Demandé
+- **Thèmes (bureau et console)** : la cause était une fonction manquante (`reducedMotion`) dans l'interface depuis la 1.1.2 : au clic sur un thème, une erreur arrêtait tout ; le thème n'arrivait que plus tard et le choix n'était pas enregistré. Corrigé et vérifié en cliquant sur les thèmes dans un navigateur sans interface, en bureau et en console. L'ancien fondu (`startViewTransition`) est aussi remplacé : le thème est posé immédiatement, avec un voile de 120 ms (coupé si les animations sont réduites). L'aperçu au survol passe de 80 à 30 ms.
+- **Roue** : le bandeau du gagnant est placé sous la roue. L'image à partager (1920 × 1080) est redessinée avec les couleurs du thème, la roue telle qu'elle est et la carte du résultat. Bouton « Importer » en mode console : la liste ne contient que les fichiers des dossiers `Importation` et `Sauvegarde`, puis la fenêtre d'importation de la roue prend le relais. Le message de bienvenue passe au-dessus de la barre des touches.
+- **Curseur dans Boutique et Social** : la page web est une vue native par-dessus Omni ; le curseur est dessiné dans la page et les clics passent par `sendInputEvent`. R3 l'active, A clique, B le retire, stick droit fait défiler.
+- **Icône de téléchargement** : en mode console, un alias faisait dessiner un chevron. Nouveau dessin (flèche dans un bac).
+- **Bouton « Filtres »** : à gauche de « Toutes les plateformes », à la place du libellé « Filtrer ».
+- **Désinstaller un jeu sans son launcher (Windows)** : dans l'ordre, les moyens déjà là (Steam, Heroic, Legendary, gogdl, Nile), Aurelia pour un jeu Steam quand Steam est absent, le désinstalleur que le jeu a enregistré dans Windows (trouvé par son dossier, jamais par son seul nom, lancé sans interpréteur de commandes), sinon le dossier du jeu à la Corbeille. La Corbeille est refusée pour les dossiers partagés ou du système et pour un dossier qui contient un autre jeu.
+- **Omni** : « Remettre à zéro » (copie de la bibliothèque dans `Documents\Omni\Avant remise à zéro`, puis effacement au redémarrage), désinstallation en gardant les données (désinstalleur de l'installateur, ou AppImage à la Corbeille), désinstallation en supprimant tout, réinstallation à partir d'un installateur choisi (à zéro seulement si Omni a bien été réinstallé). `Sauvegarde jeux`, `Roue Des choix` et les jeux restent.
+- **Journal** : bouton « Effacer le journal » (pages Aide et Système), avec confirmation. La séparation par jour affiche la date en toutes lettres, avec l'année (« Mardi 22 décembre 2026 ») ; les jours déjà écrits gardent leur ancienne forme.
+- **Epic** : « Via Epic Games Launcher » est toujours proposé quand une fenêtre de choix s'ouvre.
+- **Heroic** : son lien `heroic://launch` demande « Oui » puis n'ouvre aucune fenêtre d'installation (vu dans le code de Heroic 2.22.0 et de sa branche de développement : la demande n'est lue par aucun écran). Omni ouvre donc Heroic sans lien et copie le nom du jeu. L'installation faite directement dans Heroic fonctionne (confirmé par l'auteur).
+
+- **Gestionnaire de téléchargements** : file d'attente avec pause, reprise et « Passer en premier » ; liste gardée dans le dossier de l'application et reprise au démarrage (réglage) ; après une coupure d'Internet, nouveaux essais espacés puis mise en pause. Les programmes (Legendary, gogdl, Nile, Aurelia) reprennent les fichiers déjà reçus.
+- **Vitesse** : aucun de ces programmes ne sait limiter en Mo/s ; « Télécharger doucement » n'ouvre qu'une connexion à la fois.
+- **Mises à jour** (jeux installés par Omni) : recherche une fois par jour ou à la demande ; installation automatique en option. **Vérifier les fichiers** retélécharge ce qui est abîmé. DLC possédés à l'installation ou ensuite (Epic, GOG) ; langue au choix pour GOG.
+- **Fiche d'un jeu** (bureau et console) : liste des DLC avec « Possédé » / « Non possédé » (Steam : fiche de la boutique et connexion Steam ; Epic : données de Legendary ; GOG : fiche publique et compte). Les autres launchers ne donnent pas de liste.
+- **Linux** (demandé) : installation directe par Omni des jeux Epic, GOG et Amazon (versions Windows) dans `Omni Games` (dossier personnel pour son disque, sinon la racine du disque choisi) ; lancement avec `umu-run` (Proton) ou `wine`, un préfixe par jeu dans `Omni Games/Prefixes` (jamais supprimé avec le jeu). Legendary et Nile reçoivent `--wrapper` / `--wine` ; GOG : le programme est retrouvé sans tenir compte des majuscules. Désinstallation limitée au dossier `Omni Games/<boutique>/<jeu>`. Steam reste installé par Steam (Aurelia : Windows seulement).
+- **Messages reçus** : pop-up dans Omni (Discord, Element, chat Steam) avec aperçu au choix ; notification du système quand Omni n'est pas devant. Un petit script de page transmet le titre et le début du texte ; rien n'est écrit dans le journal. Le chat Steam gagne « Rester ouvert ».
+- **Outils** : « Bloquer les mises à jour » par outil (Legendary, gogdl, Nile, Aurelia) ; le retour à la version précédente existait déjà. Electron : interrupteur de mise à jour automatique, et retour automatique par `Demarrer.bat` si la nouvelle version ne démarre pas.
+
+- Fiche d'un jeu : suivi (statut gardé sur le jeu, filtre « Suivi »), jaquette choisie (réduite à 420 px et gardée dans la bibliothèque), actualités Steam et compatibilité ProtonDB / Steam Deck (seul le numéro Steam est envoyé ; les deux adresses de compatibilité ne sont pas officielles et peuvent cesser de répondre), options de lancement par jeu sous Linux. Ces choix sont dans la sauvegarde.
+- « Pour toi » : notifications, jeux offerts (promotions publiques d'Epic ; pas d'adresse publique pour Amazon ni GOG, d'où de simples liens), liste de souhaits (Steam seulement : Epic n'a pas d'accès public ; 100 jeux au plus), statistiques (l'historique des parties commence avec la 1.1.3). Alertes désactivables. Données dans `complements.json`, copié avec la bibliothèque avant une remise à zéro.
+- Données : page « Ce qu'Omni fait avec tes données » (aide), `docs/vos-donnees.md`, `docs/SECURITY.md`.
+- Captures d'écran : onglet « Captures » de « Pour toi » (Steam `userdata`, `Vidéos\Captures` sous Windows, un dossier au choix), miniatures créées à la demande ; la page ne transmet qu'un numéro, jamais un chemin.
+- Raccourcis : « Autres raccourcis » sur la fiche (menu Démarrer / menu Linux, lien `omni://launch/<identifiant>`, qui ne fait que lancer un jeu déjà installé) ; « Ajouter à Steam » écrit `shortcuts.vdf` (refusé si Steam tourne ou si le fichier est inattendu, copie `.omni-bak`).
+- Import / export : Heroic (fichiers de sa bibliothèque), GOG Galaxy (copie de sa base SQLite), export CSV ou JSON.
+- Synchronisation par dossier : `omni-synchro.zip`, au démarrage, tous les quarts d'heure et à la fermeture ; le dernier fichier envoyé l'emporte pour un même jeu.
+- **Recherche des jeux** (demandé) : une case par launcher, à l'accueil et dans Options → Outils. Décocher : les jeux trouvés tout seuls sont mis de côté dans la bibliothèque (favoris, notes, temps de jeu gardés), le compte est déconnecté après « Es-tu sûr de vouloir appliquer ? » ; les jeux ajoutés à la main restent. Recocher les ramène et relit le launcher ; se connecter à un compte recoche sa case.
+- **Anciens dossiers** (demandé) : bouton dans Options → Données ; si Omni se sert encore du dossier « Ma Ludotheque », tout est copié vers « Omni Gaming » au redémarrage (le dossier des données est posé en dernier) ; l'ancien est gardé.
+- **Amis Steam** (accepté) : onglet « Amis » dans « Pour toi », lecture seule par l'API officielle avec la clé personnelle. La liste retirée en 0.31.1 revient sous cette forme, et l'ancien test qui l'interdisait a été remplacé.
+- **Boutons de la manette** (mode console) : deux boutons s'échangent ; les flèches, les sticks et le bouton Guide restent fixes ; les consignes à l'écran montrent le bouton réellement choisi.
+- **Raccourcis clavier** : dix actions réglables (Ctrl ou Alt, ou F1 à F11) ; les combinaisons du système sont refusées ; une combinaison ne sert qu'à une action.
+- **Choix rapide** dans « À quoi jouer ? » : temps, envie et nombre de joueurs, sans passer par tout le questionnaire.
+- **Retour à la version précédente** (guidé, pas automatique) : après deux démarrages ratés qui suivent une mise à jour, Omni propose d'ouvrir la page des versions ; le bouton « Versions précédentes » fait la même chose à tout moment.
+- **Vitesse de démarrage** : mesurée ici avec 3000 jeux dans un navigateur sans interface, l'interface est prête en 0,2 à 0,4 s et la lecture de la bibliothèque prend quelques dizaines de millisecondes. Aucune partie lente n'a été trouvée dans ce qui est mesurable ici, donc rien n'a été changé ; la durée réelle est maintenant notée dans le journal.
+- Déjà présents avant la 1.1.3, donc non refaits : le menu rapide du mode console (son, batterie, manette, arrêt) et le démarrage direct en mode console.
+- Succès Steam : quand Omni gardait l'ancien relevé (plus complet), la fiche relisait Steam et se redessinait sans fin ; une lecture faite est maintenant notée.
+- Nettoyage : une recherche automatique n'a trouvé ni fonction inutilisée ni fichier jamais chargé ; les fichiers `.bak` sont des copies de sécurité volontaires ; le déplacement des anciennes données reste en place pour ne rien perdre.
+
+### Ce qui n'a pas pu être vérifié
+- Les vrais téléchargements, mises à jour, réparations et listes de DLC n'ont pas été essayés avec les vraies boutiques : seulement avec de faux programmes et de fausses réponses dans les tests.
+- Linux (Proton, Wine, umu) et les notifications de Discord, Element et du chat Steam : essayés seulement avec de faux programmes et de fausses pages.
+- Les liens `omni://`, l'ajout à un vrai Steam, l'import d'une vraie base GOG Galaxy et de vrais fichiers Heroic (leur forme est supposée) n'ont pas été essayés.
+- Rien n'a été essayé dans le vrai Electron (indisponible ici), ni avec une vraie manette, un vrai pavé tactile, de vraies boutiques ou un vrai Heroic.
+- Le curseur dans les pages web est couvert par deux tests avec une fausse vue ; certaines pages (cadres intégrés d'un autre site) peuvent ne pas réagir comme prévu.
+- L'image à partager et l'écran d'importation ont été vus dans un navigateur sans interface, pas dans l'application.
+- La liste d'amis avec une vraie clé Steam, la déconnexion réelle des comptes et la copie d'un vrai ancien dossier sous Windows n'ont pas été essayées.
+- L'échange de boutons avec une vraie manette, les raccourcis dans le vrai Electron, la fenêtre proposée après deux démarrages ratés et la durée réelle du démarrage n'ont pas été essayés.
+- La désinstallation d'un jeu (désinstalleur, Corbeille, Aurelia), la remise à zéro, la désinstallation et la réinstallation d'Omni n'ont été essayées qu'avec de faux programmes dans les tests, jamais sur un vrai Windows ou Linux. Essayer d'abord sur un petit jeu.
+
+## Omni Gaming 1.1.2 (détail complet)
+
+**Version de test, pour son auteur (non publiée sur GitHub) : la Roue des choix, le choix de la méthode d'installation, un mode console plus pratique et des corrections.** Construite sur la 1.1.1.
+
+### Roue des choix (demandé)
+- La page d'origine (« Mes Roues des Choix », écrite par l'auteur) est gardée et complétée par des fichiers à part : `src/renderer/roue/` (`roue.html`, `omni-pre.js`, `omni.js`, `omni.css`, `lang-en-roue.js`).
+- Elle tourne dans un cadre isolé, servi par un protocole réservé (`omni-roue://`) qui ne donne que les fichiers prévus ; la page ne peut ouvrir aucune connexion. L'ancien système de mise à jour est retiré.
+- Centre : logo Omni fixe et satellite en rotation. Soirée appliquée tout de suite. Sons adoucis. Image à partager en 1920 × 1080. Texte « Résultat : » retiré. Thème « Comme Omni Gaming » par défaut.
+- Manette : en mode console, A tourne, X soirée, Y style, LB / RB mode, LT / RT change de roue, B revient ; les choix se modifient au bureau.
+- Fichiers dans `Documents\Omni\Roue Des choix` : `BackUp` (une copie par jour nommée AAAA-MM-JJ, 50 au plus), `Sauvegarde`, `Importation`. Un enregistrement n'écrase jamais un fichier existant.
+- Traduction anglaise de la roue vérifiée par `scripts/roue-textes.js`.
+
+### Installation
+- La fiche passe à « installé » toute seule : les installations demandées sont surveillées (`core/service-watch.js`), y compris après un redémarrage d'Omni (sept jours au plus pour un téléchargement pas encore retrouvé).
+- Windows : quand plusieurs méthodes sont possibles, une fenêtre demande laquelle (Omni, Heroic, Steam, Aurelia). La version d'Heroic installée est détectée. Sous Linux, rien ne change (Steam ou Heroic).
+- Raccourci sur le Bureau pour un jeu installé (Windows et Linux) ; la case à l'installation crée le raccourci quand le jeu est là.
+
+### Mode console
+- Cinq sections en haut ; les réglages sortent du tour LB / RB.
+- Curseur à la manette (R3, et pavé tactile Sony sous Windows). Sons enregistrés de style PS5 (fichiers OGG fournis par l'auteur).
+- Écrans montrés dans le menu du bas ; **Écran principal** (désactivé au départ) suit l'écran d'Omni, l'ancien est retenu et remis à la demande ou si l'écran choisi disparaît. Windows : fonctions système ; Linux : `kscreen-doctor` (KDE) ou `xrandr` (X11).
+- Écran de veille : le logo reprend le dessin de la transition, avec le satellite en orbite.
+- **Forcer la fermeture** sur l'accueil ; défilement gardé après un réglage ; plus de fond d'accueil derrière les autres pages ; surbrillance aux couleurs du thème.
+
+### Autres
+- Thèmes du bureau (`theme`) et de la console (`consoleTheme`) séparés, changement en fondu.
+- Économie d'énergie : activée, désactivée, ou automatique à 20 % ou moins sur batterie.
+- Synchronisation silencieuse après la fermeture d'un jeu lancé depuis Omni (réglage dans Options › Général).
+- Chat Steam : seules les formes exactes des liens de jeu sont ouvertes, et seulement depuis la page du chat.
+- Discord et Element : une page hors de l'écran n'est plus fermée tant qu'un micro est ouvert (appel silencieux). Omni ne lit qu'un oui ou un non.
+- Page Aide, README et liste des licences (polices de la roue) mis à jour.
+
+### Pas encore fait (demandé, pour plus tard)
+- Gestionnaire de téléchargements complet, retour à une version précédente des outils, notifications de messages, Proton, installation directe par Omni sous Linux.
+
+### Ce qui n'a pas pu être vérifié
+- Rien n'a été essayé dans le vrai Electron : en particulier le protocole de la roue, la mémoire des roues d'un démarrage à l'autre et la manette dans le cadre de la roue.
+- Pas de vraie manette, de pavé tactile, de batterie ni de second écran : curseur, écran principal et économie d'énergie sont testés par simulation.
+- Heroic sous Windows (lecture de sa version, forme des liens avant la 2.9, installation), les invitations du chat Steam et les raccourcis du Bureau n'ont pas été essayés sur un vrai système.
+
+## Omni Gaming 1.1.1 (détail complet)
+
+**Version de test, pour son auteur (non publiée sur GitHub) : installer les jeux Epic, GOG, Amazon et Steam depuis Omni Gaming, écran de veille du mode console, correctifs.** Construite sur la 1.1.0 (Linux). Windows et Linux partagent le même numéro. Aucun jeu et aucun réglage n'est modifié ; les réglages ajoutés ont une valeur par défaut.
+
+### Installer les jeux Epic, GOG et Amazon depuis Omni Gaming (Windows)
+- **Fenêtre « Installer »** : pour un jeu Epic, GOG ou Amazon non installé, si Windows est utilisé, que l'outil du magasin est présent et que le compte est connecté, la fenêtre propose les disques (le plus libre est présélectionné, un disque trop petit est refusé quand la taille est connue). Sinon, l'ancien comportement (ouvrir le launcher) reste, avec une phrase qui explique ce qui manque.
+- **Dossier** : `<disque>\Omni Games\Epic`, `\GOG` ou `\Amazon`. Le dossier est composé par Omni Gaming à partir de l'identifiant du disque cliqué ; l'interface n'envoie jamais de chemin.
+- **Epic** : `legendary install` (déjà présent dans le code depuis la 0.5 mais débranché depuis la 0.18). **GOG** : `gogdl info` (taille, langues, nom du dossier) puis `gogdl download --platform windows --skip-dlcs`, la langue d'Omni si le jeu la propose (sinon l'anglais) ; le fichier à lancer est lu dans `goggame-<numéro>.info` (toujours dans le dossier du jeu). **Amazon** : `nile install --path <dossier>`, lancement par `nile launch`.
+- **File d'attente** : un téléchargement à la fois, annulation (sous Windows, tout l'arbre de processus est arrêté), reprise automatique en relançant « Installer », arrêt propre à la fermeture d'Omni Gaming.
+- **Panneau Téléchargements** (bureau ; en console il est affiché sans boutons) : avancement des installations d'Omni Gaming et, en lecture seule, des téléchargements Steam. Sans pourcentage fourni par l'outil, la taille du dossier sert de secours.
+- **Désinstallation** : Epic par Legendary (déjà présent), Amazon par Nile, GOG en supprimant le dossier, seulement s'il est dans `<disque>\Omni Games\GOG\<jeu>` ; ailleurs, Omni Gaming explique et ne supprime rien.
+- **Synchronisation** : un jeu GOG ou Amazon installé par Omni Gaming reste « installé » tant que son dossier existe (avant, le scan des autres launchers l'aurait remis à « à installer »).
+- Menu de l'icône près de l'horloge : le message « Omni Gaming reste actif » n'avait pas de traduction anglaise.
+
+### Télécharger les jeux Steam depuis Omni Gaming grâce à Aurelia (Windows)
+Aurelia (`Drackrath/Aurelia`) est le client Steam « sans fenêtre » utilisé par Heroic 3.0. Le client Steam doit rester installé : lancement, overlay, amis et invitations restent ceux de Steam.
+- **Aurelia** (`Drackrath/Aurelia`, GPL-3.0-or-later, version validée 0.6.2) est un nouvel outil géré comme Legendary, gogdl et Nile : téléchargé depuis les publications GitHub, empreinte vérifiée, fichier Windows seulement. Sa connexion et ses fichiers sont isolés dans le dossier de l'application (`AURELIA_CONFIG_DIR`), séparés de ceux de Steam et de la liste des jeux.
+- **Connexion** (page Connexion, ligne Steam, bloc « Télécharger les jeux Steam dans Omni Gaming ») : QR code dessiné par Omni Gaming à partir de l'adresse `s.team` donnée par Aurelia (seules les adresses https de `s.team` sont acceptées), à scanner avec l'application Steam Mobile ; de secours, la fenêtre noire d'Aurelia où la personne tape elle-même ses identifiants. Omni Gaming ne voit jamais de mot de passe, de code ni de jeton (la variable `AURELIA_PASSWORD` n'est jamais transmise).
+- **Fenêtre « Installer »** pour un jeu Steam : seuls les disques qui ont déjà une bibliothèque Steam sont proposés (les autres disent comment en ajouter une dans Steam › Paramètres › Stockage) ; la taille exacte vient de `aurelia install --dry-run`. Le téléchargement est `aurelia install <numéro> --library <bibliothèque>` ; Omni Gaming ne modifie jamais lui-même les fichiers de Steam.
+- **Fin du téléchargement** : Omni Gaming vérifie que `appmanifest_<numéro>.acf` (état « installé ») est écrit, puis relit les jeux installés de Steam. Si Steam ne montre pas encore le jeu, un avertissement le dit ; l'option **Redémarrer Steam après un téléchargement** (désactivée par défaut) ajoute `--restart-steam`.
+- **Annulation** : `aurelia install stop <numéro>` puis arrêt du programme lancé. À la fermeture d'Omni Gaming, l'arrière-plan d'Aurelia est arrêté (`daemon stop`) s'il a servi.
+- **Inchangé** : lancement (`steam://rungameid`), désinstallation (`steam://uninstall`) et jeux de la Steam Famille (client Steam). Sans connexion Aurelia, « Installer » ouvre Steam comme avant (la phrase d'aide n'est donnée qu'une fois par session).
+- **Page « Téléchargements »** (bureau) : en cours (Omni Gaming, avec « Annuler le téléchargement », puis le client Steam en lecture seule, sans doublon), terminés depuis le lancement (avec « Voir le jeu » et « Effacer la liste »), pastille du nombre en cours dans le menu. Le petit panneau du coin est caché sur cette page.
+- **Mode console** (demandé) : entrée « Téléchargements » dans le menu du bas, juste après « Boutique » ; la page est la même que celle du bureau, manœuvrable à la manette et au clavier (le focus reste sur le même bouton quand l'avancement bouge). `console.css` est inchangé.
+- **QR code** : encodeur écrit pour l'occasion (`src/shared/qr.js`, versions 1 à 15, correction d'erreur L et M), relu avec succès par un lecteur de QR externe (OpenCV) sur 181 cas.
+
+### Écran de veille du mode console (demandé)
+- **Réglage** : **Options → Mode console → Écran de veille** : jamais, 1, 5, 15 ou 30 minutes (15 par défaut, clé `consoleSaver`, valeurs inconnues ramenées à 15). Un bouton **Voir l'écran de veille** le montre tout de suite, même au bureau.
+- **Aspect** : fond sombre, vrai logo d'Omni (le symbole de l'application, pas une copie) qui respire doucement, heure et date dans la langue d'Omni, étoiles discrètes, consigne affichée seulement quelques secondes de temps en temps. L'ensemble dérive lentement (deux durées différentes) pour ne jamais rester au même endroit : protection des écrans OLED. Fichiers : `src/shared/veille.js`, `src/renderer/veille.css`. Seuls `transform` et `opacity` sont animés (aucun flou ni aucune ombre animés).
+- **Réveil** : bouton de manette, touche, clic, doigt, molette ou vrai mouvement de souris (8 pixels). Le premier geste est avalé : il ne valide rien dessous. Pendant la veille (et 0,45 s après), la manette de la console est mise de côté avec la garde déjà utilisée par la transition entre les modes (classe `mt-busy`) ; le clavier et la souris sont interceptés avant la console.
+- **Jamais** pendant un jeu, fenêtre pas devant, transition entre les modes, écran de bienvenue, ni sur une page web intégrée (Boutiques, Social, Discord : leur fenêtre native se poserait par-dessus). Le temps passé dans ces cas ne compte pas. Un jeu qui se lance coupe l'écran de veille.
+- **Mode économie** automatique (sur batterie, « Réduire les animations » d'Omni, ou demande du système) : plus d'étoiles ni de respiration, dérive plus lente.
+- `console.js` et `console.css` sont inchangés (verrou `test/console-lock.js` intact) : la veille vit dans ses propres fichiers.
+
+### Maquettes de la Roue des choix (hors programme)
+Trois maquettes interactives (fichier HTML séparé, non inclus dans l'application) pour valider avant l'intégration : A (roue au centre), B (roue + liste des choix), C (console, télé). Logo Omni fixe au centre avec satellite en rotation, boutons réduits, mode Soirée appliqué tout de suite, thèmes et palettes homogènes, image de partage, clavier et manette.
+
+### Correctifs
+- **Connexion Steam par QR code** : le programme était lancé avec une entrée standard fermée (code 84 « connexion échouée ») ; elle reste ouverte et l'annulation envoie `cancel`. L'état du compte est lu même si la réponse tient sur plusieurs lignes (cause probable de la « fenêtre noire » qui restait sans effet) ; le code 77 (« pas connecté ») n'est plus un avertissement. Après « Ouvrir la fenêtre d'Aurelia », Omni vérifie toutes les 5 secondes pendant 5 minutes.
+- **Écran de bienvenue** : sur une version de test, il revient une fois après la mise à jour (clé `testSeen`) ; les versions publiques gardent leur comportement. Le bloc « Télécharger les jeux Steam » y figure.
+- **Vérification des outils** : quand GitHub répond 403 ou 429, les requêtes sont suspendues (au plus 1 heure) avec une seule ligne au journal.
+- **Electron (mise à jour du moteur)** : message précis quand npm échoue ; si le paquet est posé mais que `path.txt` manque, `install.js` du moteur est lancé puis revérifié.
+- **Boutiques intégrées** : les fenêtres de paiement (nouvelle fenêtre demandée par la page) s'ouvrent dans une vraie fenêtre (https seulement, trois au plus, sans accès au programme). Discord et Element : interrupteur **Rester ouvert** (désactivé : la page se ferme après 10 minutes hors de l'écran, sauf si du son est détecté).
+- **itch.io** : bouton **Me connecter sur itch.io** ; **Ouvrir mes clés API** et le lien de licence étaient refusés (« Lien non autorisé »). Un test vérifie que chaque lien ouvert par l'interface est autorisé.
+- **Succès Steam** : lecture suspendue 24 h quand la clé API manque (erreur 400 répétée) ; message `appinfo.vdf` d'un dossier absent journalisé une fois par dossier.
+- **Journal** : une ligne par événement `HH:MM:SS | [INFO] | Source | message`, en-tête à la création du fichier, titre de chaque jour et résumé à son changement ; l'ordre est chronologique (le plus récent en bas). Les anciens journaux sont gardés.
+- **Linux, Heroic** : le message dit d'abord de cliquer sur « Oui » puis « Installer » dans Heroic, et précise que Heroic lance lui-même le téléchargement (Omni Gaming ne peut pas le faire à sa place).
+
+### Vérifié
+- 25 tests automatiques nouveaux (`test/v102-steam.test.js`) : lecture de ce qu'écrit Aurelia (connexion, `account`, `--dry-run`, `install list`), refus des adresses et chemins invalides, commandes exactes (jamais de mot de passe, de shell ni de commande en texte), QR successifs, annulation, programme détaché, fin vérifiée par l'appmanifest, installation de bout en bout avec un faux Aurelia, disque sans bibliothèque Steam, Steam Famille, désinstallation et lancement inchangés, QR code (matrice de référence).
+- Interface essayée dans un navigateur de test (français et anglais) : fenêtre « Installer » Steam, QR code, états de la connexion, case « Redémarrer Steam », page « Téléchargements » (avancement sans redessin, annulation, terminés, « Voir le jeu », effacement), entrée du menu console et page à la manette / au clavier.
+- Un défaut trouvé et corrigé par les tests : le contrôle du chemin de bibliothèque normalisait le texte avant de chercher « .. » (donc ne voyait rien).
+- 26 tests automatiques nouveaux (`test/v101-install.test.js`) : lecture de l'avancement, arguments exacts des commandes (jamais de mot de passe, de code ni de shell), refus des identifiants et chemins invalides, file d'attente, annulation, messages d'échec, installation de bout en bout avec de faux outils (GOG, Amazon, Epic), sécurité de la désinstallation, câblage.
+- Interface essayée dans un navigateur de test : fenêtre disque (présélection, disque trop petit refusé, annulation), panneau (pourcentage, sans pourcentage, attente, terminé, erreur, fermeture, annulation), français et anglais.
+- Les commandes de `gogdl` et `Nile` ont été relues dans leur code source officiel.
+- Écran de veille essayé dans un navigateur de test avec une horloge simulée (40 vérifications) : délai, réveil par touche, manette et souris, geste de réveil avalé (aucun jeu lancé, aucune fenêtre ouverte), manette rendue après, réglage « jamais », jeu en cours, page web intégrée, fenêtre pas devant, mode économie, animations limitées à `transform` et `opacity`, aperçu depuis les Options au bureau. Tests automatiques : `test/v111-veille.test.js`.
+- Nouveaux tests : `test/v111-bienvenue.test.js`, `test/v111-liens.test.js`, `test/v111-journal.test.js`, et ajouts à `test/tools.test.js`, `test/v102-steam.test.js`, `test/electronupdate.test.js`, `test/shop-view.test.js`.
+
+### Ce qui n'a pas pu être vérifié
+- Aucun vrai téléchargement, aucun vrai compte Steam (l'environnement n'a pas Internet).
+- Aurelia 0.6.2 : le format exact de ses lignes de progression et de `account --json` n'a pas pu être relu (les formats de `login --qr --json`, `install list --json` et `--dry-run --json` viennent de sa documentation, parfois plus ancienne) ; la lecture est tolérante et `install list` sert de secours.
+- Connexion par QR code : le texte « Scanner un code QR (dans Steam Guard) » de l'application Steam Mobile n'a pas pu être vérifié.
+- Steam prend-il en compte le jeu pendant qu'il est ouvert, ou faut-il l'option `--restart-steam` ? Une bibliothèque donnée à `--library` doit déjà être connue de Steam (comportement avec une bibliothèque inconnue non vérifié).
+- Reprise automatique d'un téléchargement interrompu (liste d'attente d'Aurelia) et effet exact de `daemon stop`.
+- Fenêtre de secours : l'ouverture de la fenêtre noire (guillemets de `cmd /k`) n'a pas été essayée sous Windows.
+- Pas de vrai Windows, ni de manette. Pas d'invitation entre amis essayée : c'est Steam qui la gère, si le jeu est bien vu comme installé.
+- Aucun vrai téléchargement, aucun vrai compte (l'environnement n'a pas Internet).
+- Nile : le format exact de sa progression n'a pas pu être lu ; la lecture est tolérante et le suivi du dossier sert de secours. Une confirmation éventuelle posée par `nile uninstall` n'est pas gérée.
+- gogdl : comportement si la langue demandée n'existe pas ; installation des dépendances (Visual C++, DirectX) non faite ; `goggame-<numéro>.info` supposé présent dans le dossier du jeu.
+- Pas de vrai Windows (le taskkill de l'annulation, les chemins), ni de manette.
+- Steam : inchangé (installation par le client Steam) ; la fenêtre de confirmation de Steam peut encore s'afficher.
+- Rien n'a été lancé dans le vrai Electron 45 : l'écran de veille, les fenêtres de paiement des boutiques et la préparation d'Electron sont vérifiés par des simulations. La lecture de la manette pendant la veille (réveil, boutons avalés) a été essayée avec une fausse manette.
+- Le niveau de batterie (mode économie) dépend de ce que Chromium annonce sur chaque ordinateur.
+- Le bon fonctionnement des fenêtres de paiement n'a pas été essayé avec une vraie boutique ; l'anglais des nouveaux textes n'a pas été relu par un anglophone.
+
 ## Omni Gaming 1.1.0 (détail complet)
 
 **Au programme : Heroic pour installer sous Linux · Faugus Launcher et Lutris pour EA et Battle.net · Panorama qui garde sa place.** Petit correctif de la 1.0.0. Windows et Linux ont le même numéro de version. Aucun jeu et aucun réglage n'est touché.

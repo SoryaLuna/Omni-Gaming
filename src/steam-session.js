@@ -7,6 +7,7 @@ const { steamIdFromCookie, cookieTokenExpiry, tokenFromCookie } = require('./cor
 
 const PARTITION = 'persist:steam';
 const LOGIN_URL = 'https://steamcommunity.com/login/home/?goto=' + encodeURIComponent('/my/games/?tab=all');
+const { showSite } = require('./core/sitetitle');
 const POLL_MS = 1000;
 const STORE_WAIT_MS = 5000; // temps laissé à Steam pour poser aussi la session de sa boutique avant de fermer
 const REFRESH_URL = 'https://store.steampowered.com/';
@@ -90,6 +91,7 @@ function createSteamSession(opts) {
       };
 
       w.once('ready-to-show', () => w.show());
+      showSite(w, 'Connexion à Steam', LOGIN_URL);
       w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
       const guard = (e, url) => { if (!isSteamPage(url)) { e.preventDefault(); log('Navigation refusée dans la fenêtre Steam.'); } };
       w.webContents.on('will-navigate', guard);

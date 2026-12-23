@@ -16,7 +16,8 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 // Fichiers qui ne contiennent pas de texte pour l'écran.
-const SKIP_FILES = new Set(['shared/lang-en.js', 'shared/i18n.js']);
+const SKIP_FILES = new Set(['shared/lang-en.js', 'shared/i18n.js', 'shared/sons-ps5.js', 'core/primary.js', 'renderer/roue/lang-en-roue.js', 'renderer/roue/roue.html']);
+// sons-ps5.js : des sons en base64 ; primary.js : un script Windows, aucun texte affiché ; la roue a son dictionnaire (voir scripts/roue-textes.js).
 // Textes français volontairement laissés tels quels (journal, diagnostics, noms propres, formats…) : liste dans scripts/i18n-keep.json (avec la raison, en tête du fichier).
 const KEEP = new Set();
 try {
@@ -72,7 +73,7 @@ const STOP = /(^|[\s'’(«])(le|la|les|un|une|des|du|de|d'|ton|ta|tes|tu|est|pa
 const ACC = /[éèêëàâùûüôîïçœÉÀÈ«»…]/;
 // Mots français courts, sans accent, qui n'ont ni accent ni petit mot (« le », « de »…) pour les trahir : « Jouer », « Annuler », « Installer »…
 // Un texte qui contient l'un d'eux (mot entier) est compté comme français. À compléter si un mot manque (le test de couverture le dira à l'écran, pas ici).
-const LEX_WORDS = ['famille', 'muet', 'erreur', 'impossible', 'fait', 'inconnue?', 'libres?', 'obtenus', 'reconnue', 'automatiquement', 'automatique', 'cadence', 'avant', 'batterie', 'taper', 'trier', 'principal', 'stockage', 'voici', 'continuer', 'informations?', 'progression', 'changer', 'portable', 'fixe', 'insuffisante', 'comment', 'doux', 'vert', 'blanc', 'lettre', 'maintenu', 'illisible', 'secondes?', 'jour', 'emplacements?', 'copie', 'maj', 'grand', 'stick d', 'rvb', 'tsl', 'moins', 'plus', 'suivante', 'precedente', 'autres?', 'sagas?', 'mode', 'outils', 'surfaces', 'braise', 'rose', 'protanopie', 'deuteranopie', 'tritanopie', 'achromatopsie', 'code hex', 'launchers?', 'studios?', 'interface', 'accueil', 'actualiser', 'aide', 'ajouter', 'annuler', 'apparence', 'boutiques?', 'chercher', 'choisir', 'clair', 'clavier', 'compris', 'comptes?',
+const LEX_WORDS = ['famille', 'muet', 'reste', 'choisi', 'erreur', 'impossible', 'fait', 'inconnue?', 'libres?', 'obtenus', 'reconnue', 'automatiquement', 'automatique', 'cadence', 'avant', 'batterie', 'taper', 'trier', 'principal', 'stockage', 'voici', 'continuer', 'informations?', 'progression', 'changer', 'portable', 'fixe', 'insuffisante', 'comment', 'doux', 'vert', 'blanc', 'lettre', 'maintenu', 'illisible', 'secondes?', 'jour', 'emplacements?', 'copie', 'maj', 'grand', 'stick d', 'rvb', 'tsl', 'moins', 'plus', 'suivante', 'precedente', 'autres?', 'sagas?', 'mode', 'outils', 'surfaces', 'braise', 'rose', 'protanopie', 'deuteranopie', 'tritanopie', 'achromatopsie', 'code hex', 'launchers?', 'studios?', 'interface', 'accueil', 'actualiser', 'aide', 'ajouter', 'annuler', 'apparence', 'boutiques?', 'chercher', 'choisir', 'clair', 'clavier', 'compris', 'comptes?',
   'connexion', 'doublons', 'effacer', 'enregistrer', 'espace', 'exporter', 'facultatif', 'favoris?', 'fermer', 'fiche', 'filtrer', 'filtres', 'grandes?', 'importer',
   'installer', 'installation', 'jamais', 'jaquettes', 'jouer', 'lancer', 'langue', 'lier', 'lisible', 'liste', 'logiciel', 'manette', 'manuel', 'masquer', 'nom', 'normale',
   'nouveau', 'occasionnel', 'oui', 'ouvrir', 'partager', 'plateformes?', 'police', 'quitter', 'recherche', 'rechercher', 'recommencer', 'relier', 'renommer', 'restaurer',

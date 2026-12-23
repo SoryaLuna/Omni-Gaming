@@ -23,12 +23,14 @@ function compareVersions(a, b) {
 }
 const cleanVersion = v => { const p = parseVersion(v); return p ? p.join('.') : ''; };
 
+const NO_FEED = 'cette copie a été fabriquée sans adresse de mise à jour';
+
 // Message d'erreur lisible et court (jamais de texte de page, d'adresse longue ni de jeton).
 function shortError(e) {
   let t = String(e && e.message ? e.message : e || 'erreur');
   t = t.split('\n')[0].replace(/https?:\/\/\S+/g, '…').replace(/(token|authorization)[^\s,;]*/gi, '…').trim();
   if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|ECONNRESET|ERR_INTERNET_DISCONNECTED|ERR_NETWORK|net::ERR/i.test(t)) return 'pas de connexion à Internet';
-  if (/app-update\.yml/i.test(t)) return 'cette copie a été fabriquée sans adresse de mise à jour';
+  if (/app-update\.yml/i.test(t)) return NO_FEED;
   if (/404|Cannot find latest|No published versions/i.test(t)) return 'aucune version publiée pour le moment';
   if (/403|rate limit/i.test(t)) return 'GitHub limite temporairement les demandes (réessaie plus tard)';
   return t.slice(0, 160);
@@ -150,9 +152,17 @@ class ExeUpdater {
       this.lastError = (this.downloading ? 'téléchargement impossible (' : 'vérification impossible (') + shortError(e) + ')';
       this.downloading = false;
       this.installAfter = false;
-      this.log('Omni Gaming : ' + this.lastError);
+      this._sayError(shortError(e));
       this.onChange();
     });
+  }
+
+  // 1.1.8 : un programme fabriqué à la main (Creer-exe) n'a pas d'adresse de mise à jour : ce n'est pas une panne, le journal le dit une seule fois.
+  _sayError(why) {
+    if (why !== NO_FEED) { this.log('Omni Gaming : ' + this.lastError); return; }
+    if (this.saidNoFeed) return;
+    this.saidNoFeed = true;
+    this.log('Omni Gaming : copie fabriquée à la main, sans mise à jour automatique : les nouvelles versions se prennent sur GitHub.');
   }
 
   // Où en est-on, en un mot : idle, checking, available, downloading, verifying, ready, installing, error.
@@ -199,7 +209,7 @@ class ExeUpdater {
       else if (v) this.available = null;
     } catch (e) {
       this.lastError = 'vérification impossible (' + shortError(e) + ')';
-      this.log('Omni Gaming : ' + this.lastError);
+      this._sayError(shortError(e));
     } finally {
       if (timer) clearTimeout(timer);
       this.busy = false;

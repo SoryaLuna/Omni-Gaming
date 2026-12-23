@@ -33,4 +33,18 @@ function lastJson(text) {
   return undefined;
 }
 
-module.exports = { defaultExec, lastLines, lastJson };
+// 1.1.1 : lit un JSON écrit sur UNE ou PLUSIEURS lignes (une réponse « jolie » d'un outil, indentée, passait pour illisible avec lastJson, qui ne lit qu'une ligne).
+// Essaie : tout le texte ; puis du premier « { » (ou « [ ») au dernier « } » (ou « ] ») ; puis la dernière ligne JSON (lastJson).
+function anyJson(text) {
+  const s = String(text || '').trim();
+  if (!s) return undefined;
+  try { const v = JSON.parse(s); if (v !== null && typeof v === 'object') return v; } catch (e) { /* suite */ }
+  for (const [open, close] of [['{', '}'], ['[', ']']]) {
+    const i = s.indexOf(open);
+    const j = s.lastIndexOf(close);
+    if (i >= 0 && j > i) { try { const v = JSON.parse(s.slice(i, j + 1)); if (v !== null && typeof v === 'object') return v; } catch (e) { /* suite */ } }
+  }
+  return lastJson(s);
+}
+
+module.exports = { defaultExec, lastLines, lastJson, anyJson };

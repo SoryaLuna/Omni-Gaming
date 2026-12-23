@@ -135,7 +135,8 @@ test('itch.io : connexion = clé enregistrée, jamais renvoyée à l\'interface 
   assert.strictEqual(r.ok, true);
   assert.strictEqual(r.account, 'Sorya');
   assert.strictEqual(svc.settings.itchApiKey, KEY);
-  assert.deepStrictEqual(svc.itchStatus(), { ok: true, available: true, loggedIn: true, account: 'Sorya' });
+  assert.strictEqual(svc.settings.itchAccount, '', 'le pseudo n\'est pas écrit dans les réglages (1.1.10)');
+  assert.deepStrictEqual(svc.itchStatus(), { ok: true, available: true, loggedIn: true, account: '' });
   const ui = svc.getState().settings;
   assert.strictEqual(ui.itchApiKey, undefined, 'la clé ne part pas vers l\'interface');
   assert.strictEqual(ui.itchKeySet, true);

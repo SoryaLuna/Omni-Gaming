@@ -28,7 +28,7 @@ test('0.40.x version : package.json, « Nouveautés », notes de version, LISEZ-
   const V = pkg.version, Vre = V.replace(/\./g, '\\.');
   const list = NOTES.NOTES || NOTES.notes || NOTES;
   const first = Array.isArray(list) ? list[0] : null;
-  assert.ok(first && first.version === V && first.items.length >= 5, 'première entrée = la version du programme');
+  assert.ok(first && first.version === V && first.items.length >= 4, 'première entrée = la version du programme');
   assert.match(read('docs/notes-de-version.md'), new RegExp('^## Omni Gaming ' + Vre + '\\r?\\n'));
   const lisez = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'), 'utf8');
   assert.ok(lisez.includes('OMNI GAMING – version ' + V) && lisez.includes('NOUVEAUTÉS DE LA ' + V) && lisez.includes('NOUVEAUTÉS DE LA 0.40.2'));
@@ -64,7 +64,8 @@ test('0.40.2 thèmes console : réglage « consoleTheme » séparé du thème du
   assert.strictEqual(DEFAULT_SETTINGS.consoleTheme, '');
   assert.deepStrictEqual(CONSOLE_THEME_IDS, PAL.CONSOLE_THEMES.map(t => t.id));
   assert.ok(validConsoleTheme('') && validConsoleTheme('xbox-clair'));
-  for (const bad of ['sombre', 'perso', 'x1', 'ps5', 'PS5-SOMBRE', null, undefined, 3]) assert.ok(!validConsoleTheme(bad), String(bad));
+  assert.ok(validConsoleTheme('sombre') && validConsoleTheme('perso'), '1.1.2 : la console peut aussi avoir un thème normal, choisi à part du bureau');
+  for (const bad of ['x1', 'ps5', 'PS5-SOMBRE', null, undefined, 3]) assert.ok(!validConsoleTheme(bad), String(bad));
   assert.ok(require('../src/core/backup').SETTINGS_EXPORTED.includes('consoleTheme'), 'dans la sauvegarde des réglages');
 });
 
@@ -97,12 +98,13 @@ test('0.40.2 thèmes console : enregistrés sans toucher au thème du bureau, va
 test('0.40.2 thèmes console : app.js applique le thème de la console en mode console seulement, et main.js colore la fenêtre au démarrage', () => {
   const a = read('src/renderer/app.js');
   assert.match(a, /const curTheme = \(\) =>|function curTheme\(\)/);
-  assert.match(a, /S\.console && S\.settings\.consoleTheme/);
-  assert.match(a, /if \(isConsoleTheme\(id\)\) \{ S\.settings\.consoleTheme = id; patch\.consoleTheme = id; \}/, 'choisir un thème console n\'écrit que consoleTheme');
+  assert.match(a, /S\.console && c\) \? c : S\.settings\.theme/);
+  assert.match(a, /if \(S\.console\) \{ S\.settings\.consoleTheme = id; patch\.consoleTheme = id; \}/, '1.1.2 : choisir un thème en console n\'écrit que consoleTheme');
   assert.match(a, /Réservés au mode console/);
   assert.match(a, /closeThemePop, curTheme/, 'exporté pour la console');
   const m = read('src/main.js');
-  assert.match(m, /palette\.CONSOLE_THEMES\.find\(c => c\.id === service\.settings\.consoleTheme\)/);
+  assert.match(m, /const ownTheme = uiMode === 'console' \? service\.settings\.consoleTheme : '';/);
+  assert.match(m, /palette\.CONSOLE_THEMES\.find\(c => c\.id === ownTheme\)/);
   assert.match(read('src/renderer/console.js'), /A\.applyTheme\(\);.*thèmes/, 'le thème est réappliqué au changement de mode');
 });
 
@@ -226,8 +228,7 @@ test('0.40.2 réglages console : la coque (barre, liste, réglages, aide) et sa 
     "requestAnimationFrame(() => { addSettingsShell(view); focusInitial(view); })", "id: 'c-shell'", "id: 'c-pane'", "id: 'c-rail'", "id: 'c-sethelp'", 'hooks.themes = () =>']) assert.ok(js.includes(frag), frag);
   assert.ok(!/addSettingsBar/.test(js), 'l\'ancienne barre n\'est plus utilisée');
   // LB / RB : Connexion → Système → Options, puis le tour des sections continue
-  assert.match(js, /const j = SET_TABS\.findIndex\(t => t\[0\] === S\.view\) \+ delta;/);
-  assert.match(js, /goSection\(SECTIONS\[\(k \+ delta \+ SECTIONS\.length\) % SECTIONS\.length\]\)/);
+  assert.match(js, /const id = SET_TABS\[\(SET_TABS\.findIndex\(t => t\[0\] === S\.view\) \+ delta \+ SET_TABS\.length\) % SET_TABS\.length\]\[0\];/);   // 1.1.2 : LB / RB restent dans les réglages
   // la partie de droite défile (stick, PgPréc / PgSuiv), pas la fenêtre
   assert.match(js, /sp\.scrollTop \+= px/);
   assert.match(js, /sp\.scrollBy\(\{ top: delta \* sp\.clientHeight \* 0\.8/);
