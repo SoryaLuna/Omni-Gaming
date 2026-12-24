@@ -2,6 +2,219 @@
 
 Ce fichier garde le détail de chaque version (le texte court affiché sur la page GitHub d'une version est dans `notes-de-version.md`).
 
+## Omni Gaming 1.3.0 (détail complet)
+
+**Version publique.** Elle réunit les changements des versions de test 1.2.1 à 1.2.17, détaillés plus bas. Windows et Linux partagent le même numéro.
+
+- Aide (Options > Aide) mise à jour : Linux (installation, Proton, sauvegardes, Flatpak ou AppImage), launchers, Steam sans sa fenêtre, mises à jour du système, place du pop-up des messages. Traduction anglaise ajoutée.
+- README, LISEZ-MOI (mode d'emploi réécrit), guide Linux et « Ce qu'Omni Gaming fait avec vos données » mis à jour.
+- Fabrication sur GitHub : le Flatpak est construit sur Ubuntu 24.04, avec la levée de la limite des espaces de noms sur la machine de fabrication (jetée après). C'est la première fois que GitHub construit le Flatpak : si ce travail échoue, le .exe et l'AppImage sont publiés quand même, et « Run workflow » ajoute ensuite le Flatpak.
+
+### Ce qui n'a pas pu être vérifié
+
+- La version Windows 1.3.0 sur un vrai PC (les essais Windows de la 1.2.17 n'ont pas été faits).
+- Bazzite, CachyOS, GNOME, la manette, les messages reçus pendant un jeu, les alertes de mise à jour du système.
+- La mise à jour automatique depuis la 1.2.0.
+
+## Omni Gaming 1.2.17 (détail complet)
+
+Version de test, non publiée sur GitHub. Suite à une vérification de la partie Linux (lecture du code et essais automatiques) et aux essais de la 1.2.16.
+
+- **Sauvegardes sous Linux** : la base Ludusavi était filtrée sur « linux », ce qui jetait les chemins Windows de la plupart des jeux, et rien ne regardait dans les dossiers Proton. La base garde maintenant aussi les chemins Windows (index refait tout seul), et `core/saves/prefixes.js` retrouve le `drive_c` de chaque jeu : dossier d'Omni, `compatdata` de Steam (toutes les bibliothèques), `winePrefix` de Heroic, préfixes de Lutris et Faugus. Le premier dossier (dans l'ordre : celui qui lance le jeu) qui contient des sauvegardes est pris, sans en mélanger deux. Les copies gardent les mêmes repères que sous Windows : elles passent d'un système à l'autre. Restauration : dans ce dossier, sans créer de doublon de majuscules ; jeu jamais lancé sur ce PC : rien n'est écrit, message demandant de le lancer une fois. Essayé par des tests sur de faux dossiers, pas avec un vrai jeu.
+- **Page Système (Linux)** : `/etc/os-release`, `/sys/class/dmi`, `/sys/class/drm`, `/sys/block`, `/proc/cpuinfo` ; nom de la carte graphique par le pilote NVIDIA, l'affichage d'Omni, `nvidia-smi`, `lspci` ou `pci.ids`. Flatpak : ce sont ceux de l'ordinateur qui sont lus. Aucun numéro de série, nom de machine ni d'utilisateur.
+- **Message sans texte** (essais 3 et 4 de la 1.2.16) : quand seul le compteur du titre de Discord change, la page n'envoie pas de notification : un conseil explique où les activer. Cause probable, pas confirmée.
+- **Désinstallation Flatpak** (essai 17, « long ») : un bac à sable encore là 15 secondes après la fermeture est arrêté (`flatpak kill`) ; la confirmation prévient que cela peut prendre une minute.
+- **Petites choses** : jeux d'itch.io installé en Flatpak (`~/.var/app/io.itch.itch`), filtre de « Ajouter un jeu » sans `.lnk` ni `.cmd` sous Linux, guide Linux remis à jour (jeux `.exe` et temps de jeu pris en charge, mise à jour du Flatpak).
+
+## Omni Gaming 1.2.16 (détail complet)
+
+Version de test, non publiée sur GitHub. Suite aux essais de la 1.2.15 sur GLF-OS (fiche et journal) ; les autres essais demandés sont « OK ».
+
+- **Pop-up des messages** (Windows et Linux, déjà en cause dans la 1.2.0) : une page Discord chargée en arrière-plan, ou quittée, se disait encore « visible et au premier plan » (mesuré). Discord croyait donc la conversation regardée : message marqué lu, aucune alerte, aucun compteur dans le titre. Omni indique maintenant à la page si elle est à l'écran et au premier plan (`window.__omniEcran`), y compris quand sa fenêtre passe derrière ou est réduite. Même chose pour Element et le Chat Steam. Une demande « les alertes sont-elles autorisées ? » reçoit « oui » (Discord, Chat Steam), comme le faisait déjà `Notification.permission`. `journal.txt` : lignes « Messages : … » (30 au plus par ouverture), sans expéditeur ni texte. Vérifié avec une fausse page Discord (arrière-plan, affichée puis quittée), pas avec un vrai compte.
+- **Place du pop-up** (demandé) : même endroit que le panneau des téléchargements, au bureau (en bas à droite, au-dessus de lui) comme en mode console (en haut à droite, sous lui).
+- **KDE, retour devant** : Wayland interdit à une fenêtre de passer devant toute seule (icône qui clignote). Après une partie, si la fenêtre n'est pas devant, Omni demande à KWin de la mettre devant (script temporaire `kwin-devant.js`, `busctl` ou `dbus-send`, seulement la fenêtre d'Omni). Pas essayé sur un vrai KDE ; GNOME inchangé (il prévient avec son propre avis).
+- **Inchangé** : « Rester ouvert » reste forcé avec « Pop-up des messages » (choix confirmé).
+
+## Omni Gaming 1.2.15 (détail complet)
+
+Version de test, non publiée sur GitHub. Corrections tirées du journal de la 1.2.14 sur GLF-OS (tous les essais demandés de la fiche 1.2.14 sont « OK » ou expliqués).
+
+- **Fin de partie** : la détection marchait, mais lentement (deux relevés à 10 secondes d'écart) ; « Fermer le jeu » était cliqué avant. Linux contrôle maintenant toutes les 6 secondes (lecture de `/proc`, environ 25 ms), et revenir sur la fenêtre d'Omni déclenche un relevé immédiat, confirmé 4 secondes plus tard (Windows et Linux).
+- **Succès Steam bloqués** (présent aussi avant, sous Windows) : la progression comptait autrement que la page de quelques jeux, qui étaient « changés » à chaque fois, puis cinq jeux sans succès répondaient par une page web et arrêtaient tout (« Steam ne répond pas »). Les jeux restants n'étaient jamais lus. Maintenant : une réponse de ce genre met le jeu de côté 7 jours (sauf s'il est relancé) sans compter comme un échec ; seuls les erreurs de réseau, « trop de demandes » et pannes de Steam arrêtent la relecture ; un jeu que Steam annonce sans aucun succès est noté sans lire sa page ; un écart déjà vu n'est plus redemandé.
+- **Journal** : « unable to use parent for game drive » (message courant de Proton pour un jeu rangé dans `/home`) passe en information ; quand le dossier Steam existe mais sans `appinfo.vdf`, les autres dossiers Steam sont essayés, sinon une simple information ; le nombre de membres de la Steam Famille vient aussi des propriétaires des jeux partagés (avant : « 0 autre membre »).
+- **Inchangé** : « Rester ouvert » reste forcé quand le pop-up des messages est actif.
+
+## Omni Gaming 1.2.14 (détail complet)
+
+Version de test, non publiée sur GitHub. Corrections après les essais de la 1.2.13 sur GLF-OS (fiche d'essais et journal reçus).
+
+- **« D3D Error » sur 20XX** : la 1.2.13 n'ajoutait que le `d3dcompiler_47`, or 20XX demande le `d3dcompiler_43` de Microsoft. Omni ajoute maintenant les deux (`winetricks`, fichiers téléchargés chez Microsoft, environ 100 Mo pour le 43, gardés pour les autres jeux). Seul ce qui manque est ajouté ; ces DLL sont préférées à l'imitation (`WINEDLLOVERRIDES`). Le lancement qui fait la préparation note aussi dans le journal les fichiers Direct3D réellement chargés.
+- **Social et Discord** : « Réglages » est un menu déroulant comme les filtres de la bibliothèque. La page web est une fenêtre native au-dessus d'Omni : pendant que le menu est ouvert, son image la remplace et la page est garée hors de l'écran (elle reste active). Fermeture au clic à côté, avec Échap ou avec le même bouton. Mode console inchangé.
+- **Flatpak ou AppImage** : affiché à côté de la version (« Mises à jour et PC », bloc « Ton PC », journal et diagnostic).
+- **Second jeu Steam** pendant qu'un autre tourne : aucun changement (comportement souhaité).
+
+## Omni Gaming 1.2.13 (détail complet)
+
+Version de test, non publiée sur GitHub. Corrections après les essais de la 1.2.12 sur GLF-OS (fiche d'essais et journal reçus).
+
+- **« D3D Error » (20XX, Youtubers Life)** : le `d3dcompiler_47` de Proton est une imitation. Avant le lancement d'un jeu Epic, GOG ou Amazon par umu, Omni vérifie les deux fichiers du préfixe et lance `winetricks d3dcompiler_47` (fichier téléchargé chez Microsoft) s'il le faut. Trois échecs avec le même Proton : on n'insiste plus. Aucune liste de jeux.
+- **Deux lancements** : un second clic est ignoré pendant le lancement, puis 15 secondes (Linux).
+- **Jeu trouvé sur le disque** : au lieu de « pas installé par Omni », Omni le reprend (Nile `import`, Legendary `import`, fichier `goggame-*.info` pour GOG). Copie incomplète : le jeu repasse « à installer ». Les désinstallations sont maintenant notées dans le journal.
+- **GOG (Berserk Boy)** : gogdl gardait la liste de fichiers d'une ancienne installation et répondait « rien à faire » sans rien télécharger. La liste est oubliée quand le jeu n'est plus sur le disque ; les échecs sont notés dans le journal.
+- **Jeux offerts Epic** : les cadeaux d'un jour sont publiés avec un prix d'origine de 0 € et étaient écartés. Vérifications à 17 h 02, puis toutes les 10 minutes jusqu'à 18 h.
+- **Messages** : le compteur du titre de la page sert de secours quand la page n'envoie pas de notification. Les pages « Rester ouvert » déjà ouvertes une fois sont chargées au démarrage. Interrupteurs sous « Réglages » (mode bureau).
+- **Mises à jour du système** : lecture seule, 90 secondes après le démarrage puis toutes les 3 heures, jamais pendant un jeu (NixOS, systèmes rpm-ostree, Arch, Debian, Windows). Fenêtre avec redémarrage en mode console ; « Plus tard » est choisi d'avance.
+- **Économie d'énergie** : « Automatique » s'active dès que le PC est sur batterie (avant : à 20 % ou moins). Sous Linux, l'état est lu dans `/sys`.
+- **Effacer le journal** : la cause de l'échec signalé n'a pas été trouvée. Le résultat est vérifié, l'erreur éventuelle notée, et le message rappelle de rouvrir le fichier.
+
+## Omni Gaming 1.2.12 (détail complet)
+
+Version de test, non publiée sur GitHub. Corrections après les essais du Flatpak 1.2.11 sur GLF-OS (journal reçu).
+
+- **Jeux Epic, GOG, Amazon sous Linux** : umu-launcher 1.3.0 échouait en installant le Steam Linux Runtime (« Digest mismatched »), car le dépôt de Valve publiait un contrôle qui ne correspondait plus au fichier sous « latest-public-beta ». Passage à umu-launcher 1.4.4, qui télécharge depuis le dossier d'une version précise. Une version plus ancienne est remplacée au démarrage ou juste avant de lancer un jeu. Un « umu-run » installé sur le système reste prioritaire et n'est pas touché.
+- **Amazon** : Omni donnait à Nile le numéro d'achat au lieu du numéro du jeu. Nile répondait « introuvable » avec un code de réussite. Le numéro est traduit, et Omni vérifie que des fichiers sont arrivés.
+- **Steam sous Linux** : un jeu installé pendant que Steam était ouvert n'était pas vu par Steam (il proposait de le télécharger). Au premier « Jouer », Omni ferme Steam (`steam -shutdown`) puis le relance, sauf si un jeu Steam tourne.
+- **Messages** : un moteur de jeu impossible à télécharger est signalé à l'écran.
+- Les notifications de mise à jour du système en mode console passent à la 1.2.13.
+
+## Omni Gaming 1.2.11 (détail complet)
+
+Version de test, non publiée sur GitHub.
+
+- **Flatpak** : l'interrupteur « Raccourci dans le menu des applications » est masqué. Le réglage ne faisait rien dans le Flatpak, qui fournit lui-même son raccourci.
+- Les notifications de mise à jour du système en mode console sont prévues pour la 1.2.12.
+
+## Omni Gaming 1.2.10 (détail complet)
+
+Version de test, non publiée sur GitHub. Objectif : que Linux (GLF-OS, Bazzite, CachyOS) fonctionne aussi bien que Windows, et première version Flatpak.
+
+- **Flatpak** : fichier `.flatpak` (non publié sur Flathub). Moteur `org.freedesktop.Platform` 26.08, base Electron2. Accès : dossier personnel, disques, données des autres Flatpak, et `org.freedesktop.Flatpak` pour lancer Steam, Proton et les launchers sur l'ordinateur (`flatpak-spawn --host`).
+- **Dans le Flatpak** : lecture de ce que le bac à sable cache (programmes, `/proc`, réglages) par l'ordinateur ; fermeture forcée ; mise à jour par la page « Releases » avec empreinte SHA-256 obligatoire ; désinstallation depuis Omni ; démarrage avec le système ; redémarrage.
+- **Trouvé à l'essai et corrigé** : un programme lancé retenait le bac à sable ouvert (mise à jour retardée de 2 minutes) ; les outils Epic et Amazon auraient perdu les réglages du bac à sable.
+- **AppImage** : nouveau démarreur sans FUSE 2 (`toolsets.appimage` 1.0.3 d'electron-builder).
+- **GOG** : dossier de travail lu dans `goggame-<id>.info`.
+- **umu-run d'Omni** : `steam-run` seulement sous NixOS et GLF-OS.
+- **Essayé** : Flatpak construit, installé, démarré avec un compte ordinaire, lancement Steam, fermeture forcée, mise à jour d'une version à la suivante, réouverture, désinstallation. AppImage ouverte sur écran virtuel.
+- **Non vérifié** : aucun vrai GLF-OS, Bazzite ni CachyOS ; aucun vrai compte ni vrai jeu.
+
+## Omni Gaming 1.2.9 (détail complet)
+
+Version de test, non publiée sur GitHub. Retour d'essai de la 1.2.8 sur GLF-OS 26.11 : les jeux Epic, GOG et Amazon ne se lancent toujours pas, et un jeu installé avec Heroic ouvrait un lien `amazon-games://`.
+
+- **La correction de la 1.2.8 n'avait pas servi** : ce GLF-OS n'a pas d'« umu-run » dans le système. Omni prenait donc le sien, et dans ce cas il restait à l'intérieur de l'AppImage, sans rien recopier.
+- **Correction** : l'« umu-run » d'Omni est lancé hors de l'AppImage par `steam-run` (ajouté au système par le module Steam de NixOS), avec le Python d'Omni si besoin. Essai à blanc (`--version`) avant ; en cas d'échec, ancienne méthode.
+- **Journal** : la sortie du jeu est recopiée dans tous les cas (hors de l'AppImage ou dedans), lue à 20 s, 60 s et 150 s ; lignes filtrées, rien qui porte un jeton ou un nom de compte.
+- **Liens Windows** : sous Linux, « Jouer » n'ouvre plus `amazon-games://`, `com.epicgames.launcher://` ni `goggalaxy://` ; la liste Heroic, Lutris et Faugus est relue, et ils reprennent aussi les jeux trouvés par l'analyse du disque.
+- **Amazon (Nile)** : une trace d'installation dont le dossier a disparu (ou est vide) est effacée avant un nouveau téléchargement.
+- **Non vérifié** : aucun vrai GLF-OS ; `steam-run` et `systemd-run` n'ont été essayés qu'avec de faux programmes. La raison pour laquelle les jeux s'arrêtaient reste inconnue : le journal de la 1.2.9 doit la montrer.
+
+## Omni Gaming 1.2.8 (détail complet)
+
+Version de test, non publiée sur GitHub. Retour d'essai de la 1.2.7 sur GLF-OS : les jeux Epic, GOG et Amazon se téléchargent et s'installent, mais ne se lancent pas.
+
+- **Cause probable (pas prouvée)** : le jeu partait depuis l'intérieur de la « bulle » de l'AppImage, et « umu-run » (livré avec GLF-OS) crée sa propre bulle. Le journal montrait un jeu vu puis disparu en 20 à 40 secondes, sans message d'erreur.
+- **Correction** : Legendary et Nile reçoivent « --wrapper » avec « systemd-run --user » (comme les liens Steam depuis la 1.2.4) ; un jeu GOG en « .exe » est lancé de la même façon (`core/linuxgameout.js`). Essai à blanc avant : si la session refuse, ou avec l'« umu-run » téléchargé par Omni, ancienne méthode.
+- **Jetons** : « --description » évite que la commande soit recopiée dans le journal du système ; les réglages d'Amazon passent par leur nom seulement.
+- **Journal** : la sortie de Proton va dans un fichier provisoire lisible par l'utilisateur seul, lu après 20 s et 2 min, lignes filtrées (rien qui porte un jeton ou un nom de compte), puis effacé.
+- **Steam ouvert** : Aurelia refuse (code 89) quand elle prendrait la version Windows d'un jeu qui a aussi une version Linux ; Omni relance alors avec la version Linux. Sinon, message « quitte Steam ».
+- **Non vérifié** : aucun vrai GLF-OS ; « systemd-run » n'a pas pu être essayé avec une vraie session, seulement avec de faux programmes.
+
+## Omni Gaming 1.2.7 (détail complet)
+
+Version de test, non publiée sur GitHub. Demande : préciser et insister sur le fait que les launchers doivent être installés pour lancer les jeux.
+
+- **Choix validés** : message exact selon le magasin ; page des launchers, LISEZ-MOI et page GitHub (pas de message au clic sur « Jouer ») ; 1.2.7 tout de suite.
+- **Exactitude** : les jeux Epic, GOG et Amazon téléchargés par Omni sont lancés par lui (Legendary, fichier du jeu, Nile), donc sans leur launcher ; un message « tous les launchers sont obligatoires » aurait été faux.
+- **Page des launchers** : encadré « Important » en haut (écran de bienvenue et Options), texte différent sous Linux (EA, Ubisoft, Battle.net, Rockstar dans Faugus ou Lutris).
+
+## Omni Gaming 1.2.6 (détail complet)
+
+Version de test, non publiée sur GitHub. Demande : reprendre dans Omni des parties des outils « Premier Démarrage » (Windows 2.0.1 et Linux 1.0) : détection du système et des logiciels installés, installation des launchers manquants.
+
+- **Choix validés** : les launchers seulement ; écran de bienvenue et Options ; Windows et Linux dans la même version ; Windows avec `winget`, comme dans l'outil Windows ; case « Steam caché ».
+- **Détection** : Windows par les fichiers habituels et la liste des programmes installés (registre), application Xbox par son paquet ; Linux par le programme (PATH, profils Nix) ou le dossier de l'application Flatpak. « ~/.var/app » seul ne compte pas (il reste après une désinstallation).
+- **Windows** : `winget install -e --id <identifiant fixe> --source winget`. Aucun `--accept-package-agreements` (aucun de ces paquets n'en demande) ; une phrase prévient que le clic vaut acceptation. Battle.net exige un dossier (`--location`, celui par défaut). Échec ou winget absent : page officielle. Xbox : fiche du Microsoft Store.
+- **Linux** : `flatpak remote-add --if-not-exists --user flathub`, `install --user`, puis vérification ; depuis l'AppImage, par `systemd-run --user` (hors de la bulle).
+- **Steam caché** : réglage `steamQuietStart` (désactivé) : 4 s après l'ouverture, `steam -silent` s'il n'est pas déjà ouvert.
+- **Code** : `core/launcherinstall.js`, étape ajoutée à l'écran de bienvenue (6 étapes), rubrique « Launchers » des Options (console : en bas de « Compte »).
+- **Non vérifié** : aucun vrai Windows ni GLF-OS ; `winget` et `flatpak` ne sont essayés qu'avec de faux programmes.
+
+## Omni Gaming 1.2.5 (détail complet)
+
+Version de test, non publiée sur GitHub. Retour d'essai de la 1.2.4 sur GLF-OS : le jeu part bien depuis Omni, avec Steam ; demande : Steam caché derrière.
+
+- **Steam sans sa fenêtre** : « Jouer » démarre Steam avec l'option officielle `-silent` (Linux : `core/linuxopen.js` ; Windows : `core/steamquiet.js`). Installer et désinstaller gardent la fenêtre. Un Steam déjà ouvert garde sa fenêtre ; les petites fenêtres de Steam (mise à jour, préparation du jeu, connexion) restent possibles. Aucune protection contournée : Steam tourne.
+- **Fermer le jeu (Linux)** : le journal montrait « 0 programme fermé ». Un jeu Proton montre des chemins Windows et son environnement est illisible depuis la bulle : Omni ferme maintenant les programmes descendus du « reaper » de Steam pour ce jeu.
+
+## Omni Gaming 1.2.4 (détail complet)
+
+Version de test, non publiée sur GitHub. Retour d'essai de la 1.2.3 sur GLF-OS : un jeu Steam installé par Omni (« Time Wasters ») partait depuis Steam mais pas depuis Omni.
+
+- **Cause probable (déduite, non reproduite sur machine réelle).** Sous NixOS, `appimage-run` enferme l'AppImage (bubblewrap). Le lien `steam://` demandé par Omni démarrait donc Steam dans cette même bulle, liée à la durée de vie d'Omni. Les liens `steam://`, `heroic://` et `lutris:` ainsi que Heroic, Faugus et Lutris sont maintenant démarrés par `systemd-run --user` (`core/linuxopen.js`). Sans AppImage, sans `systemd-run` ou en cas d'échec : ancienne méthode, notée dans le journal.
+- **Jeu en cours non reconnu** : depuis la bulle, l'environnement des programmes extérieurs est illisible. Un jeu Steam est aussi reconnu par sa ligne de commande (`SteamLaunch AppId=…`), et un dossier atteint par un raccourci (`~/.steam/steam`) est comparé sous son vrai chemin.
+- **Steam déjà ouvert** au moment d'une installation : message demandant de le fermer pour qu'il voie le jeu.
+- **Journal** : à chaque lancement d'un jeu Steam, version du jeu, état de Steam et forme de son dossier (avec « ~ », sans nom d'utilisateur).
+
+## Omni Gaming 1.2.3 (détail complet)
+
+Version de test, non publiée sur GitHub. Retours des essais de la 1.2.2 sur GLF-OS (KDE).
+
+- **« Installer » ne faisait rien (Steam).** Sous NixOS / GLF-OS, l'AppImage tourne dans un environnement où `/` est virtuel et où `/nix`, `/home`, `/var`… sont montés séparément depuis le même disque. Omni ne gardait que le premier (`/nix`) : la bibliothèque Steam de `/home` n'était rattachée à aucun disque. `core/disks.js` garde maintenant tous les points de montage d'un disque et le présente sous celui du dossier personnel. Même correction pour le dossier d'installation GOG, Epic et Amazon (il visait `/nix`), et le disque du système n'est pas fouillé en entier par la recherche de jeux.
+- Le bouton « Installer » explique maintenant pourquoi il ne peut pas lancer le téléchargement.
+- **UMU-Proton** : la dernière version (`UMU-Proton-11.0-2e`) a une lettre et « -x86_64 » dans ses noms de fichiers, qu'Omni refusait. Si la version marquée « dernière » d'un projet n'a pas les fichiers attendus, la plus récente qui les a est prise.
+- **Page Connexion** : la ligne Steam (trois boutons) passe à la ligne au lieu d'écraser le nom.
+
+Non vérifié : sur un vrai GLF-OS (la cause est déduite de la capture et du fonctionnement d'`appimage-run`, et reproduite avec une liste de montages simulée).
+
+## Omni Gaming 1.2.2 (détail complet)
+
+Version de test, non publiée sur GitHub. Demande : télécharger et installer depuis Omni sous Linux comme sous Windows, avec le choix, et détecter les jeux et launchers de Faugus et Lutris ainsi que les Proton.
+
+### Steam sous Linux
+- Aurelia est maintenant téléchargé aussi pour Linux (binaire officiel). Connexion par QR code ou formulaire dans Omni (le mot de passe est donné à Aurelia puis oublié, comme sous Windows). La fenêtre noire reste propre à Windows.
+- Installation dans une bibliothèque Steam du disque choisi ; « Via Omni » ou « Via Steam » (ce dernier seulement si Steam est là).
+- Version Linux quand le jeu en a une (`--platform linux`, sinon Aurelia prendrait la version Windows) ; les mises à jour gardent la version installée.
+- GOG : version Linux quand elle existe (`gogdl --platform linux`), lancée par `start.sh`.
+
+### Proton
+- `core/proton.js` : détection (dossiers `compatibilitytools.d` de Steam natif et Flatpak, `/usr/share`, `STEAM_EXTRA_COMPAT_TOOLS_PATHS`, Heroic, Lutris, bibliothèques Steam, paquets Nix du système actuel pour GLF-OS), téléchargement depuis la dernière version officielle de chaque projet avec empreinte SHA-512, suppression des seuls Proton installés par Omni.
+- Choix : à l'installation, sur la fiche (bouton « Proton »), défaut dans Options > Proton (Options > Outils en console). Automatique : GE-Proton le plus récent, puis Proton-CachyOS, puis UMU-Proton ; sans rien, umu-launcher prend le sien.
+- Jeux Steam : le choix est écrit dans `config/config.vdf` de Steam, seulement quand Steam est fermé, après copie (`config.vdf.omni-backup`) et relecture ; sinon il attend et se fait au lancement suivant.
+- `umu-launcher` 1.3.0 (zipapp officiel) téléchargé par Omni quand le système n'en a pas.
+
+### EA, Ubisoft, Battle.net, Rockstar
+- `core/linuxstores.js` : lecture seule des préfixes de Faugus et de Lutris (fichiers du launcher, registre `system.reg`). Les jeux trouvés entrent dans la bibliothèque ; ceux qui disparaissent repassent à « à installer ».
+- « Installer » ou « Lancer » ouvre le raccourci Faugus ou Lutris du launcher ; sans raccourci, Faugus ou Lutris.
+
+### Ce qui n'a pas pu être vérifié
+- Aucun essai sur GLF-OS, CachyOS ou Bazzite, ni avec de vrais comptes Steam, GOG, EA, Ubisoft ou Battle.net.
+- Téléchargements réels d'Aurelia, de gogdl (version Linux et mise à jour) et des Proton depuis le programme ; Proton des paquets Nix ; écriture dans un vrai `config.vdf`.
+- La forme exacte des fichiers de Lutris et du registre Wine sur un vrai préfixe (lus d'après leur format habituel).
+
+## Omni Gaming 1.2.1 (détail complet)
+
+Version de test, non publiée sur GitHub. Retouches demandées du mode console et premiers ajouts Linux (GLF-OS d'abord ; ensuite CachyOS et Bazzite, avec KDE et GNOME).
+
+### Mode console (demandé)
+- Onglets du haut, « Jouer », favori, informations et boutons d'action ramenés à la hauteur de la pastille « Clavier / souris » (46 à 50 px). Le haut et le bas de l'écran sont alignés. Au focus, un contour au lieu d'un grossissement.
+- Options : grand titre et sous-titre retirés, réglages en lignes sans double cadre, plus d'espace, carte d'aide réduite à une ligne et cachée quand elle n'a rien à dire. `console.js` : deux retouches pour cela (verrou mis à jour, `console.css` inchangé).
+
+### Progression (demandé)
+- La récupération des infos Steam (et la synchronisation) n'est plus un bandeau dans la page : petite fenêtre en bas à droite, au bureau et en console, au-dessus du panneau des téléchargements s'il est là.
+
+### Linux
+- La croix réduit près de l'horloge quand le bureau sait afficher l'icône (service `org.kde.StatusNotifierWatcher`, demandé avec `dbus-send` puis `gdbus` ; à défaut d'outil, KDE seulement). Sinon la croix ferme le programme comme avant et le réglage n'est pas montré. Icône en 22 px. Extinction du PC : Omni se ferme au lieu de se réduire.
+- `journal.txt` : une ligne « Linux » (distribution, bureau, Wayland ou X11, AppImage ou non, icône possible, Steam, Heroic, Faugus, Lutris, umu, Wine trouvés), sans chemin ni nom d'utilisateur.
+- Guide Linux : GLF-OS à part (AppImage déjà activée d'après sa configuration publique), mise à jour du point sur `appimage-run`.
+
+### Pas dans cette version
+- Téléchargement des jeux Steam par Omni sous Linux (l'outil Aurelia existe pour Linux, mais il n'est pas encore branché).
+- Version Flatpak (prévue pour la série 1.2.x, sans Flathub).
+
+### Ce qui n'a pas pu être vérifié
+- Aucun essai sur un vrai GLF-OS, CachyOS ou Bazzite : ouverture de l'AppImage, icône près de l'horloge sous KDE et GNOME, manette, comptes, mise à jour automatique avec `appimage-run`.
+- Le mode console a été vérifié sur des captures en 2560×1440, pas sur la télévision ou l'écran de l'auteur.
+
 ## Omni Gaming 1.2.0 (détail complet)
 
 **Version publique.** Elle réunit les changements des versions de test 1.1.1 à 1.1.10, détaillés plus bas. Windows et Linux partagent le même numéro.

@@ -305,7 +305,7 @@ class Vault {
     const jobs = [];
     const unresolved = [];
     for (const f of v.files) {
-      const target = resolveTarget ? resolveTarget(f.ph, f.rel) : null;
+      const target = resolveTarget ? resolveTarget(f.ph, f.rel, f) : null;
       if (!target) { unresolved.push(f.ph + '/' + f.rel); continue; }
       jobs.push({ f, target, src: nodePath.join(gdir, id, 'files', f.ph, ...f.rel.split('/')) });
     }
@@ -320,11 +320,11 @@ class Vault {
       for (const j of jobs) {
         let had = false;
         try { const st = await fs.promises.lstat(j.target); had = st.isFile(); } catch (e) { had = false; }
-        before.push({ ph: j.f.ph, rel: j.f.rel, target: j.target, had });
+        before.push({ ph: j.f.ph, rel: j.f.rel, abs: j.f.abs, target: j.target, had });
         if (had) await copyHash(j.target, nodePath.join(snapTmp, 'files', j.f.ph, ...j.f.rel.split('/')));
       }
       await fs.promises.mkdir(snapTmp, { recursive: true });
-      await writeJson(nodePath.join(snapTmp, 'info.json'), { format: FORMAT, createdAt: new Date(this.now()).toISOString(), replacedBy: id, files: before.map(b => ({ ph: b.ph, rel: b.rel, had: b.had })) });
+      await writeJson(nodePath.join(snapTmp, 'info.json'), { format: FORMAT, createdAt: new Date(this.now()).toISOString(), replacedBy: id, files: before.map(b => ({ ph: b.ph, rel: b.rel, had: b.had, abs: b.abs })) });
       await rmrf(snapDir);
       await fs.promises.rename(snapTmp, snapDir);
     } catch (e) {
@@ -369,7 +369,7 @@ class Vault {
     if (!info || !Array.isArray(info.files)) return { ok: false, message: 'Rien à annuler pour ce jeu.' };
     const jobs = [];
     for (const f of info.files) {
-      const target = relOk(f.ph, f.rel) && resolveTarget ? resolveTarget(f.ph, f.rel) : null;
+      const target = relOk(f.ph, f.rel) && resolveTarget ? resolveTarget(f.ph, f.rel, f) : null;
       if (target) jobs.push({ f, target });
     }
     if (!jobs.length) return { ok: false, message: 'Impossible de savoir où remettre ces fichiers sur ce PC.' };

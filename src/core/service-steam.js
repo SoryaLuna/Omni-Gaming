@@ -14,12 +14,14 @@ const path = require('path');
 const fsp = require('fs/promises');
 const { parseVdf } = require('./vdf');
 
+const DL_PLATFORMS = ['win32', 'linux'];
+const NOT_HERE = 'Le téléchargement des jeux Steam par Omni Gaming n\'existe pas sur ce système.';
 const LOGIN_HINT = 'Pour télécharger depuis Omni Gaming, connecte-toi d\'abord à Steam (téléchargements) dans la page « Connexion ».';
 
 const methods = {
   // État de la connexion « téléchargements Steam » (la connexion de la liste des jeux est une autre chose : steamStatus).
   async steamDlStatus(force) {
-    const base = { ok: true, supported: this.platform === 'win32', restart: !!this.settings.steamDlRestart };
+    const base = { ok: true, supported: this.platform === 'win32' || this.platform === 'linux', restart: !!this.settings.steamDlRestart };
     if (!this.steamdl || !base.supported) return Object.assign(base, { available: false, toolReady: false, loggedIn: false, account: '' });
     const toolReady = await this.steamdl.toolReady();
     if (!toolReady) return Object.assign(base, { available: true, toolReady: false, loggedIn: false, account: '' });
@@ -38,7 +40,7 @@ const methods = {
 
   // Connexion par QR code. Les QR successifs sont envoyés à l'interface (canal « steamqr ») ; l'appel se termine quand la connexion est finie.
   async steamDlLogin() {
-    if (!this.steamdl || this.platform !== 'win32') return { ok: false, message: 'Le téléchargement des jeux Steam par Omni Gaming n\'existe que sous Windows pour l\'instant.' };
+    if (!this.steamdl || !DL_PLATFORMS.includes(this.platform)) return { ok: false, message: NOT_HERE };
     if (this.steamDlBusy) return { ok: false, message: 'Une connexion à Steam est déjà en cours.' };
     this.steamDlBusy = true;
     try {
@@ -84,7 +86,7 @@ const methods = {
 
   // 1.1.5 (demandé) : identifiant, mot de passe et code tapés dans Omni. Le formulaire n'est jamais gardé ni écrit dans le journal.
   async steamDlPasswordLogin(form) {
-    if (!this.steamdl || this.platform !== 'win32') return { ok: false, message: 'Le téléchargement des jeux Steam par Omni Gaming n\'existe que sous Windows pour l\'instant.' };
+    if (!this.steamdl || !DL_PLATFORMS.includes(this.platform)) return { ok: false, message: NOT_HERE };
     if (this.steamDlBusy) return { ok: false, message: 'Une connexion à Steam est déjà en cours.' };
     this.steamDlBusy = true;
     this.steamDlPending = { code: '', canceled: false };   // ce qui est demandé avant que le programme de connexion soit lancé
@@ -192,7 +194,7 @@ const methods = {
     if (!ov || !ov.ok) return { disk: null, library: '' };
     const disk = ov.disks.find(d => d.id === String(diskId == null ? '' : diskId)) || null;
     if (!disk || !disk.mount || disk.kind === 'removable') return { disk: null, library: '' };
-    const library = ((disk.steam && disk.steam.libraries) || []).find(libraryOk) || '';
+    const library = ((disk.steam && disk.steam.libraries) || []).find(l => libraryOk(l, this.platform)) || '';
     return { disk, library };
   },
 

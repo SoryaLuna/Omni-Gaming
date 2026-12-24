@@ -42,6 +42,7 @@ class ExeUpdater {
     this.isPackaged = !!deps.isPackaged;
     this.platform = deps.platform || process.platform;
     this.appImage = String(deps.appImage || '');   // 0.38 : chemin du fichier .AppImage en cours (Linux) ; vide partout ailleurs
+    this.flatpak = !!deps.flatpak;                 // 1.2.10 : Flatpak (le module est alors core/flatpakupdate.js)
     this.installed = cleanVersion(deps.installed) || String(deps.installed || '');
     this.log = deps.log || (() => {});
     this.getAuto = deps.getAuto || (() => true);
@@ -76,12 +77,12 @@ class ExeUpdater {
     this._wired = false;
   }
 
-  // Windows (installé avec le .exe) ou Linux (lancé depuis une AppImage) : les deux lisent les « Releases » de GitHub.
+  // Windows (installé avec le .exe) ou Linux (AppImage ou Flatpak) : tous lisent les « Releases » de GitHub.
   supported() {
-    return !!this.autoUpdater && this.isPackaged && (this.platform === 'win32' || (this.platform === 'linux' && !!this.appImage));
+    return !!this.autoUpdater && this.isPackaged && (this.platform === 'win32' || (this.platform === 'linux' && (!!this.appImage || this.flatpak)));
   }
 
-  kind() { return this.platform === 'linux' ? 'appimage' : 'exe'; }
+  kind() { return this.platform !== 'linux' ? 'exe' : this.flatpak ? 'flatpak' : 'appimage'; }
 
   // Branche les événements du module une seule fois, et règle ses options : on journalise nous-mêmes, jamais de version préliminaire, jamais de retour en arrière.
   init() {

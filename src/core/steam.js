@@ -29,6 +29,11 @@ function readSteamPathFromRegistry() {
 
 // Cherche le dossier d'installation de Steam.
 async function findSteamDir(opts) {
+  return (await listSteamDirs(opts))[0] || null;
+}
+
+// 1.2.15 : tous les dossiers Steam présents (un fichier peut manquer dans l'un et se trouver dans un autre), le premier étant celui qu'Omni emploie.
+async function listSteamDirs(opts) {
   const o = opts || {};
   const platform = o.platform || process.platform;
   const env = o.env || process.env;
@@ -58,10 +63,11 @@ async function findSteamDir(opts) {
       path.join(home, 'snap', 'steam', 'common', '.local', 'share', 'Steam')
     );
   }
+  const found = [];
   for (const dir of candidates) {
-    if (await exists(path.join(dir, 'steamapps'))) return dir;
+    if (!found.includes(dir) && await exists(path.join(dir, 'steamapps'))) found.push(dir);
   }
-  return null;
+  return found;
 }
 
 // Liste les bibliothèques Steam (Steam peut avoir plusieurs dossiers de jeux, sur plusieurs disques).
@@ -475,15 +481,17 @@ async function fetchAchievementsProgress(opts) {
   if (!resp || typeof resp !== 'object') throw new Error('réponse de progression illisible (champs : ' + Object.keys(body || {}).slice(0, 6).join(',') + ')');
   const list = Array.isArray(resp.achievement_progress) ? resp.achievement_progress : [];
   const byApp = {};
+  const none = [];   // 1.2.15 : jeux que Steam dit sans aucun succès (total 0) : inutile d'aller lire leur page
   for (const it of list) {
     if (!it || typeof it !== 'object') continue;
     const appid = String(it.appid);
     const unlocked = Math.round(Number(it.unlocked));
     const total = Math.round(Number(it.total));
+    if (/^\d+$/.test(appid) && ids.includes(appid) && it.total !== undefined && total === 0) { none.push(appid); continue; }
     if (!/^\d+$/.test(appid) || !ids.includes(appid) || !Number.isFinite(unlocked) || !Number.isFinite(total) || total <= 0 || unlocked < 0 || unlocked > total) continue;
     byApp[appid] = { unlocked, total };
   }
-  return { byApp, asked: ids.length, got: Object.keys(byApp).length };
+  return { byApp, none, asked: ids.length, got: Object.keys(byApp).length };
 }
 
 // 0.40.3 : « apiKey » = la clé API personnelle de l'utilisateur (méthode officielle de Steam, la seule qui donne la liste des succès d'un jeu).
@@ -1281,6 +1289,6 @@ module.exports = { fetchAchievementsViaKey, updatePending, tokenFromCookie, cook
   classifyStatsResponse, parseProfileName, fetchPersonaNames,
   parseStorageBytes, fetchStoreRequirements, readDownloads, downloadFromManifest,
   parseProfileGamesXml, parseGamesPage, fetchOwnedFromSession, steamIdFromCookie, steamIdFromToken, cookieTokenExpiry, tokenFromText, tokenInfo, parseOwnedApps, fetchOwnedViaStore,
-  findSteamDir, readLibraryFolders, readInstalledGames, parseRegSteamPath,
+  findSteamDir, listSteamDirs, readLibraryFolders, readInstalledGames, parseRegSteamPath,
   resolveSteamId, fetchOwnedGames, fetchFamilyShared, coverUrls, fetchStoreDetails, findStoreAppByTitle, parseSteamAppId, KNOWN_STEAM_APPS, stripHtml, mapCategory
 };

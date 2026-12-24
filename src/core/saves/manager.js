@@ -12,6 +12,8 @@ const fs = require('fs');
 const nodePath = require('path');
 const manifest = require('./manifest');
 const resolve = require('./resolve');
+const prefixes = require('./prefixes');
+const steam = require('../steam');
 const { Vault } = require('./vault');
 
 const MANIFEST_URL = 'https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml';
@@ -148,6 +150,34 @@ class SaveManager {
     return resolve.makeContext({ platform: this.o.platform, env: this.o.env, homedir: this.o.homedir, documentsDir: this.o.documentsDir ? this.o.documentsDir() : '', steamDir, steamUserIds: ids, osUserName: this.o.osUserName });
   }
 
+  // 1.2.17, Linux : de quoi retrouver les faux Windows (Proton, Wine) des jeux. Lu une fois par opération ; null ailleurs.
+  async _linux(ctx) {
+    if (this.os !== 'linux') return null;
+    const o = { home: ctx.home, env: this.o.env || process.env, steamDir: ctx.steamDir, userName: ctx.osUserName, steamLibraries: [] };
+    try { if (ctx.steamDir) o.steamLibraries = await steam.readLibraryFolders(ctx.steamDir); } catch (e) { o.steamLibraries = []; }
+    try { o.apps = await prefixes.readApps(o); } catch (e) { o.apps = undefined; }
+    return o;
+  }
+
+  // Les sauvegardes d'un jeu sur ce PC, faux Windows compris.
+  async _locate(game, entry, ctx, linux) {
+    const worlds = linux ? await prefixes.forGame(game, linux) : [];
+    const loc = await resolve.locate(game, entry, ctx, { worlds });
+    loc.worlds = worlds;
+    return loc;
+  }
+
+  // Où remettre les fichiers d'un jeu. Sous Linux : dans le faux Windows qui contient déjà ses sauvegardes, sinon le plus probable.
+  async _targets(game, entry, ctx) {
+    let world = null;
+    const linux = await this._linux(ctx);
+    if (linux) {
+      const loc = entry ? await this._locate(game, entry, ctx, linux) : { world: null, worlds: await prefixes.forGame(game, linux) };
+      world = loc.world || (loc.worlds[0] ? { prefix: loc.worlds[0].prefix, user: loc.worlds[0].users[0] } : null);
+    }
+    return { world, resolve: (ph, rel, f) => resolve.targetFor(ph, rel, game, entry, ctx, { world, abs: f && f.abs }) };
+  }
+
   keyOf(entryOrTitle) { return manifest.nameKey(typeof entryOrTitle === 'string' ? entryOrTitle : entryOrTitle.name); }
 
   // ---------- Détection ----------
@@ -161,6 +191,7 @@ class SaveManager {
     this.busy = 'scan';
     try {
       const ctx = await this._context();
+      const linux = await this._linux(ctx);
       const vaultGames = await this.getVault().games();
       const byKey = new Map(vaultGames.map(g => [g.key, g]));
       const games = this.games();
@@ -176,7 +207,7 @@ class SaveManager {
         if (seenKeys.has(key)) continue;
         matched++;
         let loc = null;
-        try { loc = await resolve.locate(g, entry, ctx); } catch (e) { continue; }
+        try { loc = await this._locate(g, entry, ctx, linux); } catch (e) { continue; }
         seenKeys.add(key);
         if (!loc.items.length) continue;
         const vg = byKey.get(key);
@@ -202,6 +233,7 @@ class SaveManager {
     const sum = { ok: true, created: 0, unchanged: 0, empty: 0, running: 0, errors: [], games: 0, bytes: 0, files: 0, titles: [] };
     try {
       const ctx = await this._context();
+      const linux = await this._linux(ctx);
       const vault = this.getVault();
       const want = Array.isArray(ids) ? new Set(ids) : null;
       const games = this.games().filter(g => !want || want.has(g.id));
@@ -216,7 +248,7 @@ class SaveManager {
         seenKeys.add(key);
         if (this.o.isRunning && this.o.isRunning(g.id)) { sum.running++; continue; }
         let loc = null;
-        try { loc = await resolve.locate(g, entry, ctx); } catch (e) { sum.errors.push({ title: g.title, message: e.message }); continue; }
+        try { loc = await this._locate(g, entry, ctx, linux); } catch (e) { sum.errors.push({ title: g.title, message: e.message }); continue; }
         if (!loc.items.length) { sum.empty++; continue; }
         if (loc.truncated) { sum.errors.push({ title: g.title, message: 'Trop de fichiers ou trop volumineux (plus de 1 Go) : ce jeu n\'est pas sauvegardé.' }); continue; }
         sum.games++;
@@ -276,11 +308,16 @@ class SaveManager {
     const { entry, vg } = await this._vaultGame(g);
     if (!vg) return { ok: false, message: 'Aucune sauvegarde de « ' + g.title + ' » dans le dossier de sauvegardes.' };
     const ctx = await this._context();
-    const r = await this.getVault().restore(vg.dir, { versionId, resolveTarget: (ph, rel) => resolve.targetFor(ph, rel, g, entry, ctx) });
+    const t = await this._targets(g, entry, ctx);
+    const r = await this.getVault().restore(vg.dir, { versionId, resolveTarget: t.resolve });
+    // Sous Linux, un jeu jamais lancé sur ce PC n'a pas encore son faux Windows : on ne sait pas où remettre ses fichiers.
+    const never = this.os === 'linux' && !t.world && (r.unresolved || []).some(x => /^(win|home\/)/.test(x));
+    if (!r.ok && never) r.message = 'Lance d\'abord « ' + g.title + ' » une fois sur ce PC, ferme-le, puis recommence la restauration.';
     if (r.ok) {
       r.title = g.title;
       if (r.usedFallback) r.message += ' La version la plus récente était abîmée : la précédente a été utilisée.';
       if (r.unresolved && r.unresolved.length) r.message += ' ' + r.unresolved.length + ' fichier(s) n\'ont pas pu être replacés.';
+      if (never) r.message += ' Lance le jeu une fois sur ce PC, ferme-le, puis recommence la restauration.';
     }
     return r;
   }
@@ -341,7 +378,8 @@ class SaveManager {
     const { entry, vg } = await this._vaultGame(g);
     if (!vg) return { ok: false, message: 'Rien à annuler pour ce jeu.' };
     const ctx = await this._context();
-    return this.getVault().undoRestore(vg.dir, (ph, rel) => resolve.targetFor(ph, rel, g, entry, ctx));
+    const t = await this._targets(g, entry, ctx);
+    return this.getVault().undoRestore(vg.dir, t.resolve);
   }
 
   // Tout ce qui est dans le dossier de sauvegardes (même les jeux qui ne sont plus dans la bibliothèque).

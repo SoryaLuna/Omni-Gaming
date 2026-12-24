@@ -1,0 +1,56 @@
+# Omni Gaming en Flatpak (1.2.10). Fabriqué par linux/flatpak/construire.sh à partir du programme préparé par electron-builder (dist/linux-unpacked).
+# Il n'est pas destiné à Flathub : le fichier « .flatpak » est publié sur la page « Releases » du projet.
+app-id: io.github.SoryaLuna.OmniGaming
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '26.08'
+command: omni-gaming
+separate-locales: false
+
+# Les accès demandés, et pourquoi.
+finish-args:
+  # Affichage, son, réseau, manettes et carte graphique.
+  - --share=ipc
+  - --share=network
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=all
+  # Manettes : Chromium les trouve par la liste des périphériques de l'ordinateur (lecture seule).
+  - --filesystem=/run/udev:ro
+  # Tes jeux et tes disques : dossier personnel, autres disques, et les données des launchers installés en Flatpak (Steam, Heroic…).
+  - --filesystem=host
+  - --filesystem=home
+  - --filesystem=~/.var/app
+  - --filesystem=/mnt
+  - --filesystem=/var/mnt
+  - --filesystem=/media
+  - --filesystem=/run/media
+  # Lancer Steam, Proton, Heroic… sur l'ordinateur et fermer un jeu (« flatpak-spawn --host »). Cet accès permet à Omni d'agir comme un programme normal.
+  - --talk-name=org.freedesktop.Flatpak
+  # Notifications, icône près de l'horloge, trousseau du système (connexions gardées), veille, batterie.
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.FileManager1
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.kwalletd5
+  - --talk-name=org.kde.kwalletd6
+  - --talk-name=org.freedesktop.ScreenSaver
+  - --talk-name=org.freedesktop.PowerManagement
+  - --system-talk-name=org.freedesktop.UPower
+
+modules:
+  - name: omni-gaming
+    buildsystem: simple
+    build-commands:
+      - cp -a omni /app/omni
+      - install -Dm755 omni-gaming.sh /app/bin/omni-gaming
+      - install -Dm644 io.github.SoryaLuna.OmniGaming.desktop /app/share/applications/io.github.SoryaLuna.OmniGaming.desktop
+      - install -Dm644 io.github.SoryaLuna.OmniGaming.metainfo.xml /app/share/metainfo/io.github.SoryaLuna.OmniGaming.metainfo.xml
+      - install -Dm644 icone-256.png /app/share/icons/hicolor/256x256/apps/io.github.SoryaLuna.OmniGaming.png
+      - install -Dm644 icone-512.png /app/share/icons/hicolor/512x512/apps/io.github.SoryaLuna.OmniGaming.png
+    sources:
+      - type: dir
+        path: app

@@ -170,8 +170,28 @@ function createNile(opts) {
     return parsed.games;
   }
 
+  // 1.2.12 : dans la bibliothèque de Nile, chaque jeu a deux numéros : celui de l'achat (« id », celui qu'Omni garde) et celui du jeu
+  // (« product.id »), le seul que « install », « launch » et « uninstall » comprennent. Avec le numéro d'achat, Nile répond « introuvable »
+  // sans signaler d'erreur : le jeu passait pour installé alors que rien n'était téléchargé.
+  async function numbers() {
+    const list = await readJson('library.json');
+    const game = new Map();
+    const owned = new Map();
+    for (const e of Array.isArray(list) ? list : []) {
+      const a = e && e.id != null ? String(e.id) : '';
+      const b = e && e.product && e.product.id != null ? String(e.product.id) : '';
+      if (a && b && a !== b && ID_RE.test(b) && !b.startsWith('-')) { game.set(a, b); owned.set(b, a); }
+    }
+    return { toNile: id => game.get(String(id)) || String(id), toOmni: id => owned.get(String(id)) || String(id) };
+  }
+
+  // Jeux notés installés par Nile, avec le numéro qu'Omni connaît (« productId » : celui de Nile, quand il est différent).
   async function installed() {
-    return parseInstalled(await readJson('installed.json'));
+    const n = await numbers();
+    return parseInstalled(await readJson('installed.json')).map(e => {
+      const id = n.toOmni(e.id);
+      return id === e.id ? e : { id, installPath: e.installPath, productId: e.id };
+    });
   }
 
   // ---------- Installation, lancement, désinstallation (1.0.1, test) ----------
@@ -187,7 +207,36 @@ function createNile(opts) {
     for (const line of String(r.stdout || '').split(/\r?\n/).reverse()) {
       try { const v = JSON.parse(line); if (Array.isArray(v)) { list = v; break; } } catch (e) { /* ligne de journal */ }
     }
-    return (list || []).map(String).filter(x => ID_RE.test(x));
+    const n = await numbers();
+    const ids = (list || []).map(String).filter(x => ID_RE.test(x));
+    return Array.from(new Set(ids.map(n.toOmni).concat(ids)));
+  }
+
+  // Des fichiers sont-ils vraiment arrivés (dossier demandé, ou dossier noté par Nile) ?
+  async function landed(gameId, dir) {
+    const list = await readJson('installed.json');
+    const noted = Array.isArray(list) ? list.find(e => e && String(e.id) === gameId) : null;
+    for (const p of [noted && noted.path, dir]) {
+      if (typeof p !== 'string' || !p) continue;
+      try { if ((await fs.readdir(p)).length) return true; } catch (e) { /* dossier absent */ }
+    }
+    return false;
+  }
+
+  // 1.2.9 : Nile garde la trace d'un jeu dont le dossier a disparu, répond « déjà à jour » et ne retélécharge rien.
+  // Avant une installation, cette trace est effacée si le dossier n'existe plus ou est vide (réglages de Nile propres à Omni Gaming).
+  async function forgetMissing(id) {
+    const list = await readJson('installed.json');
+    if (!Array.isArray(list)) return;
+    const old = list.find(e => e && String(e.id) === id);
+    if (!old || typeof old.path !== 'string' || !old.path) return;
+    try { if ((await fs.readdir(old.path)).length) return; }
+    catch (e) { if (!e || (e.code !== 'ENOENT' && e.code !== 'ENOTDIR')) return; }
+    try {
+      await fs.writeFile(path.join(configDir, 'nile', 'installed.json'), JSON.stringify(list.filter(e => e !== old)));
+      await fs.unlink(path.join(configDir, 'nile', 'manifests', id + '.raw')).catch(() => {});
+      log('Amazon : une ancienne trace de ce jeu (dossier disparu) a été effacée, pour le retélécharger.');
+    } catch (e) { log('Amazon : ancienne trace du jeu non effacée (' + (e && e.message ? e.message : e) + ').'); }
   }
 
   async function startInstall(id, exactPath, onProgress, extra) {
@@ -199,15 +248,39 @@ function createNile(opts) {
     await fs.mkdir(configDir, { recursive: true });
     const env = Object.assign({}, baseEnv, { NILE_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' });
     const x = extra || {};
-    const args = [x.mode === 'update' ? 'update' : x.mode === 'repair' ? 'verify' : 'install', String(id), '--path', dir];
+    const gameId = (await numbers()).toNile(id);
+    const fresh = x.mode !== 'update' && x.mode !== 'repair';
+    if (fresh) await forgetMissing(gameId);
+    const args = [x.mode === 'update' ? 'update' : x.mode === 'repair' ? 'verify' : 'install', gameId, '--path', dir];
     if (x.workers > 0) args.push('--max-workers', String(Math.min(16, Math.round(x.workers))));
-    return dlrun.runDownload({ file: tool.path, args, env, spawn: o.spawn, parseLine: dlrun.parseNileProgress, onProgress, log, label: 'Nile install', platform: o.platform });
+    const job = dlrun.runDownload({ file: tool.path, args, env, spawn: o.spawn, parseLine: dlrun.parseNileProgress, onProgress, log, label: 'Nile install', platform: o.platform });
+    if (!fresh) return job;
+    // 1.2.12 : Nile peut s'arrêter sans rien télécharger tout en annonçant une réussite : on regarde si des fichiers sont là.
+    const done = job.done.then(async r => {
+      if (r.code !== 0 || r.canceled || await landed(gameId, dir)) return r;
+      log('Nile install : rien n\'a été téléchargé — ' + (lastLines(r.tail) || 'Nile n\'a rien dit'));
+      return { code: -1, canceled: false, tail: r.tail };
+    });
+    return { done, cancel: job.cancel };
   }
 
   // Désinstallation par Nile (il supprime les fichiers du jeu).
+  // 1.2.13 : « nile import » : reprendre un jeu Amazon déjà présent sur le disque. Nile compare ses fichiers à ceux d'Amazon, sans rien
+  // télécharger ni modifier, puis le note installé. { ok } ; « broken » : la copie est incomplète (ou d'une ancienne version).
+  async function importGame(id, dir) {
+    if (!ID_RE.test(String(id || '')) || String(id).startsWith('-') || !abs(String(dir || '')) || String(dir).startsWith('-')) return { ok: false };
+    const gameId = (await numbers()).toNile(id);
+    const r = await run(['import', '--path', String(dir), gameId], 20 * 60 * 1000);
+    const listed = (await installed()).some(x => x.id === String(id) || x.productId === gameId);
+    if (listed) return { ok: true };
+    const text = lastLines(r.stderr);
+    log('Nile import : le jeu n\'est pas repris — ' + (text || 'Nile n\'a rien dit'));
+    return { ok: false, broken: /missing or corrupted|Failed import/i.test(String(r.stderr || '')) };
+  }
+
   async function uninstall(id) {
     if (!ID_RE.test(String(id || '')) || String(id).startsWith('-')) { const e = new Error('Identifiant de jeu Amazon invalide.'); e.code = 'invalid'; throw e; }
-    const r = await run(['uninstall', String(id)], 10 * 60 * 1000);
+    const r = await run(['uninstall', (await numbers()).toNile(id)], 10 * 60 * 1000);
     if (r.code !== 0) { const e = new Error(r.timedOut ? 'Nile a mis trop de temps à répondre.' : 'Nile n\'a pas pu désinstaller le jeu.'); e.tail = lastLines(r.stderr + ' ' + r.stdout); throw e; }
     return { ok: true };
   }
@@ -222,10 +295,11 @@ function createNile(opts) {
     const env = Object.assign({}, x.env || baseEnv, { NILE_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
     const spawnImpl = o.spawn || spawn;
     const windowMs = o.launchWindowMs === undefined ? 8000 : o.launchWindowMs;
+    const gameId = (await numbers()).toNile(id);
     return new Promise(resolve => {
       let child;
       try {
-        child = spawnImpl(tool.path, ['launch', String(id)].concat(x.args || []), { env, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+        child = spawnImpl(tool.path, ['launch', gameId].concat(x.args || []), { env, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
       } catch (e) { resolve({ ok: false, message: 'Le lancement a échoué : ' + e.message }); return; }
       const lines = [];
       let settled = false;
@@ -250,7 +324,7 @@ function createNile(opts) {
     });
   }
 
-  return { status, prepareLogin, register, logout, listOwned, installed, startInstall, checkUpdates, uninstall, launch };
+  return { status, prepareLogin, register, logout, listOwned, installed, startInstall, checkUpdates, uninstall, launch, importGame };
 }
 
 module.exports = { CODE_RE, codeFromUrl, codeFromText, isLoginUrl, parseLoginData, parseLibrary, parseInstalled, createNile };

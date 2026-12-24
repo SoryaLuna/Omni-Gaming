@@ -108,7 +108,10 @@ function appDirs({ platform, env, home }) {
   if (platform === 'win32') return e.APPDATA ? [path.win32.join(e.APPDATA, 'itch', 'apps')] : [];
   if (platform === 'linux') {
     const base = e.XDG_CONFIG_HOME || (home ? path.posix.join(home, '.config') : '');
-    return base ? [path.posix.join(base, 'itch', 'apps')] : [];
+    const out = base ? [path.posix.join(base, 'itch', 'apps')] : [];
+    // 1.2.17 : l'application itch installée en Flatpak range ses jeux dans son propre dossier.
+    if (home) out.push(path.posix.join(home, '.var', 'app', 'io.itch.itch', 'config', 'itch', 'apps'));
+    return out;
   }
   return [];
 }

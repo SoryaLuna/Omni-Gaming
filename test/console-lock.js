@@ -54,7 +54,9 @@
 // 1.1.5 (demandé) : L1 / R1 changent de page dans la Boutique et le Social ; console.css inchangé.
 // 1.1.8 (demandé : « le pavé tactile ne fonctionne pas et la manette PS5 n'est pas détectée en sans fil ») : console.js : le pavé déplace aussi le curseur de la roue,
 //            lecture de la manette Sony en Bluetooth (shared/touchpad.js). console.css inchangé.
+// 1.2.1 (demandé : lisibilité des Options du mode console) : console.js : la carte d'aide se cache quand elle n'a rien à dire et ignore la barre du haut.
+//            console.css INCHANGÉ (les tailles des boutons vivent dans ps5.css et options.css).
 module.exports = {
-  js: '204486a67f848d25cf772cf90fb7df3a9c6fdebc',
+  js: '1997542abed0736243e81ab8fdf822b663c626fe',
   css: '4699221ae8d549ee75ba381cd66438f147855d30'
 };

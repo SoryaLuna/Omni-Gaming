@@ -17,6 +17,8 @@
 Les jetons et les clés ne sont pas chiffrés par Omni Gaming : ils sont protégés par la session Windows ou Linux.
 Une sauvegarde exportée peut contenir les connexions si cette case est cochée : à garder pour soi.
 
+Sous Linux, Omni lit aussi les informations du PC (distribution, modèle, carte graphique, disques) pour la page Système : elles restent sur le PC.
+
 Omni lit aussi, sans les modifier, les captures d'écran (Steam, barre de jeu Windows, dossier choisi) et, à la demande, la liste des jeux de Heroic ou de GOG Galaxy. Ces informations restent sur le PC.
 
 **Chercher les anciens dossiers** (**Options → Sauvegardes et données**) copie le dossier d'une ancienne version vers « Omni Gaming » ; l'ancien n'est pas supprimé.
@@ -39,7 +41,9 @@ Le journal ne contient ni mot de passe, ni jeton, ni code de connexion, et il pe
 | Boutique Epic | liste des jeux offerts |
 | GOG (adresse publique, sans compte) | savoir si un numéro de jeu GOG est un jeu ou un DLC (les numéros seulement, une fois chacun) |
 | ProtonDB | compatibilité Linux (numéro Steam du jeu) |
-| GitHub | mises à jour d'Omni Gaming et de ses outils, règles des sauvegardes (Ludusavi) |
+| GitHub | mises à jour d'Omni Gaming et de ses outils, règles des sauvegardes (Ludusavi) ; sous Linux, sur demande, un Proton ou `umu-launcher` |
+| winget (Windows) ou Flathub (Linux) | seulement sur demande : installer un launcher |
+| Microsoft (Linux, par `winetricks`) | fichiers Direct3D ajoutés avant le premier lancement d'un jeu Windows qui en a besoin |
 | registry.npmjs.org | mises à jour d'Electron |
 | Pages Boutiques et Social (Discord, Element, Steam…) | les sites eux-mêmes, avec leurs propres règles |
 

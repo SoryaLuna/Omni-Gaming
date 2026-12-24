@@ -63,7 +63,7 @@ async function makeService(extra) {
     libraryFile: new JsonFile(path.join(dir, 'lib.json'), lib.emptyLibrary), settingsFile: new JsonFile(path.join(dir, 'set.json'), () => ({})),
     platform: 'linux', log: () => {}, emit: () => {},
     epic: { toolReady: async () => true, legendary: { status: async () => ({ loggedIn: true }), installed: async () => [], installSize: async () => ({ installBytes: GO }), startInstall: async (a, base) => mk({ a, base }), launch: async (a, x) => { state.launched.push([a, x]); return { ok: true }; } } },
-    gog: { toolReady: async () => true, gogdl: { status: async () => ({ loggedIn: true }), info: async () => ({ installBytes: GO, downloadBytes: GO, languages: [], folderName: 'Jeu' }), startInstall: async (id, base) => mk({ id, base }) } },
+    gog: { toolReady: async () => true, gogdl: { status: async () => ({ loggedIn: true }), info: async (id, lang, os) => (os === 'linux' ? null : { installBytes: GO, downloadBytes: GO, languages: [], folderName: 'Jeu' }), startInstall: async (id, base) => mk({ id, base }) } },   // 1.2.2 : jeu sans version Linux
     disks: { list: async () => [disksCore.makeDisk('/', '/', 'Système (/)', 500 * GO, 100 * GO)] },
     installFs, installProbeMs: 0, fileExists: async () => true, spawnDetached: async () => { throw new Error('pas de lancement direct d\'un .exe sous Linux'); },
     linuxRun: { home: HOME, env: { PATH: '/usr/bin' }, exists: async f => state.files.has(f), mkdir: async d => state.made.push(d), readdir: async () => ['Game.exe'], spawn: async (f, a, cwd, env) => state.spawned.push({ f, a, cwd, env }) }

@@ -2362,7 +2362,7 @@
   // Carte d'aide du bas : ce que fait le réglage sélectionné (son titre et sa description complète).
   const squash = t => String(t || '').replace(/\s+/g, ' ').trim();
   function helpFor(e) {
-    if (!e) return null;
+    if (!e || e.closest('#side')) return null;   // 1.2.1 : la barre du haut n'est pas un réglage
     const row = e.closest('.set-row');
     if (row) {
       const title = row.querySelector('.set-title');
@@ -2389,10 +2389,13 @@
   function updateHelp(e) {
     const box = document.getElementById('c-sethelp');
     if (!box) return;
-    const r = helpFor(e) || ['Choisis un réglage', 'Déplace-toi avec les flèches ; ' + keyName('ok') + ' pour valider. Ici s\'affiche ce que fait le réglage choisi.'];
+    const found = helpFor(e);
+    const r = found || ['Choisis un réglage', 'Déplace-toi avec les flèches ; ' + keyName('ok') + ' pour valider. Ici s\'affiche ce que fait le réglage choisi.'];
     box.querySelector('.hh').textContent = r[0];
     box.querySelector('.hb').textContent = r[1];
     box.classList.toggle('no-body', !r[1]);
+    // 1.2.1 (demandé) : rien à dire (élément hors des réglages, texte qui répète le titre) : la carte se cache, sa place reste (rien ne bouge).
+    box.classList.toggle('vide', !!e && (!found || !found[1] || found[1] === found[0]));
   }
   document.addEventListener('focusin', (e) => {
     if (!S.console) return;

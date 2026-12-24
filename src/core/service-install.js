@@ -13,10 +13,12 @@ const { Installer } = require('./installer');
 const gogCore = require('./gog');
 const folderSize = require('./foldersize');
 const linuxrun = require('./linuxrun');
+const linuxprep = require('./linuxprep');
 
 const NATIVE = ['Epic', 'GOG', 'Amazon'];
 const ROOT_NAME = 'Omni Games';
 const FOLDER = { Epic: 'Epic', GOG: 'GOG', Amazon: 'Amazon' };
+const SWAPS_TO_LINUX = /would swap app \d+'s Windows build for its Linux build/;
 const TOOL_OF = { Epic: 'epic', GOG: 'gog', Amazon: 'amazon' };
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
 
@@ -63,16 +65,36 @@ const methods = {
         Epic: async (job, onProgress) => this.epic.legendary.startInstall(job.appId, job.base, onProgress, this._dlExtra(job)),
         GOG: async (job, onProgress) => this.gog.gogdl.startInstall(job.appId, job.base, this.settings.lang, onProgress, this._dlExtra(job)),
         Amazon: async (job, onProgress) => this.amazon.nile.startInstall(job.appId, job.path, onProgress, this._dlExtra(job)),
-        Steam: async (job, onProgress) => this.steamdl.aurelia.startInstall(job.appId, job.library, onProgress, Object.assign(this._dlExtra(job), { restartSteam: !!this.settings.steamDlRestart }))
+        Steam: async (job, onProgress) => this._steamRun(job, onProgress)
       }
     });
     return this.installer;
+  },
+
+  // 1.2.8 (Linux) : quand le jeu a une version Linux, Steam la choisirait lui-même. Aurelia refuse alors la version Windows tant que Steam est
+  // ouvert : Omni télécharge la version Linux à la place (c'est aussi ce qui a été demandé : la version Linux quand elle existe).
+  async _steamRun(job, onProgress) {
+    const go = build => this.steamdl.aurelia.startInstall(job.appId, job.library, onProgress, Object.assign(this._dlExtra(job), { restartSteam: !!this.settings.steamDlRestart, build }));
+    const first = await go(job.os || '');
+    if (this.platform !== 'linux' || job.os || (job.mode && job.mode !== 'install')) return first;
+    let current = first;
+    let canceled = false;
+    const done = first.done.then(async res => {
+      if (canceled || !res || res.canceled || res.code === 0 || !SWAPS_TO_LINUX.test(String(res.tail || ''))) return res;
+      this.log('Installation (Steam) : ce jeu a une version Linux, c\'est elle qu\'Omni télécharge.');
+      job.os = 'linux';
+      current = await go('linux');
+      if (canceled) current.cancel();
+      return current.done;
+    });
+    return { done, cancel: () => { canceled = true; return current.cancel(); } };
   },
 
   // Ce que reçoit le programme de téléchargement en plus. « dlSlow » : une seule connexion à la fois, pour laisser Internet aux autres
   // (les programmes ne savent pas limiter en Mo/s).
   _dlExtra(job) {
     const x = { mode: job.mode || 'install', dlc: !!job.dlc, lang: job.lang || '', workers: this.settings.dlSlow ? 1 : 0 };
+    if (job.os === 'linux') x.os = 'linux';   // 1.2.2 : version Linux du jeu (Steam, GOG)
     if (Array.isArray(job.dlcApps)) x.dlcApps = job.dlcApps;   // 1.1.4 : DLC choisis
     return x;
   },
@@ -143,9 +165,10 @@ const methods = {
     const dir = String(src.installPath || '');
     const spec = { launcher: who, appId: String(src.externalId), title: g.title, gameId: g.id, index, mode, dlc: !!src.dlc, lang: src.gameLang || '',
       base: who === 'GOG' ? dir : '', path: who === 'Amazon' ? dir : '', watchDir: '' };
+    if (who === 'GOG' && src.os === 'linux') spec.os = 'linux';
     if (Array.isArray(src.dlcApps)) spec.dlcApps = src.dlcApps;   // 1.1.4 : mise à jour et vérification : les mêmes DLC que ceux choisis
     if (who === 'GOG') {
-      try { const gi = await this.gog.gogdl.info(spec.appId, this.settings.lang); if (gi && gi.buildId) spec.build = gi.buildId; if (gi && !spec.lang) spec.lang = gi.lang || ''; } catch (e) { /* le programme prendra la dernière version */ }
+      try { const gi = await this.gog.gogdl.info(spec.appId, this.settings.lang, spec.os); if (gi && gi.buildId) spec.build = gi.buildId; if (gi && !spec.lang) spec.lang = gi.lang || ''; } catch (e) { /* le programme prendra la dernière version */ }
     }
     this._getInstaller().enqueue(spec);
     await this.persist();
@@ -180,7 +203,7 @@ const methods = {
           for (const x of list) mark(x, r.includes(String(x.src.externalId)));
         } else {
           for (const x of list) {
-            const gi = await this.gog.gogdl.info(String(x.src.externalId), this.settings.lang);
+            const gi = await this.gog.gogdl.info(String(x.src.externalId), this.settings.lang, x.src.os);
             if (!gi || !gi.buildId) continue;
             // Jeu installé avant la 1.1.3 : version inconnue, on retient celle d'aujourd'hui (« Vérifier et réparer » met à la dernière).
             if (!x.src.gogBuild) x.src.gogBuild = gi.buildId;
@@ -232,14 +255,22 @@ const methods = {
       const h = await this.heroicInfo();
       if (h.present) info.heroic = { version: h.version };
     }
+    // 1.2.2 (Linux, Steam) : version Linux quand elle existe, Proton sinon, et le client Steam comme autre méthode.
+    if (this.platform === 'linux' && info.native && !info.active && src && src.launcher === 'Steam') {
+      info.build = await this._linuxBuild(src);
+      if (info.build !== 'linux') info.proton = await this._protonChoices(src);
+      try { info.client = !!(await this._steamDir()); } catch (e) { info.client = false; }
+    }
     // 1.1.3 (Linux) : dossier prévu sur chaque disque, présence de Proton ou Wine, et Heroic comme autre méthode.
-    if (this.platform === 'linux' && info.native && !info.active) {
+    else if (this.platform === 'linux' && info.native && !info.active) {
       let disks = [];
       try { disks = (this.disks && (await this.disks.list())) || []; } catch (e) { disks = []; }
       info.dirs = {};
       for (const d of disks) if (d.mount) info.dirs[d.id] = linuxrun.installBase(this.linuxRun.home, d, disks, FOLDER[src.launcher]);
       info.runner = !!(await linuxrun.findRunner(this.linuxRun));
       try { if (this.linuxApps && await this.linuxApps.find('heroic')) info.heroic = { linux: true }; } catch (e) { /* Heroic absent */ }
+      if (src.launcher === 'GOG') info.build = await this._linuxBuild(src);
+      if (info.build !== 'linux') info.proton = await this._protonChoices(src);
     }
     return info;
   },
@@ -248,7 +279,7 @@ const methods = {
     const g = this.library.games.find(x => x.id === gameId);
     const src = g && g.sources[index];
     if (!src) return { native: false, reason: 'game' };
-    const onLinux = this.platform === 'linux' && !!this.linuxRun && NATIVE.includes(src.launcher);   // 1.1.3
+    const onLinux = this.platform === 'linux' && !!this.linuxRun && (NATIVE.includes(src.launcher) || src.launcher === 'Steam');   // 1.1.3 ; 1.2.2 : Steam
     if (this.platform !== 'win32' && !onLinux) return { native: false, reason: 'platform' };
     if (src.launcher === 'Steam' && !src.installed) return this._steamInstallInfo(src);   // 1.0.2 : Aurelia
     if (!NATIVE.includes(src.launcher) || src.installed || !src.externalId) return { native: false, reason: 'launcher' };
@@ -312,10 +343,12 @@ const methods = {
     }
     const spec = { launcher: src.launcher, appId: String(src.externalId), title: g.title, gameId: g.id, index, base, bytesTotal: need && need.ok ? (need.downloadBytes || need.bytes) : 0, mode: 'install', dlc: !!(opts && opts.dlc) };
     if (isSteam) spec.library = library;
+    if (info.build === 'linux') spec.os = 'linux';   // 1.2.2
+    else if (this.platform === 'linux') { await this._protonAtInstall(src, opts && opts.proton); await this.persist(); }
     try {
       if (src.launcher === 'GOG') {
         let gi = null;
-        try { gi = await this.gog.gogdl.info(spec.appId, this.settings.lang); } catch (e) { this.log('GOG : informations du jeu illisibles (' + (e && e.message ? e.message : e) + ').'); }
+        try { gi = await this.gog.gogdl.info(spec.appId, this.settings.lang, spec.os); } catch (e) { this.log('GOG : informations du jeu illisibles (' + (e && e.message ? e.message : e) + ').'); }
         if (gi) {
           spec.lang = opts && opts.lang && (gi.languages || []).includes(opts.lang) ? opts.lang : (gi.lang || '');
           if (gi.buildId) spec.build = gi.buildId;
@@ -351,19 +384,119 @@ const methods = {
       this.log('Linux : dossier Proton impossible à créer (' + (e && e.message ? e.message : e) + ').');
       return { ok: false, message: 'Je n\'ai pas pu créer le dossier Proton du jeu (droits d\'écriture ?).' };
     }
-    const env = Object.assign(linuxrun.environment(src.launcher, prefix, this.linuxRun.env), linuxrun.userEnv(src.env));
+    // 1.2.2 : le Proton choisi (jeu, sinon réglage, sinon le plus récent) ; sans Proton trouvé, umu prend le sien.
+    const tool = runner.kind === 'umu' ? await this._protonFor(src) : null;
+    const env = Object.assign(linuxrun.environment(src.launcher, prefix, this.linuxRun.env), tool ? { PROTONPATH: tool.path } : {}, linuxrun.userEnv(src.env));
     const extraArgs = linuxrun.userArgs(src.args);   // options de lancement du jeu (fiche)
-    this.log('Linux : lancement de « ' + g.title + ' » avec ' + (runner.kind === 'umu' ? 'Proton (umu)' : 'Wine') + '.');
+    // 1.2.8 : avec l'AppImage, le jeu part hors de la « bulle » (core/linuxgameout.js) ; null : ancienne méthode.
+    // 1.2.9 : « out.outside » faux : le jeu reste dans l'AppImage, mais ce que Proton écrit est quand même gardé pour journal.txt.
+    const out = this.linuxGameOut ? await this.linuxGameOut.prepare(runner, m => this.log(m)) : null;
+    const userKeys = Object.keys(linuxrun.userEnv(src.env));
+    this.log('Linux : lancement de « ' + g.title + ' » avec ' + (runner.kind === 'umu' ? (tool ? tool.label + ' (umu)' : 'Proton (umu)') : 'Wine') + '.');
+    if (runner.kind === 'umu') {
+      const prepared = await this._preparePrefix(g, { prefix, tool, env, userKeys, runner, out });   // 1.2.13
+      env.WINEDLLOVERRIDES = linuxprep.overrides(env.WINEDLLOVERRIDES);   // 1.2.14 : les fichiers de Microsoft ajoutés sont bien pris
+      // 1.2.14 : juste après une préparation, Proton note aussi ce qu'il charge (journal.txt résume les fichiers Direct3D).
+      if (prepared && prepared.done && !env.WINEDEBUG) env.WINEDEBUG = '-all,+loaddll';
+    }
     if (cmd.type === 'legendary' || cmd.type === 'nile') {
       const api = cmd.type === 'legendary' ? this.epic && this.epic.legendary : this.amazon && this.amazon.nile;
       if (!api || !api.launch) return { ok: false, message: cmd.type === 'legendary' ? 'Le lancement par Legendary n\'est pas disponible ici.' : 'Le lancement par Nile n\'est pas disponible ici.' };
-      const r = await api.launch(cmd.app, { args: linuxrun.storeArgs(src.launcher, runner, prefix).concat(extraArgs), env });
+      const store = out ? ['--no-wine', '--wrapper', out.wrapper(env, userKeys, src.launcher)] : linuxrun.storeArgs(src.launcher, runner, prefix);
+      // 1.2.10, Flatpak : Legendary et Nile tournent dans le bac à sable ; ils gardent ses réglages, plus ceux du jeu.
+      const box = this.linuxRun.boxEnv;
+      const added = ['WINEPREFIX', 'GAMEID', 'STORE', 'PROTONPATH', 'WINEDLLOVERRIDES', 'WINEDEBUG'].concat(userKeys).filter(k => env[k] !== undefined);
+      const toolEnv = box ? Object.assign({}, box, ...added.map(k => ({ [k]: env[k] }))) : env;
+      const r = await api.launch(cmd.app, { args: store.concat(extraArgs), env: toolEnv });
       if (!r.ok) return { ok: false, message: r.message };
     } else {
       if (!(await this.fileExists(cmd.exe))) return { ok: false, message: 'Fichier introuvable : ' + cmd.exe };
-      await this.linuxRun.spawn(runner.path, [cmd.exe].concat(cmd.args && cmd.args.length ? cmd.args : extraArgs), path.posix.dirname(cmd.exe), env);
+      const gameArgs = cmd.args && cmd.args.length ? cmd.args : extraArgs;
+      const cwd = (await this._gogWorkDir(src, cmd.exe)) || path.posix.dirname(cmd.exe);
+      if (out) {
+        if (!(await out.start(env, userKeys, cwd, cmd.exe, gameArgs))) return { ok: false, message: 'Le lancement a échoué (détails dans journal.txt).' };
+      } else await this.linuxRun.spawn(runner.path, [cmd.exe].concat(gameArgs), cwd, env);
+    }
+    if (out) {
+      if (out.outside && out.flatpak) this.log('Jeu : « ' + g.title + ' » démarré hors du Flatpak.');
+      else if (out.outside) this.log('Jeu : « ' + g.title + ' » démarré hors de l\'AppImage.');
+      out.watch(g.title);
     }
     return { ok: true, first: first && runner.kind === 'umu' };
+  },
+
+  // 1.2.13 (Linux) : le « faux Windows » du jeu est complété comme un vrai Windows avant le lancement (core/linuxprep.js), une seule fois.
+  // Si cela ne marche pas (pas d'Internet…), le jeu est lancé quand même et l'essai reprendra la fois suivante.
+  async _preparePrefix(g, { prefix, tool, env, userKeys, runner, out }) {
+    const io = this.linuxRun;
+    if (!io.readHead || !io.readFile || !io.writeFile) return;
+    const run = out && out.wait ? (list, timeout) => out.wait(env, userKeys, list, timeout)
+      : io.exec ? (list, timeout) => io.exec(runner.path, list, { env, timeout }) : null;
+    if (!run) return;
+    try {
+      // Les Proton de Valve n'embarquent pas winetricks : rien à faire avec eux.
+      if (tool && !(await io.exists(path.posix.join(tool.path, 'protonfixes', 'winetricks')))) return;
+      const r = await linuxprep.prepare({
+        prefix, io, run, toolKey: tool ? tool.label : 'umu',
+        start: todo => {
+          this.log('Linux : préparation de « ' + g.title + ' » (ajout de ' + todo.join(' et ') + ' de Microsoft, une seule fois).');
+          this.emit('notice', { message: '« ' + g.title + ' » : préparation du jeu, une seule fois. Ça peut prendre quelques minutes.' });
+        }
+      });
+      if (r.done) {
+        this.log('Linux : préparation de « ' + g.title + ' » ' + (r.ok ? 'terminée.' : 'impossible (code ' + r.code + ') : le jeu est lancé quand même.'));
+        if (!r.ok && out && out.lines) for (const l of await out.lines()) this.log('Jeu :   ' + l);
+        if (out && out.reset) await out.reset();
+      }
+      return r;
+    } catch (e) { this.log('Linux : préparation de « ' + g.title + ' » impossible (' + (e && e.message ? e.message : e) + ').'); }
+  },
+
+  // 1.2.13 (Linux) : un jeu présent sur le disque (trouvé par la recherche) qu'aucun programme ne sait lancer. L'outil officiel de la boutique
+  // le reprend tel quel (« nile import », « legendary import » ; GOG : sa fiche « goggame »), sans rien retélécharger : Omni peut alors le lancer
+  // avec Proton. Rend { ok } ; « message » : la copie est incomplète, le jeu redevient « à installer ».
+  async _adoptFromDisk(g, src) {
+    const no = { ok: false };
+    if (this.platform !== 'linux' || !src.installed || !src.installPath || src.omniInstalled || src.installedManual) return no;
+    const id = String(src.externalId || '');
+    if (!id) return no;
+    try {
+      if (!(await this.fileExists(src.installPath))) return no;
+      if (src.launcher === 'GOG') {
+        if (!/^\d{1,20}$/.test(id)) return no;
+        const dir = src.installPath;
+        const play = gogCore.parseGameInfo(await (this.installFs || fsp).readFile(path.posix.join(dir, 'goggame-' + id + '.info'), 'utf8'), dir);
+        if (!play) return no;
+        if (this.linuxRun && this.linuxRun.readdir) play.exe = await linuxrun.fixCase(dir, play.exe, this.linuxRun.readdir);
+        if (!(await this.fileExists(play.exe))) return no;
+        Object.assign(src, { exe: play.exe, args: play.args || '', adopted: true });
+      } else {
+        const amazon = src.launcher === 'Amazon';
+        const api = amazon ? this.amazon && this.amazon.nile : src.launcher === 'Epic' ? this.epic && this.epic.legendary : null;
+        if (!api || !api.importGame) return no;
+        if (!(await (amazon ? this.amazonStatus() : this.epicStatus())).loggedIn) return no;
+        this.emit('notice', { message: '« ' + g.title + ' » : Omni reprend la copie trouvée sur ton disque (vérification des fichiers)…' });
+        this.log('Linux : « ' + g.title + ' » (' + src.launcher + ') présent sur le disque : reprise par ' + (amazon ? 'Nile' : 'Legendary') + '.');
+        const r = await api.importGame(id, src.installPath);
+        if (!r.ok) {
+          if (!r.broken) return no;
+          Object.assign(src, { diskIgnore: src.installPath, installed: false, installPath: '' });
+          delete src.detectedBy;
+          await this.persist();
+          this.emit('library', { reason: 'removed' });
+          return { ok: false, message: 'La copie de « ' + g.title + ' » trouvée sur ton disque est incomplète : Omni l\'affiche de nouveau « à installer ».' };
+        }
+        if (amazon) src.nileApp = id; else src.legendaryApp = id;
+      }
+      src.detectedBy = 'omni-import';
+      await this.persist();
+      this.emit('library', { reason: 'install' });
+      this.log('Linux : « ' + g.title + ' » (' + src.launcher + ') repris par Omni Gaming.');
+      return { ok: true };
+    } catch (e) {
+      this.log('Linux : « ' + g.title + ' » non repris (' + (e && e.message ? e.message : e) + ').');
+      return no;
+    }
   },
 
   // Fin d'un téléchargement réussi : le jeu devient « installé » dans la bibliothèque. S'il n'est pas encore retrouvé (fiche pas encore écrite,
@@ -380,9 +513,13 @@ const methods = {
       return { message: job.mode === 'update' ? '« ' + g.title + ' » est à jour.' : 'Les fichiers de « ' + g.title + ' » sont vérifiés et complets.' };
     }
     const info = { appId: job.appId, base: job.base || '', folderName: job.folderName || '', path: job.path || '', library: job.library || '', lang: job.lang || '', dlc: !!job.dlc, build: job.build || '' };
+    if (job.os === 'linux') info.os = 'linux';
     if (Array.isArray(job.dlcApps)) info.dlcApps = job.dlcApps;
     const r = await this._completeOmniInstall(g, src, info);
     if (!r.ok) {
+      // 1.2.13 : sans cette ligne, un téléchargement « réussi » qui n'a rien laissé ne se voyait nulle part.
+      const said = String((res && res.tail) || '').split('\n').filter(Boolean).slice(-3).join(' | ').replace(/https?:\/\/\S+/g, '<adresse>').slice(0, 400);
+      this.log('Installation : « ' + g.title + ' » (' + src.launcher + ') : téléchargement terminé, mais le jeu est introuvable' + (said ? ' — ' + said : '') + '.');
       src.omniPending = Object.assign({ at: this.clock() }, info);
       await this.persist();
       this._armInstallWatch();
@@ -403,6 +540,22 @@ const methods = {
       if (found.updateAvailable !== undefined) src.updateAvailable = !!found.updateAvailable;
       if (found.manifestOnly) src.manifestOnly = found.manifestOnly; else delete src.manifestOnly;
       message = '« ' + g.title + ' » est installé : Steam le voit dans ta bibliothèque.';
+      if (this.platform === 'linux') src.os = info.os === 'linux' ? 'linux' : 'windows';   // 1.2.2 : les mises à jour gardent cette version (Aurelia)
+      if (this.platform === 'linux' && src.os !== 'linux' && src.proton) {   // 1.2.2 : le Proton choisi est écrit dans le réglage de Steam
+        try { const r = await this._applySteamProton(src); if (r === 'steam-open') warning = '« ' + g.title + ' » est installé. Steam est ouvert : ferme-le puis lance le jeu depuis Omni pour que ton choix de Proton soit écrit.'; }
+        catch (e) { this.log('Proton : réglage de Steam non modifié (' + (e && e.message ? e.message : e) + ').'); warning = '« ' + g.title + ' » est installé, mais choisis son Proton dans Steam (Propriétés › Compatibilité).'; }
+      }
+      // 1.2.4 (Linux) : un Steam déjà ouvert ne voit un nouveau jeu qu'après avoir été fermé puis rouvert.
+      // 1.2.12 : le jeu est noté, et Omni redémarre Steam lui-même au premier « Jouer » (core/linuxopen.js, closeSteam).
+      const open = this.platform === 'linux' && !!this.protonDeps && !!this.protonDeps.steamRunning && await this.protonDeps.steamRunning().catch(() => false);
+      const restarts = !!(this.linuxOutside && this.linuxOutside.closeSteam);
+      if (open && restarts) {
+        src.steamStale = true;
+        warning = '« ' + g.title + ' » est installé. Steam était ouvert : Omni le redémarrera au premier « Jouer » pour qu\'il voie le jeu.';
+      } else {
+        delete src.steamStale;
+        if (open && !warning && !this.settings.steamDlRestart) warning = '« ' + g.title + ' » est installé. Steam est ouvert : ferme-le complètement, puis lance le jeu pour qu\'il le voie.';
+      }
     } else if (src.launcher === 'Epic') {
       const list = this.epic && this.epic.legendary && this.epic.legendary.installed ? await this.epic.legendary.installed() : [];
       const e = list.find(x => x.appName === info.appId);
@@ -415,18 +568,22 @@ const methods = {
       if (!dir) return { ok: false, warning: 'Le téléchargement est terminé, mais le dossier du jeu n\'est pas encore retrouvé : Omni Gaming réessaie tout seul.' };
       let play = null;
       const P = this.platform === 'linux' ? path.posix : path.win32;
-      try { play = gogCore.parseGameInfo(await fsx.readFile(P.join(dir, 'goggame-' + info.appId + '.info'), 'utf8'), dir); } catch (e) { play = null; }
+      if (info.os === 'linux') {   // 1.2.2 : la version Linux de GOG se lance par « start.sh »
+        try { await fsx.access(P.join(dir, 'start.sh')); play = { exe: P.join(dir, 'start.sh'), args: '' }; } catch (e) { play = null; }
+      } else try { play = gogCore.parseGameInfo(await fsx.readFile(P.join(dir, 'goggame-' + info.appId + '.info'), 'utf8'), dir); } catch (e) { play = null; }
       // 1.1.3 (Linux) : GOG écrit le chemin du programme sans respecter les majuscules : on reprend le vrai nom du fichier.
       if (play && this.platform === 'linux' && this.linuxRun && this.linuxRun.readdir) play.exe = await linuxrun.fixCase(dir, play.exe, this.linuxRun.readdir);
       Object.assign(src, { installed: true, installPath: dir, exe: play ? play.exe : '', args: play ? play.args : '', detectedBy: 'omni-gogdl', omniInstalled: 'gogdl' });
       if (!play) warning = '« ' + g.title + ' » est installé, mais je n\'ai pas trouvé le fichier à lancer : indique-le dans la fiche du jeu (« Modifier »).';
     } else if (src.launcher === 'Amazon') {
       let dir = info.path;
-      try { const e = (await this.amazon.nile.installed()).find(x => x.id === info.appId); if (e && e.installPath) dir = e.installPath; } catch (e) { /* le dossier demandé fait foi */ }
+      try { const e = (await this.amazon.nile.installed()).find(x => x.id === info.appId || x.productId === info.appId); if (e && e.installPath) dir = e.installPath; } catch (e) { /* le dossier demandé fait foi */ }
       Object.assign(src, { installed: true, installPath: dir, nileApp: info.appId, detectedBy: 'omni-nile', omniInstalled: 'nile' });
     } else return { ok: false, warning: '' };
     delete src.omniPending;
     delete src.updateAvailable;
+    delete src.diskIgnore; delete src.adopted;   // 1.2.13
+    if (this.platform === 'linux') src.os = info.os === 'linux' ? 'linux' : 'windows';
     if (info.dlc) src.dlc = true;
     if (Array.isArray(info.dlcApps)) src.dlcApps = info.dlcApps; else delete src.dlcApps;
     if (src.launcher === 'GOG') { if (info.lang) src.gameLang = info.lang; if (info.build) src.gogBuild = info.build; }
@@ -450,7 +607,7 @@ const methods = {
       let ok = false;
       try { ok = !!(src.installPath && await this.fileExists(src.installPath)); } catch (e) { ok = false; }
       if (ok) { if (!src.installed) { src.installed = true; changed++; } continue; }
-      src.installed = false; src.installPath = ''; src.exe = ''; src.args = ''; delete src.omniInstalled; delete src.nileApp; changed++;
+      src.installed = false; src.installPath = ''; src.exe = ''; src.args = ''; delete src.omniInstalled; delete src.nileApp; delete src.os; changed++;
       this.log('Jeu « ' + g.title + ' » (' + src.launcher + ') : son dossier d\'installation est introuvable, retour à « à installer ».');
     }
     if (changed) await this.persist();
@@ -464,7 +621,7 @@ const methods = {
       try {
         await this.amazon.nile.uninstall(src.nileApp);
         const still = this.amazon.nile.installed ? await this.amazon.nile.installed() : [];
-        if (still.some(x => x.id === src.nileApp)) throw new Error('le jeu est toujours listé par Nile');
+        if (still.some(x => x.id === src.nileApp || x.productId === src.nileApp)) throw new Error('le jeu est toujours listé par Nile');
       } catch (e) {
         this.log('Désinstallation Amazon échouée (' + src.nileApp + ') : ' + e.message + (e.tail ? ' — ' + e.tail : ''));
         return { ok: false, message: 'La désinstallation de « ' + g.title + ' » a échoué (détails dans journal.txt).' };
@@ -475,21 +632,25 @@ const methods = {
         this.log('Désinstallation GOG échouée (' + src.externalId + ') : ' + (e && e.message ? e.message : e));
         return { ok: false, message: 'Je n\'ai pas pu supprimer le dossier du jeu (un fichier est peut-être ouvert). Ferme le jeu et réessaie.' };
       }
+      if (this.gog && this.gog.gogdl && this.gog.gogdl.forget) await this.gog.gogdl.forget(src.externalId).catch(() => {});   // 1.2.13
     } else return { ok: false, message: 'La désinstallation depuis l\'application n\'est pas disponible pour ' + src.launcher + '.' };
-    src.installed = false; src.installPath = ''; src.exe = ''; src.args = ''; delete src.omniInstalled; delete src.nileApp;
+    src.installed = false; src.installPath = ''; src.exe = ''; src.args = ''; delete src.omniInstalled; delete src.nileApp; delete src.os; delete src.adopted;
     await this.persist();
     this.emit('library', { reason: 'uninstall' });
+    this.log('Désinstallation : « ' + g.title + ' » (' + src.launcher + ') désinstallé par Omni Gaming.');   // 1.2.13
     return { ok: true, message: '« ' + g.title + ' » est désinstallé.' };
   },
 
   // Taille d'un jeu GOG avant installation (rien n'est téléchargé).
   async _gogRequiredSpace(src) {
-    const key = 'gog:' + src.externalId;
+    let os = '';
+    if (this.platform === 'linux') os = await this._linuxBuild(src);   // 1.2.2 : la taille de la version qui sera installée
+    const key = 'gog:' + src.externalId + (os === 'linux' ? ':linux' : '');
     if (this.sizeCache.has(key)) return this.sizeCache.get(key);
     try {
       if (!this.gog || !this.gog.gogdl || !this.gog.gogdl.info || !(await this.gog.toolReady())) return { ok: false, bytes: 0 };
       if (!(await this.gogStatus()).loggedIn) return { ok: false, bytes: 0 };
-      const r = await this.gog.gogdl.info(src.externalId, this.settings.lang);
+      const r = await this.gog.gogdl.info(src.externalId, this.settings.lang, os);
       const out = r && r.installBytes ? { ok: true, bytes: r.installBytes, downloadBytes: r.downloadBytes || 0, kind: 'gogdl' } : { ok: false, bytes: 0 };
       if (out.ok) this.sizeCache.set(key, out);
       return out;

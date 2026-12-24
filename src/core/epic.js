@@ -567,6 +567,16 @@ function createLegendary(opts) {
 
   // Désinstalle un jeu installé par Legendary : ses fichiers sont supprimés. On ne lance pas le programme de
   // désinstallation propre au jeu (--skip-uninstaller) : Omni Gaming ne fait tourner aucun programme tiers à ta place.
+  // 1.2.13 : « legendary import » : reprendre un jeu Epic déjà présent sur le disque (rien n'est retéléchargé ni modifié). { ok, broken }.
+  async function importGame(appName, dir) {
+    if (!APP_NAME_RE.test(String(appName || '')) || !dir || String(dir).startsWith('-')) return { ok: false };
+    const r = await run(['-y', 'import', String(appName), String(dir), '--platform', 'Windows', '--skip-dlcs'], 10 * 60 * 1000);
+    if ((await installed()).some(x => x.appName === String(appName))) return { ok: true };
+    const text = lastLines(r.stderr);
+    log('Legendary import : le jeu n\'est pas repris — ' + (text || 'Legendary n\'a rien dit'));
+    return { ok: false, broken: /No files belonging|could not be found/i.test(String(r.stderr || '')) };
+  }
+
   async function uninstall(appName) {
     if (!APP_NAME_RE.test(String(appName || ''))) throw new Error('Nom de jeu Epic invalide.');
     const r = await run(['-y', 'uninstall', appName, '--skip-uninstaller'], 15 * 60 * 1000);
@@ -641,7 +651,7 @@ function createLegendary(opts) {
     });
   }
 
-  return { status, auth, logout, listOwned, startInstall, checkUpdates, installSize, installed, uninstall, registerInLauncher, launch };
+  return { status, auth, logout, listOwned, startInstall, checkUpdates, installSize, installed, uninstall, registerInLauncher, launch, importGame };
 }
 
 function lastLines(text) {

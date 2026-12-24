@@ -212,7 +212,9 @@
       " La liste des jeux avec les heures de jeu se lit.",
       " La liste des jeux avec les heures de jeu ne se lit pas par les jetons : les heures peuvent manquer ou ne pas bouger.",
       " : le dossier Steam indiqué n'existe plus ou son disque est absent (Options › Comptes et boutiques › Réglages avancés de Steam)",
-      "pas connecté à Steam"
+      "pas connecté à Steam",
+      "non notée",
+      "dossier de Steam non lu"
     ],
     "core/stablelink.js": [
       "dossier personnel introuvable",
@@ -318,7 +320,8 @@
     ],
     "core/tools.js": [
       "Heroic-Games-Launcher/heroic-gogdl",
-      "#!/bin/sh\n# Écrit par Omni Gaming : lance cet outil avec Python sans dépendre du PATH.\nunset PYTHONHOME PYTHONPATH PYTHONSTARTUP PYTHONINSPECT PYTHONUSERBASE\n{}"
+      "#!/bin/sh\n# Écrit par Omni Gaming : lance cet outil avec Python sans dépendre du PATH.\nunset PYTHONHOME PYTHONPATH PYTHONSTARTUP PYTHONINSPECT PYTHONUSERBASE\n{}",
+      "Open-Wine-Components/umu-launcher"
     ],
     "core/uiscale.js": [
       "Échelle de Windows",
@@ -372,7 +375,11 @@
       "sans-repère",
       "copiés depuis {} (gardé en secours).",
       "non copiés ({}).",
-      "raccourcis déjà bons"
+      "raccourcis déjà bons",
+      "fermé",
+      "un redémarrage est attendu après une mise à jour",
+      "{} mise(s) à jour disponible(s)",
+      "le fichier n'est pas vide"
     ],
     "renderer/app.js": [
       "Rockstar Games Launcher",
@@ -389,7 +396,12 @@
       "Interface",
       " sur {} emplacements",
       "Erreur interface : {} ({}:{})",
-      "btn wz-fiche"
+      "btn wz-fiche",
+      "btn small primary launcher-get",
+      "btn small launcher-page",
+      "conn-row launcher-row",
+      "notice launcher-must",
+      "status-line launcher-state"
     ],
     "renderer/console.js": [
       "Launchers",
@@ -620,6 +632,49 @@
       "{} retiré",
       "{} réparé",
       "{} laissé en place (refusé par Windows)"
+    ],
+    "core/linuxdesktop.js": [
+      "distribution inconnue",
+      "affichage {}",
+      "sans AppImage",
+      "icône près de l'horloge possible",
+      "pas d'icône près de l'horloge",
+      "trouvés : {}"
+    ],
+    "core/linuxstores.js": [
+      "Ubisoft Game Launcher",
+      "Battle.net Launcher.exe",
+      "Launcher.exe",
+      "ubisoft\\launcher\\installs"
+    ],
+    "core/linuxopen.js": [
+      "« systemd-run » absent",
+      " oui"
+    ],
+    "core/linuxgameout.js": [
+      "« systemd-run » a refusé, code {}",
+      "Jeu : « systemd-run » n'a pas pu le démarrer (code {}).",
+      "Jeu : ce que Proton a écrit pour « {} » :",
+      "Jeu :   {}",
+      "Jeu : Proton n'a encore rien écrit pour « {} ».",
+      "« umu-run » introuvable",
+      "« umu-run » est celui d'Omni et « steam-run » est introuvable",
+      "Jeu : Python impossible à préparer ({}).",
+      "« steam-run » ne démarre pas l'« umu-run » d'Omni",
+      "« {} » introuvable",
+      "Jeu : démarré directement (",
+      "Jeu : démarré à l'intérieur de l'AppImage (",
+      "l'« umu-run » d'Omni ne démarre pas",
+      "Jeu : fichier provisoire impossible à créer : ce que Proton écrit ne sera pas recopié.",
+      "Fichiers Direct3D chargés : {}"
+    ],
+    "core/launcherinstall.js": [
+      "RockstarGames.Launcher"
+    ],
+    "core/service-install.js": [
+      "terminée.",
+      "impossible (code {}) : le jeu est lancé quand même.",
+      " et "
     ]
   }
 }

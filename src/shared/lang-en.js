@@ -2492,11 +2492,6 @@
     // ----- web-login.js
     "Adresse de connexion invalide.": "Invalid sign-in address.",
     // ----- 1.1 (Linux : Heroic, Faugus ; Panorama)
-    "Omni Gaming 1.1 : Heroic, Faugus et Lutris sous Linux, Panorama": "Omni Gaming 1.1: Heroic, Faugus and Lutris on Linux, Panorama",
-    "Linux : « Installer » un jeu GOG, Epic ou Amazon ouvre maintenant Heroic sur ce jeu, au lieu de chercher les launchers officiels (qui n'existent pas sous Linux). Heroic te demande de confirmer l'installation ; il faut être connecté à la boutique dans Heroic. Pas encore essayé avec un vrai Heroic.": "Linux: “Install” on a GOG, Epic or Amazon game now opens Heroic on that game, instead of looking for the official launchers (which don't exist on Linux). Heroic asks you to confirm the installation; you need to be signed in to the store in Heroic. Not tried with a real Heroic yet.",
-    "Linux : les jeux EA, Battle.net… installés avec Faugus Launcher (natif ou Flatpak) sont reconnus après une synchronisation et se lancent avec « Jouer », au bureau comme en mode console. Omni Gaming ne fait que lire la liste de Faugus. Pas encore essayé avec un vrai Faugus.": "Linux: EA, Battle.net… games installed with Faugus Launcher (native or Flatpak) are recognized after a sync and start with “Play”, on desktop and in console mode. Omni Gaming only reads Faugus's list. Not tried with a real Faugus yet.",
-    "Linux : Lutris est aussi reconnu pour Battle.net, Epic et itch.io, et le bouton « Jouer » apparaît pour un jeu vu par Heroic, Lutris ou Faugus même quand le launcher d'origine n'a pas de lien de lancement (EA, Battle.net).": "Linux: Lutris is now also recognized for Battle.net, Epic and itch.io, and the “Play” button appears for a game seen by Heroic, Lutris or Faugus even when its original launcher has no launch link (EA, Battle.net).",
-    "Panorama (Windows et Linux) : en revenant de la fiche d'un jeu, la liste de gauche reste au même endroit au lieu de remonter tout en haut.": "Panorama (Windows and Linux): when you come back from a game's page, the list on the left stays where it was instead of jumping back to the top.",
     "Heroic, Lutris et Faugus (Linux)": "Heroic, Lutris and Faugus (Linux)",
     "La détection de Heroic, de Lutris et de Faugus a échoué (détails dans journal.txt).": "Detecting Heroic, Lutris and Faugus failed (details in journal.txt).",
     "Heroic / Lutris / Faugus : {} jeu(x) installé(s) retrouvé(s) ({}).": "Heroic / Lutris / Faugus: {} installed game(s) found ({}).",
@@ -2508,7 +2503,6 @@
     "Heroic s'ouvre : dans sa fenêtre, clique sur « Oui » puis sur « Installer » pour « {} » (connecte-toi à {} dans Heroic si besoin). Heroic lance lui-même le téléchargement : Omni Gaming ne peut pas le faire à sa place.": "Heroic is opening: in its window, click “Yes” and then “Install” for “{}” (sign in to {} in Heroic if needed). Heroic starts the download itself: Omni Gaming cannot do it for you.",
     "L'identifiant Faugus de ce jeu n'est pas valide : ouvre Faugus Launcher pour le lancer.": "This game's Faugus ID isn't valid: open Faugus Launcher to start it.",
     "Faugus Launcher est introuvable sur cet ordinateur : ouvre-le toi-même pour lancer « {} ».": "Faugus Launcher can't be found on this computer: open it yourself to start “{}”.",
-    "Linux : « Mettre à jour » ouvre aussi Heroic pour GOG, Epic et Amazon ; si Heroic, Faugus ou Lutris est introuvable, un message te le dit. Rien ne change sous Windows ni pour les jeux Steam.": "Linux: “Update” also opens Heroic for GOG, Epic and Amazon; if Heroic, Faugus or Lutris can't be found, a message tells you. Nothing changes on Windows or for Steam games.",
     "le paquet Electron n'a pas été posé": "the Electron package was not installed",
     "version trouvée {} au lieu de {}": "found version {} instead of {}",
     "le moteur d'Electron n'a pas été téléchargé (path.txt absent)": "the Electron engine was not downloaded (path.txt missing)",
@@ -2562,14 +2556,12 @@
     "L'écran principal d'avant est remis.": "The previous primary screen has been restored.",
     "Option désactivée : l'écran principal ne change plus.": "Option turned off: the primary screen will no longer change.",
     "Cet écran est maintenant l'écran principal.": "This screen is now the primary screen.",
-    "Batterie faible : économie d'énergie activée.": "Low battery: energy saver turned on.",
     "Économie d'énergie désactivée.": "Energy saver turned off.",
     "Automatique": "Automatic",
     "Activée": "On",
     "Désactivée": "Off",
     "Économie d'énergie": "Energy saver",
     "Quand l'activer ?": "When to turn it on?",
-    "Animations, particules et synchronisations répétées coupées. « Automatique » : seulement sur batterie, à 20 % ou moins.": "Turns off animations, particles and repeated syncs. “Automatic”: only on battery, at 20% or less.",
     "Via Steam": "Via Steam",
     "Via Aurelia": "Via Aurelia",
     "Via Heroic": "Via Heroic",
@@ -2630,7 +2622,6 @@
     "L'écran s'assombrit et montre le logo d'Omni : c'est normal ?": "The screen dims and shows the Omni logo: is that normal?",
     "Oui, c'est l'écran de veille du mode console (il protège aussi les écrans OLED). N'importe quel bouton le réveille. Tu le règles dans Options > Mode console > « Écran de veille ».": "Yes, it's the console mode screensaver (it also protects OLED screens). Any button wakes it up. You set it in Options > Console mode > “Screensaver”.",
     "Comment économiser la batterie ?": "How can I save battery?",
-    "Options > Général > « Économie d'énergie » : animations, particules et synchronisations répétées coupées. « Automatique » : seulement sur batterie, à 20 % ou moins.": "Options > General > “Energy saver”: animations, particles and repeated syncing turned off. “Automatic”: only on battery, at 20% or less.",
     "Le bouton « Jouer » du chat Steam fonctionne-t-il ?": "Does the “Play” button in the Steam chat work?",
     "Oui : dans Social, une invitation à jouer du chat Steam s'ouvre avec Steam.": "Yes: in Social, a game invitation from the Steam chat opens with Steam.",
     // ----- pop-up « Nouveautés » 1.1.2
@@ -2848,7 +2839,6 @@
     "Installer un jeu Epic, GOG ou Amazon sous Linux, ça marche comment ?": "How does installing an Epic, GOG or Amazon game work on Linux?",
     "Omni télécharge la version Windows du jeu dans « Omni Games » (dossier personnel, ou le disque choisi), puis le lance avec Proton (« umu-launcher ») ou Wine. Il faut en avoir un installé. Chaque jeu a son dossier Proton dans « Omni Games/Prefixes » : il contient souvent tes sauvegardes, il n'est pas supprimé avec le jeu. Tous les jeux ne marchent pas sous Linux.": "Omni downloads the Windows version of the game into “Omni Games” (home folder, or the chosen disk), then runs it with Proton (“umu-launcher”) or Wine. One of them must be installed. Each game has its own Proton folder in “Omni Games/Prefixes”: it often holds your saves, and it isn't deleted with the game. Not every game works on Linux.",
     "Comment être prévenu quand un message arrive ?": "How can I be told when a message arrives?",
-    "Dans Social, les interrupteurs « Pop-up des messages » et « Aperçu du texte » sous la page. Les messages n'arrivent que si la page est ouverte : ouvre-la une fois après avoir lancé Omni ; avec le pop-up activé, elle reste ensuite ouverte. Dans Discord, active aussi les notifications de bureau dans ses réglages.": "In Social, the “Message pop-up” and “Text preview” switches under the page. Messages only arrive if the page is open: open it once after starting Omni; with pop-ups on, it then stays open. In Discord, also enable desktop notifications in its settings.",
     "Comment empêcher un outil (Legendary, gogdl, Nile, Aurelia) de se mettre à jour ?": "How do I stop a tool (Legendary, gogdl, Nile, Aurelia) from updating?",
     "Options > Outils > « Bloquer les mises à jour » sur sa ligne. « Revenir à la version » remet la précédente si une mise à jour pose problème. Pour Electron, coupe « Mettre à jour Electron automatiquement ».": "Options > Tools > “Lock updates” on its line. “Go back to version” restores the previous one if an update causes trouble. For Electron, turn off “Update Electron automatically”.",
 
@@ -3337,5 +3327,345 @@
     "Les launchers officiels restent utiles : Omni Gaming les réunit au même endroit. Sous Windows, il peut aussi installer lui-même les jeux Steam, Epic, GOG et Amazon.": "The official launchers are still useful: Omni Gaming brings them together in one place. On Windows it can also install Steam, Epic, GOG and Amazon games itself.",
     "La connexion à tes comptes se fait sur la page officielle de chaque plateforme. Une exception, si tu veux télécharger tes jeux Steam dans Omni : ton mot de passe est tapé dans Omni, donné à l'outil Aurelia puis oublié. Le QR code évite de le taper.": "You sign in to your accounts on each platform's official page. One exception, if you want to download your Steam games in Omni: your password is typed in Omni, handed to the Aurelia tool and then forgotten. The QR code avoids typing it.",
     "Rien n'est modifié dans tes jeux ni dans tes launchers : Omni Gaming lit seulement ce qu'ils montrent (jeux installés sur ce PC, liste de ton compte). La connexion à tes comptes se fait sur le site officiel de chaque launcher ; une seule exception, les téléchargements Steam (voir « Ce qu'Omni fait avec tes données »).": "Nothing is modified in your games or your launchers: Omni Gaming only reads what they show (games installed on this PC, your account's list). You sign in to your accounts on each launcher's official site; the only exception is Steam downloads (see \"What Omni does with your data\").",
+
+    // 1.2.1
+    "La croix ne ferme plus Omni Gaming : il reste actif près de l'horloge, pour que Discord et les synchronisations continuent. Clic sur l'icône (ou clic droit puis « Ouvrir Omni Gaming ») pour le rouvrir ; « Quitter Omni Gaming » pour le fermer pour de bon. Décoché : la croix ferme tout. Ne change rien au mode console.": "The close button no longer quits Omni Gaming: it stays active near the clock, so Discord and syncs carry on. Click the icon (or right-click then “Open Omni Gaming”) to reopen it; “Quit Omni Gaming” to close it for good. Unchecked: the close button quits everything. Nothing changes in console mode.",
+
+    // 1.2.2 : Linux (Proton, Steam, EA et Ubisoft)
+    "EA, Ubisoft, Battle.net : recherche impossible.": "EA, Ubisoft, Battle.net: search failed.",
+    "{} : trouvé dans un dossier de {}": "{}: found in a {} folder",
+    " (sans raccourci pour l'ouvrir directement)": " (no shortcut to open it directly)",
+    "Jeux trouvés dans ces programmes : {}": "Games found in these programs: {}",
+    "Proton inconnu.": "Unknown Proton.",
+    "Pas de connexion à GitHub.": "No connection to GitHub.",
+    "GitHub ne répond pas (code {}).": "GitHub is not responding (code {}).",
+    "La dernière version de {} n'a pas les fichiers attendus.": "The latest version of {} does not have the expected files.",
+    "Téléchargement annulé.": "Download cancelled.",
+    "Le fichier reçu est plus gros que prévu.": "The file received is larger than expected.",
+    "{} est déjà installé.": "{} is already installed.",
+    "Pas assez de place : il faut environ {} Go libres.": "Not enough space: about {} GB of free space is needed.",
+    "GitHub ne donne pas l'empreinte de vérification.": "GitHub does not provide the verification checksum.",
+    "Empreinte de vérification illisible : installation refusée par sécurité.": "Unreadable verification checksum: installation refused for safety.",
+    "L'archive n'a pas pu être ouverte{}.": "The archive could not be opened{}.",
+    "L'archive ne contient pas un Proton.": "The archive does not contain a Proton.",
+    "Un dossier du même nom existe déjà : {}.": "A folder with the same name already exists: {}.",
+    "{} est installé.": "{} is installed.",
+    "Nom de Proton invalide.": "Invalid Proton name.",
+    "Réglages de Steam non reconnus : rien n'a été changé.": "Steam settings not recognised: nothing was changed.",
+    "Réglages de Steam incomplets : rien n'a été changé.": "Incomplete Steam settings: nothing was changed.",
+    "La modification n'a pas pu être vérifiée : rien n'a été changé.": "The change could not be checked: nothing was changed.",
+    "« {} » est installé. Steam est ouvert : ferme-le puis lance le jeu depuis Omni pour que ton choix de Proton soit écrit.": "“{}” is installed. Steam is open: close it, then launch the game from Omni so that your Proton choice is saved.",
+    "« {} » est installé, mais choisis son Proton dans Steam (Propriétés › Compatibilité).": "“{}” is installed, but choose its Proton in Steam (Properties › Compatibility).",
+    "Ce Proton n'est plus là.": "This Proton is no longer there.",
+    "Proton par défaut enregistré.": "Default Proton saved.",
+    "Proton ne sert que sous Linux.": "Proton is only used on Linux.",
+    "Un Proton est déjà en cours de téléchargement.": "A Proton is already being downloaded.",
+    "{} : téléchargement lancé. Tu peux continuer à utiliser Omni.": "{}: download started. You can keep using Omni.",
+    "Téléchargement de {} annulé.": "Download of {} cancelled.",
+    "Omni ne supprime que les Proton qu'il a téléchargés.": "Omni only deletes the Proton versions it downloaded.",
+    "{} est supprimé.": "{} is deleted.",
+    "Proton enregistré pour « {} ».": "Proton saved for “{}”.",
+    "Steam est ouvert : ferme-le, puis lance le jeu depuis Omni pour que le choix soit écrit dans Steam.": "Steam is open: close it, then launch the game from Omni so that the choice is saved in Steam.",
+    "Ce Proton n'est pas encore installé : le choix sera écrit dans Steam après son téléchargement.": "This Proton is not installed yet: the choice will be saved in Steam once it is downloaded.",
+    "Choix écrit dans Steam pour « {} ».": "Choice saved in Steam for “{}”.",
+    "Je n'ai pas pu changer le réglage de Steam : choisis le Proton dans Steam (Propriétés › Compatibilité).": "I could not change the Steam setting: choose the Proton in Steam (Properties › Compatibility).",
+    "Le téléchargement des jeux Steam par Omni Gaming n'existe pas sur ce système.": "Downloading Steam games with Omni Gaming does not exist on this system.",
+    "lance « {} » depuis {}.": "launch “{}” from {}.",
+    "lance la mise à jour de « {} » depuis {}.": "start the update of “{}” from {}.",
+    "clique sur « {} » puis installe-le.": "click “{}” then install it.",
+    "{} s'ouvre : lance {} depuis sa liste, puis {}": "{} is opening: launch {} from its list, then {}",
+    "{} s'ouvre. {} n'y a pas été trouvé : installe-le dedans, puis synchronise Omni.": "{} is opening. {} was not found in it: install it there, then sync Omni.",
+    "Sous Linux, {} s'installe avec Faugus Launcher ou Lutris : installe l'un des deux, ajoute {} dedans, puis synchronise Omni.": "On Linux, {} is installed with Faugus Launcher or Lutris: install one of them, add {} inside, then sync Omni.",
+    "Laisser Steam choisir": "Let Steam choose",
+    "Télécharger {}": "Download {}",
+    " (conseillé)": " (recommended)",
+    "{} (le plus récent)": "{} (latest)",
+    "Le choix de Proton n'est pas disponible pour ce jeu.": "Choosing a Proton is not available for this game.",
+    "Proton pour « {} »": "Proton for “{}”",
+    "Steam lance ce jeu : ton choix est écrit dans Steam, quand Steam est fermé. Si le jeu a une version Linux et que tu choisis un Proton, Steam prendra la version Windows.": "Steam launches this game: your choice is saved in Steam while Steam is closed. If the game has a Linux version and you choose a Proton, Steam will use the Windows version.",
+    "Omni lance ce jeu avec le Proton choisi.": "Omni launches this game with the chosen Proton.",
+    "Version de Proton": "Proton version",
+    "Ce choix attend : ferme Steam, puis lance le jeu depuis Omni.": "This choice is waiting: close Steam, then launch the game from Omni.",
+    "Pour télécharger un autre Proton : Options › Outils.": "To download another Proton: Options › Tools.",
+    "Pour télécharger un autre Proton : Options › Proton.": "To download another Proton: Options › Proton.",
+    "{} : téléchargement {} %": "{}: downloading {} %",
+    "{} : installation… (quelques minutes)": "{}: installing… (a few minutes)",
+    "{} : préparation…": "{}: preparing…",
+    "Recherche des Proton…": "Looking for Proton…",
+    "Proton (jeux Windows sous Linux)": "Proton (Windows games on Linux)",
+    "Proton fait tourner les jeux Windows sous Linux. Omni montre ceux déjà sur ton PC (Steam, système, Heroic, Lutris) et peut télécharger les plus connus depuis leur page officielle, avec vérification.": "Proton runs Windows games on Linux. Omni shows the ones already on your PC (Steam, system, Heroic, Lutris) and can download the best known ones from their official page, with verification.",
+    "Proton par défaut": "Default Proton",
+    "Pour les jeux Epic, GOG et Amazon lancés par Omni. Les jeux Steam gardent le réglage de Steam.": "For Epic, GOG and Amazon games launched by Omni. Steam games keep the Steam setting.",
+    "Aucun Proton trouvé sur ce PC.": "No Proton found on this PC.",
+    "Supprimer ce Proton ?": "Delete this Proton?",
+    "« {} » est retiré de ton PC. Les jeux qui l'utilisaient prendront un autre Proton.": "“{}” is removed from your PC. The games that used it will use another Proton.",
+    "Télécharger le dernier {}": "Download the latest {}",
+    "Ce jeu a une version Linux : c'est elle qui est installée.": "This game has a Linux version: that is the one installed.",
+    "Version Windows : le jeu tournera avec Proton ou Wine. Tous les jeux ne marchent pas sous Linux.": "Windows version: the game will run with Proton or Wine. Not every game works on Linux.",
+    "Choisir le Proton ({})": "Choose Proton ({})",
+    "Jeux Windows sous Linux : versions de Proton": "Windows games on Linux: Proton versions",
+
+    // 1.2.2 : nouveautés
+    "Linux : jeux Steam, Proton, EA et Ubisoft (version de test)": "Linux: Steam games, Proton, EA and Ubisoft (test version)",
+    "Linux : installe tes jeux Steam depuis Omni, comme sous Windows : connexion par QR code ou mot de passe, choix du disque, « Via Omni » ou « Via Steam ».": "Linux: install your Steam games from Omni, just like on Windows: sign in with a QR code or your password, choose the disk, “With Omni” or “With Steam”.",
+    "Linux : quand un jeu Steam ou GOG existe en version Linux, c'est elle qu'Omni installe.": "Linux: when a Steam or GOG game has a Linux version, that is the one Omni installs.",
+    "Linux : choisis le Proton de tes jeux, à l'installation ou depuis leur fiche. Omni trouve ceux déjà installés et télécharge GE-Proton, Proton-CachyOS ou UMU-Proton.": "Linux: choose the Proton for your games, at install time or from their page. Omni finds the ones already installed and downloads GE-Proton, Proton-CachyOS or UMU-Proton.",
+    "Linux : EA app, Ubisoft Connect, Battle.net et Rockstar posés dans Faugus ou Lutris sont reconnus, avec leurs jeux. « Installer » ouvre le bon programme.": "Linux: EA app, Ubisoft Connect, Battle.net and Rockstar installed in Faugus or Lutris are recognised, with their games. “Install” opens the right program.",
+    "Linux : si ton système n'a pas « umu-launcher », Omni télécharge le sien depuis la page officielle du projet, avec vérification.": "Linux: if your system does not have “umu-launcher”, Omni downloads its own from the project's official page, with verification.",
+
+    // 1.2.3 : retours GLF-OS
+    "Linux : sur GLF-OS et NixOS, Omni trouve enfin ta bibliothèque Steam. « Installer » fonctionne, et les jeux GOG, Epic et Amazon vont dans ton dossier personnel.": "Linux: on GLF-OS and NixOS, Omni now finds your Steam library. “Install” works, and GOG, Epic and Amazon games go to your home folder.",
+    "Linux : le téléchargement d'UMU-Proton refonctionne. Page « Connexion » : les boutons ne recouvrent plus le nom de la plateforme.": "Linux: the UMU-Proton download works again. “Connections” page: the buttons no longer cover the platform name.",
+    "Patiente : je lis encore tes disques.": "Please wait: I am still reading your drives.",
+    "Installation impossible : aucune bibliothèque Steam trouvée sur tes disques.": "Cannot install: no Steam library found on your drives.",
+    "Installation impossible : aucun disque n'a assez de place.": "Cannot install: no drive has enough space.",
+
+    // 1.2.4 : lancement sous Linux
+    "« {} » est installé. Steam est ouvert : ferme-le complètement, puis lance le jeu pour qu'il le voie.": "“{}” is installed. Steam is open: close it completely, then launch the game so that Steam sees it.",
+
+    // 1.2.4 : nouveautés
+    "Linux : un jeu lancé depuis Omni est maintenant confié à ton bureau, hors de l'AppImage, comme un clic dans le menu. Omni reconnaît mieux qu'il tourne et te dit s'il faut rouvrir Steam.": "Linux: a game launched from Omni is now handed to your desktop, outside the AppImage, like a click in the menu. Omni detects better that it is running and tells you if Steam needs reopening.",
+    "Linux : sur GLF-OS et NixOS, Omni trouve ta bibliothèque Steam, le téléchargement d'UMU-Proton refonctionne et les boutons de la page « Connexion » ne recouvrent plus les noms.": "Linux: on GLF-OS and NixOS, Omni finds your Steam library, the UMU-Proton download works again and the buttons on the “Connections” page no longer cover the names.",
+
+    // 1.2.5 : Steam caché
+    "Quand tu cliques sur « Jouer » pour un jeu Steam, sa fenêtre ne s'affiche plus : Steam reste discret près de l'horloge. Il tourne quand même, le jeu en a besoin.": "When you click “Play” on a Steam game, its window no longer shows up: Steam stays discreetly next to the clock. It still runs, the game needs it.",
+    "Linux : un jeu lancé depuis Omni part hors de l'AppImage. Omni reconnaît mieux qu'il tourne, « Fermer le jeu » marche avec Proton, et il te dit s'il faut rouvrir Steam.": "Linux: a game launched from Omni starts outside the AppImage. Omni detects better that it is running, “Close the game” works with Proton, and it tells you if Steam needs reopening.",
+    "Linux : installe tes jeux Steam depuis Omni, comme sous Windows (QR code ou mot de passe, choix du disque). La version Linux est prise quand elle existe.": "Linux: install your Steam games from Omni, as on Windows (QR code or password, choice of drive). The Linux version is picked when it exists.",
+
+    // 1.2.6 : launchers manquants et Steam caché
+    "Pour tes jeux Steam.": "For your Steam games.",
+    "La version Flatpak de Steam est préparée par la communauté, pas par Valve.": "The Flatpak version of Steam is packaged by the community, not by Valve.",
+    "Pour Epic, GOG et Amazon.": "For Epic, GOG and Amazon.",
+    "Pour EA, Ubisoft, Battle.net, Rockstar et d'autres.": "For EA, Ubisoft, Battle.net, Rockstar and more.",
+    "Pour les launchers et jeux Windows avec Proton.": "For Windows launchers and games with Proton.",
+    "L'installation de {} n'a pas abouti (code {}). Tu peux l'installer depuis son site officiel.": "Installing {} did not finish (code {}). You can install it from its official website.",
+    "{} est installé. Redémarre ton PC pour terminer.": "{} is installed. Restart your PC to finish.",
+    "L'installation de {} est lancée. Appuie sur « Actualiser » dans un moment.": "Installing {} has started. Press “Refresh” in a moment.",
+    "Flatpak n'est pas installé sur ce système : ajoute-le avec le gestionnaire de logiciels, puis réessaie.": "Flatpak is not installed on this system: add it with your software manager, then try again.",
+    "L'installation de {} n'a pas abouti. Vérifie ta connexion Internet et la place libre, puis réessaie (détails dans journal.txt).": "Installing {} did not finish. Check your Internet connection and free space, then try again (details in journal.txt).",
+    "{} est installé. S'il manque dans le menu des applications, ferme puis rouvre ta session.": "{} is installed. If it is missing from the application menu, sign out and back in.",
+    "Ce launcher s'installe depuis sa page officielle.": "This launcher is installed from its official page.",
+    "Une installation est déjà en cours : attends qu'elle se termine.": "An installation is already running: wait for it to finish.",
+    "Recherche des launchers…": "Looking for launchers…",
+    "Launchers de jeux": "Game launchers",
+    "Installation…": "Installing…",
+    "Installation de {} en cours… cela peut prendre plusieurs minutes.": "Installing {}… this can take several minutes.",
+    "L'installation n'a pas pu démarrer.": "The installation could not start.",
+    "Ouvrir la page officielle": "Open the official page",
+    "✓ Installé (Flatpak)": "✓ Installed (Flatpak)",
+    "✓ Installé": "✓ Installed",
+    "Pas installé": "Not installed",
+    "Impossible de regarder les launchers : appuie sur « Actualiser ».": "Could not check the launchers: press “Refresh”.",
+    "Système détecté : {}": "Detected system: {}",
+    "Omni installe avec « winget », l'outil de Windows. En cliquant sur « Installer », tu acceptes les conditions de l'éditeur du launcher. Windows peut te demander une autorisation.": "Omni installs with “winget”, the Windows tool. By clicking “Install”, you accept the launcher publisher's terms. Windows may ask you for permission.",
+    "L'outil « winget » de Windows n'a pas été trouvé : le bouton ouvre la page officielle.": "The Windows “winget” tool was not found: the button opens the official page.",
+    "Installation avec Flatpak, pour ton compte seulement, sans mot de passe. En cliquant sur « Installer », tu acceptes les conditions de l'éditeur du launcher.": "Installed with Flatpak, for your account only, without a password. By clicking “Install”, you accept the launcher publisher's terms.",
+    "Flatpak n'a pas été trouvé sur ce système : le bouton ouvre la page officielle.": "Flatpak was not found on this system: the button opens the official page.",
+    "Tous les launchers de la liste sont installés.": "All the launchers in the list are installed.",
+    "Ouvrir Steam caché quand Omni Gaming démarre": "Open Steam hidden when Omni Gaming starts",
+    "Steam s'ouvre en arrière-plan, sans sa fenêtre : il est déjà prêt quand tu lances un jeu. Rien ne change s'il est déjà ouvert.": "Steam opens in the background, without its window: it is ready when you start a game. Nothing changes if it is already open.",
+    "Les launchers installés ou manquants": "Installed and missing launchers",
+    "Tes launchers de jeux": "Your game launchers",
+    "Voici les launchers déjà sur ton PC. S'il t'en manque un, tu peux l'installer ici. Rien ne s'installe sans ton clic.": "Here are the launchers already on your PC. If one is missing, you can install it here. Nothing is installed without your click.",
+
+    // 1.2.6 : nouveautés
+    "Launchers manquants, Steam caché et Linux (version de test)": "Missing launchers, hidden Steam and Linux (test version)",
+    "Nouveau : « Tes launchers » (écran de bienvenue et Options → Launchers). Omni regarde ton système et les launchers déjà là, et installe ceux qui manquent quand tu cliques.": "New: “Your launchers” (welcome screen and Options → Launchers). Omni looks at your system and the launchers already there, and installs the missing ones when you click.",
+    "Sous Windows, l'installation passe par « winget », l'outil de Windows. Sous Linux, par Flatpak : Steam, Heroic, Lutris et Faugus Launcher.": "On Windows, installation goes through “winget”, the Windows tool. On Linux, through Flatpak: Steam, Heroic, Lutris and Faugus Launcher.",
+    "Nouveau réglage « Ouvrir Steam caché quand Omni Gaming démarre » : Steam tourne sans sa fenêtre, prêt pour tes jeux. Il est désactivé au départ.": "New setting “Open Steam hidden when Omni Gaming starts”: Steam runs without its window, ready for your games. It is off at first.",
+    "Linux : un jeu lancé depuis Omni part hors de l'AppImage, « Fermer le jeu » marche avec Proton, et sur GLF-OS et NixOS Omni trouve ta bibliothèque Steam.": "Linux: a game started from Omni runs outside the AppImage, “Close the game” works with Proton, and on GLF-OS and NixOS Omni finds your Steam library.",
+    "Linux : installe tes jeux Steam depuis Omni (version Linux quand elle existe) et choisis leur Proton, avec GE-Proton, Proton-CachyOS ou UMU-Proton.": "Linux: install your Steam games from Omni (Linux version when there is one) and choose their Proton, with GE-Proton, Proton-CachyOS or UMU-Proton.",
+
+    // 1.2.7 : launchers nécessaires
+    "Important : pour lancer un jeu, il faut souvent son launcher.": "Important: to start a game, you often need its launcher.",
+    "Jeux Steam : Steam doit être installé.": "Steam games: Steam must be installed.",
+    "EA, Ubisoft, Battle.net et Rockstar : leur launcher doit être installé dans Faugus Launcher ou Lutris.": "EA, Ubisoft, Battle.net and Rockstar: their launcher must be installed in Faugus Launcher or Lutris.",
+    "Un jeu installé avec Heroic, Faugus ou Lutris a besoin de ce programme.": "A game installed with Heroic, Faugus or Lutris needs that program.",
+    "Steam, EA, Ubisoft, Battle.net, Rockstar et Xbox : le launcher doit être installé, sinon le jeu ne démarre pas.": "Steam, EA, Ubisoft, Battle.net, Rockstar and Xbox: the launcher must be installed, otherwise the game will not start.",
+    "Epic, GOG et Amazon : pas besoin de leur launcher pour un jeu téléchargé avec Omni (sauf les jeux qui demandent celui de leur éditeur).": "Epic, GOG and Amazon: no need for their launcher for a game downloaded with Omni (except games that require their publisher's launcher).",
+    "Les launchers nécessaires, c'est écrit (version de test)": "Required launchers, now spelled out (test version)",
+    "Important : pour lancer un jeu Steam, EA, Ubisoft, Battle.net, Rockstar ou Xbox, son launcher doit être installé. Les jeux Epic, GOG et Amazon téléchargés avec Omni s'en passent.": "Important: to start a Steam, EA, Ubisoft, Battle.net, Rockstar or Xbox game, its launcher must be installed. Epic, GOG and Amazon games downloaded with Omni do without it.",
+    "Nouveau : « Tes launchers » (écran de bienvenue et Options → Launchers). Omni installe ceux qui manquent quand tu cliques, avec « winget » sous Windows et Flatpak sous Linux.": "New: “Your launchers” (welcome screen and Options → Launchers). Omni installs the missing ones when you click, with “winget” on Windows and Flatpak on Linux.",
+
+    // 1.2.8 : lancement et installation
+    "Steam est ouvert et doit être fermé pour ce jeu : quitte Steam (icône près de l'horloge), puis relance l'installation.": "Steam is open and must be closed for this game: quit Steam (icon near the clock), then start the installation again.",
+    "Le lancement a échoué (détails dans journal.txt).": "The game could not start (details in journal.txt).",
+
+    // 1.2.8 : nouveautés
+    "Linux : nouveau lancement des jeux Epic, GOG et Amazon (version de test)": "Linux: Epic, GOG and Amazon games now start differently (test version)",
+    "Linux : les jeux Epic, GOG et Amazon téléchargés avec Omni partent maintenant hors de l'AppImage, comme Steam. C'est sans doute ce qui les empêchait de démarrer sous GLF-OS.": "Linux: Epic, GOG and Amazon games downloaded with Omni now start outside the AppImage, like Steam. This is probably what kept them from starting on GLF-OS.",
+    "Linux : le premier lancement peut prendre plusieurs minutes, le temps que Proton se prépare. Si le jeu ne démarre pas, attends deux minutes puis envoie journal.txt : les erreurs de Proton y sont, sans jeton ni nom de compte.": "Linux: the first start can take several minutes while Proton gets ready. If the game does not start, wait two minutes, then send journal.txt: Proton's errors are in it, without any token or account name.",
+    "Linux : quand un jeu Steam était refusé parce que Steam était ouvert, Omni télécharge maintenant sa version Linux. Sinon, il te dit de quitter Steam.": "Linux: when a Steam game was refused because Steam was open, Omni now downloads its Linux version. Otherwise, it tells you to quit Steam.",
+    "Steam discret : « Jouer » ne montre plus sa fenêtre, et un réglage permet de l'ouvrir caché quand Omni Gaming démarre (désactivé au départ).": "A discreet Steam: “Play” no longer shows its window, and a setting can open it hidden when Omni Gaming starts (off at first).",
+    "Linux : installe tes jeux Steam depuis Omni, choisis leur Proton, et retrouve EA app, Ubisoft Connect, Battle.net et Rockstar posés dans Faugus ou Lutris.": "Linux: install your Steam games from Omni, choose their Proton, and find EA app, Ubisoft Connect, Battle.net and Rockstar installed in Faugus or Lutris.",
+
+    // 1.2.9 : lancement sous Linux
+    "« {} » n'a pas été installé par Omni Gaming, et ni Heroic, ni Lutris, ni Faugus ne le connaissent pour l'instant. S'il est en cours de téléchargement, attends la fin ; sinon lance-le depuis le programme qui l'a installé.": "“{}” was not installed by Omni Gaming, and neither Heroic, Lutris nor Faugus knows it for now. If it is still downloading, wait for it to finish; otherwise start it from the program that installed it.",
+
+    // 1.2.9 : nouveautés
+    "Linux : lancement des jeux Epic, GOG et Amazon revu (version de test)": "Linux: starting Epic, GOG and Amazon games reworked (test version)",
+    "Linux : les jeux Epic, GOG et Amazon doivent maintenant partir hors de l'AppImage, même quand « umu-run » a été téléchargé par Omni. Il passe alors par « steam-run », l'outil de Steam.": "Linux: Epic, GOG and Amazon games should now start outside the AppImage, even when “umu-run” was downloaded by Omni. It then goes through “steam-run”, Steam's own tool.",
+    "Linux : si un jeu ne démarre pas, clique une seule fois sur « Jouer », attends 3 minutes, puis envoie journal.txt. Les erreurs y sont recopiées dans tous les cas, sans jeton ni nom de compte.": "Linux: if a game does not start, click “Play” only once, wait 3 minutes, then send journal.txt. The errors are copied into it in every case, without any token or account name.",
+    "Linux : un jeu installé avec Heroic, Lutris ou Faugus se lance par lui. Omni n'ouvre plus de lien prévu pour Windows (la fenêtre « Sélectionnez une application »).": "Linux: a game installed with Heroic, Lutris or Faugus is started by it. Omni no longer opens a link made for Windows (the “Select an application” window).",
+    "Amazon : quand le dossier d'un jeu a disparu, Omni efface sa vieille trace et le télécharge vraiment, au lieu de l'annoncer déjà à jour.": "Amazon: when a game's folder has disappeared, Omni erases its old record and really downloads it, instead of announcing it is already up to date.",
+
+    // 1.2.10 : Flatpak
+    "404 : aucune version publiée": "404: no published version",
+    "GitHub ne répond pas (code {})": "GitHub is not responding (code {})",
+    "aucune version à télécharger": "no version to download",
+    "empreinte de vérification absente : mise à jour refusée par sécurité": "verification checksum missing: update refused for safety",
+    "téléchargement impossible (code {})": "download failed (code {})",
+    "fichier beaucoup trop gros": "file far too large",
+    "l'empreinte du fichier ne correspond pas : fichier rejeté": "file checksum does not match: file rejected",
+    "La désinstallation n'a pas pu être lancée. Désinstalle Omni depuis le magasin d'applications de ton système.": "The uninstall could not be started. Uninstall Omni from your system's app store.",
+
+    // 1.2.10 : nouveautés
+    "Linux : version Flatpak et jeux plus fiables (version de test)": "Linux: Flatpak version and more reliable games (test version)",
+    "Linux : Omni existe aussi en Flatpak, en plus de l'AppImage. Il voit tes disques, lance Steam et tes jeux sur ton PC, et se met à jour tout seul. Il reprend la bibliothèque de l'AppImage, et en principe tes connexions.": "Linux: Omni now also exists as a Flatpak, alongside the AppImage. It sees your drives, starts Steam and your games on your PC, and updates itself. It takes over the AppImage's library and, in principle, your sign-ins.",
+    "Linux : la nouvelle AppImage n'a plus besoin de « FUSE 2 », absent de CachyOS et des Fedora récentes. Elle doit s'ouvrir sans rien installer.": "Linux: the new AppImage no longer needs “FUSE 2”, which CachyOS and recent Fedora versions lack. It should open without installing anything.",
+    "Linux : les jeux GOG démarrent dans le dossier prévu par GOG, comme sous Windows. Certains jeux en ont besoin pour s'ouvrir.": "Linux: GOG games start in the folder GOG asks for, as on Windows. Some games need it to open.",
+    "Linux : sur Bazzite et CachyOS, les jeux Epic, GOG et Amazon n'ont plus besoin de « steam-run » quand « umu-run » vient d'Omni.": "Linux: on Bazzite and CachyOS, Epic, GOG and Amazon games no longer need “steam-run” when “umu-run” comes from Omni.",
+    "Si un jeu ne démarre pas : clique une seule fois sur « Jouer », attends 3 minutes, puis envoie journal.txt. Il ne contient ni jeton ni nom de compte.": "If a game does not start: click “Play” only once, wait 3 minutes, then send journal.txt. It contains no token and no account name.",
+
+    // 1.2.11 : Flatpak
+    "Linux, Flatpak : l'interrupteur « Raccourci dans le menu » est retiré des Options. Il ne servait à rien : le Flatpak crée déjà son raccourci.": "Linux, Flatpak: the “Menu shortcut” switch has been removed from Options. It did nothing: the Flatpak already creates its own shortcut.",
+
+    // 1.2.12
+    "« {} » : premier lancement, le moteur des jeux se télécharge. Ça peut prendre quelques minutes.": "“{}”: first launch, the game engine is downloading. It may take a few minutes.",
+    "« {} » n'a pas démarré : le moteur des jeux n'a pas pu être téléchargé. Réessaie dans un moment.": "“{}” did not start: the game engine could not be downloaded. Try again in a moment.",
+    "« {} » est installé. Steam était ouvert : Omni le redémarrera au premier « Jouer » pour qu'il voie le jeu.": "“{}” is installed. Steam was open: Omni will restart it on the first “Play” so that it sees the game.",
+    "Un jeu Steam est encore ouvert : ferme-le, puis reclique sur « Jouer » pour que Steam redémarre.": "A Steam game is still running: close it, then click “Play” again so that Steam can restart.",
+    "Steam n'a pas pu être fermé par Omni : ferme-le complètement, puis reclique sur « Jouer ».": "Omni could not close Steam: close it completely, then click “Play” again.",
+
+    // 1.2.12 nouveautés
+    "Linux : les jeux Epic, GOG et Amazon qui ne démarraient pas sont corrigés (outil « umu » mis à jour). Au premier lancement, le moteur des jeux se télécharge : attends quelques minutes.": "Linux: Epic, GOG and Amazon games that did not start are fixed (“umu” tool updated). On the first launch the game engine downloads: wait a few minutes.",
+    "Amazon : « Installer » depuis Omni télécharge vraiment le jeu. Avant, il pouvait s'afficher « installé » alors que rien n'était arrivé.": "Amazon: “Install” from Omni now really downloads the game. Before, it could show as “installed” although nothing had arrived.",
+    "Linux : quand Steam était ouvert pendant une installation, Omni le redémarre au premier « Jouer » pour qu'il voie le jeu, sauf si un autre jeu Steam tourne.": "Linux: when Steam was open during an installation, Omni restarts it on the first “Play” so that it sees the game, unless another Steam game is running.",
+
+    // 1.2.12 Steam
+    "Steam redémarre pour voir ton jeu : ça prend quelques secondes.": "Steam is restarting so that it sees your game: it takes a few seconds.",
+
+    // 1.2.13
+    "« {} » : préparation du jeu, une seule fois. Ça peut prendre quelques minutes.": "“{}”: preparing the game, only once. This can take a few minutes.",
+    "« {} » : Omni reprend la copie trouvée sur ton disque (vérification des fichiers)…": "“{}”: Omni is taking over the copy found on your disk (checking the files)…",
+    "La copie de « {} » trouvée sur ton disque est incomplète : Omni l'affiche de nouveau « à installer ».": "The copy of “{}” found on your disk is incomplete: Omni shows it as “to install” again.",
+    "« {} » est déjà en train de démarrer.": "“{}” is already starting.",
+    "Nouveau message": "New message",
+    "Une mise à jour du système attend un redémarrage.": "A system update is waiting for a restart.",
+    "Mises à jour du système disponibles : {}.": "System updates available: {}.",
+    "Mises à jour du système disponibles : {n}.": "System updates available: {n}.",
+    "Mise à jour du système": "System update",
+    "Redémarrer et revenir en mode console": "Restart and come back in console mode",
+    "Sur batterie : économie d'énergie activée.": "On battery: energy saver on.",
+    "Lancement de « {title} »…": "Starting “{title}”…",
+    "Animations, particules et synchronisations répétées coupées. « Automatique » : dès que le PC portable est débranché.": "Turns off animations, particles and repeated syncs. “Automatic”: as soon as the laptop is unplugged.",
+    "Journal effacé. S'il était ouvert dans un éditeur, ferme-le puis rouvre-le.": "Log cleared. If it was open in an editor, close it and open it again.",
+    "Réglages ▴": "Settings ▴",
+    "Réglages ▾": "Settings ▾",
+    "Dans Social, ouvre « Réglages » en haut de la page : « Pop-up des messages » et « Aperçu du texte ». Active aussi « Rester ouvert » : la page est alors chargée dès le démarrage d'Omni. Sans cela, ouvre-la une fois après avoir lancé Omni. Dans Discord, Element et le chat Steam, active aussi les notifications de bureau dans leurs réglages.": "In Social, open “Settings” at the top of the page: “Message pop-up” and “Text preview”. Also turn on “Keep open”: the page is then loaded as soon as Omni starts. Without it, open it once after starting Omni. In Discord, Element and Steam chat, also turn on desktop notifications in their own settings.",
+    "Options > Général > « Économie d'énergie » : animations, particules et synchronisations répétées coupées. « Automatique » : dès que le PC portable est débranché.": "Options > General > “Energy saver”: animations, particles and repeated syncing turned off. “Automatic”: as soon as the laptop is unplugged.",
+
+    // 1.2.13 nouveautés
+    "Un clic sur « Jouer » ne lance plus le jeu deux fois. Un jeu GOG désinstallé puis réinstallé se télécharge vraiment, et Omni reprend tout seul une copie trouvée sur ton disque.": "One click on “Play” no longer starts the game twice. A GOG game uninstalled then installed again really downloads, and Omni takes over on its own a copy found on your disk.",
+    "Les jeux offerts d'une seule journée sur Epic (période des fêtes) sont maintenant annoncés.": "One-day free games on Epic (holiday period) are now announced.",
+
+    // 1.2.14
+    "Réglages": "Settings",
+    "Linux : jeux plus fiables, menu « Réglages » et messages (version de test)": "Linux: more reliable games, “Settings” menu and messages (test version)",
+    "Linux : le message « D3D Error » de 20XX et d'autres jeux Epic, GOG et Amazon est corrigé. Omni ajoute au jeu les fichiers officiels de Microsoft : le premier lancement prend quelques minutes (environ 100 Mo à télécharger).": "Linux: the “D3D Error” message of 20XX and other Epic, GOG and Amazon games is fixed. Omni adds Microsoft's official files to the game: the first launch takes a few minutes (about 100 MB to download).",
+    "Social et Discord : « Réglages » ouvre maintenant un menu déroulant par-dessus la page, comme les filtres de la bibliothèque.": "Social and Discord: “Settings” now opens a drop-down menu over the page, like the library filters.",
+    "Linux : « Mises à jour et PC » indique, à côté du numéro de version, si tu utilises le Flatpak ou l'AppImage.": "Linux: “Updates and PC” shows, next to the version number, whether you are using the Flatpak or the AppImage.",
+    "Messages : Omni lit aussi le compteur des pages Discord, Element et Chat Steam, et charge au démarrage celles que tu as déjà ouvertes.": "Messages: Omni also reads the counter of the Discord, Element and Steam chat pages, and loads at startup the ones you have already opened.",
+    "Économie d'énergie « Automatique » dès que ton PC portable est débranché. En mode console, Omni t'avertit quand une mise à jour du système attend un redémarrage.": "“Automatic” energy saver as soon as your laptop is unplugged. In console mode, Omni warns you when a system update is waiting for a restart.",
+
+    // 1.2.15
+    "Steam n'a pas répondu : erreur {}": "Steam did not respond: error {}",
+    "Steam ne donne pas les succès pour l'instant": "Steam is not giving achievements right now",
+    ", {} échec(s)": ", {} failure(s)",
+    ", {} sans succès à lire (nouvel essai dans 7 jours)": ", {} with no achievements to read (trying again in 7 days)",
+
+    // 1.2.15 nouveautés
+    "Jeux fermés reconnus plus vite, succès Steam débloqués (version de test)": "Closed games spotted sooner, Steam achievements unstuck (test version)",
+    "Un jeu que tu fermes est reconnu plus vite : Omni vérifie dès que tu reviens sur sa fenêtre, et plus souvent sous Linux.": "A game you close is spotted sooner: Omni checks as soon as you come back to its window, and more often on Linux.",
+    "Succès Steam : la lecture ne reste plus bloquée sur les mêmes jeux. Les jeux sans succès à lire sont mis de côté une semaine et les autres sont lus.": "Steam achievements: reading no longer gets stuck on the same games. Games with no achievements to read are set aside for a week and the others are read.",
+    "Succès Steam : un jeu n'est plus annoncé « changé » à chaque synchronisation alors que rien n'a bougé.": "Steam achievements: a game is no longer reported as “changed” at every sync when nothing has moved.",
+    "Journal : moins de fausses alertes, et la Steam Famille compte bien les autres membres.": "Log: fewer false alarms, and Steam Family now counts the other members correctly.",
+
+    // 1.2.16 : journal des messages
+    "titre de la page": "page title",
+    "notification de la page": "page notification",
+    "rien à ajouter, la page est affichée": "nothing to add, the page is on screen",
+    "petite fenêtre dans Omni": "small window inside Omni",
+    "notification du système impossible": "system notification not possible",
+    "notification du système": "system notification",
+
+    // 1.2.16 : retour devant sous KDE
+    "Fenêtre : KDE a mis Omni Gaming devant.": "Window: KDE brought Omni Gaming to the front.",
+    "Fenêtre : KDE n'a pas mis Omni Gaming devant : clique sur son icône dans la barre des tâches.": "Window: KDE did not bring Omni Gaming to the front: click its icon in the taskbar.",
+    "KWin n'a pas pris le script": "KWin did not take the script",
+    "KWin n'a pas lancé le script": "KWin did not run the script",
+
+    // 1.2.16 : nouveautés
+    "Alertes de messages réparées et retour devant sous KDE (version de test)": "Message alerts fixed, and back to the front on KDE (test version)",
+    "Messages : Discord, Element et le chat Steam te préviennent à nouveau quand tu n'es pas sur leur page. La page cachée croyait que tu la regardais, sous Windows comme sous Linux.": "Messages: Discord, Element and Steam chat alert you again when you are not on their page. The hidden page thought you were looking at it, on Windows as well as on Linux.",
+    "Linux avec KDE : quand tu quittes un jeu, Omni revient devant au lieu de seulement faire clignoter son icône dans la barre des tâches.": "Linux with KDE: when you quit a game, Omni comes back to the front instead of only flashing its icon in the taskbar.",
+    "Pour vérifier : le journal dit quand un message est signalé et ce qu'Omni en fait, sans jamais noter l'expéditeur ni le texte.": "To check: the log says when a message is reported and what Omni does with it, without ever noting the sender or the text.",
+    "« Rester ouvert » reste activé avec « Pop-up des messages » : sans lui, la page se fermerait après 10 minutes et plus rien n'arriverait.": "“Keep open” stays on with “Message pop-up”: without it the page would close after 10 minutes and nothing would arrive.",
+
+    // 1.2.16 : place du pop-up
+    "Le pop-up d'un message s'affiche au même endroit que les téléchargements : en bas à droite au bureau, en haut à droite en mode console.": "A message pop-up shows in the same place as downloads: bottom right on the desktop, top right in console mode.",
+
+    // 1.2.17
+    "Pour voir le texte : dans la page Discord d'Omni, réglages de Discord › Notifications, active les notifications de bureau.": "To see the text: in Omni's Discord page, Discord settings › Notifications, turn on desktop notifications.",
+    "La carte graphique n'a pas pu être lue.": "The graphics card could not be read.",
+    "noyau ": "kernel ",
+    "Lance d'abord « {} » une fois sur ce PC, ferme-le, puis recommence la restauration.": "First start “{}” once on this PC, close it, then restore again.",
+    " Lance le jeu une fois sur ce PC, ferme-le, puis recommence la restauration.": " Start the game once on this PC, close it, then restore again.",
+    "Sauvegardes des jeux sous Linux et page Système complète (version de test)": "Game saves on Linux and a complete System page (test version)",
+    "Linux : les sauvegardes de tes jeux Windows (lancés avec Proton ou Wine) sont maintenant trouvées, copiées et remises au bon endroit.": "Linux: the saves of your Windows games (started with Proton or Wine) are now found, copied and put back in the right place.",
+    "Une copie faite sous Windows se remet aussi sous Linux : lance d'abord le jeu une fois, ferme-le, puis clique sur « Restaurer ».": "A copy made on Windows can also be restored on Linux: start the game once first, close it, then click “Restore”.",
+    "Linux : la page « Système » montre ta distribution, ton PC, ta carte graphique et tes disques.": "Linux: the “System” page shows your distribution, your PC, your graphics card and your disks.",
+    "Messages : si Discord affiche seulement « Nouveau message », un conseil t'explique comment avoir le texte.": "Messages: if Discord only shows “New message”, a tip explains how to get the text.",
+    "Linux : « Ajouter un jeu » ne propose plus de fichiers qui ne se lancent pas, et les jeux d'itch.io en Flatpak sont trouvés.": "Linux: “Add a game” no longer offers files that cannot run, and itch.io games installed as a Flatpak are found.",
+
+    // 1.2.17 (phrases entières)
+    "Omni se ferme puis le programme est retiré, sans autre question. Cela peut prendre une minute : Omni reste visible dans le menu jusqu'à la fin. Tes données sont gardées ; les raccourcis de jeux créés par Omni sont retirés.": "Omni closes and the program is removed, with no further question. This can take a minute: Omni stays visible in the menu until it is done. Your data is kept; the game shortcuts created by Omni are removed.",
+    "{} pixels réels · {} pixels pour le système (échelle du système {} %)": "{} real pixels · {} pixels for the system (system scale {}%)",
+
+    // 1.3.0 : Aide
+    "Omni Gaming réunit tes jeux (Steam, Epic, GOG, Amazon, EA, Ubisoft, Battle.net, Xbox, Rockstar…) dans une seule bibliothèque. Il ne remplace pas tes launchers : pour installer un jeu, il ouvre le launcher concerné ou télécharge lui-même certains jeux ; pour mettre à jour, il ouvre le launcher ; pour lancer un jeu, il le démarre directement.": "Omni Gaming brings your games (Steam, Epic, GOG, Amazon, EA, Ubisoft, Battle.net, Xbox, Rockstar…) together in one library. It does not replace your launchers: to install a game, it opens the launcher or downloads some games itself; to update, it opens the launcher; to play, it starts the game directly.",
+    "Omni télécharge lui-même les jeux Epic, GOG, Amazon et Steam : la version Linux quand elle existe (Steam, GOG), sinon la version Windows, lancée avec Proton. Tu choisis la version de Proton à l'installation, sur la fiche du jeu (« Proton ») ou dans Options > Proton. EA, Ubisoft, Battle.net et Rockstar passent par leur launcher, installé avec Faugus Launcher ou Lutris.": "Omni downloads Epic, GOG, Amazon and Steam games itself: the Linux version when there is one (Steam, GOG), otherwise the Windows version, run with Proton. You pick the Proton version when installing, on the game page (“Proton”) or in Options > Proton. EA, Ubisoft, Battle.net and Rockstar go through their launcher, installed with Faugus Launcher or Lutris.",
+    "Options > Launchers montre les launchers déjà sur ton PC et propose d'installer ceux qui manquent, seulement quand tu cliques. Pour jouer, il faut souvent le launcher du jeu : Steam, EA, Ubisoft, Battle.net, Rockstar ou Xbox. Les jeux Epic, GOG et Amazon téléchargés par Omni s'en passent, sauf ceux qui demandent le launcher de leur éditeur.": "Options > Launchers shows the launchers already on your PC and offers to install the missing ones, only when you click. To play, you often need the game's launcher: Steam, EA, Ubisoft, Battle.net, Rockstar or Xbox. Epic, GOG and Amazon games downloaded by Omni do without it, except those that require their publisher's launcher.",
+    "Steam sans sa fenêtre": "Steam without its window",
+    "Quand tu lances un jeu Steam et que Steam est fermé, il démarre sans ouvrir sa fenêtre. Tu peux aussi le faire démarrer caché avec Omni : Options > Launchers > « Ouvrir Steam caché quand Omni Gaming démarre ».": "When you start a Steam game and Steam is closed, it starts without opening its window. You can also have it start hidden with Omni: Options > Launchers > “Open Steam hidden when Omni Gaming starts”.",
+    "Mises à jour de ton système": "Updates of your system",
+    "Omni regarde seulement, sans rien installer, si une mise à jour de Windows ou de Linux attend. En mode console, si un redémarrage est attendu, une fenêtre propose « Plus tard » ou « Redémarrer et revenir en mode console ».": "Omni only checks, without installing anything, whether a Windows or Linux update is waiting. In console mode, if a restart is expected, a window offers “Later” or “Restart and come back in console mode”.",
+    "Vers Internet : les launchers et boutiques que tu ouvres ou connectes (tes jeux, les téléchargements), la boutique Steam (images, descriptions, actualités, prix de ta liste de souhaits ; ton identifiant Steam si tu importes ta liste), la boutique Epic (jeux offerts), ProtonDB (numéro Steam du jeu, sur sa fiche), l'API Steam avec ta clé (onglet « Amis »), GitHub et npm (mises à jour d'Omni, de ses outils et d'Electron). Seulement si tu les demandes : un Proton (GitHub) ou un launcher (winget sous Windows, Flathub sous Linux).": "To the Internet: the launchers and stores you open or connect (your games, downloads), the Steam store (images, descriptions, news, prices for your wishlist; your Steam ID if you import your list), the Epic store (free games), ProtonDB (the game's Steam number, on its page), the Steam API with your key (“Friends” tab), GitHub and npm (updates for Omni, its tools and Electron). Only if you ask for them: a Proton (GitHub) or a launcher (winget on Windows, Flathub on Linux).",
+    "Omni télécharge le jeu dans « Omni Games » (dossier personnel, ou le disque choisi). La version Windows se lance avec Proton : s'il n'y en a aucun sur ton PC, Options > Proton permet d'en télécharger un. Chaque jeu a son dossier dans « Omni Games/Prefixes » : il contient souvent tes sauvegardes, il n'est pas supprimé avec le jeu. Le premier lancement peut prendre plusieurs minutes. Tous les jeux ne marchent pas sous Linux (certains anti-triche, par exemple).": "Omni downloads the game into “Omni Games” (home folder, or the disk you choose). The Windows version runs with Proton: if there is none on your PC, Options > Proton lets you download one. Each game has its folder in “Omni Games/Prefixes”: it often holds your saves and is not deleted with the game. The first start can take a few minutes. Not every game works on Linux (some anti-cheat games, for example).",
+    "Sous Linux, Flatpak ou AppImage ?": "On Linux, Flatpak or AppImage?",
+    "Les deux font la même chose : le Flatpak s'installe (fichier .flatpak), l'AppImage se lance après l'avoir rendue exécutable. N'ouvre pas les deux en même temps. Celle que tu utilises est écrite à côté du numéro de version (Options > Mises à jour et PC). La mise à jour et la désinstallation se font depuis Omni.": "Both do the same thing: the Flatpak gets installed (.flatpak file), the AppImage runs once made executable. Don't open both at the same time. The one you use is written next to the version number (Options > Updates and PC). Updating and uninstalling are done from Omni.",
+    "Les sauvegardes de jeux marchent-elles sous Linux ?": "Do game saves work on Linux?",
+    "Oui, aussi pour les jeux Windows lancés avec Proton ou Wine. Après une réinstallation ou un changement de PC (même depuis Windows), lance d'abord le jeu une fois, ferme-le, puis clique sur « Restaurer ».": "Yes, also for Windows games run with Proton or Wine. After reinstalling or changing PC (even from Windows), start the game once, close it, then click “Restore”.",
+    "Dans Social, ouvre « Réglages » en haut de la page : « Pop-up des messages » et « Aperçu du texte ». Active aussi « Rester ouvert » : la page est alors chargée dès le démarrage d'Omni. Sans cela, ouvre-la une fois après avoir lancé Omni. Dans Discord, Element et le chat Steam, active aussi les notifications de bureau dans leurs réglages. Le pop-up s'affiche en bas à droite au bureau, en haut à droite en mode console.": "In Social, open “Settings” at the top of the page: “Message pop-up” and “Text preview”. Also turn on “Keep open”: the page is then loaded as soon as Omni starts. Without it, open it once after starting Omni. In Discord, Element and Steam chat, also turn on desktop notifications in their settings. The pop-up appears at the bottom right on desktop, at the top right in console mode.",
+    "Omni télécharge lui-même les jeux Epic, GOG, Amazon et Steam : la version Linux quand elle existe (Steam, GOG), sinon la version Windows, lancée avec Proton. Tu choisis la version de Proton à l'installation, sur la fiche du jeu (« Proton ») ou dans Options > Outils. EA, Ubisoft, Battle.net et Rockstar passent par leur launcher, installé avec Faugus Launcher ou Lutris.": "Omni downloads Epic, GOG, Amazon and Steam games itself: the Linux version when there is one (Steam, GOG), otherwise the Windows version, run with Proton. You pick the Proton version when installing, on the game page (“Proton”) or in Options > Tools. EA, Ubisoft, Battle.net and Rockstar go through their launcher, installed with Faugus Launcher or Lutris.",
+    "Options > Compte montre les launchers déjà sur ton PC et propose d'installer ceux qui manquent, seulement quand tu cliques. Pour jouer, il faut souvent le launcher du jeu : Steam, EA, Ubisoft, Battle.net, Rockstar ou Xbox. Les jeux Epic, GOG et Amazon téléchargés par Omni s'en passent, sauf ceux qui demandent le launcher de leur éditeur.": "Options > Account shows the launchers already on your PC and offers to install the missing ones, only when you click. To play, you often need the game's launcher: Steam, EA, Ubisoft, Battle.net, Rockstar or Xbox. Epic, GOG and Amazon games downloaded by Omni do without it, except those that require their publisher's launcher.",
+    "Quand tu lances un jeu Steam et que Steam est fermé, il démarre sans ouvrir sa fenêtre. Tu peux aussi le faire démarrer caché avec Omni : Options > Compte > « Ouvrir Steam caché quand Omni Gaming démarre ».": "When you start a Steam game and Steam is closed, it starts without opening its window. You can also have it start hidden with Omni: Options > Account > “Open Steam hidden when Omni Gaming starts”.",
+    "Omni télécharge le jeu dans « Omni Games » (dossier personnel, ou le disque choisi). La version Windows se lance avec Proton : s'il n'y en a aucun sur ton PC, Options > Outils permet d'en télécharger un. Chaque jeu a son dossier dans « Omni Games/Prefixes » : il contient souvent tes sauvegardes, il n'est pas supprimé avec le jeu. Le premier lancement peut prendre plusieurs minutes. Tous les jeux ne marchent pas sous Linux (certains anti-triche, par exemple).": "Omni downloads the game into “Omni Games” (home folder, or the disk you choose). The Windows version runs with Proton: if there is none on your PC, Options > Tools lets you download one. Each game has its folder in “Omni Games/Prefixes”: it often holds your saves and is not deleted with the game. The first start can take a few minutes. Not every game works on Linux (some anti-cheat games, for example).",
+    "Les deux font la même chose : le Flatpak s'installe (fichier .flatpak), l'AppImage se lance après l'avoir rendue exécutable. N'ouvre pas les deux en même temps. Celle que tu utilises est écrite à côté du numéro de version (Options > Outils). La mise à jour et la désinstallation se font depuis Omni.": "Both do the same thing: the Flatpak gets installed (.flatpak file), the AppImage runs once made executable. Don't open both at the same time. The one you use is written next to the version number (Options > Tools). Updating and uninstalling are done from Omni.",
+    "Dans Social, regarde en haut de la page : « Pop-up des messages » et « Aperçu du texte ». Active aussi « Rester ouvert » : la page est alors chargée dès le démarrage d'Omni. Sans cela, ouvre-la une fois après avoir lancé Omni. Dans Discord, Element et le chat Steam, active aussi les notifications de bureau dans leurs réglages. Le pop-up s'affiche en bas à droite au bureau, en haut à droite en mode console.": "In Social, look at the top of the page: “Message pop-up” and “Text preview”. Also turn on “Keep open”: the page is then loaded as soon as Omni starts. Without it, open it once after starting Omni. In Discord, Element and Steam chat, also turn on desktop notifications in their settings. The pop-up appears at the bottom right on desktop, at the top right in console mode.",
+
+    // 1.3.0 : Nouveautés
+    "Omni Gaming 1.3 : Linux comme Windows, messages et launchers": "Omni Gaming 1.3: Linux like Windows, messages and launchers",
+    "Messages : quand un message Discord, Element ou Chat Steam arrive, le pop-up apparaît de nouveau, au même endroit que les téléchargements.": "Messages: when a Discord, Element or Steam chat message arrives, the pop-up shows again, in the same place as downloads.",
+    "Omni montre les launchers déjà sur ton PC et installe ceux qui manquent, seulement quand tu cliques (Options > Launchers).": "Omni shows the launchers already on your PC and installs the missing ones, only when you click (Options > Launchers).",
+    "Jouer à un jeu Steam ne montre plus la fenêtre de Steam, et l'Aide explique les nouveautés.": "Playing a Steam game no longer shows the Steam window, and Help explains the new features.",
+    "Linux : un Flatpak en plus de l'AppImage, et les jeux Steam, Epic, GOG et Amazon s'installent depuis Omni, avec le Proton de ton choix.": "Linux: a Flatpak besides the AppImage, and Steam, Epic, GOG and Amazon games install from Omni, with the Proton you choose.",
+    "Linux : les sauvegardes de tes jeux Windows sont trouvées et remises au bon endroit, et EA, Ubisoft, Battle.net et Rockstar passent par Faugus ou Lutris.": "Linux: saves of your Windows games are found and put back in the right place, and EA, Ubisoft, Battle.net and Rockstar go through Faugus or Lutris.",
+    "Corrections : succès Steam, jeux Amazon, fin de partie mieux reconnue, mise à jour du système signalée, et beaucoup de lancements sous Linux.": "Fixes: Steam achievements, Amazon games, end of game recognised better, system updates reported, and many game launches on Linux.",
+
+    // 1.3.0 : Aide (installer sous Linux)
+    "Installer un jeu sous Linux, ça marche comment ?": "How does installing a game work on Linux?",
+    "Sous Windows, selon le jeu, Omni le télécharge lui-même (tu choisis le disque) ou passe par son launcher ou par Heroic. Quand plusieurs façons sont possibles, une fenêtre te laisse choisir : « Directement dans Omni », « Via Heroic », « Via Steam », « Via Epic Games Launcher » ou « Via Aurelia ». Avec Heroic, Omni l'ouvre et copie le nom du jeu : colle-le dans sa recherche (Ctrl + V), ouvre le jeu et clique sur « Installer ». Quand le launcher s'ouvre, une petite fenêtre rappelle d'abord la place disponible (Options > Système > « Rappeler l'espace disponible avant d'installer un jeu »). Sous Linux, c'est expliqué juste en dessous. Une fois le jeu installé, Omni le remarque tout seul, sans synchroniser.": "On Windows, depending on the game, Omni downloads it itself (you choose the disk) or goes through its launcher or through Heroic. When several ways are possible, a window lets you choose: “Directly in Omni”, “Via Heroic”, “Via Steam”, “With Epic Games Launcher” or “Via Aurelia”. With Heroic, Omni opens it and copies the game name: paste it in its search (Ctrl + V), open the game and click “Install”. When the launcher opens, a small window first reminds you of the free space (Options > System > “Remind me of the available space before installing a game”). On Linux, it is explained just below. Once the game is installed, Omni notices it by itself, without syncing.",
+    "Sous Windows, selon le jeu, Omni le télécharge lui-même (tu choisis le disque) ou passe par son launcher ou par Heroic. Quand plusieurs façons sont possibles, une fenêtre te laisse choisir : « Directement dans Omni », « Via Heroic », « Via Steam », « Via Epic Games Launcher » ou « Via Aurelia ». Avec Heroic, Omni l'ouvre et copie le nom du jeu : colle-le dans sa recherche (Ctrl + V), ouvre le jeu et clique sur « Installer ». Quand le launcher s'ouvre, une petite fenêtre rappelle d'abord la place disponible (Options > Mises à jour et PC > « Rappeler l'espace disponible avant d'installer un jeu »). Sous Linux, c'est expliqué juste en dessous. Une fois le jeu installé, Omni le remarque tout seul, sans synchroniser.": "On Windows, depending on the game, Omni downloads it itself (you choose the disk) or goes through its launcher or through Heroic. When several ways are possible, a window lets you choose: “Directly in Omni”, “Via Heroic”, “Via Steam”, “With Epic Games Launcher” or “Via Aurelia”. With Heroic, Omni opens it and copies the game name: paste it in its search (Ctrl + V), open the game and click “Install”. When the launcher opens, a small window first reminds you of the free space (Options > Updates and PC > “Remind me of the available space before installing a game”). On Linux, it is explained just below. Once the game is installed, Omni notices it by itself, without syncing.",
   };
 });

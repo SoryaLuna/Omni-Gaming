@@ -45,8 +45,8 @@ function onceEntry(o, mode) {
   const env = o.env || {};
   const xdg = env.XDG_CONFIG_HOME && path.isAbsolute(env.XDG_CONFIG_HOME) ? env.XDG_CONFIG_HOME : (home ? path.join(home, '.config') : '');
   if (!xdg) return null;
-  const parts = o.appImage ? [o.appImage] : (o.isPackaged && o.execPath ? [o.execPath] : (o.execPath && o.appPath ? [o.execPath, o.appPath] : null));
-  if (!parts || !parts.every(p => path.isAbsolute(String(p)))) return null;
+  const parts = o.command || (o.appImage ? [o.appImage] : (o.isPackaged && o.execPath ? [o.execPath] : (o.execPath && o.appPath ? [o.execPath, o.appPath] : null)));
+  if (!parts || (!o.command && !parts.every(p => path.isAbsolute(String(p))))) return null;   // « command » : Flatpak
   let exec;
   try { exec = parts.concat([flagFor(mode)]).map(quoteArg).join(' '); } catch (e) { return null; }
   const dir = path.join(xdg, 'autostart');

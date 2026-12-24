@@ -294,6 +294,8 @@ function launchCommand(src, mode) {
   }
   // 0.40.3 : un fichier choisi à la main pour un jeu marqué « installé à la main » est lancé tel quel (le lien du launcher ne le connaît pas forcément).
   if (src.installedManual && src.installed && src.exe) return { type: 'exe', exe: src.exe, args: splitArgs(src.args) };
+  // 1.2.13 (Linux) : jeu GOG repris sur le disque : lancé par le fichier que sa fiche désigne (le lien GOG Galaxy n'existe pas ici).
+  if (src.adopted && src.installed && src.exe) return { type: 'exe', exe: src.exe, args: splitArgs(src.args) };
   // Jeu Epic installé par Omni Gaming (via Legendary) : le launcher Epic ne le connaît pas, même si le jeu
   // garde son lien de lancement du launcher (la synchronisation l'enregistre pour tous les jeux possédés).
   if (src.launcher === 'Epic' && src.legendaryApp && src.installed) return { type: 'legendary', app: src.legendaryApp };

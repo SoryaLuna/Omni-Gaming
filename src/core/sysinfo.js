@@ -1,10 +1,11 @@
 'use strict';
 // Configuration du PC, pour la page « Système ». LECTURE SEULE : rien n'est modifié.
-// Windows : un seul appel PowerShell (Get-CimInstance). Ailleurs : ce que Node sait lire (système, processeur, mémoire).
+// Windows : un seul appel PowerShell (Get-CimInstance). Linux (1.2.17) : core/sysinfo-linux.js. Ailleurs : ce que Node sait lire.
 // Volontairement absents : nom de l'ordinateur, nom d'utilisateur, numéros de série, adresses réseau.
 
 const os = require('os');
 const { runPowerShell } = require('./scan');
+const linux = require('./sysinfo-linux');
 
 const SCRIPT = [
   "$ErrorActionPreference = 'SilentlyContinue'",
@@ -175,6 +176,15 @@ async function collect(deps) {
     } else {
       out.notes.push('Les détails (carte graphique, modèle exact du processeur) n\'ont pas pu être lus : ' + r.error);
     }
+  } else if (platform === 'linux' && d.linux) {
+    const l = await linux.collect(d.linux, { chassisKind, integratedName: INTEGRATED_GPU });
+    if (l.distro) out.os.name = l.distro;
+    out.machine = { model: l.machine.model, kind: l.machine.kind };
+    out.board = l.machine.board;
+    out.gpus = l.gpus;
+    out.disks = l.disks;
+    if (out.cpu && l.cores) { out.cpu.cores = l.cores; out.cpuCount = 1; }
+    if (!l.gpus.length) out.notes.push('La carte graphique n\'a pas pu être lue.');
   } else {
     out.notes.push('Sur ce système, seuls le processeur, la mémoire et l\'écran sont lus.');
   }
@@ -196,7 +206,7 @@ function ramLabel(m) {
 function toText(info) {
   const lines = [];
   const go = b => (b ? (b / 1073741824).toFixed(b >= 10737418240 ? 0 : 1).replace('.', ',') + ' Go' : '');
-  lines.push('Système : ' + [info.os.name, info.os.display && info.os.display, info.os.version && 'version ' + info.os.version, info.os.build && 'build ' + info.os.build, info.os.arch].filter(Boolean).join(', '));
+  lines.push('Système : ' + [info.os.name, info.os.display && info.os.display, info.os.version && (info.platform === 'linux' ? 'noyau ' : 'version ') + info.os.version, info.os.build && 'build ' + info.os.build, info.os.arch].filter(Boolean).join(', '));
   if (info.machine && (info.machine.model || info.machine.kind)) lines.push('Ordinateur : ' + [info.machine.model, info.machine.kind && '(' + (info.machine.kind === 'portable' ? 'PC portable' : 'PC fixe') + ')'].filter(Boolean).join(' '));
   if (info.cpu) lines.push('Processeur : ' + info.cpu.name + (info.cpu.cores ? ' (' + info.cpu.cores + ' cœurs, ' + info.cpu.threads + ' threads)' : ' (' + info.cpu.threads + ' threads)'));
   lines.push('Mémoire : ' + go(info.memory.installedBytes || info.memory.totalBytes) + ramLabel(info.memory) + (info.memory.slots ? ' · ' + info.memory.sticks + ' barrette(s) sur ' + info.memory.slots + ' emplacement(s)' : ''));
@@ -205,7 +215,7 @@ function toText(info) {
   if (info.hags === true || info.hags === false) lines.push('Planification GPU accélérée par le matériel : ' + (info.hags ? 'activée' : 'désactivée'));
   info.screens.forEach((s, i) => lines.push('Écran ' + (i + 1) + ' : ' + s.width + '×' + s.height + (s.scale && s.scale !== 1 ? ' (échelle ' + Math.round(s.scale * 100) + ' %)' : '') + (s.hz > 0 ? ', ' + s.hz + ' Hz' : '')));
   if (info.board) lines.push('Carte mère : ' + info.board);
-  if (info.app && info.app.version) lines.push('Omni Gaming ' + info.app.version + ' — Electron ' + (info.app.electron || '?') + ', Chromium ' + (info.app.chrome || '?'));
+  if (info.app && info.app.version) lines.push('Omni Gaming ' + info.app.version + (info.app.pack ? ' (' + info.app.pack + ')' : '') + ' — Electron ' + (info.app.electron || '?') + ', Chromium ' + (info.app.chrome || '?'));
   if (info.app && info.app.gpu) lines.push('Affichage de l\'application : ' + info.app.gpu + (info.app.vsyncOff ? ' — synchronisation verticale désactivée' : ''));
   if (info.app && info.app.windowScreen && info.app.windowScreen.index) { const w = info.app.windowScreen; lines.push('Fenêtre de l\'application : écran ' + w.index + (w.count > 1 ? ' sur ' + w.count : '') + ' (' + w.width + '×' + w.height + (w.hz ? ', ' + w.hz + ' Hz' : '') + ')'); }
   if (info.app && info.app.uiScale && info.app.uiScale.zoom) {

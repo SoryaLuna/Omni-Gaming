@@ -44,6 +44,7 @@ function plan(o) {
   const xdg = env.XDG_CONFIG_HOME && path.isAbsolute(env.XDG_CONFIG_HOME) ? env.XDG_CONFIG_HOME : (home ? path.join(home, '.config') : '');
   if (!xdg) return { ok: false, message: 'Dossier personnel introuvable.' };
   let parts;
+  if (o.command) return { ok: true, dir: path.join(xdg, 'autostart'), file: path.join(xdg, 'autostart', FILE_NAME), content: entryText(o.command), exec: execLine(o.command) };   // Flatpak : « flatpak run <identifiant> »
   if (o.appImage) parts = [o.appImage];
   else if (o.isPackaged && o.execPath) parts = [o.execPath];
   else if (o.execPath && o.appPath) parts = [o.execPath, o.appPath];

@@ -16,6 +16,7 @@
 // Tout est injecté (système de fichiers, commande, variables d'environnement) : le calcul se teste avec de faux dossiers personnels.
 const path = require('path');
 const { sameGameLoose, normalizeTitle } = require('./normalize');
+const linuxstores = require('./linuxstores');
 
 const HEROIC_FLATPAK = 'com.heroicgameslauncher.hgl';
 const LUTRIS_FLATPAK = 'net.lutris.Lutris';
@@ -214,7 +215,8 @@ function parseFaugus(data) {
     const exe = e.path || e.exe || '';
     if (!title || !abs(exe)) continue;
     const gameid = clip(e.gameid || e.id || (key && typeof key === 'string' ? key : ''), 80);
-    out.push({ via: 'faugus', gameid: GAMEID_OK.test(gameid) ? gameid : '', title, installPath: path.posix.dirname(exe), executable: exe });
+    out.push(Object.assign({ via: 'faugus', gameid: GAMEID_OK.test(gameid) ? gameid : '', title, installPath: path.posix.dirname(exe), executable: exe },
+      abs(e.prefix) ? { prefix: e.prefix } : {}));   // 1.2.2 : le préfixe, pour y chercher EA app, Ubisoft Connect…
   }
   return out;
 }
@@ -285,7 +287,11 @@ async function detect(o) {
   const heroic = await readHeroic(x);
   const lutris = await readLutris(x);
   const faugus = await readFaugus(x);
-  return { heroic, lutris, faugus, lines: [].concat(heroic.lines, lutris.lines, faugus.lines), warnings: [].concat(heroic.warnings, lutris.warnings, faugus.warnings), games: [].concat(heroic.games, lutris.games, faugus.games) };
+  // 1.2.2 : EA app, Ubisoft Connect, Battle.net et Rockstar rangés dans Faugus ou Lutris, et leurs jeux.
+  let stores = { launchers: {}, games: [], lines: [] };
+  try { stores = await linuxstores.detect(Object.assign({}, x, { faugus: faugus.games, lutris: lutris.games })); }
+  catch (e) { stores.lines = ['EA, Ubisoft, Battle.net : recherche impossible.']; }
+  return { heroic, lutris, faugus, stores, lines: [].concat(heroic.lines, lutris.lines, faugus.lines, stores.lines), warnings: [].concat(heroic.warnings, lutris.warnings, faugus.warnings), games: [].concat(heroic.games, lutris.games, faugus.games) };
 }
 
 module.exports = { HEROIC_FLATPAK, LUTRIS_FLATPAK, FAUGUS_FLATPAK, heroicDirs, faugusDirs, xdgConfig, xdgData, parseLegendary, parseGog, parseNile, parseSideload, parseLutris, parseFaugus, readHeroic, readLutris, readFaugus, match, launchLink, detect };

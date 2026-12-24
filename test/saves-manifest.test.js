@@ -140,10 +140,13 @@ test('parseManifest : alias gardé, registre seul et autre système écartés, s
   assert.deepStrictEqual(r.entries.find(e => e.name === 'Weird Notes Game').steam, [1234]);
 });
 
-test('parseManifest (Linux) : seuls les chemins Linux restent', async () => {
+test('parseManifest (Linux) : chemins Linux et Windows gardés (jeux lancés avec Proton), mac écarté', async () => {
   const r = await M.parseManifest(SAMPLE, { os: 'linux' });
   const g = r.entries.find(e => e.name === '7 Days to Die');
-  assert.deepStrictEqual(g.files.map(f => f.p).filter(p => p.includes('Saves')), ['<home>/.local/share/7DaysToDie/Saves']);
+  const saves = g.files.filter(f => f.p.includes('Saves'));
+  assert.ok(saves.some(f => f.p === '<home>/.local/share/7DaysToDie/Saves'), 'le chemin Linux reste');
+  assert.ok(saves.filter(f => f.p !== '<home>/.local/share/7DaysToDie/Saves').every(f => !f.w || f.w.some(c => !c.os || c.os === 'windows' || c.os === 'linux')), 'les autres gardent leur condition « windows »');
+  assert.ok(!r.entries.some(e => e.name === 'Mac Only Game'));
 });
 
 test('parseManifest : une entrée abîmée est sautée, les autres restent', async () => {

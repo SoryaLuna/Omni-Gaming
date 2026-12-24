@@ -8,6 +8,18 @@
 
 const NOTES = [
   {
+    version: '1.3.0',
+    title: 'Omni Gaming 1.3 : Linux comme Windows, messages et launchers',
+    items: [
+      'Messages : quand un message Discord, Element ou Chat Steam arrive, le pop-up apparaît de nouveau, au même endroit que les téléchargements.',
+      'Omni montre les launchers déjà sur ton PC et installe ceux qui manquent, seulement quand tu cliques (Options > Launchers).',
+      'Jouer à un jeu Steam ne montre plus la fenêtre de Steam, et l\'Aide explique les nouveautés.',
+      'Linux : un Flatpak en plus de l\'AppImage, et les jeux Steam, Epic, GOG et Amazon s\'installent depuis Omni, avec le Proton de ton choix.',
+      'Linux : les sauvegardes de tes jeux Windows sont trouvées et remises au bon endroit, et EA, Ubisoft, Battle.net et Rockstar passent par Faugus ou Lutris.',
+      'Corrections : succès Steam, jeux Amazon, fin de partie mieux reconnue, mise à jour du système signalée, et beaucoup de lancements sous Linux.'
+    ]
+  },
+  {
     version: '1.2.0',
     title: 'Omni Gaming 1.2 : installations, Roue des choix, « Pour toi »',
     items: [
@@ -18,17 +30,6 @@ const NOTES = [
       'Mode console : curseur à la manette, sons façon PS5 ou Xbox, écran de veille et boutons échangeables. Au bureau, les Options sont rangées par rubriques à gauche.',
       'Sécurité : une sauvegarde importée ne change plus le programme d\'un jeu sans ton accord, les fenêtres de connexion affichent le nom du site et F12 ne fait plus rien.',
       'Linux : Omni peut installer directement les jeux Epic, GOG et Amazon, lancés avec Proton ou Wine. Pas encore essayé avec un vrai compte sur un vrai PC.'
-    ]
-  },
-  {
-    version: '1.1.0',
-    title: 'Omni Gaming 1.1 : Heroic, Faugus et Lutris sous Linux, Panorama',
-    items: [
-      'Linux : « Installer » un jeu GOG, Epic ou Amazon ouvre maintenant Heroic sur ce jeu, au lieu de chercher les launchers officiels (qui n\'existent pas sous Linux). Heroic te demande de confirmer l\'installation ; il faut être connecté à la boutique dans Heroic. Pas encore essayé avec un vrai Heroic.',
-      'Linux : les jeux EA, Battle.net… installés avec Faugus Launcher (natif ou Flatpak) sont reconnus après une synchronisation et se lancent avec « Jouer », au bureau comme en mode console. Omni Gaming ne fait que lire la liste de Faugus. Pas encore essayé avec un vrai Faugus.',
-      'Linux : Lutris est aussi reconnu pour Battle.net, Epic et itch.io, et le bouton « Jouer » apparaît pour un jeu vu par Heroic, Lutris ou Faugus même quand le launcher d\'origine n\'a pas de lien de lancement (EA, Battle.net).',
-      'Linux : « Mettre à jour » ouvre aussi Heroic pour GOG, Epic et Amazon ; si Heroic, Faugus ou Lutris est introuvable, un message te le dit. Rien ne change sous Windows ni pour les jeux Steam.',
-      'Panorama (Windows et Linux) : en revenant de la fiche d\'un jeu, la liste de gauche reste au même endroit au lieu de remonter tout en haut.'
     ]
   }
 ];

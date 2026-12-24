@@ -217,7 +217,7 @@ test('0.38 Linux : réglage « menuEntry » (activé par défaut) et raccordemen
   assert.strictEqual(pkg.build.linux.category, 'Game');
   assert.ok(fs.existsSync(path.join(ROOT, 'src', 'assets', 'icon.png')) && fs.existsSync(path.join(ROOT, 'build', 'icon.png')));
   const a = read('src/renderer/app.js');
-  assert.ok(/s-menuentry/.test(a) && /isLinux\(\) \? switchRow\('s-menuentry'/.test(a));
+  assert.ok(/s-menuentry/.test(a) && /isLinux\(\) && !S\.flatpak \? switchRow\('s-menuentry'/.test(a));
 });
 
 // ---------- Linux : mise à jour par GitHub ----------
@@ -256,7 +256,8 @@ test('0.38 fabrication : .exe, puis AppImage (même version), puis publication ;
   const w = read('.github/workflows/release.yml');
   for (const j of ['tests:', 'exe:', 'appimage:', 'publier:']) assert.ok(w.includes('\n  ' + j), j);
   assert.ok(/appimage:[\s\S]*?needs: exe/.test(w), 'l\'AppImage attend le .exe : un seul brouillon');
-  assert.ok(/publier:[\s\S]*?needs: \[exe, appimage\]/.test(w));
+  assert.ok(/publier:[\s\S]*?needs: \[exe, appimage, flatpak\]/.test(w));   // 1.2.10 : + Flatpak
+  assert.ok(/flatpak:[\s\S]*?needs: \[exe, appimage\]/.test(w) && /sh linux\/flatpak\/construire\.sh/.test(w));
   assert.ok(/npx electron-builder --linux AppImage --x64 --publish never/.test(w));
   assert.ok(/node scripts\/latest-linux\.js dist/.test(w));
   assert.ok(/completer-brouillon\.sh[^\n]*x86_64\.AppImage[^\n]*latest-linux\.yml/.test(w), 'l\'AppImage est déposée et vérifiée par le même script que le .exe');
@@ -317,7 +318,7 @@ function runPublish(opts) {
   return { status: r.status, out: (r.stdout || '') + (r.stderr || ''), calls };
 }
 const WIN = ['OmniGaming-0.38.0-installateur.exe', 'OmniGaming-0.38.0-installateur.exe.blockmap', 'latest.yml'];
-const LIN = ['OmniGaming-0.38.0-x86_64.AppImage', 'latest-linux.yml'];
+const LIN = ['OmniGaming-0.38.0-x86_64.AppImage', 'latest-linux.yml', 'OmniGaming-0.38.0-x86_64.flatpak'];   // 1.2.10 : + Flatpak
 
 test('0.38 publication : .exe + AppImage présents = tout est publié, rien à signaler', { skip: !haveBash() }, () => {
   const r = runPublish({ assets: WIN.concat(LIN) });

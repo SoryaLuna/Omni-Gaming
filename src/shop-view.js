@@ -42,6 +42,15 @@ const UNLOAD_WAIT_MS = 1200;       // fermeture « pour de vrai » de la page de
 const DIAG_PREFIX = '[omni-diag] ';
 const MSG_PREFIX = '[omni-msg] ';   // 1.1.3 : notification préparée par une page sociale (voir social-preload.js)
 const MSG_PAGES = ['discord', 'element', 'soc-steam'];
+// 1.2.13 : beaucoup de pages annoncent les messages non lus dans leur titre, même quand elles n'envoient aucune notification (réglage
+// éteint côté site) : « (2) Discord | … », « Element [1] | … ». Rend ce nombre, ou 0 (un simple point « • » ne compte pas : trop fréquent).
+function titleCount(title) {
+  const t = String(title == null ? '' : title);
+  const m = /^\s*\((\d{1,4})\+?\)/.exec(t) || /\[(\d{1,4})\+?\]/.exec(t.split('|')[0]);
+  return m ? Number(m[1]) : 0;
+}
+const TITLE_SETTLE_MS = 20000;   // après un chargement, les messages déjà non lus ne sont pas annoncés comme « nouveaux »
+const TITLE_DELAY_MS = 3000;     // on laisse d'abord passer la notification de la page, quand elle en envoie une
 
 // Titre et début d'un message reçu, nettoyés (une ligne, sans caractères de contrôle), ou null.
 function parseMessage(text) {
@@ -234,6 +243,8 @@ function createShopView(deps) {
   };
   let current = null;        // id de la boutique affichée
   let parked = false;        // vue de Discord poussée hors de l'écran pendant le choix du partage d'écran (voir park)
+  let covered = false;       // vue garée pendant qu'un menu d'Omni passe par-dessus (voir cover)
+  const pictureMs = Number(d.pictureMs) > 0 ? Number(d.pictureMs) : 1500;   // jamais d'attente sans fin pour l'image de la page
   let rect = { x: 0, y: 0, width: 0, height: 0 };
 
   // ---- Partage d'écran (Discord) ----
@@ -639,9 +650,39 @@ function createShopView(deps) {
       if (!/cloudflare|turnstile|challenge|captcha/i.test(text)) return;
       diag('message de la vérification : ' + text.replace(/[A-Za-z0-9_\-.]{24,}/g, '…').replace(/\s+/g, ' ').slice(0, 140));
     });
+    // 1.2.16 : la page sait si elle est à l'écran (voir tellScreen) ; redit à chaque nouveau document.
+    if (MSG_PAGES.includes(id)) for (const ev of ['dom-ready', 'did-finish-load']) wc.on(ev, () => tellScreen(id, true));
     // 1.1.3 (demandé) : message reçu -> pop-up d'Omni Gaming. Seulement depuis le site de la page, une fois par seconde au plus ; rien dans le journal.
     if (MSG_PAGES.includes(id) && typeof d.onMessage === 'function') {
       let lastMessage = -1e9;
+      // 1.2.13 : le compteur du titre sert de secours quand la page n'a pas envoyé de notification.
+      const settle = Number(d.titleSettleMs) >= 0 ? Number(d.titleSettleMs) : TITLE_SETTLE_MS;
+      let readyAt = now() + settle;
+      let count = 0;
+      let told = 0;
+      let toldAt = -1e9;
+      let titleTimer = null;
+      wc.on('did-finish-load', () => { readyAt = now() + settle; });
+      wc.on('page-title-updated', (ev, title) => {
+        const n = titleCount(typeof title === 'string' ? title : ev && ev.title);
+        const more = n > count;
+        count = n;
+        if (!more) return;
+        if (now() < readyAt) { told = n; toldAt = now(); return; }
+        if (n <= told && now() - toldAt < 60000) return;   // le même compte réapparaît (changement de salon) : déjà dit
+        clearTimeout(titleTimer);
+        titleTimer = setTimeout(() => {
+          titleTimer = null;
+          told = count; toldAt = now();
+          if (!count || now() - lastMessage < 10000) return;   // lu entre-temps, ou la page a déjà prévenu
+          let url = '';
+          try { url = wc.getURL(); } catch (e) { url = ''; }
+          if (!siteAllowed(shop, url)) return;
+          lastMessage = now();
+          d.onMessage({ id, label: shop.label, title: '', body: '', fromTitle: true, visible: current === id && !parked, covered: !!current && !parked });
+        }, Number(d.titleDelayMs) >= 0 ? Number(d.titleDelayMs) : TITLE_DELAY_MS);
+        if (titleTimer && typeof titleTimer.unref === 'function') titleTimer.unref();
+      });
       wc.on('console-message', (ev, lvl, msg) => {
         const m = parseMessage(ev && typeof ev.message === 'string' ? ev.message : msg);
         if (!m || now() - lastMessage < 1000) return;
@@ -649,7 +690,7 @@ function createShopView(deps) {
         try { url = wc.getURL(); } catch (e) { url = ''; }
         if (!siteAllowed(shop, url)) return;
         lastMessage = now();
-        d.onMessage({ id, label: shop.label, title: m.title, body: m.body, visible: current === id && !parked, covered: !!current });
+        d.onMessage({ id, label: shop.label, title: m.title, body: m.body, visible: current === id && !parked, covered: !!current && !parked });
       });
     }
     wc.on('did-fail-load', (_e, code, desc, url, isMain) => {
@@ -724,6 +765,7 @@ function createShopView(deps) {
     if (entry) entry.hiddenAt = now();   // 1.0 : depuis quand la boutique n'est plus à l'écran (voir sweepIdle)
     current = null;
     parked = false;
+    screenChanged();
   }
 
   // 1.0 (audit P2) : ferme les boutiques masquées depuis IDLE_CLOSE_MS (sauf Discord, Element et une page qui joue du son). Appelée chaque minute par un
@@ -766,6 +808,43 @@ function createShopView(deps) {
     if (sweeper && typeof sweeper.unref === 'function') sweeper.unref();
   }
 
+  // 1.2.16 : les pages de discussion savent si elles sont à l'écran (window.__omniEcran, voir discord-preload.js et social-preload.js).
+  // Sans cela, Discord croyait qu'on regardait la conversation même en arrière-plan : message marqué « lu », aucune notification, aucun pop-up.
+  //  - visible : la page est affichée dans la fenêtre d'Omni, qui n'est ni réduite ni cachée ;
+  //  - au premier plan : visible, et la fenêtre d'Omni est celle qu'on utilise.
+  function tellScreen(id, force) {
+    const entry = MSG_PAGES.includes(id) ? views.get(id) : null;
+    if (!entry) return;
+    const win = d.getWindow();
+    const call = (name, fallback) => { try { return win && typeof win[name] === 'function' ? !!win[name]() : fallback; } catch (e) { return fallback; } };
+    const visible = current === id && !!win && !call('isMinimized', false) && call('isVisible', true);
+    const front = visible && call('isFocused', true);
+    const state = visible + ',' + front;
+    if (!force && entry.screen === state) return;
+    entry.screen = state;
+    try {
+      const wc = entry.view.webContents;
+      if (typeof wc.executeJavaScript === 'function') Promise.resolve(wc.executeJavaScript('window.__omniEcran && window.__omniEcran(' + state + ')')).catch(() => {});
+    } catch (e) { /* page fermée entre-temps */ }
+  }
+  // Appelée quand la page affichée change, ou quand la fenêtre d'Omni passe devant, derrière, est réduite ou cachée.
+  function screenChanged() { for (const id of MSG_PAGES) tellScreen(id); }
+
+  // 1.2.13 (demandé) : une page de discussion réglée sur « Rester ouvert » est chargée en arrière-plan au démarrage, sans être affichée,
+  // pour recevoir les messages sans avoir à l'ouvrir d'abord.
+  function warm(id) {
+    const shop = shops.findShop(id);
+    if (!shop || !canStayOpen(id) || !d.getWindow()) return { ok: false };
+    if (views.has(id)) return { ok: true };
+    const entry = create(id);
+    entry.hiddenAt = now();
+    entry.loaded = true;
+    try { entry.view.setBounds({ x: 0, y: 0, width: 1280, height: 720 }); } catch (e) { /* sans gravité */ }
+    load(entry, id, shops.shopUrl(id, '', siteLang()));
+    log('Boutique ' + id + ' : ouverte en arrière-plan (« Rester ouvert »).');
+    return { ok: true };
+  }
+
   // pageUrl (facultatif) : une page précise de CETTE boutique (la fiche d'un jeu), acceptée seulement si elle est en https sur le site de la boutique.
   function show(id, query, r, pageUrl) {
     const win = d.getWindow();
@@ -777,6 +856,7 @@ function createShopView(deps) {
     const wasAttached = current === id;
     const wasParked = parked && wasAttached;
     parked = false;
+    covered = false;
     if (!wasAttached) {
       detach();
       win.contentView.addChildView(entry.view);
@@ -791,6 +871,7 @@ function createShopView(deps) {
       entry.loaded = true;
       load(entry, id, go || shops.shopUrl(id, q, siteLang()));
     }
+    screenChanged();
     push();
     return { ok: true, info: snapshot() };
   }
@@ -821,8 +902,39 @@ function createShopView(deps) {
     // le clavier doit aller à la fenêtre de choix, pas à la page de Discord
     try { const win = d.getWindow(); if (win && win.webContents && typeof win.webContents.focus === 'function') win.webContents.focus(); } catch (e) { /* sans gravité */ }
   }
+  // 1.2.14 (demandé) : un menu d'Omni (« Réglages ») doit passer par-dessus la page, qui est une fenêtre native posée au-dessus de l'interface.
+  // Pendant que le menu est ouvert, la page est « garée » hors de l'écran (elle reste active : un appel continue) et son image prend sa place.
+  // L'image reste en mémoire, pour cet affichage seulement : rien n'est écrit sur le disque, rien n'est lu dedans.
+  async function picture() {
+    const entry = current && views.get(current);
+    // page en échec : sa vue est déjà masquée et Omni explique au milieu (le menu s'ouvre par-dessus sans rien changer)
+    if (!entry || parked || entry.failed) return { ok: false, image: '' };
+    let image = '';
+    try {
+      const shot = await withTimeout(entry.view.webContents.capturePage(), pictureMs, null);
+      if (shot && !shot.isEmpty()) image = shot.toDataURL();
+    } catch (e) { /* page pas prête : le menu s'ouvre sur un fond uni */ }
+    return { ok: true, image };
+  }
+  function cover(on) {
+    const entry = current && views.get(current);
+    if (on) {
+      if (!entry || parked) return { ok: false };
+      park(entry);
+      covered = true;
+      return { ok: true };
+    }
+    if (!covered) return { ok: true };
+    covered = false;
+    if (!entry || (pick && !pick.chosen)) return { ok: true };   // la fenêtre de partage d'écran garde la page garée
+    parked = false;
+    entry.view.setBounds(rect);
+    return { ok: true };
+  }
+
   function hide() {
     const entry = current && views.get(current);
+    covered = false;
     if (entry && hasScreen(current) && pick && !pick.chosen) { park(entry); return { ok: true, parked: true }; }
     parked = false;
     detach();
@@ -976,7 +1088,7 @@ function createShopView(deps) {
     return { ok: true };
   }
 
-  return { pointer, show, setBounds, hide, nav, destroy, flushAll, sweepIdle, snapshot, setLang, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
+  return { pointer, show, warm, screenChanged, setBounds, hide, picture, cover, nav, destroy, flushAll, sweepIdle, snapshot, setLang, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
 }
 
-module.exports = { chatKeptOpen, parseMessage, createShopView, browserAgent, cleanRect, isHttps, sameSite, isSteamInvite, discordPageKind, describeDiag, describePageLog, PAGE_SIZE_FIX_JS, TOKEN_PRESENT_JS, micAllowed, discordAllowed, socialAllowed, siteAllowed, NAV_ACTIONS };
+module.exports = { chatKeptOpen, titleCount, parseMessage, createShopView, browserAgent, cleanRect, isHttps, sameSite, isSteamInvite, discordPageKind, describeDiag, describePageLog, PAGE_SIZE_FIX_JS, TOKEN_PRESENT_JS, micAllowed, discordAllowed, socialAllowed, siteAllowed, NAV_ACTIONS };

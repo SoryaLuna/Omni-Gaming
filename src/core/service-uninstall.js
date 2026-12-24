@@ -86,7 +86,7 @@ const methods = {
 
   async _markUninstalled(src) {
     src.installed = false; src.installPath = ''; src.exe = ''; src.args = '';
-    delete src.omniInstalled; delete src.nileApp; delete src.installedManual; delete src.detectedBy; delete src.omniSteam; delete src.dlcApps;
+    delete src.omniInstalled; delete src.nileApp; delete src.installedManual; delete src.detectedBy; delete src.omniSteam; delete src.dlcApps; delete src.os; delete src.adopted;
     await this.persist();
     this.emit('library', { reason: 'uninstall' });
   },

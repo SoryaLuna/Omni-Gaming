@@ -72,16 +72,26 @@ async function scanProcs(opts, visit) {
   return false;
 }
 
-async function linuxPathRunning(dir, opts) {
+// 1.2.4 : le dossier tel qu'Omni le connaît ET son vrai chemin (« ~/.steam/steam » est un raccourci : les programmes montrent le vrai dossier).
+async function gameDirs(dir, fsx) {
   const d = playsession.safePosixDir(dir);
-  if (!d) return false;
-  const prefix = d + '/';
-  const winPrefix = ('z:' + d).replace(/\//g, '\\').toLowerCase() + '\\';
+  if (!d) return [];
+  let real = '';
+  try { real = playsession.safePosixDir(await (fsx || fs).promises.realpath(d)); } catch (e) { /* dossier non lu */ }
+  return real && real !== d ? [d, real] : [d];
+}
+
+function inAnyDir(dirs, v) {
+  return dirs.some(d => v.startsWith(d + '/') || v.toLowerCase().startsWith(('z:' + d).replace(/\//g, '\\').toLowerCase() + '\\'));
+}
+
+async function linuxPathRunning(dir, opts) {
+  const dirs = await gameDirs(dir, opts && opts.fs);
+  if (!dirs.length) return false;
   const ok = (value) => {
     const v = String(value || '');
     if (!v) return false;
-    const inside = v.startsWith(prefix) || v.toLowerCase().startsWith(winPrefix);
-    if (!inside) return false;
+    if (!inAnyDir(dirs, v)) return false;
     const base = v.split(/[\\/]/).pop();
     return !LINUX_HELPER_RE.test(base);
   };
@@ -95,12 +105,22 @@ async function linuxPathRunning(dir, opts) {
   });
 }
 
+// « reaper SteamLaunch AppId=<numéro> » : le programme de Steam dont descend tout le jeu.
+function isReaper(line, appid) {
+  if (!line || !line.length) return false;
+  const args = line.toString('utf8').split('\0').slice(0, 6);
+  return args.includes('SteamLaunch') && args.includes('AppId=' + appid);
+}
+
 // Un jeu lancé par Steam (natif ou Proton) garde « SteamGameId=<numéro> » dans son environnement : c'est le repère le plus sûr, il ne dépend d'aucun dossier.
 async function linuxSteamRunning(appid, opts) {
   if (!/^\d+$/.test(String(appid || ''))) return false;
   const wantA = '\0SteamGameId=' + appid + '\0';
   const wantB = '\0SteamAppId=' + appid + '\0';
   return scanProcs(opts, async (p, fsx) => {
+    // 1.2.4 : Steam lance chaque jeu par « reaper SteamLaunch AppId=<numéro> ». La ligne de commande reste lisible depuis la bulle de l'AppImage,
+    // contrairement à l'environnement des programmes démarrés en dehors d'elle.
+    if (isReaper(await readCapped(path.join(p, 'cmdline'), fsx, 4096), appid)) return true;
     const raw = await readCapped(path.join(p, 'environ'), fsx, 131072);
     if (!raw || !raw.length) return false;
     const t = '\0' + raw.toString('latin1') + '\0';
@@ -149,21 +169,31 @@ function buildKillScript(dir, exe) {
 // Linux : les numéros de programmes (pid) qui appartiennent au jeu.
 async function linuxGamePids(target, opts) {
   const found = new Set();
-  const d = playsession.safePosixDir(target && target.posixDir);
-  const prefix = d ? d + '/' : '';
-  const winPrefix = d ? ('z:' + d).replace(/\//g, '\\').toLowerCase() + '\\' : '';
+  const dirs = await gameDirs(target && target.posixDir, opts && opts.fs);
+  const d = dirs[0] || '';
   const appid = /^\d+$/.test(String(target && target.appid || '')) ? String(target.appid) : '';
   const wantA = '\0SteamGameId=' + appid + '\0';
   const wantB = '\0SteamAppId=' + appid + '\0';
   const inside = v => {
     const x = String(v || '');
     if (!x || !d) return false;
-    if (!(x.startsWith(prefix) || x.toLowerCase().startsWith(winPrefix))) return false;
+    if (!inAnyDir(dirs, x)) return false;
     return !LINUX_HELPER_RE.test(x.split(/[\\/]/).pop());
   };
+  // 1.2.5 : depuis la bulle de l'AppImage, un jeu Proton ne montre ni son dossier (chemins Windows) ni son environnement. Tout ce que Steam
+  // lance pour lui descend du « reaper » : on le retrouve par le parent de chaque programme (« /proc/<pid>/stat », toujours lisible).
+  const parents = new Map();
+  const reapers = new Set();
   await scanProcs(opts, async (p, fsx) => {
     const pid = Number(path.basename(p));
     if (!(pid > 1) || pid === process.pid) return false;
+    if (appid) {
+      if (isReaper(await readCapped(path.join(p, 'cmdline'), fsx, 4096), appid)) reapers.add(pid);
+      const stat = await readCapped(path.join(p, 'stat'), fsx, 1024);
+      const s = stat ? stat.toString('latin1') : '';
+      const m = /^\s*\S\s+(\d+)/.exec(s.slice(s.lastIndexOf(')') + 1));
+      if (m && s.includes(')')) parents.set(pid, Number(m[1]));
+    }
     let hit = false;
     if (d) {
       let exe = '';
@@ -181,6 +211,12 @@ async function linuxGamePids(target, opts) {
     if (hit) found.add(pid);
     return false;   // on les parcourt tous
   });
+  // Les descendants du « reaper » (pas lui-même : il s'arrête tout seul quand le jeu est fermé ; Steam reste ouvert).
+  const tree = new Set(reapers);
+  for (let grew = tree.size > 0; grew;) {
+    grew = false;
+    for (const [pid, parent] of parents) if (!tree.has(pid) && tree.has(parent)) { tree.add(pid); found.add(pid); grew = true; }
+  }
   return Array.from(found);
 }
 

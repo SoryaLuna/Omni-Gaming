@@ -8,7 +8,7 @@
 //
 // Le registre Windows n'est jamais lu : seules les sauvegardes « fichiers » sont utilisées.
 
-const INDEX_VERSION = 1;
+const INDEX_VERSION = 2;
 
 // ---------- Mini lecteur YAML ----------
 
@@ -216,7 +216,8 @@ function reduceEntry(name, obj, os) {
       const f = obj.files[p] || {};
       const tags = list(f.tags);
       const w = whenList(f.when);
-      if (!osAllowed(w, os)) continue;
+      // 1.2.17 : sous Linux, les jeux Windows (Proton, Wine) ont aussi besoin des chemins Windows ; le tri se fait à la recherche.
+      if (!osAllowed(w, os) && !(os === 'linux' && osAllowed(w, 'windows'))) continue;
       const t = tags.includes('save') ? 's' : tags.includes('config') ? 'c' : '';
       const e = { p, t };
       if (w.length) e.w = w;

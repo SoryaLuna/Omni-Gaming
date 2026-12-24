@@ -213,7 +213,8 @@ function pickRoots(o) {
     if (!d || !d.mount) continue;
     if (d.kind === 'network' && !x.network) continue;
     if (x.platform === 'win32') { if (/^[A-Za-z]:\\?$/.test(d.mount)) add(/\\$/.test(d.mount) ? d.mount : d.mount + '\\', d.mount.slice(0, 2).toUpperCase(), d.kind); }
-    else if (d.mount !== '/' && !LINUX_NOT_DATA.test(d.mount)) add(d.mount, d.label || d.mount, d.kind);
+    // 1.2.3 : le disque du système n'est pas fouillé en entier, même quand il est présenté sous /home (NixOS / GLF-OS).
+    else if (d.mount !== '/' && !(d.mounts || []).some(m => m === '/' || m === '/nix') && !LINUX_NOT_DATA.test(d.mount)) add(d.mount, d.label || d.mount, d.kind);
   }
   if (x.platform !== 'win32' && x.home) for (const n of ['Games', 'games', 'Jeux', 'jeux']) { const p = path.posix.join(x.home, n); if (!x.exists || x.exists(p)) add(p, '~/' + n, 'home'); }
   for (const f of x.extra || []) if (typeof f === 'string' && f.trim()) add(f.trim(), f.trim(), 'extra');

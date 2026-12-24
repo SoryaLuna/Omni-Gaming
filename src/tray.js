@@ -2,7 +2,8 @@
 // Zone de notification (0.34) : la croix de la fenêtre réduit Omni Gaming près de l'horloge au lieu de le fermer, pour que Discord et les
 // synchronisations continuent en arrière-plan. Réglage « closeToTray » (oui par défaut, décochable dans les Options).
 //
-// - Windows seulement (sous Linux l'icône peut ne pas s'afficher : la fenêtre disparaîtrait sans moyen de la rouvrir, la croix ferme donc vraiment) ;
+// - Windows ; et Linux seulement quand le bureau sait afficher l'icône (1.2.1, d.trayHost : KDE, ou GNOME avec AppIndicator). Sinon la croix ferme
+//   vraiment : la fenêtre ne doit jamais disparaître sans moyen de la rouvrir ;
 // - mode bureau seulement : le mode console se ferme vraiment, comme avant ;
 // - si l'icône ne peut pas être créée, la croix ferme vraiment (jamais de fenêtre cachée sans moyen de la rouvrir) ;
 // - quitter pour de bon : clic droit sur l'icône > « Quitter Omni Gaming », « Quitter » du mode console, fin d'une mise à jour, arrêt de Windows.
@@ -16,15 +17,18 @@ function createTrayMode(d) {
   const alive = () => !!tray && !(typeof tray.isDestroyed === 'function' && tray.isDestroyed());
 
   function enabled() {
-    return d.platform === 'win32' && d.getUiMode() !== 'console' && settings().closeToTray !== false;
+    if (d.getUiMode() === 'console' || settings().closeToTray === false) return false;
+    if (d.platform === 'win32') return true;
+    return d.platform === 'linux' && typeof d.trayHost === 'function' && d.trayHost() === true;
   }
 
   function image() {
     let img = d.nativeImage.createFromPath(d.iconPath);
     if (!img || (typeof img.isEmpty === 'function' && img.isEmpty())) return img;
     try {
-      const small = img.resize({ width: 16, height: 16, quality: 'best' });
-      small.addRepresentation({ scaleFactor: 2, width: 32, height: 32, buffer: img.resize({ width: 32, height: 32, quality: 'best' }).toPNG() });   // écrans à fort affichage
+      const s = d.platform === 'linux' ? 22 : 16;   // 1.2.1 : les barres Linux (KDE, GNOME) affichent les icônes en 22
+      const small = img.resize({ width: s, height: s, quality: 'best' });
+      small.addRepresentation({ scaleFactor: 2, width: s * 2, height: s * 2, buffer: img.resize({ width: s * 2, height: s * 2, quality: 'best' }).toPNG() });   // écrans à fort affichage
       img = small;
     } catch (e) { /* l'image d'origine sera réduite par Windows */ }
     return img;

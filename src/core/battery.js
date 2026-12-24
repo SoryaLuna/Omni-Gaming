@@ -21,6 +21,31 @@ async function linuxHasBattery(o) {
   return false;
 }
 
+// 1.2.13 (Linux) : sur batterie ou non, lu directement dans /sys (l'information de Chromium n'arrive pas partout, en Flatpak notamment).
+// Rend { charging, level (0 à 1) } ; null : pas de batterie ou rien de lisible.
+async function linuxState(o) {
+  let names = [];
+  try { names = await o.readdir('/sys/class/power_supply'); } catch (e) { return null; }
+  const read = async file => { try { return String(await o.readFile(file)).trim(); } catch (e) { return ''; } };
+  let plugged = null, discharging = false, total = 0, count = 0;
+  for (const n of names) {
+    const base = '/sys/class/power_supply/' + n + '/';
+    const type = (await read(base + 'type')).toLowerCase();
+    if (/^device$/i.test(await read(base + 'scope'))) continue;   // manette, souris…
+    if (type === 'mains' || /^usb/.test(type)) {
+      const online = await read(base + 'online');
+      if (online === '1') plugged = true; else if (online === '0' && plugged === null && type === 'mains') plugged = false;
+    } else if (type === 'battery') {
+      const level = parseInt(await read(base + 'capacity'), 10);
+      if (!(level >= 0)) continue;
+      total += Math.min(100, level); count++;
+      if ((await read(base + 'status')).toLowerCase() === 'discharging') discharging = true;
+    }
+  }
+  if (!count) return null;
+  return { charging: plugged === true ? true : plugged === false ? false : !discharging, level: total / count / 100 };
+}
+
 async function windowsHasBattery(o) {
   try {
     const r = await o.exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', SCRIPT], { timeout: 15000 });
@@ -38,4 +63,4 @@ async function hasBattery(o) {
   return false;
 }
 
-module.exports = { hasBattery, linuxHasBattery, windowsHasBattery, SCRIPT };
+module.exports = { hasBattery, linuxHasBattery, linuxState, windowsHasBattery, SCRIPT };

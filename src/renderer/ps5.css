@@ -126,3 +126,29 @@ html.console.ui-ps5 .c-key.sym{font-size:18px}
 html.console.ui-ps5 .c-key.col,html.console.ui-ps5 .btn-key.col{width:34px;padding:0;border:2px solid var(--kc);border-radius:50%;background:#12121c;color:var(--kc);font-weight:800}
 html.console.ui-ps5 .btn-key.col{width:28px;min-width:28px}
 html.console.ui-ps5 .btn:focus .btn-key.col,html.console.ui-ps5 .btn:hover .btn-key.col{background:#12121c}
+
+/* ---------- 1.2.1 (demandé) : boutons du haut et du bas à la taille de « Clavier / souris » (46 px), sur la même ligne ; le bouton choisi garde sa couleur sans grandir ---------- */
+html.console.ui-ps5 .nav-item{height:46px;padding:0 20px;gap:10px;font-size:18px}
+html.console.ui-ps5 .nav-item svg{width:20px;height:20px}
+html.console.ui-ps5 .nav-item .soon{min-width:24px;height:22px;padding:0 7px;border-radius:11px;font-size:13px}
+html.console.ui-ps5 .nav-item:focus,html.console.ui-ps5 .nav-item:hover,html.console.ui-ps5 .nav-item[aria-current="page"]:focus,html.console.ui-ps5 .nav-item[aria-current="page"]:hover{transform:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 80%,transparent)}
+html.console.ui-ps5 .c-clock{font-size:22px}
+html.console.ui-ps5 .h-play{height:46px;padding:0 24px;font-size:18px;gap:10px}
+html.console.ui-ps5 .h-play svg{width:20px;height:20px}
+html.console.ui-ps5 .h-round{width:46px;height:46px}
+html.console.ui-ps5 .h-round svg{width:20px;height:20px}
+html.console.ui-ps5 .h-force{height:46px;padding:0 20px;font-size:17px;gap:10px}
+html.console.ui-ps5 .h-force svg{width:20px;height:20px}
+html.console.ui-ps5 .h-play:focus,html.console.ui-ps5 .h-play:hover,html.console.ui-ps5 .h-play[data-mode="info"]:focus,html.console.ui-ps5 .h-play[data-mode="info"]:hover,html.console.ui-ps5 .h-round:focus,html.console.ui-ps5 .h-round:hover,html.console.ui-ps5 .h-round.on:focus,html.console.ui-ps5 .h-round.on:hover{transform:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 80%,transparent)}
+html.console.ui-ps5 .c-actions .btn{height:50px;padding:0 24px;font-size:18px}
+html.console.ui-ps5 .c-panel .c-actions .btn{height:48px;padding:0 22px;font-size:17px}
+@media (orientation:landscape){
+  html.console.ui-ps5 .h-cards{bottom:90px}
+}
+@media (max-width:1280px) and (orientation:landscape){
+  html.console.ui-ps5 .nav-item{padding:0 12px;font-size:16px}
+}
+
+/* ---------- 1.2.1 (demandé) : progression en bas à droite, à côté de la barre d'aide, sans recouvrir la carte de droite ---------- */
+html.console.ui-ps5 .busy-pop{right:14px;bottom:14px;width:360px}
+html.console.ui-ps5:has(#busy-pop) .h-cards{bottom:120px}

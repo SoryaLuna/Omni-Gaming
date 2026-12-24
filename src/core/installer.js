@@ -14,7 +14,7 @@ const NET_ERR = /(connection(error| reset| aborted| refused)?|timed? ?out|name r
 const RETRY_MS = [15000, 60000, 180000, 600000, 600000];
 const PENDING = new Set(['waiting', 'running', 'paused']);
 // Ce qu'on garde d'une tâche pour la reprendre plus tard (ni fonction, ni débit).
-const SAVED = ['launcher', 'appId', 'title', 'gameId', 'index', 'base', 'path', 'library', 'lang', 'dlc', 'dlcApps', 'build', 'mode', 'folderName', 'watchDir', 'bytesTotal', 'bytesDone', 'percent', 'state'];
+const SAVED = ['launcher', 'appId', 'title', 'gameId', 'index', 'base', 'path', 'library', 'lang', 'dlc', 'dlcApps', 'build', 'os', 'mode', 'folderName', 'watchDir', 'bytesTotal', 'bytesDone', 'percent', 'state'];
 
 // Message simple pour la personne ; le détail technique est dans journal.txt.
 function describeFailure(launcher, tail) {
@@ -22,6 +22,7 @@ function describeFailure(launcher, tail) {
   if (SPACE_ERR.test(text)) return 'Pas assez de place sur le disque choisi.';
   if (LOGIN_ERR.test(text)) return 'Ta connexion à ' + launcher + ' a expiré : reconnecte-toi dans la page « Connexion ».';
   if (NET_ERR.test(text)) return 'La connexion à Internet s\'est coupée. Relance « Installer » : le téléchargement reprend là où il s\'est arrêté.';
+  if (/Close Steam and run the command again/.test(text)) return 'Steam est ouvert et doit être fermé pour ce jeu : quitte Steam (icône près de l\'horloge), puis relance l\'installation.';
   return 'L\'installation a échoué (détails dans journal.txt).';
 }
 
@@ -283,6 +284,9 @@ class Installer {
     } else {
       job.state = 'error';
       job.message = describeFailure(job.launcher, result && result.tail);
+      // 1.2.13 : toujours écrit dans le journal, avec le nom du jeu (les adresses, qui peuvent porter un jeton, sont retirées).
+      const said = String((result && result.tail) || '').split('\n').filter(Boolean).slice(-3).join(' | ').replace(/https?:\/\/\S+/g, '<adresse>').slice(0, 400);
+      this.log('Installation : « ' + job.title + ' » (' + job.launcher + ') a échoué' + (said ? ' — ' + said : '') + '.');
     }
     job.finishedAt = this.clock();
     this._persist();

@@ -13,7 +13,8 @@ const FAUGUS_FLATPAK = 'io.github.Faugus.faugus-launcher';
 
 const APPS = {
   heroic: { label: 'Heroic', names: ['heroic'], flatpak: HEROIC_FLATPAK },
-  faugus: { label: 'Faugus Launcher', names: ['faugus-launcher'], flatpak: FAUGUS_FLATPAK }
+  faugus: { label: 'Faugus Launcher', names: ['faugus-launcher'], flatpak: FAUGUS_FLATPAK },
+  lutris: { label: 'Lutris', names: ['lutris'], flatpak: 'net.lutris.Lutris' }   // 1.2.2
 };
 
 // Boutiques dont Heroic sait installer les jeux, avec le nom que Heroic donne à chacune.

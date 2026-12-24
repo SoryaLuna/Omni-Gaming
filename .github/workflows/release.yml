@@ -4,14 +4,14 @@
 # GitHub fait le reste tout seul :
 #   1. il lance les tests (si un test échoue, rien n'est publié) ;
 #   2. il regarde si cette version est déjà publiée (si oui, il ne refabrique que ce qui manque : tu peux donc envoyer d'autres changements sans rien casser) ;
-#   3. sinon, il fabrique le .exe sur un PC Windows de GitHub, puis l'AppImage sur un PC Linux de GitHub, avec le MÊME numéro de version ;
-#      les deux sont d'abord déposés dans un brouillon, puis scripts/publier-release.sh publie le tout d'un coup ;
+#   3. sinon, il fabrique le .exe sur un PC Windows de GitHub, puis l'AppImage et le Flatpak sur des PC Linux de GitHub, avec le MÊME numéro de version ;
+#      tout est d'abord déposé dans un brouillon, puis scripts/publier-release.sh publie le tout d'un coup ;
 #   4. les Omni Gaming installés (Windows .exe ou Linux AppImage) trouvent la nouvelle version tout seuls et la téléchargent.
 # Si la fabrication Linux échoue, la version Windows est publiée quand même (la page Actions le signale) ; relancer ensuite
-# « Run workflow » ajoute l'AppImage à la version déjà publiée, sans changer de numéro.
+# « Run workflow » ajoute l'AppImage à la version déjà publiée, sans changer de numéro. C'est pareil pour le Flatpak.
 # Les notes affichées sur la page de la version viennent du fichier docs/notes-de-version.md (s'il existe).
 
-name: Fabriquer le .exe et l'AppImage
+name: Fabriquer le .exe, l'AppImage et le Flatpak
 
 on:
   push:
@@ -29,7 +29,7 @@ on:
         type: boolean
         default: false
 
-# 1.0 (audit S5) : par défaut le workflow ne peut que LIRE le dépôt. Seuls les trois travaux qui déposent des fichiers sur la page Releases (exe, appimage, publier)
+# 1.0 (audit S5) : par défaut le workflow ne peut que LIRE le dépôt. Seuls les travaux qui déposent des fichiers sur la page Releases (exe, appimage, flatpak, publier)
 # reçoivent le droit d'écrire ; les tests, qui exécutent le code du dépôt, n'en ont aucun.
 permissions:
   contents: read
@@ -176,9 +176,74 @@ jobs:
         shell: bash
         run: bash scripts/completer-brouillon.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}" "OmniGaming-${{ steps.v.outputs.version }}-x86_64.AppImage" "latest-linux.yml"
 
+  flatpak:
+    name: Fabriquer le Flatpak (Linux)
+    needs: [exe, appimage]
+    # Après l'AppImage (les deux envoient dans le même brouillon) ; même si elle a échoué, on essaie le Flatpak.
+    if: ${{ always() && needs.exe.result == 'success' }}
+    # 1.3.0 : Ubuntu 24.04 fixé (celui avec lequel le Flatpak a été fabriqué et essayé : flatpak 1.14, flatpak-builder 1.4).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Lire la version et le dépôt
+        id: v
+        run: node scripts/preparer-release.js
+
+      - name: Le Flatpak de cette version est-il déjà publié ?
+        id: deja
+        run: |
+          liste="$(gh release view "${{ steps.v.outputs.tag }}" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null || true)"
+          if grep -qx "OmniGaming-${{ steps.v.outputs.version }}-x86_64.flatpak" <<< "$liste"; then
+            echo "publiee=oui" >> "$GITHUB_OUTPUT"
+            echo "Le Flatpak ${{ steps.v.outputs.version }} est déjà publié : rien à fabriquer."
+          else
+            echo "publiee=non" >> "$GITHUB_OUTPUT"
+            echo "Le Flatpak ${{ steps.v.outputs.version }} n'est pas encore publié : fabrication."
+          fi
+
+      # Ubuntu limite les « espaces de noms » dont le bac à sable de Flatpak a besoin : la limite est levée sur ce PC de fabrication (jeté après).
+      - name: Autoriser le bac à sable de Flatpak
+        if: steps.deja.outputs.publiee == 'non'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Installer les composants
+        if: steps.deja.outputs.publiee == 'non'
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund electron-builder@26
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Préparer le programme
+        if: steps.deja.outputs.publiee == 'non'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --linux dir --x64 --publish never -c.compression=normal
+
+      - name: Fabriquer le Flatpak
+        if: steps.deja.outputs.publiee == 'non'
+        run: sh linux/flatpak/construire.sh
+
+      - name: Déposer le Flatpak dans la version
+        if: steps.deja.outputs.publiee == 'non'
+        shell: bash
+        run: bash scripts/completer-brouillon.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}" "OmniGaming-${{ steps.v.outputs.version }}-x86_64.flatpak"
+
   publier:
     name: Publier sur GitHub (page Releases)
-    needs: [exe, appimage]
+    needs: [exe, appimage, flatpak]
     # Publie dès que le .exe est prêt, même si l'AppImage a échoué (le manque est alors signalé dans le journal).
     if: ${{ always() && needs.exe.result == 'success' }}
     runs-on: ubuntu-latest
@@ -210,3 +275,8 @@ jobs:
         if: ${{ needs.appimage.result != 'success' }}
         run: |
           echo "::warning::La fabrication de l'AppImage (Linux) n'a pas abouti : la version Windows est publiée sans AppImage. Ouvre le job « Fabriquer l'AppImage » pour voir pourquoi, puis relance « Run workflow »."
+
+      - name: Signaler un Flatpak manquant
+        if: ${{ needs.flatpak.result != 'success' }}
+        run: |
+          echo "::warning::La fabrication du Flatpak n'a pas abouti : la version est publiée sans Flatpak. Ouvre le job « Fabriquer le Flatpak » pour voir pourquoi, puis relance « Run workflow »."

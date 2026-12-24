@@ -19,6 +19,8 @@ function createGameWindow(opts) {
   const setT = o.setTimeout || setTimeout;
   const clearT = o.clearTimeout || clearTimeout;
   const afterFront = typeof o.afterFront === 'function' ? o.afterFront : () => {};
+  // 1.2.16 (Linux, KDE) : activate() demande au bureau de mettre la fenêtre devant quand elle n'a pas pu y passer seule (voir core/kdefront.js).
+  const activate = typeof o.activate === 'function' ? o.activate : null;
   // 0.38.2 : keepVisible() renvoie un motif (texte) quand Omni ne doit PAS se réduire (par exemple : il est sur un écran secondaire, le jeu s'ouvrira sur l'autre) ; '' sinon.
   const keepVisible = typeof o.keepVisible === 'function' ? o.keepVisible : () => '';
   let minimizedByUs = false;
@@ -98,11 +100,30 @@ function createGameWindow(opts) {
         if (ok) return;
         front(w2, true);
         log('Fenêtre : Omni Gaming n\'était pas passé devant : nouvel essai.');
+        if (activate) askDesktop();
       } catch (e) {
         log('Fenêtre : retour au premier plan impossible (' + (e && e.message ? e.message : e) + ').');
       }
     }, checkMs));
     return true;
+  }
+
+  // Demande au bureau (KDE), puis vérifie et le dit dans le journal.
+  function askDesktop() {
+    Promise.resolve().then(activate).then(done => {
+      if (!done) return;
+      clearT(checkTimer);
+      checkTimer = unref(setT(() => {
+        checkTimer = null;
+        const w = getWin();
+        if (!alive(w)) return;
+        try {
+          const ok = typeof w.isFocused !== 'function' || (w.isFocused() && !w.isMinimized());
+          log(ok ? 'Fenêtre : KDE a mis Omni Gaming devant.' : 'Fenêtre : KDE n\'a pas mis Omni Gaming devant : clique sur son icône dans la barre des tâches.');
+          if (ok) afterFront();
+        } catch (e) { /* sans gravité */ }
+      }, checkMs));
+    }).catch(e => log('Fenêtre : demande à KDE impossible (' + (e && e.message ? e.message : e) + ').'));
   }
 
   // À appeler quand un jeu vient d'être lancé avec succès (pas pour une installation).

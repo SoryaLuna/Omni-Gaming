@@ -107,3 +107,6 @@ html.console.c-fullpage .shop-page:has(#shop-tabs)>.shop-bar{grid-column:1;grid-
 html.console.c-fullpage .shop-page:has(#shop-tabs)>.chat-bars{grid-column:1;grid-row:5}
 html.console.c-fullpage .shop-page:has(#shop-tabs)>.shop-frame{grid-column:1;grid-row:6}
 html.console.c-fullpage .shop-page:has(#shop-tabs)>.shop-bar .shop-search{flex:1 1 280px;max-width:520px}
+
+/* 1.2.7 : encadré « launchers obligatoires » lisible en mode console */
+html.console .launcher-must{font-size:16px;line-height:1.6}

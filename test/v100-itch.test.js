@@ -96,8 +96,10 @@ test('itch.io : reçus des jeux installés (compressés), dossiers Windows et Li
   assert.strictEqual(itch.parseReceipt(zlib.gzipSync(Buffer.from('{"game":{"id":"abc"}}'))), null, 'identifiant non numérique refusé');
   assert.strictEqual(itch.parseReceipt(Buffer.alloc(3 * 1024 * 1024, 1)), null, 'reçu énorme refusé');
   assert.deepStrictEqual(itch.appDirs({ platform: 'win32', env: { APPDATA: 'C:\\Users\\x\\AppData\\Roaming' } }), ['C:\\Users\\x\\AppData\\Roaming\\itch\\apps']);
-  assert.deepStrictEqual(itch.appDirs({ platform: 'linux', env: {}, home: '/home/x' }), ['/home/x/.config/itch/apps']);
-  assert.deepStrictEqual(itch.appDirs({ platform: 'linux', env: { XDG_CONFIG_HOME: '/cfg' }, home: '/home/x' }), ['/cfg/itch/apps']);
+  // 1.2.17 : le dossier de l'application itch en Flatpak est regardé aussi.
+  const flat = '/home/x/.var/app/io.itch.itch/config/itch/apps';
+  assert.deepStrictEqual(itch.appDirs({ platform: 'linux', env: {}, home: '/home/x' }), ['/home/x/.config/itch/apps', flat]);
+  assert.deepStrictEqual(itch.appDirs({ platform: 'linux', env: { XDG_CONFIG_HOME: '/cfg' }, home: '/home/x' }), ['/cfg/itch/apps', flat]);
   assert.deepStrictEqual(itch.appDirs({ platform: 'darwin', env: {}, home: '/Users/x' }), []);
   const files = { '/home/x/.config/itch/apps/jeu-a/.itch/receipt.json.gz': receipt(11, 'Jeu A'), '/home/x/.config/itch/apps/vide/.itch/receipt.json.gz': Buffer.from('xx') };
   const r = await itch.scanInstalled({

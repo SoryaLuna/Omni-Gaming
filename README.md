@@ -5,21 +5,30 @@
 Omni Gaming réunit dans une seule bibliothèque les jeux de Steam, Epic, GOG, Amazon Games, EA, Ubisoft, Battle.net, Xbox (détection locale), Rockstar et itch.io.
 Il offre une recherche, des filtres en temps réel, la détection des doublons, un mode bureau et un mode console (plein écran, à la manette),
 des thèmes, la sauvegarde de tes sauvegardes de jeux, une page de boutiques, une page Social (Discord, Element, chat Steam), une « Roue des choix » pour tirer au sort et des mises à jour automatiques.
+**Windows et Linux** (AppImage ou Flatpak) partagent le même numéro de version.
 Il existe en **français** et en **English (United States)**, au bureau comme en mode console.
 
 Pour lancer un jeu, Omni Gaming demande en général à ton launcher de le faire, comme si tu cliquais toi-même dans Steam.
-Les jeux Epic, GOG et Amazon (Windows et Linux) et les jeux Steam (Windows) peuvent aussi être **installés par Omni Gaming lui-même**, avec Legendary, gogdl, Nile et Aurelia, les outils libres qu'utilise Heroic.
+Les jeux Epic, GOG, Amazon et Steam peuvent aussi être **installés par Omni Gaming lui-même**, sous Windows comme sous Linux, avec Legendary, gogdl, Nile et Aurelia, les outils libres qu'utilise Heroic.
 Les jeux Steam sont rangés dans une bibliothèque Steam et se lancent toujours par Steam ; les jeux Epic, GOG et Amazon installés par Omni sont lancés par lui.
 Si **Heroic** est installé, tu peux aussi installer par lui ; quand plusieurs façons sont possibles, Omni Gaming te demande laquelle.
+
+> [!IMPORTANT]
+> **Pour lancer tes jeux, il faut les launchers : Omni Gaming les réunit, il ne les remplace pas tous.**
+> Le launcher doit être installé pour lancer un jeu **Steam, EA, Ubisoft, Battle.net, Rockstar ou Xbox**.
+> Seuls les jeux **Epic, GOG et Amazon téléchargés avec Omni Gaming** se lancent sans leur launcher (sauf ceux qui demandent celui de leur éditeur).
 
 ## Ce qu'il sait faire
 
 - **Bibliothèque** : tous les launchers réunis, doublons regroupés, fiche de chaque jeu (DLC, succès, suivi, jaquette au choix, compatibilité Linux).
 - **Installations** : page « Téléchargements » (pause, reprise, ordre), mises à jour, vérification des fichiers, désinstallation.
+- **Launchers** : ceux déjà sur le PC sont montrés ; ceux qui manquent s'installent d'un clic (seulement si tu le demandes).
+- **Messages** : un pop-up quand un message arrive sur Discord, Element ou le chat Steam (pages ouvertes dans Omni, notifications activées dans leurs réglages).
 - **Roue des choix** : pour tirer au sort ton prochain jeu, avec un mode booster à cartes.
 - **Pour toi** : jeux offerts, liste de souhaits Steam, statistiques, captures d'écran, amis, notifications.
 - **Mode console** : à la manette, avec curseur, sons, écran de veille et boutons échangeables.
 - **Tes données** : sauvegardes de jeux, export et import, synchronisation par un dossier, import depuis Heroic et GOG Galaxy.
+- **Linux** : Proton au choix (et téléchargeable), sauvegardes des jeux Windows, alertes de mise à jour du système.
 
 ## Captures d'écran
 
@@ -59,12 +68,11 @@ Ce que cela veut dire concrètement :
 | Projet | Ce qu'Omni Gaming en fait |
 | --- | --- |
 | [Legendary](https://github.com/legendary-gl/legendary), [gogdl](https://github.com/Heroic-Games-Launcher/heroic-gogdl), [Nile](https://github.com/imLinguin/nile) | installer les jeux Epic, GOG et Amazon (Windows et Linux) |
-| [Aurelia](https://github.com/Drackrath/Aurelia) | télécharger les jeux Steam sans ouvrir Steam (Windows) |
+| [Aurelia](https://github.com/Drackrath/Aurelia) | télécharger les jeux Steam sans ouvrir Steam (Windows et Linux) |
+| [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher), [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom), [Proton-CachyOS](https://github.com/CachyOS/proton-cachyos), [UMU-Proton](https://github.com/Open-Wine-Components/umu-proton) | lancer les jeux Windows sous Linux (téléchargés à la demande) |
 | [Heroic Games Launcher](https://heroicgameslauncher.com/) | autre façon d'installer, s'il est déjà sur le PC |
-| Faugus Launcher, Lutris (Linux) | reconnaître et lancer les jeux installés avec eux (lecture seule) |
+| Faugus Launcher, Lutris (Linux) | reconnaître et lancer les jeux installés avec eux (lecture seule), et ouvrir EA, Ubisoft, Battle.net et Rockstar |
 | Roue des choix | la roue du créateur du projet, intégrée au mode bureau et au mode console |
-
-**Prévu** : une version 1.3.0 consacrée à Linux.
 
 ## Mémoire utilisée
 
@@ -86,6 +94,8 @@ il se rouvre dans le même mode et tu ne perds rien.
 3. Windows peut afficher « Windows a protégé votre PC » : le programme n'est pas signé numériquement (une signature coûte cher).
    Clique sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 
+Au premier démarrage, un écran d'accueil montre les launchers présents et propose d'installer ceux qui manquent (avec `winget`, l'outil de Windows).
+
 Ensuite, **Omni Gaming se met à jour tout seul** : il regarde de temps en temps s'il existe une nouvelle version sur cette page, la télécharge
 en arrière-plan, vérifie son empreinte, et l'installe quand tu fermes le programme (ou tout de suite avec le bouton « Redémarrer et installer »
 dans *Options*). Tu peux couper cela dans *Options › Mises à jour et PC*.
@@ -94,24 +104,34 @@ Tes jeux et tes réglages restent dans ton dossier *Documents › Omni › Mes D
 
 ## Installer (Linux)
 
-Omni Gaming existe aussi sous Linux, en fichier **AppImage**, publié sur la même page avec le même numéro de version :
+Omni Gaming existe aussi sous Linux, en fichier **AppImage** ou en **Flatpak**, publiés sur la même page avec le même numéro de version :
 CachyOS et basées sur Arch, Bazzite, Nobara et basées sur Fedora, GLF-OS et basées sur Nix.
 
 1. Sur la page **[Releases](../../releases/latest)**, télécharge `OmniGaming-…-x86_64.AppImage`.
 2. Rends-le exécutable (clic droit › Propriétés › Permissions › « Autoriser l'exécution », ou `chmod +x OmniGaming-*.AppImage`) puis ouvre-le.
-3. Selon ta distribution, il peut falloir installer un petit composant (FUSE) ou activer les AppImage : tout est expliqué, distribution par
-   distribution, dans le fichier `linux/GUIDE-LINUX-NIXOS.txt` du projet.
+3. Sur certaines distributions (NixOS), il faut d'abord activer les AppImage : tout est expliqué, distribution par distribution, dans le fichier
+   `linux/GUIDE-LINUX-NIXOS.txt` du projet.
 
-Il se met à jour tout seul comme la version Windows, et se laisse épingler à la barre des tâches avec son logo. Quelques fonctions Windows n'existent pas
-sous Linux (détection locale d'EA app, Ubisoft Connect, Battle.net et Xbox) : la liste complète est dans le guide.
+**Ou en Flatpak** : télécharge `OmniGaming-…-x86_64.flatpak`, puis double-clique dessus (Discover ou Logiciels) ou tape
+`flatpak install --user OmniGaming-…-x86_64.flatpak`. La première installation télécharge aussi le moteur Flatpak depuis Flathub.
+Il a accès à tes disques et peut lancer des programmes sur ton ordinateur (Steam, Proton, launchers), comme un programme ordinaire.
+N'ouvre pas l'AppImage et le Flatpak en même temps.
 
-Sous Linux, « Installer » sur un jeu GOG, Epic ou Amazon propose **directement dans Omni** (lancement avec Proton, via `umu-launcher`, ou avec Wine) ou **via Heroic**.
-Les jeux EA, Battle.net… installés avec **Faugus Launcher**, **Lutris** ou Heroic sont reconnus et se lancent avec « Jouer » (lecture seule : Omni Gaming ne modifie rien chez eux).
-L'installation directe sous Linux n'a pas encore été essayée avec un vrai compte sur un vrai PC.
+Les deux se mettent à jour tout seuls, comme la version Windows.
+
+Ce qu'Omni Gaming fait sous Linux :
+
+- installer les jeux **Steam, Epic, GOG et Amazon** (version Linux quand elle existe pour Steam et GOG, sinon version Windows avec **Proton**, ou Wine) ;
+- ouvrir **EA, Ubisoft, Battle.net et Rockstar** avec **Faugus Launcher** ou **Lutris**, et reconnaître les jeux installés avec eux ou avec Heroic ;
+- installer les launchers manquants avec Flatpak, et télécharger un Proton si besoin ;
+- copier et restaurer les **sauvegardes** des jeux Windows.
+
+Les jeux Xbox / Microsoft Store ne fonctionnent pas sous Linux, ni certains jeux protégés par un anti-triche.
+La version Linux a surtout été essayée sur **GLF-OS (KDE Plasma)** ; pas encore sur Bazzite, CachyOS ni GNOME : n'hésite pas à signaler un problème.
 
 ## Signaler un problème
 
-Ouvre une « Issue » sur GitHub et joins le journal : dans Omni Gaming, *Options › Mises à jour et PC › Voir le journal* (en mode console : page *Système*).
+Ouvre une « Issue » sur GitHub et joins le journal : dans Omni Gaming, *Options › Mises à jour et PC › Voir le journal* (en mode console : *Options › Aide › Voir le journal*).
 Le journal est nettoyé (pas de mot de passe, de jeton ni de nom d'utilisateur Windows), mais relis-le avant de le publier.
 
 ## Où sont les fichiers
@@ -123,11 +143,11 @@ Omni Gaming/
 ├─ README.md  LICENSE  package.json
 ├─ windows/            Creer-exe.bat (fabriquer le .exe), verifier-node.bat, installer-node.ps1,
 │                      Nettoyer-ancienne-version.bat (range les fichiers d'avant la 0.40)
-├─ linux/              demarrer.sh, lancer-appimage.sh, lancer-nixos.sh, construire-appimage.sh, GUIDE-LINUX-NIXOS.txt
+├─ linux/              demarrer.sh, lancer-appimage.sh, lancer-nixos.sh, construire-appimage.sh, flatpak/, GUIDE-LINUX-NIXOS.txt
 ├─ docs/               notes-de-version.md (texte court de la version sur GitHub), historique-des-versions.md (détail de toutes les versions), captures/
 ├─ assets/             logo/, scale-method.txt
 ├─ src/                le programme    build/ icônes et emballage    scripts/ outils GitHub    test/ tests automatiques
-└─ .github/            fabrication automatique du .exe et de l'AppImage
+└─ .github/            fabrication automatique du .exe, de l'AppImage et du Flatpak
 ```
 
 ## Sécurité et données

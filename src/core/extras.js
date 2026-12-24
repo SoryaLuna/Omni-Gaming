@@ -71,6 +71,7 @@ function stats(games, sessions, now) {
 }
 
 // ---------- Jeux offerts par Epic ----------
+const SHORT_GIFT_MS = 2 * 24 * 3600 * 1000;
 function parseFree(data, now) {
   const list = data && data.data && data.data.Catalog && data.data.Catalog.searchStore && data.data.Catalog.searchStore.elements;
   const out = [];
@@ -86,8 +87,12 @@ function parseFree(data, now) {
       (live ? Date.parse(o.startDate) <= now && now < Date.parse(o.endDate) : Date.parse(o.startDate) > now));
     const current = find(promos.promotionalOffers, true);
     const soon = current ? null : find(promos.upcomingPromotionalOffers, false);
-    if (!(num(price.originalPrice) > 0) || (!current && !soon)) continue;
+    if (!current && !soon) continue;
     const w = current || soon;
+    // 1.2.13 : pendant les fêtes, Epic affiche son jeu offert du jour à 0 € (sans ancien prix) : il compte s'il est offert pour peu de temps.
+    // Un jeu « à venir » sans prix est une surprise pas encore dévoilée : il attend.
+    const brief = Date.parse(w.endDate) - Date.parse(w.startDate) <= SHORT_GIFT_MS || /mysterygame/i.test(String(e.urlSlug || ''));
+    if (!(num(price.originalPrice) > 0) && !(current && brief)) continue;
     const images = Array.isArray(e.keyImages) ? e.keyImages : [];
     const pick = ['OfferImageWide', 'DieselStoreFrontWide', 'Thumbnail', 'OfferImageTall'].map(t => images.find(i => i && i.type === t)).find(i => i && imageUrl(i.url)) || images.find(i => i && imageUrl(i.url));
     out.push({ id: text(e.id || clean || e.title, 80), title: text(e.title, 120), now: !!current, from: text(w.startDate, 10), until: text(w.endDate, 10), slug: clean, store: 'epic', img: pick ? imageUrl(pick.url) : '' });

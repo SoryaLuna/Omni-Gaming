@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Omni Gaming
+Comment=Tous mes jeux de tous mes launchers au même endroit
+Exec=omni-gaming %U
+Icon=io.github.SoryaLuna.OmniGaming
+Terminal=false
+Categories=Game;
+StartupWMClass=omni-gaming
+MimeType=x-scheme-handler/omni;

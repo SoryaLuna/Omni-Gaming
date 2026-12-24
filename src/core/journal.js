@@ -17,6 +17,7 @@ const timeText = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pa
 // Niveau d'une ligne d'après ses mots (les messages du programme sont en français et ne portent pas de niveau).
 function levelOf(text) {
   const t = String(text);
+  if (/unable to use parent for game drive/i.test(t)) return 'INFO';   // 1.2.15 : message habituel de Proton pour un jeu rangé dans /home ; le jeu marche
   if (/^erreur\b|\bErreur :|Error:|\bimpossible\b|a échoué|\béchec\b|illisible|ne répond pas|plantage|\bplanté\b|n'a pas pu|inattendue?\b/i.test(t)) return 'ERREUR';
   if (/refus|limite|introuvable|non lu|pas en https|trop long|abandonn|\bignoré|absent|manque|déconnect|expiré|\bretard/i.test(t)) return 'AVERT.';
   return 'INFO';

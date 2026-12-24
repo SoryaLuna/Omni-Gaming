@@ -17,6 +17,7 @@ const fsc = require('fs').constants;
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 const { JsonFile } = require('./store');
+const { extractTar } = require('./pyruntime');
 
 const MAX_BYTES = 100 * 1024 * 1024;
 const CHECK_EVERY_MS = 24 * 3600 * 1000;
@@ -50,13 +51,25 @@ const TOOLS = {
     }
   },
   // 1.0.2 (test) : Aurelia, client Steam sans fenêtre (celui de Heroic 3.0) : il télécharge les jeux Steam dans les bibliothèques de Steam.
-  // Windows seulement pour l'instant (sous Linux l'installation intégrée n'existe pas encore : l'outil n'est donc pas téléchargé).
+  // 1.2.2 (test) : Linux aussi (binaire officiel de la même version).
   aurelia: {
     label: 'Aurelia', usedFor: 'Steam (téléchargements)', repo: 'Drackrath/Aurelia',
     validated: { version: '0.6.2', tag: 'v0.6.2' },
     assets: {
-      'win32-x64': 'aurelia_windows_x86_64.exe', 'win32-arm64': 'aurelia_windows_arm64.exe'
+      'win32-x64': 'aurelia_windows_x86_64.exe', 'win32-arm64': 'aurelia_windows_arm64.exe',
+      'linux-x64': 'aurelia_linux_x86_64', 'linux-arm64': 'aurelia_linux_arm64'
     }
+  },
+  // 1.2.2 (test, Linux seulement) : umu-launcher (« umu-run »), le programme qui lance un jeu Windows avec le Proton choisi, sans Steam.
+  // Utilisé seulement si le système n'en a pas déjà un. « extract » : le fichier à sortir de l'archive vérifiée ; « {v} » : la version.
+  umu: {
+    label: 'umu-launcher', usedFor: 'Proton (Linux)', repo: 'Open-Wine-Components/umu-launcher',
+    // 1.2.12 : 1.4.4. Les versions d'avant ne savent plus installer le moteur des jeux (Steam Linux Runtime) : « Digest mismatched ».
+    validated: { version: '1.4.4', tag: '1.4.4' },
+    assets: { 'linux-x64': 'umu-launcher-{v}-zipapp.tar' },
+    extract: 'umu/umu-run',
+    required: true,   // une version plus ancienne que celle-ci est remplacée tout de suite, sans attendre la vérification du jour
+    onlyWhereSupported: true   // pas affiché sous Windows
   }
 };
 
@@ -145,7 +158,7 @@ class ToolManager {
 
   // Ce que l'interface affiche (aucun accès réseau).
   status() {
-    return Object.keys(this.tools).map(name => this._describe(name));
+    return Object.keys(this.tools).filter(name => !this.tools[name].onlyWhereSupported || this.tools[name].assets[this.platformKey()]).map(name => this._describe(name));
   }
 
   _describe(name) {
@@ -275,8 +288,9 @@ class ToolManager {
       return fail(e.message);
     }
     if (rel.version !== plan.target) return fail('La version trouvée (' + rel.version + ') n\'est pas celle attendue (' + plan.target + ').');
-    const info = rel.assets.find(a => a && a.name === asset);
-    if (!info) return fail('Le fichier ' + asset + ' est introuvable dans la version ' + rel.version + '.');
+    const assetName = asset.replace('{v}', rel.version);
+    const info = rel.assets.find(a => a && a.name === assetName);
+    if (!info) return fail('Le fichier ' + assetName + ' est introuvable dans la version ' + rel.version + '.');
     const expectedUrl = 'https://github.com/' + def.repo + '/releases/download/';
     if (typeof info.browser_download_url !== 'string' || !info.browser_download_url.startsWith(expectedUrl)) {
       return fail('Adresse de téléchargement inattendue : téléchargement refusé.');
@@ -287,8 +301,10 @@ class ToolManager {
     if (!Number.isFinite(info.size) || info.size <= 0 || info.size > MAX_BYTES) return fail('Taille de fichier anormale : téléchargement refusé.');
 
     const folder = path.join(this.dir, name, rel.version);
-    const finalFile = path.join(folder, asset);
+    let finalFile = path.join(folder, assetName);
     const part = finalFile + '.part';
+    let kept = assetName;   // le fichier qu'on garde et qu'on lance
+    let keptSize = info.size;
     try {
       await fsp.mkdir(folder, { recursive: true });
       // 1.1.5 : le même fichier (même empreinte) est déjà là, par exemple resté ouvert par un programme de fond : on le garde.
@@ -303,6 +319,17 @@ class ToolManager {
         if (sum !== digest) throw new Error('L\'empreinte du fichier ne correspond pas : fichier rejeté.');
         await fsp.writeFile(part, buf, { mode: 0o755 });
         await this._moveIntoPlace(part, finalFile, info.size, digest);
+      }
+      if (def.extract) {
+        const tar = await fsp.readFile(finalFile);
+        const out = path.join(folder, 'contenu');
+        await extractTar(tar, out, { skip: rel2 => rel2 !== def.extract && !def.extract.startsWith(rel2 + '/') });
+        kept = path.basename(def.extract);
+        await fsp.rm(finalFile, { force: true });
+        finalFile = path.join(folder, kept);
+        await fsp.rename(path.join(out, ...def.extract.split('/')), finalFile);
+        await fsp.rm(out, { recursive: true, force: true });
+        keptSize = (await fsp.stat(finalFile)).size;
       }
       if (this.platform !== 'win32') await fsp.chmod(finalFile, 0o755);
     } catch (e) {
@@ -330,8 +357,8 @@ class ToolManager {
     const old = st.current;
     st.previous = old && old !== rel.version ? old : st.previous;
     st.current = rel.version;
-    st.files[rel.version] = { file: path.join(rel.version, asset), size: info.size, sha256: digest };
-    if (launch) { st.files[rel.version].launcher = path.join(rel.version, asset + '.sh'); st.files[rel.version].python = launch.python; }
+    st.files[rel.version] = { file: path.join(rel.version, kept), size: keptSize, sha256: digest };
+    if (launch) { st.files[rel.version].launcher = path.join(rel.version, kept + '.sh'); st.files[rel.version].python = launch.python; }
     st.heldBack = null;
     st.lastError = null;
     await this._cleanup(name);
@@ -436,6 +463,11 @@ class ToolManager {
         }
         continue;
       }
+      if (def.required && st.current) {
+        const r = await this.requireMinimum(name);
+        if (r) done.push({ name, ok: r.ok, message: r.message });
+        continue;
+      }
       if (st.current || !def.assets[this.platformKey()]) continue;
       const last = st.lastAutoTry ? Date.parse(st.lastAutoTry) : 0;
       if (this.now() - last < CHECK_EVERY_MS) continue;
@@ -445,6 +477,20 @@ class ToolManager {
       done.push({ name, ok: r.ok, message: def.label + ' : ' + (r.message || (r.ok ? 'installé.' : 'échec.')) });
     }
     return done;
+  }
+
+  // 1.2.12 : un outil obligatoire plus ancien que la version validée est remplacé tout de suite (au démarrage, ou juste avant de s'en servir).
+  // Sans réseau, on réessaie au bout d'une heure ; en attendant, l'ancienne version reste là. Renvoie null quand il n'y a rien à faire.
+  async requireMinimum(name) {
+    const def = this._def(name);
+    const st = this._entry(name);
+    const current = st.current ? parseVersion(st.current) : null;
+    if (!current || st.locked || !this.getEnsure() || !def.assets[this.platformKey()]) return null;
+    if (compare(current, parseVersion(def.validated.version)) >= 0) return null;
+    if (st.lastRequired && this.now() - Date.parse(st.lastRequired) < 3600 * 1000) return null;
+    st.lastRequired = new Date(this.now()).toISOString();
+    await this.stateFile.save();
+    return this.install(name);
   }
 
   // Appelé régulièrement : une vérification par jour, et seulement pour les outils déjà installés.

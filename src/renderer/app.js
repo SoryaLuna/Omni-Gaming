@@ -226,6 +226,8 @@
   // Système de l'ordinateur (pour écrire les chemins et les textes comme il faut) : Windows ou Linux.
   const isWin = () => /Windows/i.test(navigator.userAgent || '');
   const isLinux = () => !isWin() && /Linux|X11/i.test(navigator.userAgent || '') && !/Android/i.test(navigator.userAgent || '');
+  // 1.2.14 (demandé) : sur Linux, la façon dont Omni est installé s'affiche à côté de son numéro de version.
+  const packName = () => (isLinux() ? (S.flatpak ? 'Flatpak' : S.appImage ? 'AppImage' : '') : '');
   const osPath = (...parts) => parts.join(isLinux() ? '/' : '\\');   // « Documents\\Omni » sous Windows, « Documents/Omni » sous Linux
   const PAGE_SIZE = 60;
 
@@ -254,6 +256,9 @@
     if (Array.isArray(st.socialApps)) S.socialApps = st.socialApps;
     if (st.startConsole !== undefined) S.startConsole = !!st.startConsole;
     if (st.platform) S.platform = st.platform;
+    if (st.flatpak !== undefined) S.flatpak = !!st.flatpak;   // 1.2.11 : le Flatpak crée lui-même son raccourci du menu
+    if (st.appImage !== undefined) S.appImage = !!st.appImage;
+    if (st.trayHost !== undefined) S.trayHost = !!st.trayHost;   // 1.2.1 : Linux, le bureau sait afficher l'icône près de l'horloge
     if (st.startDesktop !== undefined) S.startDesktop = !!st.startDesktop;
     if (st.onboardingPending !== undefined) S.onboardingPending = !!st.onboardingPending;   // 1.0 : écran de bienvenue à faire (core/onboarding.js)
     if (Array.isArray(st.running)) S.running = st.running;
@@ -302,29 +307,41 @@
     applyUiStyles();
   }
 
-  // 1.1.2 (demandé) : « Économie d'énergie » : « on », « off », ou « auto » (sur batterie avec 20 % ou moins). Elle coupe les animations,
+  // 1.1.2 (demandé) : « Économie d'énergie » : « on », « off », ou « auto » (1.2.13, demandé : dès que le PC est sur batterie). Elle coupe les animations,
   // les particules et les synchronisations répétées.
   let battery = null;
   function ecoNow() {
     const mode = S.settings && S.settings.energySaver;
     if (mode === 'on') return true;
     if (mode === 'off') return false;
-    return !!(battery && battery.charging === false && battery.level <= 0.2);
+    return !!(battery && battery.charging === false);
   }
   function applyEco(say) {
     const on = ecoNow();
     if (on === !!S.eco) return;
     S.eco = on;
     applyTheme();
-    if (say && (S.settings.energySaver || 'auto') === 'auto') toast(on ? 'Batterie faible : économie d\'énergie activée.' : 'Économie d\'énergie désactivée.');
+    if (say && (S.settings.energySaver || 'auto') === 'auto') toast(on ? 'Sur batterie : économie d\'énergie activée.' : 'Économie d\'énergie désactivée.');
+  }
+  // 1.2.13 : sous Linux, l'état est aussi relu dans le système toutes les 30 secondes (l'annonce de Chromium n'arrive pas partout).
+  let batteryRead = false;
+  async function readBattery() {
+    let state = null;
+    try { const r = await call('batteryState'); state = r && r.state; } catch (e) { state = null; }
+    if (!state) return false;
+    batteryRead = true;
+    battery = state;
+    applyEco(true);
+    return true;
   }
   function watchBattery() {
     applyEco(false);
+    readBattery().then((found) => { if (found) setInterval(readBattery, 30000); });
     if (!navigator.getBattery) return;
     navigator.getBattery().then((b) => {
-      battery = b;
-      for (const ev of ['levelchange', 'chargingchange']) b.addEventListener(ev, () => applyEco(true));
-      applyEco(true);
+      const take = () => { if (!batteryRead) battery = b; applyEco(true); };
+      for (const ev of ['levelchange', 'chargingchange']) b.addEventListener(ev, take);
+      take();
     }).catch(() => {});
   }
 
@@ -637,7 +654,9 @@
   // 1.1 : un jeu vu par Heroic, Lutris ou Faugus (Linux) se lance par leur lien, même quand le launcher d'origine (EA, Battle.net…) n'a pas de lien de lancement.
   const viaLinuxLauncher = (src) => !!src.altLaunchUri && (src.detectedBy === 'heroic' || src.detectedBy === 'lutris' || src.detectedBy === 'faugus');
   const canLaunch = (src) => !!(src.installed && (steamId(src) || src.exe || src.launchUri || src.legendaryApp || viaLinuxLauncher(src)));
-  const canInstall = (src) => (steamId(src) || !!src.installUri || src.launcher === 'EA') && !src.installed;
+  // 1.2.2 (Linux) : EA, Ubisoft, Battle.net et Rockstar s'ouvrent par Faugus ou Lutris.
+  const LINUX_STORES = ['EA', 'Ubisoft', 'Battle.net', 'Rockstar'];
+  const canInstall = (src) => (steamId(src) || !!src.installUri || src.launcher === 'EA' || (isLinux() && LINUX_STORES.includes(src.launcher))) && !src.installed;
   // 1.0.1 : + les jeux GOG / Amazon installés par Omni Gaming ; 1.1.3 : sous Windows, tout jeu installé dont on connaît le dossier.
   const canUninstall = (src) => !!src.installed && (steamId(src) || src.launcher === 'Epic' || !!src.omniInstalled || src.detectedBy === 'heroic' || (isWin() && !!src.installPath));
 
@@ -675,18 +694,21 @@
       if (nat && nat.native && via !== 'steam' && via !== 'launcher') {
         const pick = await installNativeDialog(g, src, index, nat);
         if (!pick) return;
-        const r = await call('installGame', g.id, index, pick.disk, { dlc: pick.dlc, dlcList: pick.dlcList, lang: pick.lang });
+        const r = await call('installGame', g.id, index, pick.disk, { dlc: pick.dlc, dlcList: pick.dlcList, lang: pick.lang, proton: pick.proton });
         toast(r.message, !r.ok);
         if (r.ok) trayFocus();
         return r;
       }
       if (nat && nat.message && methods.length < 2 && (src.launcher !== 'Steam' || !S.steamHintShown)) { S.steamHintShown = S.steamHintShown || src.launcher === 'Steam'; toast(nat.message); }   // 1.0.2 : l'astuce « connecte-toi pour télécharger dans Omni » n'est donnée qu'une fois par session pour Steam
       // Sinon (Steam, EA, Battle.net…, ou pas encore connecté) : le launcher officiel s'ouvre et installe lui-même.
-      if (S.settings.installDialog !== false) {
+      const linuxStore = isLinux() && LINUX_STORES.includes(src.launcher);   // 1.2.2 : ouvert par Faugus ou Lutris, pas de fenêtre « disques »
+      if (S.settings.installDialog !== false && !linuxStore) {
         const go = await installDialog(g, src, index);
         if (!go) return;
       } else if (S.settings.shortcutOnInstall === true) await call('wantShortcut', g.id, index, true);
     }
+    // 1.2.13 : sous Linux, un jeu peut mettre du temps à s'afficher (préparation, Proton) : on montre tout de suite que le clic a été pris.
+    if (isLinux() && !S.console && mode !== 'install' && mode !== 'update') toast(I18N.t('Lancement de « {title} »…', { title: g.title }));
     const r = await call('launch', g.id, index, mode);
     if (r.ok && r.copy) await copiedDialog(r); else toast(r.message, !r.ok);   // le nom du jeu est copié pour la recherche du launcher
     if (r.ok && mode !== 'install') refresh();
@@ -714,7 +736,7 @@
         // 1.1.4 (demandé) : « Via Omni » en premier.
         { id: 'aurelia', label: 'Via Omni', text: 'Omni Gaming télécharge le jeu lui-même avec Aurelia (le moteur utilisé par Heroic), sans ouvrir Steam.' },
         { id: 'steam', label: 'Via Steam', text: 'Steam s\'ouvre et installe le jeu.' }
-      ];
+      ].filter(m => m.id !== 'steam' || nat.client !== false);   // 1.2.2 : sans Steam sur le PC, pas de « Via Steam »
     }
     const list = [];
     if (nat.native) list.push({ id: 'omni', label: 'Directement dans Omni', text: 'Omni Gaming télécharge et installe le jeu lui-même, sans ouvrir le launcher.' });
@@ -795,11 +817,201 @@
   const STORE_NAME = { Epic: 'Epic Games', GOG: 'GOG', Amazon: 'Amazon Games', Steam: 'Steam' };
 
   // Fenêtre « Installer » : on choisit le disque ; le jeu ira dans « Omni Games » sur ce disque. Résout l'identifiant du disque, ou null.
+  // ----- 1.2.2 : Proton (Linux) -----
+  const PROTON_SOURCE = { steam: 'Steam', flatpak: 'Steam (Flatpak)', systeme: 'Système', heroic: 'Heroic', lutris: 'Lutris', omni: 'Omni', valve: 'Steam' };
+
+  // La liste déroulante commune : « automatique », les Proton trouvés, puis ceux qu'on peut télécharger.
+  function protonSelect(id, info, value) {
+    const sel = h('select', { id, class: 'select' });
+    sel.appendChild(h('option', { value: '' }, info.steam ? 'Laisser Steam choisir' : (info.auto ? 'Automatique (' + info.auto + ')' : 'Automatique')));
+    for (const t of info.list || []) sel.appendChild(h('option', { value: t.id }, t.label + ' — ' + (PROTON_SOURCE[t.source] || t.source)));
+    for (const d of info.downloads || []) sel.appendChild(h('option', { value: 'download:' + d.kind }, 'Télécharger ' + d.label + (d.kind === 'ge' ? ' (conseillé)' : '')));
+    const values = Array.from(sel.options).map(o => o.value);
+    if (value && !values.includes(value)) sel.appendChild(h('option', { value }, value + ' (le plus récent)'));
+    sel.value = value || (info.none && values.includes('download:ge') ? 'download:ge' : '');
+    return sel;
+  }
+
+  async function protonDialog(g, index) {
+    const r = await call('protonForGame', g.id, index);
+    if (!r || !r.ok) { toast('Le choix de Proton n\'est pas disponible pour ce jeu.', true); return; }
+    const sel = protonSelect('pg-proton', r, r.selected);
+    openModal({
+      title: 'Proton pour « ' + g.title + ' »',
+      body: [
+        h('p', { style: 'margin:0;line-height:1.6;color:var(--text2)' }, r.steam
+          ? 'Steam lance ce jeu : ton choix est écrit dans Steam, quand Steam est fermé. Si le jeu a une version Linux et que tu choisis un Proton, Steam prendra la version Windows.'
+          : 'Omni lance ce jeu avec le Proton choisi.'),
+        h('label', { class: 'check' }, h('span', null, 'Version de Proton'), sel),
+        r.pending ? h('p', { class: 'status-line', style: 'margin:0' }, 'Ce choix attend : ferme Steam, puis lance le jeu depuis Omni.') : null,
+        h('p', { class: 'status-line', style: 'margin:0' }, S.console ? 'Pour télécharger un autre Proton : Options › Outils.' : 'Pour télécharger un autre Proton : Options › Proton.')
+      ],
+      buttons: [
+        { label: 'Annuler', id: 'proton-cancel' },
+        { label: 'Enregistrer', id: 'proton-save', primary: true, onClick: () => { call('protonSetGame', g.id, index, sel.value).then(res => { toast(res.message, !res.ok); refresh(); }); } }
+      ]
+    });
+  }
+
+  // Le bouton « Proton » n'a de sens que sous Linux, pour un jeu Windows installé.
+  const hasProtonChoice = (src) => isLinux() && !!src.installed && src.os !== 'linux'
+    && (steamId(src) || (['Epic', 'GOG', 'Amazon'].includes(src.launcher) && (!!src.omniInstalled || !!src.legendaryApp)));
+
+  function protonLine(job) {
+    if (job.phase === 'download' && job.total) return job.label + ' : téléchargement ' + Math.floor(job.done / job.total * 100) + ' %';
+    if (job.phase === 'extract') return job.label + ' : installation… (quelques minutes)';
+    return job.label + ' : préparation…';
+  }
+
+  function onProton(p) {
+    if (!p) return;
+    const was = S.protonJob;
+    S.protonJob = p.job || null;
+    if (was && !p.job && p.message) toast(p.message);
+    renderBusy();
+    if (S.paintProton) S.paintProton();
+  }
+
+  // Options › Outils : les Proton trouvés, le Proton par défaut et les téléchargements.
+  function buildProtonCard() {
+    const list = h('div', { class: 'conn-list', id: 'proton-list' }, h('div', { class: 'status-line' }, 'Recherche des Proton…'));
+    const selBox = h('div', { id: 'proton-default-box' });
+    const actions = h('div', { class: 'conn-actions', id: 'proton-downloads' });
+    const msg = h('div', { class: 'status-line', id: 'proton-msg', 'aria-live': 'polite' });
+    const card = setCard('Proton (jeux Windows sous Linux)',
+      h('p', { class: 'status-line', style: 'margin:0' }, 'Proton fait tourner les jeux Windows sous Linux. Omni montre ceux déjà sur ton PC (Steam, système, Heroic, Lutris) et peut télécharger les plus connus depuis leur page officielle, avec vérification.'),
+      setRow('Proton par défaut', 'Pour les jeux Epic, GOG et Amazon lancés par Omni. Les jeux Steam gardent le réglage de Steam.', selBox),
+      list, actions, msg);
+    const reload = async (force) => {
+      let st = null;
+      try { st = await call('protonState', !!force); } catch (e) { st = null; }
+      if (!st || !card.isConnected) return;
+      clear(list); clear(selBox); clear(actions);
+      const sel = protonSelect('proton-default', { auto: st.auto, list: st.list.filter(t => t.kind !== 'valve') }, st.selected);
+      sel.addEventListener('change', async () => { const r = await call('protonSetDefault', sel.value); toast(r.message, !r.ok); });
+      selBox.appendChild(sel);
+      if (!st.list.length) list.appendChild(h('div', { class: 'status-line', id: 'proton-none' }, 'Aucun Proton trouvé sur ce PC.'));
+      for (const t of st.list) {
+        list.appendChild(h('div', { class: 'conn-row proton-row' },
+          h('div', { class: 'conn-info' }, h('div', { class: 'conn-name', 'data-notr': '' }, t.label), h('div', { class: 'status-line' }, PROTON_SOURCE[t.source] || t.source)),
+          t.removable ? h('div', { class: 'conn-actions' }, h('button', {
+            type: 'button', class: 'btn small proton-remove',
+            onclick: async () => {
+              if (!(await confirmModal('Supprimer ce Proton ?', '« ' + t.label + ' » est retiré de ton PC. Les jeux qui l\'utilisaient prendront un autre Proton.', 'Supprimer', true))) return;
+              const r = await call('protonRemove', t.id);
+              toast(r.message, !r.ok);
+              reload(true);
+            }
+          }, 'Supprimer')) : null));
+      }
+      paint(st.job);
+      if (!st.job) msg.textContent = st.message || '';
+      for (const k of st.kinds) {
+        actions.appendChild(h('button', {
+          type: 'button', class: 'btn proton-get', 'data-kind': k.kind, disabled: !!st.job,
+          onclick: async () => { const r = await call('protonDownload', k.kind); msg.textContent = r.message; if (r.ok) reload(); }
+        }, 'Télécharger le dernier ' + k.label));
+      }
+      if (st.job) actions.appendChild(h('button', { type: 'button', class: 'btn', id: 'proton-stop', onclick: () => call('protonCancel') }, 'Annuler le téléchargement'));
+    };
+    const paint = (job) => { if (job) msg.textContent = protonLine(job); };
+    let was = false;
+    S.paintProton = () => {
+      if (!card.isConnected) return;
+      if (S.protonJob) { paint(S.protonJob); if (!was) reload(); was = true; }
+      else { was = false; reload(true); }
+    };
+    onLeavePage(() => { S.paintProton = null; });
+    setTimeout(() => reload(true), 0);
+    return card;
+  }
+
+  // 1.2.6 : les launchers installés ou manquants (Options et écran de bienvenue). Une installation ne part que sur un clic.
+  function buildLaunchersCard(opts) {
+    const sys = h('p', { class: 'status-line', style: 'margin:0', id: 'launchers-system' }, '');
+    const list = h('div', { class: 'conn-list', id: 'launchers-list' }, h('div', { class: 'status-line' }, 'Recherche des launchers…'));
+    const terms = h('p', { class: 'status-line', style: 'margin:0', id: 'launchers-terms', hidden: true }, '');
+    const msg = h('div', { class: 'status-line', id: 'launchers-msg', 'aria-live': 'polite' });
+    const steamBox = h('div', { id: 'launchers-steam' });
+    const refresh = h('button', { type: 'button', class: 'btn', id: 'launchers-refresh', onclick: () => reload() }, 'Actualiser');
+    // 1.2.7 (demandé) : dire clairement quels jeux ont besoin de leur launcher pour démarrer (selon le magasin et le système).
+    const own = 'Epic, GOG et Amazon : pas besoin de leur launcher pour un jeu téléchargé avec Omni (sauf les jeux qui demandent celui de leur éditeur).';
+    const needs = isLinux()
+      ? ['Jeux Steam : Steam doit être installé.',
+        'EA, Ubisoft, Battle.net et Rockstar : leur launcher doit être installé dans Faugus Launcher ou Lutris.',
+        'Un jeu installé avec Heroic, Faugus ou Lutris a besoin de ce programme.', own]
+      : ['Steam, EA, Ubisoft, Battle.net, Rockstar et Xbox : le launcher doit être installé, sinon le jeu ne démarre pas.', own];
+    const must = h('div', { class: 'notice launcher-must', id: 'launchers-must' },
+      h('strong', null, 'Important : pour lancer un jeu, il faut souvent son launcher.'),
+      h('ul', null, needs.map(t => h('li', null, t))));
+    const card = setCard(opts && opts.welcome ? null : 'Launchers de jeux', must, sys, list, terms, msg, h('div', { class: 'row' }, refresh), steamBox);
+    card.id = 'panel-launchers';
+    const failed = new Set();   // installations qui n'ont pas abouti : la page officielle est proposée en plus
+    const openPage = async (id) => { const r = await call('launchersPage', id); if (r && r.ok === false) toast(r.message, true); };
+    const install = async (it, btn) => {
+      list.querySelectorAll('button.launcher-get').forEach(b => { b.disabled = true; });
+      btn.textContent = 'Installation…';
+      msg.textContent = 'Installation de ' + it.name + ' en cours… cela peut prendre plusieurs minutes.';
+      let r = null;
+      try { r = await call('launchersInstall', it.id); } catch (e) { r = null; }
+      if (!r) r = { ok: false, message: 'L\'installation n\'a pas pu démarrer.' };
+      if (r.ok) failed.delete(it.id); else failed.add(it.id);
+      toast(r.message, !r.ok);
+      if (!card.isConnected) return;
+      msg.textContent = r.message;
+      await reload();
+    };
+    const row = (it, running) => {
+      const actions = [];
+      if (!it.installed && it.action === 'install') {
+        const btn = h('button', { type: 'button', class: 'btn small primary launcher-get', 'data-id': it.id, disabled: !!running }, running === it.id ? 'Installation…' : 'Installer');
+        btn.addEventListener('click', () => install(it, btn));
+        actions.push(btn);
+      }
+      if (!it.installed && (it.action === 'page' || failed.has(it.id))) actions.push(h('button', { type: 'button', class: 'btn small launcher-page', 'data-id': it.id, onclick: () => openPage(it.id) }, 'Ouvrir la page officielle'));
+      return h('div', { class: 'conn-row launcher-row', 'data-id': it.id },
+        h('div', { class: 'conn-info' },
+          h('div', { class: 'conn-name', 'data-notr': '' }, it.name),
+          h('div', { class: 'status-line launcher-state' }, it.installed ? (it.how === 'Flatpak' ? '✓ Installé (Flatpak)' : '✓ Installé') : 'Pas installé'),
+          !it.installed && it.about ? h('div', { class: 'status-line' }, it.about) : null,
+          it.warn ? h('div', { class: 'status-line' }, it.warn) : null),
+        actions.length ? h('div', { class: 'conn-actions' }, actions) : null);
+    };
+    let poll = 0;
+    const reload = async () => {
+      clearTimeout(poll);
+      let st = null;
+      try { st = await call('launchersList'); } catch (e) { st = null; }
+      if (!card.isConnected) return;
+      clear(list); clear(steamBox);
+      if (!st || !st.ok) { list.appendChild(h('div', { class: 'status-line' }, 'Impossible de regarder les launchers : appuie sur « Actualiser ».')); return; }
+      sys.textContent = 'Système détecté : ' + st.system;
+      for (const it of st.items) list.appendChild(row(it, st.running));
+      const missing = st.items.filter(it => !it.installed);
+      terms.hidden = !missing.length;
+      if (!missing.length) terms.textContent = '';
+      else if (st.platform === 'win32') terms.textContent = st.tool
+        ? 'Omni installe avec « winget », l\'outil de Windows. En cliquant sur « Installer », tu acceptes les conditions de l\'éditeur du launcher. Windows peut te demander une autorisation.'
+        : 'L\'outil « winget » de Windows n\'a pas été trouvé : le bouton ouvre la page officielle.';
+      else terms.textContent = st.tool
+        ? 'Installation avec Flatpak, pour ton compte seulement, sans mot de passe. En cliquant sur « Installer », tu acceptes les conditions de l\'éditeur du launcher.'
+        : 'Flatpak n\'a pas été trouvé sur ce système : le bouton ouvre la page officielle.';
+      if (!missing.length) msg.textContent = msg.textContent || 'Tous les launchers de la liste sont installés.';
+      const steam = st.items.find(it => it.id === 'steam');
+      if (steam && steam.installed) steamBox.appendChild(switchRow('s-steamquiet', 'Ouvrir Steam caché quand Omni Gaming démarre', 'Steam s\'ouvre en arrière-plan, sans sa fenêtre : il est déjà prêt quand tu lances un jeu. Rien ne change s\'il est déjà ouvert.', !!S.settings.steamQuietStart,
+        (e) => { S.settings.steamQuietStart = e.target.checked; call('saveSettings', { steamQuietStart: e.target.checked }); }));
+      if (st.running) poll = setTimeout(() => { if (card.isConnected) reload(); }, 4000);
+    };
+    setTimeout(() => reload(), 0);
+    return card;
+  }
+
   function installNativeDialog(g, src, index, nat) {
     return new Promise(resolve => {
       const name = STORE_NAME[src.launcher] || src.launcher;
       const isSteam = src.launcher === 'Steam';   // 1.0.2 (test) : Steam télécharge dans une bibliothèque Steam existante du disque choisi
-      const libOf = (d) => ((d.steam && d.steam.libraries) || []).find(x => /^[A-Za-z]:[\\/]/.test(x)) || '';
+      const libOf = (d) => ((d.steam && d.steam.libraries) || []).find(x => (isLinux() ? /^\// : /^[A-Za-z]:[\\/]/).test(x)) || '';
+      const protonSel = nat && nat.proton ? protonSelect('inst-proton', nat.proton, src.proton) : null;   // 1.2.2 : Linux
       const box = h('div', { class: 'disk-list', id: 'inst-disks' }, h('div', { class: 'status-line' }, 'Lecture de tes disques…'));
       const sizeLine = h('p', { class: 'dl-line', id: 'inst-size', style: 'margin:0', 'aria-live': 'polite' }, 'Place nécessaire : calcul en cours…');
       const pathLine = h('p', { class: 'dl-line', id: 'inst-path', style: 'margin:0;color:var(--text2)' }, '');
@@ -870,14 +1082,19 @@
       };
       openModal({
         title: 'Installer « ' + g.title + ' »', body: [intro,
-          // 1.1.3 (Linux) : le jeu téléchargé est la version Windows.
-          nat && nat.dirs ? h('p', { class: 'dl-line', id: 'inst-linux', style: 'margin:0' }, nat.runner ? 'Le jeu est la version Windows : Omni Gaming le lancera avec Proton ou Wine. Tous les jeux ne marchent pas sous Linux.' : 'Attention : ni « umu-launcher » ni Wine n\'ont été trouvés. Le jeu se téléchargera, mais il faudra en installer un pour le lancer.') : null,
+          // 1.2.2 (Linux) : version Linux quand elle existe ; sinon la version Windows avec le Proton choisi.
+          nat && nat.build === 'linux' ? h('p', { class: 'dl-line', id: 'inst-linux', style: 'margin:0' }, 'Ce jeu a une version Linux : c\'est elle qui est installée.')
+            : nat && (nat.dirs || nat.proton) ? h('p', { class: 'dl-line', id: 'inst-linux', style: 'margin:0' }, nat.dirs && !nat.runner ? 'Attention : ni « umu-launcher » ni Wine n\'ont été trouvés. Le jeu se téléchargera, mais il faudra en installer un pour le lancer.' : 'Version Windows : le jeu tournera avec Proton ou Wine. Tous les jeux ne marchent pas sous Linux.') : null,
+          protonSel ? h('label', { class: 'check', id: 'inst-proton-row' }, h('span', null, 'Version de Proton'), protonSel) : null,
           sizeLine, box, pathLine,
           dlcUi ? dlcUi.el : null,
           langRow, shortcut.el],
         buttons: [
           { label: 'Annuler', id: 'inst-cancel', onClick: () => done(null) },
-          { label: 'Installer', id: 'inst-go', primary: true, onClick: () => { if (!chosen) return true; shortcut.apply(); done(Object.assign(dlcUi ? dlcUi.value() : { dlc: false }, { disk: chosen.id, lang: langRow.hidden ? '' : langSel.value })); } }
+          { label: 'Installer', id: 'inst-go', primary: true, onClick: () => {
+            // 1.2.3 : sans disque utilisable, on le dit (avant, le bouton ne faisait rien).
+            if (!chosen) { toast(!disks ? 'Patiente : je lis encore tes disques.' : isSteam && !disks.some(libOf) ? 'Installation impossible : aucune bibliothèque Steam trouvée sur tes disques.' : 'Installation impossible : aucun disque n\'a assez de place.', true); return true; }
+            shortcut.apply(); done(Object.assign(dlcUi ? dlcUi.value() : { dlc: false }, { disk: chosen.id, lang: langRow.hidden ? '' : langSel.value, proton: protonSel ? protonSel.value : undefined })); } }
         ],
         onClose: () => done(null)
       });
@@ -886,7 +1103,7 @@
         else disks = r.disks.filter(d => d.kind !== 'removable' && d.mount);
         paintDisks();
       }).catch(() => { diskError = 'Je n\'ai pas pu lire la liste de tes disques.'; paintDisks(); });
-      call('requiredSpace', g.id, index, isSteam).then(r => { need = r && r.ok ? r : { ok: false }; paintSize(); paintDisks(); })
+      call('requiredSpace', g.id, index, isSteam || src.launcher === 'GOG').then(r => { need = r && r.ok ? r : { ok: false }; paintSize(); paintDisks(); })
         .catch(() => { need = { ok: false }; paintSize(); paintDisks(); });
     });
   }
@@ -961,7 +1178,7 @@
   function renderTray() {
     let tray = document.getElementById('dl-tray');
     const rows = S.view === 'downloads' ? [] : trayRows();   // 1.0.2 : la page « Téléchargements » montre déjà tout : pas de petit panneau en plus
-    if (!rows.length) { if (tray) tray.remove(); return; }
+    if (!rows.length) { if (tray) tray.remove(); placeBusy(); return; }
     if (!tray) { tray = h('div', { id: 'dl-tray', class: 'dl-tray', role: 'region', 'aria-label': 'Téléchargements' }); document.body.appendChild(tray); }
     clear(tray);
     tray.appendChild(h('div', { class: 'dl-head' }, h('span', { class: 'dl-title' }, 'Téléchargements')));
@@ -980,6 +1197,7 @@
         !over ? h('div', { class: 'dl-bar' + (pct === null && it.state === 'running' ? ' indet' : '') }, h('div', { class: 'dl-fill', style: pct === null ? '' : 'width:' + pct.toFixed(1) + '%' })) : null,
         h('div', { class: 'dl-meta' }, trayMeta(it))));
     }
+    placeBusy();
     // L'affichage d'un résultat terminé s'efface tout seul : on repasse un peu plus tard.
     if (!trayTimer && rows.some(r => r.state === 'done' || r.state === 'canceled')) {
       trayTimer = setTimeout(() => { trayTimer = null; renderTray(); }, TRAY_KEEP_MS + 500);
@@ -1808,7 +2026,9 @@
       if (!info || !info.ok) return;
       if (info.kind === 'dossier') { more.appendChild(h('p', { class: 'status-line', style: 'margin:0' }, 'Cette version d\'Omni se lance depuis son dossier : pour la désinstaller, supprime le dossier.')); return; }
       more.appendChild(setRow('Désinstaller en gardant mes données', 'Retire le programme. Ta bibliothèque, tes réglages et tes connexions restent : tu les retrouves en réinstallant Omni.',
-        btn('btn-omni-remove', 'Désinstaller', () => run('omniUninstall', 'keep', 'Désinstaller Omni Gaming ?', 'Omni se ferme puis le programme est retiré, sans autre question. Tes données sont gardées ; les raccourcis de jeux créés par Omni sont retirés.', 'Désinstaller'))));
+        btn('btn-omni-remove', 'Désinstaller', () => run('omniUninstall', 'keep', 'Désinstaller Omni Gaming ?', info.kind === 'flatpak'
+          ? 'Omni se ferme puis le programme est retiré, sans autre question. Cela peut prendre une minute : Omni reste visible dans le menu jusqu\'à la fin. Tes données sont gardées ; les raccourcis de jeux créés par Omni sont retirés.'
+          : 'Omni se ferme puis le programme est retiré, sans autre question. Tes données sont gardées ; les raccourcis de jeux créés par Omni sont retirés.', 'Désinstaller'))));
       more.appendChild(setRow('Désinstaller en supprimant tout', 'Retire le programme et tout ce qu\'Omni a créé. Tu choisis ce que tu gardes : c\'est d\'abord copié dans « Omni Gaming données ». Tes jeux installés ne sont pas touchés.',
         btn('btn-omni-purge', 'Tout supprimer', purge)));
       if (info.kind === 'exe') {
@@ -2427,7 +2647,6 @@
     const main = $('#main');
     main.appendChild(h('h1', { class: 'sr-only' }, 'Bibliothèque'));
     main.appendChild(h('div', { id: 'notice-slot' }));
-    main.appendChild(h('div', { id: 'busy-slot' }));
     main.appendChild(h('div', { id: 'welcome', hidden: true }));
     const quick = (id, label) => h('button', { type: 'button', id, class: 'seg-btn', 'aria-pressed': 'false' }, h('span', null, label), h('span', { class: 'n', id: id + '-n' }));
     const toggle = (key, after) => () => { S.filter[key] = !S.filter[key]; if (after) after(); S.visible = PAGE_SIZE; updateLibrary(); };
@@ -3540,6 +3759,7 @@
       if (canInstall(src)) items.push(['Installer avec ' + src.launcher, () => doLaunch(g, i, 'install')]);
       if (i === updIdx) items.push(['Mettre à jour (ouvre ' + src.launcher + ')', () => doUpdate(g, i)]);
       if (canUninstall(src)) items.push(['Désinstaller (' + src.launcher + ')', () => doUninstall(g, i)]);
+      if (hasProtonChoice(src)) items.push(['Choisir le Proton (' + src.launcher + ')', () => protonDialog(g, i), 'md-m-proton']);
     });
     const as = achState(g);
     if (as.steamSrc && !as.noneMark) items.push(['Actualiser les succès', () => loadSteamAchievements(g.id, as.steamIdx, true, true), 'md-m-ach']);
@@ -4414,6 +4634,7 @@
       src.installed && src.omniInstalled && src.updateAvailable ? h('button', { type: 'button', class: 'btn small primary src-update', onclick: () => startMaintain(g.id, i, 'update') }, 'Mettre à jour') : null,
       src.installed && src.omniInstalled ? h('button', { type: 'button', class: 'btn small src-verify', onclick: () => startMaintain(g.id, i, 'repair') }, 'Vérifier les fichiers') : null,
       canUninstall(src) ? h('button', { type: 'button', class: 'btn small', onclick: () => doUninstall(g, i) }, 'Désinstaller') : null,
+      hasProtonChoice(src) ? h('button', { type: 'button', class: 'btn small src-proton', onclick: () => protonDialog(g, i) }, 'Proton') : null,
       h('button', {
         type: 'button', class: 'link-btn',
         onclick: async () => {
@@ -4770,9 +4991,16 @@
   }
 
   function busyBar() {
+    if (!S.busy && S.protonJob) {   // 1.2.2 : téléchargement d'un Proton, dans la même petite fenêtre
+      const j = S.protonJob;
+      const pct = j.phase === 'download' && j.total ? Math.floor(j.done / j.total * 100) : (j.phase === 'extract' ? 100 : 0);
+      return h('div', { class: 'busy-bar', role: 'status', 'data-kind': 'proton' }, h('span', null, protonLine(j)),
+        h('div', { class: 'progress' }, h('div', { style: 'width:' + pct + '%' })),
+        h('button', { type: 'button', class: 'btn small', id: 'btn-cancel-proton', onclick: () => call('protonCancel') }, 'Arrêter'));
+    }
     if (!S.busy) return null;
     if (S.busy === 'sync') {
-      return h('div', { class: 'busy-bar', role: 'status' }, h('span', null, 'Synchronisation en cours…'), h('div', { class: 'progress' }, h('div', { style: 'width:40%' })));
+      return h('div', { class: 'busy-bar', role: 'status', 'data-kind': 'sync' }, h('span', null, 'Synchronisation en cours…'), h('div', { class: 'progress' }, h('div', { style: 'width:40%' })));
     }
     const e = S.enrich || { done: 0, total: 0 };
     const pct = e.total ? Math.round(e.done / e.total * 100) : 0;
@@ -4782,7 +5010,7 @@
     const label = waiting
       ? 'Steam demande de ralentir : reprise automatique vers ' + new Date(e.resumeAt).toLocaleTimeString(I18N.locale(), { hour: '2-digit', minute: '2-digit' }) + ' (' + e.done + ' / ' + e.total + ')'
       : 'Récupération des infos Steam (genres, descriptions)… ' + e.done + ' / ' + e.total + eta;
-    return h('div', { class: 'busy-bar', role: 'status' },
+    return h('div', { class: 'busy-bar', role: 'status', 'data-kind': 'enrich' },
       h('span', null, label),
       h('div', { class: 'progress' }, h('div', { style: 'width:' + pct + '%' })),
       h('button', { type: 'button', class: 'btn small', id: 'btn-cancel-enrich', onclick: () => call('cancelEnrich') }, 'Arrêter'));
@@ -4791,11 +5019,41 @@
   function renderBusy() {
     const sb = $('#btn-lib-sync');
     if (sb) { sb.disabled = S.busy === 'sync'; sb.textContent = S.busy === 'sync' ? 'Synchronisation…' : 'Synchroniser'; }
-    const slot = $('#busy-slot');
-    if (!slot) return;
-    clear(slot);
+    // 1.2.1 (demandé) : la progression s'affiche dans une petite fenêtre en bas à droite, sur toutes les pages (bureau et console).
+    let box = document.getElementById('busy-pop');
     const b = busyBar();
-    if (b) slot.appendChild(b);
+    if (!b) { if (box) box.remove(); return; }
+    if (!box) { box = h('div', { id: 'busy-pop', class: 'busy-pop' }); document.body.appendChild(box); }
+    const old = box.firstChild;
+    if (old && old.dataset.kind === b.dataset.kind && !!old.querySelector('button') === !!b.querySelector('button')) {
+      // Même fenêtre : seuls le texte et la barre changent, le bouton « Arrêter » reste en place (et garde le focus).
+      old.querySelector('span').textContent = b.querySelector('span').textContent;
+      old.querySelector('.progress > div').setAttribute('style', b.querySelector('.progress > div').getAttribute('style'));
+    } else {
+      clear(box);
+      box.appendChild(b);
+    }
+    placeBusy();
+  }
+
+  // Au bureau, le panneau « Téléchargements » occupe aussi le coin en bas à droite : la progression se range au-dessus.
+  function placeBusy() {
+    const box = document.getElementById('busy-pop');
+    if (box) {
+      const tray = S.console ? null : document.getElementById('dl-tray');
+      box.style.bottom = tray ? (tray.offsetHeight + 26) + 'px' : '';
+    }
+    placeMsgs();
+  }
+
+  // 1.2.16 (demandé) : les messages reçus s'affichent au même endroit que le panneau des téléchargements (bureau : en bas à droite ; mode console :
+  // en haut à droite), sans le cacher : au bureau ils se placent au-dessus de lui, en mode console en dessous.
+  function placeMsgs() {
+    const box = document.getElementById('omni-msgs');
+    if (!box) return;
+    const seen = ['dl-tray', 'busy-pop'].map(id => document.getElementById(id)).filter(el => el && el.offsetHeight).map(el => el.getBoundingClientRect());
+    box.style.top = S.console && seen.length ? (Math.max(...seen.map(r => r.bottom)) + 10) + 'px' : '';
+    box.style.bottom = !S.console && seen.length ? (window.innerHeight - Math.min(...seen.map(r => r.top)) + 10) + 'px' : '';
   }
 
   // ---------- Options ----------
@@ -4803,7 +5061,6 @@
   function renderSources() {
     const main = $('#main');
     main.appendChild(pageHead('Options', S.console ? 'Apparence, démarrage, comptes, mode console, données et outils.' : 'Apparence, démarrage, comptes, mode console, outils, système (écrans, fluidité, configuration du PC) et données.'));
-    main.appendChild(h('div', { id: 'busy-slot' }));
     const s = S.settings;
     const save = async (patch) => { Object.assign(S.settings, patch); await call('saveSettings', patch); };
 
@@ -4843,8 +5100,8 @@
         switchRow('s-autostart', 'Démarrer Omni Gaming au démarrage du PC', isLinux()
           ? 'Omni Gaming s\'ouvre tout seul quand tu ouvres ta session (sans droits administrateur). Il écrit un petit fichier « omni-gaming.desktop » dans ~/.config/autostart ; tu peux le retirer ici à tout moment (ou depuis les réglages « Applications au démarrage » de ton bureau).'
           : 'Omni Gaming s\'ouvre tout seul quand tu ouvres ta session Windows (sans droits administrateur). Tu peux le retirer ici à tout moment ; l\'entrée est aussi visible dans Windows : Paramètres > Applications > Démarrage.', !!s.autoStartOs, (e) => save({ autoStartOs: e.target.checked })),
-        isLinux() ? switchRow('s-menuentry', 'Raccourci dans le menu des applications (pour épingler à la barre des tâches)', 'Ajoute « Omni Gaming » avec son logo à ton menu d\'applications (un petit fichier dans ~/.local/share, sans droits administrateur). Ouvre ensuite Omni Gaming, fais un clic droit sur son icône dans la barre des tâches (KDE Plasma, GNOME, Xfce…) puis « Épingler » ou « Ajouter aux favoris ». Si tu déplaces ou renommes le fichier AppImage, le raccourci se met à jour au lancement suivant. Décoché : le raccourci est retiré. (Seulement quand Omni Gaming est lancé depuis le fichier .AppImage.)', s.menuEntry !== false, (e) => save({ menuEntry: e.target.checked })) : null,
-        isWin() ? switchRow('s-closetray', 'Réduire dans la zone de notification quand je ferme la fenêtre', 'La croix ne ferme plus Omni Gaming : il reste actif près de l\'horloge (icône en bas à droite), pour que Discord et les synchronisations continuent. Clic sur l\'icône pour le rouvrir ; clic droit sur l\'icône puis « Quitter Omni Gaming » pour le fermer pour de bon. Décoché : la croix ferme tout, comme avant. Ne change rien au mode console.', s.closeToTray !== false, (e) => save({ closeToTray: e.target.checked })) : null)
+        isLinux() && !S.flatpak ? switchRow('s-menuentry', 'Raccourci dans le menu des applications (pour épingler à la barre des tâches)', 'Ajoute « Omni Gaming » avec son logo à ton menu d\'applications (un petit fichier dans ~/.local/share, sans droits administrateur). Ouvre ensuite Omni Gaming, fais un clic droit sur son icône dans la barre des tâches (KDE Plasma, GNOME, Xfce…) puis « Épingler » ou « Ajouter aux favoris ». Si tu déplaces ou renommes le fichier AppImage, le raccourci se met à jour au lancement suivant. Décoché : le raccourci est retiré. (Seulement quand Omni Gaming est lancé depuis le fichier .AppImage.)', s.menuEntry !== false, (e) => save({ menuEntry: e.target.checked })) : null,
+        isWin() || S.trayHost ? switchRow('s-closetray', 'Réduire dans la zone de notification quand je ferme la fenêtre', isWin() ? 'La croix ne ferme plus Omni Gaming : il reste actif près de l\'horloge (icône en bas à droite), pour que Discord et les synchronisations continuent. Clic sur l\'icône pour le rouvrir ; clic droit sur l\'icône puis « Quitter Omni Gaming » pour le fermer pour de bon. Décoché : la croix ferme tout, comme avant. Ne change rien au mode console.' : 'La croix ne ferme plus Omni Gaming : il reste actif près de l\'horloge, pour que Discord et les synchronisations continuent. Clic sur l\'icône (ou clic droit puis « Ouvrir Omni Gaming ») pour le rouvrir ; « Quitter Omni Gaming » pour le fermer pour de bon. Décoché : la croix ferme tout. Ne change rien au mode console.', s.closeToTray !== false, (e) => save({ closeToTray: e.target.checked })) : null)
       : null;
     if (startCard) {
       startCard.id = 'panel-startup';
@@ -4932,9 +5189,9 @@
       ['general', 'Général', 'Langue, démarrage, synchronisation, descriptions et images', () => cols3([langCard, startCard], [buildAutoSyncCard(), buildEnergyCard()], [descCard, reportCard])],
       ['apparence', 'Apparence', 'Thèmes, couleurs, taille de l\'interface', () => cols(buildAppearanceCards())],
       ['acces', 'Accessibilité', 'Dyslexie, daltonisme, contraste, animations', () => cols(buildAccessCards())],
-      ['comptes', 'Compte', 'Connexions, boutiques et Steam', () => cols([buildSignInPanel(), steamCard], [buildShopsCard()])],
+      ['comptes', 'Compte', 'Connexions, boutiques et Steam', () => cols([buildSignInPanel(), steamCard], [buildShopsCard()]), () => stack(buildLaunchersCard())],
       ['console', 'Mode console', 'Plein écran, manette, sons', () => { const c = buildConsoleCard(true); return cols([c], [c.pad]); }],
-      ['outils', 'Outils', 'Outils intégrés et mises à jour', () => { const t = buildToolsPanel(); return cols([t.updCard, t], [t.elCard, setCard('Recherche des jeux : automatique ou manuelle', detectPanel()), t.detCard]); }],
+      ['outils', 'Outils', 'Outils intégrés et mises à jour', () => { const t = buildToolsPanel(); return cols([t.updCard, t, isLinux() ? buildProtonCard() : null], [t.elCard, setCard('Recherche des jeux : automatique ou manuelle', detectPanel()), t.detCard]); }],
       ['donnees', 'Données', 'Sauvegardes de jeux, import, export', () => { const sv = buildSavesCard(); return cols([sv, sv.pc, buildBackupPanel(), syncCard], [importCard, dataCard, omniCard]); }],
       ['aide', 'Aide', 'Comment ça marche, légende, raccourcis, questions fréquentes', () => cols(buildHelpCards())]
     ];
@@ -4951,6 +5208,8 @@
         ['apparence', 'Apparence', 'Thèmes, couleurs, taille de l\'interface', () => stack(buildAppearanceCards()), null, 'drop'],
         ['jeux', 'Mes jeux', 'Recherche, synchronisation, descriptions, ajout de jeux', () => stack(setCard('Recherche des jeux : automatique ou manuelle', detectPanel()), buildAutoSyncCard(), t().detCard, descCard, reportCard, importCard), null, 'grid'],
         ['comptes', 'Comptes et boutiques', 'Connexions, outils des boutiques et Steam', () => stack(t(), buildSignInPanel(), buildShopsCard(), steamCard), null, 'user'],
+        ['launchers', 'Launchers', 'Les launchers installés ou manquants', () => h('div'), () => stack(buildLaunchersCard()), 'layers'],
+        ...(isLinux() ? [['proton', 'Proton', 'Jeux Windows sous Linux : versions de Proton', () => stack(buildProtonCard()), null, 'cpu']] : []),
         ['commandes', 'Manette et clavier', 'Raccourcis du clavier et boutons de la manette', () => stack(a().filter(isControlCard)), null, 'pad'],
         ['console', 'Mode console', 'Plein écran, manette, sons', () => { const c = buildConsoleCard(true); return stack(c, c.pad); }, null, 'monitor'],
         ['acces', 'Accessibilité', 'Dyslexie, daltonisme, contraste, animations', () => stack(a().filter(c => !isControlCard(c))), null, 'eye'],
@@ -5054,7 +5313,7 @@
       // 1.1.9 (demandé) : le titre reste avec la recherche et le menu (bloc fixe), et les cartes commencent à sa hauteur
       main.appendChild(h('div', { class: 'opts-layout' },
         h('div', { class: 'opts-side' }, main.querySelector(':scope > .page-head'), searchBox, bar),
-        h('div', { class: 'opts-main' }, $('#busy-slot'), searchMsg, holder)));
+        h('div', { class: 'opts-main' }, searchMsg, holder)));
     }
     showTab(S.optsTab, false);
     updateSourcesLive();
@@ -5592,7 +5851,7 @@
       await call('saveSettings', { energySaver: v });
     }, 'Économie d\'énergie');
     const card = setCard('Économie d\'énergie',
-      setRow('Quand l\'activer ?', 'Animations, particules et synchronisations répétées coupées. « Automatique » : seulement sur batterie, à 20 % ou moins.', seg, 'stack'));
+      setRow('Quand l\'activer ?', 'Animations, particules et synchronisations répétées coupées. « Automatique » : dès que le PC portable est débranché.', seg, 'stack'));
     card.id = 'panel-energy';
     return card;
   }
@@ -6345,7 +6604,7 @@
       const cur = S.appCache;
       const info = h('div', { class: 'conn-info' },
         h('div', { class: 'conn-name' }, 'Omni Gaming — l\'application elle-même'),
-        h('div', { class: 'status-line', id: 'app-version' }, cur ? 'Version ' + cur.installed : ''),
+        h('div', { class: 'status-line', id: 'app-version' }, cur ? 'Version ' + cur.installed + (packName() ? ' · ' + packName() : '') : ''),
         h('div', { class: 'status-line', id: 'app-state', 'data-app-state': !cur ? 'loading' : cur.pending ? 'pending' : cur.available ? 'available' : cur.checked ? 'uptodate' : 'unknown' }, appText(cur)));
       if (cur && cur.lastError && cur.mode !== 'exe') info.appendChild(h('div', { class: 'status-line' }, 'Dernier message : ' + cur.lastError));
       if (cur && cur.checkedAt) info.appendChild(h('div', { class: 'status-line', id: 'app-lastcheck' }, 'Dernière recherche : ' + (ago(new Date(cur.checkedAt).toISOString()) || 'à l\'instant') + '.'));
@@ -6662,7 +6921,7 @@
       onclick: async () => {
         if (!(await confirmModal('Effacer le journal ?', 'Tout ce qui est écrit dans journal.txt sera effacé. Utile avant de refaire un problème : le journal ne contiendra que la suite.', 'Effacer', true))) return;
         const r = await call('clearLog');
-        toast(r && r.ok ? 'Journal effacé.' : (r && r.message) || 'Impossible d\'effacer le journal.', !(r && r.ok));
+        toast(r && r.ok ? 'Journal effacé. S\'il était ouvert dans un éditeur, ferme-le puis rouvre-le.' : (r && r.message) || 'Impossible d\'effacer le journal.', !(r && r.ok));
       }
     }, 'Effacer le journal');
   }
@@ -6784,7 +7043,7 @@
       // Machine : la configuration, ligne par ligne.
       const kv = (label, value, id) => { if (value) machineBody.appendChild(h('div', { class: 'kv-row' }, h('div', { class: 'kv-k' }, label), h('div', { class: 'kv-v', id }, value))); };
       if (i.machine && (i.machine.model || i.machine.kind)) kv('Ordinateur', [i.machine.model, i.machine.kind && (i.machine.kind === 'portable' ? 'PC portable' : 'PC fixe')].filter(Boolean).join(' — '), 'sys-model');
-      kv('Système', [i.os.name, i.os.display, i.os.version && 'version ' + i.os.version, i.os.build && 'build ' + i.os.build, i.os.arch].filter(Boolean).join(' · '), 'sys-os');
+      kv('Système', [i.os.name, i.os.display, i.os.version && (i.platform === 'linux' ? 'noyau ' : 'version ') + i.os.version, i.os.build && 'build ' + i.os.build, i.os.arch].filter(Boolean).join(' · '), 'sys-os');
       if (i.cpu) kv('Processeur', i.cpu.name + (i.cpu.cores ? ' — ' + i.cpu.cores + ' cœurs, ' + i.cpu.threads + ' threads' : ' — ' + i.cpu.threads + ' threads'), 'sys-cpu');
       kv('Mémoire', fmtBytesGo(i.memory.installedBytes || i.memory.totalBytes) + (i.memory.sticks > 1 ? ' (' + i.memory.sticks + ' barrettes' + (i.memory.slots ? ' sur ' + i.memory.slots + ' emplacements' : '') + ')' : (i.memory.sticks === 1 && i.memory.slots > 1 ? ' (1 barrette sur ' + i.memory.slots + ' emplacements)' : '')) + ramLabelFr(i.memory), 'sys-ram');
       i.gpus.forEach((g, n) => kv((i.gpus.length > 1 ? 'Carte graphique ' + (n + 1) : 'Carte graphique') + (g.integrated ? ' (intégrée)' : ''), g.name + (g.vramBytes ? ' — ' + fmtBytesGo(g.vramBytes) : (g.vramSource === 'plafonne' ? ' — 4 Go ou plus' : (g.integrated ? ' — mémoire partagée avec l\'ordinateur' : ''))) + (g.driver ? ' — pilote ' + g.driver : ''), 'sys-gpu-' + n));
@@ -6794,10 +7053,12 @@
       if (i.app && i.app.uiScale && i.app.uiScale.physical) {
         const u = i.app.uiScale;
         const x = (r) => r.width + '×' + r.height;
-        kv('Écran de la fenêtre', x(u.physical) + ' pixels réels · ' + x(u.logical) + ' pixels pour Windows (échelle Windows ' + Math.round((u.windowsScale || 1) * 100) + ' %)', 'sys-screen');
+        const pct = Math.round((u.windowsScale || 1) * 100);
+        kv('Écran de la fenêtre', isLinux() ? x(u.physical) + ' pixels réels · ' + x(u.logical) + ' pixels pour le système (échelle du système ' + pct + ' %)'
+          : x(u.physical) + ' pixels réels · ' + x(u.logical) + ' pixels pour Windows (échelle Windows ' + pct + ' %)', 'sys-screen');
       }
       if (i.app && i.app.gpu) kv('Affichage de l\'application', i.app.gpu, 'sys-gpu');
-      kv('Omni Gaming', i.app && i.app.version ? 'version ' + i.app.version + ' · Electron ' + (i.app.electron || '?') + ' · Chromium ' + (i.app.chrome || '?') : '', 'sys-app');
+      kv('Omni Gaming', i.app && i.app.version ? 'version ' + i.app.version + (i.app.pack ? ' (' + i.app.pack + ')' : '') + ' · Electron ' + (i.app.electron || '?') + ' · Chromium ' + (i.app.chrome || '?') : '', 'sys-app');
       for (const n of i.notes || []) machineBody.appendChild(h('div', { class: 'status-line' }, n));
       machineFoot.appendChild(h('div', { class: 'row' },
         h('button', {
@@ -6837,7 +7098,6 @@
   function renderConnexion(target, embed) {
     const main = target || $('#main');
     if (!embed) main.appendChild(pageHead('Connexion', 'Relie tes plateformes pour retrouver tous tes jeux. Tu peux en relier plusieurs.'));
-    main.appendChild(h('div', { id: 'busy-slot' }));
     const list = h('div', { class: 'conn-list', id: 'conn-list' });
     const others = h('div', { class: 'conn-others', id: 'conn-others' });
     const detected = h('div', { class: 'conn-list', id: 'detect-list' });
@@ -7049,7 +7309,7 @@
           if (res.ok) doSync();
         }
       }, 'Ou avec un QR code'));
-      btns.appendChild(h('button', {
+      if (!isLinux()) btns.appendChild(h('button', {   // 1.2.2 : la fenêtre noire reste propre à Windows
         type: 'button', class: 'btn', id: 'btn-steam-dl-window',
         onclick: async () => {
           const res = await call('steamDlLoginWindow');
@@ -7392,8 +7652,10 @@
   // La vue d'une boutique est une fenêtre native posée PAR-DESSUS la page : le Menu, les fenêtres de confirmation, etc. passeraient derrière.
   // On la retire donc tant qu'un Menu ou une fenêtre est ouvert, et on la remet après (la page garde où elle en était, rien n'est rechargé).
   let shopOn = false;
+  let chatMenuSeq = 0;   // menu « Réglages » : une ouverture annulée entre-temps ne doit rien afficher
   function updateShopVisibility() {
     const covered = !!document.querySelector('#modal-root .modal') || !!document.querySelector('#c-guide');
+    if (covered) closeChatMenu(false);
     const want = isShopView(S.view) && !!S.shopId && !covered;
     if (want === shopOn) return;
     if (!want) { if (shopOn) { shopOn = false; call('shopHide'); } return; }
@@ -7420,6 +7682,8 @@
     if (shopSlow) { clearTimeout(shopSlow); shopSlow = null; }
     window.removeEventListener('resize', sendShopBounds);
     $('#main').classList.remove('shop-mode');
+    S.chatMenuOpen = false;
+    chatMenuSeq++;
     shopOn = false;
     call('shopHide');
   }
@@ -7525,6 +7789,23 @@
     return bar;
   }
 
+  // 1.2.13 (demandé) : mise à jour du système. En mode console, un redémarrage attendu ouvre une fenêtre (« Plus tard » choisi d'avance) ;
+  // sinon un petit message. L'avis reste aussi dans « Pour toi › Notifications ».
+  function showSystemUpdate(u) {
+    if (!u || (!u.restart && !u.available)) return;
+    if (!u.restart) { toast(I18N.t('Mises à jour du système disponibles : {n}.', { n: u.available })); return; }
+    const busy = (S.running && S.running.length) || $('#modal-root .modal');
+    if (!S.console || busy) { toast('Une mise à jour du système attend un redémarrage.'); return; }
+    openModal({
+      title: 'Mise à jour du système',
+      body: h('p', { style: 'margin:0;line-height:1.6;color:var(--text2)' }, 'Une mise à jour du système attend un redémarrage.'),
+      buttons: [
+        { label: 'Plus tard', id: 'sysup-later', primary: true, onClick: () => {} },
+        { label: 'Redémarrer et revenir en mode console', id: 'sysup-restart', onClick: async () => { const r = await call('powerAction', 'restart', 'console'); if (!r || !r.ok) toast((r && r.message) || 'La commande n\'a pas pu être lancée.', true); } }
+      ]
+    });
+  }
+
   // 1.1.3 (demandé) : petit pop-up d'un message reçu (Discord, Element, chat Steam). Le texte vient de la page : jamais traduit (data-notr).
   function showSocialMsg(m) {
     if (!m || !m.title) return;
@@ -7535,18 +7816,70 @@
     const card = h('div', { class: 'omni-msg' },
       h('button', { type: 'button', class: 'omni-msg-open', onclick: () => { card.remove(); open(); } },
         h('span', { class: 'omni-msg-from' }, h('span', null, m.label), ' · ', h('b', { 'data-notr': '' }, m.title)),
-        m.body ? h('span', { class: 'omni-msg-body', 'data-notr': '' }, m.body) : null),
+        m.body ? h('span', { class: 'omni-msg-body', 'data-notr': '' }, m.body) : null,
+        m.hint ? h('span', { class: 'omni-msg-hint' }, 'Pour voir le texte : dans la page Discord d\'Omni, réglages de Discord › Notifications, active les notifications de bureau.') : null),
       h('button', { type: 'button', class: 'omni-msg-close', title: 'Fermer', 'aria-label': 'Fermer', onclick: () => card.remove() }, '×'));
     box.appendChild(card);
     while (box.children.length > 3) box.firstElementChild.remove();
-    setTimeout(() => card.remove(), 8000);
+    placeMsgs();
+    setTimeout(() => card.remove(), m.hint ? 12000 : 8000);   // le conseil demande un peu plus de temps de lecture
   }
 
   // 1.1.7 : accès rapides Discord et « Rester ouvert » dans un seul bloc : posés séparément, ils se dessinaient l'un sur l'autre.
   function chatBars(...bars) {
     const list = bars.filter(Boolean);
-    return list.length ? h('div', { class: 'chat-bars' }, list) : null;
+    return list.length ? h('div', { class: 'chat-bars', id: 'chat-bars' }, list) : null;
   }
+  // 1.2.14 (demandé) : en mode bureau, « Réglages » est un menu déroulant, comme les filtres de la bibliothèque : il s'ouvre par-dessus la page
+  // et se ferme au clic à côté, avec Échap ou avec le même bouton. La page web est une fenêtre native posée au-dessus d'Omni : pendant que le
+  // menu est ouvert, son image la remplace (elle reste active : un appel continue). En mode console : inchangé.
+  function chatMenuButton(block) {
+    S.chatMenuOpen = false;   // page redessinée : le menu repart fermé
+    if (!block || S.console) return null;
+    const btn = h('button', {
+      type: 'button', class: 'btn', id: 'chat-menu', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'chat-drop',
+      onclick: () => { if (S.chatMenuOpen) closeChatMenu(false); else openChatMenu(); }
+    }, 'Réglages ▾');
+    const drop = h('div', { class: 'plat-menu chat-drop', id: 'chat-drop', role: 'group', 'aria-label': 'Réglages', hidden: true },
+      h('div', { class: 'plat-head' }, h('span', null, 'Réglages')), block);
+    return h('div', { class: 'plat-wrap', id: 'chat-menu-wrap' }, btn, drop);
+  }
+  async function openChatMenu() {
+    const btn = $('#chat-menu'), drop = $('#chat-drop');
+    if (!btn || !drop) return;
+    S.chatMenuOpen = true;
+    const seq = ++chatMenuSeq;
+    btn.textContent = 'Réglages ▴';
+    btn.setAttribute('aria-expanded', 'true');
+    const shot = await call('shopPicture');
+    if (seq !== chatMenuSeq) return;
+    const frame = $('#shop-frame');
+    if (shot && shot.ok && frame) {
+      if (shot.image) {
+        const img = h('img', { id: 'shop-picture', alt: '' });
+        img.src = shot.image;
+        try { await img.decode(); } catch (e) { /* image illisible : fond uni */ }
+        if (seq !== chatMenuSeq) return;
+        frame.appendChild(img);
+      }
+      await call('shopCover', true);
+      if (seq !== chatMenuSeq) return;
+    }
+    drop.hidden = false;
+    const first = drop.querySelector('.discord-bar:not([hidden]) input:not([disabled]), .discord-bar:not([hidden]) button:not([disabled])');
+    if (first) first.focus({ preventScroll: true });
+  }
+  function closeChatMenu(focusBtn) {
+    if (!S.chatMenuOpen) return;
+    S.chatMenuOpen = false;
+    chatMenuSeq++;
+    const btn = $('#chat-menu'), drop = $('#chat-drop'), img = $('#shop-picture');
+    if (drop) drop.hidden = true;
+    if (btn) { btn.textContent = 'Réglages ▾'; btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus({ preventScroll: true }); }
+    call('shopCover', false).then(() => { if (img) img.remove(); });   // la page revient avant que son image ne disparaisse : pas de clignotement
+  }
+  document.addEventListener('pointerdown', (e) => { if (S.chatMenuOpen && !(e.target.closest && e.target.closest('#chat-menu-wrap'))) closeChatMenu(false); });
+  document.addEventListener('keydown', (e) => { if (S.chatMenuOpen && e.key === 'Escape') { e.stopPropagation(); closeChatMenu(true); } }, true);
 
   function buildDiscordBar() {
     const prefs = { mic: S.settings.discordMic !== false, audio: S.settings.discordAudio !== false, screen: S.settings.discordScreen !== false, zoom: Number(S.settings.discordZoom) || 1 };
@@ -7631,6 +7964,8 @@
     const searchBox = h('div', { class: 'search shop-search', id: 'shop-search' },
       h('label', { for: 'shop-query', class: 'sr-only' }, 'Chercher un jeu dans cette boutique'), input, icon('search', 20));
     const frame = h('div', { class: 'shop-frame', id: 'shop-frame' }, h('p', { class: 'status-line', id: 'shop-loading' }, 'Chargement de la boutique…'));
+    const chatBlock = chatBars(dbar, kbar);
+    const chatMenu = chatMenuButton(chatBlock);
     const moreRow = h('div', { class: 'shop-tabs shop-more', id: 'shop-more-row', role: 'tablist', 'aria-label': 'Autres boutiques' });
     moreRow.hidden = true;
     // Instant Gaming (lien partenaire) : la mention reste visible tant que son onglet est affiché.
@@ -7641,8 +7976,8 @@
       moreRow,
       affiliate,
       h('div', { class: 'shop-bar' }, back, fwd, reload, home, where,
-        searchBox, searchBtn, freeBtn, discordApp, browser),
-      chatBars(dbar, kbar),
+        searchBox, searchBtn, freeBtn, discordApp, chatMenu, browser),
+      chatMenu ? null : chatBlock,   // en mode bureau, le bloc est dans le menu « Réglages »
       frame));
 
     function current() { return shops.find(x => x.id === S.shopId); }
@@ -7689,6 +8024,7 @@
       input.placeholder = can ? 'Chercher un jeu dans ' + (c.label || 'cette boutique') + '…' : '';
     }
     async function open(id, query, page) {
+      closeChatMenu(false);
       S.shopId = id;
       paintTabs();
       const r = shopFrameRect();
@@ -7772,9 +8108,11 @@
     const dbar = hasDiscord ? buildDiscordBar() : null;
     const keepBars = {};
     for (const k of ['discord', 'element', 'soc-steam']) if (TABS.some(x => x.id === k)) keepBars[k] = buildKeepBar(k);
-    const bar = h('div', { class: 'shop-bar', id: 'social-bar' }, back, fwd, reload, home, where, discordApp, browser);
+    const chatBlock = chatBars(dbar, ...Object.values(keepBars));
+    const chatMenu = chatMenuButton(chatBlock);
+    const bar = h('div', { class: 'shop-bar', id: 'social-bar' }, back, fwd, reload, home, where, discordApp, chatMenu, browser);
     const frame = h('div', { class: 'shop-frame', id: 'shop-frame' }, h('p', { class: 'status-line', id: 'shop-loading' }, 'Chargement de la page…'));
-    main.appendChild(h('div', { class: 'shop-page' }, tabs, keyboardNote, native, bar, chatBars(dbar, ...Object.values(keepBars)), frame));
+    main.appendChild(h('div', { class: 'shop-page' }, tabs, keyboardNote, native, bar, chatMenu ? null : chatBlock, frame));
     const paintKeep = (id) => { for (const k of Object.keys(keepBars)) { keepBars[k].hidden = k !== id; if (k === id) keepBars[k].sync(); } };
     paintKeep(S.socialTab);
 
@@ -7796,6 +8134,7 @@
       native.hidden = web;
       bar.hidden = !web;
       frame.hidden = !web;
+      closeChatMenu(false);
       if (discordApp) discordApp.hidden = id !== 'discord';
       if (dbar) dbar.hidden = id !== 'discord';
       paintKeep(id);
@@ -7933,10 +8272,12 @@
     if (window.api && window.api.onSaves) window.api.onSaves((p) => { if (S.savesUi) S.savesUi(p); if (p && p.kind === 'auto' && p.title) toast('Sauvegarde de « ' + p.title + ' » faite.'); });
     if (window.api && window.api.onSteamDl) window.api.onSteamDl(onSteamDl);
     if (window.api && window.api.onInstalls) window.api.onInstalls(onInstalls);   // 1.0.1 (test)
+    if (window.api && window.api.onProton) window.api.onProton(onProton);   // 1.2.2
     trayFocus();
     if (window.api && window.api.onLibrary) window.api.onLibrary(onLibraryChanged);
     if (window.api && window.api.onNotice) window.api.onNotice((p) => { if (p && p.message) toast(String(p.message), !!p.error); });   // 1.1.2
     if (window.api && window.api.onSocialMsg) window.api.onSocialMsg(showSocialMsg);   // 1.1.3
+    if (window.api && window.api.onSystemUpdate) window.api.onSystemUpdate(showSystemUpdate);   // 1.2.13
     if (window.api && window.api.onFreeGames) window.api.onFreeGames((p) => { if (window.OmniExtras) window.OmniExtras.freeNews(p); });   // 1.1.4
     // Jeu lancé depuis Omni qui démarre / se ferme, et fenêtre devant ou non : la console ignore la manette en conséquence (inputguard.js).
     if (window.api && window.api.onGame) window.api.onGame((p) => { const before = Array.isArray(S.running) ? S.running : []; S.running = Array.isArray(p && p.running) ? p.running : []; syncAfterGame(before, S.running); paintRunBar(); if (hooks.game) hooks.game(); });
@@ -8232,7 +8573,7 @@
 
   window.LudoApp = {
     S, F, h, icon, $, clear, call, toast, hooks, coverNode, dotColor, fmtHours, ago, playChoice, canLaunch, canInstall, steamId, launcherApp,
-    I18N, applyLanguage, setLanguage, segmented, buildAccessCards, renderConnexion, finishBoot, applyState, detectPanel,
+    I18N, applyLanguage, setLanguage, segmented, buildAccessCards, renderConnexion, finishBoot, applyState, detectPanel, buildLaunchersCard,
     SORTS, doLaunch, openGame, openStorePage, openShopPage, clearAllFilters, focusLibrarySearch, jumpToLetter, setFavorite, showView, refresh, renderChrome, openModal, confirmModal, forceCloseFlow, doSync, openDiscord, updateShopVisibility, setConsole, volumeSlider, volText, SOUND_PACK_CHOICES, STICK_CHOICES, buildDisplayPanel, applyTheme, redrawThemeDots,
     THEMES, PAGE_SIZE, makeRecycler, themeGroup, closeThemePop, curTheme, UI_SCALES, explain, splitExplain, openWhat, pacer,
     achState, achievementList, loadSteamAchievements, dlcPanel, startMaintain, maintainIndex, userCats, toggleGameCat, fmtDisk, needSourceIndex, askRestartOmni

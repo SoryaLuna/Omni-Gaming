@@ -8,7 +8,7 @@ const { createZip } = require('./zip');
 
 const FILE = 'omni-synchro.zip';
 const PARTS = ['general', 'gameSettings', 'categories'];
-const LOCAL_ONLY = ['uiScale', 'uiScaleConsole', 'consoleAutoStart', 'closeToTray', 'minimizeOnLaunch', 'updateFeedUrl'];
+const LOCAL_ONLY = ['uiScale', 'uiScaleConsole', 'consoleAutoStart', 'closeToTray', 'minimizeOnLaunch', 'updateFeedUrl', 'steamQuietStart'];
 
 // Contenu partagé, sans les chemins propres à cet appareil, et son empreinte (la date ne compte pas).
 function content(svc, now) {

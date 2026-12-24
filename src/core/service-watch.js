@@ -162,7 +162,7 @@ const methods = {
         }
         if (!removed) continue;
         Object.assign(src, { installed: false, installPath: '', exe: '', args: '' });
-        delete src.omniInstalled; delete src.nileApp; delete src.legendaryApp; delete src.detectedBy; delete src.omniSteam; delete src.dlcApps;
+        delete src.omniInstalled; delete src.nileApp; delete src.legendaryApp; delete src.detectedBy; delete src.omniSteam; delete src.dlcApps; delete src.adopted;
         this.log('Jeu retiré du disque : « ' + g.title + ' » (' + src.launcher + ') repasse à « à installer ».');
         gone++;
       }

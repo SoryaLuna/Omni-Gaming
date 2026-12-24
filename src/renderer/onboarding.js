@@ -1,5 +1,5 @@
 /* Écran de bienvenue (1.0).
-   Cinq étapes : 0 bienvenue (langue, accessibilité, mode bureau ou console) · 1 comptes · 2 mises à jour · 3 à savoir · 4 terminé.
+   Six étapes : 0 bienvenue (langue, accessibilité, mode bureau ou console) · 1 launchers (1.2.6) · 2 comptes · 3 mises à jour · 4 à savoir · 5 terminé.
    Il apparaît à la première installation et pour ceux qui passent de la 0.40.3 (ou plus ancienne) à la 1.0 ; quand il revient ou non, c'est core/onboarding.js qui le décide
    (le processus principal renvoie « onboardingPending » dans l'état). L'étape, le mode et le choix des comptes sont enregistrés à chaque changement : après un redémarrage
    (mise à jour d'Omni), l'écran reprend exactement là où il en était.
@@ -11,7 +11,7 @@
   if (!A || !A.S) return;
   const { S, h, $, clear, call } = A;
   const NS = 'http://www.w3.org/2000/svg';
-  const LAST = 4;
+  const LAST = 5;
   const st = {
     step: 0, mode: 'desktop', accounts: null, autoConsole: true, busy: false, resolve: null, off: [],
     upd: { state: 'idle', done: 0, total: 0, text: '', message: '', restart: '', pct: -1 }
@@ -83,6 +83,19 @@
     A.openModal({ title: 'Accessibilité', body, buttons: [{ label: 'Fermer', primary: true, id: 'onb-a11y-close' }], onClose: () => focusMain() });
   }
 
+  // 1.2.6 : les launchers déjà là, et ceux qu'on peut installer d'un clic.
+  function stepLaunchers() {
+    return {
+      body: [
+        h('h1', { class: 'display onb-title', id: 'onb-title' }, 'Tes launchers de jeux'),
+        h('p', { class: 'onb-lead' }, 'Voici les launchers déjà sur ton PC. S\'il t\'en manque un, tu peux l\'installer ici. Rien ne s\'installe sans ton clic.'),
+        A.buildLaunchersCard({ welcome: true })
+      ],
+      back: true, skip: false,
+      next: { label: 'Suivant', id: 'onb-next', onclick: () => goto(2) }
+    };
+  }
+
   function stepAccounts() {
     const group = h('div', { class: 'onb-choices', role: 'radiogroup', 'aria-label': 'Connecter tes comptes', id: 'onb-acc' },
       choice('onb-acc-yes', 'yes', 'Oui, connecter mes comptes', 'Tu relies Steam, Epic, GOG… tout de suite, sans quitter cet écran.', st.accounts === true, () => setAccounts(true)),
@@ -106,7 +119,7 @@
         h('div', { class: 'onb-block' }, h('h2', { class: 'onb-h' }, 'Quels jeux chercher ?'), detect)   // 1.1.3
       ],
       back: true, skip: true,
-      next: { label: 'Suivant', id: 'onb-next', disabled: st.accounts === null, onclick: async () => { if (await detect.flush()) goto(2); } }
+      next: { label: 'Suivant', id: 'onb-next', disabled: st.accounts === null, onclick: async () => { if (await detect.flush()) goto(3); } }
     };
   }
 
@@ -129,7 +142,7 @@
         h('div', { class: 'onb-upd' }, btn, bar, line, restart)
       ],
       back: true, skip: u.state !== 'done',
-      next: { label: 'Suivant', id: 'onb-next', disabled: u.state === 'running' || u.state === 'idle', onclick: () => goto(3) }
+      next: { label: 'Suivant', id: 'onb-next', disabled: u.state === 'running' || u.state === 'idle', onclick: () => goto(4) }
     };
   }
 
@@ -145,7 +158,7 @@
           li('Omni Gaming utilise quelques centaines de Mo de mémoire au repos, et jusqu\'à environ 2 Go quand les boutiques et le social sont ouverts. Pour la libérer, redémarre-le avec Ctrl + R.'))
       ],
       back: true, skip: false,
-      next: { label: 'Suivant', id: 'onb-next', onclick: () => goto(4) }
+      next: { label: 'Suivant', id: 'onb-next', onclick: () => goto(5) }
     };
   }
 
@@ -259,7 +272,7 @@
   function paint(focusSel) {
     const r = root();
     if (!r) return;
-    const s = [stepWelcome, stepAccounts, stepUpdates, stepKnow, stepDone][st.step]();
+    const s = [stepWelcome, stepLaunchers, stepAccounts, stepUpdates, stepKnow, stepDone][st.step]();
     const foot = h('div', { class: 'modal-foot onb-foot' },
       s.back ? h('button', { type: 'button', class: 'x-btn onb-back', id: 'onb-back', onclick: back }, '‹ Retour') : h('span', { class: 'onb-spacer' }),
       h('span', { class: 'onb-grow' }),

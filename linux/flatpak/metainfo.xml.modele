@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.SoryaLuna.OmniGaming</id>
+  <name>Omni Gaming</name>
+  <summary>All your games from all your launchers in one place</summary>
+  <summary xml:lang="fr">Tous tes jeux de tous tes launchers au même endroit</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.SoryaLuna">
+    <name>SoryaLuna</name>
+  </developer>
+  <description>
+    <p>A game library for Steam, Epic, GOG, Amazon, EA, Ubisoft, Battle.net, itch.io and more, with a desktop mode and a console mode.</p>
+    <p xml:lang="fr">Une bibliothèque de jeux pour Steam, Epic, GOG, Amazon, EA, Ubisoft, Battle.net, itch.io et d'autres, avec un mode bureau et un mode console.</p>
+  </description>
+  <launchable type="desktop-id">io.github.SoryaLuna.OmniGaming.desktop</launchable>
+  <url type="homepage">https://github.com/SoryaLuna/Omni-Gaming</url>
+  <url type="bugtracker">https://github.com/SoryaLuna/Omni-Gaming/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

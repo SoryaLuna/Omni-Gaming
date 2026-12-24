@@ -1,22 +1,223 @@
-OMNI GAMING 1.2.0 – VERSION LINUX (AppImage)
-============================================
+OMNI GAMING 1.3.0 – VERSION LINUX (AppImage et Flatpak)
+========================================================
 
-Omni Gaming existe sous Linux sous la forme d'un seul fichier, une AppImage, publiée sur la page « Releases » du projet sur GitHub avec la
-version Windows et LE MÊME NUMÉRO DE VERSION :
-
-  OmniGaming-1.2.0-x86_64.AppImage
+Omni Gaming existe sous Linux en deux emballages du même programme : une AppImage (un seul fichier) et un Flatpak. La version publique est publiée
+sur la page « Releases » du projet sur GitHub avec la version Windows et LE MÊME NUMÉRO DE VERSION. La dernière version publique est la 1.3.0 :
+OmniGaming-1.3.0-x86_64.AppImage et OmniGaming-1.3.0-x86_64.flatpak (choisis-en un, voir le point 1).
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
   - Bazzite, Nobara et les distributions basées sur Fedora
   - GLF-OS et les distributions basées sur Nix (NixOS)
 
+IMPORTANT – POUR LANCER TES JEUX, IL FAUT LES LAUNCHERS
+-------------------------------------------------------
+- Jeux Steam : Steam doit être installé.
+- EA, Ubisoft, Battle.net et Rockstar : leur launcher doit être installé dans
+  Faugus Launcher ou Lutris.
+- Un jeu installé avec Heroic, Faugus ou Lutris a besoin de ce programme.
+- Epic, GOG et Amazon : pas besoin de leur launcher pour un jeu téléchargé avec
+  Omni (sauf les jeux qui demandent celui de leur éditeur).
+
 IMPORTANT – CE QUI A ÉTÉ TESTÉ ET PAS TESTÉ
 -------------------------------------------
-L'environnement où le programme est écrit n'a pas Internet pour installer Electron : l'AppImage n'a donc jamais été fabriquée ni ouverte
-sur une vraie distribution avant cette version. Elle est fabriquée par GitHub (sur un PC Linux de GitHub) en même temps que le .exe.
-Plus de 1 100 tests automatiques du programme passent (ils simulent Linux), mais ouvrir l'AppImage sur CachyOS, Bazzite, Nobara ou GLF-OS est
-précisément ce qu'il reste à essayer. Si quelque chose ne va pas, c'est normal à ce stade : voir « COMMENT FAIRE UN RETOUR » plus bas.
+La version Linux a surtout été essayée sur GLF-OS avec KDE Plasma (versions d'essai 1.2.x) : installation, lancement, pop-up des messages, retour d'Omni
+après un jeu, raccourci sur le Bureau, redémarrage en mode console, veille, désinstallation, sauvegardes et page Système. CachyOS, Bazzite, GNOME, la
+manette, les messages reçus pendant un jeu et les alertes de mise à jour du système restent à essayer. La 1.3.0 elle-même a été fabriquée et ouverte sur
+la machine où le programme est écrit (Ubuntu, écran virtuel). Si quelque chose ne va pas : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉS DE LA 1.3.0
+----------------------
+Version publique. Nouveau depuis la 1.2.0 :
+- Un Flatpak en plus de l'AppImage.
+- Installation des jeux Steam, Epic, GOG et Amazon depuis Omni ; choix et téléchargement de Proton.
+- EA, Ubisoft, Battle.net et Rockstar par Faugus Launcher ou Lutris ; installation des launchers manquants avec Flatpak.
+- Sauvegardes des jeux Windows lancés avec Proton ou Wine ; page « Système » complète.
+- Messages : le pop-up apparaît de nouveau ; alerte quand une mise à jour du système attend (mode console).
+- Lancement des jeux corrigé (umu-launcher, « D3D Error », double lancement, GLF-OS / NixOS) ; Omni revient devant après un jeu sous KDE.
+- Détail de chaque version d'essai ci-dessous ; même numéro que Windows : 1.3.0.
+
+NOUVEAUTÉS DE LA 1.2.17 (version de test)
+-----------------------------------------
+- Sauvegardes : les jeux Windows lancés avec Proton ou Wine (par Omni, Steam, Heroic, Lutris ou Faugus) sont maintenant retrouvés, copiés et remis au
+  bon endroit. Une copie faite sous Windows se restaure aussi sous Linux : lance d'abord le jeu une fois, ferme-le, puis « Restaurer ».
+- Page « Système » : distribution, modèle du PC, carte graphique et disques sont lus.
+- Messages : si seul « Nouveau message » s'affiche pour Discord, un conseil dit comment activer les notifications dans la page Discord d'Omni.
+- Flatpak : la désinstallation peut prendre une minute ; Omni le dit, et l'attente est limitée.
+- itch.io installé en Flatpak : ses jeux installés sont trouvés.
+- « Ajouter un jeu » ne propose plus les fichiers .lnk et .cmd, qui ne se lancent pas sous Linux.
+
+NOUVEAUTÉS DE LA 1.2.16 (version de test)
+-----------------------------------------
+- Messages : Discord, Element et le Chat Steam préviennent à nouveau quand tu n'es pas sur leur page.
+- Le pop-up d'un message s'affiche au même endroit que les téléchargements.
+- KDE Plasma : quand un jeu se ferme, Omni demande à KDE de le mettre devant (au lieu d'une icône qui clignote). GNOME : inchangé.
+- « Rester ouvert » reste activé avec « Pop-up des messages ».
+
+NOUVEAUTÉS DE LA 1.2.15 (version de test)
+-----------------------------------------
+- Un jeu que tu fermes est reconnu plus vite : Omni contrôle toutes les 6 secondes, et tout de suite quand tu reviens sur sa fenêtre.
+- Succès Steam : la lecture ne reste plus bloquée sur les mêmes jeux. Les jeux sans succès à lire sont mis de côté une semaine.
+- Journal : le message de Proton « unable to use parent for game drive » est normal et n'est plus marqué comme une erreur.
+
+NOUVEAUTÉS DE LA 1.2.14 (version de test)
+-----------------------------------------
+- Linux : « D3D Error » sur 20XX. La 1.2.13 n'ajoutait pas le bon fichier : Omni ajoute maintenant aussi le d3dcompiler_43 de Microsoft. Le premier
+  lancement prend quelques minutes (environ 100 Mo, gardés pour les autres jeux). Ce lancement-là note aussi dans le journal les fichiers Direct3D chargés.
+- Social et Discord : « Réglages » est un menu déroulant, par-dessus la page, comme les filtres de la bibliothèque.
+- « Mises à jour et PC » indique Flatpak ou AppImage à côté du numéro de version.
+
+NOUVEAUTÉS DE LA 1.2.13 (version de test)
+-----------------------------------------
+- Linux : le message « D3D Error » de certains jeux est corrigé. Au premier
+  lancement d'un jeu Epic, GOG ou Amazon, Omni ajoute un fichier officiel de
+  Microsoft : une seule fois par jeu, quelques minutes.
+- Un clic sur « Jouer » ne lance plus le jeu deux fois.
+- Une copie d'un jeu trouvée sur ton disque est reprise par Omni.
+- GOG : un jeu désinstallé se retélécharge vraiment.
+- Messages : ouvre Discord, Element et Chat Steam une fois ; ensuite Omni les
+  charge au démarrage. Les interrupteurs sont sous le bouton « Réglages ».
+- Jeux offerts d'un jour sur Epic : annoncés.
+- Économie d'énergie « Automatique » : dès que le portable est débranché.
+- Mode console : avis quand une mise à jour du système demande un redémarrage.
+
+NOUVEAUTÉS DE LA 1.2.12 (version de test)
+-----------------------------------------
+- Linux : les jeux Epic, GOG et Amazon qui ne démarraient pas sont corrigés
+  (outil « umu » mis à jour). Au premier lancement, le moteur des jeux se
+  télécharge : attends quelques minutes.
+- Amazon : « Installer » depuis Omni télécharge vraiment le jeu.
+- Linux : si Steam était ouvert pendant une installation, Omni le redémarre
+  au premier « Jouer » pour qu'il voie le jeu (sauf si un jeu Steam tourne).
+
+NOUVEAUTÉS DE LA 1.2.11 (version de test)
+-----------------------------------------
+- Linux, Flatpak : l'interrupteur « Raccourci dans le menu » est retiré des
+  Options. Il ne servait à rien : le Flatpak crée déjà son raccourci.
+- Tout ce qui est dans la 1.2.10 (ci-dessous) est aussi dans cette version.
+
+NOUVEAUTÉS DE LA 1.2.10 (version de test)
+-----------------------------------------
+- Linux : Omni existe maintenant aussi en Flatpak (fichier .flatpak). Il voit
+  tes disques, lance Steam et tes jeux sur ton PC, se met à jour tout seul et
+  reprend la bibliothèque de l'AppImage (si un magasin redemande la connexion,
+  reconnecte-toi une fois).
+- N'ouvre pas l'AppImage et le Flatpak en même temps.
+- Linux : la nouvelle AppImage n'a plus besoin de « FUSE 2 » (absent de
+  CachyOS et des Fedora récentes).
+- Linux : les jeux GOG démarrent dans le dossier prévu par GOG.
+- Linux : hors NixOS et GLF-OS, plus besoin de « steam-run » pour les jeux
+  Epic, GOG et Amazon quand « umu-run » vient d'Omni.
+- Si un jeu ne démarre pas : clique une seule fois sur « Jouer », attends
+  3 minutes, puis envoie journal.txt. Il n'y a ni jeton ni nom de compte.
+- Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
+  l'horloge, « Quitter Omni Gaming ».
+
+NOUVEAUTÉS DE LA 1.2.9 (version de test)
+----------------------------------------
+- Linux : les jeux Epic, GOG et Amazon doivent maintenant partir hors de
+  l'AppImage, même quand « umu-run » a été téléchargé par Omni (il passe par
+  « steam-run », l'outil de Steam). La 1.2.8 ne le faisait pas dans ce cas.
+- Si un jeu ne démarre pas : clique une seule fois sur « Jouer », attends
+  3 minutes, puis envoie journal.txt. Les erreurs y sont, sans jeton ni nom de
+  compte.
+- Linux : un jeu installé avec Heroic, Lutris ou Faugus se lance par lui. Plus
+  de fenêtre « Sélectionnez une application ». Attends d'abord la fin de son
+  téléchargement.
+- Amazon : un jeu dont le dossier a disparu se retélécharge vraiment.
+- Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
+  l'horloge, « Quitter Omni Gaming ».
+
+NOUVEAUTÉS DE LA 1.2.8 (version de test)
+----------------------------------------
+- Linux : les jeux Epic, GOG et Amazon téléchargés avec Omni partent maintenant
+  hors de l'AppImage, comme Steam. C'est sans doute ce qui les empêchait de
+  démarrer.
+- Le premier lancement peut prendre plusieurs minutes, le temps que Proton se
+  prépare.
+- Si le jeu ne démarre pas : attends 2 minutes après « Jouer », puis envoie
+  journal.txt. Les erreurs de Proton y sont, sans jeton ni nom de compte.
+- Linux : un jeu Steam refusé parce que Steam est ouvert est maintenant
+  téléchargé dans sa version Linux.
+- Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
+  l'horloge, « Quitter Omni Gaming ».
+
+NOUVEAUTÉS DE LA 1.2.7 (version de test)
+----------------------------------------
+- La page des launchers (bienvenue et Options > Launchers) dit maintenant, dans
+  un encadré « Important », quels jeux ont besoin de leur launcher pour démarrer.
+
+NOUVEAUTÉS DE LA 1.2.6 (version de test)
+----------------------------------------
+- « Tes launchers » : une étape de l'écran de bienvenue et la rubrique
+  Options > Launchers. Omni affiche ton système et les launchers déjà là.
+- S'il en manque un, le bouton « Installer » l'installe : sous Windows avec
+  « winget » (l'outil de Windows), sous Linux avec Flatpak (Steam, Heroic,
+  Lutris, Faugus). Rien ne s'installe sans ton clic. Cliquer sur « Installer »
+  vaut acceptation des conditions de l'éditeur du launcher.
+- Linux : la version Flatpak de Steam est préparée par la communauté, pas par
+  Valve.
+- Nouveau réglage « Ouvrir Steam caché quand Omni Gaming démarre » (désactivé
+  au départ), sous la liste des launchers.
+
+NOUVEAUTÉS DE LA 1.2.5 (version de test)
+----------------------------------------
+- « Jouer » sur un jeu Steam n'affiche plus la fenêtre de Steam : il reste près de
+  l'horloge. Il tourne quand même, le jeu en a besoin. Si Steam est déjà ouvert,
+  sa fenêtre reste comme elle est.
+- Linux : « Fermer le jeu » marche aussi avec les jeux Steam lancés avec Proton.
+- Avant d'ouvrir une nouvelle version : clic droit sur l'icône d'Omni près de
+  l'horloge, « Quitter Omni Gaming » (sinon l'ancienne reste ouverte).
+
+NOUVEAUTÉS DE LA 1.2.4 (version de test)
+----------------------------------------
+- Linux : un jeu lancé depuis Omni part maintenant dans Steam comme depuis le menu
+  de ton ordinateur (hors de l'AppImage). Pareil pour Heroic, Faugus et Lutris.
+- Linux : Omni reconnaît mieux qu'un jeu tourne (temps de jeu).
+- Linux : après une installation, si Steam est déjà ouvert, Omni demande de le
+  fermer complètement pour qu'il voie le nouveau jeu.
+- Le journal note l'état de Steam à chaque lancement : en cas de souci, envoie-le.
+
+NOUVEAUTÉS DE LA 1.2.3 (version de test)
+----------------------------------------
+- Sur GLF-OS / NixOS, Omni trouve maintenant ta bibliothèque Steam : « Installer »
+  fonctionne. Les jeux GOG, Epic et Amazon vont dans ton dossier personnel.
+- « Installer » dit pourquoi quand il ne peut pas lancer le téléchargement.
+- Le téléchargement d'UMU-Proton refonctionne.
+- Page « Connexion » : les boutons ne recouvrent plus le nom de la plateforme.
+
+NOUVEAUTÉS DE LA 1.2.2 (version de test)
+----------------------------------------
+- Jeux Steam téléchargés et installés depuis Omni : connecte-toi dans la page
+  « Connexion » (QR code, ou identifiants tapés dans Omni), puis « Installer » >
+  « Via Omni ». Il faut une bibliothèque Steam sur le disque choisi (Steam la crée
+  au premier démarrage). Sur GLF-OS / NixOS, si le téléchargement ne démarre pas,
+  envoie journal.txt.
+- La version Linux d'un jeu Steam ou GOG est installée quand elle existe ; sinon la
+  version Windows, avec Proton.
+- Proton : Omni trouve ceux de Steam, du système (GE-Proton de GLF-OS), de Heroic et
+  de Lutris, et peut télécharger GE-Proton, Proton-CachyOS ou UMU-Proton
+  (Options > Proton ; en mode console : Options > Outils). Le choix se fait à
+  l'installation ou avec le bouton « Proton » de la fiche. Pour un jeu Steam, ferme
+  Steam pour que le choix soit écrit.
+- « umu-launcher » est téléchargé par Omni si ton système ne l'a pas.
+- EA app, Ubisoft Connect, Battle.net et Rockstar : installe-les avec Faugus
+  Launcher ou Lutris, puis « Synchroniser ». Omni ajoute les jeux trouvés ;
+  « Installer » ouvre le launcher officiel.
+- Pas possible sous Linux : les jeux Xbox / Microsoft Store, et certains jeux avec
+  anti-triche.
+
+NOUVEAUTÉS DE LA 1.2.1 (version de test)
+----------------------------------------
+- Linux : la croix de la fenêtre peut réduire Omni près de l'horloge, comme sous
+  Windows. KDE Plasma : oui. GNOME : seulement avec une extension « AppIndicator » ;
+  sans elle, la croix ferme le programme et le réglage n'est pas affiché.
+- Linux : journal.txt note la distribution, le bureau, Wayland ou X11 et les
+  programmes de jeu trouvés (sans chemin ni nom d'utilisateur).
+- Mode console : boutons plus petits et alignés, Options moins serrées.
+- La récupération des infos Steam s'affiche dans une petite fenêtre en bas à droite.
+- Pas encore dans cette version : le téléchargement des jeux Steam par Omni sous
+  Linux, et la version Flatpak.
 
 NOUVEAUTÉS DE LA 1.2.0
 ----------------------
@@ -298,27 +499,43 @@ Range-le dans un dossier à toi qui ne bougera plus (par exemple ~/Applications)
   - ou au terminal :  chmod +x ~/Applications/OmniGaming-*.AppImage
 Puis double-clique dessus (ou lance-le dans un terminal, pratique pour lire les messages d'erreur).
 
+Ou le Flatpak (depuis la 1.2.10)
+  Télécharge le fichier « OmniGaming-…-x86_64.flatpak ». Double-clique dessus (il s'ouvre dans Discover ou Logiciels), ou au terminal :
+      flatpak install --user ~/Téléchargements/OmniGaming-1.3.0-x86_64.flatpak
+  La première fois, Flatpak télécharge aussi son « moteur » depuis Flathub (plusieurs centaines de Mo). Ensuite, ouvre « Omni Gaming » depuis le menu.
+  Le Flatpak a les accès pour lire tes disques et lancer Steam, Proton et tes jeux sur ton ordinateur. Il reprend la bibliothèque et, en principe, les connexions
+  de l'AppImage s'ils sont sur le même ordinateur. N'ouvre pas les deux en même temps. Pour le retirer : depuis Omni (Options), ou
+  « flatpak uninstall io.github.SoryaLuna.OmniGaming ».
+
 2. L'OUVRIR, DISTRIBUTION PAR DISTRIBUTION
 ------------------------------------------
-Une AppImage a besoin de « FUSE 2 » pour s'ouvrir. Selon la distribution, il est déjà là ou non. Un secours qui marche partout, sans rien installer :
-  ./OmniGaming-0.38.2-x86_64.AppImage --appimage-extract-and-run
-(l'AppImage se déballe alors dans un dossier temporaire à chaque ouverture : un peu plus lent, mais sans FUSE.)
+Depuis la 1.2.10, l'AppImage n'a plus besoin de « FUSE 2 ». Un secours si elle refuse de s'ouvrir, sans rien installer :
+  ./OmniGaming-1.3.0-x86_64.AppImage --appimage-extract-and-run
+(l'AppImage se déballe alors dans un dossier temporaire à chaque ouverture : un peu plus lent.)
 
 CachyOS et distributions basées sur Arch
-  - Installe FUSE 2 si besoin :   sudo pacman -S fuse2
+  - Rien à installer pour ouvrir l'AppImage.
   - Installe Steam si ce n'est pas fait (il faut le dépôt « multilib », déjà actif sur CachyOS) :   sudo pacman -S steam
   - Ouvre l'AppImage (double-clic ou au terminal).
   - CachyOS utilise souvent KDE Plasma (Wayland ou X11) : tout est pris en charge ; épingler à la barre des tâches : voir le point 3.
 
 Bazzite, Nobara et distributions basées sur Fedora
   - Bazzite (système « atomique », en lecture seule) ouvre normalement les AppImage tout de suite, depuis ton dossier personnel. Steam est déjà installé.
-  - Nobara et Fedora classique : si l'AppImage ne s'ouvre pas, installe FUSE :   sudo dnf install fuse fuse-libs
+  - Nobara et Fedora classique : si l'AppImage ne s'ouvre pas, vérifie que « fuse3 » est installé :   sudo dnf install fuse3
   - Steam sous Nobara : installé via l'outil « Nobara Package Manager » ou  sudo dnf install steam
   - Si rien ne s'ouvre, essaie l'option de secours ci-dessus (--appimage-extract-and-run).
   - Bazzite et Nobara utilisent KDE Plasma ou GNOME : voir le point 3 pour l'épinglage.
   - Ne touche à rien d'autre : pas besoin de « rpm-ostree » ni de modifier le système.
 
-GLF-OS et distributions basées sur Nix (NixOS)
+GLF-OS
+  - D'après les fichiers publics de GLF-OS, l'ouverture des AppImage est déjà activée : rien à configurer.
+  - Rends le fichier exécutable une fois : clic droit › « Propriétés », puis « Est exécutable » (KDE, onglet Permissions) ou « Exécutable comme
+    programme » (GNOME). Ensuite, double-clic.
+  - Si rien ne s'ouvre, dans un terminal :  appimage-run ~/Téléchargements/OmniGaming-1.3.0-x86_64.AppImage
+    (le texte qui s'affiche dit alors pourquoi : copie-le dans ton retour).
+  - Steam, Heroic et Faugus Launcher sont fournis avec GLF-OS.
+
+NixOS et autres distributions basées sur Nix
   - NixOS ne sait pas ouvrir directement les programmes « classiques » comme une AppImage. Il faut activer le support des AppImage, une seule fois,
     en ajoutant ceci à ta configuration NixOS (sans doublonner ce que tu as déjà) :
 
@@ -329,20 +546,18 @@ GLF-OS et distributions basées sur Nix (NixOS)
         services.pipewire = { enable = true; alsa.enable = true; pulse.enable = true; };   # son et micro (Discord) – sans doute déjà là
 
     puis, au terminal :   sudo nixos-rebuild switch
-    GLF-OS est une distribution NixOS : ces lignes se mettent dans sa configuration comme sur n'importe quel NixOS. Je n'ai pas pu vérifier
-    l'endroit exact où GLF-OS range ses réglages personnels : si tu ne le trouves pas, demande sur le Discord de GLF-OS « où ajouter ma
-    configuration NixOS personnalisée ».
   - Ensuite, double-clique sur l'AppImage ou lance-la au terminal (« binfmt » la fait passer par appimage-run tout seul).
-  - Sans cette configuration, tu peux quand même l'ouvrir avec :   nix-shell -p appimage-run --run "appimage-run ~/Applications/OmniGaming-0.38.2-x86_64.AppImage"
+  - Sans cette configuration, tu peux quand même l'ouvrir avec :   nix-shell -p appimage-run --run "appimage-run ~/Applications/OmniGaming-1.3.0-x86_64.AppImage"
     (ou, depuis le dossier du projet : bash linux/lancer-appimage.sh).
+
+Pour GLF-OS comme pour NixOS
   - Les outils d'Epic et de GOG (Legendary et gogdl) sont de petits programmes Python. GLF-OS et NixOS n'ont pas « python3 » d'office : depuis la
     0.38.1, Omni Gaming télécharge tout seul son propre Python (environ 20 Mo, une seule fois, vérifié, rangé dans son dossier d'outils, rien
     d'installé sur le système) au premier démarrage ou au clic sur « Installer » dans Options › Outils et connexion. Il faut juste Internet.
     (Avec la 0.38.0, ces deux outils répondaient « code de sortie 127 » : c'est ce que la 0.38.1 corrige.) Nile (Amazon) est un programme tout
     en un dans sa version actuelle. Si tu lances un jour Omni autrement que par l'AppImage, ajoute  programs.nix-ld.enable = true;
-  - À vérifier : avec appimage-run, il se peut que le chemin du fichier ne soit pas transmis à l'application. Dans ce cas, Omni Gaming ne sait
-    pas quel fichier remplacer : pas de mise à jour automatique (point 5) ni de raccourci automatique pour la barre des tâches (point 3) ; pour
-    mettre à jour, télécharge simplement la nouvelle AppImage. Dis-moi si tu le constates, je chercherai une autre solution pour Nix.
+  - appimage-run indique à l'application quel fichier elle est : la mise à jour automatique (point 5) et le raccourci pour la barre des tâches
+    (point 3) devraient fonctionner. À vérifier sur un vrai PC.
 
 3. ÉPINGLER À LA BARRE DES TÂCHES (KDE PLASMA, GNOME…) AVEC LE LOGO
 -----------------------------------------------------------------
@@ -358,7 +573,7 @@ Pour épingler :
 Si tu déplaces ou renommes le fichier AppImage, le raccourci se corrige tout seul au lancement suivant (si l'épingle ne suit pas, retire-la et
 épingle-la à nouveau).
 (Le raccourci n'est créé que si l'application sait quel fichier AppImage elle est : ouverte directement ou avec --appimage-extract-and-run, oui ;
-avec appimage-run sous NixOS, c'est à vérifier.)
+avec appimage-run sous GLF-OS ou NixOS, oui aussi en principe : à vérifier.)
 Pour retirer le raccourci : Omni Gaming › Options › Général › Démarrage et fermeture › décocher « Raccourci dans le menu des applications ».
 Si, malgré tout, l'icône reste générique (une roue ou un rectangle) : déconnecte-toi puis reconnecte-toi une fois (certains bureaux ne relisent
 la liste des applications qu'à ce moment-là), ou lance dans un terminal :  update-desktop-database ~/.local/share/applications
@@ -367,34 +582,35 @@ Si tu utilises AppImageLauncher, il peut ajouter son propre raccourci : garde un
 4. CE QUI EST IDENTIQUE À WINDOWS, ET CE QUI NE PEUT PAS L'ÊTRE
 ---------------------------------------------------------------
 Même numéro de version, même programme, même interface (mode bureau et mode console), mêmes réglages. Identique à Windows :
-  - bibliothèque unifiée, recherche, filtres, collections, mes catégories, « À quoi jouer ? », modes d'affichage (Panorama, Icônes, Liste,
-    jaquettes), thèmes (Noir OLED, Sombre, Clair, Océan, Forêt, Braise, Rose, thèmes personnalisés avec annuler / rétablir / réinitialiser) ;
+  - bibliothèque unifiée, recherche, filtres, collections, mes catégories, « À quoi jouer ? », modes d'affichage (jaquettes et Panorama), thèmes (Noir OLED, Sombre, Clair, Océan, Forêt, Braise, Rose, thèmes personnalisés avec annuler / rétablir / réinitialiser) ;
   - Steam : détection du dossier Steam (~/.local/share/Steam, ~/.steam/steam, ou Steam Flatpak), jeux installés, bibliothèque complète par la
-    fenêtre de connexion Steam, temps de jeu, succès, lancement et installation par steam:// ;
+    fenêtre de connexion Steam, temps de jeu, succès, lancement par Steam, installation depuis Omni (« Via Omni ») ou par Steam (« Via Steam ») ;
   - Epic, GOG et Amazon : connexion et liste des jeux possédés par leurs petits outils pour Linux (Legendary, gogdl, Nile) ;
-  - boutiques intégrées, Social (Discord, Element, Chat Steam), fiches des jeux, succès, manette (glyphes Xbox / PlayStation / Nintendo) ;
-  - sauvegardes des jeux (copie, versions, export / import), page Système (processeur, mémoire, disques, écrans), journal et diagnostic ;
+  - boutiques intégrées, Social (Discord, Element, Chat Steam) avec pop-up des messages, fiches des jeux, succès, manette (glyphes Xbox / PlayStation / Nintendo) ;
+  - sauvegardes des jeux (copie, versions, export / import), y compris celles des jeux Windows lancés avec Proton ou Wine ;
+  - page Système (distribution, PC, processeur, mémoire, carte graphique, disques, écrans), journal et diagnostic ;
+  - jeux Windows ajoutés à la main (.exe ou .bat), lancés avec Proton ou Wine ; temps de jeu suivi ;
+  - la croix réduit près de l'horloge (KDE Plasma ; GNOME avec une extension « AppIndicator ») ;
   - menu « Éteindre le système » / « Redémarrer le système » du mode console (systemctl), avec le choix du mode (console ou bureau) au prochain démarrage ;
   - mises à jour automatiques de l'application, démarrage avec le PC (Options), épinglage à la barre des tâches.
 
 Ce qui ne peut PAS être identique, parce que ces programmes n'existent que sous Windows (ce n'est pas un oubli) :
-  - détection locale des jeux de l'application EA, d'Ubisoft Connect, de Battle.net et de l'application Xbox ;
-  - installer ou lancer sous Linux un jeu Windows hors Steam (Epic, GOG, Amazon, EA, Ubisoft…) : il faudrait Wine, Proton ou un outil comme
-    Heroic ou Lutris, qu'Omni Gaming ne pilote pas (les jeux Steam, eux, passent par Steam et son Proton) ;
-  - lancer un jeu Windows ajouté à la main (.exe) ;
-  - suivi automatique du temps de jeu par surveillance des programmes ouverts (le temps de jeu Steam, lui, vient de Steam) ;
-  - réduire dans la zone de notification en fermant la fenêtre (sous Linux, la croix ferme le programme) ;
-  - son par application dans les boutiques intégrées (Windows seulement) ;
-  - page Système : la carte graphique n'est pas lue sous Linux.
+  - détection locale des jeux de l'application Xbox (et les jeux Microsoft Store ne tournent pas sous Linux) ;
+  - installer directement depuis Omni un jeu EA, Ubisoft, Battle.net ou Rockstar (ils passent par leur launcher, dans Faugus ou Lutris ; les jeux Epic,
+    GOG, Amazon et Steam, eux, s'installent depuis Omni) ;
+  - son par application dans les boutiques intégrées.
+Les sauvegardes qu'un jeu range dans le registre de Windows ne sont pas copiées (comme sous Windows).
 
 5. MISES À JOUR
 ---------------
 Quand l'AppImage est ouverte directement (double-clic ou ./OmniGaming-…AppImage), Omni Gaming cherche tout seul les nouvelles versions sur GitHub
-(au démarrage, puis tous les 1 jour / 1 semaine / 1 mois selon Options › Outils et connexion), les télécharge avec une barre de progression,
+(au démarrage, puis tous les 1 jour / 1 semaine / 1 mois selon Options › Mises à jour et PC), les télécharge avec une barre de progression,
 vérifie leur empreinte, puis REMPLACE le fichier AppImage par la nouvelle version quand tu fermes le programme (ou tout de suite avec
 « Redémarrer et installer »). Il faut donc que le dossier qui contient l'AppImage soit modifiable par toi (le dossier personnel, oui).
+Avec le Flatpak, c'est pareil : Omni télécharge le nouveau fichier .flatpak, vérifie son empreinte, puis l'installe quand tu fermes le programme (ou avec
+« Redémarrer et installer »).
 Pas de mise à jour automatique dans ces cas (la page Options le dit) :
-  - AppImage ouverte avec appimage-run (NixOS / GLF-OS) ou lancée par un autre outil, si celui-ci ne transmet pas le chemin du fichier ;
+  - AppImage lancée par un outil qui ne transmet pas le chemin du fichier ;
   - AppImage fabriquée toi-même avec linux/construire-appimage.sh (elle ne connaît pas l'adresse GitHub) ;
   - lancement par linux/demarrer.sh ou linux/lancer-nixos.sh (essais, point 10).
 Dans tous ces cas, télécharge simplement la nouvelle AppImage sur GitHub et remplace l'ancienne.
@@ -405,13 +621,14 @@ Dans tous ces cas, télécharge simplement la nouvelle AppImage sur GitHub et re
                                        « Documents » est celui de ta session, même s'il porte un autre nom dans ta langue)
   ~/Documents/Omni/Sauvegarde jeux/    copies de sauvegardes de jeux
   ~/.config/Omni Gaming/               connexions aux comptes, sessions des boutiques, outils Epic / GOG / Amazon
+                                       (Flatpak : ~/.var/app/io.github.SoryaLuna.OmniGaming/config/Omni Gaming/)
 Elles sont séparées de celles de Windows. Pour récupérer ta bibliothèque Windows : Options › « Sauvegarde et transfert » › exporter sous
 Windows, copier le fichier, importer sous Linux.
 
 7. OPTIONS DE SECOURS ET PROBLÈMES FRÉQUENTS
 --------------------------------------------
 À mettre devant la commande, dans un terminal :
-  OMNI_SANS_SANDBOX=1 ./OmniGaming-0.38.2-x86_64.AppImage   retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur)
+  OMNI_SANS_SANDBOX=1 ./OmniGaming-1.3.0-x86_64.AppImage   retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur)
   OMNI_X11=1 ./OmniGaming-…AppImage                         force X11 / XWayland (si la fenêtre, le plein écran ou le choix de l'écran se comporte mal sous Wayland)
   OMNI_SANS_GPU=1 ./OmniGaming-…AppImage                    coupe l'accélération graphique (si la fenêtre reste noire ; l'affichage sera lent)
 Par défaut, le bac à sable est gardé quand ton système le permet ; si le programme se ferme aussitôt, il se relance une fois sans, en l'écrivant
@@ -419,7 +636,8 @@ dans le terminal. (Sous NixOS, remplace « ./OmniGaming-… » par « appimage-r
 Depuis la 1.0, cette décision est aussi notée dans le fichier ~/.local/state/omni-gaming/lanceur.log (les 100 dernières lignes) et dans le journal d'Omni
 (Système › Voir le journal) : colle-le-moi si l'application s'ouvre sans bac à sable et que tu ne sais pas pourquoi.
 
-  - « dlopen(): error loading libfuse.so.2 » / « AppImages require FUSE to run » : installe FUSE 2 (point 2) ou utilise --appimage-extract-and-run.
+  - « dlopen(): error loading libfuse.so.2 » : c'est une ancienne AppImage (avant la 1.2.10) : prends la nouvelle.
+  - « fusermount » ou « FUSE » dans un message : utilise --appimage-extract-and-run (point 2), et envoie-moi le message.
   - « cannot execute: required file not found » (NixOS) : lance par appimage-run, ou active programs.appimage (point 2).
   - Le terminal affiche « sandbox » / « SUID » / « No usable sandbox » : OMNI_SANS_SANDBOX=1 devant la commande.
   - Fenêtre noire ou blanche : OMNI_SANS_GPU=1 devant la commande, puis dis ce qui s'affiche.
@@ -431,16 +649,17 @@ Depuis la 1.0, cette décision est aussi notée dans le fichier ~/.local/state/o
 8. CE QU'IL FAUT ESSAYER, DANS CET ORDRE
 ----------------------------------------
  1. L'application s'ouvre ; le logo, les polices et les couleurs sont corrects.
- 2. Barre des tâches : l'icône est celle d'Omni Gaming ; clic droit › épingler ; fermer, rouvrir depuis l'épingle.
+ 2. Barre des tâches : l'icône est celle d'Omni Gaming ; clic droit › épingler ; fermer, rouvrir depuis l'épingle. Sous KDE, la croix réduit
+    Omni près de l'horloge (clic droit sur l'icône › « Quitter Omni Gaming » pour le fermer vraiment).
  3. Options : le dossier Steam est bien trouvé ; la bibliothèque affiche tes jeux Steam installés (bouton Synchroniser).
  4. Connexion Steam (fenêtre officielle) : la liste complète des jeux arrive.
- 5. Lancer un jeu Steam depuis Omni Gaming ; puis « Installer » sur un jeu non installé (Steam doit s'ouvrir sur le bon jeu).
+ 5. Lancer un jeu Steam depuis Omni Gaming ; puis « Installer » sur un jeu non installé (choisir « Via Omni » ou « Via Steam »).
  6. Fiche d'un jeu : succès, « Ouvrir la page boutique ». Page Social : Discord, Element, Chat Steam.
  7. Mode console : plein écran, choix de l'écran, fluidité ; manette : détection, glyphes, navigation.
- 8. Options › Outils et connexion : Legendary, gogdl et Nile « Installé » (au premier démarrage, compte une ou deux minutes si Omni télécharge
+ 8. Options › Comptes et boutiques : Legendary, gogdl et Nile « Installé » (au premier démarrage, compte une ou deux minutes si Omni télécharge
     son Python) ; puis connexion Epic / GOG / Amazon si tu veux ; sinon passe.
  9. Options › Démarrage et fermeture : « Démarrer Omni Gaming au démarrage du PC », puis ouvre une nouvelle session pour vérifier.
-10. Mise à jour : quand une version plus récente sortira, Options › Outils et connexion › « Vérifier les mises à jour ».
+10. Mise à jour : quand une version plus récente sortira, Options › Mises à jour et PC › « Vérifier les mises à jour ».
 11. Éteindre / Redémarrer le système depuis le Menu de la console : à ne tester que si tu es prêt à éteindre le PC.
 
 9. COMMENT FAIRE UN RETOUR
@@ -455,7 +674,7 @@ Depuis la 1.0, cette décision est aussi notée dans le fichier ~/.local/state/o
 --------------------------------------------------------------
 Réservé aux curieux : l'AppImage officielle est fabriquée par GitHub, tu n'as pas besoin de ça.
 Depuis le dossier du projet (le zip décompressé), dans un terminal :
-  bash linux/construire-appimage.sh   fabrique dist/OmniGaming-0.40.3-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
+  bash linux/construire-appimage.sh   fabrique dist/OmniGaming-1.3.0-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
                                   environ 300 Mo téléchargés, 5 à 10 minutes ; cette copie n'a pas de mise à jour automatique)
   bash linux/lancer-appimage.sh       ouvre l'AppImage fabriquée (sous NixOS, par appimage-run)
   bash linux/lancer-nixos.sh          ouvre Omni Gaming directement depuis les fichiers du dossier, sans AppImage (premier lancement : téléchargement d'Electron,

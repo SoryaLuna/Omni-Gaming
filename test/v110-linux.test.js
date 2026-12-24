@@ -60,7 +60,7 @@ test('trouver Heroic : natif (PATH ou dossier habituel), sinon Flatpak, sinon ri
   // Flatpak : le dossier de données de Heroic + la commande flatpak
   const home2 = tmp(); const bin2 = tmp();
   fs.mkdirSync(path.join(home2, '.var', 'app', 'com.heroicgameslauncher.hgl'), { recursive: true });
-  assert.equal(await apps.find('heroic', { home: home2, env: { PATH: bin2 }, exists }), null, 'sans la commande flatpak');
+  assert.equal(await apps.find('heroic', { home: home2, env: { PATH: bin2 }, exists: async p => !/^\/(usr|run)\//.test(p) && exists(p) }), null, 'sans la commande flatpak');   // le vrai « flatpak » de la machine ne compte pas
   put(bin2, 'flatpak', '#!/bin/sh');
   const fp = await apps.find('heroic', { home: home2, env: { PATH: bin2 }, exists });
   assert.equal(fp.kind, 'flatpak'); assert.deepEqual(fp.args, ['run', 'com.heroicgameslauncher.hgl']);

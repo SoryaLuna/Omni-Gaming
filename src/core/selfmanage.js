@@ -224,6 +224,18 @@ function cleanupCommand({ platform, pid, paths, uninstaller, silent, emptyDirs }
   return { file: '/bin/sh', args: ['-c', script, 'omni-clean', String(id), String(dirs)].concat(emptyDirs || [], paths || []), wait: false };
 }
 
+// 1.2.10, Flatpak : c'est l'ordinateur qui attend la fermeture d'Omni, retire le Flatpak, puis efface les chemins donnés (arguments, jamais interprétés).
+// 1.2.17 : Omni est fermé au bout de 10 secondes au plus ; si son bac à sable traîne encore après « patience » demi-secondes, il est arrêté.
+function flatpakCleanup({ appId, paths, emptyDirs, patience }) {
+  const dirs = (emptyDirs || []).length;
+  const wait = Math.floor(Number(patience)) > 0 ? Math.floor(Number(patience)) : 30;
+  const script = 'id="$1"; dirs="$2"; shift 2; n=0; while flatpak ps --columns=application 2>/dev/null | grep -qxF "$id" && [ "$n" -lt ' + (wait + 10) + ' ]; do sleep 0.5; n=$((n+1)); [ "$n" -eq ' + wait + ' ] && flatpak kill "$id" >/dev/null 2>&1; done; '
+    + 'flatpak uninstall -y --noninteractive "$id" >/dev/null 2>&1; '
+    + 'i=0; for p in "$@"; do i=$((i+1)); if [ "$i" -le "$dirs" ]; then continue; fi; rm -rf -- "$p"; done; '
+    + 'i=0; for p in "$@"; do i=$((i+1)); if [ "$i" -le "$dirs" ]; then rmdir -- "$p" 2>/dev/null; fi; done; exit 0';
+  return { file: 'flatpak-spawn', args: ['--host', '--directory=/', 'setsid', '-f', 'sh', '-c', script, 'omni-clean', String(appId), String(dirs)].concat(emptyDirs || [], paths || []), wait: false };
+}
+
 // Le désinstalleur que l'installateur .exe a posé à côté du programme.
 function findUninstaller(execPath, fsx) {
   const x = fsx || nodefs;
@@ -237,4 +249,4 @@ function findUninstaller(execPath, fsx) {
 const isOmniInstaller = file => /^OmniGaming-\d{1,3}\.\d{1,3}\.\d{1,4}-installateur( \(\d+\))?\.exe$/i.test(path.win32.basename(String(file || '')));
 
 module.exports = { FLAG, COPY_DIR, KEEP_DIR, KEEP, APP_ITEMS, installMark, requestReset, takeReset, copyLibrary, applyReset, keepSources, keepData, fullRemovalPaths, emptyAfter,
-  isOwnShortcut, isOwnDesktopEntry, cleanupCommand, findUninstaller, isOmniInstaller };
+  isOwnShortcut, isOwnDesktopEntry, cleanupCommand, flatpakCleanup, findUninstaller, isOmniInstaller };

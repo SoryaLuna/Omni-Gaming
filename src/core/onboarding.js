@@ -17,7 +17,7 @@
 // Module pur (aucune dépendance) : chargé par le processus principal et testé par Node.
 const VERSION = 2;
 const MODES = ['desktop', 'console'];
-const LAST_STEP = 4;   // 0 bienvenue · 1 comptes · 2 mises à jour · 3 à savoir · 4 terminé
+const LAST_STEP = 5;   // 0 bienvenue · 1 launchers (1.2.6) · 2 comptes · 3 mises à jour · 4 à savoir · 5 terminé
 
 // Version de test : le dernier chiffre n'est pas 0 (1.1.1, 1.2.2…). Les versions publiques finissent par 0.
 const isTestVersion = (v) => { const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(v || '')); return !!m && m[3] !== '0'; };

@@ -314,10 +314,12 @@ test('connexion Steam (téléchargements) : état, QR (événements), déconnexi
   assert.equal((await p2).ok, false);
 });
 
-test('connexion Steam : pas sous Linux ; annuler depuis l\'interface', async () => {
+test('connexion Steam : Windows et Linux (1.2.2), pas ailleurs ; annuler depuis l\'interface', async () => {
   const lin = await makeService({ platform: 'linux' });
-  assert.equal((await lin.svc.steamDlStatus()).available, false);
-  assert.equal((await lin.svc.steamDlLogin()).ok, false);
+  assert.equal((await lin.svc.steamDlStatus()).available, true);
+  const mac = await makeService({ platform: 'darwin' });
+  assert.equal((await mac.svc.steamDlStatus()).available, false);
+  assert.equal((await mac.svc.steamDlLogin()).ok, false);
   const { svc, fa } = await makeService();
   fa.st.loggedIn = false;
   const p = svc.steamDlLogin();
@@ -465,7 +467,7 @@ test('Aurelia est un outil géré : dépôt officiel, fichier Windows, mêmes v�
   assert.ok(TOOLS && TOOLS.aurelia, 'aurelia dans TOOLS');
   assert.equal(TOOLS.aurelia.repo, 'Drackrath/Aurelia');
   assert.equal(TOOLS.aurelia.assets['win32-x64'], 'aurelia_windows_x86_64.exe');
-  assert.equal(TOOLS.aurelia.assets['linux-x64'], undefined, 'pas téléchargé sous Linux : l\'installation intégrée n\'y existe pas encore');
+  assert.equal(TOOLS.aurelia.assets['linux-x64'], 'aurelia_linux_x86_64', '1.2.2 : installation intégrée sous Linux aussi');
   assert.match(TOOLS.aurelia.validated.version, /^\d+\.\d+\.\d+$/);
   const t = new ToolManager({ dir: os.tmpdir(), platform: 'win32', arch: 'x64', tools: TOOLS });
   assert.ok(t.status().some(x => x.name === 'aurelia' && x.supported));

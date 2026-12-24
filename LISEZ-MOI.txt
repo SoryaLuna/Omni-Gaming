@@ -1,18 +1,225 @@
-﻿﻿OMNI GAMING – version 1.2.0
+﻿﻿OMNI GAMING – version 1.3.0
 ===========================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
 une recherche, des filtres en temps réel, la détection des doublons.
 
-Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
-(DRM). Il ne supprime les fichiers d'un jeu que si tu lui demandes de le
-désinstaller. Pour lancer un jeu, il demande simplement à ton launcher officiel
-(Steam…) de le faire, comme si tu cliquais toi-même dans Steam. Exception (1.1.1,
-Windows) : les jeux Epic, GOG et Amazon que tu installes depuis Omni Gaming se
-lancent directement (Legendary, Nile, ou le fichier du jeu). Les jeux Steam, même
-téléchargés par Omni (1.1.1), se lancent toujours par Steam. Un jeu installé
-par Heroic se lance par Heroic.
+IMPORTANT – POUR LANCER TES JEUX, IL FAUT LES LAUNCHERS
+-------------------------------------------------------
+- Steam, EA, Ubisoft, Battle.net, Rockstar et Xbox : le launcher doit être
+  installé sur ton PC, sinon le jeu ne démarre pas.
+- Epic, GOG et Amazon : pas besoin de leur launcher pour un jeu téléchargé avec
+  Omni (sauf les jeux qui demandent celui de leur éditeur).
+- Un jeu installé avec Heroic se lance avec Heroic : il doit rester installé.
 
+Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
+(DRM). Il ne retire un jeu que si tu le lui demandes. Les jeux Epic, GOG, Amazon
+et Steam peuvent être installés par Omni (Windows et Linux). Les jeux Steam, même
+téléchargés par Omni, se lancent toujours par Steam.
+Mode d'emploi complet : dans Omni, Options > Aide (et README.md).
+
+
+NOUVEAUTÉS DE LA 1.3.0
+----------------------
+Version publique, pour Windows et Linux. Nouveau depuis la 1.2.0 :
+- Messages : un pop-up apparaît de nouveau quand un message arrive (Discord,
+  Element, Chat Steam), au même endroit que les téléchargements. Réglages dans
+  Social > « Réglages ».
+- Launchers : Omni montre ceux déjà sur ton PC et installe ceux qui manquent,
+  seulement quand tu cliques (Options > Launchers).
+- Jouer à un jeu Steam ne montre plus la fenêtre de Steam ; tu peux aussi faire
+  démarrer Steam caché avec Omni.
+- Corrections : succès Steam, fin de partie mieux reconnue, jeux offerts Epic,
+  installation Amazon, « Effacer le journal », économie d'énergie.
+- Mode console : avis quand une mise à jour du système attend un redémarrage.
+- Linux : un Flatpak en plus de l'AppImage ; installation des jeux Steam, Epic,
+  GOG et Amazon ; choix du Proton ; EA, Ubisoft, Battle.net et Rockstar avec
+  Faugus Launcher ou Lutris ; sauvegardes des jeux Windows ; page Système
+  complète ; lancement des jeux corrigé (« D3D Error », double lancement…).
+- L'Aide (Options > Aide) a été mise à jour.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.0) : Bazzite, CachyOS et GNOME ; les messages
+reçus sous Windows et pendant un jeu ; les alertes de mise à jour du système sur un
+vrai PC ; la fabrication du Flatpak par GitHub (première fois).
+
+
+NOUVEAUTÉS DE LA 1.2.17 (version de test)
+-----------------------------------------
+- Linux : les sauvegardes des jeux Windows (Proton ou Wine) sont trouvées,
+  copiées et remises au bon endroit. Une copie faite sous Windows se restaure
+  aussi sous Linux (lance d'abord le jeu une fois).
+- Linux : la page « Système » montre la distribution, le PC, la carte graphique
+  et les disques.
+- Messages : si Discord affiche seulement « Nouveau message », un conseil
+  explique comment avoir le texte.
+- Linux : « Ajouter un jeu » ne propose plus les fichiers .lnk et .cmd ; les
+  jeux d'itch.io en Flatpak sont trouvés ; désinstallation du Flatpak plus
+  claire.
+
+NOUVEAUTÉS DE LA 1.2.16 (version de test)
+-----------------------------------------
+- Messages : Discord, Element et le Chat Steam préviennent à nouveau quand tu
+  n'es pas sur leur page (la page cachée croyait que tu la regardais).
+- Le pop-up d'un message s'affiche au même endroit que les téléchargements.
+- Linux avec KDE : Omni revient devant quand tu quittes un jeu.
+- « Rester ouvert » reste activé avec « Pop-up des messages ».
+
+NOUVEAUTÉS DE LA 1.2.15 (version de test)
+-----------------------------------------
+- Un jeu que tu fermes est reconnu plus vite, surtout quand tu reviens sur
+  Omni.
+- Succès Steam : la lecture ne reste plus bloquée sur les mêmes jeux.
+- Journal : moins de fausses alertes.
+
+NOUVEAUTÉS DE LA 1.2.14 (version de test)
+-----------------------------------------
+- Linux : 20XX ne doit plus afficher « D3D Error ». Il manquait un deuxième
+  fichier de Microsoft : le premier lancement prend quelques minutes (environ
+  100 Mo à télécharger, gardés pour les autres jeux).
+- Social et Discord : « Réglages » est un menu déroulant, par-dessus la page,
+  comme les filtres de la bibliothèque.
+- Linux : « Mises à jour et PC » indique Flatpak ou AppImage à côté de la
+  version.
+
+NOUVEAUTÉS DE LA 1.2.13 (version de test)
+-----------------------------------------
+- Linux : le message « D3D Error » de certains jeux est corrigé. Au premier
+  lancement d'un jeu Epic, GOG ou Amazon, Omni ajoute un fichier officiel de
+  Microsoft : une seule fois par jeu, quelques minutes.
+- Un clic sur « Jouer » ne lance plus le jeu deux fois.
+- Une copie d'un jeu trouvée sur ton disque est reprise par Omni.
+- GOG : un jeu désinstallé se retélécharge vraiment.
+- Messages : ouvre Discord, Element et Chat Steam une fois ; ensuite Omni les
+  charge au démarrage. Les interrupteurs sont sous le bouton « Réglages ».
+- Jeux offerts d'un jour sur Epic : annoncés.
+- Économie d'énergie « Automatique » : dès que le portable est débranché.
+- Mode console : avis quand une mise à jour du système demande un redémarrage.
+
+NOUVEAUTÉS DE LA 1.2.12 (version de test)
+-----------------------------------------
+- Linux : les jeux Epic, GOG et Amazon qui ne démarraient pas sont corrigés
+  (outil « umu » mis à jour). Au premier lancement, le moteur des jeux se
+  télécharge : attends quelques minutes.
+- Amazon : « Installer » depuis Omni télécharge vraiment le jeu.
+- Linux : si Steam était ouvert pendant une installation, Omni le redémarre
+  au premier « Jouer » pour qu'il voie le jeu (sauf si un jeu Steam tourne).
+
+NOUVEAUTÉS DE LA 1.2.11 (version de test)
+-----------------------------------------
+- Linux, Flatpak : l'interrupteur « Raccourci dans le menu » est retiré des
+  Options. Il ne servait à rien : le Flatpak crée déjà son raccourci.
+- Tout ce qui est dans la 1.2.10 (ci-dessous) est aussi dans cette version.
+
+NOUVEAUTÉS DE LA 1.2.10 (version de test)
+-----------------------------------------
+- Linux : Omni existe maintenant aussi en Flatpak (fichier .flatpak). Il voit
+  tes disques, lance Steam et tes jeux sur ton PC, se met à jour tout seul et
+  reprend la bibliothèque de l'AppImage (si un magasin redemande la connexion,
+  reconnecte-toi une fois).
+- N'ouvre pas l'AppImage et le Flatpak en même temps.
+- Linux : la nouvelle AppImage n'a plus besoin de « FUSE 2 » (absent de
+  CachyOS et des Fedora récentes).
+- Linux : les jeux GOG démarrent dans le dossier prévu par GOG.
+- Linux : hors NixOS et GLF-OS, plus besoin de « steam-run » pour les jeux
+  Epic, GOG et Amazon quand « umu-run » vient d'Omni.
+- Si un jeu ne démarre pas : clique une seule fois sur « Jouer », attends
+  3 minutes, puis envoie journal.txt. Il n'y a ni jeton ni nom de compte.
+- Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
+  l'horloge, « Quitter Omni Gaming ».
+
+NOUVEAUTÉS DE LA 1.2.9 (version de test)
+----------------------------------------
+- Linux : les jeux Epic, GOG et Amazon doivent maintenant partir hors de
+  l'AppImage, même quand « umu-run » a été téléchargé par Omni (il passe par
+  « steam-run », l'outil de Steam). La 1.2.8 ne le faisait pas dans ce cas.
+- Si un jeu ne démarre pas : clique une seule fois sur « Jouer », attends
+  3 minutes, puis envoie journal.txt. Les erreurs y sont, sans jeton ni nom de
+  compte.
+- Linux : un jeu installé avec Heroic, Lutris ou Faugus se lance par lui. Plus
+  de fenêtre « Sélectionnez une application ». Attends d'abord la fin de son
+  téléchargement.
+- Amazon : un jeu dont le dossier a disparu se retélécharge vraiment.
+- Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
+  l'horloge, « Quitter Omni Gaming ».
+
+NOUVEAUTÉS DE LA 1.2.8 (version de test)
+----------------------------------------
+- Linux : les jeux Epic, GOG et Amazon téléchargés avec Omni partent maintenant
+  hors de l'AppImage, comme Steam. C'est sans doute ce qui les empêchait de
+  démarrer.
+- Le premier lancement peut prendre plusieurs minutes, le temps que Proton se
+  prépare.
+- Si le jeu ne démarre pas : attends 2 minutes après « Jouer », puis envoie
+  journal.txt. Les erreurs de Proton y sont, sans jeton ni nom de compte.
+- Linux : un jeu Steam refusé parce que Steam est ouvert est maintenant
+  téléchargé dans sa version Linux.
+- Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
+  l'horloge, « Quitter Omni Gaming ».
+
+NOUVEAUTÉS DE LA 1.2.7 (version de test)
+----------------------------------------
+- La page des launchers (bienvenue et Options > Launchers) dit maintenant, dans
+  un encadré « Important », quels jeux ont besoin de leur launcher pour démarrer.
+
+NOUVEAUTÉS DE LA 1.2.6 (version de test)
+----------------------------------------
+- « Tes launchers » : une étape de l'écran de bienvenue et la rubrique
+  Options > Launchers. Omni affiche ton système et les launchers déjà là.
+- S'il en manque un, le bouton « Installer » l'installe : sous Windows avec
+  « winget » (l'outil de Windows), sous Linux avec Flatpak (Steam, Heroic,
+  Lutris, Faugus). Rien ne s'installe sans ton clic. Cliquer sur « Installer »
+  vaut acceptation des conditions de l'éditeur du launcher.
+- Linux : la version Flatpak de Steam est préparée par la communauté, pas par
+  Valve.
+- Nouveau réglage « Ouvrir Steam caché quand Omni Gaming démarre » (désactivé
+  au départ), sous la liste des launchers.
+
+NOUVEAUTÉS DE LA 1.2.5 (version de test)
+----------------------------------------
+- « Jouer » sur un jeu Steam n'affiche plus la fenêtre de Steam : il reste près de
+  l'horloge. Il tourne quand même, le jeu en a besoin. Si Steam est déjà ouvert,
+  sa fenêtre reste comme elle est.
+- Linux : « Fermer le jeu » marche aussi avec les jeux Steam lancés avec Proton.
+- Avant d'ouvrir une nouvelle version : clic droit sur l'icône d'Omni près de
+  l'horloge, « Quitter Omni Gaming » (sinon l'ancienne reste ouverte).
+
+NOUVEAUTÉS DE LA 1.2.4 (version de test)
+----------------------------------------
+- Linux : un jeu lancé depuis Omni part maintenant dans Steam comme depuis le menu
+  de ton ordinateur (hors de l'AppImage). Pareil pour Heroic, Faugus et Lutris.
+- Linux : Omni reconnaît mieux qu'un jeu tourne (temps de jeu).
+- Linux : après une installation, si Steam est déjà ouvert, Omni demande de le
+  fermer complètement pour qu'il voie le nouveau jeu.
+- Le journal note l'état de Steam à chaque lancement : en cas de souci, envoie-le.
+
+NOUVEAUTÉS DE LA 1.2.3 (version de test)
+----------------------------------------
+- Sur GLF-OS / NixOS, Omni trouve maintenant ta bibliothèque Steam : « Installer »
+  fonctionne. Les jeux GOG, Epic et Amazon vont dans ton dossier personnel.
+- « Installer » dit pourquoi quand il ne peut pas lancer le téléchargement.
+- Le téléchargement d'UMU-Proton refonctionne.
+- Page « Connexion » : les boutons ne recouvrent plus le nom de la plateforme.
+
+NOUVEAUTÉS DE LA 1.2.2 (version de test)
+----------------------------------------
+- Linux : les jeux Steam s'installent depuis Omni, comme sous Windows (QR code ou
+  mot de passe tapé dans Omni, choix du disque, « Via Omni » ou « Via Steam »).
+- Linux : la version Linux d'un jeu Steam ou GOG est installée quand elle existe.
+- Linux : choix du Proton (installation, fiche du jeu, Options > Proton). Omni trouve
+  ceux déjà là et télécharge GE-Proton, Proton-CachyOS ou UMU-Proton.
+- Linux : EA app, Ubisoft Connect, Battle.net et Rockstar posés dans Faugus ou Lutris
+  sont reconnus avec leurs jeux ; « Installer » ouvre le bon programme.
+- Linux : les jeux Xbox / Microsoft Store ne peuvent pas tourner, et certains jeux
+  avec anti-triche non plus.
+
+NOUVEAUTÉS DE LA 1.2.1 (version de test)
+----------------------------------------
+- Mode console : boutons plus petits (de la taille de « Clavier / souris ») et alignés
+  en haut et en bas de l'écran ; Options moins serrées et plus lisibles.
+- La récupération des infos Steam s'affiche dans une petite fenêtre en bas à droite,
+  au bureau comme en mode console.
+- Linux : la croix peut réduire Omni près de l'horloge, comme sous Windows (KDE ;
+  GNOME avec une extension « AppIndicator »).
+- Linux : journal.txt note la distribution, le bureau et les programmes de jeu trouvés.
 
 NOUVEAUTÉS DE LA 1.2.0
 ----------------------
@@ -319,7 +526,7 @@ Linux : même numéro de version. Aucun jeu et aucun réglage n'est touché.
 - Accueil pas à pas : à la première ouverture (et une seule fois si tu viens de
   la 0.40.3 ou d'une version plus ancienne), un écran de bienvenue te guide :
   langue, mode bureau ou console (avec « Ouvrir en mode console au démarrage »),
-  connexion de tes comptes, mises à jour, quelques conseils. Chaque étape peut
+  tes launchers, connexion de tes comptes, mises à jour, quelques conseils. Chaque étape peut
   être passée, sauf la toute première (le choix de la langue).
 - itch.io : page « Connexion » > itch.io. Tu colles ta clé API itch.io (Omni
   Gaming ne voit jamais ton mot de passe, et la clé n'est jamais réaffichée).
@@ -2108,611 +2315,71 @@ NOUVEAUTÉS DE LA 0.14 (0.14.0 et 0.14.1)
   Si tu avais commencé la connexion, l'ancienne session est effacée au démarrage.
 
 
-1) INSTALLATION (une seule fois)
---------------------------------
-a. Installe Node.js : va sur https://nodejs.org/fr/download, clique sur la version
-   « LTS », puis installe-la (Suivant, Suivant, Terminer). C'est gratuit.
-b. Dézippe ce dossier où tu veux (par exemple dans Documents).
-   Ne lance pas le programme depuis l'intérieur du fichier zip.
-c. Double-clique sur « Demarrer.bat ».
-   - Windows peut afficher « Windows a protégé votre ordinateur » : clique sur
-     « Informations complémentaires » puis « Exécuter quand même ».
-   - La première fois, des composants se téléchargent, puis Electron, le moteur de
-     l'application (environ 100 Mo). Cela prend quelques minutes, et aucune fenêtre
-     n'apparaît pendant ce temps : c'est normal, patiente.
-   - Une fenêtre noire reste ouverte pendant qu'Omni Gaming tourne : c'est
-     normal, tu peux la réduire. La fermer ferme aussi l'application.
+1) INSTALLATION
+---------------
+WINDOWS : sur la page « Releases » du projet sur GitHub, télécharge
+OmniGaming-…-installateur.exe et lance-le. Si Windows affiche « Windows a protégé
+votre PC » (le programme n'est pas signé) : « Informations complémentaires », puis
+« Exécuter quand même ».
 
-(Sur Linux : ouvre un terminal dans le dossier et tape bash linux/demarrer.sh)
+LINUX : sur la même page, choisis UN des deux fichiers :
+- l'AppImage : rends-la exécutable (clic droit > Propriétés > Permissions), puis
+  ouvre-la ;
+- le Flatpak : double-clique dessus (Discover ou Logiciels), ou tape
+  flatpak install --user OmniGaming-…-x86_64.flatpak
+Tout est expliqué, distribution par distribution, dans linux/GUIDE-LINUX-NIXOS.txt.
 
-VERSION « .EXE » (POUR PLUS TARD : pour l'instant, utilise « Demarrer.bat ») :
-Un vrai programme Windows, sans Demarrer.bat. Double-clique sur « Creer-exe.bat » (dans le dossier « windows »). Il télécharge les outils de fabrication (environ
-300 Mo, 5 à 10 minutes la première fois) puis crée, dans un dossier « dist » :
-  OmniGaming-0.19.3-portable.exe        se lance d'un double-clic, rien à installer
-  OmniGaming-0.19.3-installateur.exe    installe le logiciel avec un raccourci
-Tes données restent les mêmes (même dossier que la version Demarrer.bat).
-- Windows affichera « Windows a protégé votre ordinateur » (SmartScreen) au premier lancement :
-  clique sur « Informations complémentaires » puis « Exécuter quand même ». C'est normal : le
-  programme n'est pas signé numériquement (un certificat de signature coûte de l'argent chaque
-  année, et n'a pas de sens pour un logiciel personnel). Cela ne veut pas dire que le programme
-  est dangereux ; les sources sont dans le dossier « src », lisibles par tous. Certains
-  antivirus peuvent aussi poser la question : autorise le programme, ou dis-le-moi.
-- La version portable met quelques secondes de plus à démarrer (elle se déballe d'abord).
-- POIDS : ne compte pas sur 20 Mo. Un programme Electron embarque le moteur de navigateur
-  Chromium, qui pèse à lui seul plus de 100 Mo décompressé. Le .exe fait environ 70 à 90 Mo
-  (langues inutiles retirées, compression maximale). Pour l'envoyer à quelqu'un : un lien
-  (Drive, WeTransfer…) plutôt qu'un e-mail. Un .exe de moins de 20 Mo demanderait de refaire
-  tout le programme avec une autre technique (Tauri) : possible, mais c'est un autre projet.
-- ATTENTION : la fabrication du .exe n'a pas pu être essayée ici (il faut Windows). Si
-  elle échoue, copie le message de la fenêtre noire et envoie-le moi.
+VERSION ZIP (pour essayer sans installer) : installe Node.js (version « LTS »,
+https://nodejs.org), dézippe le dossier, puis double-clique sur « Demarrer.bat »
+(Linux : bash linux/demarrer.sh). La première fois, des composants se
+téléchargent pendant quelques minutes. Une fenêtre noire reste ouverte : c'est
+normal. Pour fabriquer toi-même le .exe : windows\Creer-exe.bat.
 
 
 2) PREMIERS PAS
 ---------------
-- Clique sur « Détecter mes jeux Steam ». Les jeux installés sur ton PC apparaissent.
-- Les jeux Steam que tu possèdes mais qui ne sont pas installés : Steam n'en garde
-  aucune liste sur ton PC, il faut donc te connecter. Va dans la page « Connexion »
-  (tout en haut du menu) et clique sur « Connexion à Steam ». Une fenêtre s'ouvre sur le vrai site de
-  Steam : connecte-toi comme d'habitude (code Steam Guard compris). Omni Gaming ne
-  voit jamais ton mot de passe, il garde seulement la session, sur ton ordinateur.
-  La fenêtre se ferme toute seule (elle attend quelques secondes que Steam termine) et
-  tes jeux se synchronisent. « Se déconnecter »
-  efface la session.
-  Si la connexion ne marche pas : un message l'explique et journal.txt contient les
-  détails à m'envoyer. Deux solutions de secours : importer ton fichier Playnite
-  (voir plus bas), ou ajouter une clé API Steam gratuite dans « Options ».
-- Epic Games : les jeux installés avec le launcher Epic sont détectés tout seuls,
-  sans connexion. Pour voir aussi les autres, page « Connexion » > « Connexion à
-  Epic Games ». Au premier clic, l'outil Legendary est installé (vérifié, voir 3 bis),
-  puis une fenêtre s'ouvre sur le vrai site d'Epic : connecte-toi comme d'habitude.
-  Omni Gaming ne voit jamais ton mot de passe ; la session est gardée par
-  Legendary, sur ton ordinateur. Les jeux Epic se lancent et s'installent par le
-  launcher Epic officiel (il doit être installé sur le PC).
-- GOG : les jeux installés avec GOG Galaxy sont détectés tout seuls. Pour voir aussi
-  les jeux que tu possèdes sur GOG sans les avoir installés : page « Connexion » >
-  « Connexion à GOG ». Au premier clic, l'outil gogdl est installé (vérifié, voir
-  3 bis), puis une fenêtre s'ouvre sur le vrai site de GOG. Omni Gaming ne voit
-  jamais ton mot de passe. Pour un jeu GOG pas encore installé, « Installer » ouvre
-  GOG Galaxy sur la fiche du jeu.
-- Amazon Games : page « Connexion » > « Connexion à Amazon Games ». Même principe
-  avec l'outil Nile : une fenêtre s'ouvre sur le vrai site d'Amazon (ton mot de passe
-  n'est jamais vu) et tes jeux du compte (dont ceux offerts avec Prime Gaming)
-  s'ajoutent à la bibliothèque.
-- Battle.net : page « Connexion » > « Connexion à Battle.net ». Une fenêtre s'ouvre sur
-  le vrai site de Blizzard (aucun outil à installer, ton mot de passe n'est jamais vu).
-  Dès que tu es connecté, la fenêtre se ferme et la liste des jeux de ton compte est lue
-  (lecture seule). Les jeux installés sont détectés même sans connexion.
-- EA : même principe, « Connexion à EA » (c'est un ESSAI : EA ne documente pas cet accès,
-  il peut ne pas marcher ; voir « Ce que je n'ai pas pu essayer »).
-- Ta page « Connexion » indique seulement « Connecté » : ni numéro de compte ni pseudo n'y
-  sont affichés (confidentialité).
-- Ubisoft Connect et Rockstar Games : PAS DE CONNEXION depuis la 0.18 (anti-robot d'Ubisoft,
-  Social Club de Rockstar en cours de retrait) : seuls leurs jeux installés sont détectés (voir 3 octies).
-- Xbox : pas de connexion au compte. Les jeux installés avec l'application Xbox sont détectés tout
-  seuls (voir 3 quater) ; pour les autres, l'onglet « Boutiques » ou l'ajout à la main.
-- Dans tous les cas, à chaque « Synchroniser », Omni Gaming regarde aussi ce qui est installé
-  sur ton PC (en lecture seule) et ajoute ces jeux (ils se lancent si leur fichier a été
-  trouvé). La page « Connexion » indique combien de jeux ont été trouvés pour chaque launcher.
-  Les jeux pas encore installés se trouvent dans l'onglet « Boutiques ».
-- Une fenêtre de connexion qui ne marche pas (la vérification « Vérifiez que vous êtes humain »
-  de GOG, une demande de clé d'accès d'Amazon) : voir 3 octies, il y a une solution.
-- Boutiques : l'onglet « Boutiques » affiche le site officiel de chaque launcher DANS la
-  fenêtre d'Omni Gaming, comme dans Heroic (voir 3 quinquies). Chaque boutique garde sa propre
-  session de connexion.
-- Ensuite, genres et descriptions sont récupérés automatiquement depuis Steam.
-  Cela se fait doucement, environ un jeu toutes les 1,5 seconde, pour respecter les
-  limites de Steam : sur une grosse bibliothèque, laisse tourner quelques minutes.
-  Tu peux continuer à utiliser l'application pendant ce temps.
+- À la première ouverture, un écran d'accueil propose la langue, l'accessibilité,
+  le mode bureau ou console, les launchers et les comptes.
+- Page « Connexion » : connecte tes comptes sur les vrais sites (Omni ne voit pas
+  tes mots de passe ; seule exception, les téléchargements Steam, où le mot de
+  passe est donné à Aurelia puis oublié ; le QR code évite de le taper).
+- Les jeux installés sur ton PC sont trouvés même sans connexion.
+- « Synchroniser » rassemble tes jeux de tous les launchers.
 
 
 3) CE QUE TU PEUX FAIRE
 -----------------------
-- Rechercher un jeu : la liste se met à jour à chaque lettre.
-- Filtrer par launcher, genre, catégories, temps de jeu : à chaque clic.
-- Voir les doublons (un même jeu sur plusieurs launchers) : bouton « Doublons seulement »
-  au-dessus de la grille, combinable avec la recherche et les autres filtres.
-- Retrouver tes favoris ou les jeux joués récemment : boutons « Favoris » et
-  « Récemment joués » au-dessus de la grille (ils se combinent avec le reste).
-- Parcourir les boutiques sans quitter l'application : onglet « Boutiques » (3 quinquies).
-- Lancer un jeu : bouton rond au survol d'une pochette, ou bouton « Lancer » dans
-  la fiche du jeu. « Installer » ouvre le launcher du jeu (Steam, Epic, GOG, Amazon, EA,
-  Battle.net) qui fait l'installation lui-même (voir 3 ter).
-- Ajouter un jeu à la main (bouton « Ajouter un jeu ») : un jeu que la détection
-  n'a pas trouvé, un jeu indépendant… avec le fichier .exe pour pouvoir le lancer.
-- Importer ton export Playnite, en JSON (ou CSV, ou tout tableur enregistré en CSV) :
-  bouton « Importer un fichier » dans « Options ». Tu récupères ainsi
-  les jeux possédés de tous tes launchers, sans te connecter à rien dans
-  Omni Gaming. Les jeux Steam sont reliés à leur numéro Steam (pochette,
-  lancement, installation). Les jeux déjà présents ne sont pas dupliqués : ils sont
-  rattachés, ce qui fait apparaître les doublons entre launchers.
-  Les fichiers HTML ne sont pas lisibles : utilise le JSON.
-  Les genres anglais sont traduits, les favoris et la date de dernière partie sont
-  repris, et les jeux masqués dans Playnite sont ignorés.
-- Voir tes disques : « Système » > « Stockage » montre chaque disque (nom, lettre,
-  espace libre et total) et la place prise par les jeux Steam et Epic installés.
-  Le bouton « Actualiser » relit tout.
-- Désinstaller un jeu installé (Steam ou Epic) : bouton « Désinstaller » sur la ligne du
-  launcher, dans la fiche du jeu, avec une confirmation (voir 3 ter).
-- Installer / suivre les téléchargements : l'onglet « Téléchargements » a été retiré en 0.21.0 ;
-  tout se passe dans les launchers officiels (Steam, Epic, GOG, Amazon, EA, Battle.net…).
-- Repartir de zéro : « Options » > « Vider la bibliothèque ».
-- Favoris, notes personnelles et genres modifiables à la main.
-- Trois thèmes : Noir OLED, Sombre, Clair, par les trois boutons en bas de la barre de gauche.
-- Voir la configuration de ton PC (page « Système ») et sauvegarder ou transférer ta
-  ludothèque (« Options » > « Sauvegarde et transfert ») : voir 3 sexies.
-- Voir le temps de jeu et les infos (genres, description) de TOUS les jeux, pas seulement
-  ceux de Steam : voir 3 sexies.
+- Chercher, filtrer, mettre en favori, ranger en collections, voir les doublons.
+- Lancer un jeu ; installer, mettre à jour, vérifier et désinstaller (page
+  « Téléchargements » : pause, reprise, ordre).
+- Mode console : plein écran, à la manette.
+- Boutiques et Social (Discord, Element, chat Steam) dans la fenêtre d'Omni.
+- « Roue des choix » et « Pour toi » (jeux offerts, liste de souhaits, amis…).
+- Copier et restaurer les sauvegardes de tes jeux ; exporter et importer tes
+  données.
 
 
-3 bis) LES OUTILS DE CONNEXION (page « Options »)
---------------------------------------------------
-Pour Epic, GOG et Amazon, Omni Gaming s'appuie sur trois petits programmes
-libres, les mêmes que ceux de Heroic Games Launcher : Legendary (Epic), gogdl (GOG)
-et Nile (Amazon).
-- Ils sont installés AUTOMATIQUEMENT, une seule fois, au démarrage de l'application, et
-  uniquement depuis leur page officielle sur GitHub. Si tu préfères décider toi-même,
-  décoche « Installer automatiquement les outils manquants » dans « Options » : ils
-  s'installent alors seulement quand tu cliques sur « Installer » ou sur « Connexion à … ».
-- Chaque fichier est vérifié (taille et empreinte SHA-256 publiée par GitHub), puis
-  testé (le programme doit démarrer) avant d'être adopté. Sinon il est jeté et
-  l'ancienne version reste en place.
-- Une fois installés, ils sont vérifiés une fois par jour et les petites corrections
-  (par exemple 0.21.1 vers 0.21.2) s'installent toutes seules. Tu peux couper cela
-  avec la case « Installer automatiquement les petites corrections ».
-- Une version plus grosse (par exemple 0.22.0) est seulement annoncée : elle attend
-  d'être validée dans une prochaine version d'Omni Gaming.
-- L'ancienne version est gardée : « Revenir à la version … » la remet en un clic.
-- Limites à connaître : Windows ou ton antivirus peuvent se méfier de ces
-  programmes (ce sont des .exe inconnus) ; l'empreinte protège contre un fichier
-  abîmé ou modifié en route, pas contre un problème chez l'éditeur lui-même.
-
-
-3 ter) INSTALLER, SUIVRE ET DÉSINSTALLER UN JEU
------------------------------------------------
-LA PLACE NÉCESSAIRE s'affiche en haut de la fenêtre « Installer » quand elle est connue,
-et les disques trop petits sont signalés (« Place insuffisante », avec ce qu'il manque).
-- Steam : le chiffre est celui que l'éditeur indique sur la page du jeu, dans la
-  configuration requise (« Stockage : 60 Go d'espace disponible »). C'est un ordre de
-  grandeur : certains jeux n'en indiquent pas, et il peut différer un peu de la réalité.
-  Il ne bloque rien : Steam a le dernier mot.
-- Epic (connecté) : le chiffre vient de Legendary (taille installée et taille à
-  télécharger) ; un disque trop petit est signalé. La lecture peut prendre quelques secondes.
-- Si la taille n'est pas connue, la fenêtre le dit et rien n'est bloqué.
-
-EPIC GAMES (depuis la 0.18) : « Installer » affiche le rappel de place, puis ouvre le launcher Epic,
-qui installe le jeu lui-même, au bon endroit, et le reconnaît ensuite (comme pour GOG). Omni Gaming
-n'installe plus de jeu Epic et n'écrit plus rien dans le launcher Epic. Les versions 0.5 à 0.17
-proposaient une installation par Legendary et un enregistrement dans le launcher : retirés, car le
-launcher Epic ne reconnaissait pas bien ces jeux. Un jeu installé autrefois par Omni Gaming reste
-géré : il se lance toujours avec Legendary (« Lancer avec Epic ») et se désinstalle depuis la fiche.
-(Les petits fichiers que les anciennes versions avaient écrits dans le dossier du launcher Epic
-restent en place ; Omni Gaming n'en écrit plus.)
-
-STEAM : Steam ne propose aucun moyen officiel de choisir le disque depuis un autre
-logiciel, et Omni Gaming ne contourne rien. « Installer » affiche donc la place libre
-de tes disques, puis ouvre Steam, qui te demande le disque.
-- Seuls les disques déjà ajoutés à Steam sont listés. Pour en ajouter un :
-  Steam > Paramètres > Stockage > Ajouter un disque (le libellé peut varier selon la
-  version de Steam).
-- Pour que Steam présélectionne un disque, cherche dans ce même écran « Stockage » de
-  Steam l'option qui définit un disque par défaut. Son nom exact change d'une version
-  de Steam à l'autre : je ne peux pas te le garantir ici.
-- Tu peux couper ce rappel avec « Ne plus afficher » dans la fenêtre, ou avec la case
-  de « Système » > « Stockage ».
-
-SUIVRE LES TÉLÉCHARGEMENTS STEAM (RETIRÉ EN 0.21.0 : l'onglet n'existe plus ; ce qui suit décrit
-les versions précédentes) : l'onglet « Téléchargements » affichait les jeux que Steam
-est en train d'installer ou de mettre à jour : nom, disque, pourcentage, quantité
-téléchargée, débit et temps restant, avec le pourcentage dans le menu. C'est une
-LECTURE SEULE : Omni Gaming lit les fichiers où Steam note son avancement, il ne
-pilote pas Steam. La pause, l'ordre et l'annulation se font donc dans Steam ; le bouton
-« Ouvrir les téléchargements de Steam » t'y emmène.
-- Steam met cet avancement à jour à son rythme : la barre peut avancer par à-coups, et le
-  débit est une estimation. Je n'ai pas pu vérifier la fréquence réelle sur un vrai Steam.
-- Une mise à jour qui n'a pas encore commencé n'est pas listée.
-
-DÉSINSTALLER (bouton « Désinstaller » dans la fiche du jeu, après confirmation) :
-- Steam : Omni Gaming ouvre Steam sur la désinstallation du jeu (lien officiel
-  steam://uninstall), Steam se charge de supprimer les fichiers. La bibliothèque se met
-  à jour toute seule quand Steam a terminé. Si tu annules dans Steam, rien ne change.
-- Epic, jeu installé autrefois par Omni Gaming : Legendary supprime le dossier du jeu sur ton
-  disque. Si le jeu garde ses sauvegardes dans son propre dossier, elles sont supprimées
-  aussi : sauvegarde-les avant si elles comptent. Le programme de désinstallation propre
-  au jeu n'est pas lancé.
-- Epic, jeu installé par le launcher Epic : Omni Gaming n'y touche pas et te dit de le
-  désinstaller depuis la bibliothèque du launcher Epic ; la liste se met à jour à la
-  synchronisation suivante.
-- GOG, Amazon et les autres launchers : pas encore possible depuis Omni Gaming.
-- Rien n'a pu être essayé ici avec un vrai Steam ou un vrai Epic : si un message d'erreur
-  s'affiche, envoie-moi journal.txt.
-
-Dans tous les cas, la lecture des disques est seulement une lecture (PowerShell sous
-Windows) : rien n'est déplacé ni supprimé.
-
-
-3 quater) LES JEUX INSTALLÉS SUR TON PC (EA, Ubisoft, Battle.net, Xbox, Rockstar, GOG Galaxy)
-------------------------------------------------------------------------------------------------
-Sous Windows, à chaque « Synchroniser », Omni Gaming cherche les jeux installés par
-ces launchers. Il LIT seulement : le registre de Windows (un appel PowerShell en
-lecture seule, et un second pour la liste des applications Windows, pour les jeux Xbox),
-les fichiers où GOG Galaxy et Ubisoft Connect notent leurs jeux, et quelques dossiers
-d'installation habituels. Rien n'est modifié, aucun launcher n'est démarré.
-- GOG Galaxy : les jeux installés par Galaxy, lancés par Galaxy.
-- Ubisoft Connect : les jeux installés, lancés par Ubisoft Connect.
-- Battle.net : les jeux Blizzard installés (Diablo, Overwatch, World of Warcraft…).
-- EA app : les jeux trouvés dans les dossiers d'installation habituels d'EA (un dossier
-  « EA Games » ou « Origin Games » à la racine d'un disque ou dans Program Files) et ceux
-  qu'EA inscrit dans le registre de Windows. Un jeu installé ailleurs et non inscrit ne
-  sera pas vu.
-- Rockstar : les jeux inscrits dans le registre par le Rockstar Games Launcher (GTA V, Red
-  Dead Redemption 2, Max Payne 3…), lancés par leur fichier .exe quand il est reconnu.
-- Xbox : les jeux installés dans un dossier « XboxGames », plus ceux que Windows connaît
-  comme jeux Xbox (paquets contenant un fichier MicrosoftGame.config) même rangés ailleurs.
-  Les applications du dossier protégé « WindowsApps » ne sont pas lues.
-- Pour voir AUSSI les jeux de ton compte qui ne sont pas installés (Ubisoft, Rockstar) :
-  connexion dans la page « Connexion », voir 3 octies. Sans connexion, les jeux pas encore
-  installés se parcourent dans l'onglet « Boutiques », et tout jeu peut être ajouté à la main
-  ou par l'import Playnite.
-- Un jeu qui n'est plus trouvé à la synchronisation suivante n'est plus marqué « installé »
-  (il reste dans ta bibliothèque). Si la lecture d'un launcher échoue, rien n'est changé
-  pour lui.
-- Le journal (journal.txt) contient une ligne par launcher (« Détection EA : … ») qui dit
-  ce qui a été trouvé ou pourquoi rien ne l'a été : envoie-la moi si un jeu manque.
-- ATTENTION : ces lectures n'ont pas pu être essayées sur un vrai PC Windows avec de vrais
-  launchers (je les ai testées avec des faux fichiers). Certains jeux peuvent manquer ou
-  avoir un nom approximatif (pour Ubisoft, le nom vient de la liste des programmes
-  installés de Windows, sinon du nom du dossier).
-- L'installation et la désinstallation de ces jeux depuis Omni Gaming ne sont pas encore
-  possibles : « Installer » ouvre le launcher concerné (GOG Galaxy, Amazon Games, EA app,
-  Battle.net…), qui installe le jeu lui-même.
-
-
-3 quinquies) LES BOUTIQUES DANS L'APPLICATION ET LES COMPTES BATTLE.NET / EA
------------------------------------------------------------------------------
-BOUTIQUES : chaque onglet affiche le vrai site de la boutique (Steam, Epic, GOG, Amazon,
-EA, Ubisoft, Battle.net, Rockstar, Xbox) à l'intérieur de la fenêtre, avec « précédent »,
-« suivant », « actualiser » et « ouvrir dans le navigateur ». Tu peux t'y connecter : la
-session de chaque boutique est gardée à part, sur ton ordinateur, comme dans un navigateur.
-- Seules les pages https s'affichent ; les téléchargements de fichiers et les demandes
-  d'autorisation (caméra, micro, notifications…) sont refusés.
-- Les messages de l'application (en bas) passent DERRIÈRE la page de la boutique.
-- Une connexion avec « Google » ou « Facebook » ouvre parfois une fenêtre supplémentaire :
-  elle est refusée ici. Dans ce cas, utilise l'identifiant et le mot de passe de la boutique
-  ou « Ouvrir dans le navigateur ».
-- Se déconnecter de Battle.net ou d'EA dans la page « Connexion » efface aussi la session de
-  leur boutique.
-
-COMPTES BATTLE.NET ET EA : la connexion se fait sur le site officiel, dans une fenêtre de
-l'application. Ensuite Omni Gaming relit, avec cette session et en lecture seule, la liste
-des jeux de ton compte. Aucun mot de passe n'est vu, rien n'est modifié sur ton compte.
-- Ces adresses ne sont pas des interfaces officielles : elles peuvent changer sans prévenir.
-  Chaque étape écrit une ligne dans journal.txt (état HTTP, noms des champs reçus, jamais de
-  jeton ni de contenu personnel) pour que je puisse corriger précisément.
-- Battle.net : la liste est lue sur account.battle.net (jeux possédés).
-- EA : l'ancienne adresse d'Origin (« droits du compte ») répondait HTTP 404 : elle n'existe plus.
-  La liste est maintenant demandée au service de l'application EA (« Juno », GraphQL), avec la
-  requête utilisée par l'extension EA de GOG Galaxy. Seuls les jeux complets pour PC sont
-  gardés (pas les extensions, ni ceux qui sont seulement accessibles par Xbox Game Pass). Si
-  EA refuse, journal.txt note la raison exacte (HTTP, message d'EA) et l'ancienne méthode est
-  essayée en secours.
-- Si la connexion réussit mais que la liste n'est pas lisible, la page « Connexion » affiche
-  « Dernier essai : … » au lieu de faire croire que tout va bien.
-
-3 septies) MODE CONSOLE ET TAILLE DE L'INTERFACE
-------------------------------------------------
-MODE CONSOLE : « Passer en mode console » (en bas du menu de gauche, ou « Options » >
-« Affichage et mode console »). La fenêtre passe en PLEIN ÉCRAN avec une grande interface en
-grille, pensée pour une télé : à gauche Bibliothèque, Collections, Boutiques et Réglages (depuis la 0.21.0) ;
-à droite les jeux en grille (une pochette par jeu, son launcher, « Installé » / « À installer »),
-des onglets de filtre (Tous, Installés, Favoris, Récents, puis un onglet par launcher), un bandeau
-qui décrit le jeu sélectionné, et l'aide des touches en bas de l'écran.
-- À LA MANETTE (type Xbox) : croix ou stick gauche pour se déplacer ; A lance le jeu (ou ouvre
-  sa fiche s'il n'est pas installé) ; B revient en arrière ; X ajoute ou retire des favoris ;
-  Y ouvre la fiche ; LB va au menu de gauche ; RB passe à l'onglet suivant.
-- AU CLAVIER : flèches pour se déplacer, Entrée pour valider, Échap pour revenir, F pour les
-  favoris, D pour la fiche, A (ou Q sur un clavier QWERTY) pour la section
-  précédente, E pour la suivante. L'aide en bas affiche les
-  touches de la manette ou du clavier selon ce que tu viens d'utiliser.
-- Les fenêtres de confirmation se pilotent de la même façon (A / B). Les « Réglages » du mode
-  console regroupent Connexion, Système, Options, le thème, l'affichage, l'état de la manette
-  et « Quitter l'application ». « Passer en mode bureau » (menu de gauche) remet tout comme avant.
-- DÉMARRAGE AUTOMATIQUE : case « Démarrer automatiquement en mode console » (Options >
-  Affichage et mode console, ou Réglages en mode console). Cochée, l'application s'ouvre
-  directement en plein écran, en mode console. Décochée (par défaut), elle s'ouvre en mode bureau.
-- SONS ET ANIMATION (0.15) : un petit « tic » accompagne chaque déplacement, d'autres sons la
-  validation, le retour, le changement d'onglet et l'entrée / la sortie du mode console ; un court
-  voile marque le passage d'un mode à l'autre. Le volume (Désactivés / Faibles / Moyens / Forts) et
-  l'animation se règlent dans « Options » > « Affichage et mode console » ou dans les « Réglages »
-  du mode console. Les sons sont joués par Windows comme n'importe quel son : si tu n'entends rien,
-  vérifie d'abord le volume de Windows et la sortie audio de ta télé (HDMI).
-- LIMITES : la saisie de texte (recherche, ajout d'un jeu à la main, clé API) se fait au
-  clavier. Dans « Boutiques », la page web est un vrai navigateur : souris et clavier (la
-  manette n'y fonctionne pas) ; pour en sortir, clique sur un autre élément du menu.
-
-TAILLE DE L'INTERFACE (depuis la 0.19 : plan de 1920×1080, de 720p à 8K, paysage, portrait, 21:9 et 32:9) :
-l'interface s'adapte toute seule à l'écran, dans les deux modes, sans rien faire.
-- Repères : 1080p ×1 ; 1440p ×1,33 ; 4K UHD ×2 ; entre les deux, le zoom varie en continu (720p ×0,66).
-  Il est calculé sur la taille de l'écran (mode bureau) ou de la fenêtre (mode console), jamais sur le
-  réglage d'échelle de Windows.
-- Écrans larges : un 21:9 ou un 32:9 prend le zoom du 16:9 de même hauteur et gagne de la largeur
-  (la page devient plus large, les jeux plus nombreux par ligne). En mode bureau, le contenu reste
-  centré et ne s'étire pas au-delà d'environ 2 560 points de large.
-- Écrans presque carrés (16:10, 4:3, 5:4) : c'est la largeur qui décide. Portrait : l'écran est
-  traité comme un 1080×1920.
-- La fenêtre prend la même proportion. Si tu changes d'écran ou de résolution en cours
-  d'utilisation, tout se réajuste.
-- Si tout te paraît trop petit ou trop grand : « Options » > « Affichage et mode console » >
-  « Taille de l'interface » (Très petite ×0,7 ; Plus petite ×0,85 ; Automatique ; Plus grande
-  ×1,15 ; Très grande ×1,3, par rapport à la taille automatique). Le réglage s'applique tout de
-  suite, aussi dans les « Réglages » du mode console. La page « Système » montre la valeur obtenue.
-- FLUIDITÉ (360 Hz, 240 Hz, 144 Hz…) : la page « Système » montre le taux annoncé par Windows pour
-  chaque écran, la « Fluidité » mesurée par l'application (images par seconde réellement
-  obtenues, avec la cadence de pointe) et si l'affichage de l'application est accéléré par la
-  carte graphique. Windows doit être réglé sur la bonne fréquence (Paramètres > Système >
-  Affichage > Affichage avancé). Le moteur d'affichage de l'application (Chromium) peut limiter
-  la cadence : la case « Fluidité maximale (avancé) » de la page « Système » retire cette limite
-  (au prochain démarrage). Décoche-la en cas de saccades ou de déchirures d'image. Je n'ai pas pu
-  essayer un écran à haute fréquence : envoie-moi la mesure avec et sans (« Copier la configuration »).
-
-3 octies) CONNEXIONS : CLÉS D'ACCÈS, « AVEC MON NAVIGATEUR », UBISOFT, ROCKSTAR, SUCCÈS
------------------------------------------------------------------------------------------
-CLÉS D'ACCÈS (PASSKEYS) : certains sites de connexion (Amazon, Microsoft…) ouvrent d'eux-mêmes la
-fenêtre de sécurité de Windows « Choisir une clé d'accès » (téléphone, clé de sécurité). Dans les
-fenêtres de connexion et de boutiques d'Omni Gaming, ce choix est maintenant bloqué : le site
-apprend que les clés d'accès ne sont pas disponibles et propose le mot de passe.
-- Case « Bloquer l'invite « Choisir une clé d'accès » de Windows » : « Options » > « Fenêtres de
-  connexion », cochée par défaut. Le changement s'applique à la prochaine page ouverte.
-- Décoche-la seulement si ton compte n'a PAS de mot de passe (clé d'accès uniquement) ; ou utilise
-  plutôt « avec mon navigateur » ci-dessous. Cela ne touche ni ton navigateur ni Windows.
-- Je n'ai pas pu l'essayer sur un vrai site : si l'invite apparaît encore, dis-moi sur quel site.
-
-GOG ET AMAZON « AVEC MON NAVIGATEUR » : sous le bouton de connexion de GOG et d'Amazon, le lien
-« Ça ne marche pas ? Me connecter avec mon navigateur » ouvre la page officielle de connexion dans
-ton navigateur habituel, où la vérification « Vérifiez que vous êtes humain » de GOG passe et où
-la clé d'accès ou le téléphone d'Amazon sont possibles.
-1) « Ouvrir la page dans mon navigateur » ; connecte-toi normalement.
-2) À la fin, la page peut sembler vide ou afficher une erreur : c'est normal.
-3) Copie l'adresse de cette dernière page (barre d'adresse) et colle-la dans Omni Gaming, puis
-   « Valider ». Seul le code contenu dans l'adresse est utilisé (il est confié à gogdl ou à Nile,
-   comme dans la connexion normale). Ton mot de passe n'est jamais vu.
-- Seules les pages officielles de connexion (GOG, Amazon) peuvent être
-  ouvertes ainsi.
-- Honnêtement : la vérification de GOG n'est PAS réparée dans la fenêtre intégrée (j'ai retiré
-  de l'identité du navigateur la mention « Electron » que le site voyait, sans garantie). Le
-  navigateur habituel est la solution fiable.
-
-UBISOFT CONNECT ET ROCKSTAR GAMES : MIS DE CÔTÉ DEPUIS LA 0.18. Il n'y a plus de connexion ni de fenêtre
-pour eux : leurs jeux installés sont détectés (voir 3 quater). Ce qui suit est l'historique des essais,
-gardé pour mémoire. Pourquoi : le site d'Ubisoft est protégé par DataDome, un système anti-robot
-qui refuse les fenêtres intégrées à une application (réponse 403, visible dans ton journal) ; le
-Social Club de Rockstar est retiré peu à peu (réponse 401). Les contourner reviendrait à
-déjouer une protection, ce que je ne fais pas. Si l'un d'eux ouvre un jour un accès officiel, je
-le rebrancherai.
-Historique des essais (0.14 à 0.17) :
-- Ubisoft : l'application lit les données de session que le site d'Ubisoft garde dans la fenêtre,
-  puis demande à « ubiservices » la liste des jeux du compte (jeux PC seulement). Ubisoft ne
-  documente pas cet accès, et les identifiants d'application qu'il utilise changent parfois :
-  si cela casse, journal.txt dit à quelle étape.
-- Rockstar : la fenêtre s'ouvre sur le Social Club (et non plus sur le Rockstar Games Launcher, qui
-  ne donnait pas de page de connexion exploitable) ; clique sur « Se connecter » dans la page. La
-  fenêtre est censée se fermer toute seule dès que la session est reconnue ; si elle reste ouverte,
-  ferme-la toi-même une fois connecté : l'application vérifie alors la session et écrit dans
-  journal.txt les NOMS (jamais les valeurs) des cookies trouvés et les requêtes de la fenêtre, pour
-  que je comprenne ce qui manque. Envoie-moi journal.txt dans ce cas.
-- Rockstar : la liste est lue sur le Social Club (jeux possédés, reconnus par un code interne que
-  l'application traduit en titre : GTA V, Red Dead Redemption 2…). Un jeu dont le code est
-  inconnu est ignoré, et son code est écrit dans journal.txt : envoie-le-moi pour que je l'ajoute.
-- Ubisoft : le formulaire affichait « Une erreur s'est produite lors de la tentative d'envoi de
-  votre requête ». Mon hypothèse : le site détecte le blocage de l'invite « clé d'accès » (voir
-  1) et refuse la requête. J'ai rendu ce blocage beaucoup plus discret et je l'ai retiré pour
-  Ubisoft et Rockstar. Si l'erreur revient, journal.txt contient maintenant les requêtes de la
-  fenêtre (adresse et code de réponse seulement) : envoie-le-moi.
-- Ubisoft et Rockstar (0.17) : si l'erreur persiste, fais un essai de connexion, ferme la fenêtre,
-  puis « Système » > « Copier le diagnostic » et colle le résultat dans un message : il contient
-  les requêtes refusées par le site (adresse et code de réponse seulement), sans mot de passe.
-- Comme pour EA et Battle.net : si la connexion réussit mais que la liste n'est pas lisible, la
-  page « Connexion » affiche « Dernier essai : … » au lieu de faire croire que tout va bien.
-
-XBOX : PAS DE CONNEXION AU COMPTE. Microsoft ne laisse lire l'historique d'un compte qu'aux applications
-enregistrées chez lui ; depuis 2024 une application personnelle doit en plus être rangée dans un compte
-Azure (carte bancaire demandée), et un développeur rapporte que l'accès Xbox Live reste refusé à ce
-type d'application. J'ai donc retiré la connexion plutôt que de te faire payer une carte pour rien.
-Ce qui reste, sans connexion : les jeux installés (dossiers « XboxGames » et applications Windows,
-voir 3 quater), lançables depuis Omni Gaming ; pochette et infos via la boutique de Steam si le
-même titre y existe ; temps de jeu compté quand tu lances le jeu DEPUIS Omni Gaming.
-Le service tiers OpenXBL (clé gratuite, 150 requêtes par heure) pourrait redonner l'historique et les
-succès, mais tes données Xbox passeraient par son serveur : je ne l'ai PAS mis en place.
-
-CE QUI EST POSSIBLE PAR LAUNCHER (temps de jeu, pochette, succès) :
-- Steam : temps de jeu et dernière partie du compte ; pochette et infos de la boutique Steam ;
-  succès à la demande (voir plus bas).
-- Xbox : seulement les jeux installés sur le PC (détection), sans temps de jeu du compte ni succès.
-- Epic, GOG, Amazon : pochette et infos quand le launcher les donne (liste du compte). Pas de
-  temps de jeu ni de succès : ces launchers ne proposent pas d'accès public à ces données.
-- EA, Ubisoft, Battle.net, Rockstar : la liste des jeux du compte, sans pochette ni temps de jeu
-  ni succès (pas d'accès public à ces données).
-- Pour tous les launchers sans pochette ou sans infos : « Récupérer les infos des jeux » cherche
-  le MÊME TITRE dans la boutique de Steam (voir 3 sexies). Le temps de jeu des autres launchers
-  est compté quand tu lances le jeu DEPUIS Omni Gaming (voir 3 sexies).
-- SUCCÈS STEAM : dans la fiche d'un jeu Steam, la zone « Succès » se remplit toute seule à
-  l'ouverture (un jeu à la fois, pour ne pas surcharger Steam) : une barre de progression, puis
-  la liste « Obtenus » (icône, nom, description, date) et « Non obtenus », comme dans Steam. Cela
-  marche si tu es connecté à Steam dans l'application (page « Connexion »), ou si ton profil Steam
-  est public (« Détails des jeux » public). Si Steam ne répond pas, un message l'explique avec
-  « Réessayer ». Un jeu qui n'a pas de succès n'affiche pas la zone. Le résultat est gardé dans ta
-  bibliothèque et relu au plus une fois par jour (ou avec « Actualiser les succès »). La liste est
-  limitée aux 400 premiers succès pour les jeux qui en ont beaucoup (les totaux restent exacts).
-
-
-3 sexies) SYSTÈME, SAUVEGARDE ET INFORMATIONS DES JEUX
-------------------------------------------------------
-PAGE « SYSTÈME » : elle affiche ton système (Windows et version), ton processeur, ta
-mémoire (quantité et vitesse), ta carte graphique (mémoire vidéo et pilote), ton écran
-(résolution réelle, échelle), ta carte mère et tes disques. C'est une LECTURE SEULE
-(PowerShell sous Windows). Le nom de l'ordinateur, ton nom d'utilisateur, les numéros de
-série, les adresses réseau ne sont jamais lus. Le bouton « Copier la configuration » met
-le tout en texte, à coller dans un message ou sur un forum. Si la lecture échoue, la page
-affiche ce qu'elle sait et le dit.
-- MÉMOIRE VIDÉO : la valeur donnée par Windows (« AdapterRAM ») s'arrête à 4 Go, même pour
-  une carte de 8 ou 24 Go. Omni Gaming lit donc la vraie valeur ailleurs : d'abord
-  nvidia-smi (cartes NVIDIA, s'il est installé avec le pilote), sinon le registre des pilotes
-  d'affichage (valeur sur 64 bits, pour NVIDIA, AMD et Intel). Si aucune des deux ne répond,
-  la page écrit « 4 Go ou plus » plutôt qu'un chiffre faux.
-- MÉMOIRE (RAM) : la page affiche la vitesse RÉELLEMENT utilisée par les barrettes
-  (« ConfiguredClockSpeed »), et non la vitesse de base de la norme (4800 en DDR5), ainsi que
-  le type (DDR4 / DDR5). Elle la compare à la vitesse annoncée par la barrette : plus rapide =
-  « profil XMP / EXPO actif » ; plus lente = « profil XMP / EXPO peut-être non activé dans le
-  BIOS ». Windows ne dit pas « XMP actif » : c'est donc une déduction, indiquée comme telle
-  (« probablement actif » quand la vitesse dépasse seulement celle de la norme).
-
-SAUVEGARDE ET TRANSFERT (« Options » > « Sauvegarde et transfert ») : « Exporter… » crée un
-fichier .zip dans le dossier de ton choix (par défaut : le Bureau). Son nom est
-« Omni Gaming JJ-MM-AAAA-HH-MM.zip » (jour-mois-année-heure-minute). Tu coches ce que tu veux
-y mettre :
-- Paramètres généraux : thème et cases d'« Options ».
-- Paramètres des jeux : favoris, notes, tes modifications d'infos, fichier à lancer et options.
-- Temps de jeu et historique : heures jouées et dernière partie.
-- Connexion aux boutiques : sessions Epic, GOG, Amazon et clé API Steam. DÉCOCHÉ d'office :
-  ce fichier donne accès à tes comptes, ne le partage jamais ; l'application te le redit
-  avant d'écrire. Les sessions des sites (Steam, Battle.net, EA, boutiques) ne se transportent
-  pas : il faudra s'y reconnecter. Même pour Epic, GOG et Amazon, une session peut ne plus
-  marcher sur un autre PC ; reconnecte-toi alors.
-- Jeux installés et bibliothèque : ta liste de jeux et leurs infos (ils sont ajoutés « pas
-  installés » et redétectés à la synchronisation suivante).
-- Jeux ajoutés à la main : les jeux que tu as ajoutés toi-même, avec leur .exe.
-- Versions Wine / Proton : sans objet sous Windows (case grisée).
-- Catégories personnalisées : les catégories que tu as données à tes jeux.
-« Importer… » ouvre une sauvegarde et te laisse choisir ce que tu reprends. RIEN N'EST
-SUPPRIMÉ : les jeux absents sont ajoutés (si tu coches « Jeux installés et bibliothèque »),
-les jeux déjà présents reçoivent les infos de la sauvegarde, les heures de jeu gardent la
-plus grande des deux valeurs. Une sauvegarde d'une version plus récente, abîmée, ou qui n'est
-pas d'Omni Gaming est refusée avec un message clair sans rien modifier.
-
-INFOS DES JEUX, ET TES MODIFICATIONS : deux couches séparées. Les infos qui viennent des boutiques
-(genres, description, date, développeurs…) sont l'« original » : elles se mettent à jour à
-chaque synchronisation. Ce que TU modifies à la main est gardé à part et n'est JAMAIS écrasé.
-Dans la fenêtre de modification, « Rétablir les infos d'origine » supprime tes changements et
-fait revenir l'original. Tes anciennes modifications sont reconnues et conservées.
-
-INFOS ET TEMPS DE JEU DES JEUX HORS STEAM :
-- Infos : pour un jeu Epic, GOG, EA… Omni Gaming cherche le MÊME TITRE dans la boutique de
-  Steam (genres, description, image) et ne l'utilise que si le titre est exactement le même
-  (accents et majuscules mis à part). Il ne devine jamais : un titre un peu différent n'est
-  pas relié, et l'information reste celle du launcher d'origine.
-- Temps de jeu : Steam donne ses heures lui-même. Pour les autres, quand tu lances un jeu
-  DEPUIS Omni Gaming, il regarde toutes les 30 secondes environ (lecture seule de la liste
-  des programmes en cours) si le .exe du jeu tourne, et ajoute le temps passé à la fiche
-  quand il se ferme (au moins 1 minute). LIMITES : il faut que le fichier .exe du jeu soit
-  connu ; un jeu lancé directement depuis son launcher n'est pas compté ; si le programme
-  porte un autre nom que celui prévu, rien n'est compté (une ligne dans journal.txt le dit).
-- Reconnaître qu'un jeu tourne (0.38.2) : toujours en LECTURE SEULE, rien n'est conservé ni
-  envoyé. Pour un jeu Steam, Omni demande à Steam quel jeu tourne : sous Windows, il lit la
-  valeur « RunningAppID » du registre de Steam ; sous Linux, il regarde si un programme
-  lancé par Steam porte « SteamGameId = numéro du jeu » (il ne cherche que cette mention, il
-  ne lit ni ne garde le reste de l'environnement). Sous Linux, il regarde aussi le nom du
-  fichier lancé et le début de la ligne de commande des programmes en cours (dossier /proc),
-  pour reconnaître un programme lancé depuis le dossier du jeu. Cela sert à réduire Omni
-  pendant le jeu et à le ramener à la fin.
-
-
-4) PAS ENCORE DISPONIBLE (prévu dans les prochaines versions)
--------------------------------------------------------------
-- Le temps de jeu, les succès et les pochettes de tous les launchers sans accès public (Epic,
-  GOG, Amazon, EA, Ubisoft, Battle.net, Rockstar) : je n'en connais pas de source officielle.
-  Pour GOG, le composant Comet (succès) fait partie des pistes ci-dessous.
-- L'overlay Epic (EOS Overlay) et Comet (succès et multijoueur GOG), installés par défaut.
-- gogdl 1.4.0 et les nouvelles versions de Heroic 3.0.0 : à valider avant de les adopter.
-- Installer et désinstaller depuis Omni Gaming les jeux GOG et Amazon (pour l'instant,
-  « Installer » ouvre GOG Galaxy ou Amazon Games).
-- Riot et les launchers non listés (ajout à la main ou import CSV).
-- Compatibilité Linux (ProtonDB).
-
-CE QUE JE N'AI PAS PU ESSAYER (envoie-moi journal.txt si quelque chose ne va pas) :
-- Les boutiques dans la fenêtre (l'affichage a été testé avec de faux composants, pas dans un
-  vrai Electron) : si une boutique reste blanche ou se place mal, dis-le moi.
-- La lecture de la liste EA par le nouveau service (voir 3 quinquies) : la requête vient de
-  l'extension EA de GOG Galaxy, mais EA n'est pas joignable depuis mon environnement. Teste
-  « Connexion » > EA > « Synchroniser » et envoie-moi journal.txt s'il y a un message d'erreur.
-- Le mode console sur un vrai PC (testé ici dans un vrai navigateur avec une manette simulée,
-  des écrans de 720p à 4K, en paysage et en portrait) : plein écran réel, zoom de la fenêtre,
-  vraie manette. Si une touche ne répond pas ou si l'affichage est mal calé sur ta télé, dis-moi
-  quel écran et quelle manette.
-- La mémoire vidéo et la vitesse de la RAM sur ton PC (voir 3 sexies) : envoie-moi la page
-  « Système » (« Copier la configuration ») si une valeur reste fausse.
-- La page « Système » et l'export / import sur ton vrai PC (testés ici avec de fausses réponses
-  Windows et de faux dossiers) : si une valeur est fausse ou absente, envoie-moi journal.txt.
-- La fabrication du .exe (voir 1).
-- Les connexions Battle.net et EA : je n'ai pas pu me connecter à ces services d'ici. Le
-  format des réponses est supposé (il est lu avec tolérance et noté dans journal.txt). EA est le
-  plus incertain : s'il échoue, le message l'explique et rien d'autre n'est touché.
-- La détection de Rockstar et d'EA par le registre (je n'ai pas vu les vraies clés).
-- La détection sur un vrai PC Windows (voir 3 quater) : elle a été confirmée chez toi pour
-  GOG, Ubisoft, EA, Battle.net et Xbox ; Rockstar est nouveau.
-- La connexion GOG et la lecture de ta liste de jeux GOG : les outils répondent bien,
-  mais les serveurs de GOG et d'Amazon ne sont pas joignables depuis mon environnement.
-- La connexion Amazon et la lecture de la bibliothèque Nile (format du fichier non
-  vérifié avec un vrai compte), et le lien « amazon-games:// » utilisé pour lancer ou
-  installer un jeu Amazon (s'il ne fait rien, dis-le moi : j'essaierai autre chose).
-- Les fenêtres de connexion de GOG, d'Amazon, de Battle.net et d'EA (elles ressemblent à celle
-  d'Epic, mais ces sites peuvent demander une vérification supplémentaire).
-- NOUVEAU DANS LA 0.18, non essayé sur ton PC : le téléchargement d'Electron par « Demarrer.bat » ;
-  la reprise automatique quand Steam demande de ralentir (testée avec de fausses réponses de Steam) ;
-  le comportement de « Désactiver la synchronisation verticale » sur tes trois écrans ; l'ouverture du
-  launcher Epic au clic sur « Installer » (le lien est le même que pour les autres versions).
-- NOUVEAU DANS LES VERSIONS PRÉCÉDENTES, rien de tout cela n'a pu être essayé avec de vrais comptes (mes
-  tests utilisent de faux services) : la conservation des sessions 30 jours (Battle.net, Steam…) ;
-  la connexion Rockstar depuis le Social Club ; la correction Ubisoft ; le chargement automatique
-  des succès Steam et leur liste ; la suppression de la connexion Xbox. Les essais précédents
-  restent à confirmer : le blocage de l'invite « clé d'accès » ; la connexion GOG / Amazon « avec
-  mon navigateur » ; la liste des jeux Ubisoft et Rockstar ; la mesure de fluidité sur un écran à
-  très haute fréquence ; la taille du mode console sur ta télé. Ubisoft et Rockstar sont des
-  ESSAIS : chaque étape écrit une ligne dans journal.txt (jamais de jeton ni de mot de passe).
-  S'il y a un message d'erreur, envoie-moi journal.txt.
-
-
-5) TES DONNÉES
+4) TES DONNÉES
 --------------
-Tout reste sur ton ordinateur. Dans « Options », le bouton « Ouvrir le
-dossier des données » t'y emmène. Tu y trouves :
-  bibliotheque.json   ta bibliothèque (une copie .bak est faite automatiquement)
-  reglages.json       tes réglages (la clé API Steam y est stockée : ne la partage pas)
-  journal.txt         le journal des erreurs
-Ce dossier s'appelle « Ma Ludotheque » chez toi (dans %APPDATA%) : il a gardé son nom d'avant le
-changement de nom (0.16), pour que rien ne soit perdu. Ne le renomme pas.
-Les sessions Epic (Legendary), GOG (gogdl) et Amazon (Nile) sont rangées à part, dans
-les dossiers « legendary », « gog » et « nile » à côté de « donnees » : tu peux donc
-m'envoyer journal.txt sans risque. Ne partage jamais ces dossiers. (Les sessions des fenêtres
-de connexion et de boutiques — Steam, Battle.net, EA, Ubisoft, Rockstar… — sont gardées par
-l'application elle-même, comme dans un navigateur, et sont effacées par « Se déconnecter ».)
-Hors de ce dossier, Omni Gaming n'écrit plus rien (depuis la 0.18, il n'écrit plus dans le
-launcher Epic), sauf le petit fichier « maj-electron.txt » à côté de « Demarrer.bat », qui n'existe
-que le temps d'une mise à jour d'Electron que tu as demandée.
-Il lit aussi, sans les modifier, les fichiers où Steam et Epic notent leurs jeux
-installés et l'avancement des téléchargements, ainsi que le registre de Windows et les
-dossiers des autres launchers pour détecter leurs jeux (voir 3 quater).
-Pour tout sauvegarder, copie simplement ce dossier, ou utilise « Options » > « Sauvegarde et
-transfert » (voir 3 sexies), qui range ce que tu choisis dans un seul fichier .zip.
+- Bibliothèque, réglages et journal : Documents > Omni > Mes Données.
+- Sauvegardes de jeux : Documents > Omni > Sauvegarde jeux.
+- Connexions aux comptes et clés d'API : dans le dossier de l'application
+  (%APPDATA% sous Windows, ~/.config sous Linux). Ne partage jamais ces dossiers.
+- Export et import : Options > Sauvegardes et données.
+- Détails : docs/vos-donnees.md.
 
-METTRE À JOUR L'APPLICATION : il n'y a pas de mise à jour automatique (elle demanderait un
-programme signé et un serveur de mises à jour : ce n'est pas prévu). Quand je te donne une
-nouvelle version :
-  - Version Demarrer.bat : dézippe la nouvelle version, ferme Omni Gaming, puis remplace le
-    dossier du programme par le nouveau (ou dézippe par-dessus l'ancien, en acceptant de
-    remplacer les fichiers). Tes données (dossier « donnees », « legendary », « gog », « nile »)
-    ne sont pas dans le programme : elles sont conservées.
-  - Version .exe : ferme Omni Gaming, remplace l'ancien .exe portable par le nouveau, ou lance
-    le nouvel installateur par-dessus l'ancien (il garde tes données).
-  Avant une grosse mise à jour, tu peux faire un export dans « Options » > « Sauvegarde et
-  transfert » : c'est une copie de sûreté de plus.
+
+5) MISES À JOUR
+---------------
+La version installée (.exe), l'AppImage et le Flatpak se mettent à jour tout seuls
+depuis la page « Releases » : Omni télécharge la nouvelle version puis redémarre
+après un court décompte, que tu peux annuler. Version zip : remplace le dossier par
+le nouveau ; tes données sont ailleurs et sont gardées.
 
 
 6) SI QUELQUE CHOSE NE MARCHE PAS
 ---------------------------------
-- Copie le message d'erreur affiché dans la fenêtre noire, ou le contenu de
-  journal.txt, et envoie-le moi : je corrige.
-- Dans l'application, F12 ouvre les outils de diagnostic : l'onglet « Console »
-  montre les erreurs éventuelles.
-- Omni Gaming devient lent ou prend beaucoup de mémoire (jusqu'à environ 2 Go quand les
-  boutiques et le Social restent ouverts) : appuie sur Ctrl + R pour le redémarrer. Il se
-  rouvre dans le même mode et la mémoire repart de zéro.
-
+- Options > Aide : « Copier le diagnostic » ou « Voir le journal », puis envoie
+  le texte, ou ouvre un signalement (« Issue ») sur GitHub.
+- Omni devient lent ou prend beaucoup de mémoire (jusqu'à environ 2 Go quand les
+  boutiques et le Social restent ouverts) : Ctrl + R le redémarre.

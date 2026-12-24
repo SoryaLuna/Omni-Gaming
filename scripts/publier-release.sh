@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Termine la mise en ligne d'une version sur GitHub (page « Releases »).
-# Lancé automatiquement par .github/workflows/release.yml, une fois le .exe (Windows) et l'AppImage (Linux) fabriqués :
+# Lancé automatiquement par .github/workflows/release.yml, une fois le .exe (Windows), l'AppImage et le Flatpak (Linux) fabriqués :
 #     bash scripts/publier-release.sh v0.38.0 0.38.0
 # Tu n'as jamais besoin de le lancer toi-même.
 #
 # Le programme de fabrication (electron-builder) a déjà déposé le .exe dans un BROUILLON de version (invisible du public), et la fabrication Linux
 # y a déposé l'AppImage. Ce script : vérifie que les 3 fichiers Windows sont bien dans le brouillon (il ajoute ceux qui manquent depuis le dossier dist/),
-# vérifie aussi les 2 fichiers Linux : s'ils manquent (fabrication Linux en échec), la version Windows est PUBLIÉE QUAND MÊME et le manque est signalé
+# vérifie aussi les 3 fichiers Linux : s'ils manquent (fabrication Linux en échec), la version Windows est PUBLIÉE QUAND MÊME et le manque est signalé
 # (une prochaine fabrication ajoutera l'AppImage à la version déjà publiée, sans changer de numéro) ; avec OMNI_LINUX_OBLIGATOIRE=1, rien n'est publié sans eux,
 # fixe l'étiquette (« tag ») et le texte de la version, puis PUBLIE le brouillon. Les mises à jour automatiques ne voient donc
 # jamais une version à moitié envoyée. (GitHub avait refusé de créer directement une version publiée : erreur 422.)
@@ -20,7 +20,7 @@ SHA="${GITHUB_SHA:-}"
 REPO="${GH_REPO:-}"
 
 NOMS=("OmniGaming-${VER}-installateur.exe" "OmniGaming-${VER}-installateur.exe.blockmap" "latest.yml")
-NOMS_LINUX=("OmniGaming-${VER}-x86_64.AppImage" "latest-linux.yml")
+NOMS_LINUX=("OmniGaming-${VER}-x86_64.AppImage" "latest-linux.yml" "OmniGaming-${VER}-x86_64.flatpak")
 if [ "${OMNI_LINUX_OBLIGATOIRE:-}" = "1" ]; then NOMS+=("${NOMS_LINUX[@]}"); NOMS_LINUX=(); fi
 
 echo "Contenu du dossier dist :"
@@ -57,7 +57,7 @@ for n in ${NOMS_LINUX[@]+"${NOMS_LINUX[@]}"}; do
   elif [ -f "dist/$n" ]; then
     ajouter+=("dist/$n")
   else
-    echo "ATTENTION : $n est introuvable (la fabrication Linux n'a pas abouti). La version Windows est publiée sans la version Linux."
+    echo "ATTENTION : $n est introuvable (une fabrication Linux n'a pas abouti). La version Windows est publiée sans ce fichier Linux."
     linux_ok=0
   fi
 done
@@ -113,8 +113,8 @@ done
 echo "Terminé : la version ${TAG} est en ligne."
 for n in ${NOMS_LINUX[@]+"${NOMS_LINUX[@]}"}; do
   if ! grep -qxF "$n" <<< "$fin"; then
-    echo "ATTENTION : la version Linux (AppImage) n'est pas sur la page de la version : $n manque. Relance la fabrication (Actions > Run workflow) pour l'ajouter."
+    echo "ATTENTION : la version Linux n'est pas complète sur la page de la version : $n manque. Relance la fabrication (Actions > Run workflow) pour l'ajouter."
     linux_ok=0
   fi
 done
-if [ "$linux_ok" = 1 ] && [ "${#NOMS_LINUX[@]}" -gt 0 ]; then echo "L'AppImage Linux est bien publiée avec la version Windows."; fi
+if [ "$linux_ok" = 1 ] && [ "${#NOMS_LINUX[@]}" -gt 0 ]; then echo "L'AppImage Linux est bien publiée avec la version Windows, avec le Flatpak."; fi

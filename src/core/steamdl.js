@@ -21,6 +21,7 @@ const fsp = require('fs/promises');
 const { spawn } = require('child_process');
 const { defaultExec, lastLines, lastJson, anyJson } = require('./exec');
 const dlrun = require('./dlrun');
+const linuxapps = require('./linuxapps');
 const { parseVdf } = require('./vdf');
 
 const APPID_RE = /^[1-9]\d{0,9}$/;
@@ -139,12 +140,15 @@ function progressOf(entry) {
   return out;
 }
 
-// Un chemin de bibliothèque Steam : absolu (disque:\…), sans « .. », sans caractère de contrôle, qui ne commence pas par « - ».
-function libraryOk(p) {
+// Un chemin de bibliothèque Steam : absolu (disque:\… sous Windows, /… sous Linux), sans « .. », sans caractère de contrôle, qui ne commence pas par « - ».
+function libraryOk(p, platform) {
   const s = String(p == null ? '' : p);
-  if (!/^[A-Za-z]:[\\/]/.test(s) || s.startsWith('-') || /[\u0000-\u001f]/.test(s)) return false;
+  const absolute = platform === 'linux' ? s.startsWith('/') : /^[A-Za-z]:[\\/]/.test(s);
+  if (!absolute || s.startsWith('-') || /[\u0000-\u001f]/.test(s)) return false;
   return !s.split(/[\\/]+/).includes('..') && s.length < 260;   // le « .. » est cherché dans le texte donné (normaliser le ferait disparaître)
 }
+
+const buildArgs = build => (build === 'linux' || build === 'windows' ? ['--platform', build] : []);
 
 function createAurelia(opts) {
   const o = opts || {};
@@ -152,9 +156,10 @@ function createAurelia(opts) {
   const exec = o.exec || defaultExec;
   const configDir = o.configDir;
   const log = o.log || (() => {});
-  const baseEnv = o.env || process.env;
   const fs = o.fs || fsp;
   const platform = o.platform || process.platform;
+  // 1.2.2 (Linux) : les variables propres à l'AppImage d'Omni ne sont pas transmises à Aurelia.
+  const baseEnv = platform === 'linux' ? linuxapps.cleanEnv(o.env || process.env) : (o.env || process.env);
   const spawnImpl = o.spawn || spawn;
   const pollMs = o.pollMs === undefined ? 2500 : o.pollMs;
   const clock = o.clock || (() => Date.now());
@@ -405,11 +410,20 @@ function createAurelia(opts) {
     return { ok: true };
   }
 
-  // Taille d'un jeu avant téléchargement (rien n'est téléchargé).
-  async function sizeOf(appId) {
+  // Taille d'un jeu avant téléchargement (rien n'est téléchargé). « build » : « linux » ou « windows » (sinon Aurelia choisit).
+  async function sizeOf(appId, build) {
     if (!APPID_RE.test(String(appId || ''))) return null;
-    const r = await run(['install', String(appId), '--dry-run', '--json'], 90000);
+    const r = await run(['install', String(appId), '--dry-run', '--json'].concat(buildArgs(build)), 90000);
     return r.code === 0 ? parseDryRun(anyJson(r.stdout)) : null;
+  }
+
+  // 1.2.2 (Linux) : les systèmes pour lesquels le jeu existe (« windows », « linux », « macos »), ou null si Aurelia ne le dit pas.
+  async function platforms(appId) {
+    if (!APPID_RE.test(String(appId || ''))) return null;
+    const r = await run(['info', String(appId), '--json'], 90000);
+    const j = r.code === 0 ? anyJson(r.stdout) : null;
+    const list = j && Array.isArray(j.platforms) ? j.platforms : null;
+    return list ? list.map(x => String(x).toLowerCase()) : null;
   }
 
   // 1.1.3 : numéros des jeux Steam installés qui ont une version plus récente (les jeux « épinglés » sont laissés tels quels).
@@ -436,7 +450,8 @@ function createAurelia(opts) {
   // Le jeu est-il installé pour Steam ? (fichier « appmanifest » de la bibliothèque, drapeau « complètement installé »)
   async function manifestState(appId, library) {
     try {
-      const text = await fs.readFile(path.win32.join(library, 'steamapps', 'appmanifest_' + appId + '.acf'), 'utf8');
+      const P = platform === 'linux' ? path.posix : path.win32;
+      const text = await fs.readFile(P.join(library, 'steamapps', 'appmanifest_' + appId + '.acf'), 'utf8');
       const st = (parseVdf(String(text).replace(/^\uFEFF/, '')).AppState) || {};
       const flags = parseInt(st.StateFlags, 10) || 0;
       return { found: true, installed: (flags & 4) === 4, flags, installDir: String(st.installdir || '') };
@@ -450,9 +465,9 @@ function createAurelia(opts) {
     const id = String(appId == null ? '' : appId);
     if (!APPID_RE.test(id)) { const e = new Error('Numéro de jeu Steam invalide.'); e.code = 'invalid'; throw e; }
     const mode = (extra && extra.mode) || 'install';
-    if (mode === 'install' && !libraryOk(library)) { const e = new Error('Bibliothèque Steam invalide.'); e.code = 'invalid'; throw e; }
+    if (mode === 'install' && !libraryOk(library, platform)) { const e = new Error('Bibliothèque Steam invalide.'); e.code = 'invalid'; throw e; }
     const t = await tool();
-    const args = mode === 'update' ? ['update', id] : mode === 'repair' ? ['verify', id] : ['install', id, '--library', String(library)];
+    const args = mode === 'update' ? ['update', id] : mode === 'repair' ? ['verify', id] : ['install', id, '--library', String(library)].concat(buildArgs(extra && extra.build));
     if (extra && extra.restartSteam && mode !== 'repair') args.push('--restart-steam');
     const run1 = dlrun.runDownload({ file: t.path, args, env: env(), spawn: spawnImpl, parseLine: dlrun.parseLooseProgress, onProgress, log, label: 'Aurelia install', platform, killExec: o.killExec });
     let stopped = false;
@@ -528,7 +543,7 @@ function createAurelia(opts) {
     try { const t = await resolveTool(); if (t && t.ok) await exec(t.path, ['daemon', 'stop'], { env: env(), timeout: 8000 }); } catch (e) { /* tant pis */ }
   }
 
-  return { status, startQrLogin, startPasswordLogin, openLoginWindow, logout, sizeOf, listInstalls, manifestState, startInstall, shutdown, uninstall, checkUpdates, ownedGames };
+  return { status, startQrLogin, startPasswordLogin, openLoginWindow, logout, sizeOf, platforms, listInstalls, manifestState, startInstall, shutdown, uninstall, checkUpdates, ownedGames };
 }
 
 module.exports = { loginErrorText, needsLogin, qrUrl, parseLoginLine, parseAccount, parseDryRun, parseInstallList, parseOwnedList, progressOf, libraryOk, createAurelia, APPID_RE };

@@ -3,6 +3,7 @@ const { acquiredFrom } = require('./acquired');
 // GOG : connexion par la page officielle (le code renvoyé est confié à gogdl, l'outil libre de Heroic), puis lecture de
 // la liste des jeux possédés avec le jeton que gogdl a rangé. Le mot de passe n'est jamais vu ; ni le code ni le jeton
 // ne sont écrits dans le journal.
+const os = require('os');
 const path = require('path');
 const fsp = require('fs/promises');
 const { defaultExec, lastLines, lastJson } = require('./exec');
@@ -95,12 +96,15 @@ function createGogdl(opts) {
   }
 
   // Taille et langues avant l'installation (rien n'est téléchargé). null si gogdl ne répond pas comme prévu.
-  async function info(id, appLang) {
+  // os = « linux » : la version Linux (1.2.2) ; null quand le jeu n'en a pas.
+  async function info(id, appLang, os) {
     if (!GAME_ID_RE.test(String(id || ''))) { const e = new Error('Numéro de jeu GOG invalide.'); e.code = 'invalid'; throw e; }
-    const r = await run(['info', String(id), '--platform', 'windows', '--skip-dlcs'], 120000);
+    const linux = os === 'linux';
+    const r = await run(['info', String(id), '--platform', linux ? 'linux' : 'windows', '--skip-dlcs'], 120000);
     const j = r.code === 0 ? lastJson(r.stdout) : undefined;
     if (!j || typeof j !== 'object') return null;
     const first = parseInfo(j, '');
+    if (linux && !first.installBytes) return null;
     const lang = pickLang(first.languages, appLang);
     return Object.assign(parseInfo(j, lang), { lang });
   }
@@ -119,16 +123,36 @@ function createGogdl(opts) {
     const command = x.mode === 'update' || x.mode === 'repair' ? x.mode : 'download';
     // 1.1.4 : « dlcApps » = les seuls DLC choisis (numéros de produit) ; sans liste, tous les DLC possédés ou aucun.
     const picked = Array.isArray(x.dlcApps) ? x.dlcApps.filter(v => /^\d{1,20}$/.test(String(v))) : null;
-    const args = ['--auth-config-path', authFile, command, String(id), '--platform', 'windows', '--path', base,
+    const args = ['--auth-config-path', authFile, command, String(id), '--platform', x.os === 'linux' ? 'linux' : 'windows', '--path', base,
       x.dlc && !(picked && !picked.length) ? '--with-dlcs' : '--skip-dlcs'];
     if (x.dlc && picked && picked.length) args.push('--dlcs', picked.join(','));
     if (lang) args.push('--lang', lang);
     if (x.workers > 0) args.push('--max-workers', String(Math.min(16, Math.round(x.workers))));
     const env = Object.assign({}, baseEnv, { PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' });
+    if (command === 'download' && !(await findInstallDir(base, String(id), '', o.fs))) await forget(id);   // 1.2.13
     return dlrun.runDownload({ file: tool.path, args, env, spawn: o.spawn, parseLine: dlrun.parseGogProgress, onProgress, log, label: 'gogdl download', platform: o.platform });
   }
 
-  return { auth, credentials, status, logout, info, startInstall };
+  // 1.2.13 : gogdl garde la liste des fichiers d'un jeu, même après sa désinstallation. À la réinstallation, il répondait « rien à faire »
+  // sans erreur : rien n'était téléchargé. Quand le jeu n'est plus là, cette note est effacée (un téléchargement interrompu reprend quand même :
+  // gogdl tient cette reprise dans le dossier du jeu).
+  function manifestFile(id) {
+    const win = (o.platform || process.platform) === 'win32';
+    const home = baseEnv.HOME || (win ? '' : os.homedir());
+    const root = baseEnv.GOGDL_CONFIG_PATH || (win ? baseEnv.APPDATA : baseEnv.XDG_CONFIG_HOME || (home ? path.join(home, '.config') : ''));
+    return root ? path.join(root, 'heroic_gogdl', 'manifests', String(id)) : '';
+  }
+
+  async function forget(id) {
+    if (!GAME_ID_RE.test(String(id || ''))) return false;
+    const file = manifestFile(id);
+    if (!file || !fs.unlink) return false;
+    try { await fs.unlink(file); } catch (e) { return false; }
+    log('gogdl : ancienne liste de fichiers du jeu ' + id + ' oubliée avant de le télécharger à nouveau.');
+    return true;
+  }
+
+  return { auth, credentials, status, logout, info, startInstall, forget, manifestFile };
 }
 
 // ---------- Installation (1.0.1, test) ----------
@@ -145,12 +169,15 @@ function parseInfo(json, lang) {
     || (sizes['*'] && typeof sizes['*'] === 'object' ? sizes['*'] : null)
     || Object.values(sizes).find(v => v && typeof v === 'object') || {};
   const num = v => (Number(v) > 0 ? Math.round(Number(v)) : 0);
+  // 1.2.2 : la réponse pour la version Linux n'a pas de tableau « size » : les tailles sont à la racine, et la version s'appelle « versionName ».
+  const total = !pick.disk_size && !pick.download_size && (j.disk_size || j.download_size) ? j : pick;
+  const version = String(j.buildId || (j.versionName ? String(j.versionName).replace(/[^0-9]/g, '') : '') || '');
   const folder = typeof j.folder_name === 'string' ? j.folder_name.trim() : '';
   const langs = (Array.isArray(j.languages) ? j.languages : []).map(x => String(x == null ? '' : x).trim()).filter(x => LANG_RE.test(x));
   return {
-    installBytes: num(pick.disk_size), downloadBytes: num(pick.download_size), languages: langs,
+    installBytes: num(total.disk_size), downloadBytes: num(total.download_size), languages: langs,
     folderName: folder && !/[\\/]|^\.\.?$/.test(folder) ? folder : '',
-    ...(/^\d{1,24}$/.test(String(j.buildId || '')) ? { buildId: String(j.buildId) } : {})
+    ...(/^\d{1,24}$/.test(version) ? { buildId: version } : {})
   };
 }
 

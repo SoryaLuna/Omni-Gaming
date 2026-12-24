@@ -17,12 +17,19 @@ function searchDirs(env, home) {
 }
 
 // { kind: 'umu' | 'wine', path } ou null. exists : async (fichier) => booléen.
+// 1.2.2 : « umu-run » du système, sinon celui qu'Omni a téléchargé (o.umuTool), sinon Wine.
 async function findRunner(o) {
   const dirs = searchDirs(cleanEnv(o.env || {}), o.home);
-  for (const [kind, name] of [['umu', 'umu-run'], ['wine', 'wine'], ['wine', 'wine64']]) {
-    for (const d of dirs) if (await o.exists(path.join(d, name))) return { kind, path: path.join(d, name) };
+  const inDirs = async name => { for (const d of dirs) if (await o.exists(path.join(d, name))) return path.join(d, name); return ''; };
+  const umu = await inDirs('umu-run');
+  if (umu) return { kind: 'umu', path: umu };
+  if (o.umuTool) {
+    let own = null;
+    try { own = await o.umuTool(); } catch (e) { own = null; }
+    if (own && own.ok) return { kind: 'umu', path: own.path, own: true };   // 1.2.9 : hors de l'AppImage, il a besoin de « steam-run »
   }
-  return null;
+  const wine = await inDirs('wine') || await inDirs('wine64');
+  return wine ? { kind: 'wine', path: wine } : null;
 }
 
 function prefixFor(home, launcher, appId) {
@@ -45,7 +52,9 @@ function storeArgs(launcher, runner, prefix) {
 // Dossier où installer sur le disque choisi : le dossier personnel pour le disque qui le contient (« / » n'est pas accessible en écriture).
 function installBase(home, disk, disks, folder) {
   const under = (dir, mount) => dir === mount || dir.startsWith(mount.replace(/\/+$/, '') + '/');
-  const holder = (disks || []).filter(d => d.mount && under(home, d.mount)).sort((a, b) => b.mount.length - a.mount.length)[0];
+  // 1.2.3 : un disque peut avoir plusieurs points de montage (voir core/disks.js).
+  const depth = d => Math.max(-1, ...(d.mounts && d.mounts.length ? d.mounts : [d.mount]).filter(m => m && under(home, m)).map(m => m.length));
+  const holder = (disks || []).filter(d => d.mount && depth(d) >= 0).sort((a, b) => depth(b) - depth(a))[0];
   const root = holder && holder.mount === disk.mount ? home : disk.mount;
   return path.join(root, ROOT, folder);
 }
@@ -88,4 +97,4 @@ function userArgs(text) {
   return (String(text || '').match(/"[^"]*"|'[^']*'|\S+/g) || []).map(x => x.replace(/^(["'])(.*)\1$/, '$2'));
 }
 
-module.exports = { userEnv, userArgs, needsRunner, findRunner, prefixFor, environment, storeArgs, installBase, fixCase, quote, NEED };
+module.exports = { searchDirs, userEnv, userArgs, needsRunner, findRunner, prefixFor, environment, storeArgs, installBase, fixCase, quote, NEED };

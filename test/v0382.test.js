@@ -410,7 +410,7 @@ test('0.38.2 fenêtre : main.js active la réduction sous Linux et applique la r
   assert.match(main, /keepVisible: onSecondaryScreen/);
   assert.match(main, /screen\.getDisplayMatching\(win\.getBounds\(\)\)/);
   assert.match(main, /screen\.getPrimaryDisplay\(\)/);
-  assert.match(main, /isSteamAppRunning: appid => procwatch\.steamAppRunning\(appid, defaultExec\)/);
+  assert.match(main, /isSteamAppRunning: appid => procwatch\.steamAppRunning\(appid, sysExec, undefined, procOpts\(\)\)/);   // 1.2.10 : « sysExec » = l'ordinateur, même depuis un Flatpak
 });
 
 // ---------- Mémoire de la position de la fenêtre ----------
@@ -519,7 +519,7 @@ test('0.38.2 nouveautés : montré une seule fois par version, les versions saut
   assert.deepStrictEqual(P('0.38.1', ''), []);
   assert.deepStrictEqual(P('n\'importe quoi', '0.38.2').map(n => n.version), ['0.38.2']);
   assert.deepStrictEqual(nouveautes.latest('0.38.2', 2, FAKE).map(n => n.version), ['0.38.2', '0.38.1']);
-  assert.deepStrictEqual(nouveautes.pending('0.40.3', '1.1.0').map(n => n.version), ['1.1.0'], 'vraie liste : de la 0.40.3 à la 1.1, on montre la 1.1 (la 1.1.1 est une version de test)');
+  assert.deepStrictEqual(nouveautes.pending('1.1.0', '1.2.0').map(n => n.version), ['1.2.0'], 'vraie liste : de la 1.1 à la 1.2, on montre la 1.2');
   const copy = P('', '0.38.2')[0];
   copy.items.push('x');
   assert.ok(!FAKE[0].items.includes('x'), 'ce qu\'on rend est une copie');

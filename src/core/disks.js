@@ -6,6 +6,7 @@
 // Linux : /proc/self/mounts. macOS : la commande « df ».
 
 const path = require('path');
+const os = require('os');
 const fsp = require('fs/promises');
 const { execFile } = require('child_process');
 
@@ -102,22 +103,42 @@ function labelFromMount(mount) {
   return path.posix.basename(mount) || mount;
 }
 
+// 1.2.3 : un même disque est souvent monté à plusieurs endroits (sous-volumes btrfs ; et dans l'AppImage sous NixOS / GLF-OS, où « / » est
+// virtuel et /nix, /home, /var… sont montés séparément). On garde TOUS les points de montage pour savoir à quel disque appartient un dossier
+// (la bibliothèque Steam est dans /home), et on présente le disque sous celui qui sert à la personne, jamais sous /nix s'il y a mieux.
+const SYSTEM_DIRS = /^\/(nix|etc|usr|var|boot|opt|srv|tmp|root|bin|sbin|lib|lib64)(\/|$)/;
+const underMount = (dir, mount) => dir === mount || dir.startsWith(mount.replace(/\/+$/, '') + '/');
+const mountsOf = d => (d && d.mounts && d.mounts.length ? d.mounts : [d && d.mount]).filter(Boolean);
+
+function sortMounts(mounts, home) {
+  const rank = m => (m === '/' ? 0 : home && underMount(home, m) ? 1 : SYSTEM_DIRS.test(m) ? 3 : 2);
+  return mounts.slice().sort((a, b) => rank(a) - rank(b) || a.length - b.length || (a < b ? -1 : a > b ? 1 : 0));
+}
+
 async function listLinux(o) {
   let text;
   try { text = await o.readFile('/proc/self/mounts'); } catch (e) { return null; }
-  const seen = new Set();
-  const entries = parseProcMounts(text).sort((a, b) => a.mount.length - b.mount.length);
+  const devices = new Map();
+  for (const e of parseProcMounts(text)) {
+    if (!devices.has(e.dev)) devices.set(e.dev, { network: e.network, mounts: new Set() });
+    devices.get(e.dev).mounts.add(e.mount);
+  }
   const out = [];
-  for (const e of entries) {
-    if (seen.has(e.dev)) continue; // même disque monté plusieurs fois (sous-volumes, montages liés)
-    let s;
-    try { s = await o.statfs(e.mount); } catch (err) { continue; }
+  for (const dev of devices.values()) {
+    const mounts = sortMounts([...dev.mounts], o.home);
+    let main = '', s = null;
+    for (const m of mounts) {
+      try { s = await o.statfs(m); main = m; break; } catch (err) { /* montage illisible : on essaie le suivant */ }
+    }
+    if (!s) continue;
     const total = num(s.blocks) * num(s.bsize);
     if (total < MIN_DISK_BYTES) continue;
-    seen.add(e.dev);
-    out.push(makeDisk(e.mount, e.mount, labelFromMount(e.mount), total, num(s.bavail) * num(s.bsize), e.network ? 'network' : 'fixed'));
+    const label = main !== '/' && mounts.includes('/nix') ? 'Système' : labelFromMount(main);
+    const disk = makeDisk(main, main, label, total, num(s.bavail) * num(s.bsize), dev.network ? 'network' : 'fixed');
+    disk.mounts = mounts;
+    out.push(disk);
   }
-  return out;
+  return out.sort((a, b) => a.mount.length - b.mount.length);
 }
 
 function parseDf(text) {
@@ -142,6 +163,7 @@ async function listPosixDf(o) {
 async function listDisks(opts) {
   const o = Object.assign({
     platform: process.platform,
+    home: os.homedir(),
     exec: defaultExec,
     statfs: (p) => fsp.statfs(p),
     readFile: (p) => fsp.readFile(p, 'utf8')
@@ -164,10 +186,11 @@ function diskFor(disks, filePath, platform) {
     if (!m) return null;
     return disks.find(d => d.id === m[1].toUpperCase() + ':') || null;
   }
-  let best = null;
+  let best = null, bestLength = -1;
   for (const d of disks) {
-    const mount = d.mount.endsWith('/') ? d.mount : d.mount + '/';
-    if ((p + '/').startsWith(mount) && (!best || d.mount.length > best.mount.length)) best = d;
+    for (const m of mountsOf(d)) {
+      if (m.length > bestLength && underMount(p, m)) { best = d; bestLength = m.length; }
+    }
   }
   return best;
 }
@@ -202,5 +225,5 @@ function buildOverview(input) {
 }
 
 module.exports = {
-  listDisks, parseWindowsJson, parseProcMounts, parseDf, diskFor, buildOverview, labelFromMount, makeDisk
+  listDisks, parseWindowsJson, parseProcMounts, parseDf, diskFor, mountsOf, buildOverview, labelFromMount, makeDisk
 };
