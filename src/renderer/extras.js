@@ -94,7 +94,7 @@
   }
 
   // ---------- Page « Pour toi » : notifications, jeux offerts, liste de souhaits, statistiques ----------
-  const TABS = [['notifs', 'Notifications'], ['free', 'Jeux offerts'], ['wish', 'Souhaits'], ['stats', 'Statistiques'], ['shots', 'Captures'], ['friends', 'Amis']];
+  const TABS = [['notifs', 'Notifications'], ['free', 'Jeux offerts'], ['wish', 'Souhaits'], ['stats', 'Statistiques'], ['cards', 'Collection de cartes'], ['shots', 'Captures'], ['friends', 'Amis']];
   let tab = 'notifs';
   let drawn = 0;   // un dessin plus récent annule les réponses en retard
   const day = iso => { const d = new Date(iso); return Number.isFinite(d.getTime()) ? d.toLocaleDateString(A().I18N.locale(), { day: 'numeric', month: 'long' }) : ''; };
@@ -311,7 +311,7 @@
 
   async function renderTab(box, force) {
     const mine = ++drawn;
-    const make = { notifs: notifsTab, free: freeTab, wish: wishTab, stats: statsTab, shots: shotsTab, friends: friendsTab }[tab];
+    const make = { notifs: notifsTab, free: freeTab, wish: wishTab, stats: statsTab, shots: shotsTab, friends: friendsTab, cards: window.OmniCards && window.OmniCards.tab }[tab];
     try {
       const paint = await make(box, force);
       if (mine === drawn && box.isConnected) paint();

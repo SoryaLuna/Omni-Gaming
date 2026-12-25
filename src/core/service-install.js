@@ -10,6 +10,7 @@
 const path = require('path');
 const fsp = require('fs/promises');
 const { Installer } = require('./installer');
+const { hideSecrets } = require('./exec');
 const gogCore = require('./gog');
 const folderSize = require('./foldersize');
 const linuxrun = require('./linuxrun');
@@ -144,13 +145,6 @@ const methods = {
       const gi = await this.gog.gogdl.info(String(src.externalId), this.settings.lang);
       return gi ? { ok: true, languages: gi.languages, lang: gi.lang } : { ok: false };
     } catch (e) { return { ok: false }; }
-  },
-
-  async maintainInfo(gameId, index) {
-    const g = this.library.games.find(x => x.id === gameId);
-    const src = g && g.sources[index];
-    const who = src ? await this._maintainerOf(src) : '';
-    return { ok: !!who, dlc: who === 'Epic' || who === 'GOG' };
   },
 
   // mode : « update » ou « repair ». opts.dlc : installer aussi les DLC possédés (Epic, GOG).
@@ -518,7 +512,7 @@ const methods = {
     const r = await this._completeOmniInstall(g, src, info);
     if (!r.ok) {
       // 1.2.13 : sans cette ligne, un téléchargement « réussi » qui n'a rien laissé ne se voyait nulle part.
-      const said = String((res && res.tail) || '').split('\n').filter(Boolean).slice(-3).join(' | ').replace(/https?:\/\/\S+/g, '<adresse>').slice(0, 400);
+      const said = hideSecrets(String((res && res.tail) || '').split('\n').filter(Boolean).slice(-3).join(' | ').replace(/https?:\/\/\S+/g, '<adresse>')).slice(0, 400);
       this.log('Installation : « ' + g.title + ' » (' + src.launcher + ') : téléchargement terminé, mais le jeu est introuvable' + (said ? ' — ' + said : '') + '.');
       src.omniPending = Object.assign({ at: this.clock() }, info);
       await this.persist();

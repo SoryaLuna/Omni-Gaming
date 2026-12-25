@@ -8,6 +8,19 @@
 
 const NOTES = [
   {
+    version: '1.4.0',
+    title: 'Omni Gaming 1.4 : Multimédia à la manette et cartes à collectionner',
+    items: [
+      'Nouvelle page « Multimédia » : Netflix, Prime Video, HBO Max, Disney+, Spotify et tes propres sites s\'ouvrent depuis Omni, au bureau comme en mode console.',
+      'Tu les commandes à la manette. « Select » maintenu ramène à Omni sans fermer la page, « Select + Start » maintenus la ferment. Avec plusieurs écrans, Omni te demande sur lequel l\'afficher.',
+      'Un antipub (AdGuard ou uBlock Origin) s\'ajoute tout seul, et un mini lecteur apparaît quand quelque chose joue. « Ranger » et « Afficher les masquées » organisent tes plateformes.',
+      'YouTube s\'ouvre en fenêtre ordinaire, sinon il coupe ses vidéos au bout d\'une minute environ. Sous Windows, la manette y déplace la souris ; sous Linux, prends la souris et le clavier.',
+      '« Pour toi » > « Collection de cartes » : un booster par heure, sept raretés et un classeur à remplir. La Roue des choix a aussi une roue « Ma bibliothèque », toujours à jour.',
+      'Discord, Element et Chat Steam : les liens s\'ouvrent dans ton navigateur, et les vidéos passent en vrai plein écran.',
+      'Corrections : Social et Boutiques après une coupure d\'Internet, démarrage bloqué par un jeu abîmé, messages plus clairs, et installation des jeux et des launchers sur Bazzite et CachyOS.'
+    ]
+  },
+  {
     version: '1.3.0',
     title: 'Omni Gaming 1.3 : Linux comme Windows, messages et launchers',
     items: [
@@ -17,19 +30,6 @@ const NOTES = [
       'Linux : un Flatpak en plus de l\'AppImage, et les jeux Steam, Epic, GOG et Amazon s\'installent depuis Omni, avec le Proton de ton choix.',
       'Linux : les sauvegardes de tes jeux Windows sont trouvées et remises au bon endroit, et EA, Ubisoft, Battle.net et Rockstar passent par Faugus ou Lutris.',
       'Corrections : succès Steam, jeux Amazon, fin de partie mieux reconnue, mise à jour du système signalée, et beaucoup de lancements sous Linux.'
-    ]
-  },
-  {
-    version: '1.2.0',
-    title: 'Omni Gaming 1.2 : installations, Roue des choix, « Pour toi »',
-    items: [
-      'Windows : installe tes jeux Epic, GOG, Amazon et Steam depuis Omni, sur le disque de ton choix. La page « Téléchargements » permet de mettre en pause, reprendre et changer l\'ordre.',
-      'Steam : pour les téléchargements, connecte-toi avec le QR code, ou tape ton mot de passe dans Omni : il est donné à l\'outil Aurelia puis oublié.',
-      'La « Roue des choix » est intégrée, au bureau comme à la manette, avec un booster : un paquet de 10 cartes à déchirer, la dernière désigne le jeu.',
-      'Nouvelle page « Pour toi » : notifications, jeux offerts, liste de souhaits Steam, statistiques, captures et amis. La fiche d\'un jeu montre aussi ses DLC et son suivi.',
-      'Mode console : curseur à la manette, sons façon PS5 ou Xbox, écran de veille et boutons échangeables. Au bureau, les Options sont rangées par rubriques à gauche.',
-      'Sécurité : une sauvegarde importée ne change plus le programme d\'un jeu sans ton accord, les fenêtres de connexion affichent le nom du site et F12 ne fait plus rien.',
-      'Linux : Omni peut installer directement les jeux Epic, GOG et Amazon, lancés avec Proton ou Wine. Pas encore essayé avec un vrai compte sur un vrai PC.'
     ]
   }
 ];

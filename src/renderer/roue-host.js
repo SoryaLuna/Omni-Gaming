@@ -9,6 +9,8 @@
   let cursor = false;   // 1.1.4 : curseur à la manette affiché dans la roue
   let typing = false;   // 1.1.7 : clavier à l'écran de la roue ouvert
   let frame = null, box = null, ready = false, raf = 0, failT = 0, themeT = 0, watcher = null, held = {}, guard = null;
+  let came = false;   // 1.3.4 : on revient d'un booster : la sélection reprend le bouton de la collection
+  let wanted = false, pack = false;   // 1.3.4 : booster de la collection (demandé / affiché) : la page de la roue ne montre que lui
 
   function send(msg) {
     if (!frame || !ready || !frame.contentWindow) return false;
@@ -57,7 +59,8 @@
   function exit() {
     const hooks = A().hooks;
     if (A().S.console && hooks.sound) hooks.sound('back');
-    A().showView('what');
+    came = pack;
+    A().showView(pack ? 'foryou' : 'what');   // 1.3.4 : un booster de la collection ramène à la collection
   }
   window.addEventListener('message', (e) => {
     if (!frame || e.source !== frame.contentWindow) return;
@@ -83,6 +86,8 @@
     else if (m.t === 'list') job = () => A().call('roueList');
     else if (m.t === 'read') job = () => A().call('roueRead', m.folder, m.name);
     else if (m.t === 'cards') job = () => A().call('roueCards', m.names);
+    else if (m.t === 'boosterOpen') job = () => A().call('boosterOpen');
+    else if (m.t === 'library') job = () => A().call('roueLibrary');
     else if (m.t === 'clipboard') job = () => (m.kind === 'text' ? A().call('copyText', String(m.data)) : A().call('roueImage', m.data));
     if (job) Promise.resolve().then(job).then(reply, () => reply({ ok: false }));
   });
@@ -157,11 +162,12 @@
     raf = 0;
     clearTimeout(failT); clearTimeout(themeT);
     if (watcher) watcher.disconnect();
-    watcher = null; frame = null; box = null; ready = false;
+    watcher = null; frame = null; box = null; ready = false; pack = false;
   }
 
   function build(main) {
     close();
+    pack = wanted; wanted = false;
     const S = A().S, h = A().h;
     box = h('section', { class: 'roue-host', id: 'roue-host', 'aria-label': 'Roue des choix' },
       h('div', { class: 'roue-fail' },
@@ -173,7 +179,7 @@
     frame.title = 'Roue des choix';
     frame.setAttribute('allow', 'autoplay');
     const lang = S.settings && S.settings.lang === 'en-US' ? 'en-US' : 'fr';
-    frame.src = (window.__roueBase || PAGE) + '?mode=' + (S.console ? 'console' : 'desktop') + '&lang=' + lang;
+    frame.src = (window.__roueBase || PAGE) + '?mode=' + (S.console ? 'console' : 'desktop') + '&lang=' + lang + (pack ? '&booster=1' : '');
     box.appendChild(frame);
     main.appendChild(box);
     watcher = new MutationObserver(() => {
@@ -189,6 +195,10 @@
   }
 
   window.OmniRoueHost = {
+    // 1.3.4 : « Ouvrir un booster » depuis la collection de cartes.
+    openBooster: () => { wanted = true; A().showView('roue'); },
+    inBooster: () => wanted || pack,
+    cameBack: () => { const c = came; came = false; return c; },
     build,
     close,
     focus,

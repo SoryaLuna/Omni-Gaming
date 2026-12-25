@@ -92,7 +92,7 @@ function parseProcMounts(text) {
     const isDev = dev.startsWith('/dev/') && !/^\/dev\/(loop|ram|zram)/.test(dev);
     const network = LINUX_NETWORK_FS.has(fs);
     if (!(isDev || network || (LINUX_DISK_FS.has(fs) && dev.startsWith('/')))) continue;
-    if (/^\/(snap|boot\/efi|var\/lib\/(docker|flatpak|snapd)|sys|proc|run\/(user|snapd))(\/|$)/.test(mount)) continue;
+    if (/^\/(snap|boot|var\/lib\/(docker|flatpak|snapd)|sys|proc|run\/(user|snapd))(\/|$)/.test(mount)) continue;
     out.push({ dev, mount, fs, network });
   }
   return out;
@@ -106,7 +106,7 @@ function labelFromMount(mount) {
 // 1.2.3 : un même disque est souvent monté à plusieurs endroits (sous-volumes btrfs ; et dans l'AppImage sous NixOS / GLF-OS, où « / » est
 // virtuel et /nix, /home, /var… sont montés séparément). On garde TOUS les points de montage pour savoir à quel disque appartient un dossier
 // (la bibliothèque Steam est dans /home), et on présente le disque sous celui qui sert à la personne, jamais sous /nix s'il y a mieux.
-const SYSTEM_DIRS = /^\/(nix|etc|usr|var|boot|opt|srv|tmp|root|bin|sbin|lib|lib64)(\/|$)/;
+const SYSTEM_DIRS = /^\/(nix|sysroot|etc|usr|var|boot|opt|srv|tmp|root|bin|sbin|lib|lib64)(\/|$)/;
 const underMount = (dir, mount) => dir === mount || dir.startsWith(mount.replace(/\/+$/, '') + '/');
 const mountsOf = d => (d && d.mounts && d.mounts.length ? d.mounts : [d && d.mount]).filter(Boolean);
 
@@ -123,9 +123,14 @@ async function listLinux(o) {
     if (!devices.has(e.dev)) devices.set(e.dev, { network: e.network, mounts: new Set() });
     devices.get(e.dev).mounts.add(e.mount);
   }
+  // 1.3.4 : sur Bazzite et les Fedora « atomiques », « /home » est un lien vers « /var/home » et le vrai disque est aussi monté, verrouillé, sur
+  // « /sysroot ». Omni proposait « /sysroot » : impossible d'y créer « Omni Games », l'installation d'un jeu Epic, GOG ou Amazon échouait.
+  const home = String(o.home || '');
+  let realHome = home;
+  if (home) { try { realHome = String(await o.realpath(home)) || home; } catch (e) { /* on garde le chemin donné */ } }
   const out = [];
   for (const dev of devices.values()) {
-    const mounts = sortMounts([...dev.mounts], o.home);
+    const mounts = sortMounts([...dev.mounts], realHome);
     let main = '', s = null;
     for (const m of mounts) {
       try { s = await o.statfs(m); main = m; break; } catch (err) { /* montage illisible : on essaie le suivant */ }
@@ -133,10 +138,15 @@ async function listLinux(o) {
     if (!s) continue;
     const total = num(s.blocks) * num(s.bsize);
     if (total < MIN_DISK_BYTES) continue;
-    const label = main !== '/' && mounts.includes('/nix') ? 'Système' : labelFromMount(main);
+    const label = main !== '/' && (mounts.includes('/nix') || mounts.includes('/sysroot')) ? 'Système' : labelFromMount(main);
     const disk = makeDisk(main, main, label, total, num(s.bavail) * num(s.bsize), dev.network ? 'network' : 'fixed');
     disk.mounts = mounts;
     out.push(disk);
+  }
+  // Le dossier personnel écrit avec son lien (/home/…) appartient au même disque que le vrai dossier.
+  if (home && realHome !== home) {
+    const holder = diskFor(out, realHome, 'linux');
+    if (holder) holder.mounts.push(home);
   }
   return out.sort((a, b) => a.mount.length - b.mount.length);
 }
@@ -166,7 +176,8 @@ async function listDisks(opts) {
     home: os.homedir(),
     exec: defaultExec,
     statfs: (p) => fsp.statfs(p),
-    readFile: (p) => fsp.readFile(p, 'utf8')
+    readFile: (p) => fsp.readFile(p, 'utf8'),
+    realpath: (p) => fsp.realpath(p)
   }, opts || {});
   if (o.platform === 'win32') return listWindows(o);
   if (o.platform === 'linux') {

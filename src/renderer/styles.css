@@ -1,6 +1,6 @@
 :root,.t-sombre{--bg:#0E1014;--side:#12151B;--surface:#1A1E26;--surface2:#1E232C;--border:#2A303C;--text:#E8EAF0;--text2:#C4CAD6;--muted:#A3AAB8;--accent:#F5B84B;--on-accent:#14161B;--accent-text:#F5B84B;--accent-soft:#2A2417;--sel:#222733;--dash:#3A4150;--ph:#8F97A8;--epic:#D5D9E3;--danger:#E5776B;--ok:#6FD08C}
 .t-oled{--bg:#030407;--side:#05070C;--surface:#0A0C14;--surface2:#0F121F;--border:#1A1F33;--text:#F8FAFC;--text2:#C2C4C6;--muted:#9B9D9F;--sel:#131625;--dash:#293151;--ph:#808185;--accent:#38BDF8;--on-accent:#0B0B14;--accent-text:#38BDF8;--accent-soft:#0B222E;--epic:#D5D9E3;--danger:#E5776B;--ok:#6FD08C}
-.t-clair{--bg:#F3F4F8;--side:#FFFFFF;--surface:#FFFFFF;--surface2:#EEF0F5;--border:#D6DAE3;--text:#14161B;--text2:#363C49;--muted:#575F6E;--accent:#F5B84B;--on-accent:#14161B;--accent-text:#7A4E00;--accent-soft:#FFF1CF;--sel:#E9ECF3;--dash:#B4BAC7;--ph:#6B7383;--epic:#5B6372;--danger:#B3382B;--ok:#2E7D4A}
+.t-clair{--bg:#F3F4F8;--side:#FFFFFF;--surface:#FFFFFF;--surface2:#EEF0F5;--border:#D6DAE3;--text:#14161B;--text2:#363C49;--muted:#575F6E;--accent:#F5B84B;--on-accent:#14161B;--accent-text:#7A4E00;--accent-soft:#FFF1CF;--sel:#E9ECF3;--dash:#B4BAC7;--ph:#6B7383;--epic:#5B6372;--danger:#B3382B;--ok:#1B5A31;--warn:#8A5200}
 
 *{box-sizing:border-box}
 /* Barres de défilement : une seule apparence, mêmes proportions en mode bureau et en mode console (la mise à l'échelle les agrandit avec le reste) */
@@ -79,6 +79,7 @@ h1,h2,h3{margin:0}
 .chip{height:40px;padding:0 14px;border-radius:20px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface)}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .chip .n{opacity:.75}
+.chip[aria-pressed="true"] .n{opacity:1}
 .stats{display:flex;flex-wrap:wrap;gap:14px}
 .stat{flex:1 1 180px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
 .stat .l{font-size:12px;color:var(--muted)}
@@ -819,3 +820,80 @@ html:not(.console) #btn-foryou:hover { background: var(--sel); }
 .copied-name{margin:10px 0 0;padding:8px 12px;border:1px dashed var(--border);border-radius:8px;font-weight:700;word-break:break-word;user-select:all}
 /* 1.2.7 : encadré « launchers obligatoires » (page des launchers) */
 .launcher-must ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+/* 1.3.3 : « Pour toi › Collection de cartes » */
+.omc-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 8px; }
+.omc-stat i, .omc-rar i { font-style: normal; }
+.omc-tools { flex-wrap: wrap; gap: 10px; }
+.omc-binder { --spread: 1; --pw: clamp(96px, min(calc((100vh - 300px) * .23), calc((100cqw - 130px) / (3 * var(--spread)))), 190px); container-type: inline-size; padding: 14px; border-radius: 18px; border: 1px solid #343a63; background: linear-gradient(160deg, #222745, #121426); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.omc-sheets { display: flex; justify-content: center; align-items: stretch; gap: 6px; }
+.omc-sheet { display: grid; grid-template-columns: repeat(3, var(--pw)); align-content: start; gap: 10px; padding: 12px; border-radius: 12px; background: #1a1d36; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.omc-spine { display: flex; flex-direction: column; justify-content: space-around; align-items: center; width: 26px; }
+.omc-spine i { display: block; width: 24px; height: 9px; border-radius: 999px; background: linear-gradient(#f3f5ff, #6b7194); box-shadow: 0 2px 3px rgba(0, 0, 0, .5); }
+.omc-sheets.turn-next { animation: omc-turn-next .28s ease-out; }
+.omc-sheets.turn-prev { animation: omc-turn-prev .28s ease-out; }
+@keyframes omc-turn-next { from { opacity: .25; transform: perspective(1400px) rotateY(14deg); } to { opacity: 1; transform: none; } }
+@keyframes omc-turn-prev { from { opacity: .25; transform: perspective(1400px) rotateY(-14deg); } to { opacity: 1; transform: none; } }
+.omc-pocket { position: relative; display: block; box-sizing: border-box; width: 100%; aspect-ratio: 69 / 100; min-width: 0; margin: 0; padding: 4px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .07); color: #fff; font: inherit; }
+button.omc-pocket { cursor: pointer; transition: transform .14s ease; }
+button.omc-pocket:hover, button.omc-pocket:focus-visible { transform: scale(1.06); z-index: 3; }
+button.omc-pocket:focus-visible, .omc-pocket.empty:focus, .omc-version:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.omc-pocket.empty { border: 2px dashed rgba(255, 255, 255, .16); background: rgba(0, 0, 0, .22); }
+.omc-pocket.none { visibility: hidden; }
+.omc-pager { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
+.omc-turn { min-width: 46px; font-size: 20px; line-height: 1; }
+.omc-turn[aria-disabled="true"] { opacity: .4; cursor: default; }
+.omc-where { min-width: 130px; text-align: center; font-weight: 700; }
+
+/* la carte : le même dessin en pochette et en grand (les tailles suivent sa largeur) */
+.omc-tc { --rar: #aab2de; position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; aspect-ratio: 69 / 100; container-type: inline-size; overflow: hidden; gap: 3px; padding: 3px; border: 3px solid var(--rar); border-radius: 8px; background: #12152b; color: #fff; text-align: center; }
+.omc-art { position: relative; display: block; flex: 1 1 0; min-height: 0; border-radius: 5px; overflow: hidden; }
+.omc-pic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--border); }
+.omc-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.omc-pic .initial { font-size: 34cqw; font-weight: 700; color: rgba(255, 255, 255, .88); }
+.omc-name, .omc-line, .omc-rar { position: relative; z-index: 2; display: block; flex: 0 0 auto; }
+.omc-name span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 8.6cqw; font-weight: 800; line-height: 1.15; min-height: 2.3em; }
+.omc-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 6.8cqw; color: #aab2de; min-height: 1.2em; }
+.omc-rar { font-size: 8cqw; font-weight: 800; color: var(--rar); white-space: nowrap; }
+.omc-count { position: absolute; top: 5px; right: 5px; z-index: 4; padding: 0 7px; border-radius: 999px; background: rgba(8, 10, 22, .92); color: #fff; font-size: max(11px, 7cqw); font-weight: 800; }
+.omc-holo { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: color-dodge; opacity: .26; background: linear-gradient(115deg, transparent 20%, #ff4d8d 32%, #ffd93d 42%, #4dff9a 52%, #4dc3ff 62%, #b14dff 72%, transparent 84%); background-size: 260% 260%; background-position: 40% 40%; }
+.omc-pocket:hover .omc-holo, .omc-pocket:focus-visible .omc-holo, .omc-big .omc-holo { animation: omc-holo 2.6s linear infinite; }
+@keyframes omc-holo { from { background-position: 100% 100%; } to { background-position: 0 0; } }
+/* les images sur toute la carte */
+.omc-tc.full { justify-content: space-between; box-shadow: 0 0 10px var(--rar); }
+.omc-tc.full .omc-art { position: absolute; inset: 0; border-radius: 0; }
+.omc-tc.full .omc-name { order: -1; border: 1px solid var(--rar); border-radius: 6px; background: rgba(8, 10, 22, .9); }
+.omc-tc.full .omc-name span { min-height: 0; padding: 0 2cqw; }
+.omc-tc.full .omc-line { margin-top: auto; background: rgba(8, 10, 22, .86); border-radius: 6px 6px 0 0; }
+.omc-tc.full .omc-rar { margin-top: -3px; background: rgba(8, 10, 22, .86); border-radius: 0 0 6px 6px; }
+.omc-tc.rar-chroma, .omc-tc.rar-omni { animation: omc-chroma 3.6s linear infinite; }
+.omc-tc.rar-chroma .omc-pic img, .omc-tc.rar-omni .omc-pic img { filter: hue-rotate(28deg) saturate(1.45) contrast(1.06); }
+@keyframes omc-chroma { 0% { border-color: #ff4d8d; } 20% { border-color: #ffb400; } 40% { border-color: #2fbf7a; } 60% { border-color: #3a94ee; } 80% { border-color: #a66cf0; } 100% { border-color: #ff4d8d; } }
+/* « Omni » : un satellite tourne autour du logo */
+.omc-orbit { position: absolute; right: 5%; top: 24%; z-index: 3; width: 34%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(8, 10, 22, .82) 0%, rgba(8, 10, 22, .55) 55%, transparent 72%); }
+.omc-orbit::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--rar); border-radius: 50%; opacity: .8; }
+.omc-orbit svg { position: absolute; left: 22%; top: 22%; width: 56%; height: 56%; color: #fff; }
+.omc-orbit i { position: absolute; inset: 0; animation: omc-orbit 2.8s linear infinite; }
+.omc-orbit i::before { content: ''; position: absolute; left: 50%; top: -2.5cqw; width: 5cqw; height: 5cqw; margin-left: -2.5cqw; border-radius: 50%; background: #fff; box-shadow: 0 0 2cqw 1cqw var(--rar); }
+@keyframes omc-orbit { to { transform: rotate(360deg); } }
+
+/* la carte en grand */
+.omc-view { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 22px; }
+.omc-big { width: min(260px, 100%, calc((100vh - 230px) * .69)); }
+.omc-big .omc-tc { gap: 6px; padding: 7px; border-width: 7px; border-radius: 16px; }
+.omc-big .omc-tc.full .omc-rar { margin-top: -6px; }
+.omc-side { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.omc-which b { font-size: 18px; }
+.omc-versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 86px)); gap: 10px; }
+.omc-version { display: block; margin: 0; padding: 3px; border: 2px solid transparent; border-radius: 10px; background: none; font: inherit; cursor: pointer; }
+.omc-version[aria-pressed="true"] { border-color: var(--accent); }
+.omc-version .omc-tc { border-width: 2px; }
+.rar-peucommune { --rar: #2fbf7a; }
+.rar-rare { --rar: #3a94ee; }
+.rar-holo { --rar: #a66cf0; }
+.rar-fullart { --rar: #d9a514; }
+.rar-chroma { --rar: #e8469f; }
+.rar-omni { --rar: #10b7c9; }
+@media (prefers-reduced-motion: reduce) { .omc-tc, .omc-holo, .omc-orbit i, .omc-sheets, button.omc-pocket { animation: none !important; transition: none !important; } }
+.omc-booster { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.6rem 0 0.2rem; }
+.omc-booster .status-line { margin: 0; }
+#omc-booster[aria-disabled="true"] { opacity: 0.5; cursor: default; }

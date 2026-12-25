@@ -207,20 +207,6 @@
     "itch.io a répondu par autre chose que des données.": "itch.io answered with something other than data.",
     "Clé API itch.io absente ou mal copiée.": "itch.io API key missing or copied incorrectly.",
     "Cette clé API n'a pas la bonne forme : colle-la telle que itch.io l'affiche (lettres, chiffres, « - » et « _ », sans espace).": "This API key doesn't have the right format: paste it exactly as itch.io shows it (letters, digits, “-” and “_”, no spaces).",
-    // ----- core/nouveautes.js
-    "Installer depuis Omni (Windows) : pour un jeu Epic, GOG, Amazon ou Steam, « Installer » ouvre une fenêtre où tu choisis le disque. Omni télécharge et installe le jeu lui-même, sans ouvrir le launcher (pour Steam, grâce à Aurelia, un programme libre, comme dans Heroic). Il faut d'abord être connecté, dans « Connexion ».": "Install from Omni (Windows): for an Epic, GOG, Amazon or Steam game, “Install” opens a window where you choose the disk. Omni downloads and installs the game itself, without opening the launcher (for Steam, using Aurelia, a free program, like in Heroic). You must be signed in first, in “Connection”.",
-    "Où vont les jeux : Epic, GOG et Amazon vont dans le dossier « Omni Games » du disque choisi ; « Jouer » les lance et « Désinstaller » les supprime. Un jeu Steam va dans une bibliothèque Steam de ce disque : Steam le voit comme installé et reste celui qui le lance, le désinstalle et gère les invitations entre amis.": "Where games go: Epic, GOG and Amazon games go into the “Omni Games” folder of the chosen disk; “Play” launches them and “Uninstall” removes them. A Steam game goes into a Steam library on that disk: Steam sees it as installed and stays the one that launches it, uninstalls it and handles invitations between friends.",
-    "Connexion Steam : dans Connexion › Steam, un nouveau bloc te connecte pour les téléchargements avec un QR code à scanner avec l'application Steam Mobile. Omni ne voit jamais ton mot de passe. Si ça ne marche pas, un bouton ouvre la fenêtre d'Aurelia où tu te connectes toi-même. Sans cette connexion, « Installer » ouvre Steam comme avant.": "Steam sign-in: in Connection › Steam, a new block signs you in for downloads with a QR code to scan with the Steam Mobile app. Omni never sees your password. If that doesn't work, a button opens the Aurelia window where you sign in yourself. Without this sign-in, “Install” opens Steam as before.",
-    "Téléchargements : une nouvelle page (au bureau) montre ce qui se télécharge, avec un bouton pour annuler, puis ce qui est fini ; une pastille du menu donne le nombre en cours. En mode console, « Téléchargements » est dans le menu du bas, après « Boutique ». Si Steam ne voit pas un jeu, une case permet de le redémarrer après un téléchargement.": "Downloads: a new page (on the desktop) shows what is downloading, with a button to cancel, then what is finished; a badge in the menu gives the number in progress. In console mode, “Downloads” is in the bottom menu, after “Store”. If Steam doesn't see a game, a checkbox lets you restart it after a download.",
-    "Version de test : jamais essayée avec de vrais comptes ni de vrais téléchargements (l'endroit où Omni est écrit n'a pas Internet). Dis-moi ce qui ne va pas ; le fichier journal.txt aide. Sous Linux, rien ne change : le launcher officiel s'ouvre comme avant.": "Test version: never tried with real accounts or real downloads (the place where Omni is written has no Internet). Tell me what's wrong; the journal.txt file helps. On Linux nothing changes: the official launcher opens as before.",
-    "Omni Gaming 1.0 : langues, accueil guidé, itch.io et nouveaux affichages": "Omni Gaming 1.0: languages, guided welcome, itch.io and new views",
-    "Langues : Omni Gaming existe en français et en English (United States), au bureau comme en mode console. Les boutiques et le Social s'ouvrent dans la même langue. Tu choisis dans Options › Général (ou à la première ouverture).": "Languages: Omni Gaming now exists in French and English (United States), on the desktop and in console mode. Stores and Social open in the same language. You choose in Options › General (or at the first launch).",
-    "Premier lancement : un écran de bienvenue pas à pas (langue, mode bureau ou console, connexion de tes comptes, mises à jour, quelques conseils). Chaque étape peut être passée. Il s'affiche aussi une fois si tu viens d'une version 0.40.3 ou plus ancienne.": "First launch: a step-by-step welcome screen (language, desktop or console mode, connecting your accounts, updates, a few tips). Each step can be skipped. It also shows once if you're coming from version 0.40.3 or older.",
-    "itch.io : connexion par clé API (ton mot de passe n'est jamais vu), jeux possédés et jeux installés avec l'application itch, et la boutique itch.io dans Boutiques. Pas encore essayé avec une vraie application itch : dis-moi ce qui ne va pas.": "itch.io: sign-in with an API key (your password is never seen), owned games and games installed with the itch app, and the itch.io store in Stores. Not tried with a real itch app yet: tell me what's wrong.",
-    "Bibliothèque : deux nouvelles vues, « Liste » (une ligne par jeu) et « Détail » (un tableau qu'on trie en cliquant sur une colonne) ; les favoris passent toujours en premier ; un filtre « Logiciel » pour les outils qui ne sont pas des jeux ; l'espace requis et l'espace utilisé sur la fiche d'un jeu.": "Library: two new views, “List” (one row per game) and “Detail” (a table you sort by clicking a column); favorites always come first; a “Software” filter for tools that aren't games; the space required and space used on a game's page.",
-    "Mode console : une barre de volume dans le Centre de contrôle (carte Son : glisse, molette, flèches ou LB / RB, et X pour couper le son), le choix du style des sons, trois styles d'icônes, de petites lumières flottantes en fond (avec un interrupteur), la batterie d'un PC portable, des onglets plus logiques et le clavier QWERTY avec l'anglais.": "Console mode: a volume bar in the Control Center (Sound card: drag the slider, mouse wheel, arrow keys or LB / RB, and X to mute), the choice of sound style, three icon styles, little floating lights in the background (with a switch), the battery of a laptop, a more logical order for the tabs and the keyboard shown as QWERTY with English.",
-    "Mémoire : la bibliothèque ne garde plus que les jeux proches de l'écran, et les pages de boutique ou de social que tu n'utilises plus se ferment après 10 minutes (Discord et Element restent ouverts). Ctrl + R redémarre Omni Gaming (après confirmation) pour tout libérer. Au repos, quelques centaines de Mo.": "Memory: the library now only keeps the games close to the screen, and store or social pages you no longer use close after 10 minutes (Discord and Element stay open). Ctrl + R restarts Omni Gaming (after you confirm) to free everything. At rest, a few hundred MB.",
-    "Corrections : tes clés API Steam et itch.io sont rangées dans un fichier privé, les fichiers .bat se lancent bien sous Windows, les jaquettes itch.io s'affichent, et un message te propose de continuer ou de redémarrer après une erreur imprévue. Succès Steam : le nombre ne saute plus. Pas essayé sur un vrai Windows, un vrai Linux ni à la manette : dis-moi ce qui ne va pas.": "Fixes: your Steam and itch.io API keys are kept in a private file, .bat files launch properly on Windows, itch.io covers show up, and a message offers to continue or restart after an unexpected error. Steam achievements: the number no longer jumps around. Not tried on a real Windows, a real Linux or with a controller: tell me what's wrong.",
     // ----- core/power.js
     "Action inconnue.": "Unknown action.",
     "Chemin du programme illisible : impossible de préparer la réouverture d'Omni Gaming.": "Program path unreadable: can't prepare Omni Gaming's reopening.",
@@ -353,7 +339,6 @@
     // ----- core/service-steam.js
     "Pour télécharger depuis Omni Gaming, connecte-toi d'abord à Steam (téléchargements) dans la page « Connexion ».": "To download from Omni Gaming, first sign in to Steam (downloads) on the “Connection” page.",
     "Aurelia ne répond pas (détails dans journal.txt).": "Aurelia isn't answering (details in journal.txt).",
-    "Le téléchargement des jeux Steam par Omni Gaming n'existe que sous Windows pour l'instant.": "Downloading Steam games from Omni Gaming only exists on Windows for now.",
     "Une connexion à Steam est déjà en cours.": "A Steam sign-in is already in progress.",
     "Je n'ai pas pu installer Aurelia (détails dans journal.txt).": "I couldn't install Aurelia (details in journal.txt).",
     "Aurelia n'a pas pu démarrer.": "Aurelia couldn't start.",
@@ -400,6 +385,7 @@
     "L'import a échoué (détails dans journal.txt). Rien n'a été supprimé.": "The import failed (details in journal.txt). Nothing was deleted.",
     "Une synchronisation est déjà en cours.": "A sync is already in progress.",
     "Lecture des jeux installés impossible : {}": "Can't read installed games: {}",
+    "Liste des jeux": "Game list",
     "Steam n'a pas été trouvé sur cet ordinateur. Tu peux indiquer son dossier dans « Options ».": "Steam wasn't found on this computer. You can set its folder in “Options”.",
     "Ta connexion à Steam a expiré : reconnecte-toi dans la page « Connexion ».": "Your Steam connection has expired: sign in again on the “Connection” page.",
     "Jeux possédés : {} (détails dans journal.txt). L'import de ton fichier Playnite reste possible.": "Owned games: {} (details in journal.txt). Importing your Playnite file is still possible.",
@@ -438,7 +424,6 @@
     "{} : erreur inattendue ({}). Détails dans journal.txt.": "{}: unexpected error ({}). Details in journal.txt.",
     "Autres launchers (jeux installés)": "Other launchers (installed games)",
     "EA, Ubisoft, Rockstar…": "EA, Ubisoft, Rockstar…",
-    "Heroic et Lutris (Linux)": "Heroic and Lutris (Linux)",
     "Recherche sur les disques": "Disk search",
     "Aucun launcher trouvé.": "No launcher found.",
     "Aucun jeu Epic trouvé : ni launcher Epic sur ce PC, ni connexion à Epic.": "No Epic game found: no Epic launcher on this PC, and no Epic connection.",
@@ -448,7 +433,6 @@
     "catégorie": "category",
     ", {} retrouvé(s) grâce à un autre avis du launcher": ", {} found thanks to another launcher entry",
     ", LauncherInstalled.dat : {} entrée(s)": ", LauncherInstalled.dat: {} entries",
-    "compte n° {}": "account no. {}",
     "La connexion à GOG n'est pas disponible ici.": "GOG sign-in isn't available here.",
     "Une connexion à GOG est déjà en cours.": "A GOG sign-in is already in progress.",
     "gogdl n'a pas pu être installé : {}": "gogdl couldn't be installed: {}",
@@ -540,8 +524,6 @@
     "Disque {} : recherche arrêtée à la limite de temps ({} s) ; une partie du disque n'a pas été examinée.": "Disk {}: search stopped at the time limit ({} s); part of the disk wasn't examined.",
     " et {} autre(s)": " and {} other(s)",
     "Disques : {} jeu(x) installé(s) retrouvé(s) ({}).": "Disks: {} installed game(s) found ({}).",
-    "La détection de Heroic et de Lutris a échoué (détails dans journal.txt).": "Detecting Heroic and Lutris failed (details in journal.txt).",
-    "Heroic / Lutris : {} jeu(x) installé(s) retrouvé(s) ({}).": "Heroic / Lutris: {} installed game(s) found ({}).",
     "Une opération est déjà en cours, réessaie dans un instant.": "An operation is already in progress, try again in a moment.",
     "{} disque(s)": "{} drive(s)",
     "La connexion à Steam n'est pas disponible ici.": "Steam sign-in isn't available here.",
@@ -683,6 +665,8 @@
     // ----- core/store.js
     "Le fichier {} était illisible ; une copie a été mise de côté.": "The file {} was unreadable; a copy was set aside.",
     "{}La dernière sauvegarde a été restaurée.": "{}The last backup was restored.",
+    "Un jeu abîmé a été retiré de la bibliothèque ; une copie du fichier a été mise de côté.": "A damaged game was removed from the library; a copy of the file was set aside.",
+    "{} jeux abîmés ont été retirés de la bibliothèque ; une copie du fichier a été mise de côté.": "{} damaged games were removed from the library; a copy of the file was set aside.",
     // ----- core/sysinfo.js
     "disque USB": "USB drive",
     "Les détails (carte graphique, modèle exact du processeur) n'ont pas pu être lus : {}": "The details (graphics card, exact processor model) couldn't be read: {}",
@@ -832,6 +816,12 @@
     "il y a {} jour{}": "{0} day{1} ago",
     "il y a {} mois": "{0} month{0:|s} ago",
     "il y a {} ans": "{0} year{0:|s} ago",
+    "À l'instant": "Just now",
+    "Il y a {} min": "{} min ago",
+    "Il y a {} h": "{} h ago",
+    "Il y a {} jour{}": "{0} day{1} ago",
+    "Il y a {} mois": "{0} month{0:|s} ago",
+    "Il y a {} ans": "{0} year{0:|s} ago",
     "Noir OLED": "OLED Black",
     "Sombre": "Dark",
     "Clair": "Light",
@@ -911,7 +901,6 @@
     "{} va s'ouvrir et te proposera d'installer le jeu : c'est lui qui choisit l'endroit. Voici la place disponible sur tes disques.": "{} will open and offer to install the game: it picks the location. Here is the space available on your disks.",
     "Ne plus afficher ce rappel (modifiable dans {})": "Don't show this reminder again (can be changed in {})",
     "Système › Stockage": "System › Storage",
-    "Options › Système › Stockage": "Options › System › Storage",
     "Ouvrir {}": "Open {}",
     "Place nécessaire : non indiquée. Vérifie dans la fenêtre {} qu'elle tient dans la place libre.": "Space required: not given. Check in the {} window that it fits in the free space.",
     "Place nécessaire : environ {} (indiquée par l'éditeur sur la page Steam).": "Space required: about {} (given by the publisher on the Steam page).",
@@ -1032,7 +1021,6 @@
     "Logiciel": "Software",
     "Doublons": "Duplicates",
     "Steam Famille": "Steam Family",
-    "Montre ou cache les filtres (plateformes, tri, genres, catégories…)": "Show or hide the filters (platforms, sort, genres, categories…)",
     "Filtres": "Filters",
     "Relit tous tes launchers (jeux installés et jeux possédés) puis met la bibliothèque à jour": "Re-reads all your launchers (installed and owned games) then updates the library",
     "Synchroniser": "Sync",
@@ -1080,7 +1068,6 @@
     "Récemment joués": "Recently played",
     "Classer mes favoris :": "Rank my favorites:",
     "Mes catégories :": "My categories:",
-    "Filtres ({} actif{})": "Filters ({0} active)",
     "Retirer ce filtre": "Remove this filter",
     "Retirer le filtre {}": "Remove the {} filter",
     "Tout effacer": "Clear all",
@@ -1124,8 +1111,8 @@
     "doublon": "duplicate",
     "doublons": "duplicates",
     "Impossible de modifier le favori.": "Can't change the favorite.",
-    "ajouté aux favoris.": "added to favorites.",
-    "retiré des favoris.": "removed from favorites.",
+    "« {} » ajouté aux favoris.": "“{}” added to favorites.",
+    "« {} » retiré des favoris.": "“{}” removed from favorites.",
     "Jamais joué": "Never played",
     "Retirer des favoris": "Remove from favorites",
     "Ajouter aux favoris": "Add to favorites",
@@ -1179,7 +1166,6 @@
     "Mise à jour disponible": "Update available",
     "Image de {}": "Image of {}",
     "Jouer": "Play",
-    "Indique le fichier à lancer avec « Modifier les infos ».": "Set the file to launch with “Edit info”.",
     "Lancement non configuré": "Launch not set up",
     "Ouvrir la fiche complète du jeu": "Open the game's full page",
     "Fiche du jeu : {}": "Game page: {}",
@@ -1208,6 +1194,15 @@
     "Taille sur disque": "Size on disk",
     "Trier par : {}": "Sort by: {}",
     "Trier par {}": "Sort by {}",
+    "Trié par : {} ▲": "Sorted by: {} ▲",
+    "Trié par : {} ▼": "Sorted by: {} ▼",
+    "Trier par {} (ordre croissant)": "Sort by {} (ascending order)",
+    "Trier par {} (ordre décroissant)": "Sort by {} (descending order)",
+    "temps de jeu": "play time",
+    "taille sur disque": "size on disk",
+    "dernière partie": "last session",
+    "date de sortie": "release date",
+    "succès": "achievements",
     " (ordre décroissant)": " (descending order)",
     "Sortie": "Release",
     "Calcul des tailles… {} / {}": "Calculating sizes… {} / {}",
@@ -1419,9 +1414,7 @@
     "Aide": "Help",
     "Comment ça marche, légende, raccourcis, questions fréquentes": "How it works, legend, shortcuts, frequently asked questions",
     "Système": "System",
-    "Écrans, fluidité, configuration du PC, stockage": "Screens, smoothness, PC configuration, storage",
     "Catégories d'options": "Option categories",
-    "Aucun réglage ne correspond à « {} ». L'onglet Système n'est cherché qu'après l'avoir ouvert une fois.": "No setting matches “{}”. The System tab is only searched once it has been opened.",
     "Rechercher un réglage…": "Search for a setting…",
     "Rechercher un réglage (thème, manette, sauvegarde…)": "Search for a setting (theme, controller, save…)",
     "Sur 2 launchers": "On 2 launchers",
@@ -1573,7 +1566,6 @@
     "{} élément(s) refusé(s) depuis le démarrage d'Omni Gaming.": "{} item(s) blocked since Omni Gaming started.",
     " Pour une télé vue de loin, choisis « Grande » ou « Très grande » ; « Très petite » et « Petite » mettent plus de jeux à l'écran. La valeur calculée est visible dans {}.": " For a TV seen from afar, choose “Large” or “Very large”; “Very small” and “Small” put more games on screen. The computed value is shown in {}.",
     "la page Système": "the System page",
-    "Options › Système": "Options › System",
     "Version « échelle de Windows » : en mode bureau, Auto garde la taille choisie par Windows (Paramètres > Affichage > Échelle : 100 %, 125 %, 150 %…), comme les autres programmes ; ce réglage s'ajoute par-dessus (de ×0,7 à ×1,3). En mode console, la taille suit la fenêtre : la même place à l'écran en 1080p, 1440p ou 4K, sur les écrans larges aussi.{}": "“Windows scale” version: in desktop mode, Auto keeps the size chosen by Windows (Settings > Display > Scale: 100%, 125%, 150%…), like other programs; this setting adds on top (from ×0.7 to ×1.3). In console mode, the size follows the window: the same space on screen in 1080p, 1440p or 4K, on wide screens too.{}",
     "Auto : l'interface prend la même place à l'écran en 1080p, 1440p ou 4K (1080p = taille normale, 1440p = ×1,33, 4K = ×2), y compris sur les écrans larges 21:9 et 32:9, où la page gagne de la largeur sans rien étirer. Le réglage d'échelle de Windows n'a pas d'effet ici.{}": "Auto: the interface takes the same space on screen in 1080p, 1440p or 4K (1080p = normal size, 1440p = ×1.33, 4K = ×2), including on 21:9 and 32:9 wide screens, where the page gains width without stretching anything. The Windows scale setting has no effect here.{}",
     "Taille de l'interface en mode console": "Interface size in console mode",
@@ -1796,6 +1788,7 @@
     "Fenêtre ici": "Window here",
     "Mesure en cours…": "Measuring…",
     " sur l'écran {}": " on screen {}",
+    "sur l'écran {}": "on screen {}",
     "Mesure impossible (la fenêtre doit être au premier plan).": "Measurement impossible (the window must be in the foreground).",
     "Fenêtre{} : Omni redessine ses animations à environ {} images par seconde, la fréquence de cet écran.{}": "Window{}: Omni redraws its animations at about {} frames per second, this screen's refresh rate.{}",
     " Le moteur d'affichage de Windows, lui, tourne à {} images par seconde (il suit l'écran le plus rapide du PC) : Omni n'a pas de réglage pour ça, mais il n'en utilise que {}.": " Windows' display engine runs at {} frames per second (it follows the PC's fastest screen): Omni has no setting for that, but it only uses {}.",
@@ -1859,22 +1852,15 @@
     "Non connecté. {} Omni Gaming ne voit jamais ton mot de passe.": "Not signed in. {} Omni Gaming never sees your password.",
     "Connecté à Steam. Je récupère tes jeux…": "Signed in to Steam. Retrieving your games…",
     "Connexion à Steam": "Sign in to Steam",
-    "Steam a envoyé un code par e-mail : ce QR code n'en demande normalement pas. Si la connexion n'avance pas, utilise « Ouvrir la fenêtre d'Aurelia » plus bas.": "Steam sent a code by email: this QR code normally doesn't ask for one. If the sign-in doesn't move forward, use “Open the Aurelia window” below.",
-    "Steam demande le code de Steam Guard : ce QR code n'en demande normalement pas. Si la connexion n'avance pas, utilise « Ouvrir la fenêtre d'Aurelia » plus bas.": "Steam is asking for the Steam Guard code: this QR code normally doesn't ask for one. If the sign-in doesn't move forward, use “Open the Aurelia window” below.",
     "Confirme la connexion sur ton téléphone (notification de l'application Steam).": "Confirm the sign-in on your phone (notification from the Steam app).",
     "QR code de connexion Steam à scanner avec ton téléphone": "Steam sign-in QR code to scan with your phone",
     "Sur ton téléphone, ouvre l'application Steam Mobile et scanne ce code avec « Scanner un code QR » (dans Steam Guard). Le code se renouvelle tout seul.": "On your phone, open the Steam Mobile app and scan this code with “Scan a QR code” (in Steam Guard). The code renews itself.",
-    "Tu ne tapes aucun mot de passe ici : Omni Gaming n'en voit jamais.": "You don't type any password here: Omni Gaming never sees one.",
-    "Je n'ai pas pu dessiner le QR code. Utilise « Ouvrir la fenêtre d'Aurelia ».": "I couldn't draw the QR code. Use “Open the Aurelia window”.",
     "Je demande un QR code à Steam…": "Asking Steam for a QR code…",
     "Télécharger les jeux Steam dans Omni Gaming": "Download Steam games inside Omni Gaming",
     "Connexion en cours…": "Signing in…",
-    "Connecté pour les téléchargements{}. Le bouton « Installer » d'un jeu Steam télécharge maintenant le jeu dans Omni Gaming.": "Signed in for downloads{}. The “Install” button of a Steam game now downloads the game inside Omni Gaming.",
     "Redémarrer Steam après un téléchargement. À activer seulement si Steam ne voit pas le jeu comme installé : Steam est alors fermé puis rouvert pendant l'installation.": "Restart Steam after a download. Turn this on only if Steam doesn't see the game as installed: Steam is then closed and reopened during the installation.",
-    "Pas encore connecté pour les téléchargements. Pour installer un jeu Steam sans ouvrir Steam, Omni Gaming utilise Aurelia, un programme libre{}. Cette connexion est séparée de celle de la liste de tes jeux, et Omni Gaming ne voit jamais ton mot de passe.": "Not signed in for downloads yet. To install a Steam game without opening Steam, Omni Gaming uses Aurelia, a free program{}. This sign-in is separate from the one for your game list, and Omni Gaming never sees your password.",
     " (téléchargé et vérifié au premier clic)": " (downloaded and checked on the first click)",
     "Connexion par QR code": "Sign in with a QR code",
-    "Ça ne marche pas ? Ouvrir la fenêtre d'Aurelia": "Not working? Open the Aurelia window",
     "Pas encore connecté : termine d'abord la connexion dans la fenêtre noire.": "Not signed in yet: finish signing in in the black window first.",
     "Vérifier": "Check",
     "La connexion à Epic n'est pas disponible dans cette version.": "Epic sign-in isn't available in this version.",
@@ -1889,7 +1875,6 @@
     "Colle d'abord ta clé API.": "Paste your API key first.",
     "Vérification de la clé…": "Checking the key…",
     "Connecté à itch.io. Je récupère tes jeux…": "Signed in to itch.io. Retrieving your games…",
-    "Clique sur « Ouvrir mes clés API » et connecte-toi à itch.io dans ton navigateur.": "Click “Open my API keys” and sign in to itch.io in your browser.",
     "Crée une clé (« Generate new API key »), copie-la.": "Create a key (“Generate new API key”), copy it.",
     "Colle-la ci-dessous. Elle reste sur cet ordinateur et peut être supprimée à tout moment dans les réglages de ton compte itch.io.": "Paste it below. It stays on this computer and can be deleted at any time in your itch.io account settings.",
     "Ouvrir mes clés API": "Open my API keys",
@@ -1957,7 +1942,6 @@
     "Cette boutique n'a pas de recherche : utilise la sienne.": "This store has no search: use its own.",
     "Chargement… ": "Loading… ",
     " — la page ne répond plus : clique sur ⌂ (Accueil) pour la relancer.": " — the page isn't responding: click ⌂ (Home) to restart it.",
-    " — page non chargée ({}) : essaie ↻, puis ⌂ (Accueil).": " — page not loaded ({}): try ↻, then ⌂ (Home).",
     "Cette boutique met du temps à répondre. Essaie ↻ (actualiser) ou ⌂ (accueil), ou « Ouvrir dans le navigateur ».": "This store is slow to answer. Try ↻ (refresh) or ⌂ (home), or “Open in the browser”.",
     "Discord, Element et le chat Steam, dans la fenêtre (ta connexion reste dans la page, Omni Gaming ne la voit pas). Les autres launchers gardent leurs amis dans leur propre application : voir « Autres launchers ».": "Discord, Element and Steam chat, in the window (your sign-in stays in the page, Omni Gaming can't see it). Other launchers keep their friends in their own app: see “Other launchers”.",
     "Le chat Steam, dans la fenêtre (ta connexion reste dans la page, Omni Gaming ne la voit pas). Les autres launchers gardent leurs amis dans leur propre application : voir « Autres launchers ».": "Steam chat, in the window (your sign-in stays in the page, Omni Gaming can't see it). Other launchers keep their friends in their own app: see “Other launchers”.",
@@ -2137,7 +2121,6 @@
     "Choisis l'écran où afficher Omni Gaming.": "Choose the screen to show Omni Gaming on.",
     "écran branché": "screen connected",
     "écrans branchés": "screens connected",
-    "{}. Omni Gaming peut s'afficher sur l'un ou l'autre.": "{}. Omni Gaming can show on either.",
     "Téléchargement : {}": "Download: {}",
     "Son": "Sound",
     "Connexion, système, sauvegardes et affichage.": "Connection, system, saves and display.",
@@ -2149,11 +2132,14 @@
     "Centre de contrôle": "Control center",
     "Un instant…": "One moment…",
     "La commande n'a pas pu être lancée.": "The command couldn't be run.",
-    "Il n'y a qu'un seul écran branché.": "Only one screen is connected.",
     "Principal": "Main",
     "Intégré": "Built-in",
     "Ici": "Here",
-    "Choisis l'écran où afficher Omni Gaming. Les écrans sont rangés de gauche à droite, comme sur ton bureau. L'écran où tu es en ce moment porte la pastille « Ici ».": "Choose the screen to show Omni Gaming on. Screens are arranged left to right, like on your desktop. The screen you're on now has the “Here” badge.",
+    // ----- 1.3.12 : renderer/media.js (choix de l'écran)
+    "Sur quel écran ?": "Which screen?",
+    "« {} » s'affichera en plein écran sur celui que tu choisis.": "“{}” will open full screen on the one you choose.",
+    "Omni est ici": "Omni is here",
+    "Ton bureau a choisi l'écran lui-même. Pour changer la page d'écran : touche Windows + Maj + flèche gauche ou droite.": "Your desktop chose the screen itself. To move the page to another screen: Windows key + Shift + left or right arrow.",
     "Déplacement vers l'écran {}…": "Moving to screen {}…",
     "Le déplacement n'a pas pu être fait.": "The move couldn't be done.",
     "Retour automatique à l'écran d'avant dans {}.": "Automatic return to the previous screen in {}.",
@@ -2279,7 +2265,6 @@
     "La loupe en haut cherche un jeu ou un launcher. Raccourci : Ctrl + F, ou la touche « / ».": "The magnifier at the top searches for a game or launcher. Shortcut: Ctrl + F, or the “/” key.",
     "Tous, Installés, Favoris, Récemment joués, Doublons et Steam Famille : un clic pour filtrer. Les jeux installés passent avant les jeux non installés dans « Récemment joués ».": "All, Installed, Favorites, Recently played, Duplicates and Steam Family: one click to filter. Installed games come before uninstalled ones in “Recently played”.",
     "Filtres et tri": "Filters and sort",
-    "« Trié par », les genres, les catégories, le studio et le temps de jeu se choisissent dans les menus déroulants de la barre ; les filtres actifs s'affichent en pastilles que tu peux retirer une à une.": "“Sorted by”, genres, categories, studio and play time are chosen in the bar's drop-down menus; active filters show as chips you can remove one by one.",
     "Favoris et catégories": "Favorites and categories",
     "L'étoile met un jeu en favori. L'icône « calques » range un jeu dans tes propres catégories (« Mes catégories »), que tu retrouves dans « Collections ».": "The star makes a game a favorite. The “layers” icon puts a game in your own categories (“My categories”), which you find in “Collections”.",
     "Fiche d'un jeu": "A game's page",
@@ -2334,7 +2319,6 @@
     "La taille de l'interface change aussi dans l'autre mode ?": "Does the interface size also change in the other mode?",
     "Non : le mode bureau et le mode console ont chacun leur taille. Options > Apparence règle celle du bureau (et, plus bas, celle de la console sans y entrer) ; dans le mode console, Réglages > Taille de l'interface règle celle de la console. L'un ne touche jamais l'autre.": "No: desktop mode and console mode each have their own size. Options > Appearance sets the desktop one (and, further down, the console one without entering it); in console mode, Settings > Interface size sets the console one. One never touches the other.",
     "Où sont les filtres de la bibliothèque ?": "Where are the library filters?",
-    "Dans le tiroir du bouton « Filtres », à droite de la barre de la bibliothèque. Le nombre de filtres choisis est écrit sur le bouton, les filtres actifs restent affichés en pastilles sous la barre, et la touche Échap referme le tiroir.": "In the drawer of the “Filters” button, to the right of the library bar. The number of chosen filters is written on the button, active filters stay shown as chips under the bar, and the Esc key closes the drawer.",
     "Omni Gaming prend beaucoup de mémoire (RAM).": "Omni Gaming uses a lot of memory (RAM).",
     "Au repos, Omni Gaming en utilise quelques centaines de Mo. Quand les boutiques, le Social et une grande bibliothèque d'images restent ouverts, il peut monter jusqu'à environ 2 Go. Pour la libérer : redémarre Omni Gaming avec Ctrl + R (il demande « Redémarrer Omni ? » avant), il se rouvre dans le même mode. Tu ne perds rien.": "At rest, Omni Gaming uses a few hundred MB. When the stores, Social and a large library of images stay open, it can climb to around 2 GB. To free it: restart Omni Gaming with Ctrl + R (it asks “Restart Omni?” first); it reopens in the same mode. You lose nothing.",
     "Comment changer la langue ?": "How do I change the language?",
@@ -2495,12 +2479,8 @@
     "Heroic, Lutris et Faugus (Linux)": "Heroic, Lutris and Faugus (Linux)",
     "La détection de Heroic, de Lutris et de Faugus a échoué (détails dans journal.txt).": "Detecting Heroic, Lutris and Faugus failed (details in journal.txt).",
     "Heroic / Lutris / Faugus : {} jeu(x) installé(s) retrouvé(s) ({}).": "Heroic / Lutris / Faugus: {} installed game(s) found ({}).",
-    "Je n'ai pas l'identifiant de « {} » pour Heroic. Ouvre Heroic et cherche le jeu dans ta bibliothèque {}.": "I don't have the ID of “{}” for Heroic. Open Heroic and look for the game in your {} library.",
-    "Heroic est introuvable sur cet ordinateur. Installe-le (Flatpak ou paquet de ta distribution), puis reclique.": "Heroic can't be found on this computer. Install it (Flatpak or your distribution's package), then click again.",
-    "Demande envoyée à Heroic. S'il ne s'ouvre pas, il n'est pas installé : installe-le (Flatpak ou paquet de ta distribution), puis reclique.": "Request sent to Heroic. If it doesn't open, it isn't installed: install it (Flatpak or your distribution's package), then click again.",
     "Heroic n'a pas pu s'ouvrir : {}": "Heroic couldn't open: {}",
     "Heroic s'ouvre : lance la mise à jour de « {} » depuis sa fiche.": "Heroic is opening: start the update of “{}” from its page.",
-    "Heroic s'ouvre : dans sa fenêtre, clique sur « Oui » puis sur « Installer » pour « {} » (connecte-toi à {} dans Heroic si besoin). Heroic lance lui-même le téléchargement : Omni Gaming ne peut pas le faire à sa place.": "Heroic is opening: in its window, click “Yes” and then “Install” for “{}” (sign in to {} in Heroic if needed). Heroic starts the download itself: Omni Gaming cannot do it for you.",
     "L'identifiant Faugus de ce jeu n'est pas valide : ouvre Faugus Launcher pour le lancer.": "This game's Faugus ID isn't valid: open Faugus Launcher to start it.",
     "Faugus Launcher est introuvable sur cet ordinateur : ouvre-le toi-même pour lancer « {} ».": "Faugus Launcher can't be found on this computer: open it yourself to start “{}”.",
     "le paquet Electron n'a pas été posé": "the Electron package was not installed",
@@ -2567,11 +2547,8 @@
     "Via Heroic": "Via Heroic",
     "Directement dans Omni": "Directly in Omni",
     "Avec {}": "With {}",
-    "La méthode habituelle d'Omni : Steam s'ouvre et installe le jeu.": "Omni's usual method: Steam opens and installs the game.",
     "Omni Gaming télécharge le jeu lui-même avec Aurelia (le moteur utilisé par Heroic), sans ouvrir Steam.": "Omni Gaming downloads the game itself with Aurelia (the engine Heroic uses), without opening Steam.",
     "Omni Gaming télécharge et installe le jeu lui-même, sans ouvrir le launcher.": "Omni Gaming downloads and installs the game itself, without opening the launcher.",
-    "Heroic s'ouvre et installe le jeu (connecte-toi à la même boutique dans Heroic).": "Heroic opens and installs the game (sign in to the same store in Heroic).",
-    "Le launcher officiel s'ouvre et installe le jeu.": "The official launcher opens and installs the game.",
     "Comment installer « {} » ?": "How do you want to install “{}”?",
     "Heroic n'est pas installé sur ce PC.": "Heroic isn't installed on this PC.",
     "Ce jeu ne peut pas être installé avec Heroic.": "This game can't be installed with Heroic.",
@@ -2595,26 +2572,20 @@
     "Soirée": "Game night",
     "Règles": "Rules",
     "Changer de roue": "Change wheel",
-    "Choix ce soir": "Tonight's choices",
     "La roue n'a pas pu s'ouvrir. Ferme puis relance Omni Gaming.": "The wheel could not open. Close Omni Gaming, then start it again.",
     "Tourner": "Spin",
     "Commandes": "Controls",
     // ----- page Aide (1.1.2)
-    "Omni Gaming réunit tes jeux (Steam, Epic, GOG, Amazon, EA, Ubisoft, Battle.net, Xbox, Rockstar…) dans une seule bibliothèque. Il ne remplace pas tes launchers : pour installer un jeu, il ouvre le launcher concerné ou, sous Windows, télécharge lui-même certains jeux ; pour mettre à jour, il ouvre le launcher ; pour lancer un jeu, il le démarre directement.": "Omni Gaming brings your games (Steam, Epic, GOG, Amazon, EA, Ubisoft, Battle.net, Xbox, Rockstar…) together in one library. It doesn't replace your launchers: to install a game, it opens the matching launcher or, on Windows, downloads some games itself; to update, it opens the launcher; to play a game, it starts it directly.",
     "Quelques questions rapides, puis 1 à 3 jeux de ta bibliothèque qui correspondent à ton envie du moment. Le bouton « Roue des choix » ouvre aussi une roue à tirer au sort.": "A few quick questions, then 1 to 3 games from your library that match your mood. The “Choice Wheel” button also opens a wheel for a random pick.",
-    "Écris tes choix (jeux, films, repas…) et tourne la roue. Au bureau tu crées et modifies tes roues ; en mode console tu en choisis une et tu joues à la manette. Le mode Soirée rend moins probables les choix déjà tirés. Tes sauvegardes vont dans Documents > Omni > Roue Des choix.": "Write your choices (games, movies, meals…) and spin the wheel. On the desktop you create and edit your wheels; in console mode you pick one and play with the controller. Game night mode makes choices already drawn less likely. Your saved files go to Documents > Omni > Roue Des choix.",
     "Après la partie": "After a session",
     "Omni synchronise tout seul (heures de jeu, succès). Pour l'arrêter : Options > Général > « Synchroniser après chaque partie ».": "Omni syncs on its own (play time, achievements). To stop it: Options > General > “Sync after each session”.",
-    "Sous Windows, selon le jeu, Omni le télécharge lui-même (tu choisis le disque) ou passe par son launcher ou par Heroic. Quand plusieurs façons sont possibles, une fenêtre te laisse choisir : « Directement dans Omni », « Via Heroic », « Via Steam » ou « Via Aurelia ». Quand le launcher s'ouvre, une petite fenêtre rappelle d'abord la place disponible (Options > Système > « Rappeler l'espace disponible avant d'installer un jeu »). Sous Linux, c'est Steam ou Heroic qui s'ouvre. Une fois le jeu installé, Omni le remarque tout seul, sans synchroniser.": "On Windows, depending on the game, Omni downloads it itself (you choose the drive) or goes through its launcher or through Heroic. When several ways are possible, a window lets you choose: “Directly in Omni”, “Via Heroic”, “Via Steam” or “Via Aurelia”. When the launcher opens, a small window first reminds you of the available space (Options > System > “Remind me of the available space before installing a game”). On Linux, Steam or Heroic opens. Once the game is installed, Omni notices it on its own, without syncing.",
     "Au bureau, la fiche d'un jeu installé propose « Raccourci sur le Bureau » : une icône qui lance ce jeu. Tu peux aussi cocher la case du raccourci au moment d'installer un jeu.": "On the desktop, the page of an installed game offers “Desktop shortcut”: an icon that starts this game. You can also tick the shortcut box when you install a game.",
     "Le mode console passe l'application en plein écran avec une grande interface pensée pour une télé. Bouton « Passer en mode console » en haut (ou Options > Mode console) ; il se pilote à la manette, au clavier ou à la souris. En haut : « Accueil », « Bibliothèque », « Collections », « Favoris » et « À quoi jouer ? » ; tout le reste est dans le menu du bas.": "Console mode puts the app in full screen with a large interface designed for a TV. “Switch to console mode” button at the top (or Options > Console mode); it is driven with a controller, a keyboard or a mouse. At the top: “Home”, “Library”, “Collections”, “Favorites” and “What to play?”; everything else is in the bottom menu.",
     "Passer d'une section à l'autre (les cinq du haut, ou les pages des réglages). Au clavier, c'est la position des touches : A et E sur un clavier AZERTY, Q et E sur un clavier QWERTY": "Move from one section to another (the five at the top, or the settings pages). On a keyboard it's the position of the keys: A and E on an AZERTY keyboard, Q and E on a QWERTY keyboard",
     "R3 (stick droit enfoncé)": "R3 (press the right stick)",
-    "Curseur à la manette : stick gauche pour le déplacer, A pour cliquer, B pour le quitter. Avec une manette Sony, le pavé tactile le déplace aussi.": "Controller pointer: left stick to move it, A to click, B to leave it. With a Sony controller, the touchpad moves it too.",
     "Dans la roue des choix": "In the Choice Wheel",
     "A : tourner · X : soirée · Y : style · LB / RB : mode · LT / RT : changer de roue · B : retour": "A: spin · X: game night · Y: style · LB / RB: mode · LT / RT: change wheel · B: back",
     "Dans le mode console, où sont Social, Boutique, Options et l'arrêt du PC ?": "In console mode, where are Social, Store, Options and PC shutdown?",
-    "Dans le menu du bas. Appuie sur Menu (≡ ou Start) à la manette, sur M ou C au clavier (ou sur Échap / B depuis l'accueil) : il montre toutes les pages et le bouton « Arrêt » (éteindre et redémarrer, avec le choix du mode console ou bureau au prochain démarrage ; quitter le mode console ; quitter Omni ; toujours avec une confirmation). Social et Boutique s'ouvrent sur tout l'écran : utilise la souris et le clavier (ou le curseur à la manette), puis « Retour ».": "In the bottom menu. Press Menu (≡ or Start) on the controller, M or C on the keyboard (or Esc / B from the home screen): it shows every page and the “Power” button (shut down and restart, with the choice of console or desktop mode at the next start; leave console mode; quit Omni; always with a confirmation). Social and Store open full screen: use the mouse and keyboard (or the controller pointer), then “Back”.",
     "Le jeu ne se lance pas sur le bon écran.": "The game doesn't start on the right screen.",
     "En mode console, ouvre le menu du bas > « Changer d'écran » (avec 2 écrans ou plus) : choisis l'écran, puis active « Écran principal ». L'écran principal suit alors Omni Gaming et les jeux s'y lancent. « Remettre l'écran principal d'avant » revient en arrière ; Omni le fait aussi si l'écran choisi n'est plus détecté.": "In console mode, open the bottom menu > “Change screen” (with 2 screens or more): choose the screen, then turn on “Primary screen”. The primary screen then follows Omni Gaming and games start there. “Restore previous primary screen” goes back; Omni also does it if the chosen screen is no longer detected.",
     "Le thème du mode console change-t-il celui du bureau ?": "Does the console mode theme change the desktop one?",
@@ -2625,13 +2596,6 @@
     "Le bouton « Jouer » du chat Steam fonctionne-t-il ?": "Does the “Play” button in the Steam chat work?",
     "Oui : dans Social, une invitation à jouer du chat Steam s'ouvre avec Steam.": "Yes: in Social, a game invitation from the Steam chat opens with Steam.",
     // ----- pop-up « Nouveautés » 1.1.2
-    "Omni Gaming 1.1.2 (test) : Roue des choix, console plus pratique": "Omni Gaming 1.1.2 (test): Choice Wheel, a handier console mode",
-    "Roue des choix : dans « À quoi jouer ? », un bouton ouvre ta roue, au bureau comme en mode console (à la manette). Logo Omni au centre avec son satellite, Soirée appliquée tout de suite, sons plus doux, anglais compris. Tes fichiers vont dans Documents › Omni › Roue Des choix.": "Choice Wheel: in “What to play?”, a button opens your wheel, on the desktop and in console mode (with a controller). Omni logo in the middle with its satellite, Game night applied right away, softer sounds, English included. Your files go to Documents › Omni › Roue Des choix.",
-    "Installation : un jeu passe à « installé » tout seul, sans synchroniser. Sous Windows, quand plusieurs façons sont possibles, tu choisis (Directement dans Omni, Via Heroic, Via Steam ou Via Aurelia), et tu peux créer un raccourci sur le Bureau.": "Installing: a game switches to “installed” on its own, without syncing. On Windows, when several ways are possible, you choose (Directly in Omni, Via Heroic, Via Steam or Via Aurelia), and you can create a desktop shortcut.",
-    "Mode console : cinq sections en haut (Accueil, Bibliothèque, Collections, Favoris, À quoi jouer ?), curseur à la manette (enfonce le stick droit), nouveaux sons de style PS5, et un écran de veille où le satellite tourne autour du logo.": "Console mode: five sections at the top (Home, Library, Collections, Favorites, What to play?), a controller pointer (press the right stick), new PS5-style sounds, and a screensaver where the satellite circles the logo.",
-    "Écrans et thèmes : les écrans sont montrés dans le menu du bas, avec l'option « Écran principal » pour que les jeux s'y lancent. Le bureau et la console ont chacun leur thème, qui change en fondu.": "Screens and themes: the screens are shown in the bottom menu, with the “Primary screen” option so games start on it. Desktop and console each have their own theme, which changes with a fade.",
-    "Aussi : synchronisation après chaque partie, « Économie d'énergie » (Options › Général), une invitation à jouer du chat Steam s'ouvre avec Steam, un appel Discord silencieux n'est plus coupé, et la page Aide est à jour.": "Also: sync after each session, “Energy saver” (Options › General), a game invitation from the Steam chat opens with Steam, a silent Discord call is no longer cut off, and the Help page is up to date.",
-    "Version de test : pas encore essayée sur ton matériel, ni dans le vrai Electron (surtout la roue). Dis-moi ce qui ne va pas ; le fichier journal.txt aide beaucoup.": "Test version: not yet tried on your hardware, or in real Electron (especially the wheel). Tell me what's wrong; the journal.txt file helps a lot.",
 
     // 1.1.3 : Heroic, Epic, import à la manette
     "Heroic s'ouvre. Le nom « {} » est copié : colle-le dans sa recherche (Ctrl + V), ouvre le jeu et clique sur « Installer ».": "Heroic is opening. The name “{}” has been copied: paste it into Heroic’s search (Ctrl + V), open the game and click “Install”.",
@@ -2649,26 +2613,17 @@
     "Résultat": "Result",
 
     // 1.1.3 : curseur dans les pages web, bouton Filtres
-    "Montre ou cache les filtres (tri, genres, catégories…)": "Shows or hides the filters (sorting, genres, categories…)",
     "Manette : R3 pour le curseur, stick droit pour défiler": "Controller: R3 for the cursor, right stick to scroll",
     "Curseur": "Cursor",
 
     // 1.1.3 : page d'aide
     "Le bouton « Filtres », à gauche de « Toutes les plateformes », montre ou cache « Trié par », les genres, les catégories, le studio et le temps de jeu ; les filtres actifs s'affichent en pastilles que tu peux retirer une à une.": "The “Filters” button, to the left of “All platforms”, shows or hides “Sorted by”, genres, categories, studio and playtime; active filters appear as chips that you can remove one by one.",
     "Écris tes choix (jeux, films, repas…) et tourne la roue. Au bureau tu crées et modifies tes roues ; en mode console tu en choisis une, tu peux en importer une (bouton « Importer ») et tu joues à la manette. Le mode Soirée rend moins probables les choix déjà tirés. L'image à partager reprend le style et les couleurs de la roue. Tes sauvegardes vont dans Documents > Omni > Roue Des choix.": "Write your choices (games, movies, meals…) and spin the wheel. On desktop you create and edit your wheels; in console mode you pick one, you can import one (“Import” button) and you play with the controller. Party mode makes already drawn choices less likely. The image to share uses the style and colors of the wheel. Your saves go to Documents > Omni > Roue Des choix.",
-    "Sous Windows, selon le jeu, Omni le télécharge lui-même (tu choisis le disque) ou passe par son launcher ou par Heroic. Quand plusieurs façons sont possibles, une fenêtre te laisse choisir : « Directement dans Omni », « Via Heroic », « Via Steam », « Via Epic Games Launcher » ou « Via Aurelia ». Avec Heroic, Omni l'ouvre et copie le nom du jeu : colle-le dans sa recherche (Ctrl + V), ouvre le jeu et clique sur « Installer ». Quand le launcher s'ouvre, une petite fenêtre rappelle d'abord la place disponible (Options > Système > « Rappeler l'espace disponible avant d'installer un jeu »). Sous Linux, Omni peut aussi télécharger les jeux Epic, GOG et Amazon (voir la question sur Linux). Une fois le jeu installé, Omni le remarque tout seul, sans synchroniser.": "On Windows, depending on the game, Omni downloads it itself (you choose the disk) or goes through its launcher or through Heroic. When several ways are possible, a window lets you choose: “Directly in Omni”, “Via Heroic”, “Via Steam”, “With Epic Games Launcher” or “Via Aurelia”. With Heroic, Omni opens it and copies the game name: paste it in its search (Ctrl + V), open the game and click “Install”. When the launcher opens, a small window first reminds you of the free space (Options > System > “Remind me of the available space before installing a game”). On Linux, Omni can also download Epic, GOG and Amazon games (see the question about Linux). Once the game is installed, Omni notices it by itself, without syncing.",
     "Curseur à la manette, aussi dans les Boutiques et Social : stick gauche pour le déplacer, A pour cliquer, B pour le quitter, stick droit pour faire défiler. Avec une manette Sony, le pavé tactile le déplace aussi.": "Controller cursor, also in the Stores and Social: left stick to move it, A to click, B to leave it, right stick to scroll. With a Sony controller, the touchpad moves it too.",
     "Derrière le bouton « Filtres », à gauche de « Toutes les plateformes ». Le nombre de filtres choisis est écrit sur le bouton, les filtres actifs restent affichés en pastilles, et la touche Échap les referme.": "Behind the “Filters” button, to the left of “All platforms”. The number of chosen filters is written on the button, active filters stay shown as chips, and the Escape key closes them.",
     "Dans le menu du bas. Appuie sur Menu (≡ ou Start) à la manette, sur M ou C au clavier (ou sur Échap / B depuis l'accueil) : il montre toutes les pages et le bouton « Arrêt » (éteindre et redémarrer, avec le choix du mode console ou bureau au prochain démarrage ; quitter le mode console ; quitter Omni ; toujours avec une confirmation). Social et Boutique s'ouvrent sur tout l'écran : utilise la souris et le clavier (ou le curseur à la manette : appuie sur R3, le stick droit enfoncé), puis « Retour ».": "In the bottom menu. Press Menu (≡ or Start) on the controller, M or C on the keyboard (or Esc / B from the home screen): it shows all pages and the “Power” button (shut down and restart, with the choice of console or desktop mode at next start; leave console mode; quit Omni; always with a confirmation). Social and Store open full screen: use the mouse and keyboard (or the controller cursor: press R3, by clicking the right stick), then “Back”.",
 
     // 1.1.3 : nouveautés
-    "Omni Gaming 1.1.3 (test) : thèmes, roue, curseur, installation": "Omni Gaming 1.1.3 (test): themes, wheel, cursor, installing",
-    "Thèmes : ils s'appliquent tout de suite, au bureau comme en mode console, avec un fondu très court.": "Themes: they apply right away, on desktop and in console mode, with a very short fade.",
-    "Roue des choix : le gagnant s'affiche sous la roue et plus au milieu, l'image à partager reprend le style et les couleurs de ta roue, et un bouton « Importer » existe en mode console.": "Choice wheel: the winner shows under the wheel instead of in the middle, the image to share uses the style and colors of your wheel, and console mode has an “Import” button.",
-    "Mode console : le curseur à la manette marche aussi dans Boutique et Social (enfonce le stick droit, puis stick droit pour défiler), et l'icône de téléchargement est plus claire.": "Console mode: the controller cursor also works in Store and Social (click the right stick, then use the right stick to scroll), and the download icon is clearer.",
-    "Installation : « Via Epic Games Launcher » est proposé pour les jeux Epic. Avec Heroic, Omni l'ouvre et copie le nom du jeu : colle-le dans sa recherche (Ctrl + V), ouvre le jeu et clique sur « Installer ».": "Installing: “With Epic Games Launcher” is offered for Epic games. With Heroic, Omni opens it and copies the game name: paste it in its search (Ctrl + V), open the game and click “Install”.",
-    "Au bureau, le bouton « Filtres » est à gauche de « Toutes les plateformes ».": "On desktop, the “Filters” button is to the left of “All platforms”.",
-    "Version de test : pas encore essayée sur ton matériel, ni dans le vrai Electron. Dis-moi ce qui ne va pas ; le fichier journal.txt aide beaucoup.": "Test version: not tried yet on your hardware, nor in the real Electron. Tell me what goes wrong; the journal.txt file helps a lot.",
 
     // 1.1.3 : désinstallation, remise à zéro, journal
     "Désinstalle « {} » depuis son launcher, ou depuis « Applications installées » dans les paramètres de Windows.": "Uninstall “{}” from its launcher, or from “Installed apps” in Windows settings.",
@@ -2699,7 +2654,6 @@
     "Mettre à la Corbeille": "Move to Recycle Bin",
     "Tes jeux, leurs sauvegardes et tes roues restent sur le PC.": "Your games, their saves and your wheels stay on the PC.",
     "Tout supprimer pour de bon ?": "Delete everything for good?",
-    "Ta bibliothèque et tes réglages ne pourront pas être récupérés. {}": "Your library and settings cannot be recovered. {}",
     "Supprimer tout": "Delete everything",
     "Remise à zéro et désinstallation": "Reset and uninstall",
     "Remettre Omni à zéro": "Reset Omni",
@@ -2711,12 +2665,8 @@
     "Désinstaller en gardant mes données": "Uninstall and keep my data",
     "Retire le programme. Ta bibliothèque, tes réglages et tes connexions restent : tu les retrouves en réinstallant Omni.": "Removes the program. Your library, settings and connections stay: you get them back when you reinstall Omni.",
     "Désinstaller Omni Gaming ?": "Uninstall Omni Gaming?",
-    "Omni se ferme puis le programme est retiré. Tes données sont gardées.": "Omni closes, then the program is removed. Your data is kept.",
     "Désinstaller en supprimant tout": "Uninstall and delete everything",
-    "Retire le programme et tout ce qu'Omni a créé pour lui : bibliothèque, réglages, connexions, outils. {}": "Removes the program and everything Omni created for itself: library, settings, connections, tools. {}",
     "Tout supprimer": "Delete all",
-    "Désinstaller Omni Gaming et ses données ?": "Uninstall Omni Gaming and its data?",
-    "Omni se ferme, ses données sont effacées, puis le programme est retiré. {}": "Omni closes, its data is erased, then the program is removed. {}",
     "Réinstaller Omni": "Reinstall Omni",
     "Choisis ensuite l'installateur d'Omni que tu as téléchargé (OmniGaming-…-installateur.exe).": "Then choose the Omni installer you downloaded (OmniGaming-…-installateur.exe).",
     "Réinstaller en gardant tout ?": "Reinstall and keep everything?",
@@ -2739,10 +2689,6 @@
     "Bouton « Effacer le journal », à côté de « Voir le journal » (cette page, ou la page Système).": "“Clear the log” button, next to the button that opens the log (this page, or the System page).",
 
     // 1.1.3 : nouveautés (suite)
-    "Omni Gaming 1.1.3 (test) : désinstallation, remise à zéro, curseur, roue": "Omni Gaming 1.1.3 (test): uninstalling, reset, cursor, wheel",
-    "Thèmes : ils s'appliquent tout de suite. Au bureau, le bouton « Filtres » est à gauche de « Toutes les plateformes ».": "Themes: they apply right away. On desktop, the “Filters” button is to the left of “All platforms”.",
-    "Désinstaller un jeu : même sans son launcher, Omni ouvre le désinstalleur du jeu ou met son dossier à la Corbeille, après confirmation (Windows).": "Uninstalling a game: even without its launcher, Omni opens the game's uninstaller or moves its folder to the Recycle Bin, after confirmation (Windows).",
-    "Omni lui-même : dans Options > Données, remise à zéro, désinstallation (en gardant ou en supprimant tes données) et réinstallation. Et un bouton « Effacer le journal ».": "Omni itself: in Options > Data, reset, uninstall (keeping or deleting your data) and reinstall. And a button to clear the log.",
 
     // 1.1.3 : téléchargements et DLC
     "Nile n'a pas pu chercher les mises à jour.": "Nile could not check for updates.",
@@ -2804,10 +2750,6 @@
     "Vérifier les fichiers": "Verify files",
 
     // 1.1.3 : nouveautés et aide des téléchargements
-    "Téléchargements : pause et reprise (même après une coupure d'Internet ou une extinction du PC), « Passer en premier », « Télécharger doucement » et une notification à la fin.": "Downloads: pause and resume (even after an Internet cut or a PC shutdown), “Move to top”, “Download gently” and a notification when done.",
-    "Jeux installés par Omni : mises à jour (automatiques si tu veux), « Vérifier les fichiers », DLC à l'installation (Epic, GOG) et choix de la langue (GOG).": "Games installed by Omni: updates (automatic if you like), “Verify files”, DLC at install time (Epic, GOG) and language choice (GOG).",
-    "Fiche d'un jeu (bureau et console) : liste des DLC Steam, Epic et GOG, possédés ou non, même si le jeu n'est pas installé. Les autres launchers ne donnent pas cette liste.": "Game page (desktop and console): Steam, Epic and GOG DLC list, owned or not, even if the game is not installed. Other launchers do not provide this list.",
-    "Omni Gaming 1.1.3 (test) : téléchargements, DLC, désinstallation": "Omni Gaming 1.1.3 (test): downloads, DLC, uninstall",
     "Comment mettre en pause ou reprendre un téléchargement ?": "How do I pause or resume a download?",
     "Page « Téléchargements » : « Mettre en pause », « Reprendre », « Passer en premier ». La liste est gardée si tu fermes Omni ou éteins le PC, et un téléchargement coupé par Internet reprend tout seul.": "“Downloads” page: “Pause”, “Resume”, “Move to top”. The list is kept if you close Omni or shut down the PC, and a download cut off by the Internet resumes by itself.",
     "Comment mettre à jour ou réparer un jeu ?": "How do I update or repair a game?",
@@ -2821,7 +2763,6 @@
     "« {} » est en cours de lancement. Au premier lancement, Proton est préparé : ça peut prendre quelques minutes.": "“{}” is starting. On the first launch Proton is being set up: it can take a few minutes.",
     "Heroic s'ouvre et installe le jeu (la même boutique doit y être connectée).": "Heroic opens and installs the game (the same store must be connected there).",
     "Dossier d'installation : {}": "Install folder: {}",
-    "Le jeu est la version Windows : Omni Gaming le lancera avec Proton ou Wine. Tous les jeux ne marchent pas sous Linux.": "This is the Windows version of the game: Omni Gaming will run it with Proton or Wine. Not every game works on Linux.",
     "Attention : ni « umu-launcher » ni Wine n'ont été trouvés. Le jeu se téléchargera, mais il faudra en installer un pour le lancer.": "Warning: neither “umu-launcher” nor Wine was found. The game will download, but you will need one of them to launch it.",
 
     // 1.1.3 : messages reçus, blocage des outils
@@ -2836,15 +2777,11 @@
     "Sans pop-up ni « Rester ouvert », elle se ferme après 10 minutes hors de l'écran (sauf pendant un appel). Ta connexion est gardée.": "With neither pop-ups nor “Keep open”, it closes after 10 minutes out of sight (except during a call). Your sign-in is kept.",
 
     // 1.1.3 : aide (Linux, messages, outils)
-    "Installer un jeu Epic, GOG ou Amazon sous Linux, ça marche comment ?": "How does installing an Epic, GOG or Amazon game work on Linux?",
-    "Omni télécharge la version Windows du jeu dans « Omni Games » (dossier personnel, ou le disque choisi), puis le lance avec Proton (« umu-launcher ») ou Wine. Il faut en avoir un installé. Chaque jeu a son dossier Proton dans « Omni Games/Prefixes » : il contient souvent tes sauvegardes, il n'est pas supprimé avec le jeu. Tous les jeux ne marchent pas sous Linux.": "Omni downloads the Windows version of the game into “Omni Games” (home folder, or the chosen disk), then runs it with Proton (“umu-launcher”) or Wine. One of them must be installed. Each game has its own Proton folder in “Omni Games/Prefixes”: it often holds your saves, and it isn't deleted with the game. Not every game works on Linux.",
     "Comment être prévenu quand un message arrive ?": "How can I be told when a message arrives?",
     "Comment empêcher un outil (Legendary, gogdl, Nile, Aurelia) de se mettre à jour ?": "How do I stop a tool (Legendary, gogdl, Nile, Aurelia) from updating?",
     "Options > Outils > « Bloquer les mises à jour » sur sa ligne. « Revenir à la version » remet la précédente si une mise à jour pose problème. Pour Electron, coupe « Mettre à jour Electron automatiquement ».": "Options > Tools > “Lock updates” on its line. “Go back to version” restores the previous one if an update causes trouble. For Electron, turn off “Update Electron automatically”.",
 
     // 1.1.3 : nouveautés
-    "Omni Gaming 1.1.3 (test) : téléchargements, Linux, DLC, messages": "Omni Gaming 1.1.3 (test): downloads, Linux, DLC, messages",
-    "Linux : Omni télécharge lui-même les jeux Epic, GOG et Amazon et les lance avec Proton (umu-launcher) ou Wine.": "Linux: Omni downloads Epic, GOG and Amazon games itself and runs them with Proton (umu-launcher) or Wine.",
 
     // 1.1.3 : fiche (suivi, actus, Linux) et données
     "Ce jeu n'a pas de fiche Steam.": "This game has no Steam page.",
@@ -2870,8 +2807,6 @@
     "Options enregistrées.": "Options saved.",
     "Ce qu'Omni fait avec tes données": "What Omni does with your data",
     "Sur ton PC : ta bibliothèque, tes réglages et le journal sont dans Documents › Omni › Mes Données. Les connexions à tes comptes (jetons et cookies) et tes clés d'API sont dans le dossier de l'application. Omni ne les chiffre pas lui-même : c'est ta session Windows ou Linux qui les protège.": "On your PC: your library, settings and log are in Documents › Omni › Mes Données. Your account sign-ins (tokens and cookies) and API keys are in the application folder. Omni doesn't encrypt them itself: your Windows or Linux session protects them.",
-    "Tes mots de passe : Omni ne les voit jamais. La connexion se fait sur la page officielle de chaque launcher. Le journal ne contient ni mot de passe, ni jeton, ni code, et tu peux l'effacer.": "Your passwords: Omni never sees them. You sign in on each launcher's official page. The log contains no password, token or code, and you can clear it.",
-    "Vers Internet : les launchers et boutiques que tu ouvres ou connectes (tes jeux, les téléchargements), la boutique Steam (images, descriptions, actualités, prix de ta liste de souhaits ; ton identifiant Steam si tu importes ta liste), la boutique Epic (jeux offerts), ProtonDB (numéro Steam du jeu, sur sa fiche), l'API Steam avec ta clé (onglet « Amis »), GitHub et npm (mises à jour d'Omni, de ses outils et d'Electron).": "To the Internet: the launchers and stores you open or connect (your games, downloads), the Steam store (images, descriptions, news, prices for your wishlist; your Steam ID if you import your list), the Epic store (free games), ProtonDB (the game's Steam number, on its page), the Steam API with your key (“Friends” tab), GitHub and npm (updates for Omni, its tools and Electron).",
     "Omni n'a pas de serveur à lui : aucune statistique ni aucun suivi ne sont envoyés à son auteur. Les liens Instant Gaming portent son identifiant partenaire (un achat le soutient).": "Omni has no server of its own: no statistics or tracking are sent to its author. Instant Gaming links carry their partner ID (a purchase supports them).",
 
     // 1.1.3 : paliers ProtonDB
@@ -2894,7 +2829,6 @@
     "Jeux ajoutés depuis Steam : {}": "Games added from Steam: {}",
     "En solde sur Steam : {}": "On sale on Steam: {}",
     "Pour toi": "For you",
-    "Notifications, jeux offerts, liste de souhaits et statistiques.": "Notifications, free games, wishlist and statistics.",
     "Pour toi : notifications, jeux offerts, souhaits, statistiques": "For you: notifications, free games, wishlist, statistics",
     "Jeux offerts": "Free games",
     "Rien pour l'instant : les téléchargements finis, les jeux offerts et les soldes s'affichent ici.": "Nothing yet: finished downloads, free games and sales show up here.",
@@ -3072,12 +3006,6 @@
     "Options > Outils > « Versions précédentes » ouvre la page des versions. Télécharge la version d'avant et installe-la par-dessus : tes données sont gardées.": "Options > Tools > “Previous versions” opens the versions page. Download the earlier version and install it over this one: your data is kept.",
 
     // 1.1.3 : fenêtre Nouveautés (texte final)
-    "Téléchargements : pause, reprise (même après une coupure ou une extinction), mises à jour, « Vérifier les fichiers », DLC et langue. Sur la fiche d'un jeu : liste des DLC, « Mon suivi », ta jaquette et les actualités du jeu.": "Downloads: pause, resume (even after a connection drop or a shutdown), updates, “Verify files”, DLC and language. On a game page: DLC list, “My progress”, your own cover and the game news.",
-    "« Pour toi » (cloche à côté du +) : notifications, jeux offerts, liste de souhaits, statistiques, captures et amis Steam. Aussi : import Heroic et GOG Galaxy, export, « Ajouter à Steam », partage des réglages par un dossier.": "“For you” (bell next to the +): notifications, free games, wishlist, statistics, screenshots and Steam friends. Also: Heroic and GOG Galaxy import, export, “Add to Steam”, settings sharing through a folder.",
-    "Désinstaller un jeu même sans son launcher (Windows). Omni : remise à zéro, désinstallation, réinstallation et anciens dossiers (Options > Données). Recherche des jeux automatique ou manuelle, launcher par launcher.": "Uninstall a game even without its launcher (Windows). Omni: reset, uninstall, reinstall and old folders (Options > Data). Automatic or manual game search, launcher by launcher.",
-    "Linux : Omni télécharge lui-même les jeux Epic, GOG et Amazon et les lance avec Proton (umu-launcher) ou Wine. Jeux Epic : « Via Epic Games Launcher » est proposé ; avec Heroic, Omni copie le nom du jeu à coller.": "Linux: Omni downloads Epic, GOG and Amazon games itself and launches them with Proton (umu-launcher) or Wine. Epic games: “With Epic Games Launcher” is offered; with Heroic, Omni copies the game name to paste.",
-    "Thèmes appliqués tout de suite ; « Filtres » à gauche de « Toutes les plateformes ». Roue : gagnant sous la roue, image à tes couleurs, « Importer » en console. Console : curseur à la manette aussi dans Boutique et Social.": "Themes applied right away; “Filters” to the left of “All platforms”. Wheel: winner under the wheel, image in your colors, “Import” in console mode. Console: controller cursor also in Store and Social.",
-    "Aussi : boutons de manette et raccourcis au choix (Options > Accessibilité), « Choix rapide » dans « À quoi jouer ? », « Versions précédentes » (Options > Outils), « Effacer le journal » et un pop-up quand un message arrive.": "Also: your choice of controller buttons and shortcuts (Options > Accessibility), “Quick pick” in “What to play?”, “Previous versions” (Options > Tools), “Clear the log” and a pop-up when a message arrives.",
 
     // 1.1.4 : booster, liste et clavier à la manette
     "Booster (paquet de 10 cartes)": "Booster (10-card pack)",
@@ -3094,8 +3022,6 @@
     "La dernière carte…": "The last card…",
     "Jeu de ta bibliothèque": "Game from your library",
     "Choix de la roue": "Wheel choice",
-    "LÉGENDAIRE · COLLECTOR": "LEGENDARY · COLLECTOR",
-    "Liste des choix": "Choice list",
     "Importer la sélection": "Import selection",
     "Tout cocher": "Check all",
     "Majuscule": "Shift",
@@ -3125,10 +3051,6 @@
     "Veux-tu te reconnecter à {name} maintenant ? Sa page de connexion s'ouvre dans une fenêtre à part.": "Do you want to sign in to {name} again now? Its sign-in page opens in a separate window.",
     "Oui": "Yes",
     "Pour itch.io, colle ta clé dans « Connexion ».": "For itch.io, paste your key in “Connection”.",
-    "Steam a envoyé un code par e-mail : ce QR code n'en demande normalement pas. Si la connexion n'avance pas, utilise « Se connecter avec la fenêtre d'Aurelia ».": "Steam sent a code by email: this QR code normally does not ask for one. If the sign-in does not progress, use “Sign in with the Aurelia window”.",
-    "Steam demande le code de Steam Guard : ce QR code n'en demande normalement pas. Si la connexion n'avance pas, utilise « Se connecter avec la fenêtre d'Aurelia ».": "Steam asks for the Steam Guard code: this QR code normally does not ask for one. If the sign-in does not progress, use “Sign in with the Aurelia window”.",
-    "Je n'ai pas pu dessiner le QR code. Utilise « Se connecter avec la fenêtre d'Aurelia ».": "I could not draw the QR code. Use “Sign in with the Aurelia window”.",
-    "Se connecter avec la fenêtre d'Aurelia": "Sign in with the Aurelia window",
     "Ou avec un QR code": "Or with a QR code",
 
     // 1.1.4 — sons Orbite
@@ -3168,12 +3090,6 @@
     "Retire le programme et tout ce qu'Omni a créé. Tu choisis ce que tu gardes : c'est d'abord copié dans « Omni Gaming données ». Tes jeux installés ne sont pas touchés.": "Removes the program and everything Omni created. You choose what to keep: it is first copied to an Omni Gaming data folder. Your installed games are not touched.",
 
     // 1.1.4 : nouveautés
-    "Omni Gaming 1.1.4 (test) : booster, « Pour toi », tout supprimer": "Omni Gaming 1.1.4 (test): card booster, “For you”, delete all",
-    "Roue des choix : nouveau « Booster », un paquet de 10 cartes qu'on déchire. Les cartes se retournent une à une et la dernière, « collector », désigne le gagnant. Mêmes chances que sur la roue, avec les sons du paquet et des cartes.": "Choice wheel: new “Booster”, a pack of 10 cards that you tear open. The cards flip one by one and the last one, the “collector”, picks the winner. Same odds as on the wheel, with the sounds of the pack and the cards.",
-    "« Pour toi » est dans le menu : jeux offerts Epic et GOG avec leur image et une petite fenêtre quand il y en a de nouveaux (Epic les change à 17 h), liste de souhaits avec images et tri (Réduction, Prix, Nom). La Boutique a un bouton « Jeux offerts ».": "“For you” is in the menu: free Epic and GOG games with their picture and a small window when there are new ones (Epic changes them at 5 pm Paris time), wishlist with pictures and sorting (Discount, Price, Name). The Store has a “Free games” button.",
-    "Installations : « Installer via Omni » pour Steam, désinstallation par Omni de ce qu'il a installé, DLC à choisir, et les jeux désinstallés ailleurs ne restent plus « installés ».": "Installing: “Install with Omni” for Steam, uninstalling by Omni of what it installed, DLC to choose, and games uninstalled elsewhere no longer stay “installed”.",
-    "« Tout supprimer » fonctionne : tu coches ce que tu gardes (copié et vérifié dans « Omni Gaming données » sur le Bureau), puis Omni se désinstalle complètement. Tes jeux installés ne sont pas touchés.": "“Delete all” works: you tick what you keep (copied and checked into an Omni Gaming data folder on the Desktop), then Omni uninstalls itself completely. Your installed games are not touched.",
-    "Bureau : plus de bouton « Filtres » (tout sur une ligne), image du jeu sur les raccourcis, suivi en un clic en Panorama. Mode console : sons « Orbite » avec les thèmes Xbox et navigation des Options corrigée.": "Desktop: no more “Filters” button (everything on one line), game picture on the shortcuts, one-click follow-up in Panorama. Console mode: “Orbite” sounds with the Xbox themes and fixed Options navigation.",
 
     // 1.1.5 : connexion Steam, GOG, boutique
     "Le code Steam Guard se compose de 5 lettres ou chiffres.": "A Steam Guard code is made of 5 letters or digits.",
@@ -3191,27 +3107,19 @@
     "Je n'ai pas pu dessiner le QR code. Utilise les cases identifiant et mot de passe.": "The QR code could not be drawn. Use the account name and password boxes.",
     "Mot de passe": "Password",
     "Se connecter": "Sign in",
-    "Steam a envoyé un code par e-mail : tape-le ici.": "Steam sent a code by email: type it here.",
     "Tape le code affiché par l'application Steam de ton téléphone (Steam Guard).": "Type the code shown in the Steam app on your phone (Steam Guard).",
     "Code refusé.": "Code rejected.",
     "Valider le code": "Confirm the code",
-    "Si l'application Steam de ton téléphone demande une confirmation, approuve-la.": "If the Steam app on your phone asks for confirmation, approve it.",
-    "Pas encore connecté pour les téléchargements. Pour installer un jeu Steam sans ouvrir Steam, Omni Gaming utilise Aurelia, un programme libre{}. Tape tes identifiants Steam ci-dessous : Omni les donne à Aurelia puis les oublie, le mot de passe n'est ni enregistré ni noté dans le journal.": "Not signed in for downloads yet. To install a Steam game without opening Steam, Omni Gaming uses Aurelia, a free program{}. Type your Steam sign-in details below: Omni hands them to Aurelia and then forgets them; the password is neither saved nor written to the log.",
     "Ou dans la fenêtre d'Aurelia": "Or in the Aurelia window",
     "Autre page": "Other page",
     "Tes mots de passe : la connexion aux launchers se fait sur leur page officielle, Omni ne les voit pas. Une exception : les cases Steam « téléchargements » de la page Connexion, où le mot de passe est donné à Aurelia puis oublié (le QR code reste possible). Le journal ne contient ni mot de passe, ni jeton, ni code, et tu peux l'effacer.": "Your passwords: launchers are signed in on their official pages, so Omni does not see them. One exception: the Steam “downloads” boxes on the Sign-in page, where the password is handed to Aurelia and then forgotten (the QR code is still available). The log holds no password, token or code, and you can clear it.",
 
     // 1.1.5 : nouveautés
-    "Omni Gaming 1.1.5 (test) : connexion Steam, DLC GOG, roue": "Omni Gaming 1.1.5 (test): Steam sign-in, GOG DLCs, wheel",
-    "GOG : les DLC ne sont plus pris pour des jeux (ils sont retirés à la prochaine synchronisation), et un jeu installé retrouve son programme : fini « Lancement non configuré ».": "GOG: DLCs are no longer treated as games (they are removed at the next sync), and an installed game gets its program back: no more “Launch not set up”.",
-    "Roue des choix : l'image à partager reprend ton style (roue, cartes, booster), tu choisis les cartes aux flèches ou à la croix, et en mode console la liste reste affichée sur le côté.": "Choice wheel: the share image follows your style (wheel, cards, booster), you pick cards with the arrows or the d-pad, and in console mode the list stays on the side.",
-    "Mode console : L1 / R1 passent d'une page à l'autre de la Boutique et du Social.": "Console mode: L1 / R1 move from one page to the next in the Store and Social.",
 
     // 1.1.5 : nom de compte
     "Nom de compte Steam (pas l'e-mail)": "Steam account name (not your email)",
 
     // 1.1.5 : connexion en deux étapes
-    "Steam : dans « Connexion », tape ton nom de compte et ton mot de passe, puis le code Steam Guard quand il arrive. Le mot de passe est donné à Aurelia puis oublié : ni enregistré, ni noté. Le QR code et l'installation d'Aurelia (erreur « EPERM ») sont réparés.": "Steam: in “Sign-in”, type your account name and password, then the Steam Guard code when it arrives. The password is handed to Aurelia and then forgotten: not saved, not logged. The QR code and the Aurelia install (“EPERM” error) are fixed.",
     "Un code a déjà été envoyé à Steam : patiente, ou annule et recommence.": "A code has already been sent to Steam: wait, or cancel and start over.",
     "La connexion est terminée : recommence avec « Se connecter ».": "The sign-in attempt is over: start again with “Sign in”.",
     "Windows bloque le fichier de l'outil (souvent l'antivirus, ou un programme resté ouvert). Redémarre l'ordinateur, puis réessaie.": "Windows is blocking the tool's file (often the antivirus, or a program still open). Restart the computer, then try again.",
@@ -3223,7 +3131,6 @@
 
     // 1.1.5 : aucun identifiant affiché
     "Connecté à itch.io.": "Signed in to itch.io.",
-    "Connecté pour les téléchargements. Le bouton « Installer » d'un jeu Steam télécharge maintenant le jeu dans Omni Gaming.": "Signed in for downloads. The “Install” button of a Steam game now downloads the game in Omni Gaming.",
 
     // 1.1.6 : jeux Steam lus par Aurelia
     "Jeux possédés : Aurelia n'a pas donné la liste cette fois (détails dans journal.txt).": "Owned games: Aurelia did not return the list this time (details in journal.txt).",
@@ -3239,22 +3146,11 @@
     "Part égale": "Equal share",
 
     // 1.1.6 : nouveautés
-    "Omni Gaming 1.1.6 (test) : une connexion Steam, roue en console": "Omni Gaming 1.1.6 (test): one Steam sign-in, wheel in console",
-    "Steam (Windows) : la connexion des téléchargements suffit maintenant pour voir aussi tes jeux. Tu n'as plus besoin de te connecter deux fois (sauf pour la Steam Famille et les succès).": "Steam (Windows): the download sign-in is now enough to see your games too. No need to sign in twice anymore (except for Steam Family and achievements).",
-    "Roue des choix en mode console : dans la liste, A modifie le choix, X le supprime, Y règle son poids, et B ou gauche te ramène à la roue. La liste est aussi plus grande.": "Choice wheel in console mode: in the list, A edits the choice, X deletes it, Y sets its weight, and B or left takes you back to the wheel. The list is also bigger.",
-    "Clavier à l'écran réparé : il passe devant les petites fenêtres de la roue (nom d'une roue, par exemple), et tu peux aussi taper avec ton vrai clavier.": "On-screen keyboard fixed: it now shows in front of the wheel’s small windows (naming a wheel, for example), and you can also type with your real keyboard.",
-    "Windows : le logo d'Electron ne s'affiche plus dans la barre des tâches, c'est celui d'Omni.": "Windows: the Electron logo no longer shows in the taskbar, the Omni one does.",
 
     // 1.1.7 : page Social
     "Toujours activé avec le pop-up des messages": "Always on while message pop-ups are enabled",
 
     // 1.1.7 : pop-up des nouveautés
-    "Omni Gaming 1.1.9 (test) : paramètres rangés et logo": "Omni Gaming 1.1.9 (test): tidier settings and logo",
-    "Paramètres du mode bureau rangés : un menu à gauche dans Options, une seule colonne, chaque réglage classé par sujet.": "Desktop mode settings tidied up: a menu on the left in Options, a single column, each setting filed by topic.",
-    "Nouvelles rubriques « Mes jeux », « Comptes et boutiques », « Manette et clavier », « Sauvegardes et données » et « Mises à jour et PC ».": "New sections: “My games”, “Accounts and shops”, “Controller and keyboard”, “Saves and data” and “Updates and PC”.",
-    "Moins de texte à l'écran : une phrase par réglage, le reste derrière « En savoir plus ». Le mode console ne change pas.": "Less text on screen: one sentence per setting, the rest behind “Learn more”. Console mode is unchanged.",
-    "Windows : au démarrage, le .exe retire les vieux raccourcis des versions de test (souvent nommés « Electron ») qui cachaient le logo d'Omni.": "Windows: at startup, the .exe removes old shortcuts left by test versions (often named “Electron”) that hid the Omni logo.",
-    "Si l'icône de la barre des tâches reste blanche, redémarre le PC. Un vieux raccourci épinglé est réparé tout seul.": "If the taskbar icon stays blank, restart the PC. An old pinned shortcut is repaired automatically.",
 
     // 1.1.8
     "Cette image se choisit à la souris.": "Pick this picture with the mouse.",
@@ -3277,7 +3173,6 @@
     "Les descriptions, genres et images se complètent ensuite automatiquement (Options > Mes jeux).": "Descriptions, genres and images are then completed automatically (Options > My games).",
     "Ctrl + F cherche un jeu et Ctrl + R redémarre Omni. Options > Manette et clavier permet d'en choisir d'autres et d'en ajouter.": "Ctrl + F searches for a game and Ctrl + R restarts Omni. Options > Controller and keyboard lets you choose other ones and add more.",
     "Omni synchronise tout seul (heures de jeu, succès). Pour l'arrêter : Options > Mes jeux > « Synchroniser après chaque partie ».": "Omni syncs on its own (play time, achievements). To stop it: Options > My games > “Sync after each session”.",
-    "Sous Windows, selon le jeu, Omni le télécharge lui-même (tu choisis le disque) ou passe par son launcher ou par Heroic. Quand plusieurs façons sont possibles, une fenêtre te laisse choisir : « Directement dans Omni », « Via Heroic », « Via Steam », « Via Epic Games Launcher » ou « Via Aurelia ». Avec Heroic, Omni l'ouvre et copie le nom du jeu : colle-le dans sa recherche (Ctrl + V), ouvre le jeu et clique sur « Installer ». Quand le launcher s'ouvre, une petite fenêtre rappelle d'abord la place disponible (Options > Mises à jour et PC > « Rappeler l'espace disponible avant d'installer un jeu »). Sous Linux, Omni peut aussi télécharger les jeux Epic, GOG et Amazon (voir la question sur Linux). Une fois le jeu installé, Omni le remarque tout seul, sans synchroniser.": "On Windows, depending on the game, Omni downloads it itself (you choose the disk) or goes through its launcher or through Heroic. When several ways are possible, a window lets you choose: “Directly in Omni”, “Via Heroic”, “Via Steam”, “With Epic Games Launcher” or “Via Aurelia”. With Heroic, Omni opens it and copies the game name: paste it in its search (Ctrl + V), open the game and click “Install”. When the launcher opens, a small window first reminds you of the free space (Options > Updates and PC > “Remind me of the available space before installing a game”). On Linux, Omni can also download Epic, GOG and Amazon games (see the question about Linux). Once the game is installed, Omni notices it by itself, without syncing.",
     "Options > Sauvegardes et données > Sauvegardes de jeux : Omni copie les sauvegardes de tes jeux (base publique Ludusavi / PCGamingWiki) dans Documents > Omni > Sauvegarde jeux, avec les 5 dernières versions (nom du dossier : date puis heure). « Restaurer » remet chaque fichier à l'endroit exact où le jeu l'attend sur ce PC ; ce qui existait juste avant est mis de côté, et « Annuler la dernière restauration » le remet.": "Options > Saves and data > Game saves: Omni copies your games' saves (public Ludusavi / PCGamingWiki database) into Documents > Omni > Sauvegarde jeux, keeping the last 5 versions (folder name: date then time). “Restore” puts each file back exactly where the game expects it on this PC; what existed just before is set aside, and “Undo last restore” puts it back.",
     "Options > Manette et clavier > « Boutons de la manette » : deux boutons s'échangent.": "Options > Controller and keyboard > “Controller buttons”: two buttons are swapped.",
     "Options > Mises à jour et PC > « Versions précédentes » ouvre la page des versions. Télécharge la version d'avant et installe-la par-dessus : tes données sont gardées.": "Options > Updates and PC > “Previous versions” opens the versions page. Download the earlier version and install it over this one: your data is kept.",
@@ -3310,18 +3205,16 @@
     // 1.1.10 : page impossible à ouvrir
     "Cette page n'a pas pu s'ouvrir.": "This page could not be opened.",
     "Vérifie ta connexion Internet, puis réessaie.": "Check your Internet connection, then try again.",
+    "Nouvel essai…": "Trying again…",
+    "Le serveur ne répond pas ({} s).": "The server isn't responding ({} s).",
+    "Le disque est plein : Omni n'a pas pu enregistrer. Libère un peu de place, puis recommence.": "The disk is full: Omni couldn't save. Free up some space, then try again.",
+    "Ce dossier est protégé : Omni n'a pas le droit d'y écrire.": "This folder is protected: Omni isn't allowed to write to it.",
+    "Un fichier est utilisé par un autre programme. Réessaie dans un instant.": "A file is being used by another program. Try again in a moment.",
+    "Un fichier ou un dossier est introuvable : il a peut-être été déplacé ou supprimé.": "A file or folder can't be found: it may have been moved or deleted.",
 
     // 1.1.10 : nouveautés
 
     // 1.2.0
-    "Omni Gaming 1.2 : installations, Roue des choix, « Pour toi »": "Omni Gaming 1.2: installs, Wheel of choices, \"For you\"",
-    "Windows : installe tes jeux Epic, GOG, Amazon et Steam depuis Omni, sur le disque de ton choix. La page « Téléchargements » permet de mettre en pause, reprendre et changer l'ordre.": "Windows: install your Epic, GOG, Amazon and Steam games from Omni, on the drive you choose. The \"Downloads\" page lets you pause, resume and reorder.",
-    "Steam : pour les téléchargements, connecte-toi avec le QR code, ou tape ton mot de passe dans Omni : il est donné à l'outil Aurelia puis oublié.": "Steam: for downloads, sign in with the QR code, or type your password in Omni: it is handed to the Aurelia tool and then forgotten.",
-    "La « Roue des choix » est intégrée, au bureau comme à la manette, avec un booster : un paquet de 10 cartes à déchirer, la dernière désigne le jeu.": "The \"Wheel of choices\" is built in, on desktop and with a controller, with a booster: a pack of 10 cards to tear open, the last one picks the game.",
-    "Nouvelle page « Pour toi » : notifications, jeux offerts, liste de souhaits Steam, statistiques, captures et amis. La fiche d'un jeu montre aussi ses DLC et son suivi.": "New \"For you\" page: notifications, free games, Steam wishlist, statistics, captures and friends. A game's page also shows its DLC and your progress.",
-    "Mode console : curseur à la manette, sons façon PS5 ou Xbox, écran de veille et boutons échangeables. Au bureau, les Options sont rangées par rubriques à gauche.": "Console mode: controller cursor, PS5 or Xbox style sounds, screensaver and swappable buttons. On desktop, Options are sorted into sections on the left.",
-    "Sécurité : une sauvegarde importée ne change plus le programme d'un jeu sans ton accord, les fenêtres de connexion affichent le nom du site et F12 ne fait plus rien.": "Security: an imported backup no longer changes a game's program without your agreement, sign-in windows show the site name and F12 does nothing.",
-    "Linux : Omni peut installer directement les jeux Epic, GOG et Amazon, lancés avec Proton ou Wine. Pas encore essayé avec un vrai compte sur un vrai PC.": "Linux: Omni can install Epic, GOG and Amazon games directly, launched with Proton or Wine. Not yet tried with a real account on a real PC.",
     "Relie Steam, Epic, GOG, EA, Ubisoft… pour retrouver tous tes jeux ici. La connexion se fait sur la page officielle ; seule exception, les téléchargements Steam.": "Link Steam, Epic, GOG, EA, Ubisoft… to find all your games here. Sign-in happens on the official page; the only exception is Steam downloads.",
     "Relie tes plateformes pour retrouver tous tes jeux. La connexion se fait sur la page officielle de chaque plateforme. Une exception : les téléchargements Steam, expliqués à l'étape « À savoir ».": "Link your platforms to find all your games. Sign-in happens on each platform's official page. One exception: Steam downloads, explained in the \"Good to know\" step.",
     "Les launchers officiels restent utiles : Omni Gaming les réunit au même endroit. Sous Windows, il peut aussi installer lui-même les jeux Steam, Epic, GOG et Amazon.": "The official launchers are still useful: Omni Gaming brings them together in one place. On Windows it can also install Steam, Epic, GOG and Amazon games itself.",
@@ -3406,16 +3299,8 @@
     "Jeux Windows sous Linux : versions de Proton": "Windows games on Linux: Proton versions",
 
     // 1.2.2 : nouveautés
-    "Linux : jeux Steam, Proton, EA et Ubisoft (version de test)": "Linux: Steam games, Proton, EA and Ubisoft (test version)",
-    "Linux : installe tes jeux Steam depuis Omni, comme sous Windows : connexion par QR code ou mot de passe, choix du disque, « Via Omni » ou « Via Steam ».": "Linux: install your Steam games from Omni, just like on Windows: sign in with a QR code or your password, choose the disk, “With Omni” or “With Steam”.",
-    "Linux : quand un jeu Steam ou GOG existe en version Linux, c'est elle qu'Omni installe.": "Linux: when a Steam or GOG game has a Linux version, that is the one Omni installs.",
-    "Linux : choisis le Proton de tes jeux, à l'installation ou depuis leur fiche. Omni trouve ceux déjà installés et télécharge GE-Proton, Proton-CachyOS ou UMU-Proton.": "Linux: choose the Proton for your games, at install time or from their page. Omni finds the ones already installed and downloads GE-Proton, Proton-CachyOS or UMU-Proton.",
-    "Linux : EA app, Ubisoft Connect, Battle.net et Rockstar posés dans Faugus ou Lutris sont reconnus, avec leurs jeux. « Installer » ouvre le bon programme.": "Linux: EA app, Ubisoft Connect, Battle.net and Rockstar installed in Faugus or Lutris are recognised, with their games. “Install” opens the right program.",
-    "Linux : si ton système n'a pas « umu-launcher », Omni télécharge le sien depuis la page officielle du projet, avec vérification.": "Linux: if your system does not have “umu-launcher”, Omni downloads its own from the project's official page, with verification.",
 
     // 1.2.3 : retours GLF-OS
-    "Linux : sur GLF-OS et NixOS, Omni trouve enfin ta bibliothèque Steam. « Installer » fonctionne, et les jeux GOG, Epic et Amazon vont dans ton dossier personnel.": "Linux: on GLF-OS and NixOS, Omni now finds your Steam library. “Install” works, and GOG, Epic and Amazon games go to your home folder.",
-    "Linux : le téléchargement d'UMU-Proton refonctionne. Page « Connexion » : les boutons ne recouvrent plus le nom de la plateforme.": "Linux: the UMU-Proton download works again. “Connections” page: the buttons no longer cover the platform name.",
     "Patiente : je lis encore tes disques.": "Please wait: I am still reading your drives.",
     "Installation impossible : aucune bibliothèque Steam trouvée sur tes disques.": "Cannot install: no Steam library found on your drives.",
     "Installation impossible : aucun disque n'a assez de place.": "Cannot install: no drive has enough space.",
@@ -3424,13 +3309,8 @@
     "« {} » est installé. Steam est ouvert : ferme-le complètement, puis lance le jeu pour qu'il le voie.": "“{}” is installed. Steam is open: close it completely, then launch the game so that Steam sees it.",
 
     // 1.2.4 : nouveautés
-    "Linux : un jeu lancé depuis Omni est maintenant confié à ton bureau, hors de l'AppImage, comme un clic dans le menu. Omni reconnaît mieux qu'il tourne et te dit s'il faut rouvrir Steam.": "Linux: a game launched from Omni is now handed to your desktop, outside the AppImage, like a click in the menu. Omni detects better that it is running and tells you if Steam needs reopening.",
-    "Linux : sur GLF-OS et NixOS, Omni trouve ta bibliothèque Steam, le téléchargement d'UMU-Proton refonctionne et les boutons de la page « Connexion » ne recouvrent plus les noms.": "Linux: on GLF-OS and NixOS, Omni finds your Steam library, the UMU-Proton download works again and the buttons on the “Connections” page no longer cover the names.",
 
     // 1.2.5 : Steam caché
-    "Quand tu cliques sur « Jouer » pour un jeu Steam, sa fenêtre ne s'affiche plus : Steam reste discret près de l'horloge. Il tourne quand même, le jeu en a besoin.": "When you click “Play” on a Steam game, its window no longer shows up: Steam stays discreetly next to the clock. It still runs, the game needs it.",
-    "Linux : un jeu lancé depuis Omni part hors de l'AppImage. Omni reconnaît mieux qu'il tourne, « Fermer le jeu » marche avec Proton, et il te dit s'il faut rouvrir Steam.": "Linux: a game launched from Omni starts outside the AppImage. Omni detects better that it is running, “Close the game” works with Proton, and it tells you if Steam needs reopening.",
-    "Linux : installe tes jeux Steam depuis Omni, comme sous Windows (QR code ou mot de passe, choix du disque). La version Linux est prise quand elle existe.": "Linux: install your Steam games from Omni, as on Windows (QR code or password, choice of drive). The Linux version is picked when it exists.",
 
     // 1.2.6 : launchers manquants et Steam caché
     "Pour tes jeux Steam.": "For your Steam games.",
@@ -3469,12 +3349,6 @@
     "Voici les launchers déjà sur ton PC. S'il t'en manque un, tu peux l'installer ici. Rien ne s'installe sans ton clic.": "Here are the launchers already on your PC. If one is missing, you can install it here. Nothing is installed without your click.",
 
     // 1.2.6 : nouveautés
-    "Launchers manquants, Steam caché et Linux (version de test)": "Missing launchers, hidden Steam and Linux (test version)",
-    "Nouveau : « Tes launchers » (écran de bienvenue et Options → Launchers). Omni regarde ton système et les launchers déjà là, et installe ceux qui manquent quand tu cliques.": "New: “Your launchers” (welcome screen and Options → Launchers). Omni looks at your system and the launchers already there, and installs the missing ones when you click.",
-    "Sous Windows, l'installation passe par « winget », l'outil de Windows. Sous Linux, par Flatpak : Steam, Heroic, Lutris et Faugus Launcher.": "On Windows, installation goes through “winget”, the Windows tool. On Linux, through Flatpak: Steam, Heroic, Lutris and Faugus Launcher.",
-    "Nouveau réglage « Ouvrir Steam caché quand Omni Gaming démarre » : Steam tourne sans sa fenêtre, prêt pour tes jeux. Il est désactivé au départ.": "New setting “Open Steam hidden when Omni Gaming starts”: Steam runs without its window, ready for your games. It is off at first.",
-    "Linux : un jeu lancé depuis Omni part hors de l'AppImage, « Fermer le jeu » marche avec Proton, et sur GLF-OS et NixOS Omni trouve ta bibliothèque Steam.": "Linux: a game started from Omni runs outside the AppImage, “Close the game” works with Proton, and on GLF-OS and NixOS Omni finds your Steam library.",
-    "Linux : installe tes jeux Steam depuis Omni (version Linux quand elle existe) et choisis leur Proton, avec GE-Proton, Proton-CachyOS ou UMU-Proton.": "Linux: install your Steam games from Omni (Linux version when there is one) and choose their Proton, with GE-Proton, Proton-CachyOS or UMU-Proton.",
 
     // 1.2.7 : launchers nécessaires
     "Important : pour lancer un jeu, il faut souvent son launcher.": "Important: to start a game, you often need its launcher.",
@@ -3483,31 +3357,17 @@
     "Un jeu installé avec Heroic, Faugus ou Lutris a besoin de ce programme.": "A game installed with Heroic, Faugus or Lutris needs that program.",
     "Steam, EA, Ubisoft, Battle.net, Rockstar et Xbox : le launcher doit être installé, sinon le jeu ne démarre pas.": "Steam, EA, Ubisoft, Battle.net, Rockstar and Xbox: the launcher must be installed, otherwise the game will not start.",
     "Epic, GOG et Amazon : pas besoin de leur launcher pour un jeu téléchargé avec Omni (sauf les jeux qui demandent celui de leur éditeur).": "Epic, GOG and Amazon: no need for their launcher for a game downloaded with Omni (except games that require their publisher's launcher).",
-    "Les launchers nécessaires, c'est écrit (version de test)": "Required launchers, now spelled out (test version)",
-    "Important : pour lancer un jeu Steam, EA, Ubisoft, Battle.net, Rockstar ou Xbox, son launcher doit être installé. Les jeux Epic, GOG et Amazon téléchargés avec Omni s'en passent.": "Important: to start a Steam, EA, Ubisoft, Battle.net, Rockstar or Xbox game, its launcher must be installed. Epic, GOG and Amazon games downloaded with Omni do without it.",
-    "Nouveau : « Tes launchers » (écran de bienvenue et Options → Launchers). Omni installe ceux qui manquent quand tu cliques, avec « winget » sous Windows et Flatpak sous Linux.": "New: “Your launchers” (welcome screen and Options → Launchers). Omni installs the missing ones when you click, with “winget” on Windows and Flatpak on Linux.",
 
     // 1.2.8 : lancement et installation
     "Steam est ouvert et doit être fermé pour ce jeu : quitte Steam (icône près de l'horloge), puis relance l'installation.": "Steam is open and must be closed for this game: quit Steam (icon near the clock), then start the installation again.",
     "Le lancement a échoué (détails dans journal.txt).": "The game could not start (details in journal.txt).",
 
     // 1.2.8 : nouveautés
-    "Linux : nouveau lancement des jeux Epic, GOG et Amazon (version de test)": "Linux: Epic, GOG and Amazon games now start differently (test version)",
-    "Linux : les jeux Epic, GOG et Amazon téléchargés avec Omni partent maintenant hors de l'AppImage, comme Steam. C'est sans doute ce qui les empêchait de démarrer sous GLF-OS.": "Linux: Epic, GOG and Amazon games downloaded with Omni now start outside the AppImage, like Steam. This is probably what kept them from starting on GLF-OS.",
-    "Linux : le premier lancement peut prendre plusieurs minutes, le temps que Proton se prépare. Si le jeu ne démarre pas, attends deux minutes puis envoie journal.txt : les erreurs de Proton y sont, sans jeton ni nom de compte.": "Linux: the first start can take several minutes while Proton gets ready. If the game does not start, wait two minutes, then send journal.txt: Proton's errors are in it, without any token or account name.",
-    "Linux : quand un jeu Steam était refusé parce que Steam était ouvert, Omni télécharge maintenant sa version Linux. Sinon, il te dit de quitter Steam.": "Linux: when a Steam game was refused because Steam was open, Omni now downloads its Linux version. Otherwise, it tells you to quit Steam.",
-    "Steam discret : « Jouer » ne montre plus sa fenêtre, et un réglage permet de l'ouvrir caché quand Omni Gaming démarre (désactivé au départ).": "A discreet Steam: “Play” no longer shows its window, and a setting can open it hidden when Omni Gaming starts (off at first).",
-    "Linux : installe tes jeux Steam depuis Omni, choisis leur Proton, et retrouve EA app, Ubisoft Connect, Battle.net et Rockstar posés dans Faugus ou Lutris.": "Linux: install your Steam games from Omni, choose their Proton, and find EA app, Ubisoft Connect, Battle.net and Rockstar installed in Faugus or Lutris.",
 
     // 1.2.9 : lancement sous Linux
     "« {} » n'a pas été installé par Omni Gaming, et ni Heroic, ni Lutris, ni Faugus ne le connaissent pour l'instant. S'il est en cours de téléchargement, attends la fin ; sinon lance-le depuis le programme qui l'a installé.": "“{}” was not installed by Omni Gaming, and neither Heroic, Lutris nor Faugus knows it for now. If it is still downloading, wait for it to finish; otherwise start it from the program that installed it.",
 
     // 1.2.9 : nouveautés
-    "Linux : lancement des jeux Epic, GOG et Amazon revu (version de test)": "Linux: starting Epic, GOG and Amazon games reworked (test version)",
-    "Linux : les jeux Epic, GOG et Amazon doivent maintenant partir hors de l'AppImage, même quand « umu-run » a été téléchargé par Omni. Il passe alors par « steam-run », l'outil de Steam.": "Linux: Epic, GOG and Amazon games should now start outside the AppImage, even when “umu-run” was downloaded by Omni. It then goes through “steam-run”, Steam's own tool.",
-    "Linux : si un jeu ne démarre pas, clique une seule fois sur « Jouer », attends 3 minutes, puis envoie journal.txt. Les erreurs y sont recopiées dans tous les cas, sans jeton ni nom de compte.": "Linux: if a game does not start, click “Play” only once, wait 3 minutes, then send journal.txt. The errors are copied into it in every case, without any token or account name.",
-    "Linux : un jeu installé avec Heroic, Lutris ou Faugus se lance par lui. Omni n'ouvre plus de lien prévu pour Windows (la fenêtre « Sélectionnez une application »).": "Linux: a game installed with Heroic, Lutris or Faugus is started by it. Omni no longer opens a link made for Windows (the “Select an application” window).",
-    "Amazon : quand le dossier d'un jeu a disparu, Omni efface sa vieille trace et le télécharge vraiment, au lieu de l'annoncer déjà à jour.": "Amazon: when a game's folder has disappeared, Omni erases its old record and really downloads it, instead of announcing it is already up to date.",
 
     // 1.2.10 : Flatpak
     "404 : aucune version publiée": "404: no published version",
@@ -3520,15 +3380,8 @@
     "La désinstallation n'a pas pu être lancée. Désinstalle Omni depuis le magasin d'applications de ton système.": "The uninstall could not be started. Uninstall Omni from your system's app store.",
 
     // 1.2.10 : nouveautés
-    "Linux : version Flatpak et jeux plus fiables (version de test)": "Linux: Flatpak version and more reliable games (test version)",
-    "Linux : Omni existe aussi en Flatpak, en plus de l'AppImage. Il voit tes disques, lance Steam et tes jeux sur ton PC, et se met à jour tout seul. Il reprend la bibliothèque de l'AppImage, et en principe tes connexions.": "Linux: Omni now also exists as a Flatpak, alongside the AppImage. It sees your drives, starts Steam and your games on your PC, and updates itself. It takes over the AppImage's library and, in principle, your sign-ins.",
-    "Linux : la nouvelle AppImage n'a plus besoin de « FUSE 2 », absent de CachyOS et des Fedora récentes. Elle doit s'ouvrir sans rien installer.": "Linux: the new AppImage no longer needs “FUSE 2”, which CachyOS and recent Fedora versions lack. It should open without installing anything.",
-    "Linux : les jeux GOG démarrent dans le dossier prévu par GOG, comme sous Windows. Certains jeux en ont besoin pour s'ouvrir.": "Linux: GOG games start in the folder GOG asks for, as on Windows. Some games need it to open.",
-    "Linux : sur Bazzite et CachyOS, les jeux Epic, GOG et Amazon n'ont plus besoin de « steam-run » quand « umu-run » vient d'Omni.": "Linux: on Bazzite and CachyOS, Epic, GOG and Amazon games no longer need “steam-run” when “umu-run” comes from Omni.",
-    "Si un jeu ne démarre pas : clique une seule fois sur « Jouer », attends 3 minutes, puis envoie journal.txt. Il ne contient ni jeton ni nom de compte.": "If a game does not start: click “Play” only once, wait 3 minutes, then send journal.txt. It contains no token and no account name.",
 
     // 1.2.11 : Flatpak
-    "Linux, Flatpak : l'interrupteur « Raccourci dans le menu » est retiré des Options. Il ne servait à rien : le Flatpak crée déjà son raccourci.": "Linux, Flatpak: the “Menu shortcut” switch has been removed from Options. It did nothing: the Flatpak already creates its own shortcut.",
 
     // 1.2.12
     "« {} » : premier lancement, le moteur des jeux se télécharge. Ça peut prendre quelques minutes.": "“{}”: first launch, the game engine is downloading. It may take a few minutes.",
@@ -3538,9 +3391,6 @@
     "Steam n'a pas pu être fermé par Omni : ferme-le complètement, puis reclique sur « Jouer ».": "Omni could not close Steam: close it completely, then click “Play” again.",
 
     // 1.2.12 nouveautés
-    "Linux : les jeux Epic, GOG et Amazon qui ne démarraient pas sont corrigés (outil « umu » mis à jour). Au premier lancement, le moteur des jeux se télécharge : attends quelques minutes.": "Linux: Epic, GOG and Amazon games that did not start are fixed (“umu” tool updated). On the first launch the game engine downloads: wait a few minutes.",
-    "Amazon : « Installer » depuis Omni télécharge vraiment le jeu. Avant, il pouvait s'afficher « installé » alors que rien n'était arrivé.": "Amazon: “Install” from Omni now really downloads the game. Before, it could show as “installed” although nothing had arrived.",
-    "Linux : quand Steam était ouvert pendant une installation, Omni le redémarre au premier « Jouer » pour qu'il voie le jeu, sauf si un autre jeu Steam tourne.": "Linux: when Steam was open during an installation, Omni restarts it on the first “Play” so that it sees the game, unless another Steam game is running.",
 
     // 1.2.12 Steam
     "Steam redémarre pour voir ton jeu : ça prend quelques secondes.": "Steam is restarting so that it sees your game: it takes a few seconds.",
@@ -3566,17 +3416,9 @@
     "Options > Général > « Économie d'énergie » : animations, particules et synchronisations répétées coupées. « Automatique » : dès que le PC portable est débranché.": "Options > General > “Energy saver”: animations, particles and repeated syncing turned off. “Automatic”: as soon as the laptop is unplugged.",
 
     // 1.2.13 nouveautés
-    "Un clic sur « Jouer » ne lance plus le jeu deux fois. Un jeu GOG désinstallé puis réinstallé se télécharge vraiment, et Omni reprend tout seul une copie trouvée sur ton disque.": "One click on “Play” no longer starts the game twice. A GOG game uninstalled then installed again really downloads, and Omni takes over on its own a copy found on your disk.",
-    "Les jeux offerts d'une seule journée sur Epic (période des fêtes) sont maintenant annoncés.": "One-day free games on Epic (holiday period) are now announced.",
 
     // 1.2.14
     "Réglages": "Settings",
-    "Linux : jeux plus fiables, menu « Réglages » et messages (version de test)": "Linux: more reliable games, “Settings” menu and messages (test version)",
-    "Linux : le message « D3D Error » de 20XX et d'autres jeux Epic, GOG et Amazon est corrigé. Omni ajoute au jeu les fichiers officiels de Microsoft : le premier lancement prend quelques minutes (environ 100 Mo à télécharger).": "Linux: the “D3D Error” message of 20XX and other Epic, GOG and Amazon games is fixed. Omni adds Microsoft's official files to the game: the first launch takes a few minutes (about 100 MB to download).",
-    "Social et Discord : « Réglages » ouvre maintenant un menu déroulant par-dessus la page, comme les filtres de la bibliothèque.": "Social and Discord: “Settings” now opens a drop-down menu over the page, like the library filters.",
-    "Linux : « Mises à jour et PC » indique, à côté du numéro de version, si tu utilises le Flatpak ou l'AppImage.": "Linux: “Updates and PC” shows, next to the version number, whether you are using the Flatpak or the AppImage.",
-    "Messages : Omni lit aussi le compteur des pages Discord, Element et Chat Steam, et charge au démarrage celles que tu as déjà ouvertes.": "Messages: Omni also reads the counter of the Discord, Element and Steam chat pages, and loads at startup the ones you have already opened.",
-    "Économie d'énergie « Automatique » dès que ton PC portable est débranché. En mode console, Omni t'avertit quand une mise à jour du système attend un redémarrage.": "“Automatic” energy saver as soon as your laptop is unplugged. In console mode, Omni warns you when a system update is waiting for a restart.",
 
     // 1.2.15
     "Steam n'a pas répondu : erreur {}": "Steam did not respond: error {}",
@@ -3585,11 +3427,6 @@
     ", {} sans succès à lire (nouvel essai dans 7 jours)": ", {} with no achievements to read (trying again in 7 days)",
 
     // 1.2.15 nouveautés
-    "Jeux fermés reconnus plus vite, succès Steam débloqués (version de test)": "Closed games spotted sooner, Steam achievements unstuck (test version)",
-    "Un jeu que tu fermes est reconnu plus vite : Omni vérifie dès que tu reviens sur sa fenêtre, et plus souvent sous Linux.": "A game you close is spotted sooner: Omni checks as soon as you come back to its window, and more often on Linux.",
-    "Succès Steam : la lecture ne reste plus bloquée sur les mêmes jeux. Les jeux sans succès à lire sont mis de côté une semaine et les autres sont lus.": "Steam achievements: reading no longer gets stuck on the same games. Games with no achievements to read are set aside for a week and the others are read.",
-    "Succès Steam : un jeu n'est plus annoncé « changé » à chaque synchronisation alors que rien n'a bougé.": "Steam achievements: a game is no longer reported as “changed” at every sync when nothing has moved.",
-    "Journal : moins de fausses alertes, et la Steam Famille compte bien les autres membres.": "Log: fewer false alarms, and Steam Family now counts the other members correctly.",
 
     // 1.2.16 : journal des messages
     "titre de la page": "page title",
@@ -3606,14 +3443,8 @@
     "KWin n'a pas lancé le script": "KWin did not run the script",
 
     // 1.2.16 : nouveautés
-    "Alertes de messages réparées et retour devant sous KDE (version de test)": "Message alerts fixed, and back to the front on KDE (test version)",
-    "Messages : Discord, Element et le chat Steam te préviennent à nouveau quand tu n'es pas sur leur page. La page cachée croyait que tu la regardais, sous Windows comme sous Linux.": "Messages: Discord, Element and Steam chat alert you again when you are not on their page. The hidden page thought you were looking at it, on Windows as well as on Linux.",
-    "Linux avec KDE : quand tu quittes un jeu, Omni revient devant au lieu de seulement faire clignoter son icône dans la barre des tâches.": "Linux with KDE: when you quit a game, Omni comes back to the front instead of only flashing its icon in the taskbar.",
-    "Pour vérifier : le journal dit quand un message est signalé et ce qu'Omni en fait, sans jamais noter l'expéditeur ni le texte.": "To check: the log says when a message is reported and what Omni does with it, without ever noting the sender or the text.",
-    "« Rester ouvert » reste activé avec « Pop-up des messages » : sans lui, la page se fermerait après 10 minutes et plus rien n'arriverait.": "“Keep open” stays on with “Message pop-up”: without it the page would close after 10 minutes and nothing would arrive.",
 
     // 1.2.16 : place du pop-up
-    "Le pop-up d'un message s'affiche au même endroit que les téléchargements : en bas à droite au bureau, en haut à droite en mode console.": "A message pop-up shows in the same place as downloads: bottom right on the desktop, top right in console mode.",
 
     // 1.2.17
     "Pour voir le texte : dans la page Discord d'Omni, réglages de Discord › Notifications, active les notifications de bureau.": "To see the text: in Omni's Discord page, Discord settings › Notifications, turn on desktop notifications.",
@@ -3621,12 +3452,6 @@
     "noyau ": "kernel ",
     "Lance d'abord « {} » une fois sur ce PC, ferme-le, puis recommence la restauration.": "First start “{}” once on this PC, close it, then restore again.",
     " Lance le jeu une fois sur ce PC, ferme-le, puis recommence la restauration.": " Start the game once on this PC, close it, then restore again.",
-    "Sauvegardes des jeux sous Linux et page Système complète (version de test)": "Game saves on Linux and a complete System page (test version)",
-    "Linux : les sauvegardes de tes jeux Windows (lancés avec Proton ou Wine) sont maintenant trouvées, copiées et remises au bon endroit.": "Linux: the saves of your Windows games (started with Proton or Wine) are now found, copied and put back in the right place.",
-    "Une copie faite sous Windows se remet aussi sous Linux : lance d'abord le jeu une fois, ferme-le, puis clique sur « Restaurer ».": "A copy made on Windows can also be restored on Linux: start the game once first, close it, then click “Restore”.",
-    "Linux : la page « Système » montre ta distribution, ton PC, ta carte graphique et tes disques.": "Linux: the “System” page shows your distribution, your PC, your graphics card and your disks.",
-    "Messages : si Discord affiche seulement « Nouveau message », un conseil t'explique comment avoir le texte.": "Messages: if Discord only shows “New message”, a tip explains how to get the text.",
-    "Linux : « Ajouter un jeu » ne propose plus de fichiers qui ne se lancent pas, et les jeux d'itch.io en Flatpak sont trouvés.": "Linux: “Add a game” no longer offers files that cannot run, and itch.io games installed as a Flatpak are found.",
 
     // 1.2.17 (phrases entières)
     "Omni se ferme puis le programme est retiré, sans autre question. Cela peut prendre une minute : Omni reste visible dans le menu jusqu'à la fin. Tes données sont gardées ; les raccourcis de jeux créés par Omni sont retirés.": "Omni closes and the program is removed, with no further question. This can take a minute: Omni stays visible in the menu until it is done. Your data is kept; the game shortcuts created by Omni are removed.",
@@ -3640,7 +3465,6 @@
     "Quand tu lances un jeu Steam et que Steam est fermé, il démarre sans ouvrir sa fenêtre. Tu peux aussi le faire démarrer caché avec Omni : Options > Launchers > « Ouvrir Steam caché quand Omni Gaming démarre ».": "When you start a Steam game and Steam is closed, it starts without opening its window. You can also have it start hidden with Omni: Options > Launchers > “Open Steam hidden when Omni Gaming starts”.",
     "Mises à jour de ton système": "Updates of your system",
     "Omni regarde seulement, sans rien installer, si une mise à jour de Windows ou de Linux attend. En mode console, si un redémarrage est attendu, une fenêtre propose « Plus tard » ou « Redémarrer et revenir en mode console ».": "Omni only checks, without installing anything, whether a Windows or Linux update is waiting. In console mode, if a restart is expected, a window offers “Later” or “Restart and come back in console mode”.",
-    "Vers Internet : les launchers et boutiques que tu ouvres ou connectes (tes jeux, les téléchargements), la boutique Steam (images, descriptions, actualités, prix de ta liste de souhaits ; ton identifiant Steam si tu importes ta liste), la boutique Epic (jeux offerts), ProtonDB (numéro Steam du jeu, sur sa fiche), l'API Steam avec ta clé (onglet « Amis »), GitHub et npm (mises à jour d'Omni, de ses outils et d'Electron). Seulement si tu les demandes : un Proton (GitHub) ou un launcher (winget sous Windows, Flathub sous Linux).": "To the Internet: the launchers and stores you open or connect (your games, downloads), the Steam store (images, descriptions, news, prices for your wishlist; your Steam ID if you import your list), the Epic store (free games), ProtonDB (the game's Steam number, on its page), the Steam API with your key (“Friends” tab), GitHub and npm (updates for Omni, its tools and Electron). Only if you ask for them: a Proton (GitHub) or a launcher (winget on Windows, Flathub on Linux).",
     "Omni télécharge le jeu dans « Omni Games » (dossier personnel, ou le disque choisi). La version Windows se lance avec Proton : s'il n'y en a aucun sur ton PC, Options > Proton permet d'en télécharger un. Chaque jeu a son dossier dans « Omni Games/Prefixes » : il contient souvent tes sauvegardes, il n'est pas supprimé avec le jeu. Le premier lancement peut prendre plusieurs minutes. Tous les jeux ne marchent pas sous Linux (certains anti-triche, par exemple).": "Omni downloads the game into “Omni Games” (home folder, or the disk you choose). The Windows version runs with Proton: if there is none on your PC, Options > Proton lets you download one. Each game has its folder in “Omni Games/Prefixes”: it often holds your saves and is not deleted with the game. The first start can take a few minutes. Not every game works on Linux (some anti-cheat games, for example).",
     "Sous Linux, Flatpak ou AppImage ?": "On Linux, Flatpak or AppImage?",
     "Les deux font la même chose : le Flatpak s'installe (fichier .flatpak), l'AppImage se lance après l'avoir rendue exécutable. N'ouvre pas les deux en même temps. Celle que tu utilises est écrite à côté du numéro de version (Options > Mises à jour et PC). La mise à jour et la désinstallation se font depuis Omni.": "Both do the same thing: the Flatpak gets installed (.flatpak file), the AppImage runs once made executable. Don't open both at the same time. The one you use is written next to the version number (Options > Updates and PC). Updating and uninstalling are done from Omni.",
@@ -3652,7 +3476,6 @@
     "Quand tu lances un jeu Steam et que Steam est fermé, il démarre sans ouvrir sa fenêtre. Tu peux aussi le faire démarrer caché avec Omni : Options > Compte > « Ouvrir Steam caché quand Omni Gaming démarre ».": "When you start a Steam game and Steam is closed, it starts without opening its window. You can also have it start hidden with Omni: Options > Account > “Open Steam hidden when Omni Gaming starts”.",
     "Omni télécharge le jeu dans « Omni Games » (dossier personnel, ou le disque choisi). La version Windows se lance avec Proton : s'il n'y en a aucun sur ton PC, Options > Outils permet d'en télécharger un. Chaque jeu a son dossier dans « Omni Games/Prefixes » : il contient souvent tes sauvegardes, il n'est pas supprimé avec le jeu. Le premier lancement peut prendre plusieurs minutes. Tous les jeux ne marchent pas sous Linux (certains anti-triche, par exemple).": "Omni downloads the game into “Omni Games” (home folder, or the disk you choose). The Windows version runs with Proton: if there is none on your PC, Options > Tools lets you download one. Each game has its folder in “Omni Games/Prefixes”: it often holds your saves and is not deleted with the game. The first start can take a few minutes. Not every game works on Linux (some anti-cheat games, for example).",
     "Les deux font la même chose : le Flatpak s'installe (fichier .flatpak), l'AppImage se lance après l'avoir rendue exécutable. N'ouvre pas les deux en même temps. Celle que tu utilises est écrite à côté du numéro de version (Options > Outils). La mise à jour et la désinstallation se font depuis Omni.": "Both do the same thing: the Flatpak gets installed (.flatpak file), the AppImage runs once made executable. Don't open both at the same time. The one you use is written next to the version number (Options > Tools). Updating and uninstalling are done from Omni.",
-    "Dans Social, regarde en haut de la page : « Pop-up des messages » et « Aperçu du texte ». Active aussi « Rester ouvert » : la page est alors chargée dès le démarrage d'Omni. Sans cela, ouvre-la une fois après avoir lancé Omni. Dans Discord, Element et le chat Steam, active aussi les notifications de bureau dans leurs réglages. Le pop-up s'affiche en bas à droite au bureau, en haut à droite en mode console.": "In Social, look at the top of the page: “Message pop-up” and “Text preview”. Also turn on “Keep open”: the page is then loaded as soon as Omni starts. Without it, open it once after starting Omni. In Discord, Element and Steam chat, also turn on desktop notifications in their settings. The pop-up appears at the bottom right on desktop, at the top right in console mode.",
 
     // 1.3.0 : Nouveautés
     "Omni Gaming 1.3 : Linux comme Windows, messages et launchers": "Omni Gaming 1.3: Linux like Windows, messages and launchers",
@@ -3667,5 +3490,298 @@
     "Installer un jeu sous Linux, ça marche comment ?": "How does installing a game work on Linux?",
     "Sous Windows, selon le jeu, Omni le télécharge lui-même (tu choisis le disque) ou passe par son launcher ou par Heroic. Quand plusieurs façons sont possibles, une fenêtre te laisse choisir : « Directement dans Omni », « Via Heroic », « Via Steam », « Via Epic Games Launcher » ou « Via Aurelia ». Avec Heroic, Omni l'ouvre et copie le nom du jeu : colle-le dans sa recherche (Ctrl + V), ouvre le jeu et clique sur « Installer ». Quand le launcher s'ouvre, une petite fenêtre rappelle d'abord la place disponible (Options > Système > « Rappeler l'espace disponible avant d'installer un jeu »). Sous Linux, c'est expliqué juste en dessous. Une fois le jeu installé, Omni le remarque tout seul, sans synchroniser.": "On Windows, depending on the game, Omni downloads it itself (you choose the disk) or goes through its launcher or through Heroic. When several ways are possible, a window lets you choose: “Directly in Omni”, “Via Heroic”, “Via Steam”, “With Epic Games Launcher” or “Via Aurelia”. With Heroic, Omni opens it and copies the game name: paste it in its search (Ctrl + V), open the game and click “Install”. When the launcher opens, a small window first reminds you of the free space (Options > System > “Remind me of the available space before installing a game”). On Linux, it is explained just below. Once the game is installed, Omni notices it by itself, without syncing.",
     "Sous Windows, selon le jeu, Omni le télécharge lui-même (tu choisis le disque) ou passe par son launcher ou par Heroic. Quand plusieurs façons sont possibles, une fenêtre te laisse choisir : « Directement dans Omni », « Via Heroic », « Via Steam », « Via Epic Games Launcher » ou « Via Aurelia ». Avec Heroic, Omni l'ouvre et copie le nom du jeu : colle-le dans sa recherche (Ctrl + V), ouvre le jeu et clique sur « Installer ». Quand le launcher s'ouvre, une petite fenêtre rappelle d'abord la place disponible (Options > Mises à jour et PC > « Rappeler l'espace disponible avant d'installer un jeu »). Sous Linux, c'est expliqué juste en dessous. Une fois le jeu installé, Omni le remarque tout seul, sans synchroniser.": "On Windows, depending on the game, Omni downloads it itself (you choose the disk) or goes through its launcher or through Heroic. When several ways are possible, a window lets you choose: “Directly in Omni”, “Via Heroic”, “Via Steam”, “With Epic Games Launcher” or “Via Aurelia”. With Heroic, Omni opens it and copies the game name: paste it in its search (Ctrl + V), open the game and click “Install”. When the launcher opens, a small window first reminds you of the free space (Options > Updates and PC > “Remind me of the available space before installing a game”). On Linux, it is explained just below. Once the game is installed, Omni notices it by itself, without syncing.",
+
+    // 1.3.1 : CachyOS
+
+    // 1.3.2 : CachyOS
+    "Installation annulée : le mot de passe n'a pas été donné.": "Installation cancelled: the password was not entered.",
+    "La fenêtre de mot de passe du système ne s'est pas ouverte ou a refusé. Tu peux installer {} avec « CachyOS Hello ».": "The system password window did not open or refused. You can install {} with “CachyOS Hello”.",
+    "Une autre installation ou mise à jour du système est déjà en cours : attends qu'elle se termine, puis réessaie.": "Another system installation or update is already running: wait for it to finish, then try again.",
+    "Le système n'a pas pu télécharger {}. Fais d'abord les mises à jour du système, vérifie ta connexion, puis réessaie.": "The system could not download {}. Update the system first, check your connection, then try again.",
+    "L'installation de {} n'a pas abouti (détails dans journal.txt).": "The installation of {} did not finish (details in journal.txt).",
+    "paquet du système": "system package",
+    "Sur CachyOS, « Installer » suffit. Pour tout avoir d'un coup, Proton-CachyOS compris : « CachyOS Hello » › « Install Gaming packages », puis « Actualiser ».": "On CachyOS, “Install” is enough. To get everything at once, Proton-CachyOS included: “CachyOS Hello” › “Install Gaming packages”, then “Refresh”.",
+    "Installation avec les logiciels du système. Le système te demande ton mot de passe : Omni ne le voit jamais. En cliquant sur « Installer », tu acceptes les conditions de l'éditeur du launcher.": "Installed from the system's own software. The system asks for your password: Omni never sees it. By clicking “Install”, you accept the launcher publisher's terms.",
+
+    // 1.3.2 : Nouveautés
+
+    // 1.3.3 : cartes, collection, roue « Ma bibliothèque », Bazzite
+    "Commune": "Common",
+    "Peu commune": "Uncommon",
+    "NOUVELLE": "NEW",
+    "GAGNANTE": "WINNER",
+    "Chromatique": "Chromatic",
+    "Collection de cartes": "Card collection",
+    "Les cartes obtenues dans les boosters de la Roue des choix (1.3.3).": "The cards obtained from the Choice Wheel booster packs (1.3.3).",
+    "Sur Bazzite, ce launcher est normalement déjà livré avec le système.": "On Bazzite, this launcher normally already comes with the system.",
+    "jeu avec ses cartes": "game with its cards",
+    "jeux avec leurs cartes": "games with their cards",
+    "Sur Bazzite, Steam et Lutris sont déjà livrés avec le système : « Installer » ajoute Heroic ou Faugus Launcher.": "On Bazzite, Steam and Lutris already come with the system: \"Install\" adds Heroic or Faugus Launcher.",
+    "Rareté": "Rarity",
+    "Obtenues": "Obtained",
+    "Exemplaires": "Copies",
+    "Afficher": "Show",
+    "Obtenue la première fois le {d}.": "First obtained on {d}.",
+    "Ce jeu n'est plus dans ta bibliothèque : sa carte reste.": "This game is no longer in your library: its card stays.",
+    "Voir la fiche du jeu": "Open the game page",
+    "Jeux avec une carte : {n} sur {t} · Boosters ouverts : {b}": "Games with a card: {n} of {t} · Packs opened: {b}",
+    "Ta bibliothèque est vide pour le moment.": "Your library is empty for now.",
+    "Aucune carte pour le moment.": "No card yet.",
+    "Remplie avec ta bibliothèque, mise à jour toute seule.": "Filled with your library, updated automatically.",
+    "Installés seulement": "Installed only",
+    "Tout remettre": "Put all back",
+    "Remettre la roue « Ma bibliothèque »": "Bring back the \"My library\" wheel",
+
+    // 1.3.3 : nouveautés et aide
+    "Roue « Ma bibliothèque »": "The \"My library\" wheel",
+    "Elle se remplit avec tes jeux, sans doublon, et se met à jour à chaque ouverture de la Roue des choix. La croix retire un jeu pour de bon (« Tout remettre » le rend) ; « Installés seulement » ne garde que les jeux installés.": "It fills itself with your games, without duplicates, and updates every time you open the Choice Wheel. The cross removes a game for good (\"Put all back\" returns it); \"Installed only\" keeps only the installed games.",
+    "Cartes et collection": "Cards and collection",
+
+    // 1.3.3 : classeur de cartes
+    "Tes cartes de ce jeu": "Your cards for this game",
+    "Première page": "First page",
+    "Dernière page": "Last page",
+    "Pages {a}–{b} sur {t}": "Pages {a}–{b} of {t}",
+    "Page {a} sur {t}": "Page {a} of {t}",
+    "Pochette vide": "Empty sleeve",
+    "Exemplaires : {n}": "Copies: {n}",
+
+    // 1.3.3 : aide du classeur
+
+    // 1.3.3 : nouveautés du classeur
+
+    // 1.3.4 : boosters de la collection
+    "Boosters en réserve : {n}": "Boosters in reserve: {n}",
+    "Ouverts aujourd'hui : {d} sur {m}": "Opened today: {d} of {m}",
+    "Reviens demain : la limite du jour est atteinte.": "Come back tomorrow: today's limit is reached.",
+    "Prochain booster dans {n} min.": "Next booster in {n} min.",
+    "Un booster arrive toutes les heures (8 en réserve au plus) et tu peux en ouvrir 8 par jour. Ses 10 jeux rejoignent ta collection, avec au moins une carte « Holo ».": "A booster arrives every hour (8 kept at most) and you can open 8 a day. Its 10 games join your collection, with at least one \"Holo\" card.",
+    "Ta collection": "Your collection",
+    "Ouvrir un autre booster": "Open another booster",
+    "Pas de booster disponible pour le moment.": "No booster available right now.",
+    "Ajoutées à ta collection": "Added to your collection",
+    "Boosters en réserve": "Boosters in reserve",
+    "Ouverts aujourd'hui": "Opened today",
+
+    // 1.3.4 : nouveautés et aide
+    "Dans « Pour toi » > « Collection de cartes », « Ouvrir un booster » donne un paquet de 10 jeux de ta bibliothèque. Un booster arrive toutes les heures ; ils s'accumulent jusqu'à 8 en réserve, et tu peux en ouvrir 8 par jour (le compteur repart à minuit). Chaque carte a une rareté : Commune 59,9 %, Peu commune 25 %, Rare 10 %, Holo 3,5 %, Full art 1 %, Chromatique 0,5 %, Omni 0,1 % ; chaque paquet a au moins une carte « Holo ». La collection se feuillette comme un classeur, 9 pochettes par page : choisis une carte pour la voir en grand, avec les autres cartes déjà tirées pour ce jeu. Un jeu jamais tiré reste une pochette vide, sans nom ni image. Le booster de la Roue des choix (« Cartes » puis « Booster ») sert seulement au tirage : ses cartes sont « Commune » ou « Peu commune », la gagnante « Rare », et rien ne rejoint la collection.": "In \"For you\" > \"Card collection\", \"Open a booster\" gives a pack of 10 games from your library. A booster arrives every hour; they stack up to 8 in reserve, and you can open 8 a day (the counter starts again at midnight). Each card has a rarity: Common 59.9%, Uncommon 25%, Rare 10%, Holo 3.5%, Full art 1%, Chromatic 0.5%, Omni 0.1%; each pack has at least one \"Holo\" card. You leaf through the collection like a binder, 9 pockets per page: pick a card to see it large, with the other cards already drawn for that game. A game never drawn stays an empty pocket, with no name or picture. The Choice Wheel booster (\"Cards\" then \"Booster\") is only for the draw: its cards are \"Common\" or \"Uncommon\", the winner \"Rare\", and nothing joins the collection.",
+
+    // 1.3.5 : Multimédia
+    "Ce navigateur s'installe depuis sa page officielle.": "This browser is installed from its official page.",
+    "Plateforme inconnue.": "Unknown platform.",
+    "Donne un nom à ce site.": "Give this site a name.",
+    "Cette adresse n'est pas acceptée : elle doit commencer par https:// (sauf un serveur de la maison).": "This address is not accepted: it must start with https:// (except for a home server).",
+    "Tu as déjà le nombre maximum de sites ajoutés.": "You already have the maximum number of added sites.",
+    "Une page est déjà en train de s'ouvrir.": "A page is already opening.",
+    "Aucun navigateur trouvé sur cet ordinateur.": "No browser found on this computer.",
+    "Une fenêtre Multimédia est encore ouverte : ferme-la, puis réessaie.": "A Multimedia window is still open: close it, then try again.",
+    "L'essai de la manette demande Chrome, Edge, Brave, Vivaldi, Chromium ou Firefox.": "The gamepad test needs Chrome, Edge, Brave, Vivaldi, Chromium or Firefox.",
+    "La manette n'a pas pu être branchée à {}. Essaie un autre navigateur, ou désactive « Manette » pour cette plateforme.": "The gamepad could not be connected to {}. Try another browser, or turn off \"Gamepad\" for this platform.",
+    "Rien à commander : lance d'abord une musique ou une vidéo.": "Nothing to control: play some music or a video first.",
+    "Durée inconnue.": "Unknown duration.",
+    "Ce navigateur n'est pas un Flatpak.": "This browser is not a Flatpak.",
+    "La permission n'a pas pu être ajoutée.": "The permission could not be added.",
+    "C'est fait. Ferme puis rouvre la page pour que la manette soit vue.": "Done. Close and reopen the page so the gamepad is seen.",
+    "Navigateur inconnu.": "Unknown browser.",
+    "Multimédia": "Multimedia",
+    "Tes plateformes, ouvertes comme des applications. Omni ne voit jamais tes mots de passe.": "Your platforms, opened like apps. Omni never sees your passwords.",
+    "Navigateurs des plateformes": "Browsers for the platforms",
+    "Tes plateformes, et le mini lecteur pendant un jeu.": "Your platforms, and the mini player during a game.",
+    "Connecte-toi à {} avec le clavier et la souris, puis ferme la fenêtre. Omni ne voit pas ce que tu tapes.": "Sign in to {} with the keyboard and mouse, then close the window. Omni does not see what you type.",
+    "Steam est ouvert : si un bouton agit deux fois dans la page, ferme Steam le temps de regarder.": "Steam is open: if a button acts twice in the page, close Steam while you watch.",
+    "{} s'ouvre dans {} sans la manette : utilise la souris et le clavier.": "{} opens in {} without the gamepad: use the mouse and keyboard.",
+    "La manette ne sera peut-être pas vue : ouvre la page « Multimédia » et appuie sur « Autoriser la manette ».": "The gamepad may not be seen: open the \"Multimedia\" page and press \"Allow the gamepad\".",
+    "L'essai n'a pas pu démarrer.": "The test could not start.",
+    "Ajouter un site": "Add a site",
+    "L'adresse doit commencer par https:// (un serveur de la maison, comme Jellyfin ou Plex, peut être en http://).": "The address must start with https:// (a home server, such as Jellyfin or Plex, may use http://).",
+    " (sans manette)": " (no gamepad)",
+    "Ouvrir avec": "Open with",
+    "Comme le réglage général{}": "Same as the general setting{}",
+    "Utiliser la manette": "Use the gamepad",
+    "Omni commande la page à la manette (Chrome, Edge, Brave, Vivaldi, Chromium, Firefox). Si un site refuse de s'ouvrir ainsi, désactive-le.": "Omni controls the page with the gamepad (Chrome, Edge, Brave, Vivaldi, Chromium, Firefox). If a site refuses to open this way, turn it off.",
+    "Les favoris sont placés en premier.": "Favorites come first.",
+    "Retirer ce site ?": "Remove this site?",
+    "Retirer ce site": "Remove this site",
+    "« Se connecter » ouvre une fenêtre ordinaire, sans lien avec Omni : tape ton compte et ton mot de passe avec le clavier, puis ferme la fenêtre.": "\"Sign in\" opens an ordinary window with no link to Omni: type your account and password with the keyboard, then close the window.",
+    "Préparer « Multimédia »": "Set up \"Multimedia\"",
+    "Choisis tes plateformes et le navigateur qui les ouvrira. Chaque page s'ouvre à part, comme une application, avec un profil réservé à Omni.": "Choose your platforms and the browser that will open them. Each page opens on its own, like an app, with a profile reserved for Omni.",
+    "Choix automatique": "Automatic choice",
+    "Aucun navigateur trouvé : installe-en un depuis la page « Multimédia ».": "No browser found: install one from the \"Multimedia\" page.",
+    "Avec Firefox, Omni autorise, dans le profil à part qu'il crée, la lecture des vidéos protégées (module officiel de Firefox).": "With Firefox, Omni allows protected videos (Firefox's official module) in the separate profile it creates.",
+    "La première fois, chaque site te demande de te connecter : fais-le au clavier. Omni ne voit jamais tes mots de passe et n'enregistre aucun identifiant.": "The first time, each site asks you to sign in: do it with the keyboard. Omni never sees your passwords and saves no account name.",
+    "Sous Linux, la plupart des plateformes se limitent à 1080p (ou moins), sans garantie de leur part.": "On Linux, most platforms are limited to 1080p (or less), with no guarantee on their side.",
+    "Sous Windows, la meilleure image de Netflix est avec Edge ou Chrome ; Firefox se limite à 1080p.": "On Windows, Netflix looks best with Edge or Chrome; Firefox is limited to 1080p.",
+    "Rien ne joue pour le moment": "Nothing is playing right now",
+    "Morceau précédent": "Previous track",
+    "Lecture ou pause": "Play or pause",
+    "Morceau suivant": "Next track",
+    "Baisser le son": "Volume down",
+    "Monter le son": "Volume up",
+    "Minuteur de sommeil": "Sleep timer",
+    "Minuteur : la lecture s'arrêtera dans {} min.": "Timer: playback will stop in {} min.",
+    "Arrêt dans {} min.": "Stops in {} min.",
+    "Met la lecture en pause et ferme la page Multimédia.": "Pauses playback and closes the Multimedia page.",
+    "Aucun navigateur": "No browser",
+    "Aucun navigateur trouvé.": "No browser found.",
+    "Installe-en un pour ouvrir les plateformes.": "Install one to open the platforms.",
+    "Navigateurs conseillés :": "Recommended browsers:",
+    "Installation de {}… cela peut prendre quelques minutes.": "Installing {}… this may take a few minutes.",
+    "Installer {}": "Install {}",
+    "{} (Flatpak) n'a pas encore le droit de voir les manettes.": "{} (Flatpak) is not yet allowed to see gamepads.",
+    "Autoriser la manette": "Allow the gamepad",
+    "Avec {}, certaines vidéos protégées peuvent refuser de se lancer.": "With {}, some protected videos may refuse to play.",
+    "Lecture en cours": "Now playing",
+    "Fermer la page": "Close the page",
+    "La page n'a pas obéi : utilise ses propres boutons.": "The page did not respond: use its own buttons.",
+    "Choisir un bouton de la page": "Pick a button on the page",
+    "Retour (ou quitter le plein écran)": "Back (or leave full screen)",
+    "Clavier à l'écran (recherche)": "On-screen keyboard (search)",
+    "Volume de la vidéo (ou faire défiler)": "Video volume (or scroll)",
+    "Faire défiler": "Scroll",
+    "Plein écran de la vidéo": "Video full screen",
+    "Mode souris (et retour au mode boutons)": "Mouse mode (and back to button mode)",
+    "Revenir à Omni": "Back to Omni",
+    "Les boutons de la manette dans la page": "Gamepad buttons in the page",
+    "✓ Sur l'accueil": "✓ On home",
+    "Pas sur l'accueil": "Not on home",
+    "Ranger mes plateformes": "Arrange my platforms",
+    "Ranger": "Arrange",
+    "Monter": "Move up",
+    "Descendre": "Move down",
+    "▲ et ▼ changent l'ordre. « Sur l'accueil » choisit les vignettes du mode console ; « Tout voir » y reste toujours.": "▲ and ▼ change the order. “On home” picks the tiles of console mode; “See all” always stays there.",
+    "Pavé tactile (PS5, Windows)": "Touchpad (PS5, Windows)",
+    "Déplacer le curseur ; appuyer pour cliquer": "Move the pointer; press to click",
+    "Dernier essai : Omni a reçu {} bouton{} ({}).": "Last test: Omni received {} button{} ({}).",
+    "Dernier essai : Omni n'a reçu aucun bouton. Vérifie la manette, et ferme Steam s'il est ouvert.": "Last test: Omni received no button. Check the gamepad, and close Steam if it is open.",
+    "Recherche des navigateurs…": "Looking for browsers…",
+    "Tester la manette": "Test the gamepad",
+    "Choisir les plateformes": "Choose the platforms",
+    "Toutes les plateformes sont masquées : « Afficher les masquées » les retrouve.": "All platforms are hidden: \"Show hidden platforms\" finds them again.",
+    "Commande la musique ou la vidéo en cours, même pendant un jeu.": "Controls the current music or video, even during a game.",
+    "{} plateforme": "{} platform",
+    "Choisir mes plateformes": "Choose my platforms",
+    "Tout voir": "See all",
+    "Navigateur général": "General browser",
+    "Utilisé par toutes les plateformes qui n'ont pas leur propre choix.": "Used by every platform that has no choice of its own.",
+    "Manette active": "Gamepad on",
+    "Souris et clavier": "Mouse and keyboard",
+    "Comme le réglage général": "Same as the general setting",
+    "Ouvrir la page Multimédia": "Open the Multimedia page",
+    "Connexion demandée par {} : connecte-toi avec le clavier et la souris (Omni ne voit rien), puis ferme la fenêtre et rouvre {}.": "{} asks you to sign in: use the keyboard and mouse (Omni sees nothing), then close the window and open {} again.",
+    "Minuteur terminé : la lecture est arrêtée.": "Timer done: playback has stopped.",
+
+    // 1.3.5 : nouveautés et aide
+    "La page « Multimédia » ouvre Netflix, Prime Video, HBO Max, Disney+, Spotify et tes propres sites (« Ajouter un site »), chacun dans une fenêtre à part de ton navigateur (Chrome, Edge, Brave, Vivaldi, Chromium ou Firefox), avec un profil réservé à Omni. Au premier passage tu choisis tes plateformes et le navigateur ; « Choisir les plateformes » et les « Réglages » d'une tuile permettent d'en changer. Une plateforme masquée se retrouve avec « Afficher les masquées », en haut de la page. En mode console, les plateformes sont sous la liste des jeux. Connecte-toi avec le clavier et la souris : la fenêtre de connexion n'a aucun lien avec Omni. Les logos sont ceux que les sites publient eux-mêmes. « Ranger » change leur ordre et choisit celles de l'accueil du mode console.": "The \"Multimedia\" page opens Netflix, Prime Video, HBO Max, Disney+, Spotify and your own sites (\"Add a site\"), each in its own window of your browser (Chrome, Edge, Brave, Vivaldi, Chromium or Firefox), with a profile reserved for Omni. The first time, you choose your platforms and the browser; \"Choose the platforms\" and a tile's \"Settings\" let you change them. \"Show hidden platforms\", at the top of the page, finds a hidden platform again. In console mode, the platforms are under the game list. Sign in with the keyboard and mouse: the sign-in window has no link to Omni. The logos are the ones the sites publish themselves. “Arrange” changes their order and picks those on the console mode home.",
+    "Manette dans une page": "Gamepad in a page",
+    "Sur ton PC : ta bibliothèque, tes réglages et le journal sont dans Documents › Omni › Mes Données. Les connexions à tes comptes (jetons et cookies) et tes clés d'API sont dans le dossier de l'application. Omni ne les chiffre pas lui-même : c'est ta session Windows ou Linux qui les protège. Les connexions des plateformes « Multimédia » sont dans un profil de navigateur à part, que seul le navigateur lit.": "On your PC: your library, settings and journal are in Documents › Omni › Mes Données. Your account sign-ins (tokens and cookies) and API keys are in the application folder. Omni does not encrypt them itself: your Windows or Linux session protects them. The sign-ins of the \"Multimedia\" platforms are in a separate browser profile that only the browser reads.",
+    "Vers Internet : les launchers et boutiques que tu ouvres ou connectes (tes jeux, les téléchargements), la boutique Steam (images, descriptions, actualités, prix de ta liste de souhaits ; ton identifiant Steam si tu importes ta liste), la boutique Epic (jeux offerts), les sites de tes plateformes « Multimédia » (leur logo, sans compte ni témoin), GitHub ou Mozilla (l'antipub de ces pages ; AdGuard contacte ensuite ses propres serveurs), ProtonDB (numéro Steam du jeu, sur sa fiche), l'API Steam avec ta clé (onglet « Amis »), GitHub et npm (mises à jour d'Omni, de ses outils et d'Electron). Seulement si tu les demandes : un Proton (GitHub) ou un launcher (winget sous Windows, Flathub sous Linux).": "To the Internet: the launchers and shops you open or connect (your games, downloads), the Steam store (images, descriptions, news, prices of your wishlist; your Steam ID if you import your list), the Epic store (free games), the sites of your \"Multimedia\" platforms (their logo, with no account or cookie), GitHub or Mozilla (the ad blocker of these pages; AdGuard then contacts its own servers), ProtonDB (the game's Steam number, on its page), the Steam API with your key (\"Friends\" tab), GitHub and npm (updates of Omni, its tools and Electron). Only if you ask for them: a Proton (GitHub) or a launcher (winget on Windows, Flathub on Linux).",
+
+    // 1.3.6 : mini lecteur
+    "Manette : ": "Gamepad: ",
+    "disposition reconnue": "layout recognized",
+    "disposition inconnue : les boutons peuvent être mélangés": "unknown layout: buttons may be mixed up",
+
+    // 1.3.5 : contrôle
+    "Navigateur": "Browser",
+    "Reprendre {}": "Resume {}",
+    "Reprendre": "Resume",
+    "Mini lecteur": "Mini player",
+    "Non": "No",
+
+    // 1.3.5 : contrôle
+    "Croix / stick gauche": "D-pad / left stick",
+    "Lecture / pause": "Play / pause",
+    "Reculer / avancer": "Rewind / forward",
+    "Stick droit": "Right stick",
+    "Select + Start (maintenus)": "Select + Start (held)",
+    "Adresse": "Address",
+
+    // 1.3.7 : antipub, manette dans les pages, Select maintenu
+    "adresse refusée": "address refused",
+    "fichier abîmé": "damaged file",
+    "A choisir · B retour · X pause · Y clavier · Select souris · Select maintenu : Omni · Select+Start fermer": "A select · B back · X pause · Y keyboard · Select mouse · Hold Select: Omni · Select+Start close",
+    "Aucune page à retrouver.": "No page to go back to.",
+    "Appuie sur chaque bouton : il s'allume ci-dessous. Maintiens Select pour revenir à Omni, Select + Start pour fermer.": "Press each button: it lights up below. Hold Select to return to Omni, Select + Start to close.",
+    "ignorée : ce n'est pas une manette": "ignored: not a gamepad",
+    "Manette transmise à la page par Omni.": "Gamepad passed to the page by Omni.",
+    "Antipub en cours de téléchargement : il sera actif à la prochaine ouverture de la page.": "The ad blocker is downloading: it will be active the next time you open the page.",
+    "Un antipub (AdGuard) est ajouté tout seul aux pages. Tu peux le changer en bas de la page « Multimédia ».": "An ad blocker (AdGuard) is added to the pages automatically. You can change it at the bottom of the \"Multimedia\" page.",
+    "Revenir à la page": "Back to the page",
+    "Aucune publicité n'est bloquée.": "No ads are blocked.",
+    "Téléchargement en cours…": "Downloading…",
+    "Le téléchargement n'a pas abouti : nouvel essai dans quelques minutes.": "The download failed: it will be tried again in a few minutes.",
+    "Ajouté tout seul aux pages, sans rien cliquer.": "Added to the pages automatically, nothing to click.",
+    "Select (maintenu)": "Select (held)",
+    "Revenir à Omni sans fermer la page": "Return to Omni without closing the page",
+    "Fermer la page et revenir à Omni": "Close the page and return to Omni",
+    "Revenir à ": "Back to ",
+    "Revenir à {}": "Back to {}",
+    "Avec Chrome ou Edge, il agit dans les pages où la manette est activée. Certains services (YouTube, Spotify gratuit, offres avec publicité) interdisent les bloqueurs : si une vidéo refuse de se lancer, choisis « Aucun » puis rouvre la page.": "With Chrome or Edge, it works in pages where the gamepad is turned on. Some services (YouTube, free Spotify, plans with ads) forbid blockers: if a video refuses to start, choose \"None\" then reopen the page.",
+    "Ajouté tout seul aux pages Multimédia.": "Added to the Multimedia pages automatically.",
+    "{} reste ouvert : sa vignette ou le mini lecteur t'y ramènent.": "{} stays open: its tile or the mini player takes you back to it.",
+    "Antipub {} prêt : il sera ajouté aux pages.": "{} ad blocker ready: it will be added to the pages.",
+    "Dès qu'une plateforme ouverte par Omni joue quelque chose, un mini lecteur apparaît en bas à droite, en bureau comme en console : titre et artiste (quand le site les donne), lecture ou pause, suivant, précédent, « Revenir à la page » et « Fermer la page ». Le reste du temps, il est caché. À la manette, « bas » y mène quand il n'y a plus rien en dessous, « haut » ramène où tu étais. Il ne concerne que les plateformes dont « Manette » est activée, pas la fenêtre de connexion, et il ne s'affiche pas par-dessus un jeu.": "As soon as a platform opened by Omni plays something, a mini player appears at the bottom right, in desktop and console mode: title and artist (when the site provides them), play or pause, next, previous, \"Back to the page\" and \"Close the page\". It is hidden the rest of the time. With a gamepad, down leads to it when there is nothing further below, up takes you back. It only covers platforms that have \"Gamepad\" turned on, not the sign-in window, and it does not show over a game.",
+    "Omni ajoute tout seul un antipub aux pages « Multimédia » : AdGuard, ou uBlock Origin (version « Lite » sous Chrome et Edge), ou « Aucun » (en bas de la page « Multimédia » ou dans Options). Il est téléchargé depuis GitHub (Chrome, Edge…) ou le site des modules de Mozilla (Firefox), et ne change rien à ton navigateur habituel. Avec Chrome ou Edge, il agit dans les pages où « Manette » est activée. La première fois, Omni allume tout seul les bons réglages d'AdGuard : pisteurs, réseaux sociaux, publicités de recherche et, avec Firefox, sites malicieux (pour cela, AdGuard interroge ses serveurs, sans leur donner l'adresse entière). Ensuite, tu peux les changer : Omni n'y touche plus. Certains services interdisent les bloqueurs (YouTube, Spotify gratuit, offres avec publicité) : si une vidéo refuse de se lancer, choisis « Aucun » puis rouvre la page.": "Omni adds an ad blocker to the \"Multimedia\" pages automatically: AdGuard, or uBlock Origin (\"Lite\" version on Chrome and Edge), or \"None\" (at the bottom of the \"Multimedia\" page or in Options). It is downloaded from GitHub (Chrome, Edge…) or the Mozilla add-ons site (Firefox), and changes nothing in your usual browser. With Chrome or Edge, it works in pages where \"Gamepad\" is turned on. The first time, Omni turns on the right AdGuard settings by itself: trackers, social media, search ads and, with Firefox, malicious sites (for this, AdGuard asks its servers, without giving them the full address). After that you can change them: Omni leaves them alone. Some services forbid blockers (YouTube, free Spotify, plans with ads): if a video refuses to start, choose \"None\" then reopen the page.",
+    "Antipub": "Ad blocker",
+    "Échap (maintenu, au clavier)": "Esc (held, on the keyboard)",
+    "Fenêtre ordinaire (Windows)": "Ordinary window (Windows)",
+    "Stick gauche : souris ; A : clic ; B : retour ; X : lecture / pause ; Y : plein écran ; croix : flèches": "Left stick: mouse; A: click; B: back; X: play / pause; Y: full screen; D-pad: arrows",
+    "{} reste ouvert : sa vignette t'y ramène.": "{} stays open: its tile takes you back to it.",
+    "La croix choisit un bouton, A valide, B revient, X met en pause, Y ouvre un clavier à l'écran, Select passe en mode souris. Maintenir Select ramène Omni devant sans fermer la page ; Select + Start maintenus, ou Échap maintenu au clavier, ferment la page (là où « Manette » est activée). « Tester la manette » montre les boutons reçus. Sous Windows, quand la manette PS5 sans fil n'est plus lisible par le navigateur, Omni la transmet lui-même à la page. Les casques et autres appareils qui se font passer pour une manette sont ignorés. Avec un navigateur Flatpak, « Autoriser la manette » ajoute le droit nécessaire. Si Steam est ouvert, un bouton peut agir deux fois. Si la vérification « es-tu un humain ? » de Cloudflare reste affichée ou revient, la page se rouvre dans une fenêtre ordinaire en plein écran, et Omni retient ce site : il l'ouvrira désormais ainsi (« Utiliser la manette », dans ses « Réglages », permet de réessayer). YouTube s'ouvre lui aussi en fenêtre ordinaire : quand un programme commande la page, il coupe ses vidéos au bout d'une minute environ. Un site que tu as ajouté, ouvert sans la manette (Cloudflare, ou « Utiliser la manette » désactivé), passe par Firefox, s'il est installé : il bloque les publicités surgissantes (les liens qui ouvrent une nouvelle fenêtre n'y marchent donc pas). Sous Windows, la manette y déplace la souris (stick gauche, A pour cliquer, B retour, stick droit pour défiler, Select maintenu : Omni, Select + Start : fermer) ; sous Linux, valide-la à la souris. Sur un site ajouté à la main, les fenêtres publicitaires qui s'ouvrent toutes seules sont fermées (là où « Manette » est activée).": "The D-pad picks a button, A confirms, B goes back, X pauses, Y opens an on-screen keyboard, Select switches to mouse mode. Holding Select brings Omni back to the front without closing the page; holding Select + Start, or Esc on the keyboard, closes the page (where \"Gamepad\" is on). \"Test the gamepad\" shows the buttons received. On Windows, when the browser can no longer read a wireless PS5 gamepad, Omni passes it to the page itself. Headsets and other devices that pose as gamepads are ignored. With a Flatpak browser, \"Allow the gamepad\" adds the required permission. If Steam is open, a button may act twice. If Cloudflare's “are you human?” check stays on screen or comes back, the page reopens in an ordinary full-screen window, and Omni remembers the site: it will open it this way from now on (“Use the gamepad”, in its “Settings”, lets you try again). YouTube also opens in an ordinary window: when a program controls the page, it cuts its videos off after about a minute. A site you added, opened without the gamepad (Cloudflare, or “Use the gamepad” turned off), goes through Firefox, if it is installed: it blocks pop-up ads (so links that open a new window do not work there). On Windows, the gamepad moves the mouse there (left stick, A to click, B back, right stick to scroll, hold Select: Omni, Select + Start: close); on Linux, complete it with the mouse. On a site you added by hand, ad windows that open on their own are closed (where \"Gamepad\" is on).",
+    "Choisir un bouton de la page ; au bout d'une rangée, elle avance": "Pick a button on the page; at the end of a row, it moves on",
+    "Omni allume tout seul les bons réglages d'AdGuard, à la prochaine page ouverte. Si AdGuard affiche sa page d'accueil, ne coche que : pisteurs, réseaux sociaux, sites malicieux et publicités de recherche.": "Omni turns on the right AdGuard settings by itself, on the next page you open. If AdGuard shows its welcome page, only tick: trackers, social media, malicious sites and search ads.",
+    "Réglages d'AdGuard allumés par Omni : pisteurs, réseaux sociaux, sites malicieux et publicités de recherche.": "AdGuard settings turned on by Omni: trackers, social media, malicious sites and search ads.",
+    "Réglages d'AdGuard allumés par Omni : pisteurs, réseaux sociaux et publicités de recherche.": "AdGuard settings turned on by Omni: trackers, social media and search ads.",
+    "extension pas prête": "extension not ready",
+    "cases refusées": "settings refused",
+    "page d'accueil d'AdGuard introuvable": "AdGuard welcome page not found",
+    "sans réponse": "no answer",
+    "Omni prépare l'antipub : quelques secondes, une seule fois.": "Omni is setting up the ad blocker: a few seconds, just once.",
+    "Multimédia : réglages d'AdGuard activés.": "Multimedia: AdGuard settings turned on.",
+    "Multimédia : les réglages d'AdGuard n'ont pas pu être activés ({}).": "Multimedia: AdGuard settings could not be turned on ({}).",
+    "Multimédia sur un autre écran": "Multimedia on another screen",
+    "Quand plusieurs écrans sont branchés, Omni demande à chaque lancement sur lequel afficher la page, au bureau comme en mode console ; ton dernier choix est déjà sélectionné. Si la page est sur un autre écran qu'Omni, maintenir « Select » donne la manette à Omni, même si le système laisse le clavier à la page, et la page continue de jouer. En mode bureau, un bandeau propose « A » pour revenir à la page et « B » pour la fermer. La fenêtre de connexion s'ouvre près d'Omni. Si ton bureau place la page ailleurs, déplace-la avec la touche Windows + Maj + flèche gauche ou droite.": "When several screens are connected, Omni asks at each launch which one should show the page, on desktop and in console mode; your last choice is already selected. If the page is on a different screen from Omni, holding “Select” gives the controller to Omni, even if the system leaves the keyboard to the page, and the page keeps playing. On desktop, a banner offers “A” to go back to the page and “B” to close it. The sign-in window opens near Omni. If your desktop puts the page elsewhere, move it with the Windows key + Shift + left or right arrow.",
+    "reste ouvert. Manette : A pour y revenir, B pour le fermer.": "is still open. Controller: A to go back to it, B to close it.",
+    "{} choix analysé(s) dans {} roue(s)": "{} choice(s) analyzed in {} wheel(s)",
+    "{} demande la vérification Cloudflare : Omni l'ouvre en fenêtre ordinaire (manette : stick gauche pour le curseur, A pour cliquer).": "{} asks for the Cloudflare check: Omni opens it in an ordinary window (gamepad: left stick for the cursor, A to click).",
+    "{} demande la vérification Cloudflare : Omni l'ouvre en fenêtre ordinaire (à la souris).": "{} asks for the Cloudflare check: Omni opens it in an ordinary window (use the mouse).",
+    "Ce site a demandé la vérification Cloudflare : Omni l'ouvre en fenêtre ordinaire. Rallume pour réessayer avec la manette.": "This site asked for the Cloudflare check: Omni opens it in an ordinary window. Turn back on to try the gamepad again.",
+    "Vérification Cloudflare : fais-la dans la fenêtre qui s'ouvre (manette : stick gauche pour le curseur, A pour cliquer). Omni retient ce site et l'ouvrira désormais ainsi.": "Cloudflare check: do it in the window that opens (gamepad: left stick for the cursor, A to click). Omni remembers this site and will open it this way from now on.",
+    "Vérification Cloudflare : fais-la à la souris dans la fenêtre qui s'ouvre (sans la manette). Omni retient ce site et l'ouvrira désormais ainsi.": "Cloudflare check: do it with the mouse in the window that opens (without the gamepad). Omni remembers this site and will open it this way from now on.",
+    "Ce site a demandé la vérification Cloudflare : Omni l'ouvre en fenêtre ordinaire, avec Firefox s'il est installé, pour bloquer les fenêtres de publicité. Rallume pour réessayer avec la manette.": "This site asked for the Cloudflare check: Omni opens it in an ordinary window, with Firefox if it is installed, to block pop-up ads. Turn it back on to try the gamepad again.",
+    "Omni commande la page à la manette et ferme les fenêtres de publicité. Désactivé, le site s'ouvre avec Firefox, s'il est installé, pour les bloquer.": "Omni drives the page with the gamepad and closes pop-up ad windows. When off, the site opens with Firefox, if it is installed, to block them.",
+    "Afficher les masquées ({})": "Show hidden platforms ({})",
+    "Ne plus afficher les masquées": "Stop showing hidden platforms",
+    "Plateformes masquées": "Hidden platforms",
+    "Tout réafficher": "Show all again",
+    "Réafficher": "Show again",
+    "{} est masqué. « Afficher les masquées », en haut de la page Multimédia, permet de le retrouver.": "{} is hidden. \"Show hidden platforms\", at the top of the Multimedia page, finds it again.",
+    "{} est de retour sur la page Multimédia.": "{} is back on the Multimedia page.",
+    "Toutes les plateformes sont de retour sur la page Multimédia.": "All platforms are back on the Multimedia page.",
+    "Une fenêtre de connexion est encore ouverte : termine, ferme-la, puis réessaie.": "A sign-in window is still open: finish, close it, then try again.",
+    "souris à la manette": "mouse with the gamepad",
+    "souris et clavier": "mouse and keyboard",
+    "Souris à la manette": "Mouse with the gamepad",
+    "{} s'ouvre en fenêtre ordinaire, pour que ses vidéos ne soient pas coupées. Manette : stick gauche pour le curseur, A pour cliquer, X pour la pause, Y pour le plein écran.": "{} opens in an ordinary window, so its videos are not cut off. Gamepad: left stick for the cursor, A to click, X to pause, Y for full screen.",
+    "{} s'ouvre en fenêtre ordinaire, pour que ses vidéos ne soient pas coupées : utilise la souris et le clavier.": "{} opens in an ordinary window, so its videos are not cut off: use the mouse and keyboard.",
+    "{} demande la vérification Cloudflare : Omni l'ouvre en fenêtre ordinaire. Installe Firefox pour bloquer ses publicités surgissantes.": "{} asks for the Cloudflare check: Omni opens it in an ordinary window. Install Firefox to block its pop-up ads.",
+    "{} demande la vérification Cloudflare : Omni l'ouvre avec Firefox, qui bloque les publicités surgissantes (manette : stick gauche pour le curseur, A pour cliquer).": "{} asks for the Cloudflare check: Omni opens it with Firefox, which blocks pop-up ads (gamepad: left stick for the cursor, A to click).",
+    "{} demande la vérification Cloudflare : Omni l'ouvre avec Firefox, qui bloque les publicités surgissantes (à la souris).": "{} asks for the Cloudflare check: Omni opens it with Firefox, which blocks pop-up ads (with the mouse).",
+    "{} s'ouvre avec Firefox, sans la manette : ses publicités surgissantes sont bloquées.": "{} opens with Firefox, without the gamepad: its pop-up ads are blocked.",
+    "{} s'ouvre sans la manette. Installe Firefox pour bloquer ses publicités surgissantes.": "{} opens without the gamepad. Install Firefox to block its pop-up ads.",
+    "Essai : YouTube peut couper la vidéo au bout d'une minute environ, parce qu'Omni commande la page. Éteins pour ne plus avoir de coupure.": "Trial: YouTube may cut the video off after about a minute, because Omni controls the page. Turn this off to avoid cut-offs.",
+    "YouTube coupe ses vidéos au bout d'une minute environ quand un programme commande la page : Omni l'ouvre donc en fenêtre ordinaire, avec Firefox s'il est installé (l'antipub y reste). Tu peux rallumer pour essayer.": "YouTube cuts its videos off after about a minute when a program controls the page, so Omni opens it in an ordinary window, with Firefox if it is installed (the ad blocker stays on). You can turn this back on to try.",
+    "Vérification Cloudflare : fais-la dans la fenêtre qui s'ouvre. Omni retient ce site ; installe Firefox pour bloquer ses publicités surgissantes.": "Cloudflare check: do it in the window that opens. Omni remembers this site; install Firefox to block its pop-up ads.",
+    "{} s'ouvre en fenêtre ordinaire, pour que ses vidéos ne soient pas coupées. Installe Firefox pour y garder l'antipub.": "{} opens in an ordinary window, so its videos are not cut off. Install Firefox to keep the ad blocker there.",
+    "Omni Gaming 1.4 : Multimédia à la manette et cartes à collectionner": "Omni Gaming 1.4: Multimedia with the gamepad and collectible cards",
+    "Nouvelle page « Multimédia » : Netflix, Prime Video, HBO Max, Disney+, Spotify et tes propres sites s'ouvrent depuis Omni, au bureau comme en mode console.": "New \"Multimedia\" page: Netflix, Prime Video, HBO Max, Disney+, Spotify and your own sites open from Omni, on the desktop and in console mode.",
+    "Tu les commandes à la manette. « Select » maintenu ramène à Omni sans fermer la page, « Select + Start » maintenus la ferment. Avec plusieurs écrans, Omni te demande sur lequel l'afficher.": "You control them with the gamepad. Hold \"Select\" to go back to Omni without closing the page, hold \"Select + Start\" to close it. With several screens, Omni asks which one to use.",
+    "Un antipub (AdGuard ou uBlock Origin) s'ajoute tout seul, et un mini lecteur apparaît quand quelque chose joue. « Ranger » et « Afficher les masquées » organisent tes plateformes.": "An ad blocker (AdGuard or uBlock Origin) is added by itself, and a mini player appears when something is playing. \"Arrange\" and \"Show hidden platforms\" organize your platforms.",
+    "YouTube s'ouvre en fenêtre ordinaire, sinon il coupe ses vidéos au bout d'une minute environ. Sous Windows, la manette y déplace la souris ; sous Linux, prends la souris et le clavier.": "YouTube opens in an ordinary window, otherwise it cuts its videos off after about a minute. On Windows, the gamepad moves the mouse there; on Linux, use the mouse and keyboard.",
+    "« Pour toi » > « Collection de cartes » : un booster par heure, sept raretés et un classeur à remplir. La Roue des choix a aussi une roue « Ma bibliothèque », toujours à jour.": "\"For you\" > \"Card collection\": one booster per hour, seven rarities and a binder to fill. The Choice Wheel also has a \"My library\" wheel, always up to date.",
+    "Discord, Element et Chat Steam : les liens s'ouvrent dans ton navigateur, et les vidéos passent en vrai plein écran.": "Discord, Element and Steam Chat: links open in your browser, and videos go truly full screen.",
+    "Corrections : Social et Boutiques après une coupure d'Internet, démarrage bloqué par un jeu abîmé, messages plus clairs, et installation des jeux et des launchers sur Bazzite et CachyOS.": "Fixes: Social and Stores after an Internet outage, startup blocked by a damaged game entry, clearer messages, and installing games and launchers on Bazzite and CachyOS.",
+    "À la première ouverture, Firefox peut afficher ses conditions d'utilisation : lis-les, puis clique sur « Continuer ».": "The first time it opens, Firefox may show its terms of use: read them, then click \"Continue\".",
+    "S'ouvre avec Firefox, parce que « Utiliser la manette » y est désactivé.": "Opens with Firefox, because \"Use the gamepad\" is off for it.",
   };
 });

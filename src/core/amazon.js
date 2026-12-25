@@ -104,14 +104,16 @@ function createNile(opts) {
   const configDir = o.configDir;
   const log = o.log || (() => {});
   const baseEnv = o.env || process.env;
+  const certEnv = () => (o.certs ? o.certs.toolEnv() : {});   // 1.3.12 : voir core/certs.js
   const fs = o.fs || fsp;
 
   async function run(args, timeout) {
     const tool = await resolveTool();
     if (!tool || !tool.ok) { const e = new Error('Nile n\'est pas installé.'); e.code = 'notool'; throw e; }
     await fs.mkdir(configDir, { recursive: true });
-    const env = Object.assign({}, baseEnv, { NILE_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
-    const r = await exec(tool.path, args, { env, timeout: timeout || 60000 });
+    const go = () => exec(tool.path, args, { env: Object.assign({}, baseEnv, certEnv(), { NILE_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' }), timeout: timeout || 60000 });
+    let r = await go();
+    if (r.code !== 0 && o.certs && await o.certs.retry(r.stderr)) r = await go();
     if (r.code !== 0) log('Nile ' + args[0] + ' : code ' + r.code + (r.timedOut ? ' (trop long)' : '') + ' — ' + lastLines(r.stderr));
     return r;
   }
@@ -246,7 +248,7 @@ function createNile(opts) {
     const tool = await resolveTool();
     if (!tool || !tool.ok) { const e = new Error('Nile n\'est pas installé.'); e.code = 'notool'; throw e; }
     await fs.mkdir(configDir, { recursive: true });
-    const env = Object.assign({}, baseEnv, { NILE_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' });
+    const env = Object.assign({}, baseEnv, certEnv(), { NILE_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' });
     const x = extra || {};
     const gameId = (await numbers()).toNile(id);
     const fresh = x.mode !== 'update' && x.mode !== 'repair';
@@ -292,7 +294,7 @@ function createNile(opts) {
     if (!tool || !tool.ok) return { ok: false, message: 'Nile n\'est pas installé.' };
     await fs.mkdir(configDir, { recursive: true });
     const x = extra || {};   // 1.1.3 : Linux : Proton ou Wine (core/linuxrun.js)
-    const env = Object.assign({}, x.env || baseEnv, { NILE_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
+    const env = Object.assign({}, x.env || baseEnv, certEnv(), { NILE_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
     const spawnImpl = o.spawn || spawn;
     const windowMs = o.launchWindowMs === undefined ? 8000 : o.launchWindowMs;
     const gameId = (await numbers()).toNile(id);

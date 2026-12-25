@@ -1,8 +1,10 @@
 'use strict';
 // Journal lisible (1.1.1) : une ligne = « HH:MM:SS | [NIVEAU] | Source | message », l'heure LOCALE, un titre par jour (avec la date et le jour de la semaine),
 // et à la fin de chaque jour un petit résumé (nombre d'entrées, avertissements, erreurs). Le fichier reste du texte simple, écrit à la suite (le plus récent en bas).
-// Module sans dépendance (le processus principal lui donne « fs »), testé par Node. Le journal ne contient ni mot de passe, ni jeton, ni code (règle du projet) :
+// Le processus principal lui donne « fs » ; testé par Node. Le journal ne contient ni mot de passe, ni jeton, ni code (règle du projet) :
 // ce module ne fait que mettre en forme ce que les autres lui donnent.
+
+const path = require('path');
 
 const DAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -88,17 +90,35 @@ function scanTail(text) {
   return { day: last, counts: c };
 }
 
+// 1.3.12 (audit N3) : le journal n'était jamais raccourci. Au démarrage, au-delà d'1 Mo, il ne garde que les derniers jours (600 Ko environ).
+const MAX_SIZE = 1024 * 1024;
+const KEEP_SIZE = 600 * 1024;
+const CUT_NOTE = '\n  (Les jours plus anciens ont été retirés pour gagner de la place.)\n';
+function keepRecent(text) {
+  const lines = String(text).split('\n');
+  const at = lines.findIndex((l, i) => i > 0 && lines[i - 1] === LINE && headerDay(l));   // le premier jour entier
+  return lines.slice(at > 0 ? at - 1 : 1).join('\n');   // un seul jour immense : ses dernières lignes
+}
+
 // L'écrivain : « fs » (appendFileSync, readFileSync, existsSync, statSync), le chemin du journal, une horloge.
 function createWriter(deps) {
   const fs = deps.fs;
   const file = deps.file;
   const clock = deps.now || (() => new Date());
   let state = null;   // { day, counts }
+  // 1.3.12 : dossier supprimé ou déplacé pendant qu'Omni tourne : il est refait.
+  const append = text => {
+    try { fs.appendFileSync(file, text); } catch (e) {
+      if (!e || e.code !== 'ENOENT') throw e;
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.appendFileSync(file, text);
+    }
+  };
   function init() {
     let size = 0;
     try { size = fs.existsSync(file) ? fs.statSync(file).size : 0; } catch (e) { size = 0; }
     if (!size) {
-      fs.appendFileSync(file, BANNER);
+      append(BANNER);
       state = { day: '', counts: { entries: 0, warn: 0, error: 0 } };
       return;
     }
@@ -106,12 +126,16 @@ function createWriter(deps) {
     try {
       const fd = fs.openSync(file, 'r');
       try {
-        const len = Math.min(size, 400000);
+        const len = Math.min(size, size > MAX_SIZE ? KEEP_SIZE : 400000);
         const buf = Buffer.alloc(len);
         fs.readSync(fd, buf, 0, len, size - len);
         text = buf.toString('utf8');
       } finally { fs.closeSync(fd); }
     } catch (e) { text = ''; }
+    if (text && size > MAX_SIZE) {
+      text = keepRecent(text);
+      try { fs.writeFileSync(file, BANNER + CUT_NOTE + text); } catch (e) { /* on réessaiera au prochain démarrage */ }
+    }
     const s = scanTail(text);
     state = { day: s.day, counts: s.counts };
   }
@@ -129,9 +153,9 @@ function createWriter(deps) {
     state.counts.entries++;
     if (e.level === 'AVERT.') state.counts.warn++; else if (e.level === 'ERREUR') state.counts.error++;
     out += e.text;
-    fs.appendFileSync(file, out);
+    append(out);
   }
   return { write };
 }
 
-module.exports = { levelOf, splitSource, formatEntry, dayHeader, summaryLine, scanTail, createWriter, BANNER };
+module.exports = { levelOf, splitSource, formatEntry, dayHeader, summaryLine, scanTail, keepRecent, createWriter, BANNER, MAX_SIZE, KEEP_SIZE };

@@ -35,6 +35,7 @@
   // 1.1.8 (demandé) : en mode console, la roue est celle du bureau ; « omni-console » ajoute seulement ce qui sert à la manette.
   document.documentElement.classList.add('omni-embed', 'omni-desktop');
   if (mode === 'console') document.documentElement.classList.add('omni-console');
+  if (q.get('booster') === '1') document.documentElement.classList.add('omni-booster-only');   // 1.3.4 : la roue reste cachée
 
   // Les noms écrits par la personne (roues, dossiers, choix) ne sont jamais traduits.
   let userWords = null, userAt = 0;

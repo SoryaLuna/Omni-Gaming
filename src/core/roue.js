@@ -22,6 +22,9 @@ const SERVED = {
   'renderer/roue/booster.js': 'text/javascript; charset=utf-8',
   'renderer/roue/booster.css': 'text/css; charset=utf-8',
   'shared/i18n.js': 'text/javascript; charset=utf-8',
+  'shared/rarity.js': 'text/javascript; charset=utf-8',
+  'renderer/roue/bibliotheque.js': 'text/javascript; charset=utf-8',
+  'renderer/roue/cartes.css': 'text/css; charset=utf-8',
   'shared/lang-en.js': 'text/javascript; charset=utf-8',
   'renderer/roue/lang-en-roue.js': 'text/javascript; charset=utf-8'
 };

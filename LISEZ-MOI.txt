@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 1.3.0
+﻿﻿OMNI GAMING – version 1.4.0
 ===========================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -17,6 +17,244 @@ Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
 et Steam peuvent être installés par Omni (Windows et Linux). Les jeux Steam, même
 téléchargés par Omni, se lancent toujours par Steam.
 Mode d'emploi complet : dans Omni, Options > Aide (et README.md).
+
+
+NOUVEAUTÉS DE LA 1.4.0
+----------------------
+Version publique, pour Windows et Linux. Nouveau depuis la 1.3.0 :
+- Page « Multimédia » : Netflix, Prime Video, HBO Max, Disney+, Spotify et les
+  sites que tu ajoutes, dans une fenêtre à part de ton navigateur, au bureau
+  comme en mode console.
+- À la manette : la croix choisit, A valide, B revient, X met en pause, Y ouvre
+  le clavier. Select maintenu : retour à Omni. Select + Start maintenus : ferme
+  la page.
+- Antipub ajouté tout seul (AdGuard ou uBlock Origin), mini lecteur, minuteur,
+  choix de l'écran, « Ranger » et « Afficher les masquées ».
+- YouTube s'ouvre en fenêtre ordinaire : quand un programme commande la page, il
+  coupe ses vidéos au bout d'une minute environ. Sous Windows, la manette y
+  déplace la souris ; sous Linux, prends la souris et le clavier.
+- Sites à vérification Cloudflare : Omni les retient et les ouvre en fenêtre
+  ordinaire, avec Firefox s'il est installé (publicités surgissantes bloquées).
+- La première fois, Firefox affiche ses conditions d'utilisation : lis-les, puis
+  clique sur « Continuer ».
+- « Pour toi » > « Collection de cartes » : un booster par heure, sept raretés et
+  un classeur. Roue des choix : une roue « Ma bibliothèque », toujours à jour.
+- Discord, Element, Chat Steam : liens dans ton navigateur, vrai plein écran.
+- Linux : CachyOS et Bazzite mieux pris en charge (launchers, installation des
+  jeux, connexions gardées par le Flatpak).
+- Corrections : Social et Boutiques après une coupure d'Internet, démarrage
+  bloqué par un jeu abîmé, imports, disque plein, anglais, thème clair.
+- Mise à jour automatique depuis la 1.3.0 : tes jeux et tes réglages sont gardés.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.0) : YouTube et les plateformes masquées sur un
+vrai PC ; CachyOS depuis la 1.3.2 et Bazzite depuis la 1.3.8 ; deux vrais écrans
+sous Linux.
+
+
+NOUVEAUTÉS DE LA 1.3.14 (version de test)
+-----------------------------------------
+- Publicités surgissantes : un site que tu as ajouté, ouvert sans la manette
+  (Cloudflare, ou « Utiliser la manette » désactivé), passe par Firefox, s'il est
+  installé. Aucune nouvelle fenêtre ne peut s'y ouvrir (les liens « nouvelle
+  fenêtre » non plus).
+- Si tu étais connecté à ce site avec un autre navigateur, reconnecte-toi.
+- La toute première fois, Firefox affiche ses conditions d'utilisation : lis-les,
+  puis clique sur « Continuer ».
+- Sans Firefox, rien ne change : Omni te propose de l'installer.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.14) : Windows, et un vrai site à publicités
+(essayé avec le vrai Firefox sous Linux sur une page qui imite ces publicités).
+
+NOUVEAUTÉS DE LA 1.3.13 (version de test)
+-----------------------------------------
+- Roue des choix : avec « Ma bibliothèque », plus de petits à-coups quand la
+  roue tourne ni à l'ouverture d'un booster.
+- Multimédia sur un autre écran : après « Select » maintenu, Omni garde la
+  manette même si la page reste affichée. En mode bureau, un bandeau propose
+  A pour revenir à la page et B pour la fermer.
+- Cloudflare : quand un site demande si tu es un humain, Omni le retient et
+  l'ouvre ensuite directement en fenêtre ordinaire plein écran. La vérification
+  qui revient en boucle est repérée tout de suite. « Réglages » du site, puis
+  « Utiliser la manette » : on réessaie.
+- Pour fermer cette fenêtre plein écran : Alt + F4 (à la manette sous
+  Windows : Select + Start).
+- Sur ces sites, avec Chrome ou Edge, l'antipub n'est pas ajouté (avec Firefox,
+  si).
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.13) : Windows, de vrais écrans, une vraie
+manette et une vraie vérification Cloudflare (essayé avec une page d'essai et
+une fausse manette sous Linux).
+
+NOUVEAUTÉS DE LA 1.3.12 (version de test)
+-----------------------------------------
+- Multimédia : si plusieurs écrans sont branchés, Omni te demande à chaque
+  lancement sur lequel afficher la page (au bureau et en mode console). Ton
+  dernier choix est déjà sélectionné.
+- Page sur un autre écran : maintenir Select rend la manette à Omni, et la page
+  continue de jouer.
+- Corrections de l'audit : Social et Boutiques sans Internet, Discord qui se
+  fermait tout seul, démarrage bloqué par un jeu abîmé, import CSV ou Playnite
+  interrompu, antivirus et réseaux d'entreprise, messages d'erreur plus clairs,
+  anglais, thème clair.
+- Linux : un téléchargement de Proton interrompu ne laisse plus de dossier
+  caché.
+- journal.txt ne garde que les derniers jours quand il dépasse 1 Mo.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.12) : le choix de l'écran sous Windows et
+avec de vrais écrans (essayé avec deux écrans virtuels sous GNOME et KDE) ; les
+vraies plateformes ; tout sur un vrai PC.
+
+NOUVEAUTÉS DE LA 1.3.11 (version de test)
+-----------------------------------------
+- AdGuard : la première fois, Omni allume tout seul ses bons réglages
+  (pisteurs, réseaux sociaux, publicités de recherche et, avec Firefox, sites
+  malicieux). Cela prend quelques secondes, une seule fois par navigateur.
+- Si AdGuard affiche quand même sa page d'accueil : ne coche que ces cases, et
+  laisse « Débloquer les fonctionnalités avancées » éteint.
+- Chrome, Edge et autres : B sur la première page d'une plateforme ne mène plus
+  à un écran vide.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.11) : la vraie page d'accueil d'AdGuard
+(Firefox) ; les vraies plateformes ; tout sur un vrai PC.
+
+NOUVEAUTÉS DE LA 1.3.10 (version de test)
+-----------------------------------------
+- Netflix, Prime Video et autres : au bout d'une ligne, un appui de plus à
+  gauche ou à droite la fait avancer.
+- Pendant que la ligne tourne (moins de deux secondes), les appuis sont ignorés.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.10) : les vraies plateformes ; tout sur un
+vrai PC.
+
+NOUVEAUTÉS DE LA 1.3.9 (version de test)
+----------------------------------------
+- Flèches et joystick dans une page : la sélection suit les rangées qui arrivent
+  au fur et à mesure, sans sauter en bas ni dans le bandeau du haut.
+- Windows : le pavé tactile de la PS5 déplace le curseur sans à-coups.
+- Windows : dans une fenêtre ordinaire (Cloudflare, connexion), la manette
+  déplace la souris : stick gauche, A cliquer, B revenir, stick droit défiler.
+  Select maintenu : Omni. Select + Start : fermer la fenêtre.
+- Sites que tu as ajoutés : les fenêtres publicitaires surgissantes sont
+  fermées, là où « Manette » est activée.
+- Si les flèches sautent encore, envoie journal.txt : il note maintenant le
+  trajet de la sélection (sans texte ni adresse).
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.9) : tout sur un vrai PC ; la souris sous
+Windows ; une vraie manette ; les vraies plateformes.
+
+NOUVEAUTÉS DE LA 1.3.8 (version de test)
+----------------------------------------
+- Page « Multimédia » > « Ranger » : ordre des plateformes et choix de celles de
+  l'accueil du mode console. Au bureau, tu peux aussi glisser les tuiles.
+- Flèches et joystick dans une page : un appui, une rangée ; plus de saut vers
+  le bandeau du haut (loupe, menu).
+- Vérification Cloudflare qui tourne en boucle : la page se rouvre dans une
+  fenêtre ordinaire ; valide-la à la souris, puis ferme la fenêtre pour
+  retrouver la manette.
+- Windows : Omni repasse devant sans clic ; le pavé tactile de la PS5 déplace le
+  curseur dans la page.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.8) : tout sur un vrai PC ; une vraie
+manette ; les vraies plateformes ; la vraie vérification Cloudflare.
+
+NOUVEAUTÉS DE LA 1.3.7 (version de test)
+----------------------------------------
+- Antipub ajouté tout seul aux pages Multimédia : AdGuard par défaut ; au
+  choix uBlock Origin ou « Aucun », en bas de la page « Multimédia ».
+- Select maintenu : retour à Omni sans fermer la page. On y revient par sa
+  tuile ou par « Revenir à la page » dans le mini lecteur.
+- Select + Start maintenus, ou Échap maintenu au clavier : ferme la page.
+- Linux (Bazzite, CachyOS, GLF-OS) : même chose, la page reste derrière Omni.
+  Si une autre fenêtre est passée entre-temps, reprends la page avec Alt+Tab.
+- Firefox : il peut afficher une fois ses conditions d'utilisation. Lis-les puis
+  clique sur « Continue » (à la souris) ; la manette marche ensuite.
+- Firefox piloté par Omni : il bloque de nouveau les fenêtres surgissantes et
+  les sites dangereux, et la page n'écoute plus la manette quand Omni est devant.
+- Manette PS5 sans fil sous Windows : Omni la transmet à la page. Un casque qui
+  se fait passer pour une manette est ignoré.
+- Flèches : moins de sauts de page.
+- À savoir : certains services (YouTube, Spotify gratuit) interdisent les
+  bloqueurs ; si une vidéo ne démarre pas, choisis « Aucun ».
+Non essayé en 1.3.7 : tout sur un vrai PC ; une vraie
+manette ; les vraies plateformes ; AdGuard sous Firefox ; KDE Plasma 6.
+
+NOUVEAUTÉS DE LA 1.3.6 (version de test)
+----------------------------------------
+- Mini lecteur en bas à droite, en bureau et en console : il apparaît quand une
+  plateforme ouverte par Omni joue quelque chose, et reste caché sinon.
+- Titre, artiste, lecture ou pause, suivant, précédent, fermeture de la page.
+- Mode console : « bas » tout en bas d'une page pour l'atteindre, « haut » pour
+  revenir.
+- Il marche avec les plateformes dont « Manette » est activée, pas pendant la
+  connexion, et ne s'affiche pas par-dessus un jeu.
+- Manette dans les pages : les flèches ne font plus défiler à l'envers, et le
+  joystick droit défile sans saccades. « Tester la manette » donne le nom de la
+  manette vue.
+- Encore à l'étude : manette PS5 sans fil, vidéos YouTube qui s'arrêtent.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.6) : tout sur un vrai PC ; une vraie
+manette ; les vraies plateformes (seulement de fausses pages de musique).
+
+
+NOUVEAUTÉS DE LA 1.3.5 (version de test)
+----------------------------------------
+- Page « Multimédia » (entre Bibliothèque et Collections) : Netflix, Prime
+  Video, HBO Max, Disney+, Spotify et tes sites, chacun dans une fenêtre à part
+  de ton navigateur, avec un profil réservé à Omni.
+- À la manette avec Chrome, Edge, Brave, Vivaldi, Chromium ou Firefox (Flatpak
+  compris). Select + Start maintenus : retour à Omni. « Tester la manette »
+  pour vérifier.
+- Mode console : les plateformes sous la liste des jeux, en vignettes comme les
+  jeux, avec le logo que chaque site publie.
+- Mini lecteur pendant un jeu, minuteur de sommeil, favoris.
+- Linux (Flatpak) : Omni garde toujours le même dossier de données ; ouvrir
+  l'AppImage ne fait plus oublier tes connexions.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.5) : tout sur un vrai PC ; une vraie
+manette ; les vraies plateformes et leurs logos ; Windows ; les navigateurs en
+Flatpak.
+
+
+NOUVEAUTÉS DE LA 1.3.4 (version de test)
+----------------------------------------
+- « Pour toi » > « Collection de cartes » > « Ouvrir un booster » : un booster
+  par heure, jusqu'à 8 en réserve, et 8 ouvertures par jour. 10 jeux de ta
+  bibliothèque, avec au moins une carte Holo.
+- Le booster de la Roue des choix sert seulement au tirage : il ne s'ajoute plus
+  à la collection (cartes Commune ou Peu commune, gagnante Rare).
+- Bazzite : l'installation des jeux Epic, GOG et Amazon est réparée.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.4) : tout sur un vrai PC ; une vraie
+manette.
+
+
+NOUVEAUTÉS DE LA 1.3.3 (version de test)
+----------------------------------------
+- Booster : chaque carte a une rareté (Commune à Omni). La carte gagnante est
+  au moins Holo.
+- « Pour toi » > « Collection de cartes » : un classeur de 9 pochettes par page.
+  Choisis une carte pour la voir en grand, avec celles déjà tirées pour ce jeu.
+  Un jeu jamais tiré reste une pochette vide.
+- Roue des choix : la roue « Ma bibliothèque » se remplit toute seule.
+- Bazzite : Steam et Lutris, déjà livrés, sont reconnus ; Heroic et Faugus
+  Launcher s'installent depuis Options > Launchers.
+- CachyOS, fichier Flatpak sans terminal : dans « Package Installer », active
+  Flatpak (Settings > Sources), puis « Install Flatpak » sur la page Flatpak ;
+  installe « Easy Flatpak » et ouvre le fichier .flatpak avec lui.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.3) : tout sur un vrai PC ; une vraie
+manette ; Bazzite.
+
+
+NOUVEAUTÉS DE LA 1.3.2 (version de test)
+----------------------------------------
+- Plein écran : une vidéo ou un partage d'écran couvre tout l'écran (Échap ou B
+  à la manette pour revenir).
+- Mode console : les réglages de Discord, Element et Chat Steam sont dans le
+  menu « Réglages », utilisable à la manette.
+- CachyOS : Options > Launchers installe Steam, Heroic, Lutris et Faugus
+  Launcher. Le système demande ton mot de passe, Omni ne le voit jamais.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.2) : tout sur un vrai PC ; un vrai Discord ;
+une vraie manette ; une vraie installation sur CachyOS.
+
+
+NOUVEAUTÉS DE LA 1.3.1 (version de test)
+----------------------------------------
+- Un lien cliqué dans Discord, Element ou le Chat Steam s'ouvre dans le
+  navigateur de ton ordinateur ; la discussion reste affichée dans Omni.
+- CachyOS : Options > Launchers indique comment tout installer d'un coup
+  (« Install Gaming packages » dans CachyOS Hello).
+- Linux : Omni est confirmé sur GLF-OS avec GNOME, en plus de KDE Plasma.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.3.1) : tout sur un vrai PC (les liens dans
+Discord surtout) ; CachyOS.
 
 
 NOUVEAUTÉS DE LA 1.3.0

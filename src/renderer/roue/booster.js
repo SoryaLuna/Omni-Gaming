@@ -1,6 +1,9 @@
 // « Booster » de la Roue des choix (1.1.4, demandé) : un paquet de 10 cartes qu'on déchire. La carte gagnante est tirée AVANT, avec les mêmes
 // chances que sur la roue (poids et Soirée) ; les autres sont prises au hasard parmi les autres choix (en double s'il y en a peu).
 // Sons fabriqués par le programme (aucun fichier) : déchirure, frottement, pose, carte gagnante.
+// 1.3.3 (demandé) : chaque carte a une rareté (shared/rarity.js).
+// 1.3.4 (demandé) : depuis la Roue, rien ne rejoint la collection (cartes communes ou peu communes, gagnante « Rare »). Le même paquet sert
+// aux boosters de « Pour toi › Collection de cartes » : là, Omni tire les 10 jeux au moment de la déchirure et les garde.
 (function (factory) {
   'use strict';
   const lib = factory();
@@ -38,6 +41,13 @@
     }
     return fill.concat(win);
   }
+
+  // Une rareté par carte du paquet de la Roue ; les gagnantes (les dernières) sont « Rare », les autres en dessous.
+  function dealRarities(nWin, R, pick) {
+    const rnd = pick || randomInt;
+    return Array.from({ length: SIZE }, (_, i) => (i >= SIZE - nWin ? R.WHEEL_WIN : R.draw(rnd, null, R.WHEEL_MAX)));
+  }
+  const TINTS = ['#6c7ae0', '#e0709a', '#46b3a8', '#d99a4e', '#8b6fd6', '#4f9ddb', '#c96b6b', '#6fae5c', '#b98ad0', '#5aa3b8'];
 
   // ---------- les sons ----------
   function sounds(ctx, out) {
@@ -117,6 +127,7 @@
   // ---------- l'écran du booster (dans la page de la roue) ----------
   function start() {
     const T = window.OmniTr || ((s) => s);
+    const R = window.OmniRarity;
     const consoleMode = window.OmniRoue.mode === 'console';
     const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; e.setAttribute('data-omni', ''); return e; };
     const isBooster = () => S.mode === 'cards' && S.animCards === 'c';
@@ -155,17 +166,31 @@
     const baseFanfare = fanfare;
     fanfare = function () { if (!ui) baseFanfare(); };
     const baseSync = syncMode;
-    syncMode = function () { if (ui && ui.phase === 'done' && !isBooster()) close(); baseSync(); };
+    syncMode = function () { if (ui && !ui.external && ui.phase === 'done' && !isBooster()) close(); baseSync(); };
 
     // ----- ouverture -----
     function open() {
       const several = S.nb > 1 && options.length > 1;
       const winners = several ? drawHand(Math.min(S.nb, options.length, SIZE)) : [pickIdx()];
       const deck = buildDeck(options.length, winners, randomInt);
-      if (ui) ui.root.remove();
+      const run = {
+        winners, deck, rarities: dealRarities(winners.length, R), phase: 'sealed', fast: false, pending: [], cards: {}, info: {}, fresh: [],
+        names: deck.map(i => options[i]), colors: deck.map(i => colorFor(i, options.length)), wheel: lastSeg(currentWheel), nWin: winners.length, dead: false
+      };
+      mount(run);
+    }
+    // 1.3.4 : un booster de la collection. Le paquet est fermé : rien n'est tiré (ni compté) avant qu'on le déchire.
+    function show() {
+      mount({
+        external: true, winners: [], deck: Array.from({ length: SIZE }, (_, i) => i), rarities: [], phase: 'sealed', fast: false, pending: [], cards: {}, info: {}, fresh: [],
+        names: [], colors: TINTS, wheel: T('Ta collection'), nWin: 1, dead: false
+      });
+    }
+    function mount(run) {
+      if (ui) { ui.dead = true; ui.root.remove(); }
       const root = mk('div'); root.id = 'booster'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Booster');
       const head = mk('div', 'bo-head');
-      const name = mk('span', 'bo-wheel', lastSeg(currentWheel)); name.setAttribute('data-notr', '');
+      const name = mk('span', 'bo-wheel', run.wheel); name.setAttribute('data-notr', '');
       head.append(mk('b', null, 'Booster'), name);
       const scene = mk('div', 'bo-scene');
       const canvas = mk('canvas', 'bo-pack');
@@ -173,13 +198,10 @@
       const status = mk('div', 'bo-status', ''); status.setAttribute('role', 'status');
       const actions = mk('div', 'bo-actions');
       const button = (id, label, fn, cls) => { const b = mk('button', 'btn-action' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.id = id; b.addEventListener('click', fn); actions.appendChild(b); return b; };
-      const run = {
-        root, scene, canvas, status, winners, deck, phase: 'sealed', fast: false, pending: [], cards: {}, info: {},
-        names: deck.map(i => options[i]), colors: deck.map(i => colorFor(i, options.length)), wheel: lastSeg(currentWheel), nWin: winners.length, dead: false
-      };
+      Object.assign(run, { root, scene, canvas, status });
       run.tear = button('bo-tear', 'Déchirer le paquet', () => tear(0), 'primary');
       run.skip = button('bo-skip', 'Passer à la dernière carte', () => skip());
-      run.again = button('bo-again', 'Nouveau paquet', () => { close(); spin(); }, 'primary');
+      run.again = button('bo-again', run.external ? 'Ouvrir un autre booster' : 'Nouveau paquet', () => { if (run.external) show(); else { close(); spin(); } }, 'primary');
       run.shut = button('bo-close', 'Fermer', () => back());
       run.skip.hidden = run.again.hidden = true;
       root.append(head, scene, status, actions);
@@ -190,27 +212,44 @@
       run.logo = logoImage(() => paintPack(run, 0, 0));
       paintPack(run, 0, 0);
       dragToTear(run);
-      // jaquettes et genres des jeux de la bibliothèque (demandés à Omni : la page n'a pas le réseau)
+      if (!run.external) pictures(run);
+      setTimeout(() => { if (ui === run) run.tear.focus({ preventScroll: true }); }, 40);
+    }
+    // jaquettes et genres des jeux de la bibliothèque (demandés à Omni : la page n'a pas le réseau)
+    function pictures(run) {
       window.OmniRoue.ask('cards', { names: [...new Set(run.names)] }).then((r) => {
         if (!r || !r.ok || run.dead) return;
         run.info = r.cards || {};
         for (const k of Object.keys(run.cards)) fillArt(run, Number(k));
       });
-      setTimeout(() => { if (ui === run) run.tear.focus({ preventScroll: true }); }, 40);
+    }
+    // Booster de la collection : Omni tire et garde les cartes ; vrai si le paquet est plein.
+    function draw(run) {
+      return window.OmniRoue.ask('boosterOpen').then((r) => {
+        run.left = (r && r.status) || {};
+        if (!r || !r.ok || !Array.isArray(r.cards) || r.cards.length !== SIZE) return false;
+        run.names = r.cards.map(c => String(c.name));
+        run.rarities = r.cards.map(c => c.rarity);
+        run.fresh = r.cards.map((c, i) => (c.isNew ? i : -1)).filter(i => i >= 0);
+        if (!run.dead) pictures(run);
+        return true;
+      });
     }
 
     function close() {
       if (!ui) return;
-      ui.dead = true;
-      ui.pending.forEach(f => f());
-      ui.root.remove();
+      const run = ui;
+      run.dead = true;
+      run.pending.forEach(f => f());
       ui = null;
+      if (run.external) { window.OmniRoue.tell('exit'); return; }   // le paquet reste à l'écran pendant le retour à la collection
+      run.root.remove();
       showIdle();
     }
     // B / Échap : paquet fermé = on renonce ; en cours = dernière carte ; fini = on ferme.
     function back() {
       if (!ui) return false;
-      if (ui.phase === 'sealed') { close(); setSpinning(false); return true; }
+      if (ui.phase === 'sealed') { const wheel = !ui.external; close(); if (wheel) setSpinning(false); return true; }
       if (ui.phase !== 'done') { skip(); return true; }
       close();
       return true;
@@ -371,6 +410,7 @@
       const run = ui;
       if (!run || run.phase !== 'sealed') return;
       run.phase = 'open';
+      if (run.external) run.drawing = draw(run);
       run.tear.hidden = true; run.skip.hidden = false; run.shut.hidden = true;
       run.skip.focus({ preventScroll: true });
       const dur = 1100 * (1 - from) * still();
@@ -425,7 +465,8 @@
       }
     }
     function makeCard(run, i, winner) {
-      const card = mk('div', 'bo-card' + (winner ? ' full' : ''));
+      const rar = R.get(run.rarities[i]);
+      const card = mk('div', 'bo-card rar-' + rar.id + (R.fullArt(rar.id) ? ' full' : '') + (winner ? ' win' : ''));
       card.style.setProperty('--card', run.colors[i]);
       const inner = mk('div', 'bo-inner');
       const backFace = mk('div', 'bo-back');
@@ -439,18 +480,26 @@
       title.appendChild(span);
       const moves = mk('div', 'bo-moves');
       const foot = mk('div', 'bo-foot');
-      const wheel = mk('span', null, run.wheel); wheel.setAttribute('data-notr', '');
       const num = mk('span', null, String(i + 1).padStart(2, '0') + ' / ' + SIZE); num.setAttribute('data-notr', '');
-      foot.append(wheel, num);
+      const badge = mk('span', 'bo-rar');
+      badge.append(mk('i', null, rar.mark), mk('span', null, rar.name));
+      foot.append(badge, num);
       face.append(art, title, moves, foot);
-      if (winner) {
-        face.appendChild(mk('div', 'bo-holo'));
-        face.appendChild(mk('div', 'bo-ribbon', 'LÉGENDAIRE · COLLECTOR'));
-      }
+      if (R.index(rar.id) >= R.index('holo')) face.appendChild(mk('div', 'bo-holo'));
+      if (rar.id === 'omni') face.appendChild(orbit());
+      if (winner && !run.external) face.appendChild(mk('div', 'bo-ribbon', 'GAGNANTE'));
+      if (run.fresh.includes(i)) face.appendChild(mk('div', 'bo-new', 'NOUVELLE'));
       inner.append(backFace, face);
       card.appendChild(inner);
       run.cards[i] = card;
       return card;
+    }
+    // La carte « Omni » : un satellite tourne autour du logo.
+    function orbit() {
+      const o = mk('div', 'bo-orbit');
+      o.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#omni-mark"/></svg>';
+      o.append(mk('i'));
+      return o;
     }
     const place = (card, x, y, s, turned) => {
       card.style.transform = 'translate(-50%, -50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
@@ -458,6 +507,17 @@
     };
     async function reveal(run) {
       if (run.dead) return;
+      if (run.external) {
+        const ok = await run.drawing;
+        if (run.dead) return;
+        if (!ok) {
+          run.phase = 'done';
+          run.canvas.hidden = true; run.skip.hidden = true; run.shut.hidden = false;
+          run.status.textContent = 'Pas de booster disponible pour le moment.';
+          run.shut.focus({ preventScroll: true });
+          return;
+        }
+      }
       const box = run.scene.getBoundingClientRect();
       const W = box.width, H = box.height;
       const ch = Math.max(230, Math.min(H * 0.72, 440)), cw = ch * 0.69;
@@ -525,11 +585,19 @@
       }
       if (run.dead) return;
       run.phase = 'done';
+      if (run.external) {
+        const left = run.left || {};
+        run.status.setAttribute('data-notr', '');
+        run.status.textContent = T('Ajoutées à ta collection') + ' · ' + T('Boosters en réserve') + ' : ' + (left.stock || 0) + ' · ' + T('Ouverts aujourd\'hui') + ' : ' + (left.opened || 0) + ' / ' + (left.max || 8);
+        run.skip.hidden = true; run.again.hidden = !left.canOpen; run.shut.hidden = false;
+        (left.canOpen ? run.again : run.shut).focus({ preventScroll: true });
+        return;
+      }
       // 1.1.5 : la carte gagnante est gardée pour l'image à partager, même une fois le booster fermé.
       const info = run.info[run.names[first]] || {};
       let picture = null;
       if (info.image && /^data:image\//.test(info.image)) { picture = new Image(); picture.src = info.image; }
-      window.OmniBooster.last = { name: run.names[first], color: run.colors[first], picture, genres: (info.genres || []).slice(0, 3), wheel: run.wheel };
+      window.OmniBooster.last = { name: run.names[first], color: run.colors[first], picture, genres: (info.genres || []).slice(0, 3), wheel: run.wheel, rarity: R.get(run.rarities[first]).name };
       run.status.setAttribute('data-notr', '');
       run.status.textContent = run.winners.map(i => options[i]).join(' • ');
       run.skip.hidden = true; run.again.hidden = false; run.shut.hidden = false;
@@ -560,10 +628,18 @@
         back();
       }, true);
     }
-    window.OmniBooster = { back, close, isOpen: () => !!ui };
+    // La sélection revient sur le bouton utile du paquet (manette).
+    const focus = () => {
+      if (!ui) return;
+      const b = ui.phase === 'sealed' ? ui.tear : !ui.again.hidden ? ui.again : !ui.shut.hidden ? ui.shut : ui.skip;
+      b.focus({ preventScroll: true });
+    };
+    window.OmniBooster = { back, close, focus, isOpen: () => !!ui };
     $('animCards').value = S.animCards || 'a';
     syncMode();
+    // 1.3.4 : page ouverte depuis la collection (« &booster=1 ») : le paquet s'affiche tout de suite.
+    if (document.documentElement.classList.contains('omni-booster-only')) show();
   }
 
-  return { SIZE, randomInt, buildDeck, sounds, start };
+  return { SIZE, randomInt, buildDeck, dealRarities, sounds, start };
 });

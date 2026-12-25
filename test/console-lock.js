@@ -1,6 +1,15 @@
 'use strict';
 // Verrou du mode console : empreintes SHA-1 de console.js et console.css.
 // Le mode console ne doit changer QUE pour une demande explicite. Quand on le change exprès, on met ces deux lignes à jour (et on dit pourquoi).
+//   1.3.12 (demandé : « Oui corrige tout », les points de l'audit) : console.js : le message des favoris est écrit en deux phrases entières (pour l'anglais), une variable inutile
+//            est retirée. console.css : retrait des règles mortes .c-iconbtn (aucun bouton ne les utilisait). Rien ne change à l'écran.
+//   1.3.6 (demandé : mini lecteur global « mode bureau et console ») : console.js : le mini lecteur fait partie de ce que la manette peut choisir. Rien d'autre.
+//            console.css INCHANGÉ (les styles vivent dans media.css).
+//   1.3.5 (demandé : « sur la page d'accueil du mode gaming , sous la liste des jeux » puis « la même affichage d'icone … jeux et multimédia ») : console.js : rangée « Multimédia »
+//            sous les jeux (dessinée par media.js), croix bas / haut, entrée « Multimédia » du menu (mini lecteur), aide du bas et boutons X / Y / gâchettes sans effet sur le jeu depuis
+//            une vignette. console.css INCHANGÉ (les styles vivent dans media.css).
+//   1.3.2 (demandé : « sur le mode console ceci n'a pas été appliqué » — le menu « Réglages » des discussions — et « vrai plein écran ») : console.js :
+//            la manette ouvre, parcourt et ferme le menu ; en plein écran, B en sort. console.css INCHANGÉ (les styles du menu vivent dans pages.css).
 //   1.2.0 (demandé : « oui, corrige la phrase ») : console.js : l'aide « Plateformes » dit l'exception des téléchargements Steam pour le mot de passe. Rien d'autre. console.css INCHANGÉ.
 //   1.1.3 (demandé : idées « rebinder les boutons de la manette » et « raccourcis clavier réglables »)
 //            console.js : la table des boutons de la manette vient du réglage (btnTable, keyName / keyParts montrent le bouton réellement choisi, pause pendant qu'on appuie sur un bouton à enregistrer). console.css INCHANGÉ.
@@ -57,6 +66,6 @@
 // 1.2.1 (demandé : lisibilité des Options du mode console) : console.js : la carte d'aide se cache quand elle n'a rien à dire et ignore la barre du haut.
 //            console.css INCHANGÉ (les tailles des boutons vivent dans ps5.css et options.css).
 module.exports = {
-  js: '1997542abed0736243e81ab8fdf822b663c626fe',
-  css: '4699221ae8d549ee75ba381cd66438f147855d30'
+  js: '834478dee9d855fc40819ac1d14c2aabb5eccb61',
+  css: 'e71aeac475109f74f38187b6cc96f7e4d8974e1a'
 };

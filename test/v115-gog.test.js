@@ -19,10 +19,6 @@ const BASE = { gameId: '100', rootGameId: '100', name: 'Mon Jeu', playTasks: [{ 
 const DLC = { gameId: '2', rootGameId: '100', name: 'Mon Jeu - Extension', playTasks: [] };
 
 test('un DLC se reconnaît à son fichier goggame (rootGameId différent de gameId)', () => {
-  assert.equal(gog.isDlcInfo(DLC), true);
-  assert.equal(gog.isDlcInfo(JSON.stringify(DLC)), true);
-  assert.equal(gog.isDlcInfo(BASE), false);
-  assert.equal(gog.isDlcInfo('pas du json'), false);
   assert.equal(scan.parseGogInfo(JSON.stringify(DLC)).dlc, true);
   assert.equal(scan.parseGogInfo(JSON.stringify(BASE)).dlc, undefined);
   assert.deepEqual(scan.parseGogGames([{ subkeys: [{ name: '2', values: { path: 'D:\\GOG\\J', gameName: 'Ext', dependsOn: '100' } }] }]).map(g => g.dependsOn), ['100']);

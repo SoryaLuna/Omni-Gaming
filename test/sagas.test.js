@@ -26,7 +26,7 @@ test('détection par le titre : suites numérotées, sous-titres, deux premiers 
   const idx = S.index(games);
   const cols = idx.groups.filter(x => x.collection).map(x => x.name).sort();
   assert.deepStrictEqual(cols, ['Borderlandish', 'Rainbow Six', 'Torchlight']);
-  assert.strictEqual(S.sagaNameOf(games, games[4]), '', 'un jeu seul n\'est dans aucune saga');
+  assert.strictEqual(S.infoOf(games, games[4]), null, 'un jeu seul n\'est dans aucune saga');
 });
 
 test('une saga demande deux jeux différents : deux éditions du même jeu, une bêta ou une bande originale n\'en font pas une', () => {

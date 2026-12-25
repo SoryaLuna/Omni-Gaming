@@ -1,0 +1,142 @@
+/* 1.3.5 : « Multimédia » : page (bureau), rangée de l'accueil (console), mini lecteur, minuteur et réglages. Les logos sont ceux que les sites publient eux-mêmes, sinon le nom sur une couleur. */
+.media-page{display:flex;flex-direction:column;gap:18px;width:100%}
+.media-bar{display:flex;flex-wrap:wrap;gap:10px}
+.media-note{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
+.media-note.warn{border-color:var(--accent)}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.media-tile{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;border:1px solid var(--border);background:var(--surface)}
+.media-open{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:140px;border:0;padding:12px;color:#fff;background:linear-gradient(150deg,var(--mc),color-mix(in srgb,var(--mc) 45%,#000));cursor:pointer}
+.media-open:hover{filter:brightness(1.12)}
+.media-open:focus-visible{outline:4px solid var(--accent);outline-offset:-4px}
+.media-name{font-size:28px;font-weight:700;text-align:center;overflow-wrap:anywhere;line-height:1.15}
+.media-sub{font-size:13px;opacity:.85}
+.media-acts{display:flex;gap:6px;padding:8px}
+.media-act{height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;flex:1 1 auto}
+.media-act:first-child{flex:0 0 40px;font-size:18px}
+.media-act[aria-pressed="true"]{color:var(--accent-text);border-color:var(--accent)}
+.media-comfort{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.media-player{display:flex;flex-direction:column;gap:10px}
+.mp-title{font-weight:600;min-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-keys{display:flex;gap:8px;flex-wrap:wrap}
+.mp-btn{width:56px;padding:0;font-size:20px}
+.media-timer{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.media-help{display:block;margin:0}
+.media-keys{display:grid;grid-template-columns:minmax(180px,max-content) 1fr;gap:6px 18px;margin:10px 0 0}
+.media-keys dt{font-weight:600}
+.media-keys dd{margin:0;color:var(--text2)}
+.media-form{display:flex;flex-direction:column;gap:12px}
+.media-form label.field>span{font-size:13px;font-weight:600}
+.media-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.media-pick{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);cursor:pointer}
+.media-pick input{width:20px;height:20px;accent-color:var(--accent)}
+.media-select{height:44px;min-width:240px;max-width:100%}
+.media-row-btns{flex-wrap:wrap;gap:8px}
+
+/* ---------- mode console : la rangée « Multimédia » sous la liste des jeux, avec les mêmes vignettes que les jeux ---------- */
+.media-strip{display:none}
+html.console .media-strip{display:flex;flex:none;flex-direction:column;gap:2px;min-width:0}
+html.console.ui-ps5 .media-strip{order:0}
+html.console .m-ribbon{--r-w:92px;--r-gap:16px;--sel-s:1.7;--title-w:10px;display:flex;align-items:flex-start;gap:var(--r-gap);height:188px;padding:16px calc(72px + var(--r-w) * (var(--sel-s) - 1)) 14px 72px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+html.console .m-ribbon::-webkit-scrollbar{display:none}
+html.console .m-tile{flex:none;position:relative;width:var(--r-w);height:var(--r-w);padding:0;border:0;background:transparent;border-radius:20px;opacity:.78;transform-origin:left top;cursor:pointer;transition:transform .2s cubic-bezier(.2,.75,.25,1),opacity .15s ease}
+html.console .m-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:20px;overflow:hidden;color:#fff;background:linear-gradient(150deg,var(--mc,#333a57),color-mix(in srgb,var(--mc,#333a57) 50%,#000));box-shadow:0 8px 22px rgba(0,0,0,.5)}
+html.console .m-cover.plain{color:var(--text);background:rgba(var(--shade),.6);border:1px solid var(--border)}
+.m-cover img{width:64%;height:64%;object-fit:contain}
+.m-cover.full img{width:100%;height:100%;object-fit:cover}
+.m-txt{max-width:100%;padding:0 6px;font-size:16px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.m-txt.small{font-size:13px}
+html.console .m-tile:focus{outline:4px solid var(--accent);outline-offset:5px;opacity:1;transform:scale(var(--sel-s));z-index:2}
+html.console .m-tile:focus ~ .m-tile{transform:translateX(calc(var(--r-w) * (var(--sel-s) - 1) + var(--title-w)))}
+html.console .m-tile:hover{opacity:1;outline:4px solid var(--accent);outline-offset:5px}
+@media (orientation:portrait){
+  html.console .m-ribbon{--r-w:80px;--r-gap:12px;--sel-s:1.6;--title-w:8px;height:166px;padding-left:28px}
+}
+@media (prefers-reduced-motion:reduce){html.console .m-tile{transition:none}}
+@media (max-height:960px){
+  html.console #main.c-home .h-cards{display:none}
+}
+
+/* ---------- les logos sur la page « Multimédia » ---------- */
+.media-logo{display:flex;align-items:center;justify-content:center;width:56px;height:56px;flex:none;border-radius:14px;overflow:hidden}
+.media-logo img{width:100%;height:100%;object-fit:contain}
+.media-logo.full{box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.media-logo.full img{object-fit:cover}
+.media-logo~.media-name{font-size:19px}
+
+/* ---------- mode console : la page « Multimédia » ---------- */
+html.console .media-page{padding:0 4px}
+html.console .media-grid{gap:20px}
+html.console .media-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+html.console .media-open{height:170px}
+html.console .media-name{font-size:34px}
+html.console .media-logo{width:76px;height:76px;border-radius:18px}
+html.console .media-logo~.media-name{font-size:22px}
+html.console .media-act{height:46px;font-size:16px}
+html.console .media-open:focus,html.console .media-act:focus,html.console .mp-btn:focus{outline:4px solid var(--accent);outline-offset:2px}
+
+/* ---------- le mini lecteur dans le menu de la console ---------- */
+.g-player{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.g-player .media-player{flex-direction:row;align-items:center;gap:14px}
+.g-player .mp-title{max-width:340px}
+
+/* 1.3.6 : mini lecteur global, seulement quand une page ouverte par Omni joue (ou est en pause). */
+#media-now{position:fixed;right:16px;bottom:16px;z-index:44;display:flex;align-items:center;gap:12px;width:min(478px,calc(100vw - 32px));padding:10px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--border);box-shadow:0 12px 34px rgba(0,0,0,.45);color:var(--text)}
+#media-now[hidden]{display:none}
+.mn-logo{flex:0 0 40px;width:40px;height:40px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;font-size:18px}
+.mn-logo img{width:100%;height:100%;object-fit:contain}
+.mn-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mn-title,.mn-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mn-title{font-weight:700}
+.mn-sub{color:var(--text2);font-size:13px}
+.mn-sub:empty{display:none}
+.mn-keys{display:flex;gap:6px;flex:none}
+.mn-btn{width:40px;min-width:40px;height:40px;padding:0;font-size:17px;display:inline-flex;align-items:center;justify-content:center}
+.mn-btn[hidden]{display:none}
+/* Les autres bandeaux du bas passent au-dessus, et les pages gardent la place pour leur dernière ligne. */
+html.media-playing .busy-pop,html.media-playing .run-bar{bottom:96px}
+html.media-playing:not(.console) #main{padding-bottom:96px}
+/* Mode console : posé dans la barre d'aide du bas. */
+html.console #media-now{right:14px;bottom:3px;z-index:92;width:min(488px,calc(100vw - 28px));padding:3px 8px;border-radius:14px}
+html.console .mn-logo{flex-basis:36px;width:36px;height:36px}
+html.console .mn-btn{width:42px;min-width:42px;height:38px}
+html.console .mn-title{font-size:15px}
+html.console .mn-sub{font-size:12px}
+html.console.media-playing #c-hints{padding-right:528px}
+html.console.ui-ps5.media-playing #c-hints{left:14px;transform:none;padding:0 14px;gap:14px;font-size:14px;max-width:calc(100vw - 528px)}
+@media(max-width:1500px){
+  html.console.media-playing #media-now{width:min(378px,calc(100vw - 28px))}
+  html.console.media-playing #c-hints{padding-right:408px}
+  html.console.ui-ps5.media-playing #c-hints{padding-right:14px;max-width:calc(100vw - 418px)}
+  html.console .mn-logo{display:none}
+}
+html.console.media-playing .busy-pop,html.console.media-playing .run-bar{bottom:68px}
+
+/* 1.3.8 : écran « Ranger » et glisser-déposer des vignettes */
+.media-tile.drop{outline:3px dashed var(--accent);outline-offset:3px}
+.media-rank{display:flex;flex-direction:column;gap:8px}
+.media-rank-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:12px}
+.media-rank-row>.media-rank-logo{width:34px;height:34px;flex:none;border-radius:8px;overflow:hidden}
+.media-rank-logo img{width:100%;height:100%;object-fit:contain}
+.media-rank-name{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.media-rank .btn[aria-disabled="true"]{opacity:.35}
+.media-rank-home{min-width:150px}
+
+/* ---------- 1.3.12 : « Sur quel écran ? » au lancement d'une plateforme (cartes de dock.css) ---------- */
+html:not(.console) .media-screens .sc-card:hover{border-color:var(--accent)}
+html:not(.console) .media-screens .sc-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+/* 1.3.13 : mode bureau, la manette après « Select » maintenu. */
+#media-hold{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 12px;width:max-content;max-width:calc(100vw - 32px);padding:10px 14px;border-radius:14px;background:var(--surface);color:var(--text);border:1px solid var(--accent);box-shadow:0 12px 34px rgba(0,0,0,.45)}
+#media-hold .nm{font-weight:700}
+/* 1.4.0 (demandé) : les plateformes masquées, affichées sur demande : mêmes vignettes, plus discrètes. */
+.media-off{display:flex;flex-direction:column;gap:14px}
+.media-off-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.media-off-head h2{margin:0;font-size:18px}
+.media-tile.off{border-style:dashed}
+.media-tile.off .media-open{opacity:.7}
+.media-tile.off .media-open:hover,.media-tile.off .media-open:focus{opacity:1}
+.media-tile.off .media-act:first-child{flex:1 1 auto;font-size:13px}
+html.console .media-off-head h2{font-size:24px}
+html.console .media-tile.off .media-act:first-child{font-size:16px}
+/* Mode console : dans les « Réglages » d'une plateforme, les deux boutons prennent toute la largeur. Serrés à gauche, la manette passait de « Favori »
+   à « Fermer » sans les atteindre (en anglais surtout, où ils sont plus courts). */
+html.console .media-form .media-row-btns{display:grid;grid-template-columns:1fr 1fr}

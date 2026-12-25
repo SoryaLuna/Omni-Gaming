@@ -44,16 +44,18 @@ function createGogdl(opts) {
   const authFile = o.authFile;
   const log = o.log || (() => {});
   const baseEnv = o.env || process.env;
+  const certEnv = () => (o.certs ? o.certs.toolEnv() : {});   // 1.3.12 : voir core/certs.js
   const fs = o.fs || fsp;
 
   async function run(args, timeout) {
     const tool = await resolveTool();
     if (!tool || !tool.ok) { const e = new Error('gogdl n\'est pas installé.'); e.code = 'notool'; throw e; }
     await fs.mkdir(path.dirname(authFile), { recursive: true });
-    const env = Object.assign({}, baseEnv, { PYTHONIOENCODING: 'utf-8' });
-    const r = await exec(tool.path, ['--auth-config-path', authFile].concat(args), { env, timeout: timeout || 60000 });
+    const go = () => exec(tool.path, ['--auth-config-path', authFile].concat(args), { env: Object.assign({}, baseEnv, certEnv(), { PYTHONIOENCODING: 'utf-8' }), timeout: timeout || 60000 });
+    let r = await go();
+    if (r.code !== 0 && o.certs && await o.certs.retry(r.stderr)) r = await go();
     // Ni les arguments (le code de connexion y passe) ni la sortie (le jeton y passe) ne sont journalisés.
-    if (r.code !== 0) log('gogdl ' + args[0] + ' : code ' + r.code + (r.timedOut ? ' (trop long)' : '') + ' — ' + lastLines(r.stderr).replace(/(code|token|secret)=\S+/gi, '$1=…'));
+    if (r.code !== 0) log('gogdl ' + args[0] + ' : code ' + r.code + (r.timedOut ? ' (trop long)' : '') + ' — ' + lastLines(r.stderr));
     return r;
   }
 
@@ -128,7 +130,7 @@ function createGogdl(opts) {
     if (x.dlc && picked && picked.length) args.push('--dlcs', picked.join(','));
     if (lang) args.push('--lang', lang);
     if (x.workers > 0) args.push('--max-workers', String(Math.min(16, Math.round(x.workers))));
-    const env = Object.assign({}, baseEnv, { PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' });
+    const env = Object.assign({}, baseEnv, certEnv(), { PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' });
     if (command === 'download' && !(await findInstallDir(base, String(id), '', o.fs))) await forget(id);   // 1.2.13
     return dlrun.runDownload({ file: tool.path, args, env, spawn: o.spawn, parseLine: dlrun.parseGogProgress, onProgress, log, label: 'gogdl download', platform: o.platform });
   }
@@ -211,13 +213,6 @@ function parseGameInfo(text, installDir) {
   if (!inside(exe)) return null;
   const wd = t.workingDir ? P.resolve(root, conv(t.workingDir)) : '';
   return { exe, args: typeof t.arguments === 'string' ? t.arguments.trim() : '', workDir: wd && inside(wd) ? wd : '' };
-}
-
-// 1.1.5 : un DLC n'est pas un jeu. Dans son fichier goggame-<id>.info, « rootGameId » désigne le jeu de base.
-function isDlcInfo(info) {
-  let j = info;
-  if (typeof j === 'string') { try { j = JSON.parse(j.replace(/^\uFEFF/, '')); } catch (e) { return false; } }
-  return !!(j && typeof j === 'object' && j.rootGameId && j.gameId && String(j.rootGameId) !== String(j.gameId));
 }
 
 // 1.1.5 : « game », « dlc » ou « pack » pour des numéros de produits GOG (adresse publique, sans compte). Ce qui n'est pas lisible manque dans la réponse.
@@ -338,7 +333,7 @@ function dedupe(list) {
   return list.filter(g => (seen.has(g.id) ? false : seen.add(g.id)));
 }
 
-module.exports = { isDlcInfo, fetchTypes, LOGIN_URL, codeFromUrl, codeFromText, createGogdl, parseFilteredProducts, fetchOwned, httpsImage, CODE_RE, parseInfo, pickLang, parseGameInfo, findInstallDir };
+module.exports = { fetchTypes, LOGIN_URL, codeFromUrl, codeFromText, createGogdl, parseFilteredProducts, fetchOwned, httpsImage, CODE_RE, parseInfo, pickLang, parseGameInfo, findInstallDir };
 
 // Nom du compte (facultatif) : GET /userData.json.
 async function fetchUserName(accessToken, fetchImpl) {

@@ -82,6 +82,13 @@ html.console.c-fullpage .chat-bars>.discord-bar{padding:0}
 html.console.c-fullpage .chat-bars .dbar-lab{font-size:17px}
 html.console.c-fullpage .keep-bar>.status-line{display:none}   /* les explications restent en mode bureau et dans l'Aide : ici la page a besoin de la place */
 html.console.c-fullpage .shop-page>.shop-frame{grid-column:1/-1;grid-row:5;margin-top:8px;align-self:stretch;min-height:200px;border-radius:18px}
+/* 1.3.2 (demandé) : le menu « Réglages » des discussions en mode console, une ligne par réglage, assez grand pour la télé */
+html.console.c-fullpage .plat-menu.chat-drop{width:min(520px,90vw);max-height:calc(100vh - 150px);text-align:left}
+html.console .chat-drop .discord-bar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:0}
+html.console.c-fullpage .chat-drop .keep-bar>.status-line{display:block;font-size:15px}
+html.console .chat-drop .dbar-grp{min-height:52px}
+html.console.c-fullpage #chat-drop .chat-bars>.discord-bar .dbar-grp .dbar-lab{font-size:17px}
+html.console .chat-drop .dbar-grp:focus-within{background:var(--surface2)}
 html.console.c-fullpage .shop-tabs .btn,html.console.c-fullpage .shop-bar .btn,html.console.c-fullpage .discord-bar .btn{height:46px;padding:0 20px;font-size:18px;border-radius:14px;white-space:nowrap;flex:none}
 html.console.c-fullpage .shop-bar .btn{min-width:46px;padding:0 14px}
 html.console.c-fullpage .shop-tabs .btn:not(.primary){border-color:transparent;background:transparent;color:var(--text2)}
@@ -110,3 +117,7 @@ html.console.c-fullpage .shop-page:has(#shop-tabs)>.shop-bar .shop-search{flex:1
 
 /* 1.2.7 : encadré « launchers obligatoires » lisible en mode console */
 html.console .launcher-must{font-size:16px;line-height:1.6}
+
+/* 1.3.4 : en mode console, « Ouvrir un booster » est à droite, sous l'onglet « Collection de cartes » : « bas » y mène directement. */
+html.console .omc-booster { flex-direction: row-reverse; justify-content: space-between; }
+html.console #omc-booster { flex: 0 0 auto; min-width: 240px; justify-content: center; }

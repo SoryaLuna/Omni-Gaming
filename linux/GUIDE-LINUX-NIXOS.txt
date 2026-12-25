@@ -1,9 +1,9 @@
-OMNI GAMING 1.3.0 – VERSION LINUX (AppImage et Flatpak)
-========================================================
+OMNI GAMING 1.4.0 – VERSION LINUX (AppImage et Flatpak)
+=======================================================
 
 Omni Gaming existe sous Linux en deux emballages du même programme : une AppImage (un seul fichier) et un Flatpak. La version publique est publiée
-sur la page « Releases » du projet sur GitHub avec la version Windows et LE MÊME NUMÉRO DE VERSION. La dernière version publique est la 1.3.0 :
-OmniGaming-1.3.0-x86_64.AppImage et OmniGaming-1.3.0-x86_64.flatpak (choisis-en un, voir le point 1).
+sur la page « Releases » du projet sur GitHub avec la version Windows et LE MÊME NUMÉRO DE VERSION. La dernière version publique est la 1.4.0 :
+OmniGaming-1.4.0-x86_64.AppImage et OmniGaming-1.4.0-x86_64.flatpak (choisis-en un, voir le point 1).
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -21,10 +21,123 @@ IMPORTANT – POUR LANCER TES JEUX, IL FAUT LES LAUNCHERS
 
 IMPORTANT – CE QUI A ÉTÉ TESTÉ ET PAS TESTÉ
 -------------------------------------------
-La version Linux a surtout été essayée sur GLF-OS avec KDE Plasma (versions d'essai 1.2.x) : installation, lancement, pop-up des messages, retour d'Omni
-après un jeu, raccourci sur le Bureau, redémarrage en mode console, veille, désinstallation, sauvegardes et page Système. CachyOS, Bazzite, GNOME, la
-manette, les messages reçus pendant un jeu et les alertes de mise à jour du système restent à essayer. La 1.3.0 elle-même a été fabriquée et ouverte sur
-la machine où le programme est écrit (Ubuntu, écran virtuel). Si quelque chose ne va pas : voir « COMMENT FAIRE UN RETOUR » plus bas.
+La version Linux est surtout essayée sur GLF-OS (KDE Plasma ; GNOME confirmé aussi) : installation, lancement, pop-up des messages, retour d'Omni après un
+jeu, raccourci sur le Bureau, redémarrage en mode console, veille, désinstallation, sauvegardes, page Système et, jusqu'à la version d'essai 1.3.14, Multimédia
+à la manette. Sur Bazzite (KDE Plasma, Flatpak), les versions d'essai jusqu'à la 1.3.8 fonctionnent, Multimédia compris. Sur CachyOS, la 1.3.2 fonctionne avec
+KDE Plasma et avec GNOME (Flatpak installé avec Easy Flatpak) ; les versions suivantes n'y ont pas été essayées. Restent à essayer : les messages reçus pendant
+un jeu, les alertes de mise à jour du système et le choix de l'écran avec deux vrais écrans. La 1.4.0 elle-même a été fabriquée et ouverte sur la machine où le
+programme est écrit (Ubuntu, écran virtuel).
+Si quelque chose ne va pas : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉS DE LA 1.4.0
+----------------------
+Version publique. Nouveau depuis la 1.3.0 :
+- Page « Multimédia » : Netflix, Prime Video, HBO Max, Disney+, Spotify et tes sites, à la manette, dans une fenêtre à part de ton navigateur (paquet de la distribution ou Flatpak).
+- Antipub ajouté et réglé tout seul, mini lecteur, minuteur, choix de l'écran, « Ranger » et « Afficher les masquées ».
+- YouTube s'ouvre en fenêtre ordinaire, sinon il coupe ses vidéos au bout d'une minute environ : souris et clavier. Pour fermer cette fenêtre plein écran : Alt + F4.
+- Sites à vérification Cloudflare : retenus, puis ouverts en fenêtre ordinaire, avec Firefox s'il est installé (publicités surgissantes bloquées).
+- Première ouverture de Firefox : lis ses conditions d'utilisation, puis clique sur « Continuer ».
+- « Pour toi » > « Collection de cartes », et roue « Ma bibliothèque » dans la Roue des choix.
+- Discord, Element et Chat Steam : liens dans ton navigateur, vrai plein écran.
+- CachyOS : Options > Launchers installe Steam, Heroic, Lutris et Faugus Launcher. Bazzite : Steam et Lutris du système reconnus, installation des jeux Epic, GOG et Amazon réparée.
+- Flatpak : toujours le même dossier de données, donc plus de nouvelle connexion.
+- Détail de chaque version d'essai ci-dessous ; même numéro que Windows : 1.4.0.
+
+NOUVEAUTÉS DE LA 1.3.14 (version de test)
+-----------------------------------------
+- Publicités surgissantes : un site que tu as ajouté, ouvert sans la manette (Cloudflare, ou « Utiliser la manette » désactivé), passe par Firefox, s'il est installé, où aucune nouvelle fenêtre ne peut s'ouvrir.
+- Si tu étais connecté à ce site avec un autre navigateur, reconnecte-toi. La première fois, Firefox affiche ses conditions d'utilisation : lis-les, puis clique sur « Continuer ».
+- Sans Firefox, rien ne change : Omni te propose de l'installer.
+
+NOUVEAUTÉS DE LA 1.3.13 (version de test)
+-----------------------------------------
+- Roue des choix avec « Ma bibliothèque » : plus de petits à-coups quand elle tourne ni à l'ouverture d'un booster.
+- Page Multimédia sur un autre écran : après Select maintenu, Omni garde la manette. En mode bureau, un bandeau propose A (revenir à la page) et B (la fermer).
+- Cloudflare : le site est retenu et s'ouvre ensuite directement en fenêtre ordinaire plein écran, sans la manette sous Linux (à la souris). « Utiliser la manette », dans les « Réglages » du site, permet de réessayer.
+- Pour fermer cette fenêtre plein écran : Alt + F4.
+- Sur ces sites, avec Chrome ou Chromium, l'antipub n'est pas ajouté (avec Firefox, si).
+
+NOUVEAUTÉS DE LA 1.3.12 (version de test)
+-----------------------------------------
+- Multimédia : si plusieurs écrans sont branchés, Omni te demande à chaque lancement sur lequel afficher la page. Ton dernier choix est déjà sélectionné.
+- KDE : la page est déplacée par KWin, le gestionnaire de fenêtres. GNOME et les autres sous Wayland : le navigateur s'ouvre en mode X11 (XWayland), seul moyen de choisir l'écran. Avec un seul écran, rien ne change.
+- Si ton bureau place la page ailleurs : touche Windows + Maj + flèche gauche ou droite pour la changer d'écran.
+- Un téléchargement de Proton interrompu ne laisse plus de dossier caché ; « Annuler » agit tout de suite ; un jeu très bavard ne fige plus Omni.
+- Corrections de l'audit communes à Windows : Social et Boutiques sans Internet, Discord, démarrage bloqué par un jeu abîmé, imports, messages d'erreur, anglais, thème clair.
+
+NOUVEAUTÉS DE LA 1.3.11 (version de test)
+-----------------------------------------
+- AdGuard : la première fois, Omni allume tout seul ses bons réglages (pisteurs, réseaux sociaux, publicités de recherche et, avec Firefox, sites malicieux). Quelques secondes, une seule fois par navigateur.
+- Si AdGuard affiche quand même sa page d'accueil : ne coche que ces cases, et laisse « Débloquer les fonctionnalités avancées » éteint.
+- Chrome et autres : B sur la première page d'une plateforme ne mène plus à un écran vide.
+
+NOUVEAUTÉS DE LA 1.3.10 (version de test)
+-----------------------------------------
+- Netflix, Prime Video et autres : au bout d'une ligne, un appui de plus à gauche ou à droite la fait avancer.
+- Pendant que la ligne tourne (moins de deux secondes), les appuis sont ignorés.
+
+NOUVEAUTÉS DE LA 1.3.9 (version de test)
+----------------------------------------
+- Flèches et joystick dans une page : la sélection suit les rangées qui arrivent au fur et à mesure, sans sauter en bas ni dans le bandeau du haut.
+- Sites que tu as ajoutés : les fenêtres publicitaires surgissantes sont fermées, là où « Manette » est activée.
+- Si les flèches sautent encore, envoie journal.txt : il note maintenant le trajet de la sélection (sans texte ni adresse).
+- La manette « souris » dans une fenêtre ordinaire est pour Windows seulement : sous Linux, valide la vérification à la souris.
+
+NOUVEAUTÉS DE LA 1.3.8 (version de test)
+----------------------------------------
+- Page « Multimédia » > « Ranger » : ordre des plateformes et choix de celles de l'accueil du mode console. Au bureau, les tuiles se glissent aussi.
+- Flèches et joystick dans une page : un appui, une rangée ; plus de saut vers le bandeau du haut.
+- Vérification Cloudflare en boucle : la page se rouvre dans une fenêtre ordinaire ; valide-la à la souris, puis ferme la fenêtre pour retrouver la manette.
+
+NOUVEAUTÉS DE LA 1.3.7 (version de test)
+----------------------------------------
+- Antipub ajouté tout seul aux pages Multimédia : AdGuard par défaut, uBlock Origin ou « Aucun » au choix. Avec un navigateur en Flatpak aussi.
+- Select maintenu : retour à Omni sans fermer la page. Select + Start maintenus, ou Échap maintenu au clavier : ferme la page.
+- Retour à Omni et « Revenir à la page » : la page reste ouverte derrière, sous GNOME comme sous KDE. Si une autre fenêtre est passée entre-temps, reprends la page avec Alt+Tab.
+- Firefox : il peut afficher une fois ses conditions d'utilisation : lis-les puis clique sur « Continue » à la souris, la manette marche ensuite.
+- Firefox piloté par Omni : fenêtres surgissantes et sites dangereux de nouveau bloqués ; la page n'écoute plus la manette quand Omni est devant.
+- Certains services interdisent les bloqueurs : si une vidéo ne démarre pas, choisis « Aucun ».
+
+NOUVEAUTÉS DE LA 1.3.6 (version de test)
+----------------------------------------
+- Mini lecteur en bas à droite quand une plateforme ouverte par Omni joue quelque chose ; caché sinon. Lecture ou pause, suivant, précédent, fermeture de la page.
+- Mode console : « bas » tout en bas d'une page pour l'atteindre, « haut » pour revenir.
+- Avec les plateformes dont « Manette » est activée, pas pendant la connexion, pas par-dessus un jeu.
+- Manette dans les pages : les flèches ne font plus défiler à l'envers, le joystick droit défile sans saccades.
+
+NOUVEAUTÉS DE LA 1.3.5 (version de test)
+----------------------------------------
+- Page « Multimédia » : Netflix, Prime Video, HBO Max, Disney+, Spotify et tes sites, dans une fenêtre à part de ton navigateur.
+- À la manette avec Chrome, Edge, Brave, Vivaldi, Chromium et Firefox, installés par la distribution ou en Flatpak.
+  Firefox : Omni utilise son propre profil et y autorise les vidéos protégées.
+  À la première ouverture, Firefox peut afficher ses conditions d'utilisation : lis-les, puis clique sur « Continue ».
+- Navigateur en Flatpak : si la manette n'est pas vue, « Autoriser la manette » ajoute le droit (lecture de /run/udev).
+- Flatpak : Omni garde toujours le même dossier de données. Évite d'utiliser l'AppImage et le Flatpak en alternance.
+
+NOUVEAUTÉS DE LA 1.3.4 (version de test)
+----------------------------------------
+- « Pour toi » > « Collection de cartes » > « Ouvrir un booster » : un booster par heure (8 en réserve au plus), 8 ouvertures par jour.
+- Le booster de la Roue des choix ne s'ajoute plus à la collection.
+- Bazzite : installation des jeux Epic, GOG et Amazon réparée.
+
+NOUVEAUTÉS DE LA 1.3.3 (version de test)
+----------------------------------------
+- Booster : une rareté sur chaque carte ; « Pour toi » > « Collection de cartes » les range dans un classeur.
+- Roue des choix : la roue « Ma bibliothèque » se remplit toute seule avec tes jeux.
+- Bazzite : Steam et Lutris, déjà livrés avec le système, sont reconnus ; Heroic et Faugus Launcher s'installent depuis Options > Launchers.
+- CachyOS : Flatpak expliqué pas à pas avec Easy Flatpak (point 2).
+
+NOUVEAUTÉS DE LA 1.3.2 (version de test)
+----------------------------------------
+- Plein écran pour les vidéos et les partages d'écran (Échap, ou B à la manette, pour revenir).
+- Mode console : menu « Réglages » de Discord, Element et Chat Steam, à la manette.
+- CachyOS : Options > Launchers installe Steam, Heroic, Lutris et Faugus Launcher (mot de passe demandé par le système).
+
+NOUVEAUTÉS DE LA 1.3.1 (version de test)
+----------------------------------------
+- Un lien cliqué dans Discord, Element ou le Chat Steam s'ouvre dans ton navigateur ; la discussion reste affichée.
+- CachyOS : indications complétées (point 2) et astuce sur la page Options > Launchers.
+- GLF-OS avec GNOME : fonctionnement confirmé.
 
 NOUVEAUTÉS DE LA 1.3.0
 ----------------------
@@ -501,7 +614,7 @@ Puis double-clique dessus (ou lance-le dans un terminal, pratique pour lire les 
 
 Ou le Flatpak (depuis la 1.2.10)
   Télécharge le fichier « OmniGaming-…-x86_64.flatpak ». Double-clique dessus (il s'ouvre dans Discover ou Logiciels), ou au terminal :
-      flatpak install --user ~/Téléchargements/OmniGaming-1.3.0-x86_64.flatpak
+      flatpak install --user ~/Téléchargements/OmniGaming-1.3.3-x86_64.flatpak
   La première fois, Flatpak télécharge aussi son « moteur » depuis Flathub (plusieurs centaines de Mo). Ensuite, ouvre « Omni Gaming » depuis le menu.
   Le Flatpak a les accès pour lire tes disques et lancer Steam, Proton et tes jeux sur ton ordinateur. Il reprend la bibliothèque et, en principe, les connexions
   de l'AppImage s'ils sont sur le même ordinateur. N'ouvre pas les deux en même temps. Pour le retirer : depuis Omni (Options), ou
@@ -510,17 +623,33 @@ Ou le Flatpak (depuis la 1.2.10)
 2. L'OUVRIR, DISTRIBUTION PAR DISTRIBUTION
 ------------------------------------------
 Depuis la 1.2.10, l'AppImage n'a plus besoin de « FUSE 2 ». Un secours si elle refuse de s'ouvrir, sans rien installer :
-  ./OmniGaming-1.3.0-x86_64.AppImage --appimage-extract-and-run
+  ./OmniGaming-1.3.3-x86_64.AppImage --appimage-extract-and-run
 (l'AppImage se déballe alors dans un dossier temporaire à chaque ouverture : un peu plus lent.)
 
-CachyOS et distributions basées sur Arch
-  - Rien à installer pour ouvrir l'AppImage.
-  - Installe Steam si ce n'est pas fait (il faut le dépôt « multilib », déjà actif sur CachyOS) :   sudo pacman -S steam
-  - Ouvre l'AppImage (double-clic ou au terminal).
-  - CachyOS utilise souvent KDE Plasma (Wayland ou X11) : tout est pris en charge ; épingler à la barre des tâches : voir le point 3.
+CachyOS (KDE Plasma ou GNOME) et distributions basées sur Arch
+  - AppImage : rien à installer pour l'ouvrir. Rends-la exécutable (clic droit › Propriétés), puis double-clic.
+  - Tes jeux : dans Omni, Options > Launchers > « Installer » (Steam, Heroic, Lutris, Faugus Launcher) ; le système demande ton mot de passe.
+    Pour tout avoir d'un coup : « CachyOS Hello » puis « Install Gaming packages » (avec umu et Proton-CachyOS).
+    La même chose au terminal :  sudo pacman -S cachyos-gaming-meta cachyos-gaming-applications
+  - Sur une autre distribution basée sur Arch, installe au moins Steam (dépôt « multilib ») :  sudo pacman -S steam
+  - Flatpak (au lieu de l'AppImage) : il n'est pas installé d'origine sur CachyOS. Sans terminal, avec « Easy Flatpak » :
+        1. ouvre « Package Installer » (CachyOS) ; dans Settings > Sources, active Flatpak ;
+        2. onglet Flatpak : « Install Flatpak » (ton mot de passe est demandé) ;
+        3. cherche « Easy Flatpak » et installe-le ;
+        4. avec Easy Flatpak, installe le fichier « OmniGaming-…-x86_64.flatpak » depuis Téléchargements.
+    La même chose au terminal :
+        sudo pacman -S flatpak
+        flatpak install --user ~/Téléchargements/OmniGaming-1.3.3-x86_64.flatpak
+    Réponds oui pour ajouter Flathub. Si Omni n'apparaît pas dans le menu, ferme ta session puis rouvre-la.
+  - KDE Plasma : épingler à la barre des tâches, voir le point 3.
+  - GNOME : sans l'extension « AppIndicator », il n'y a pas d'icône près de l'horloge et la croix ferme vraiment Omni. Pour l'avoir :
+        sudo pacman -S gnome-shell-extension-appindicator
+    ferme ta session, rouvre-la, puis :  gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com
 
 Bazzite, Nobara et distributions basées sur Fedora
-  - Bazzite (système « atomique », en lecture seule) ouvre normalement les AppImage tout de suite, depuis ton dossier personnel. Steam est déjà installé.
+  - Bazzite (système « atomique », en lecture seule) ouvre normalement les AppImage tout de suite, depuis ton dossier personnel.
+  - Bazzite, Flatpak : un double-clic sur le fichier « .flatpak » l'ouvre normalement avec Bazaar (la boutique de Bazzite).
+  - Bazzite : Steam et Lutris sont déjà livrés avec le système. Heroic ou Faugus Launcher s'installent depuis Options > Launchers (ou Bazaar).
   - Nobara et Fedora classique : si l'AppImage ne s'ouvre pas, vérifie que « fuse3 » est installé :   sudo dnf install fuse3
   - Steam sous Nobara : installé via l'outil « Nobara Package Manager » ou  sudo dnf install steam
   - Si rien ne s'ouvre, essaie l'option de secours ci-dessus (--appimage-extract-and-run).
@@ -531,7 +660,7 @@ GLF-OS
   - D'après les fichiers publics de GLF-OS, l'ouverture des AppImage est déjà activée : rien à configurer.
   - Rends le fichier exécutable une fois : clic droit › « Propriétés », puis « Est exécutable » (KDE, onglet Permissions) ou « Exécutable comme
     programme » (GNOME). Ensuite, double-clic.
-  - Si rien ne s'ouvre, dans un terminal :  appimage-run ~/Téléchargements/OmniGaming-1.3.0-x86_64.AppImage
+  - Si rien ne s'ouvre, dans un terminal :  appimage-run ~/Téléchargements/OmniGaming-1.3.3-x86_64.AppImage
     (le texte qui s'affiche dit alors pourquoi : copie-le dans ton retour).
   - Steam, Heroic et Faugus Launcher sont fournis avec GLF-OS.
 
@@ -547,7 +676,7 @@ NixOS et autres distributions basées sur Nix
 
     puis, au terminal :   sudo nixos-rebuild switch
   - Ensuite, double-clique sur l'AppImage ou lance-la au terminal (« binfmt » la fait passer par appimage-run tout seul).
-  - Sans cette configuration, tu peux quand même l'ouvrir avec :   nix-shell -p appimage-run --run "appimage-run ~/Applications/OmniGaming-1.3.0-x86_64.AppImage"
+  - Sans cette configuration, tu peux quand même l'ouvrir avec :   nix-shell -p appimage-run --run "appimage-run ~/Applications/OmniGaming-1.3.3-x86_64.AppImage"
     (ou, depuis le dossier du projet : bash linux/lancer-appimage.sh).
 
 Pour GLF-OS comme pour NixOS
@@ -628,7 +757,7 @@ Windows, copier le fichier, importer sous Linux.
 7. OPTIONS DE SECOURS ET PROBLÈMES FRÉQUENTS
 --------------------------------------------
 À mettre devant la commande, dans un terminal :
-  OMNI_SANS_SANDBOX=1 ./OmniGaming-1.3.0-x86_64.AppImage   retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur)
+  OMNI_SANS_SANDBOX=1 ./OmniGaming-1.3.3-x86_64.AppImage   retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur)
   OMNI_X11=1 ./OmniGaming-…AppImage                         force X11 / XWayland (si la fenêtre, le plein écran ou le choix de l'écran se comporte mal sous Wayland)
   OMNI_SANS_GPU=1 ./OmniGaming-…AppImage                    coupe l'accélération graphique (si la fenêtre reste noire ; l'affichage sera lent)
 Par défaut, le bac à sable est gardé quand ton système le permet ; si le programme se ferme aussitôt, il se relance une fois sans, en l'écrivant
@@ -674,7 +803,7 @@ Depuis la 1.0, cette décision est aussi notée dans le fichier ~/.local/state/o
 --------------------------------------------------------------
 Réservé aux curieux : l'AppImage officielle est fabriquée par GitHub, tu n'as pas besoin de ça.
 Depuis le dossier du projet (le zip décompressé), dans un terminal :
-  bash linux/construire-appimage.sh   fabrique dist/OmniGaming-1.3.0-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
+  bash linux/construire-appimage.sh   fabrique dist/OmniGaming-1.3.3-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
                                   environ 300 Mo téléchargés, 5 à 10 minutes ; cette copie n'a pas de mise à jour automatique)
   bash linux/lancer-appimage.sh       ouvre l'AppImage fabriquée (sous NixOS, par appimage-run)
   bash linux/lancer-nixos.sh          ouvre Omni Gaming directement depuis les fichiers du dossier, sans AppImage (premier lancement : téléchargement d'Electron,

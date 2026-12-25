@@ -2,6 +2,14 @@
 const path = require('path');
 const fsp = require('fs/promises');
 
+// 1.3.12 (audit B5) : un fichier lisible mais dont le contenu n'a pas la forme attendue (« null », une liste à la place des jeux…) est traité comme un
+// fichier abîmé : mis de côté, et la copie « .bak » est reprise. La forme attendue est celle du contenu par défaut.
+const kind = v => (Array.isArray(v) ? 'liste' : v && typeof v === 'object' ? 'objet' : 'valeur');
+function sameShape(data, model) {
+  if (kind(data) !== kind(model)) return false;
+  return kind(model) !== 'objet' || Object.keys(model).every(k => kind(model[k]) === 'valeur' || kind(data[k]) === kind(model[k]));
+}
+
 // Fichier JSON avec écriture sécurisée : on écrit d'abord dans un fichier temporaire,
 // on garde une copie « .bak » de la version précédente, puis on remplace.
 class JsonFile {
@@ -15,7 +23,11 @@ class JsonFile {
 
   async load() {
     await fsp.mkdir(path.dirname(this.file), { recursive: true });
-    const tryRead = async (f) => JSON.parse(await fsp.readFile(f, 'utf8'));
+    const tryRead = async (f) => {
+      const data = JSON.parse(await fsp.readFile(f, 'utf8'));
+      if (!sameShape(data, this.makeDefault())) throw new Error('contenu inattendu');
+      return data;
+    };
     try {
       this.data = await tryRead(this.file);
       return this.data;
@@ -36,6 +48,13 @@ class JsonFile {
     return this.data;
   }
 
+  // 1.3.12 (audit B5) : garde une copie du fichier tel qu'il est, avant une réparation.
+  async setAside() {
+    try { await fsp.copyFile(this.file, this.file + '.corrompu-' + Date.now()); } catch (e) { return false; }
+    await this.pruneCorrupted();
+    return true;
+  }
+
   // 1.0 (audit B6) : on garde les 3 copies « .corrompu-… » les plus récentes de ce fichier ; les plus anciennes sont supprimées.
   async pruneCorrupted(keep) {
     const max = keep == null ? 3 : keep;
@@ -53,7 +72,12 @@ class JsonFile {
   // compte que sous Linux/macOS ; sous Windows, le dossier de l'utilisateur est déjà privé.
   async _writeNow(obj) {
     const tmp = this.file + '.tmp';
-    await fsp.writeFile(tmp, JSON.stringify(obj), this.mode ? { encoding: 'utf8', mode: this.mode } : 'utf8');
+    const write = () => fsp.writeFile(tmp, JSON.stringify(obj), this.mode ? { encoding: 'utf8', mode: this.mode } : 'utf8');
+    try { await write(); } catch (e) {
+      if (!e || e.code !== 'ENOENT') throw e;
+      await fsp.mkdir(path.dirname(this.file), { recursive: true });   // 1.3.12 (audit B7) : dossier supprimé ou déplacé pendant qu'Omni tourne : refait
+      await write();
+    }
     try { await fsp.copyFile(this.file, this.file + '.bak'); } catch (e) { /* première écriture */ }
     await fsp.rename(tmp, this.file);
   }
@@ -121,4 +145,4 @@ class SplitJsonFile extends JsonFile {
   }
 }
 
-module.exports = { JsonFile, SplitJsonFile };
+module.exports = { JsonFile, SplitJsonFile, sameShape };

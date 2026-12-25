@@ -163,7 +163,7 @@
     const accentSoft = mix(bg, accent, 0.16);
     const epic = ensureContrast(dark ? '#D5D9E3' : '#5B6372', surface, 4.5);
     const danger = ensureContrast(dark ? '#E5776B' : '#B3382B', surface, 4.5);
-    const ok = ensureContrast(dark ? '#6FD08C' : '#2E7D4A', surface, 4.5);
+    const ok = ensureContrast(dark ? '#6FD08C' : '#1B5A31', surface, 4.5);
     const [r, g, b] = hexToRgb(bg);
 
     return {

@@ -19,7 +19,7 @@
 const path = require('path');
 const fsp = require('fs/promises');
 const { spawn } = require('child_process');
-const { defaultExec, lastLines, lastJson, anyJson } = require('./exec');
+const { defaultExec, lastLines, anyJson } = require('./exec');
 const dlrun = require('./dlrun');
 const linuxapps = require('./linuxapps');
 const { parseVdf } = require('./vdf');
@@ -67,9 +67,6 @@ function loginErrorText(message) {
   if (/timed? ?out/i.test(m)) return 'Temps dépassé : approuve la connexion sur ton téléphone ou tape le code, puis réessaie.';
   return '';
 }
-
-// Une erreur d'Aurelia qui veut dire « il faut se reconnecter à Steam ».
-function needsLogin(text) { return /not logged ?in|aurelia login|InvalidPassword|AccessDenied|session (?:has )?expired|refresh token/i.test(String(text || '')); }
 
 function cleanName(v) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 64); }
 
@@ -546,4 +543,4 @@ function createAurelia(opts) {
   return { status, startQrLogin, startPasswordLogin, openLoginWindow, logout, sizeOf, platforms, listInstalls, manifestState, startInstall, shutdown, uninstall, checkUpdates, ownedGames };
 }
 
-module.exports = { loginErrorText, needsLogin, qrUrl, parseLoginLine, parseAccount, parseDryRun, parseInstallList, parseOwnedList, progressOf, libraryOk, createAurelia, APPID_RE };
+module.exports = { loginErrorText, qrUrl, parseLoginLine, parseAccount, parseDryRun, parseInstallList, parseOwnedList, progressOf, libraryOk, createAurelia, APPID_RE };

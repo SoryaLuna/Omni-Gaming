@@ -1,110 +1,83 @@
-## Omni Gaming 1.3.0
+## Omni Gaming 1.4.0
 
-Linux fait désormais ce que fait Windows : version Flatpak, installation des jeux, Proton, sauvegardes. Messages, launchers et nombreux correctifs pour les deux. Windows et Linux partagent le même numéro de version.
+Nouvelle page **Multimédia** (vidéo et musique à la manette), collection de cartes, meilleure prise en charge de CachyOS et de Bazzite, et nombreux correctifs. Windows et Linux partagent le même numéro de version.
 
 ### Nouveautés
 
-**Flatpak (Linux)**
-- Nouveau fichier `.flatpak`, en plus de l'AppImage.
-- Accès aux disques, à Steam, à Proton et aux launchers installés sur le PC.
-- Mise à jour automatique et désinstallation depuis Omni Gaming.
-- Reprise de la bibliothèque et, en principe, des connexions de l'AppImage.
+**Multimédia**
+- Nouvelle page **Multimédia** au bureau, et rangée sous la liste des jeux en mode console.
+- Netflix, Prime Video, HBO Max, Disney+, Spotify et sites ajoutés à la main, chacun dans une fenêtre à part.
+- Navigateurs pris en charge : Chrome, Edge, Brave, Vivaldi, Chromium et Firefox, avec un profil réservé à Omni Gaming.
+- Pages commandées à la manette : choix des vignettes, lecture, recherche, volume, plein écran.
+- **Select** maintenu : retour à Omni Gaming sans fermer la page.
+- **Select + Start** maintenus, ou **Échap** maintenu au clavier : fermeture de la page.
+- Choix de l'écran à chaque lancement quand plusieurs écrans sont branchés.
+- Mini lecteur affiché quand une page ouverte par Omni Gaming joue quelque chose.
+- Minuteur de sommeil.
+- Antipub ajouté et réglé automatiquement : AdGuard, uBlock Origin ou **Aucun** au choix.
+- Ordre des plateformes et choix de celles de l'accueil avec **Ranger**.
+- Plateformes masquées retrouvées avec **Afficher les masquées**, au bureau et en mode console.
+- YouTube : ouverture dans une fenêtre ordinaire, pour éviter la coupure des vidéos au bout d'une minute environ.
+- Sites à vérification Cloudflare : retenus, puis ouverts directement dans une fenêtre ordinaire.
+- Sites ajoutés : publicités surgissantes bloquées, avec la manette ou avec Firefox.
+- Windows : manette utilisable comme une souris dans une fenêtre ordinaire.
 
-**Launchers**
-- Étape **Tes launchers de jeux** dans l'écran de bienvenue, et rubrique **Options → Launchers**.
-- Affichage du système détecté et des launchers déjà présents.
-- Installation à la demande des launchers manquants : `winget` sous Windows, Flatpak sous Linux.
-- Accès à la page officielle quand l'installation automatique n'est pas possible.
-- Encadré **Important** indiquant les jeux qui ont besoin de leur launcher.
+**Cartes et Roue des choix**
+- Sept raretés de cartes, de **Commune** à **Omni** (0,1 %).
+- **Pour toi → Collection de cartes** : un booster de plus par heure, huit en réserve au plus, et un classeur des cartes obtenues.
+- Roue **Ma bibliothèque**, remplie et actualisée avec les jeux de la bibliothèque.
 
-**Lancement**
-- Réglage **Ouvrir Steam caché quand Omni Gaming démarre** (désactivé par défaut).
-- **Jouer** sur un jeu Steam : démarrage de Steam sans sa fenêtre, près de l'horloge (Windows et Linux).
-- Linux : recopie dans `journal.txt` des messages utiles de Proton au lancement d'un jeu Epic, GOG ou Amazon, sans jeton ni nom de compte.
+**Discussions**
+- Liens de Discord, Element et Chat Steam ouverts dans le navigateur par défaut.
+- Plein écran réel pour les vidéos et les partages d'écran.
+- Menu **Réglages** des pages de discussion disponible en mode console.
 
-**Jeux Steam sous Linux**
-- Installation depuis Omni, avec connexion par QR code ou identifiants saisis dans Omni.
-- Choix du disque, et de l'installation **Via Omni** ou **Via Steam**.
-- Installation de la version Linux du jeu quand elle existe (Steam et GOG).
-
-**Proton**
-- Détection des Proton déjà présents (Steam, système, Heroic, Lutris).
-- Téléchargement de GE-Proton, Proton-CachyOS et UMU-Proton, avec vérification.
-- Choix à l'installation, sur la fiche du jeu et dans **Options → Proton**.
-- Téléchargement d'`umu-launcher` quand le système ne l'a pas.
-
-**EA, Ubisoft, Battle.net, Rockstar**
-- Détection des launchers et de leurs jeux dans Faugus et Lutris.
-- **Installer** ouvre le launcher officiel, ou à défaut Faugus ou Lutris.
-
-**Sauvegardes et page Système (Linux)**
-- Sauvegardes des jeux Windows lancés avec Proton ou Wine : Omni Gaming, Steam, Heroic, Lutris et Faugus.
-- Restauration sous Linux d'une copie faite sous Windows, dans le dossier Proton du jeu (après un premier lancement).
-- Page **Système** : distribution, modèle du PC, carte graphique, disques et cœurs du processeur.
-
-**Messages et système**
-- Prise en compte du compteur affiché dans le titre des pages Discord, Element et Chat Steam.
-- Chargement au démarrage des pages de discussion déjà ouvertes et réglées sur **Rester ouvert**.
-- Interrupteurs des pages de discussion dans un menu déroulant **Réglages**, affiché par-dessus la page.
-- Pop-up des messages placé au même endroit que le panneau des téléchargements : en bas à droite au bureau, en haut à droite en mode console.
-- `journal.txt` : indication qu'un message a été signalé et de ce qu'Omni Gaming en a fait, sans expéditeur ni texte.
-- Alertes quand des mises à jour du système attendent ; en mode console, **Redémarrer et revenir en mode console**.
-- Linux : message de lancement affiché dès le clic sur **Jouer**.
-- Linux : **Flatpak** ou **AppImage** indiqué à côté du numéro de version (**Options → Mises à jour et PC**).
-
-**Aide**
-- Onglet **Aide** mis à jour : Linux, Flatpak, Proton, launchers, sauvegardes, messages et mises à jour du système.
+**Linux**
+- CachyOS : installation de Steam, Heroic, Lutris et Faugus Launcher depuis **Options → Launchers**.
+- Bazzite : reconnaissance de Steam et de Lutris livrés avec le système.
+- Flatpak : dossier de données gardé d'une ouverture à l'autre, sans nouvelle connexion.
 
 ### Corrections
 
 **Windows et Linux**
-- Correction du pop-up des messages qui n'apparaissait pas quand la page de discussion était cachée.
-- Messages Discord sans texte : conseil affiché pour activer les notifications dans la page Discord d'Omni Gaming.
-- Correction de l'installation des jeux Amazon depuis Omni Gaming, et retéléchargement d'un jeu dont le dossier a disparu.
-- Correction d'un jeu GOG désinstallé qui ne se retéléchargeait pas.
-- Correction de la lecture des succès Steam, bloquée sur les mêmes jeux à chaque synchronisation.
-- Correction du nombre de membres de la **Steam Famille** noté dans `journal.txt`.
-- Correction de l'annonce des jeux offerts d'une seule journée sur Epic.
-- Détection plus rapide de la fermeture d'un jeu.
-- **Économie d'énergie** automatique : activation dès que le PC portable est débranché.
-- **Effacer le journal** : vérification du résultat et message plus précis.
-- Message plus clair quand Steam doit être fermé, ou quand **Installer** ne peut pas lancer le téléchargement.
-- Correction des boutons qui recouvraient le nom de la plateforme sur la page **Connexion**.
+- **Social** et **Boutiques** : nouvel essai automatique après une coupure d'Internet.
+- Discord : fermeture de la page après une erreur de certificat ou de proxy.
+- Démarrage bloqué par un jeu abîmé dans la bibliothèque (jeu écarté, copie de l'original gardée).
+- Antivirus et réseaux d'entreprise : prise en compte des certificats de l'ordinateur.
+- Import CSV ou Playnite arrêté par un titre fait seulement de symboles.
+- Messages plus clairs : disque plein, dossier protégé, fichier occupé ou introuvable.
+- Roue des choix et booster : à-coups avec une grande bibliothèque.
+- Thème clair et version anglaise : contrastes et textes corrigés.
 
 **Linux**
-- Sauvegardes des jeux Windows introuvables.
-- Jeux Epic, GOG et Amazon qui ne démarraient pas (`umu-launcher`, `steam-run`, démarrage hors de l'AppImage).
-- Message **D3D Error** de certains jeux, dont 20XX (ajout des `d3dcompiler_47` et `d3dcompiler_43` de Microsoft).
-- Double lancement d'un jeu après un clic sur **Jouer**.
-- Reprise d'une copie d'un jeu Epic, GOG ou Amazon trouvée sur le disque, au lieu d'un refus de la lancer.
-- Jeux GOG démarrés dans le dossier demandé par GOG.
-- Lancement d'un jeu Steam, Heroic, Faugus ou Lutris depuis Omni Gaming, et fenêtre **Sélectionnez une application** avec Heroic.
-- Détection d'un jeu en cours, temps de jeu et **Forcer la fermeture** avec Proton.
-- Dossier d'installation des jeux sur GLF-OS et NixOS.
-- AppImage ouverte sans FUSE 2 (CachyOS et Fedora récentes).
-- KDE : retour d'Omni Gaming devant à la fin d'une partie.
-- Jeux de l'application itch installée en Flatpak pris en compte.
-- **Ajouter un jeu** ne propose plus les fichiers `.lnk` et `.cmd`, et la page Système ne mentionne plus Windows.
+- Bazzite : installation des jeux Epic, GOG et Amazon.
+- Téléchargement de Proton interrompu qui laissait un dossier caché.
+- Installation d'un jeu Epic bloquée par le calcul de la taille des autres jeux.
+
+**Sécurité**
+- Fabrication des fichiers publiés avec des outils figés et vérifiés un par un.
+- Interrupteurs de développement d'Electron fermés dans le programme installé.
+- `journal.txt` : codes et jetons retirés des dernières lignes des outils de téléchargement.
 
 ### À savoir
 
-> [!IMPORTANT]
-> Le launcher doit être installé pour lancer un jeu Steam, EA, Ubisoft, Battle.net, Rockstar ou Xbox. Les jeux Epic, GOG et Amazon téléchargés avec Omni Gaming s'en passent, sauf ceux qui demandent le launcher de leur éditeur.
+> [!NOTE]
+> Les connexions aux plateformes se font dans le navigateur : Omni Gaming ne voit ni identifiant ni mot de passe. Aucune protection (DRM) n'est modifiée.
 
 > [!NOTE]
-> Sous Linux, le premier lancement d'un jeu Windows peut prendre plusieurs minutes, le temps que Proton se prépare. Les jeux Xbox / Microsoft Store ne fonctionnent pas sous Linux, ni certains jeux protégés par un anti-triche.
+> Sous Linux, la plupart des plateformes de vidéo se limitent à 1080p, ou moins. Certains services interdisent les bloqueurs de publicité : **Aucun** désactive l'antipub.
 
-> [!NOTE]
-> Cliquer sur **Installer** un launcher vaut acceptation des conditions de son éditeur. La version Flatpak de Steam est préparée par la communauté, pas par Valve.
+- YouTube et sites sans la manette : ouverture avec Firefox s'il est installé ; connexion à refaire si elle avait été faite dans un autre navigateur.
+- YouTube sous Linux : souris et clavier.
+- Première ouverture de Firefox : conditions d'utilisation à lire, puis **Continuer**.
 
-**Mise à jour depuis la 1.2.0 :**
-- Windows et AppImage : mise à jour automatique depuis Omni Gaming.
-- Linux, pour passer au Flatpak : installer le fichier `.flatpak`, puis ne pas ouvrir les deux versions en même temps.
+**Mise à jour depuis la 1.3.0 :**
+- Windows, AppImage et Flatpak : mise à jour automatique depuis Omni Gaming ; jeux et réglages conservés.
 
 > [!WARNING]
-> La version Linux a surtout été essayée sur GLF-OS (KDE Plasma), pas encore sur matériel réel avec Bazzite, CachyOS ni GNOME. Les messages reçus sous Windows ou pendant un jeu et les alertes de mise à jour du système restent aussi à vérifier.
+> Versions d'essai utilisées sous Windows et sur GLF-OS, plus anciennement sur Bazzite et CachyOS. Les derniers changements (YouTube, plateformes masquées) ont été essayés sur une machine de test, pas encore sur matériel réel. Choix de l'écran sous Linux : pas essayé avec deux vrais écrans.
 
 ### Télécharger
-- **Windows** : `OmniGaming-1.3.0-installateur.exe`
-- **Linux** : `OmniGaming-1.3.0-x86_64.AppImage`
-- **Linux (Flatpak)** : `OmniGaming-1.3.0-x86_64.flatpak`
+- **Windows** : `OmniGaming-1.4.0-installateur.exe`
+- **Linux** : `OmniGaming-1.4.0-x86_64.AppImage`
+- **Linux (Flatpak)** : `OmniGaming-1.4.0-x86_64.flatpak`

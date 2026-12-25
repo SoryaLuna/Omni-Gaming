@@ -16,8 +16,8 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 // Fichiers qui ne contiennent pas de texte pour l'écran.
-const SKIP_FILES = new Set(['shared/lang-en.js', 'shared/i18n.js', 'shared/sons-ps5.js', 'core/primary.js', 'renderer/roue/lang-en-roue.js', 'renderer/roue/roue.html']);
-// sons-ps5.js : des sons en base64 ; primary.js : un script Windows, aucun texte affiché ; la roue a son dictionnaire (voir scripts/roue-textes.js).
+const SKIP_FILES = new Set(['shared/lang-en.js', 'shared/i18n.js', 'shared/sons-ps5.js', 'core/primary.js', 'core/winmouse.js', 'renderer/roue/lang-en-roue.js', 'renderer/roue/roue.html']);
+// sons-ps5.js : des sons en base64 ; primary.js, winmouse.js : des scripts Windows, aucun texte affiché ; la roue a son dictionnaire (voir scripts/roue-textes.js).
 // Textes français volontairement laissés tels quels (journal, diagnostics, noms propres, formats…) : liste dans scripts/i18n-keep.json (avec la raison, en tête du fichier).
 const KEEP = new Set();
 try {
@@ -92,8 +92,6 @@ function isFrench(s) {
 }
 
 // ----- 3. Les textes fabriqués avec des « + » -----
-const isId = (ch) => /[A-Za-z0-9_$.]/.test(ch);
-
 // Fin de l'opérande qui commence en p (vers la droite).
 function operandEndRight(src, p, byStart) {
   if (byStart.has(p)) return byStart.get(p).end;

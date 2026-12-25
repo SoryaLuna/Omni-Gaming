@@ -7,6 +7,7 @@ const nodefs = require('fs');
 const path = require('path');
 const datamove = require('./datamove');
 const datadir = require('./datadir');
+const media = require('./media');
 const desktopentry = require('./desktopentry');
 const autostart = require('./autostart');
 const stablelink = require('./stablelink');
@@ -21,7 +22,9 @@ const ROUE_DIR = 'Roue Des choix';
 // Dans le dossier de l'application : connexions, sessions des pages et outils d'Omni. On ne supprime pas ce dossier en entier à la remise à zéro,
 // car le verrou « une seule fenêtre » s'y trouve.
 const APP_ITEMS = ['donnees', 'prive', 'telechargements.json', 'telechargements.json.bak', 'icones', 'legendary', 'gog', 'nile', 'aurelia', 'xbox', 'Partitions', 'Local Storage', 'Session Storage', 'IndexedDB',
-  'WebStorage', 'Service Worker', 'Network', 'Cookies', 'Cookies-journal', 'Cache', 'Code Cache', 'blob_storage', 'databases', 'shared_proto_db', 'Preferences'];
+  'WebStorage', 'Service Worker', 'Network', 'Cookies', 'Cookies-journal', 'Cache', 'Code Cache', 'blob_storage', 'databases', 'shared_proto_db', 'Preferences',
+  'kwin-devant.js', 'kwin-ecran.js', 'omni-devant.ps1', 'omni-souris.ps1',
+  'certificats.pem', 'multimedia', 'multimedia.json'];   // 1.3.5 : profils de navigateur (connexions Netflix, Spotify…) et réglages de « Multimédia »
 
 const rm = (x, p, errors) => { try { x.rmSync(p, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); } catch (e) { errors.push(path.basename(p)); } };
 const two = n => String(n).padStart(2, '0');
@@ -71,7 +74,7 @@ function copyLibrary({ documentsDir, userData, now, fsx }) {
 }
 
 // Remise à zéro (au démarrage, avant que quoi que ce soit ne soit ouvert). Sans copie réussie, rien n'est supprimé.
-function applyReset({ userData, appData, documentsDir, now, fsx }) {
+function applyReset({ userData, appData, documentsDir, now, fsx, home }) {
   const x = fsx || nodefs;
   let copy = '';
   try { copy = copyLibrary({ documentsDir, userData, now, fsx: x }); }
@@ -79,6 +82,7 @@ function applyReset({ userData, appData, documentsDir, now, fsx }) {
   const errors = [];
   if (documentsDir) rm(x, datamove.newDataDir(documentsDir), errors);
   for (const item of APP_ITEMS) rm(x, path.join(userData, item), errors);
+  for (const dir of media.flatpakProfiles(home)) rm(x, dir, errors);   // 1.3.5
   // Les anciens noms du dossier gardent peut-être une ancienne bibliothèque : sans cela, elle reviendrait.
   if (appData) for (const n of [datadir.NEW_NAME].concat(datadir.OLD_NAMES)) rm(x, path.join(appData, n, 'donnees'), errors);
   // Un dossier « donnees » vide : Omni garde ainsi le même dossier d'application aux démarrages suivants (voir core/datadir.js), sinon les
@@ -179,6 +183,7 @@ function fullRemovalPaths({ userData, appData, documentsDir, localAppData, platf
     if (a) out.push(a.file);
     const link = stablelink.linkPath(o);
     if (link) out.push(path.dirname(link));
+    out.push(...media.flatpakProfiles(home));   // 1.3.5 : profils créés chez des navigateurs Flatpak
   }
   return Array.from(new Set(out.filter(p => p && path.isAbsolute(p) && p.split(path.sep).filter(Boolean).length >= 2)));
 }

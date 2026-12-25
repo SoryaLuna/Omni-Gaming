@@ -25,7 +25,6 @@
 
 const PLAN_W = 1920;
 const PLAN_H = 1080;
-const REF_H = PLAN_H, CON_W = PLAN_W, CON_H = PLAN_H;   // anciens noms, gardés pour le reste du code
 const MIN_ZOOM = 0.6;
 const MAX_ZOOM = 4;
 
@@ -112,4 +111,4 @@ function describe(o) {
   return { width: Math.round(w), height: Math.round(h), tier: t.id, tierLabel: t.label, aspect: a.id, aspectLabel: a.label, ratio: a.ratio, zoom, virtual: v, wide: a.ratio >= 2.15, ultra: a.ratio >= 3, method, methodLabel: METHODS[method] };
 }
 
-module.exports = { parseMethod, METHODS, computeScale, autoScale, virtualSize, aspectOf, tierOf, describe, PREFS, PREF_IDS, TIERS, PLAN_W, PLAN_H, REF_H, CON_W, CON_H, MIN_ZOOM, MAX_ZOOM };
+module.exports = { parseMethod, METHODS, computeScale, autoScale, virtualSize, aspectOf, tierOf, describe, PREFS, PREF_IDS, TIERS, PLAN_W, PLAN_H, MIN_ZOOM, MAX_ZOOM };

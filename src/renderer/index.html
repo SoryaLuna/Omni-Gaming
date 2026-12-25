@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="ps5.css">
 <link rel="stylesheet" href="options.css">
 <link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="media.css">
 <link rel="stylesheet" href="veille.css">
 <link rel="stylesheet" href="roue-host.css">
 </head>
@@ -43,7 +44,7 @@
       <div id="side-sources"></div>
     </div>
     <div id="side-theme" class="side-theme"></div>
-    <button type="button" id="btn-console" class="btn-dashed"><span class="lbl-long">Passer en mode console</span><span class="lbl-short" aria-hidden="true">Console</span></button>
+    <button type="button" id="btn-console" class="btn-dashed" aria-label="Passer en mode console"><span class="lbl-long">Passer en mode console</span><span class="lbl-short" aria-hidden="true">Console</span></button>
     <button type="button" id="btn-console-help" title="À quoi sert le mode console ? (ouvre Options > Aide)" aria-label="Aide sur le mode console (ouvre Options > Aide)">?</button>
     <button type="button" id="btn-desktop" class="btn-dashed" hidden>Passer en mode bureau</button>
   </aside>
@@ -55,6 +56,7 @@
 <div id="c-hints" hidden></div>
 <script src="../shared/sagas.js"></script>
 <script src="../shared/filter.js"></script>
+<script src="../shared/rarity.js"></script>
 <script src="../shared/syncreport.js"></script>
 <script src="../shared/whattoplay.js"></script>
 <script src="../shared/palette.js"></script>
@@ -68,6 +70,7 @@
 <script src="../shared/keys.js"></script>
 <script src="../shared/pointer.js"></script>
 <script src="../shared/touchpad.js"></script>
+<script src="../shared/padmouse.js"></script>
 <script src="../shared/spatial.js"></script>
 <script src="../shared/backdrop.js"></script>
 <script src="../shared/uipreview.js"></script>
@@ -86,7 +89,9 @@
   <script src="../shared/framerate.js"></script>
   <script src="../shared/qr.js"></script>
 <script src="app.js"></script>
+<script src="cartes.js"></script>
 <script src="extras.js"></script>
+<script src="media.js"></script>
 <script src="console.js"></script>
 <script src="onboarding.js"></script>
 <script src="roue-host.js"></script>

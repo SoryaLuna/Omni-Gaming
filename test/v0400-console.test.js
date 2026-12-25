@@ -46,14 +46,15 @@ test('0.40 console : le menu du bas a les huit entrées demandées + Activité, 
   // 1.0 : ordre demandé : Accueil · Bibliothèque · Favoris · Collections · À quoi jouer ? · Social · Boutique · Activité · Manette · Son · Changer d'écran · Options · Extinction
   // 1.0.2 (demandé) : « Téléchargements » juste après « Boutique »
   // 1.1.4 (demandé) : « Pour toi » dans le menu principal, juste après « Boutique »
-  assert.deepStrictEqual(nav, ['Accueil', 'Bibliothèque', 'Favoris', 'Collections', 'À quoi jouer ?', 'Social', 'Boutique', 'Pour toi', 'Téléchargements']);
+  // 1.3.5 (demandé) : « Multimédia », juste avant « Collections » (comme au bureau)
+  assert.deepStrictEqual(nav, ['Accueil', 'Bibliothèque', 'Favoris', 'Multimédia', 'Collections', 'À quoi jouer ?', 'Social', 'Boutique', 'Pour toi', 'Téléchargements']);
   const tAt = con.indexOf('const tools = [');
   const tools = [...con.slice(tAt, con.indexOf('].concat(', tAt)).matchAll(/\['(\w+)', '([^']+)', '(\w+)'/g)].map(m => m[2]);
   assert.deepStrictEqual(tools, ['Activité', 'Manette', 'Son']);   // 0.40.3 : + « Écran » (seulement avec 2 écrans ou plus, voir v0403-ecrans.test.js) ; 1.0 : puis « Options »
   assert.match(con, /\[\],? ?\[\s*\['settings', 'Options', 'cog'/, '« Options » vient juste avant « Arrêt »');
   assert.match(con, /const powerItem = \['power', 'Arrêt', 'power'/);
   // chaque icône existe
-  for (const ic of ['home', 'grid', 'layers', 'star', 'dice', 'users', 'shop', 'gift', 'down', 'cog', 'bell', 'pad', 'volume', 'power', 'restart', 'exit']) assert.match(app, new RegExp('\\n\\s+' + ic + ": '"), 'icône ' + ic);
+  for (const ic of ['home', 'grid', 'tv', 'layers', 'star', 'dice', 'users', 'shop', 'gift', 'down', 'cog', 'bell', 'pad', 'volume', 'power', 'restart', 'exit']) assert.match(app, new RegExp('\\n\\s+' + ic + ": '"), 'icône ' + ic);
 });
 
 test('0.40.3 console : la liste « Arrêt » : quatre actions (le redémarrage en mode console est devenu un choix de la même fenêtre) ; éteindre / redémarrer ouvrent la fenêtre à deux cartes', () => {

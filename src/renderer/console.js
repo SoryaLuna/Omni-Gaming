@@ -294,6 +294,7 @@
       const a = document.activeElement;
       const onGame = a && a.classList && (a.classList.contains('r-tile') || a.id === 'h-play');
       const root = C.tab === homeTab();
+      if (onMediaTile()) return [['ok', 'Ouvrir'], ['lbrb', 'Changer de section'], ['back', root ? 'Menu' : 'Retour']].concat(root ? [] : [['menu', 'Menu']]);   // 1.3.5
       const list = [['ok', onGame ? okLabelFor(selectedGame()) : 'Choisir'], ['x', 'Détails'], ['y', 'Favori'], ['lt', '10 jeux d\'un coup'], ['lbrb', 'Changer de section'], ['back', root ? 'Menu' : 'Retour']];
       return root ? list : list.concat([['menu', 'Menu']]);
     }
@@ -857,6 +858,7 @@
       h('div', { class: 'r-head' },
         h('span', { class: 'lab', id: 'r-label' }), h('span', { class: 'cnt', id: 'r-count' }), h('span', { class: 'pos', id: 'r-pos' })),
       h('div', { class: 'r-view', id: 'r-view' }, h('div', { class: 'r-ribbon', id: 'r-ribbon' }))));
+    if (window.OmniMedia) main.appendChild(window.OmniMedia.row());   // 1.3.5 (demandé) : « Multimédia », sous la liste des jeux
     C.sig = '';
     ribbonDrag();
     fillHome();
@@ -1836,7 +1838,6 @@
       const row = h('div', { class: 'g-glyphs', id: 'g-glyphs' });
       const paint = () => {
         clear(row);
-        const fam = glyphFamily();
         const was = C.device; C.device = 'pad';   // l'aperçu montre toujours les boutons de la manette (dessinés comme dans l'aide du bas)
         for (const k of ['ok', 'back', 'x', 'y']) row.appendChild(keyChip(k));
         C.device = was;
@@ -1931,6 +1932,7 @@
       ['home', 'Accueil', 'home', () => 'Tes jeux installés, les derniers joués en premier.', go(() => goHome())],
       ['library', 'Bibliothèque', 'grid', () => plural(S.games.length, 'jeu', 'jeux') + ' de tous tes launchers.', go(() => A.showView('library'))],
       ['fav', 'Favoris', 'star', () => favCount() ? plural(favCount(), 'favori', 'favoris') + '.' : 'Aucun favori pour l\'instant.', go(() => goHome('fav'))],
+      ['media', 'Multimédia', 'tv', () => 'Tes plateformes, et le mini lecteur pendant un jeu.', go(() => A.showView('media')), () => (window.OmniMedia ? h('div', { class: 'g-player' }, window.OmniMedia.miniPlayer()) : null)],   // 1.3.5
       ['collections', 'Collections', 'layers', () => 'Tes catégories, tes sagas et tes familles de jeux.', go(() => { C.coll = null; A.showView('collections'); })],
       ['what', 'À quoi jouer ?', 'dice', () => 'Quelques questions, puis une à trois idées de jeux.', go(() => A.openWhat())],
       ['social', 'Social', 'users', () => 'Discord, Element et le chat Steam, sur tout l\'écran (souris et clavier).', go(() => A.showView('social'))],
@@ -1977,7 +1979,7 @@
     }
 
     const mk = (it) => {
-      const cur = it[0] === 'home' ? S.view === 'home' : it[0] === 'library' ? S.view === 'library' : it[0] === 'collections' ? S.view === 'collections'
+      const cur = it[0] === 'home' ? S.view === 'home' : it[0] === 'library' ? S.view === 'library' : it[0] === 'media' ? S.view === 'media' : it[0] === 'collections' ? S.view === 'collections'
         : it[0] === 'social' ? S.view === 'social' : it[0] === 'shops' ? S.view === 'shops' : it[0] === 'downloads' ? S.view === 'downloads' : it[0] === 'settings' ? SETTINGS_VIEWS.includes(S.view) : false;
       return h('button', {
         type: 'button', class: 'cc-btn' + (it[7] ? ' danger' : ''), id: 'cc-' + it[0], 'data-cc': it[0], title: it[1], 'aria-label': it[1],
@@ -1997,7 +1999,7 @@
     document.body.appendChild(root);
     A.updateShopVisibility();   // sur une page de boutique, la vue native passerait devant le menu : on la retire le temps qu'il est ouvert
     paintHints();
-    const start = (S.view === 'home' ? 'home' : S.view === 'library' ? 'library' : S.view === 'collections' ? 'collections' : S.view === 'social' ? 'social' : S.view === 'shops' ? 'shops' : S.view === 'downloads' ? 'downloads' : S.view === 'foryou' ? 'foryou' : SETTINGS_VIEWS.includes(S.view) ? 'settings' : 'home');
+    const start = (S.view === 'home' ? 'home' : S.view === 'library' ? 'library' : S.view === 'media' ? 'media' : S.view === 'collections' ? 'collections' : S.view === 'social' ? 'social' : S.view === 'shops' ? 'shops' : S.view === 'downloads' ? 'downloads' : S.view === 'foryou' ? 'foryou' : SETTINGS_VIEWS.includes(S.view) ? 'settings' : 'home');
     requestAnimationFrame(() => {
       const d = $('#cc-dock'), st = $('.cc-stack');
       if (d && st) st.style.setProperty('--cc-dock-h', d.offsetHeight + 'px');   // la liste « Arrêt » s'ouvre juste au-dessus de la barre, même si elle passe sur deux lignes
@@ -2471,7 +2473,8 @@
     const modal = modalEl();
     const guide = guideEl();
     const kb = kbEl();
-    const roots = modal ? [modal] : kb ? [kb] : popEl() ? [popEl()] : guide ? [powerMenuOpen() ? powerMenuEl() : guide] : [$('#side'), $('#main')];
+    const drop = chatDrop();
+    const roots = modal ? [modal] : kb ? [kb] : popEl() ? [popEl()] : guide ? [powerMenuOpen() ? powerMenuEl() : guide] : drop ? [drop] : [$('#side'), $('#main')];
     const out = [];
     for (const r of roots) if (r) for (const e of r.querySelectorAll(SEL)) if (usable(e)) out.push(e);
     return out;
@@ -2615,7 +2618,25 @@
     if (best) focusEl(best.e);
   }
 
+  // 1.3.6 : le mini lecteur est à part, en bas à droite. « Bas » y mène quand il n'y a plus rien en dessous ; « haut » revient là où l'on était.
+  const nowBar = () => { const b = $('#media-now'); return b && !b.hidden && !modalOpen() && !guideOpen() && !kbOpen() && !popEl() && !chatDrop() ? b : null; };
   function move(dir) {
+    const bar = nowBar(), from = document.activeElement;
+    if (bar && bar.contains(from)) {
+      if (dir === 'up') { focusEl(C.barBack && C.barBack.isConnected && usable(C.barBack) ? C.barBack : defaultTarget(scopeEls())); return; }
+      if (dir === 'down') return;
+      const keys = Array.from(bar.querySelectorAll('button')).filter(usable);
+      focusEl(keys[keys.indexOf(from) + (dir === 'left' ? -1 : 1)]);
+      return;
+    }
+    moveInPage(dir);
+    if (bar && dir === 'down' && document.activeElement === from) {
+      const key = $('#mn-play');
+      if (key && usable(key)) { C.barBack = from; focusEl(key); }
+    }
+  }
+
+  function moveInPage(dir) {
     const a0 = document.activeElement;
     if (!modalOpen() && !guideOpen() && !kbOpen() && gridNav(dir, a0)) return;
     // Accueil, sur la ligne de jeux : gauche / droite passent au jeu voisin, haut monte aux boutons. Rien à mesurer, donc instantané.
@@ -2626,6 +2647,7 @@
         return;
       }
       if (dir === 'up') { focusEl($('#h-play')); return; }
+      if (dir === 'down') focusEl($('#media-row .mr-item'));   // 1.3.5
       return;
     }
     const els = scopeEls();
@@ -2646,12 +2668,24 @@
           return;
         }
         if (dir === 'up') { focusEl($('#h-play')); return; }
+        if (dir === 'down') focusEl($('#media-row .mr-item'));   // 1.3.5
         return;
       }
-      if (dir === 'down' && $('#c-hero').contains(a)) { focusEl(document.querySelector('.r-tile.sel')); return; }
+      if (a.classList.contains('mr-item')) {   // 1.3.5 : la rangée « Multimédia » : gauche / droite dans la rangée, haut revient au jeu choisi
+        if (dir === 'left' || dir === 'right') { const sib = dir === 'left' ? a.previousElementSibling : a.nextElementSibling; if (sib && sib.classList.contains('mr-item')) focusEl(sib); return; }
+        const game = document.querySelector('#r-wrap:not([hidden]) .r-tile.sel');   // sans aucun jeu : la navigation habituelle remonte aux boutons
+        if (game) {
+          if (dir === 'up') { focusEl(game); return; }
+          const hero = $('#c-hero');   // style PlayStation : le jeu en grand est sous la rangée
+          if (hero && !hero.hidden && hero.getBoundingClientRect().top > a.getBoundingClientRect().top) focusEl($('#h-play'));
+          return;
+        }
+      }
+      if (dir === 'down' && $('#c-hero').contains(a)) { if (!nowBar()) focusEl(document.querySelector('.r-tile.sel')); return; }   // 1.3.6 : avec le mini lecteur, « bas » y mène (voir move)
     }
     // Pages de réglages : on se déplace de rangée en rangée (un interrupteur à droite d'une ligne est atteint comme les autres).
     if (popEl() && !modalOpen() && !guideOpen()) { rowNav(dir, a, els); return; }   // la liste des thèmes personnalisés : de haut en bas
+    if (chatDrop() && !modalOpen() && !guideOpen()) { rowNav(dir, a, els); return; }   // 1.3.2 : menu « Réglages » des discussions, ligne par ligne
     if (shellOn() && !modalOpen() && !guideOpen()) { shellNav(dir, a, els); return; }
     if (SETTINGS_VIEWS.includes(S.view) && !modalOpen() && !guideOpen()) { rowNav(dir, a, els); return; }
     // Gauche et droite : seulement les éléments de la même ligne (sinon « gauche » pouvait sauter sur un bouton situé plus bas).
@@ -2686,10 +2720,15 @@
     C.lastTile = id;
     await call('updateGame', id, { favorite: now });
     await A.refresh();
-    toast('« ' + g.title + ' » ' + (now ? 'ajouté aux favoris.' : 'retiré des favoris.'));
+    toast(now ? '« ' + g.title + ' » ajouté aux favoris.' : '« ' + g.title + ' » retiré des favoris.');
   }
 
   // Le jeu visé : la tuile qui a le focus, sinon le jeu en grand (accueil) ou la fiche ouverte.
+  function onMediaTile() {   // 1.3.5 : la sélection est dans la rangée « Multimédia »
+    const a = document.activeElement;
+    return !!(a && a.classList && a.classList.contains('mr-item'));
+  }
+
   function targetGameId() {
     const a = document.activeElement;
     if (a && a.dataset && a.dataset.id) return a.dataset.id;
@@ -2704,6 +2743,7 @@
     if (modalOpen()) { const x = modalEl().querySelector('.x-btn'); if (x) x.click(); return; }
     if (popEl()) { A.closeThemePop(true); return; }
     if (guideOpen()) { if (powerMenuOpen()) closePowerMenu(true); else closeGuide(); return; }
+    if (chatDrop()) { A.closeChatMenu(true); return; }
     const a = document.activeElement;
     if (a && (isTyping(a) || a.tagName === 'SELECT')) { a.blur(); focusInitial(S.view); return; }
     if (S.view === 'game') { A.showView(fromView()); return; }
@@ -2757,6 +2797,9 @@
   // 1.1.3 (demandé) : pages web (Boutique, Social…) : la page est par-dessus Omni, le curseur est donc dessiné dans la page elle-même
   // (voir shop-view.js) ; ici seulement les ordres : montrer, déplacer, cliquer, défiler, retirer.
   const webPage = () => S.console && FULL_VIEWS.includes(S.view) && !launchOpen() && !panelDepth() && !modalOpen();
+  // 1.3.2 (demandé) : menu « Réglages » des discussions, et page en plein écran (vidéo, partage d'écran).
+  const chatDrop = () => (S.chatMenuOpen ? document.getElementById('chat-drop') : null);
+  const webFull = () => !!S.shopFull && webPage();
   function webCursor(on) {
     if (!!C.webPtr === on) return;
     C.webPtr = on; C.webDx = 0; C.webDy = 0;
@@ -2848,6 +2891,10 @@
     S.lastInput = Date.now();   // la synchronisation silencieuse attend qu'on ait fini de naviguer
     // 1.1.2 : « Roue des choix » : les boutons vont à la roue (qui a ses propres sons) ; Start garde le menu d'Omni, et une fenêtre ouverte passe devant.
     if (S.view === 'roue' && k !== 'menu' && !launchOpen() && !panelDepth() && window.OmniRoueHost && window.OmniRoueHost.pad(k)) return;
+    if (webFull()) {   // l'interface d'Omni est cachée derrière la page : B sort du plein écran, le reste ne doit rien actionner à l'aveugle
+      if (k === 'back') { call('webFullExit'); Snd.play('back'); return; }
+      if (!C.webPtr && !['cursor', 'touch', 'menu', 'lb', 'rb'].includes(k)) return;
+    }
     if (pointerKey(k)) return;
     const before = document.activeElement;
     const panels = panelDepth();
@@ -2866,7 +2913,7 @@
   }
 
   // Nombre de panneaux ouverts par-dessus la page (menu du bas, liste « Arrêt », fenêtre, clavier à l'écran, liste des thèmes).
-  function panelDepth() { return (guideOpen() ? 1 : 0) + (powerMenuOpen() ? 1 : 0) + (modalOpen() ? 1 : 0) + (kbOpen() ? 1 : 0) + (popEl() ? 1 : 0); }
+  function panelDepth() { return (guideOpen() ? 1 : 0) + (powerMenuOpen() ? 1 : 0) + (modalOpen() ? 1 : 0) + (kbOpen() ? 1 : 0) + (popEl() ? 1 : 0) + (chatDrop() ? 1 : 0); }
 
   function stepRange(el, dir) {
     const min = Number(el.min) || 0, max = el.max === '' ? 100 : Number(el.max), step = Number(el.step) || 1;
@@ -2913,12 +2960,20 @@
       else if (C.ccApi && C.ccSel === 'sound' && k === 'x') C.ccApi.toggleMute();
       return;
     }
+    if (chatDrop()) {   // 1.3.2 : menu « Réglages » des discussions : la croix s'y promène, A valide, B le ferme
+      if (k === 'back') goBack();
+      else if (k === 'ok') clickFocused();
+      else if (/^(up|down|left|right)$/.test(k)) move(k);
+      else if (k === 'menu') openGuide();
+      return;
+    }
     if (/^(up|down|left|right)$/.test(k)) move(k);
     else if (k === 'ok') clickFocused();
     else if (k === 'back') goBack();
     else if (k === 'menu') openGuide();
     else if (k === 'lb') stepTab(-1);
     else if (k === 'rb') stepTab(1);
+    else if (onMediaTile() && /^(x|y|lt|rt)$/.test(k)) return;   // 1.3.5 : sur une vignette Multimédia, ces boutons ne touchent pas au jeu choisi
     else if (k === 'lt') jump(-1);
     else if (k === 'rt') jump(1);
     else if (k === 'x') { if (S.view === 'home' || S.view === 'library') openDetails(targetGameId()); }
@@ -3149,7 +3204,7 @@
   function hoverFocus(t) {
     if (!t || !t.closest || launchOpen()) return;
     const el = t.closest(SEL);
-    if (!el || el === document.activeElement || el.classList.contains('r-tile') || el.tagName === 'SELECT' || isTyping(el) || !usable(el)) return;
+    if (!el || el === document.activeElement || el.classList.contains('r-tile') || el.classList.contains('m-tile') || el.tagName === 'SELECT' || isTyping(el) || !usable(el)) return;
     const a = document.activeElement;
     if (a && (isTyping(a) || a.tagName === 'SELECT')) return;
     const modal = modalEl(), kb = kbEl(), guide = guideEl();
@@ -3209,6 +3264,7 @@
     else if (view === 'game') { main.classList.add('c-page'); renderDetail(); }
     else if (view === 'downloads') { main.classList.add('c-page'); handled = false; }   // 1.0.2 (demandé) : « Téléchargements » est une page (dessinée par app.js, comme « À quoi jouer ? »)
     else if (view === 'foryou') { main.classList.add('c-page'); handled = false; }   // 1.1.3 : « Pour toi » (dessinée par extras.js)
+    else if (view === 'media') { main.classList.add('c-page'); handled = false; }   // 1.3.5 : « Multimédia » (dessinée par media.js)
     else if (view === 'what') { main.classList.add('c-page', 'c-what'); handled = false; }   // 0.40.2 : « À quoi jouer ? » est une page (dessinée par app.js, comme au bureau)
     else if (view === 'roue') { main.classList.add('c-page', 'c-roue'); handled = false; }   // 1.1.2 : « Roue des choix » (voir roue-host.js)
     else handled = false;

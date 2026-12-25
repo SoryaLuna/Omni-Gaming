@@ -31,6 +31,7 @@
     dotc: 'M12 12h.01',
     sliders: 'M3 7h11M18 7h3M3 12h5M12 12h9M3 17h13M20 17h1',
     play: 'M8 5v14l11-7z',
+    tv: 'M3 5h18v12H3zM8 21h8M12 17v4M10 8.5l5 2.5-5 2.5z',
     sync: 'M20 11a8 8 0 00-14-4M4 5v4h4M4 13a8 8 0 0014 4M20 19v-4h-4',
     back: 'M15 6l-6 6 6 6',
     menu: 'M4 7h16M4 12h16M4 17h16',
@@ -988,11 +989,14 @@
       sys.textContent = 'Système détecté : ' + st.system;
       for (const it of st.items) list.appendChild(row(it, st.running));
       const missing = st.items.filter(it => !it.installed);
+      if (st.cachy && missing.length) list.appendChild(h('div', { class: 'status-line launcher-tip' }, 'Sur CachyOS, « Installer » suffit. Pour tout avoir d\'un coup, Proton-CachyOS compris : « CachyOS Hello » › « Install Gaming packages », puis « Actualiser ».'));
+      if (st.bazzite && missing.length) list.appendChild(h('div', { class: 'status-line launcher-tip' }, 'Sur Bazzite, Steam et Lutris sont déjà livrés avec le système : « Installer » ajoute Heroic ou Faugus Launcher.'));
       terms.hidden = !missing.length;
       if (!missing.length) terms.textContent = '';
       else if (st.platform === 'win32') terms.textContent = st.tool
         ? 'Omni installe avec « winget », l\'outil de Windows. En cliquant sur « Installer », tu acceptes les conditions de l\'éditeur du launcher. Windows peut te demander une autorisation.'
         : 'L\'outil « winget » de Windows n\'a pas été trouvé : le bouton ouvre la page officielle.';
+      else if (st.method === 'pacman') terms.textContent = 'Installation avec les logiciels du système. Le système te demande ton mot de passe : Omni ne le voit jamais. En cliquant sur « Installer », tu acceptes les conditions de l\'éditeur du launcher.';
       else terms.textContent = st.tool
         ? 'Installation avec Flatpak, pour ton compte seulement, sans mot de passe. En cliquant sur « Installer », tu acceptes les conditions de l\'éditeur du launcher.'
         : 'Flatpak n\'a pas été trouvé sur ce système : le bouton ouvre la page officielle.';
@@ -1525,7 +1529,6 @@
       else if (src.launcher === 'EA') intro = 'L\'application EA va s\'ouvrir sur ta bibliothèque : trouve « ' + g.title + ' » et clique sur sa flèche de téléchargement. C\'est elle qui choisit l\'endroit. Voici la place disponible sur tes disques.';
       else intro = launcherApp(src.launcher) + ' va s\'ouvrir et te proposera d\'installer le jeu : c\'est lui qui choisit l\'endroit. Voici la place disponible sur tes disques.';
       let answered = false;
-      let modalRef = null;
       let disks = null;   // disques proposés (null = lecture en cours)
       let diskError = '';
       let need = null;    // null = calcul en cours, { ok:false } = inconnue
@@ -1543,7 +1546,7 @@
           done(true);
         }
       });
-      modalRef = openModal({ title: 'Installer « ' + g.title + ' »', body, buttons, onClose: () => done(false) });
+      openModal({ title: 'Installer « ' + g.title + ' »', body, buttons, onClose: () => done(false) });
 
       const paintSize = () => {
         if (!sizeLine.isConnected) return;
@@ -1687,6 +1690,7 @@
     const items = S.console && hooks.navItems ? hooks.navItems() : [
       ['connexion', 'Connexion', 'plug', 'view'],
       ['library', 'Bibliothèque', 'grid', 'view'],
+      ['media', 'Multimédia', 'tv', 'view'],   // 1.3.5 (demandé) : entre « Bibliothèque » et « Collections »
       ['collections', 'Collections', 'layers', 'view'],
       ['what', 'À quoi jouer ?', 'dice', 'action'],
       ['social', 'Social', 'users', 'view'], ['shops', 'Boutiques', 'shop', 'view'],   // 0.40 : Social avant Boutiques
@@ -1695,7 +1699,8 @@
       ['sources', 'Options', 'cog', 'view']
     ];
     for (const [id, label, ic, kind, soon] of items) {
-      const current = S.console && hooks.isCurrent ? hooks.isCurrent(id, S.view === 'roue' ? 'what' : S.view) : (S.view === id || (S.view === 'roue' && id === 'what') || (S.view === 'game' && id === (S.detailFrom || 'library')));
+      const roueFrom = window.OmniRoueHost && window.OmniRoueHost.inBooster() ? 'foryou' : 'what';   // 1.3.4 : un booster de la collection
+      const current = S.console && hooks.isCurrent ? hooks.isCurrent(id, S.view === 'roue' ? roueFrom : S.view) : (S.view === id || (S.view === 'roue' && id === roueFrom) || (S.view === 'game' && id === (S.detailFrom || 'library')));
       nav.appendChild(h('button', {
         type: 'button', class: 'nav-item', 'aria-current': current ? 'page' : 'false',
         'data-nav': id, title: label,
@@ -1824,7 +1829,7 @@
     const main = $('#main');
     clear(main);
     // Pages « de réglages » : contenu centré dans la fenêtre (la bibliothèque, elle, prend toute la largeur).
-    main.classList.toggle('page-center', view === 'connexion' || view === 'sources' || view === 'system' || view === 'downloads' || view === 'foryou');
+    main.classList.toggle('page-center', view === 'connexion' || view === 'sources' || view === 'system' || view === 'downloads' || view === 'foryou' || (view === 'media' && !S.console));
     main.classList.toggle('page-wide', !S.console && (view === 'sources' || view === 'system'));
     main.classList.toggle('page-opts', !S.console && view === 'sources');
     main.classList.toggle('page-what', !S.console && view === 'what');
@@ -1839,6 +1844,7 @@
     else if (view === 'sources') renderSources();
     else if (view === 'connexion') renderConnexion();
     else if (view === 'downloads') renderDownloads();
+    else if (view === 'media') renderMedia();   // 1.3.5 : « Multimédia »
     else if (view === 'foryou' && window.OmniExtras) window.OmniExtras.renderForYou(main);   // 1.1.3 : « Pour toi »
     else if (view === 'system') renderSystem();
     else if (view === 'social') renderSocial();
@@ -3348,7 +3354,7 @@
     if (btn) { btn.classList.toggle('on', now); btn.setAttribute('aria-pressed', now ? 'true' : 'false'); }
     const r = await call('updateGame', g.id, { favorite: now });
     if (r && r.ok === false) { toast(r.message || 'Impossible de modifier le favori.', true); }
-    else toast('« ' + g.title + ' » ' + (now ? 'ajouté aux favoris.' : 'retiré des favoris.'));
+    else toast(now ? '« ' + g.title + ' » ajouté aux favoris.' : '« ' + g.title + ' » retiré des favoris.');
     refresh();
   }
 
@@ -3514,7 +3520,7 @@
   function mdLayout(items) {
     mdEnsureSel();
     const side = h('aside', { class: 'md-side', id: 'md-side', 'aria-label': 'Fiche rapide du jeu' });
-    const list = h('div', { class: 'grid md-list', id: 'grid', 'data-vm': 'details', role: 'listbox', 'aria-label': 'Jeux', onkeydown: mdListKey }, items.map(mdRow));
+    const list = h('div', { class: 'grid md-list', id: 'grid', 'data-vm': 'details', role: 'listbox', 'aria-label': 'Liste des jeux', onkeydown: mdListKey }, items.map(mdRow));
     mdFill(side);
     return h('div', { class: 'md-layout', id: 'md-layout' }, list, side);
   }
@@ -3845,9 +3851,6 @@
     const updIdx = installed ? F.updateIndex(g) : -1;
     const total = F.gameHours(g);
     const last = F.lastPlayedAt(g);
-    const people = (S.settings && S.settings.steamPeople) || {};
-    const ownerId = F.familyOwnerOf(g);
-    const ownerName = ownerId ? (people[ownerId] || '') : '';
     const sg = F.sagaInfo(S.games, g);
     const saga = sg && (sg.collection || g.sagaName) ? sg : null;
     const upd = installed && F.updateAvailable(g);
@@ -3938,10 +3941,10 @@
     const lib = S.view === 'library';
     if (vm === 'details' && lib) return [mdLayout(items)];
     if (vm === 'tableau' && lib) {
-      return [tableHead(), h('div', { class: 'grid dt-grid', id: 'grid', 'data-vm': 'tableau', role: 'rowgroup', 'aria-label': 'Jeux' }, items.map(itemFor))];
+      return [tableHead(), h('div', { class: 'grid dt-grid', id: 'grid', 'data-vm': 'tableau', role: 'rowgroup', 'aria-label': 'Liste des jeux' }, items.map(itemFor))];
     }
     const dvm = vm === 'jaquettes' ? 'jaquettes' : 'liste';
-    return [h('div', { class: 'grid' + (vm === 'liste' && lib ? ' lc-grid' : ''), id: 'grid', 'data-dens': densityId(), 'data-vm': dvm, role: vm === 'jaquettes' ? null : 'list', 'aria-label': vm === 'jaquettes' ? null : 'Jeux' }, items.map(itemFor))];
+    return [h('div', { class: 'grid' + (vm === 'liste' && lib ? ' lc-grid' : ''), id: 'grid', 'data-dens': densityId(), 'data-vm': dvm, role: vm === 'jaquettes' ? null : 'list', 'aria-label': vm === 'jaquettes' ? null : 'Liste des jeux' }, items.map(itemFor))];
   }
 
   // ----- 1.0 : mode « Liste » : une ligne compacte par jeu -----
@@ -4801,7 +4804,8 @@
     const off = () => document.body.classList.remove('dropping');
     // Un jeu, une jaquette ou un lien ne se « prend » pas à la souris dans Omni (inutile, et cela déclenchait la zone de dépôt) :
     // le glisser-déposer qui part d'Omni est bloqué ; celui qui vient de l'extérieur (un .exe depuis l'Explorateur) ne passe pas par ici.
-    window.addEventListener('dragstart', (e) => { e.preventDefault(); }, true);
+    // Exception : les vignettes des plateformes (page « Multimédia ») se rangent par glisser-déposer.
+    window.addEventListener('dragstart', (e) => { if (!(e.target && e.target.matches && e.target.matches('.media-tile[draggable="true"]'))) e.preventDefault(); }, true);
     window.addEventListener('dragenter', (e) => { if (hasFiles(e) && !S.console) document.body.classList.add('dropping'); });
     window.addEventListener('dragover', (e) => {
       if (!hasFiles(e)) return;
@@ -5058,6 +5062,15 @@
 
   // ---------- Options ----------
 
+  // 1.3.5 : « Multimédia » (la page est dessinée par media.js).
+  function renderMedia() {
+    const main = $('#main');
+    main.appendChild(pageHead('Multimédia', 'Tes plateformes, ouvertes comme des applications. Omni ne voit jamais tes mots de passe.'));
+    const box = h('div', { class: 'media-page', id: 'media-page' });
+    main.appendChild(box);
+    if (window.OmniMedia) window.OmniMedia.build(box, onLeavePage);
+  }
+
   function renderSources() {
     const main = $('#main');
     main.appendChild(pageHead('Options', S.console ? 'Apparence, démarrage, comptes, mode console, données et outils.' : 'Apparence, démarrage, comptes, mode console, outils, système (écrans, fluidité, configuration du PC) et données.'));
@@ -5191,6 +5204,7 @@
       ['acces', 'Accessibilité', 'Dyslexie, daltonisme, contraste, animations', () => cols(buildAccessCards())],
       ['comptes', 'Compte', 'Connexions, boutiques et Steam', () => cols([buildSignInPanel(), steamCard], [buildShopsCard()]), () => stack(buildLaunchersCard())],
       ['console', 'Mode console', 'Plein écran, manette, sons', () => { const c = buildConsoleCard(true); return cols([c], [c.pad]); }],
+      ['multimedia', 'Multimédia', 'Navigateurs des plateformes', () => cols([window.OmniMedia ? window.OmniMedia.optionsCard() : null])],
       ['outils', 'Outils', 'Outils intégrés et mises à jour', () => { const t = buildToolsPanel(); return cols([t.updCard, t, isLinux() ? buildProtonCard() : null], [t.elCard, setCard('Recherche des jeux : automatique ou manuelle', detectPanel()), t.detCard]); }],
       ['donnees', 'Données', 'Sauvegardes de jeux, import, export', () => { const sv = buildSavesCard(); return cols([sv, sv.pc, buildBackupPanel(), syncCard], [importCard, dataCard, omniCard]); }],
       ['aide', 'Aide', 'Comment ça marche, légende, raccourcis, questions fréquentes', () => cols(buildHelpCards())]
@@ -5212,6 +5226,7 @@
         ...(isLinux() ? [['proton', 'Proton', 'Jeux Windows sous Linux : versions de Proton', () => stack(buildProtonCard()), null, 'cpu']] : []),
         ['commandes', 'Manette et clavier', 'Raccourcis du clavier et boutons de la manette', () => stack(a().filter(isControlCard)), null, 'pad'],
         ['console', 'Mode console', 'Plein écran, manette, sons', () => { const c = buildConsoleCard(true); return stack(c, c.pad); }, null, 'monitor'],
+        ['multimedia', 'Multimédia', 'Navigateurs des plateformes', () => stack(window.OmniMedia ? window.OmniMedia.optionsCard() : null), null, 'tv'],
         ['acces', 'Accessibilité', 'Dyslexie, daltonisme, contraste, animations', () => stack(a().filter(c => !isControlCard(c))), null, 'eye'],
         ['donnees', 'Sauvegardes et données', 'Sauvegardes de jeux, export, remise à zéro', () => { const sv = buildSavesCard(); return stack(sv, sv.pc, buildBackupPanel(), syncCard, dataCard, omniCard); }, null, 'db'],
         ['systeme', 'Mises à jour et PC', 'Mises à jour, écrans, fluidité, stockage', () => stack(t().updCard, t().elCard), () => buildSystemPanel(true), 'wrench'],
@@ -6120,7 +6135,9 @@
     const line = (cls, label, text, extra) => h('div', { class: 'rep-line ' + cls }, h('span', { class: 'rep-dot', 'aria-hidden': 'true' }), h('div', { class: 'rep-main' }, h('div', { class: 'rep-title' }, label), text ? h('div', { class: 'rep-text' }, text) : null, extra || null));
     for (const st of rep.steps) {
       const warn = st.warnings.length ? h('ul', { class: 'rep-warn' }, st.warnings.map(w => h('li', null, w))) : null;
-      const text = st.message ? (st.message.startsWith(st.name) ? st.message.slice(st.name.length).replace(/^\s*:\s*/, '') : st.message) : (st.status === 'skipped' ? 'Rien à synchroniser (pas connecté, ou rien trouvé).' : '');
+      // La phrase est traduite entière, puis « Epic : » est retiré du début (le nom est déjà écrit au-dessus).
+      const said = st.message ? I18N.tr(st.message) : '';
+      const text = said ? (said.startsWith(st.name) && /^\s*:/.test(said.slice(st.name.length)) ? said.slice(st.name.length).replace(/^\s*:\s*/, '') : said) : (st.status === 'skipped' ? 'Rien à synchroniser (pas connecté, ou rien trouvé).' : '');
       body.appendChild(line(st.status, st.name, text, warn));
     }
     if (rep.enrich) {
@@ -7625,19 +7642,26 @@
   let shopSlow = null;
 
   // 1.1.10 (audit B2) : page impossible à ouvrir (réseau coupé…) : le message est au milieu de la zone, avec « Réessayer ».
+  // 1.3.12 (audit B1) : il n'est plus refait à chaque nouvel essai : la manette et le clavier gardent « Réessayer ».
   function paintShopFailed(info) {
     const f = $('#shop-frame');
     if (!f) return;
-    const old = $('#shop-failed');
-    if (old) old.remove();
-    if (!info.failed || info.stuck) return;
+    let box = $('#shop-failed');
+    if (!info.failed || info.stuck) { if (box) box.remove(); return; }
     const l = $('#shop-loading');
     if (l) l.remove();
-    f.appendChild(h('div', { class: 'shop-failed', id: 'shop-failed', role: 'alert' },
-      h('strong', null, 'Cette page n\'a pas pu s\'ouvrir.'),
-      h('p', null, 'Vérifie ta connexion Internet, puis réessaie.'),
-      h('p', { class: 'shop-failed-why' }, info.failed),
-      h('button', { type: 'button', class: 'btn primary', id: 'shop-retry', onclick: () => call('shopNav', 'reload') }, 'Réessayer')));
+    if (!box) {
+      box = h('div', { class: 'shop-failed', id: 'shop-failed', role: 'alert' },
+        h('strong', null, 'Cette page n\'a pas pu s\'ouvrir.'),
+        h('p', null, 'Vérifie ta connexion Internet, puis réessaie.'),
+        h('p', { class: 'shop-failed-why' }),
+        h('button', { type: 'button', class: 'btn primary', id: 'shop-retry', onclick: () => call('shopNav', 'reload') }, 'Réessayer'));
+      f.appendChild(box);
+    }
+    const why = info.loading ? 'Nouvel essai…' : info.failed;
+    if (box.dataset.why === why) return;
+    box.dataset.why = why;
+    box.querySelector('.shop-failed-why').textContent = why;
   }
 
   function shopFrameRect() {
@@ -7684,6 +7708,7 @@
     $('#main').classList.remove('shop-mode');
     S.chatMenuOpen = false;
     chatMenuSeq++;
+    S.shopFull = false;
     shopOn = false;
     call('shopHide');
   }
@@ -7832,10 +7857,10 @@
   }
   // 1.2.14 (demandé) : en mode bureau, « Réglages » est un menu déroulant, comme les filtres de la bibliothèque : il s'ouvre par-dessus la page
   // et se ferme au clic à côté, avec Échap ou avec le même bouton. La page web est une fenêtre native posée au-dessus d'Omni : pendant que le
-  // menu est ouvert, son image la remplace (elle reste active : un appel continue). En mode console : inchangé.
+  // menu est ouvert, son image la remplace (elle reste active : un appel continue). 1.3.2 (demandé) : le même menu en mode console, à la manette.
   function chatMenuButton(block) {
     S.chatMenuOpen = false;   // page redessinée : le menu repart fermé
-    if (!block || S.console) return null;
+    if (!block) return null;
     const btn = h('button', {
       type: 'button', class: 'btn', id: 'chat-menu', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'chat-drop',
       onclick: () => { if (S.chatMenuOpen) closeChatMenu(false); else openChatMenu(); }
@@ -7880,6 +7905,7 @@
   }
   document.addEventListener('pointerdown', (e) => { if (S.chatMenuOpen && !(e.target.closest && e.target.closest('#chat-menu-wrap'))) closeChatMenu(false); });
   document.addEventListener('keydown', (e) => { if (S.chatMenuOpen && e.key === 'Escape') { e.stopPropagation(); closeChatMenu(true); } }, true);
+  document.addEventListener('keydown', (e) => { if (S.shopFull && e.key === 'Escape') { e.stopPropagation(); call('webFullExit'); } }, true);   // 1.3.2 : clavier resté dans Omni
 
   function buildDiscordBar() {
     const prefs = { mic: S.settings.discordMic !== false, audio: S.settings.discordAudio !== false, screen: S.settings.discordScreen !== false, zoom: Number(S.settings.discordZoom) || 1 };
@@ -8042,6 +8068,7 @@
     }
     function paintInfo(info) {
       if (!info || info.id !== S.shopId) return;
+      S.shopFull = !!info.full;   // 1.3.2 : vidéo ou partage en plein écran (B à la manette en sort)
       back.disabled = !info.canGoBack;
       fwd.disabled = !info.canGoForward;
       where.textContent = (info.loading ? 'Chargement… ' : '') + shopWhere(info)
@@ -8171,6 +8198,7 @@
 
     function paintInfo(info) {
       if (!info || info.id !== S.shopId) return;
+      S.shopFull = !!info.full;   // 1.3.2 : vidéo ou partage en plein écran (B à la manette en sort)
       back.disabled = !info.canGoBack;
       fwd.disabled = !info.canGoForward;
       where.textContent = (info.loading ? 'Chargement… ' : '') + shopWhere(info)
@@ -8573,8 +8601,8 @@
 
   window.LudoApp = {
     S, F, h, icon, $, clear, call, toast, hooks, coverNode, dotColor, fmtHours, ago, playChoice, canLaunch, canInstall, steamId, launcherApp,
-    I18N, applyLanguage, setLanguage, segmented, buildAccessCards, renderConnexion, finishBoot, applyState, detectPanel, buildLaunchersCard,
-    SORTS, doLaunch, openGame, openStorePage, openShopPage, clearAllFilters, focusLibrarySearch, jumpToLetter, setFavorite, showView, refresh, renderChrome, openModal, confirmModal, forceCloseFlow, doSync, openDiscord, updateShopVisibility, setConsole, volumeSlider, volText, SOUND_PACK_CHOICES, STICK_CHOICES, buildDisplayPanel, applyTheme, redrawThemeDots,
+    I18N, applyLanguage, setLanguage, segmented, buildAccessCards, renderConnexion, finishBoot, applyState, detectPanel, buildLaunchersCard, closeChatMenu,
+    pageHead, setRow, setCard, switchRow, SORTS, doLaunch, openGame, openStorePage, openShopPage, clearAllFilters, focusLibrarySearch, jumpToLetter, setFavorite, showView, refresh, renderChrome, openModal, confirmModal, forceCloseFlow, doSync, openDiscord, updateShopVisibility, setConsole, volumeSlider, volText, SOUND_PACK_CHOICES, STICK_CHOICES, buildDisplayPanel, applyTheme, redrawThemeDots,
     THEMES, PAGE_SIZE, makeRecycler, themeGroup, closeThemePop, curTheme, UI_SCALES, explain, splitExplain, openWhat, pacer,
     achState, achievementList, loadSteamAchievements, dlcPanel, startMaintain, maintainIndex, userCats, toggleGameCat, fmtDisk, needSourceIndex, askRestartOmni
   };

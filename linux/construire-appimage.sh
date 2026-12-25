@@ -64,7 +64,7 @@ npm install --no-audit --no-fund || echec "installation d'Electron"
 
 echo
 echo "[2/3] Installation de l'outil de fabrication (electron-builder)..."
-npm install --no-save --no-audit --no-fund electron-builder@26 || echec "installation d'electron-builder"
+npm install --no-save --no-audit --no-fund electron-builder@26.18.0 || echec "installation d'electron-builder"
 
 echo
 echo "[3/3] Fabrication de l'AppImage..."

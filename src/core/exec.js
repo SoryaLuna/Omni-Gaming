@@ -18,8 +18,19 @@ function defaultExec(file, args, opts) {
   });
 }
 
-function lastLines(text) {
-  return String(text || '').trim().split(/\r?\n/).slice(-3).join(' | ').slice(0, 300);
+// 1.3.12 (audit S3) : ce qu'un outil écrit peut aller dans journal.txt. Les codes, jetons et adresses e-mail sont cachés, pour tous les magasins.
+function hideSecrets(text) {
+  return String(text || '')
+    .replace(/\b(bearer|basic)\s+[A-Za-z0-9+/_.=~-]{8,}/gi, '$1 …')
+    .replace(/[^\s=:"'<>]+@[^\s=:"'<>]+\.[a-z]{2,}/gi, '…')
+    .replace(/((?:token|secret|verifier|password)["']?\s*[=:]\s*["']?)[^\s"'&,;}]{4,}/gi, '$1…')
+    .replace(/((?:^|[^a-z])(?:code|serial|sid|api_?key)["']?\s*[=:]\s*["']?)[^\s"'&,;}]{8,}/gi, '$1…')
+    .replace(/((?:logged in as|connected as|account(?: name)?:)\s*).+/gi, '$1…')
+    .replace(/[A-Za-z0-9+_=-]{32,}/g, '…');
+}
+
+function lastLines(text, max) {
+  return hideSecrets(String(text || '').trim().split(/\r?\n/).slice(-3).join(' | ')).slice(0, max || 300);
 }
 
 // Dernière ligne de la sortie qui est un objet JSON (les avertissements éventuels sont ignorés).
@@ -47,4 +58,4 @@ function anyJson(text) {
   return lastJson(s);
 }
 
-module.exports = { defaultExec, lastLines, lastJson, anyJson };
+module.exports = { defaultExec, hideSecrets, lastLines, lastJson, anyJson };

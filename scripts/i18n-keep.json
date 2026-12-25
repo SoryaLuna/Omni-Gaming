@@ -1,6 +1,9 @@
 {
   "_pourquoi": "Textes français volontairement laissés tels quels : lignes du journal et des rapports de diagnostic (restent en français pour pouvoir être lues et envoyées), noms de dossiers, mots-clés de détection, noms propres, formats techniques. Chaque entrée = un texte exact trouvé par scripts/i18n-scan.js.",
   "gardes": {
+    "renderer/roue/bibliotheque.js": [
+      "btn-action ghost"
+    ],
     "core/autostart.js": [
       "Comment=Tous mes jeux de tous mes launchers au même endroit"
     ],
@@ -379,7 +382,9 @@
       "fermé",
       "un redémarrage est attendu après une mise à jour",
       "{} mise(s) à jour disponible(s)",
-      "le fichier n'est pas vide"
+      "le fichier n'est pas vide",
+      "Multimédia : la manette est pour Omni (la page reste ouverte).",
+      "Multimédia : la manette n'est plus retenue par Omni."
     ],
     "renderer/app.js": [
       "Rockstar Games Launcher",
@@ -401,7 +406,8 @@
       "btn small launcher-page",
       "conn-row launcher-row",
       "notice launcher-must",
-      "status-line launcher-state"
+      "status-line launcher-state",
+      "status-line launcher-tip"
     ],
     "renderer/console.js": [
       "Launchers",
@@ -531,7 +537,8 @@
       "annulé (interrupteur coupé)",
       "la page a été fermée proprement (elle remet sa connexion dans son stockage)",
       "rien à fermer (page non ouverte sur Discord)",
-      "annulé (fermeture)"
+      "annulé (fermeture)",
+      " après {} essais"
     ],
     "steam-session.js": [
       "valide encore {} h",
@@ -561,7 +568,8 @@
       " erreur",
       "février",
       "août",
-      "décembre"
+      "décembre",
+      "\n  (Les jours plus anciens ont été retirés pour gagner de la place.)\n"
     ],
     "core/shortcut.js": [
       "{} (jeu)",
@@ -675,6 +683,53 @@
       "terminée.",
       "impossible (code {}) : le jeu est lancé quand même.",
       " et "
+    ],
+    "core/mediabidi.js": [
+      "lien fermé",
+      "pas de réponse : {}",
+      "navigateur fermé",
+      "connexion au navigateur refusée",
+      "le navigateur n'a pas répondu"
+    ],
+    "core/mediapad.js": [
+      "Mouse mode",
+      "Button mode",
+      "A choisir · B retour · X pause · Y clavier · Select souris · Select+Start revenir à Omni",
+      "Mode souris",
+      "Mode boutons",
+      "wxcvbn.-'é"
+    ],
+    "core/mediaservice.js": [
+      "privé",
+      "par port local",
+      "Multimédia : page affichée sur l'écran {}.",
+      "Multimédia : le bureau n'a pas laissé Omni mettre la page sur l'écran {}.",
+      "Multimédia : navigateur rouvert sans choisir l'écran.", "Multimédia : nouvelles fenêtres (publicités) bloquées dans Firefox pour ce site."
+    ],
+    "core/mediatest.js": [
+      "Essai de la manette",
+      "Appuie sur chaque bouton : il s'allume ci-dessous. Pour revenir à Omni, maintiens Select + Start.",
+      "Aucune manette vue. Appuie sur un bouton.",
+      "Manette vue par le navigateur.",
+      "À essayer",
+      "La croix pour choisir un bouton, A pour le valider",
+      "X pour lecture / pause",
+      "A sur la case de recherche : le clavier à l'écran s'ouvre",
+      "« Page suivante », puis B pour revenir",
+      "Deuxième page. Appuie sur B pour revenir.",
+      "Validé : ",
+      "⏸ En pause",
+      "Recherche (essai du clavier)"
+    ],
+    "core/service-proton.js": [
+      " téléchargements interrompus effacés.",
+      " téléchargement interrompu effacé."
+    ],
+    "core/antipub.js": [
+      "le serveur ne répond plus"
+    ],
+    "core/kdefront.js": [
+      "demande refusée"
     ]
   }
 }

@@ -6,6 +6,8 @@
 // 1.1.3 (demandé) : pause et reprise, ordre de la file, nouvel essai après une coupure d'Internet, et liste gardée sur le disque pour reprendre
 // après la fermeture d'Omni ou l'extinction du PC. Les programmes de téléchargement reprennent eux-mêmes les fichiers déjà reçus.
 
+const { hideSecrets } = require('./exec');
+
 const LOGIN_ERR = /(no saved credentials|not logged in|login failed|invalid_grant|refresh token|re-?authenticate|please log in|unauthori[sz]ed)/i;
 const SPACE_ERR = /(no space left|not enough (free )?(disk )?space|insufficient (disk )?space|enospc|disk is full|espace insuffisant)/i;
 const NET_ERR = /(connection(error| reset| aborted| refused)?|timed? ?out|name resolution|temporary failure|getaddrinfo|network is unreachable|remote end closed)/i;
@@ -285,7 +287,7 @@ class Installer {
       job.state = 'error';
       job.message = describeFailure(job.launcher, result && result.tail);
       // 1.2.13 : toujours écrit dans le journal, avec le nom du jeu (les adresses, qui peuvent porter un jeton, sont retirées).
-      const said = String((result && result.tail) || '').split('\n').filter(Boolean).slice(-3).join(' | ').replace(/https?:\/\/\S+/g, '<adresse>').slice(0, 400);
+      const said = hideSecrets(String((result && result.tail) || '').split('\n').filter(Boolean).slice(-3).join(' | ').replace(/https?:\/\/\S+/g, '<adresse>')).slice(0, 400);
       this.log('Installation : « ' + job.title + ' » (' + job.launcher + ') a échoué' + (said ? ' — ' + said : '') + '.');
     }
     job.finishedAt = this.clock();

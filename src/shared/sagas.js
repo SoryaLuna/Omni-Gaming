@@ -19,7 +19,7 @@
   }
 
   // ---------- Titre simplifié ----------
-  const EDITION_WORDS = '(?:game of the year|goty|definitive|enhanced|complete|ultimate|deluxe|gold|special|anniversary|legendary|premium|standard|digital|collector\'?s|director\'?s|directors|remastered|remaster|remake|hd|redux|royal|launch|classic|steam|pc|windows|next gen|next-gen|expanded|extended|platinum|master|vr|diamond|goty)';
+  const EDITION_WORDS = '(?:game of the year|goty|definitive|enhanced|complete|ultimate|deluxe|gold|special|anniversary|legendary|premium|standard|digital|collector\'?s|directors?|director\'s|remastered|remaster|remake|hd|redux|royal|launch|classic|steam|pc|windows|next gen|next-gen|expanded|extended|platinum|master|vr|diamond)';
   const EDITION_TAIL = new RegExp('(?:\\s*[:\\-]\\s*|\\s+)(?:the\\s+)?(?:' + EDITION_WORDS + '\\s*)+(?:edition|collection|version|cut|pack|bundle|trilogy)?\\s*$');
   const EDITION_TAIL2 = /(?:\s*[:-]\s*|\s+)(?:edition|collection|version|bundle)\s*$/;
 
@@ -342,11 +342,5 @@
     return (index(games).byId.get(g && g.id)) || null;
   }
 
-  // Saga d'un jeu (nom), ou '' s'il n'est dans aucune saga de deux jeux ou plus.
-  function sagaNameOf(games, g) {
-    const x = index(games).byId.get(g && g.id);
-    return x ? x.name : '';
-  }
-
-  return { SAGA_MIN, NO_SAGA, SERIES, isExtra, sameGameKey, norm, baseTitle, stripNum, numberOf, candidateKeys, yearOf, releaseKey, index, build, infoOf, sagaNameOf };
+  return { SAGA_MIN, NO_SAGA, SERIES, isExtra, sameGameKey, norm, baseTitle, stripNum, numberOf, candidateKeys, yearOf, releaseKey, index, build, infoOf };
 });

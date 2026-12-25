@@ -175,16 +175,15 @@ function choose(list, id) {
 // ---------- Téléchargement ----------
 
 // Dossier où ranger un Proton téléchargé : celui que Steam regarde (et qu'umu-run sait utiliser).
+const steamDirs = home => [P.join(home, '.local', 'share', 'Steam'), P.join(home, '.steam', 'root'), P.join(home, '.var', 'app', 'com.valvesoftware.Steam', 'data', 'Steam')];
+const installRoots = home => steamDirs(home).map(d => P.join(d, 'compatibilitytools.d'));
 async function installRoot(o) {
   const fs = o.fs || fsp;
-  const has = async p => { try { await fs.stat(p); return true; } catch (e) { return false; } };
-  const native = P.join(o.home, '.local', 'share', 'Steam');
-  const link = P.join(o.home, '.steam', 'root');
-  const flat = P.join(o.home, '.var', 'app', 'com.valvesoftware.Steam', 'data', 'Steam');
-  if (await has(native)) return P.join(native, 'compatibilitytools.d');
-  if (await has(link)) return P.join(link, 'compatibilitytools.d');
-  if (await has(flat)) return P.join(flat, 'compatibilitytools.d');
-  return P.join(native, 'compatibilitytools.d');
+  const dirs = steamDirs(o.home);
+  for (const [i, d] of dirs.entries()) {
+    try { await fs.stat(d); return installRoots(o.home)[i]; } catch (e) { /* suivant */ }
+  }
+  return installRoots(o.home)[0];
 }
 
 // La dernière version publiée. 1.2.3 : si la version marquée « dernière » n'a pas les fichiers pour PC (variantes « native », « base »…),
@@ -233,6 +232,10 @@ function expectedSum(text, name) {
   return '';
 }
 
+function stopIfCanceled(o) {
+  if (o.canceled && o.canceled()) throw Object.assign(new Error('Téléchargement annulé.'), { code: 'canceled' });
+}
+
 async function downloadTo(res, file, o) {
   const sha512 = crypto.createHash('sha512');
   const sha256 = crypto.createHash('sha256');
@@ -242,7 +245,7 @@ async function downloadTo(res, file, o) {
   let done = 0;
   try {
     for await (const chunk of res.body) {
-      if (o.canceled && o.canceled()) throw Object.assign(new Error('Téléchargement annulé.'), { code: 'canceled' });
+      stopIfCanceled(o);
       if (failure) throw failure;
       const buf = Buffer.from(chunk);
       done += buf.length;
@@ -282,12 +285,13 @@ async function install(kind, o) {
     if (!sumRes || !sumRes.ok) throw new Error('GitHub ne donne pas l\'empreinte de vérification.');
     const sum = expectedSum(await sumRes.text(), info.name);
     if (!sum) throw new Error('Empreinte de vérification illisible : installation refusée par sécurité.');
-    const res = await o.fetchImpl(info.url, { headers: { 'User-Agent': 'Omni-Gaming' } });
+    const res = await o.fetchImpl(info.url, { headers: { 'User-Agent': 'Omni-Gaming' }, signal: o.signal });
     if (!res || !res.ok || !res.body) throw new Error('Téléchargement impossible (code ' + (res && res.status) + ').');
     const got = await downloadTo(res, archive, { size: info.size, onProgress: o.onProgress, canceled: o.canceled, createWriteStream: o.createWriteStream });
     if (got.sha512 !== sum || (info.sha256 && got.sha256 !== info.sha256)) throw new Error('L\'empreinte du fichier ne correspond pas : fichier rejeté.');
     if (o.onProgress) o.onProgress({ phase: 'extract', done: info.size, total: info.size });
     const r = await o.exec(o.tar || 'tar', ['-xf', archive, '-C', outDir, '--no-same-owner'], { timeout: 20 * 60000, env: o.env });
+    stopIfCanceled(o);
     if (r.code !== 0) throw new Error('L\'archive n\'a pas pu être ouverte' + (r.stderr ? ' (' + String(r.stderr).trim().split('\n')[0].slice(0, 120) + ')' : '') + '.');
     const tops = (await fs.readdir(outDir)).filter(n => !n.startsWith('.'));
     if (tops.length !== 1 || !(await readTool(fs, P.join(outDir, tops[0]), 'omni'))) throw new Error('L\'archive ne contient pas un Proton.');
@@ -303,9 +307,40 @@ async function install(kind, o) {
     await fs.rename(P.join(outDir, tops[0]), dest);
     const tool = await readTool(fs, dest, 'omni');
     return { ok: true, tool, message: tool.label + ' est installé.' };
+  } catch (e) {
+    stopIfCanceled(o);   // « Annuler » coupe la connexion : l'erreur qui en vient est une annulation
+    throw e;
   } finally {
     try { await fs.rm(tmp, { recursive: true, force: true }); } catch (e) { /* ignoré */ }
   }
+}
+
+// 1.3.12 (audit B6) : Omni fermé ou PC éteint pendant un téléchargement : le dossier provisoire (caché, jusqu'à environ 2 Go) restait pour toujours.
+// Efface les restes de plus de 15 minutes (un autre Omni télécharge peut-être en ce moment). Renvoie le nombre de dossiers effacés.
+const LEFTOVER = /^\.omni-tmp-\d+-\d+$/;
+async function sweep(o) {
+  const fs = o.fs || fsp;
+  const now = (o.now || Date.now)();
+  const newest = async (dir, depth) => {
+    let t = 0;
+    try { t = (await fs.stat(dir)).mtimeMs; } catch (e) { return now; }
+    if (!(t > 0)) return now;   // date inconnue : on n'y touche pas
+    let names = [];
+    try { names = await fs.readdir(dir); } catch (e) { return t; }
+    for (const n of names.slice(0, 50)) t = Math.max(t, depth > 0 ? await newest(P.join(dir, n), depth - 1) : 0);
+    return t;
+  };
+  let removed = 0;
+  for (const root of installRoots(o.home)) {
+    let names = [];
+    try { names = (await fs.readdir(root)).map(String); } catch (e) { continue; }
+    for (const n of names.filter(x => LEFTOVER.test(x))) {
+      const dir = P.join(root, n);
+      if (now - await newest(dir, 2) < 15 * 60000) continue;
+      try { await fs.rm(dir, { recursive: true, force: true }); removed++; } catch (e) { /* on réessaiera au prochain démarrage */ }
+    }
+  }
+  return removed;
 }
 
 // Supprime un Proton qu'Omni a lui-même installé (et seulement celui-là).
@@ -440,7 +475,7 @@ async function applyMapping(steamDir, appId, tool, fs) {
 
 module.exports = {
   KINDS, MARKER, kindOf, valveName, compareVersion, toolDirs, steamRoots, detect, pickAuto, choose,
-  installRoot, latest, expectedSum, install, remove, vdfTokens, mappings, setMapping, applyMapping
+  installRoot, latest, expectedSum, install, sweep, remove, vdfTokens, mappings, setMapping, applyMapping
 };
 
 // Steam est-il ouvert ? (lecture seule de /proc, sans programme extérieur)

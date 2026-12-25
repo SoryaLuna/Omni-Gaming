@@ -86,6 +86,20 @@
     return true;
   }
 
+  // 1.3.7 : qui veut suivre la manette lue ici (la page Multimédia la transmet à la page d'une plateforme, qui ne peut pas la lire).
+  const watchers = [];
+  const watch = (cb) => { if (typeof cb === 'function') watchers.push(cb); };
+  const tell = (state, dev) => { for (const w of watchers) { try { w(state, dev); } catch (x) { /* la suite continue */ } } };
+  // 1.3.8 : qui veut suivre le doigt sur le pavé (la page d'une plateforme : il y déplace le curseur).
+  const fingers = [];
+  const watchTouch = (cb) => { if (typeof cb === 'function') fingers.push(cb); };
+  const moved = (d) => { for (const w of fingers) { try { w(d); } catch (x) { /* la suite continue */ } } };
+  // La même manette au format court : 18 boutons (gâchettes comprises) et 4 axes.
+  const relayed = (state) => ({
+    b: state.pressed.map((p, i) => (i === 6 ? state.triggers[0] > 0.5 : i === 7 ? state.triggers[1] > 0.5 : !!p)),
+    a: state.axes.map(v => Math.round(v * 50) / 50)
+  });
+
   // Ouvre les manettes Sony déjà branchées (et celles branchées ensuite) ; onMove(dx, dy) en unités du pavé (environ 1920 de large).
   function connect(o) {
     const hid = o && o.hid;
@@ -108,8 +122,10 @@
             const key = state.pressed.join() + state.axes.map(v => v.toFixed(2)).join();
             const old = full.get(dev);
             full.set(dev, { key, state, at: old && old.key === key ? old.at : now() });
+            tell(relayed(state), dev);
           }
           const d = track(parse(dev.productId, e.reportId, e.data));
+          if (d) moved(d);
           if (d && o.onMove) o.onMove(d.dx, d.dy);
         });
         if (awake) await wake(dev);
@@ -126,12 +142,12 @@
     const listen = () => scan();                              // au démarrage : on écoute seulement (une manette déjà en rapports complets est lue)
     if (hid.addEventListener) {
       hid.addEventListener('connect', (e) => add(e.device));
-      hid.addEventListener('disconnect', (e) => { opened.delete(e.device); asked.delete(e.device); full.delete(e.device); });
+      hid.addEventListener('disconnect', (e) => { opened.delete(e.device); asked.delete(e.device); if (full.delete(e.device)) tell(null, e.device); });
     }
     const pads = () => [...full.entries()].map(([dev, s]) => virtualPad(dev.productId, s.state, s.at));
     if (o.navigator) mergeIntoNavigator(o.navigator, pads);
     return { refresh, listen, pads };
   }
 
-  return { SONY, supported, parse, parsePad, virtualPad, mergeIntoNavigator, createTracker, connect };
+  return { SONY, supported, parse, parsePad, virtualPad, mergeIntoNavigator, createTracker, connect, watch, watchTouch, relayed };
 });

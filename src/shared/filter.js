@@ -399,7 +399,6 @@
   }
 
   const sagaInfo = (games, g) => Sagas.infoOf(games, g);
-  const SAGA_NONE = Sagas.NO_SAGA;
 
-  return { isSoftware, softwareByGenre, setUserCats, getUserCats, annotateUserCats, cleanUserCats, userCatName, USERCAT_MAX, USERCAT_NAME_MAX, sagaInfo, SAGA_NONE, updateAvailable, canUpdate, updateIndex, UPDATE_LAUNCHERS, acquiredOf, familyOwnerOf, padSupport, letterOf, lettersOf, letterIndex, nearestLetter, stepLetter, releaseKey, studioKey, studiosOf, studioNames, studioFacet, sourceHours, isFamily, HOURS, NO_GENRE, COLLECTION_KINDS, collections, fold, blankFilter, gameHours, lastPlayedAt, isRecent, launchersOf, isInstalled, categoriesOf, bucket, matches, apply, activeCount, facet };
+  return { isSoftware, softwareByGenre, setUserCats, getUserCats, annotateUserCats, cleanUserCats, userCatName, USERCAT_MAX, USERCAT_NAME_MAX, sagaInfo, updateAvailable, canUpdate, updateIndex, UPDATE_LAUNCHERS, acquiredOf, familyOwnerOf, padSupport, letterOf, lettersOf, letterIndex, nearestLetter, stepLetter, releaseKey, studioKey, studiosOf, studioNames, studioFacet, sourceHours, isFamily, HOURS, NO_GENRE, COLLECTION_KINDS, collections, fold, blankFilter, gameHours, lastPlayedAt, isRecent, launchersOf, isInstalled, categoriesOf, bucket, matches, apply, activeCount, facet };
 });

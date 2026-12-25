@@ -12,8 +12,9 @@ const { createCrashNotice } = require('./core/crashnotice');
 
 const { Service } = require('./core/service');
 const privacy = require('./core/privacy');
+const { plainError } = require('./core/plainerror');
 const { JsonFile, SplitJsonFile } = require('./core/store');
-const { emptyLibrary, LAUNCH_PROTOCOLS, STORE_HOSTS, isStoreHost } = require('./core/library');
+const { emptyLibrary, LAUNCH_PROTOCOLS, isStoreHost } = require('./core/library');
 const { createSteamSession } = require('./steam-session');
 const { ToolManager } = require('./core/tools');
 const { PythonRuntime } = require('./core/pyruntime');
@@ -27,6 +28,10 @@ const steamquiet = require('./core/steamquiet');   // 1.2.5 : jouer sans voir la
 const linuxopen = require('./core/linuxopen');   // 1.2.4 : launchers démarrés hors de la bulle de l'AppImage
 const linuxdesktop = require('./core/linuxdesktop');
 const kdefront = require('./core/kdefront');
+const { createMediaFront } = require('./core/mediafront');
+const { createWinFront } = require('./core/winfront');
+const { createPadHold } = require('./core/padhold');   // 1.3.13 : la manette reste à Omni après « Select » maintenu
+const { createWinMouse } = require('./core/winmouse');
 const { createLauncherInstall } = require('./core/launcherinstall');   // 1.2.6 : launchers manquants
 const { createGameOut } = require('./core/linuxgameout');
 const protonCore = require('./core/proton');
@@ -40,7 +45,11 @@ const weblibs = require('./core/weblibs');
 const scanCore = require('./core/scan');
 const shopsCore = require('./core/shops');
 const { defaultExec } = require('./core/exec');
+const { createCerts } = require('./core/certs');   // 1.3.12 : certificats de l'ordinateur
+const { createWebFetch } = require('./core/webfetch');
 const flathost = require('./core/flathost');   // 1.2.10 : Flatpak
+const { createMediaService } = require('./core/mediaservice');   // 1.3.5 : « Multimédia »
+const { createMediaKeys } = require('./core/mediakeys');
 const sysupdate = require('./core/sysupdate');   // 1.2.13 : mises à jour du système
 const { FlatpakUpdater } = require('./core/flatpakupdate');
 // 1.2.10 : dans le Flatpak, une partie de l'ordinateur est cachée : les programmes, les fichiers et les réglages du PC passent par core/flathost.js.
@@ -48,11 +57,15 @@ const FLAT = flathost.createHost();   // null partout ailleurs
 // 1.2.14 : sur Linux, la façon dont Omni est installé, écrite à côté du numéro de version (page « Mises à jour et PC », journal, diagnostic).
 const PACK = process.platform !== 'linux' ? '' : FLAT ? 'Flatpak' : process.env.APPIMAGE ? 'AppImage' : '';
 const packNote = PACK ? ' (' + PACK + ')' : '';
+// 1.3.12 : les demandes Internet d'Omni : mêmes certificats que l'ordinateur (core/certs.js), et un serveur muet ne bloque plus 5 minutes (core/webfetch.js).
+let certs = null;
+const webFetch = createWebFetch((url, init) => { if (certs) certs.trust(); return fetch(url, init); });
 const sysEnv = FLAT ? FLAT.env : process.env;
 const sysExec = FLAT ? FLAT.exec : defaultExec;
 const sysExists = FLAT ? FLAT.exists : async p => { try { await fsp.access(p); return true; } catch (e) { return false; } };
 const sysFs = FLAT ? FLAT.fs : fsp;
-const sysListDisks = () => disksCore.listDisks(FLAT ? { readFile: FLAT.mounts, statfs: FLAT.statfs, exec: FLAT.exec, home: FLAT.home } : undefined);
+const sysListDisks = () => disksCore.listDisks(FLAT ? { readFile: FLAT.mounts, statfs: FLAT.statfs, exec: FLAT.exec, home: FLAT.home,
+  realpath: async p => (await FLAT.exec('realpath', ['-e', '--', p])).stdout.replace(/\n$/, '') } : undefined);
 const sysSteamRunning = () => (FLAT ? FLAT.running('steam') : protonCore.steamRunning({ fs: fsp }));
 // Ouvrir un dossier ou un fichier. Flatpak : c'est l'ordinateur qui l'ouvre (le bac à sable ne sait pas toujours le faire). Rend '' ou le texte de l'erreur.
 const openPath = file => (FLAT ? FLAT.spawnDetached('xdg-open', [file]).then(() => '', e => String((e && e.message) || e)) : shell.openPath(file));
@@ -73,7 +86,7 @@ const importsCore = require('./core/imports');
 const steamshortcut = require('./core/steamshortcut');
 const updateSchedule = require('./core/updateschedule');
 const procwatch = require('./core/procwatch');
-const { createShopView, browserAgent, chatKeptOpen } = require('./shop-view');
+const { createShopView, browserAgent, chatKeptOpen, webLink } = require('./shop-view');
 const { createTrayMode } = require('./tray');
 const { createSessionKeeper, targetsFor } = require('./core/sessionkeeper');
 const uiscale = require('./core/uiscale');
@@ -97,6 +110,7 @@ const shortcut = require('./core/shortcut');       // 1.1.2 : raccourci d'un jeu
 const selfmanage = require('./core/selfmanage');   // 1.1.3 : remise à zéro, désinstallation, réinstallation d'Omni
 const zipshortcut = require('./core/zipshortcut');   // 1.1.7 : raccourci et icône de la version zip sous Windows
 const roue = require('./core/roue');               // 1.1.2 : la « Roue des choix »
+const cardbox = require('./core/cardbox');         // 1.3.3 : la collection de cartes
 const roucards = require('./core/roucards');
 const shortcuticon = require('./core/shortcuticon');
 const nextstart = require('./core/nextstart');
@@ -157,8 +171,8 @@ try {
     let dir = datadir.pickUserDataDir(app.getPath('appData'), there);
     if (FLAT) {
       // Flatpak : les données d'Omni en AppImage sont reprises (mêmes jeux, mêmes connexions) ; sinon elles restent dans le dossier du Flatpak.
-      const shared = datadir.pickUserDataDir(sysEnv.XDG_CONFIG_HOME || path.join(FLAT.home, '.config'), there);
-      if (['donnees', 'Local State', 'legendary', 'gog', 'nile', 'aurelia'].some(n => there(path.join(shared, n)))) dir = shared;
+      // Le choix est fait une fois puis gardé (core/datadir.js).
+      dir = datadir.pickFlatpakDir(dir, datadir.pickUserDataDir(sysEnv.XDG_CONFIG_HOME || path.join(FLAT.home, '.config'), there), fs);
     }
     app.setPath('userData', dir);
   }
@@ -240,6 +254,7 @@ let exeUpdater = null;   // version installée avec l'installateur .exe : mise �
 let gameWindow = null;
 let saves = null;     // sauvegardes de jeux (voir core/saves/)
 let extras = null;    // 1.1.3 : « Pour toi » (voir core/extras.js)
+let cardStore = null; // 1.3.3 : la collection de cartes (voir core/cardbox.js)
 let logFile = null;
 let uiMode = 'bureau';   // 'bureau' ou 'console' (plein écran, grande interface)
 // Méthode de mise à l'échelle de cette version (A ou B) : une lettre dans assets/scale-method.txt (voir core/uiscale.js).
@@ -482,7 +497,7 @@ function applyPendingReset() {
   try {
     const userData = app.getPath('userData');
     if (!selfmanage.takeReset(userData, fs, selfmanage.installMark(process.platform === 'win32' ? selfmanage.findUninstaller(process.execPath) : ''))) return;
-    resetDone = selfmanage.applyReset({ userData, appData: app.getPath('appData'), documentsDir: safeDocumentsDir() });
+    resetDone = selfmanage.applyReset({ userData, appData: app.getPath('appData'), documentsDir: safeDocumentsDir(), home: process.platform === 'linux' ? os.homedir() : '' });
   } catch (e) { resetDone = { done: false, copy: '', errors: [e && e.message ? e.message : String(e)] }; }
 }
 // 1.1.3 : « Chercher les anciens dossiers » a été confirmé avant le redémarrage : la copie se fait ici, avant toute page et toute connexion.
@@ -546,6 +561,7 @@ function bootInstance() {
       try { if (service) service.stopInstallWatch(); } catch (e) { /* tant pis */ }
       try { if (service) service.stopInstalls(); } catch (e) { /* tant pis */ }   // 1.0.1 : les téléchargements d'Omni Gaming s'arrêtent avec lui (ils reprendront)
       try { if (saves) saves.stop(); } catch (e) { /* tant pis */ }
+      try { if (mediaCtl) mediaCtl.close().catch(() => {}); } catch (e) { /* tant pis */ }   // 1.3.5 : la fenêtre Multimédia se ferme avec Omni
       trayMode.destroyTray();   // sinon l'icône reste affichée jusqu'au passage de la souris
       app.quit();
     });
@@ -665,6 +681,15 @@ async function openExternal(uri) {
   await shell.openExternal(uri);
 }
 
+// 1.3.1 : lien cliqué dans Discord, Element ou le chat Steam. N'importe quelle page web, rien d'autre (voir « webLink » dans shop-view.js).
+async function openWebLink(uri) {
+  const url = webLink(uri);
+  if (!url) throw new Error('Lien non autorisé.');
+  // AppImage : le navigateur part hors de la « bulle », sinon il se fermerait avec Omni. Flatpak et Windows : le système s'en charge.
+  if (process.platform === 'linux' && !FLAT && said(await linuxopen.openWeb(url, { env: sysEnv, exec: sysExec, exists: sysExists }))) return;
+  await shell.openExternal(url);
+}
+
 // 1.2.6 : voir et installer les launchers manquants (core/launcherinstall.js).
 let launcherCtl = null;
 function launchers() {
@@ -676,6 +701,67 @@ function launchers() {
     });
   }
   return launcherCtl;
+}
+
+// 1.3.5 (demandé) : « Multimédia » (core/mediaservice.js). Créé à la première demande.
+let mediaCtl = null;
+function multimedia() {
+  if (!mediaCtl) {
+    const home = os.homedir();
+    const unix = process.platform === 'linux';
+    const env = unix ? linuxapps.cleanEnv(sysEnv) : process.env;
+    const dirs = unix ? linuxopen.binDirs(env).concat(path.posix.join(home, '.nix-profile', 'bin'), path.posix.join(home, '.local', 'bin'), path.posix.join('/etc/profiles/per-user', path.posix.basename(home), 'bin')) : [];
+    const powershell = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe') : '';
+    const keys = createMediaKeys({ platform: process.platform, env, exec: sysExec, powershell });
+    const kde = unix ? kdefront.createKdeFront({ env: sysEnv, exec: sysExec, writeFile: (f, t) => fsp.writeFile(f, t), dir: app.getPath('userData'), log }) : null;
+    // 1.3.8 : Windows laisse Omni derrière quand une page se réduit ou se ferme ; un assistant le met devant (core/winfront.js).
+    const winFront = powershell ? createWinFront({ spawn, fs: fsp, dir: app.getPath('userData'), exe: powershell, handle: () => (win && !win.isDestroyed() ? win.getNativeWindowHandle() : null), after: ok => { if (ok) focusMain(); }, log }) : null;
+    if (winFront) app.on('will-quit', () => winFront.stop());
+    // 1.3.9 : la manette dans une fenêtre ordinaire (core/winmouse.js).
+    const winMouse = powershell ? createWinMouse({ spawn, fs: fsp, dir: app.getPath('userData'), exe: powershell, log }) : null;
+    if (winMouse) app.on('will-quit', () => winMouse.stop());
+    const mediaOpen = { pilot: false, plain: false };
+    const front = createMediaFront({ platform: process.platform, getWin: () => win, focus: () => focusMain(), isConsole: () => uiMode === 'console', kde: kde ? () => kde.activate() : null, winFront: winFront ? () => winFront.front() : null, log });
+    mediaCtl = createMediaService({
+      platform: process.platform, flat: FLAT, userData: app.getPath('userData'), home, env, exists: sysExists, exec: sysExec, spawn, binDirs: dirs, keys, log, powershell,
+      installer: launchers(),
+      store: new JsonFile(path.join(app.getPath('userData'), 'multimedia.json'), () => ({})),
+      // Logos des plateformes : une session à part, vide, qui n'envoie aucun témoin.
+      iconFetch: (url, init) => session.fromPartition('media-icons').fetch(url, init),
+      // Antipub (1.3.7) : la même session vide, pour les pages de versions (GitHub) et de Mozilla.
+      adFetch: (url, init) => session.fromPartition('media-icons').fetch(url, init),
+      lang: () => (service && service.settings && service.settings.lang && service.settings.lang !== 'fr' ? 'en' : 'fr'),
+      mouse: winMouse,
+      kde, raise: winFront ? pid => { winFront.raise(pid); } : null,
+      // 1.3.12 (demandé) : les écrans branchés, pour demander sur lequel afficher la page. « here » : celui d'Omni (Wayland ne le dit pas).
+      screens: () => {
+        const all = screen.getAllDisplays();
+        const blind = screensCore.waylandLikely(process.platform, sysEnv) || !win || win.isDestroyed();
+        const here = blind ? null : screen.getDisplayMatching(win.getBounds());
+        return screensCore.describe(all, { hereId: here ? here.id : NaN, primaryId: screen.getPrimaryDisplay().id }).map(s => {
+          const display = all.find(d => d.id === s.id);
+          return Object.assign(s, { display, index: all.indexOf(display), bounds: display.bounds, origin: screen.dipToScreenRect ? screen.dipToScreenRect(null, display.bounds) : display.bounds });
+        });
+      },
+      steamRunning: async () => (process.platform === 'win32'
+        ? /steam\.exe/i.test((await defaultExec('tasklist', ['/FI', 'IMAGENAME eq steam.exe', '/NH'], { timeout: 10000 })).stdout)
+        : sysSteamRunning()),
+      emit: ev => {
+        if (!win || win.isDestroyed()) return;
+        // La fenêtre de la plateforme vient de se fermer, on demande Omni (« Select » maintenu) ou on retourne à la page.
+        front.on(ev.type);
+        padHold.media(ev);
+        if (winFront && (ev.type === 'pilot' || ev.type === 'plain') && ev.on) winFront.warm();   // prêt avant qu'on en ait besoin
+        // 1.3.9 : tant qu'une page est ouverte, Omni caché derrière elle n'est pas ralenti (il lui transmet la manette et le pavé).
+        if (ev.type === 'pilot' || ev.type === 'plain') {
+          mediaOpen[ev.type] = !!ev.on;
+          if (win.webContents.setBackgroundThrottling) win.webContents.setBackgroundThrottling(!(mediaOpen.pilot || mediaOpen.plain));
+        }
+        win.webContents.send('media', ev);
+      }
+    });
+  }
+  return mediaCtl;
 }
 
 // 1.2.6 : option « Ouvrir Steam caché quand Omni Gaming démarre » (seulement s'il n'est pas déjà ouvert).
@@ -772,13 +858,14 @@ async function start() {
   const moved = oldfolders.readResult(app.getPath('userData'), fs);   // 1.1.3 : récupération des anciens dossiers
   if (moved) log('Anciens dossiers : ' + (moved.done ? 'copiés depuis ' + moved.from + ' (gardé en secours).' : 'non copiés (' + String(moved.error || '').slice(0, 200) + ').'));
 
+  certs = createCerts({ tls: require('tls'), file: path.join(app.getPath('userData'), 'certificats.pem'), log });
   // Outils de connexion (Legendary, gogdl, Nile) : mises à jour contrôlées, voir core/tools.js.
   // Sur Linux, Legendary et gogdl sont des scripts Python : Python du système, sinon Python autonome téléchargé (voir core/pyruntime.js).
-  const python = new PythonRuntime({ dir: path.join(appDataDir, 'outils', 'python'), fetchImpl: (url, opts) => fetch(url, opts), log });
+  const python = new PythonRuntime({ dir: path.join(appDataDir, 'outils', 'python'), fetchImpl: webFetch, log });
   await python.init();
   tools = new ToolManager({
     dir: path.join(appDataDir, 'outils'),
-    fetchImpl: (url, opts) => fetch(url, opts),
+    fetchImpl: webFetch,
     python,
     log,
     getAuto: () => !service || service.settings.toolsAutoUpdate !== false,
@@ -792,7 +879,7 @@ async function start() {
     installed: process.versions.electron,
     chrome: process.versions.chrome,
     isPackaged: app.isPackaged,
-    fetchImpl: (url, opts) => fetch(url, opts),
+    fetchImpl: webFetch,
     log,
     getAuto: () => !service || service.settings.electronAutoUpdate !== false,
     run: runCommand
@@ -804,7 +891,7 @@ async function start() {
     installed: app.getVersion(),
     packageName: 'omni-gaming',
     isPackaged: app.isPackaged,
-    fetchImpl: (url, opts) => fetch(url, opts),
+    fetchImpl: webFetch,
     log,
     getFeed: () => (service ? service.settings.updateFeedUrl : ''),
     getAuto: () => !service || service.settings.appAutoUpdate !== false
@@ -818,7 +905,7 @@ async function start() {
   let flatUpdater = null;
   if (FLAT && app.isPackaged) {
     // 1.2.10 : le Flatpak se met à jour avec le fichier « .flatpak » de la même page « Releases » (core/flatpakupdate.js).
-    flatUpdater = new FlatpakUpdater({ host: FLAT, installed: app.getVersion(), fetchImpl: (url, opts) => fetch(url, opts), quit: () => app.quit(), log });
+    flatUpdater = new FlatpakUpdater({ host: FLAT, installed: app.getVersion(), fetchImpl: webFetch, quit: () => app.quit(), log });
     autoUpdaterModule = flatUpdater;
     flatUpdater.reportLast().catch(() => {});
     app.on('will-quit', () => flatUpdater.installOnQuit());
@@ -866,7 +953,7 @@ async function start() {
   const legendary = epicCore.createLegendary({
     resolveTool: () => tools.resolve('legendary'),
     configDir: path.join(app.getPath('userData'), 'legendary'),
-    log
+    certs, log
   });
   const epic = {
     configDir: path.join(app.getPath('userData'), 'legendary'),   // 1.1.3 : liste des DLC (core/dlc.js)
@@ -893,7 +980,7 @@ async function start() {
   const gogdl = gogCore.createGogdl({
     resolveTool: () => tools.resolve('gogdl'),
     authFile: path.join(app.getPath('userData'), 'gog', 'auth.json'),
-    log
+    certs, log
   });
   const gog = {
     toolReady: async () => (await tools.resolve('gogdl')).ok,
@@ -908,7 +995,7 @@ async function start() {
   const nile = amazonCore.createNile({
     resolveTool: () => tools.resolve('nile'),
     configDir: path.join(app.getPath('userData'), 'nile'),
-    log
+    certs, log
   });
   const amazon = {
     toolReady: async () => (await tools.resolve('nile')).ok,
@@ -1029,7 +1116,9 @@ async function start() {
     onMessage: showMessage,
     getWindow: () => (win && !win.isDestroyed() ? win : null),
     openExternal,
+    openWebLink,
     onCtrlR: askRestart, isCtrlR,
+    isOnline: () => net.isOnline(),   // 1.3.12
     getLang: () => (service && service.settings ? service.settings.lang : 'fr'),
     emit: (channel, payload) => {
       if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
@@ -1091,7 +1180,7 @@ async function start() {
   gameWindow = gamewindow.createGameWindow({ getWin: () => win, enabled: () => (process.platform === 'win32' || process.platform === 'linux') && (!service || service.settings.minimizeOnLaunch !== false), keepVisible: onSecondaryScreen, afterFront: () => focusMain(), activate: kdeFront ? () => kdeFront.activate() : null, log });
   extras = new Extras({
     file: new JsonFile(path.join(dataDir, 'complements.json'), () => ({})),
-    fetchImpl: (url, opts) => fetch(url, opts), log,
+    fetchImpl: webFetch, log,
     notify: (template, name, kind) => {
       if (!Notification.isSupported()) return;
       const n = new Notification({ title: 'Omni Gaming', body: i18n.tr(template).replace('{}', () => name), silent: true });
@@ -1107,6 +1196,7 @@ async function start() {
     }
   });
   await extras.load();
+  cardStore = cardbox.createStore(new JsonFile(path.join(dataDir, 'collection-cartes.json'), cardbox.empty));   // 1.3.3 : chargée à la première demande
   service = new Service({
     version: app.getVersion(),
     onSession: s => extras.addSession(s),
@@ -1122,13 +1212,14 @@ async function start() {
     },
     // 1.0 (audit S1) : les clés d'API (Steam, itch.io) ne sont plus dans Documents ; elles sont dans le dossier privé de l'application.
     settingsFile: new SplitJsonFile(path.join(dataDir, 'reglages.json'), () => ({}), { keys: ['steamApiKey', 'itchApiKey'], secretFile: path.join(app.getPath('userData'), 'prive', 'cles-api.json') }),
-    fetchImpl: (url, opts) => fetch(url, opts),
+    fetchImpl: webFetch,
     openExternal,
     openLoginBrowser,
     spawnDetached,
     fileExists: sysExists,
     emit: (channel, payload) => {
       if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+      if (channel === 'game' && payload && payload.running && payload.running.length) padHold.release();   // un jeu démarre : la manette est à lui
       if (channel === 'game' && saves) { try { saves.onRunning(payload && payload.running); } catch (e) { /* sans gravité */ } }
       // Omni passe au second plan quand un jeu se lance et revient devant à la fin de la partie (voir core/gamewindow.js).
       // (0.25 à 0.29 : ce branchement était posé sur les boutiques par erreur, donc il ne servait à rien.)
@@ -1173,7 +1264,7 @@ async function start() {
     // 1.2.2 (Linux) : Proton détectés, téléchargés et choisis (core/proton.js)
     proton: process.platform === 'linux' ? {
       home: os.homedir(), env: linuxapps.cleanEnv(sysEnv), fs: sysFs, exec: sysExec,
-      fetchImpl: (u, init) => fetch(u, init),
+      fetchImpl: webFetch,
       findTar: async () => {
         for (const d of linuxrun.searchDirs(linuxapps.cleanEnv(sysEnv), os.homedir())) {
           if (await sysExists(path.join(d, 'tar'))) return path.join(d, 'tar');
@@ -1222,6 +1313,7 @@ async function start() {
     killGame: target => procwatch.killGame(target, sysExec, undefined, procOpts()),
     backup: {
       desktopDir: app.getPath('desktop'),
+      cards: { read: () => cardStore.data(), merge: d => cardStore.merge(d) },
       mkdir: dir => fsp.mkdir(dir, { recursive: true }),
       exists: async f => { try { await fsp.access(f); return true; } catch (e) { return false; } },
       writeFile: (file, buf) => fsp.writeFile(file, buf),
@@ -1291,6 +1383,7 @@ async function start() {
   for (const t of [setTimeout(lookForUpdates, 90 * 1000), setInterval(lookForUpdates, 3600 * 1000)]) if (t.unref) t.unref();
   service.startInstallWatch();   // 1.1.2 : la bibliothèque se met à jour toute seule après un téléchargement
   setTimeout(() => { service.checkRemovedInstalls(true).catch(e => log('Vérification des jeux retirés : ' + (e && e.message ? e.message : e))); }, 8000);   // 1.1.4 : jeux désinstallés pendant qu'Omni était fermé
+  if (process.platform === 'linux') setTimeout(() => { service.protonSweep(); }, 20000).unref();   // 1.3.12 : restes d'un téléchargement de Proton interrompu
   // 1.1.3 : jeux offerts (toutes les 6 h) et soldes de la liste de souhaits (une fois par jour), seulement si les alertes sont activées.
   const offers = force => {
     if (service.settings.freeAlerts === false) return;
@@ -1314,7 +1407,7 @@ async function start() {
     getGames: () => (service ? service.library.games : []),
     getSettings: () => (service ? service.settings : {}),
     findSteamDir: () => (service ? service.steamDirectory() : ''),
-    fetchImpl: (url, opts) => fetch(url, opts),
+    fetchImpl: webFetch,
     emit: (channel, payload) => { if (win && !win.isDestroyed()) win.webContents.send(channel, payload); },
     isRunning: id => !!(service && service.running.has(id)),
     platform: process.platform, env: sysEnv, homedir: os.homedir(), osUserName: (() => { try { return os.userInfo().username; } catch (e) { return ''; } })(),
@@ -1569,6 +1662,34 @@ function applyUiScale() {
   return uiZoom;
 }
 
+// 1.3.13 (retour d'essai, page sur un autre écran) : après « Select » maintenu, la manette est à Omni, que le système lui donne la main ou non.
+let holdLimit = null;
+const padHold = createPadHold({
+  change: on => {
+    // Si le système n'a jamais donné la main à Omni, il ne saura pas qu'on est parti ailleurs : la manette est rendue au bout de 3 minutes.
+    clearTimeout(holdLimit);
+    if (on) { holdLimit = setTimeout(() => { if (!windowFront()) padHold.release(); }, 3 * 60000); if (holdLimit.unref) holdLimit.unref(); }
+    emulateFocus(on);
+    if (mediaCtl) mediaCtl.hold(on);   // la page, elle, n'écoute plus la manette
+    log(on ? 'Multimédia : la manette est pour Omni (la page reste ouverte).' : 'Multimédia : la manette n\'est plus retenue par Omni.');
+    sendFocus();
+    if (!on && win && !win.isDestroyed()) win.webContents.send('media', { type: 'hold', on: false });   // le bandeau du mode bureau se retire
+  }
+});
+// Pendant ce temps, la page d'Omni se croit au premier plan : le cadre de sélection reste visible et la manette n'est pas renvoyée à la page.
+function emulateFocus(on) {
+  try {
+    const d = win && !win.isDestroyed() && win.webContents.debugger;
+    if (!d) return;
+    const send = () => d.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: on });
+    if (on) { if (!d.isAttached()) d.attach('1.3'); send().catch(e => log('Focus : ' + (e && e.message))); }
+    else if (d.isAttached()) send().catch(() => {}).then(() => { try { if (!padHold.held()) d.detach(); } catch (e) { /* fenêtre fermée */ } });
+  } catch (e) { log('Focus : ' + (e && e.message)); }
+}
+function sendFocus() {
+  try { if (win && !win.isDestroyed()) win.webContents.send('winfocus', { focused: windowFront() || padHold.held() }); } catch (e) { /* fenêtre en fermeture */ }
+}
+
 // La fenêtre d'Omni est-elle devant (visible, non réduite, avec le focus du système) ?
 function windowFront() {
   try { return !!(win && !win.isDestroyed() && win.isVisible() && !win.isMinimized() && win.isFocused()); } catch (e) { return true; }
@@ -1680,7 +1801,7 @@ function createWindow() {
   win.on('leave-full-screen', soon);
   // Au premier plan ou non (un jeu qui s'ouvre, Alt+Tab…) : la page en a besoin pour ignorer la manette quand Omni n'est pas devant.
   // Le focus passé à une vue de boutique ne compte pas : la fenêtre, elle, reste au premier plan.
-  const sendFocus = () => { try { if (win && !win.isDestroyed()) win.webContents.send('winfocus', { focused: windowFront() }); } catch (e) { /* fenêtre en fermeture */ } };
+  win.on('blur', () => padHold.blur());
   for (const ev of ['focus', 'blur', 'minimize', 'restore', 'show', 'hide']) win.on(ev, sendFocus);
   win.webContents.on('did-finish-load', sendFocus);
   // 1.2.16 : les pages de discussion savent si elles sont vraiment à l'écran (sinon Discord croyait la conversation regardée et ne prévenait pas).
@@ -1718,13 +1839,13 @@ function registerIpc(dataDir, dataState) {
       return privacy.noAccount(await fn(...args));
     } catch (e) {
       log('Erreur dans ' + name + ' : ' + (e && e.stack ? e.stack : e));
-      return { ok: false, message: 'Erreur inattendue : ' + (e && e.message ? e.message : e) };
+      return { ok: false, message: plainError(e) };   // 1.3.12 : mots simples, sans chemin ni nom d'utilisateur
     }
   });
 
   on('getState', async () => {
     await Promise.race([linuxTrayCheck, new Promise(r => { const t = setTimeout(r, 2500); if (t.unref) t.unref(); })]);   // jamais d'attente sans fin
-    return Object.assign(service.getState(), { platform: process.platform, flatpak: !!FLAT, trayHost: linuxTrayOk, appImage: PACK === 'AppImage', startConsole: START_MODE === 'console', startDesktop: START_MODE === 'bureau', scaleMethod: SCALE_METHOD, winFocused: windowFront(), displayHz: windowDisplayHz() });
+    return Object.assign(service.getState(), { platform: process.platform, flatpak: !!FLAT, trayHost: linuxTrayOk, appImage: PACK === 'AppImage', startConsole: START_MODE === 'console', startDesktop: START_MODE === 'bureau', scaleMethod: SCALE_METHOD, winFocused: windowFront() || padHold.held(), displayHz: windowDisplayHz() });
   });
   // 1.0 : la langue a changé dans la page : le processus principal la suit (boîtes de dialogue, menu de la zone de notification).
   on('languageChanged', (l) => { const v = i18n.setLang(String(l || '')); try { if (shopView && shopView.setLang) shopView.setLang(); } catch (e) { /* sans gravité */ } try { trayMode.relabel(); } catch (e) { /* sans gravité */ } return { ok: true, lang: v }; });
@@ -2145,6 +2266,26 @@ function registerIpc(dataDir, dataState) {
   // La fenêtre principale reprend le focus (après une boutique, ou si le système l'a donné à une autre fenêtre) : sans lui, la manette « joue »
   // les sons mais l'interface ne bouge plus à l'écran.
   on('focusMain', () => { focusMain(); return { ok: true }; });
+  // 1.3.5 : « Multimédia ». Tout est vérifié dans core/mediaservice.js (plateformes et navigateurs d'une liste fermée).
+  const text = (v, n) => String(v == null ? '' : v).slice(0, n || 40);
+  on('mediaState', (refresh) => multimedia().state(refresh === true));
+  on('mediaIcons', all => multimedia().icons(all === true));   // 1.4.0 : « all » : aussi les plateformes masquées, quand on les affiche
+  on('mediaSave', (patch) => multimedia().save(patch));
+  on('mediaSite', (id, patch) => multimedia().setSite(text(id), patch));
+  on('mediaAddSite', (name, url) => multimedia().addSite(text(name, 80), text(url, 600)));
+  on('mediaRemoveSite', (id) => multimedia().removeSite(text(id)));
+  on('mediaOpen', (id, opts) => multimedia().open(text(id), Object.assign({ login: !!(opts && opts.login) }, opts && Number.isFinite(opts.screen) ? { screen: opts.screen } : {})));   // 1.3.12 : l'écran choisi
+  on('mediaTest', () => multimedia().test());
+  on('mediaClose', () => multimedia().close());
+  on('mediaKeys', (action) => multimedia().keys(text(action, 12)));
+  on('mediaNow', () => multimedia().now());
+  on('mediaControl', (action) => multimedia().control(text(action, 12)));
+  on('mediaPad', (state) => multimedia().pad(state));   // 1.3.7 : PS5 en sans-fil (Windows), transmise à la page
+  on('mediaShow', () => multimedia().show());
+  on('mediaMouse', (cmd) => multimedia().mouse(cmd));   // 1.3.9 : manette → souris, fenêtre ordinaire (Windows)
+  on('mediaTimer', (minutes) => multimedia().setTimer(Number(minutes) || 0));
+  on('mediaAllowPad', (id) => multimedia().allowPad(text(id)));
+  on('mediaInstall', (id) => multimedia().install(text(id)));
   // Éteindre / redémarrer l'ordinateur : l'interface a déjà demandé confirmation. Aucune ligne de commande n'est interprétée (fichier + arguments).
   on('powerAction', async (kind, startMode) => {
     if (typeof kind !== 'string') return { ok: false, message: 'Action inconnue.' };
@@ -2209,6 +2350,17 @@ function registerIpc(dataDir, dataState) {
       cards[name] = { title: f.title, genres: f.genres, image: await coverData(f.sources) };
     }));
     return { ok: true, cards };
+  });
+  // 1.3.3 : les cartes d'un booster ouvert rejoignent la collection (seuls les jeux de la bibliothèque comptent).
+  // 1.3.4 : le tirage d'un booster de la collection est fait ici ; la page ne fait que le montrer.
+  on('boosterOpen', async () => {
+    const r = await cardStore.open(service.library.games, Date.now(), n => require('crypto').randomInt(n));
+    return { ok: r.ok, reason: r.reason, cards: r.cards, status: r.status };
+  });
+  on('roueLibrary', () => ({ ok: true, games: cardbox.libraryList(service.library.games) }));
+  on('cardsView', async () => {
+    const booster = await cardStore.booster(Date.now());
+    return Object.assign({ ok: true, booster }, cardbox.view(await cardStore.data(), service.library.games));
   });
   on('roueImage', (data) => {   // « Copier l'image » du partage
     if (!(data instanceof ArrayBuffer || ArrayBuffer.isView(data)) || data.byteLength > roue.MAX_BYTES) return { ok: false };
@@ -2286,6 +2438,7 @@ function registerIpc(dataDir, dataState) {
   on('shopCover', v => shopView.cover(v === true));
   on('shopNav', action => shopView.nav(String(action)));
   on('webPointer', (action, a, b) => (shopView ? shopView.pointer(String(action), a, b) : { ok: false }));   // 1.1.3 : curseur à la manette dans la page
+  on('webFullExit', () => (shopView ? shopView.exitFull() : { ok: false }));   // 1.3.2 : B à la manette sort du plein écran d'une page
   on('adblockStats', () => ({ blocked: adBlocked }));
   // Page Discord : micro, sortie audio et zoom, appliqués tout de suite (sans recharger) et enregistrés dans les réglages de l'utilisateur.
   on('discordSet', async p => {
@@ -2416,7 +2569,7 @@ function registerIpc(dataDir, dataState) {
     const steamId = await steamIdNow();
     const sig = steamId + ':' + apiKey.length;
     if (!force && friendsSeen && friendsSeen.sig === sig && Date.now() - friendsSeen.at < 60000) return friendsSeen.value;
-    const r = await steamfriends.fetchFriends({ apiKey, steamId, fetchImpl: (url, opts) => fetch(url, opts) });
+    const r = await steamfriends.fetchFriends({ apiKey, steamId, fetchImpl: webFetch });
     const value = r.ok ? r : { ok: false, reason: r.reason, message: steamfriends.MESSAGES[r.reason] };
     if (r.ok) friendsSeen = { at: Date.now(), sig, value };
     else log('Amis Steam : liste non lue (' + r.reason + ').');
@@ -2569,7 +2722,6 @@ function registerIpc(dataDir, dataState) {
   on('installFirst', id => service.installFirst(String(id || '').slice(0, 40)));
   on('maintain', (id, i, mode, opts) => service.maintain(String(id), Number(i), String(mode), { dlc: !!(opts && opts.dlc) }));
   on('installLangs', (id, i) => service.installLangs(String(id), Number(i)));
-  on('maintainInfo', (id, i) => service.maintainInfo(String(id), Number(i)));
   on('checkUpdates', () => service.checkUpdates());
   on('pendingUpdates', () => ({ ok: true, updates: service.pendingUpdates(), lastCheck: Number(service.settings.lastUpdateCheck) || 0 }));
   on('linkSteamApp', (id, text) => service.linkSteamApp(String(id), String(text == null ? '' : text).slice(0, 300)));

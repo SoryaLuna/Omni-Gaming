@@ -18,7 +18,8 @@ const PARTS = [
   { id: 'library', label: 'Jeux installés et bibliothèque', description: 'La liste de tes jeux avec leurs launchers et leurs infos (genres, descriptions). Les jeux installés seront re-détectés à la prochaine synchronisation.', defaultOn: true },
   { id: 'sideloaded', label: 'Jeux ajoutés à la main', description: 'Les jeux que tu as ajoutés toi-même, avec leur fichier à lancer.', defaultOn: true },
   { id: 'wine', label: 'Versions Wine / Proton', description: 'Sans objet sous Windows : Omni Gaming n\'utilise pas Wine ni Proton.', available: false },
-  { id: 'categories', label: 'Catégories personnalisées', description: 'Les catégories que tu as données à tes jeux (Solo, Coop, À faire…).', defaultOn: true }
+  { id: 'categories', label: 'Catégories personnalisées', description: 'Les catégories que tu as données à tes jeux (Solo, Coop, À faire…).', defaultOn: true },
+  { id: 'cards', label: 'Collection de cartes', description: 'Les cartes obtenues dans les boosters de la Roue des choix (1.3.3).', defaultOn: true }
 ];
 
 const SETTINGS_EXPORTED = ['energySaver', 'autoSyncAfterGame', 'shortcutOnInstall', 'theme', 'consoleTheme', 'customTheme', 'themeDots', 'autoEnrich', 'toolsAutoUpdate', 'toolsAutoInstall', 'steamDlRestart', 'electronAutoUpdate', 'appAutoUpdate', 'appUpdateEvery', 'appUpdateAtStart', 'installDialog', 'consoleAutoStart', 'uiScale', 'uiScaleConsole', 'blockPasskeys', 'adblock', 'discordMic', 'discordAudio', 'discordScreen', 'discordZoom', 'consoleSound', 'modeTransition', 'transitionSpeed', 'consoleParticles', 'consoleSoundPack', 'consoleVolume', 'consoleIconStyle', 'lang', 'consoleStick', 'consoleGlyphs', 'autoSyncStart', 'autoSyncEvery', 'gridDensity', 'viewMode', 'tableSort', 'userCats', 'minimizeOnLaunch', 'savesAuto', 'closeToTray'];
@@ -99,6 +100,7 @@ function buildEntries(input) {
     const list = games.filter(g => g.user && Array.isArray(g.user.categories) && g.user.categories.length).map(g => Object.assign(gameBasics(g), { categories: g.user.categories }));
     add('parts/categories.json', list, list.length);
   }
+  if (wanted.has('cards') && input.cards && input.cards.cards) add('parts/cards.json', input.cards, Object.keys(input.cards.cards).length);
   if (wanted.has('login')) {
     const files = (authFiles || []).filter(f => AUTH_NAMES.includes(f.name));
     for (const f of files) entries.push({ name: 'login/' + f.name, data: Buffer.isBuffer(f.data) ? f.data : Buffer.from(String(f.data), 'utf8') });
@@ -194,6 +196,7 @@ function inspect(buf) {
   if (has('parts/game-settings.json')) push('gameSettings', count('parts/game-settings.json'));
   if (has('parts/playtime.json')) push('playtime', count('parts/playtime.json'));
   if (has('parts/categories.json')) push('categories', count('parts/categories.json'));
+  if (has('parts/cards.json')) push('cards', Object.keys(parseJsonEntry(map, 'parts/cards.json', {}).cards || {}).length);
   if (has('login/settings.json')) push('login', AUTH_NAMES.filter(n => has('login/' + n)).length);
   return { manifest, available, map };
 }
@@ -308,6 +311,8 @@ async function apply(opened, selected, state, deps) {
     }
     result.summary.categories = n;
   }
+
+  if (want.has('cards')) result.cards = parseJsonEntry(map, 'parts/cards.json', null);   // 1.3.3 : réunies avec celles de ce PC par le service
 
   if (want.has('general')) {
     const g = parseJsonEntry(map, 'parts/general.json', {});

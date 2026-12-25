@@ -118,11 +118,10 @@ test('« le jeu est fermé » puis jeu relancé : la nouvelle partie est bien su
 });
 
 test('programmes d\'aide ignorés pour savoir si un jeu tourne (service anti-triche, rapport de plantage)', () => {
-  const ps = require('../src/core/playsession');
-  for (const n of ['BEService.exe', 'BEService_x64.exe', 'EasyAntiCheat.exe', 'EasyAntiCheat_EOS.exe', 'UnityCrashHandler64.exe', 'crashpad_handler.exe']) assert.ok(ps.isHelper(n), n);
-  assert.ok(!ps.isHelper('Hades.exe') && !ps.isHelper('Game-Win64-Shipping.exe'));
   const script = require('../src/core/procwatch').buildPathScript('E:\\Jeux\\X');
-  assert.ok(/beservice/.test(script) && /easyanticheat/.test(script));
+  const skip = new RegExp(/-notmatch '([^']+)'/.exec(script)[1], 'i');   // le vrai filtre du script, essayé sur des noms de programmes
+  for (const n of ['BEService.exe', 'BEService_x64.exe', 'EasyAntiCheat.exe', 'EasyAntiCheat_EOS.exe', 'UnityCrashHandler64.exe', 'crashpad_handler.exe', 'unins000.exe', 'vcredist_x64.exe', 'CrashReportClient.exe']) assert.ok(skip.test(n), n);
+  assert.ok(!skip.test('Hades.exe') && !skip.test('Game-Win64-Shipping.exe'));
 });
 
 // ---------- Steam Famille : le nom de qui possède le jeu ----------

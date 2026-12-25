@@ -66,6 +66,30 @@ function recompute(game) {
   return game;
 }
 
+// 1.3.12 (audit B5) : un seul jeu abîmé dans le fichier (écrit à la main, disque défaillant) empêchait Omni de démarrer. Ce qui peut être réparé l'est,
+// le reste est retiré (l'appelant garde une copie du fichier). Renvoie le nombre de jeux retirés.
+const isPlain = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function repair(lib) {
+  const before = lib.games.length;
+  lib.games = lib.games.filter(g => {
+    if (!isPlain(g) || !Array.isArray(g.sources)) return false;
+    const title = typeof g.title === 'string' ? g.title : Number.isFinite(g.title) ? String(g.title) : '';
+    if (!title.trim()) return false;
+    const sources = g.sources.filter(isPlain);
+    if (g.sources.length && !sources.length) return false;
+    g.title = title;
+    g.sources = sources;
+    for (const s of sources) {
+      if (typeof s.launcher !== 'string') s.launcher = '';
+      if (typeof s.externalId !== 'string') s.externalId = s.externalId == null ? '' : String(s.externalId);
+    }
+    if (typeof g.id !== 'string' || !g.id) g.id = crypto.randomUUID();
+    if (typeof g.key !== 'string') g.key = normalizeTitle(title);
+    return true;
+  });
+  return before - lib.games.length;
+}
+
 function migrate(lib) {
   for (const g of lib.games || []) recompute(g);
   lib.version = 2;
@@ -340,6 +364,6 @@ function storePage(src) {
 }
 
 module.exports = {
-  emptyLibrary, migrate, ensureLayers, recompute, applyRaw, META_FIELDS, mergeList, toList, upsert, updateGame, updateSource, removeGame, removeSource,
+  emptyLibrary, repair, migrate, ensureLayers, recompute, applyRaw, META_FIELDS, mergeList, toList, upsert, updateGame, updateSource, removeGame, removeSource,
   launchCommand, updateCommand, UPDATE_LAUNCHERS, steamStorePage, storePage, splitArgs, LAUNCH_PROTOCOLS, STORE_HOSTS, isStoreHost
 };

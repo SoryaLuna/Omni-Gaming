@@ -22,7 +22,6 @@
   const tables = {};   // langue → { exact: Map(français → anglais), pats: [ { re, anchor, weight, to, holes } ] }
   let cur = DEFAULT;
   let memo = new Map();
-  let collect = null;  // Set facultatif : textes vus sans traduction (pour les tests)
 
   const clean = (v) => (LANGS.some(l => l[0] === v) ? v : DEFAULT);
   // Langue proposée à une première installation : français si le système est en français, sinon anglais.
@@ -72,8 +71,6 @@
     memo = new Map();
   }
 
-  const tableOf = (lang) => tables[lang] || null;
-
   // Remplace les trous de l'anglais : « {} » = trou suivant, « {n} » = trou numéro n (à partir de 0).
   // « {n:un|plusieurs} » choisit selon le nombre du trou n : « game{0:|s} » → « game » pour 1, « games » sinon (le français met « x » ou « s » : on ne s'en sert pas).
   function fill(tpl, caps) {
@@ -87,6 +84,30 @@
 
   // Séparateurs d'une phrase fabriquée avec une liste : « 3 jeux ajoutés, 2 jeux mis à jour ; 1 ignoré ». Chaque morceau est traduit seul.
   const SPLIT = /(\s*[;,]\s+|\s+[—–·|]\s+|\.\s+|\s*\n+\s*)/;
+
+  // 1.3.12 (audit B8) : plusieurs phrases collées à la suite (« … a été mise de côté. La dernière sauvegarde a été restaurée. ») : chacune a son anglais,
+  // le texte entier non. On traduit le plus long groupe de phrases connu, puis la suite ; une phrase inconnue reste telle quelle.
+  const SENTENCE = /([.!?…»])(\s+)(?=[A-ZÀ-ÖØ-Þ«])/g;
+  function bySentence(core, tab, depth) {
+    const list = [];   // [phrase, espace qui la suit]
+    let from = 0;
+    core.replace(SENTENCE, (m, end, gap, at) => { list.push([core.slice(from, at + end.length), gap]); from = at + m.length; return m; });
+    if (!list.length || list.length > 7) return undefined;
+    list.push([core.slice(from), '']);
+    let out = '', any = false;
+    for (let i = 0; i < list.length;) {
+      let next = i, r;
+      for (let j = i === 0 ? list.length - 1 : list.length; j > i && r === undefined; j--) {
+        r = lookup(list.slice(i, j).map((x, k, all) => x[0] + (k < all.length - 1 ? x[1] : '')).join(''), tab, depth + 1, true);
+        next = j;
+      }
+      if (r === undefined) { r = lookup(list[i][0], tab, depth + 1); next = i + 1; }
+      if (r !== undefined) any = true;
+      out += (r === undefined ? list[i][0] : r) + list[next - 1][1];
+      i = next;
+    }
+    return any ? out : undefined;
+  }
 
   function lookup(core, tab, depth, whole) {
     const hit = tab.exact.get(core);
@@ -107,6 +128,8 @@
       if (r !== undefined) return mn[1].trim() + ' ' + r;
     }
     if (whole || depth > 2) return undefined;
+    const joined = depth < 2 ? bySentence(core, tab, depth) : undefined;
+    if (joined !== undefined) return joined;
     // Pas de ligne pour le texte entier : on essaie morceau par morceau (ceux qui n'ont pas de traduction restent tels quels).
     const parts = core.split(SPLIT);
     if (parts.length < 3) return undefined;
@@ -154,7 +177,6 @@
       if (m !== undefined) return m;
     }
     const out = enUnits(tr1(text, tab, 0));
-    if (collect && out === text && /[A-Za-zÀ-ÿ]/.test(text)) collect.add(text);
     if (l === cur) { if (memo.size > MEMO_MAX) memo = new Map(); memo.set(text, out); }
     return out;
   }
@@ -295,8 +317,6 @@
     };
   }
 
-  function startCollect() { collect = new Set(); return collect; }
-  function stopCollect() { const c = collect; collect = null; return c; }
 
-  return { LANGS, DEFAULT, ATTRS, clean, fromSystem, locale, register, tableOf, tr, t, plural, setLang, lang, isEn, attach, startCollect, stopCollect, fill };
+  return { LANGS, DEFAULT, ATTRS, clean, fromSystem, locale, register, tr, t, plural, setLang, lang, isEn, attach, fill };
 });

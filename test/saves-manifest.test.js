@@ -86,18 +86,21 @@ Weird Notes Game:
     id: 1234
 `;
 
-test('parseYaml : tableaux, listes d\'objets, {} , [] et guillemets', () => {
-  const v = M.parseYaml('a:\n  b:\n    - os: windows\n      store: steam\n    - os: linux\n  c: {}\n  d: [x, "y, z"]\n  e: "q\\"r"\n  f: \'it\'\'s\'\n  g: 12\n  h: true\n  i:\n  j: ~\n');
+// Un petit texte YAML, découpé en lignes comme le fait parseManifest.
+const yaml = text => M.parseLines(text.split('\n').map(l => M.stripComment(l)).filter(l => l.trim()).map(l => ({ indent: l.length - l.trimStart().length, text: l.trimStart() })));
+
+test('YAML : tableaux, listes d\'objets, {} , [] et guillemets', () => {
+  const v = yaml('a:\n  b:\n    - os: windows\n      store: steam\n    - os: linux\n  c: {}\n  d: [x, "y, z"]\n  e: "q\\"r"\n  f: \'it\'\'s\'\n  g: 12\n  h: true\n  i:\n  j: ~\n');
   assert.deepStrictEqual(v, { a: { b: [{ os: 'windows', store: 'steam' }, { os: 'linux' }], c: {}, d: ['x', 'y, z'], e: 'q"r', f: 'it\'s', g: 12, h: true, i: null, j: null } });
 });
 
-test('parseYaml : liste au même niveau que sa clé, commentaires, lignes vides', () => {
-  const v = M.parseYaml('# début\nk:\n- a\n- b\n\nm: 1 # fin\n');
+test('YAML : liste au même niveau que sa clé, commentaires, lignes vides', () => {
+  const v = yaml('# début\nk:\n- a\n- b\n\nm: 1 # fin\n');
   assert.deepStrictEqual(v, { k: ['a', 'b'], m: 1 });
 });
 
-test('parseYaml : clés avec deux-points dans un chemin Windows ou entre guillemets', () => {
-  const v = M.parseYaml('"C:/Users/x: y/z":\n  t: 1\nD:/jeux/a.sav:\n  t: 2\n');
+test('YAML : clés avec deux-points dans un chemin Windows ou entre guillemets', () => {
+  const v = yaml('"C:/Users/x: y/z":\n  t: 1\nD:/jeux/a.sav:\n  t: 2\n');
   assert.deepStrictEqual(v, { 'C:/Users/x: y/z': { t: 1 }, 'D:/jeux/a.sav': { t: 2 } });
 });
 

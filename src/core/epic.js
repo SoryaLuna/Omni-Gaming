@@ -10,6 +10,9 @@ const os = require('os');
 const fsp = require('fs/promises');
 const { execFile, spawn } = require('child_process');
 const { killTree } = require('./dlrun');
+const tools = require('./exec');
+
+const lastLines = text => tools.lastLines(text, 500);
 
 const LOGIN_URL = 'https://www.epicgames.com/id/login?responseType=code';
 // Agent utilisateur du launcher : c'est ce qu'utilise Heroic pour que la page de connexion renvoie un code.
@@ -394,10 +397,17 @@ function createLegendary(opts) {
   const configDir = o.configDir;
   const log = o.log || (() => {});
   const baseEnv = o.env || process.env;
+  const certEnv = () => (o.certs ? o.certs.toolEnv() : {});   // 1.3.12 : voir core/certs.js
   const spawnImpl = o.spawn || spawn;
   const launchWindowMs = o.launchWindowMs === undefined ? 8000 : o.launchWindowMs;
   const tmpRoot = o.tmpDir || os.tmpdir();
   const sizeTimeoutMs = o.sizeTimeoutMs === undefined ? 120000 : o.sizeTimeoutMs;
+
+  // 1.3.4 : Legendary ne fait qu'une chose à la fois sur sa liste des jeux installés (un « verrou »). Deux demandes de taille en même temps, ou une
+  // demande pendant une installation, échouaient (vu sur Bazzite). Les tailles passent une par une ; une installation passe devant.
+  let sizeQueue = Promise.resolve();
+  const sizing = new Map();   // jeu -> demande de taille en cours ou en attente
+  let installing = 0, sizeChild = null, sizeDone = Promise.resolve();
 
   async function run(args, timeout) {
     const tool = await resolveTool();
@@ -407,8 +417,9 @@ function createLegendary(opts) {
       throw e;
     }
     await fsp.mkdir(configDir, { recursive: true });
-    const env = Object.assign({}, baseEnv, { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
-    const r = await exec(tool.path, args, { env, timeout });
+    const env = () => Object.assign({}, baseEnv, certEnv(), { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
+    let r = await exec(tool.path, args, { env: env(), timeout });
+    if (r.code !== 0 && o.certs && await o.certs.retry(r.stderr)) r = await exec(tool.path, args, { env: env(), timeout });
     // On ne journalise jamais les arguments (le code de connexion y passe) : seulement la commande.
     if (r.code !== 0) log('Legendary ' + args[0] + ' : code ' + r.code + (r.timedOut ? ' (trop long)' : '') + ' — ' + lastLines(r.stderr));
     return r;
@@ -458,7 +469,7 @@ function createLegendary(opts) {
     const tool = await resolveTool();
     if (!tool || !tool.ok) { const e = new Error('Legendary n\'est pas installé.'); e.code = 'notool'; throw e; }
     await fsp.mkdir(configDir, { recursive: true });
-    const env = Object.assign({}, baseEnv, { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
+    const env = Object.assign({}, baseEnv, certEnv(), { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
     // -y : répond « oui » aux questions ; sans DLC ni téléchargements optionnels : le jeu de base seulement.
     // 1.1.3 : « update » (mise à jour seulement) et « repair » (vérifie les fichiers et retélécharge les abîmés) ; DLC possédés à la demande.
     const modeArgs = mode === 'update' ? ['--update-only'] : mode === 'repair' ? ['--repair', '--repair-and-update'] : [];
@@ -468,8 +479,17 @@ function createLegendary(opts) {
     const args = ['-y', 'install', appName, ...modeArgs];
     if (mode === 'install') args.push('--base-path', base);
     args.push(x.dlc && !picked ? '--with-dlcs' : '--skip-dlcs', '--skip-sdl', ...workers);
-    const base1 = runInstall(tool, env, args, onProgress);
-    if (!picked || !picked.length) return base1;
+    // L'installation passe devant : une demande de taille encore en cours est arrêtée (elle garderait le verrou).
+    installing++;
+    if (sizeChild) {
+      try { sizeChild.kill(); } catch (e) { /* déjà terminée */ }
+      await Promise.race([sizeDone, new Promise(r => setTimeout(r, 3000).unref())]);
+    }
+    const over = d => { installing--; return d; };
+    const fail = e => { installing--; throw e; };
+    let base1;
+    try { base1 = runInstall(tool, env, args, onProgress); } catch (e) { fail(e); }
+    if (!picked || !picked.length) return { done: base1.done.then(over, fail), cancel: base1.cancel };
     let current = base1, stopped = false;
     const done = (async () => {
       const first = await base1.done;
@@ -484,7 +504,7 @@ function createLegendary(opts) {
       }
       return failed ? Object.assign({}, first, { dlcFailed: failed }) : first;
     })();
-    return { done, cancel: () => { stopped = true; current.cancel(); } };
+    return { done: done.then(over, fail), cancel: () => { stopped = true; current.cancel(); } };
   }
 
   // Une exécution de « legendary install » : avancement lu dans son journal.
@@ -536,29 +556,43 @@ function createLegendary(opts) {
     return parseUpdatesTsv(r.stdout);
   }
 
-  async function installSize(appName) {
-    if (!APP_NAME_RE.test(String(appName || ''))) throw new Error('Nom de jeu Epic invalide.');
+  function installSize(appName) {
+    if (!APP_NAME_RE.test(String(appName || ''))) return Promise.reject(new Error('Nom de jeu Epic invalide.'));
+    const id = String(appName);
+    if (sizing.has(id)) return sizing.get(id);
+    const job = sizeQueue.then(() => (installing ? null : measureSize(id)));
+    sizeQueue = job.catch(() => {});
+    sizing.set(id, job);
+    const forget = () => sizing.delete(id);
+    job.then(forget, forget);
+    return job;
+  }
+
+  async function measureSize(appName) {
     const tool = await resolveTool();
     if (!tool || !tool.ok) { const e = new Error('Legendary n\'est pas installé.'); e.code = 'notool'; throw e; }
     await fsp.mkdir(configDir, { recursive: true });
-    const env = Object.assign({}, baseEnv, { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
+    const env = Object.assign({}, baseEnv, certEnv(), { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
     const scratch = await fsp.mkdtemp(path.join(tmpRoot, 'ludo-taille-'));
     try {
       const args = ['install', appName, '--base-path', scratch, '--skip-dlcs', '--skip-sdl', '--ignore-free-space'];
       const text = await new Promise((resolve) => {
         const child = spawnImpl(tool.path, args, { env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+        let finished;
+        sizeChild = child;
+        sizeDone = new Promise(r => { finished = r; });
         let all = '';
         const add = (c) => { all += String(c); if (all.length > 200000) all = all.slice(-100000); };
         if (child.stdout) child.stdout.on('data', add);
         if (child.stderr) child.stderr.on('data', add);
         const timer = setTimeout(() => { try { child.kill(); } catch (e) { /* déjà terminé */ } }, sizeTimeoutMs);
-        const end = () => { clearTimeout(timer); resolve(all); };
+        const end = () => { clearTimeout(timer); if (sizeChild === child) sizeChild = null; finished(); resolve(all); };
         child.once('error', end);
         child.once('close', end);
         try { child.stdin.write('n\n'); child.stdin.end(); } catch (e) { /* le processus a déjà fini */ }
       });
       const sizes = parseSizeLines(text);
-      if (!sizes) log('Legendary install (taille) : aucune taille lue — ' + lastLines(text));
+      if (!sizes && !installing) log('Legendary install (taille) : aucune taille lue — ' + lastLines(text));
       return sizes;
     } finally {
       await fsp.rm(scratch, { recursive: true, force: true }).catch(() => {});
@@ -619,7 +653,7 @@ function createLegendary(opts) {
     if (!tool || !tool.ok) return { ok: false, message: 'Legendary n\'est pas installé.' };
     await fsp.mkdir(configDir, { recursive: true });
     const x = extra || {};   // 1.1.3 : Linux : Proton ou Wine (core/linuxrun.js)
-    const env = Object.assign({}, x.env || baseEnv, { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
+    const env = Object.assign({}, x.env || baseEnv, certEnv(), { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
     return new Promise(resolve => {
       let child;
       try {
@@ -652,10 +686,6 @@ function createLegendary(opts) {
   }
 
   return { status, auth, logout, listOwned, startInstall, checkUpdates, installSize, installed, uninstall, registerInLauncher, launch, importGame };
-}
-
-function lastLines(text) {
-  return String(text || '').trim().split(/\r?\n/).slice(-3).join(' | ').slice(0, 500);
 }
 
 module.exports = { parseUpdatesTsv,

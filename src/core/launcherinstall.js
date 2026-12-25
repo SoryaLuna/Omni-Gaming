@@ -2,7 +2,10 @@
 // Omni Gaming 1.2.6 : voir quels launchers sont là, lesquels manquent, et les installer quand l'utilisateur clique.
 //  - Windows : « winget », l'outil d'installation de Windows (il prend le fichier chez l'éditeur et en vérifie l'empreinte).
 //  - Linux : le Flatpak de Flathub, pour le compte de l'utilisateur seulement (aucun mot de passe).
+//  - CachyOS (1.3.2) : le paquet du système (« pacman »), comme « CachyOS Hello ». Le mot de passe est demandé par le système (« pkexec ») :
+//    Omni Gaming ne le voit jamais. Aucune mise à jour du système n'est lancée.
 // Les deux méthodes viennent des outils « Premier Démarrage » de l'auteur.
+//  - Bazzite (1.3.3) : Steam et Lutris sont livrés avec le système (leurs Flatpaks y sont écartés) ; Heroic et Faugus passent par Flatpak.
 // Rien ne s'installe sans un clic. La liste ci-dessous est fermée : aucune commande n'est construite à partir d'un texte reçu.
 const nodePath = require('path');
 const { cleanEnv } = require('./linuxapps');
@@ -37,10 +40,10 @@ const WINDOWS = [
 ];
 
 const LINUX = [
-  { id: 'steam', name: 'Steam', flatpak: STEAM_FLATPAK, bins: ['steam'], page: 'https://store.steampowered.com/about/', about: 'Pour tes jeux Steam.', warn: 'La version Flatpak de Steam est préparée par la communauté, pas par Valve.' },
-  { id: 'heroic', name: 'Heroic', flatpak: 'com.heroicgameslauncher.hgl', bins: ['heroic'], page: 'https://flathub.org/apps/com.heroicgameslauncher.hgl', about: 'Pour Epic, GOG et Amazon.' },
-  { id: 'lutris', name: 'Lutris', flatpak: 'net.lutris.Lutris', bins: ['lutris'], page: 'https://flathub.org/apps/net.lutris.Lutris', about: 'Pour EA, Ubisoft, Battle.net, Rockstar et d\'autres.' },
-  { id: 'faugus', name: 'Faugus Launcher', flatpak: 'io.github.Faugus.faugus-launcher', bins: ['faugus-launcher'], page: 'https://flathub.org/apps/io.github.Faugus.faugus-launcher', about: 'Pour les launchers et jeux Windows avec Proton.' }
+  { id: 'steam', name: 'Steam', pacman: 'steam', flatpak: STEAM_FLATPAK, bins: ['steam'], page: 'https://store.steampowered.com/about/', about: 'Pour tes jeux Steam.', warn: 'La version Flatpak de Steam est préparée par la communauté, pas par Valve.' },
+  { id: 'heroic', name: 'Heroic', pacman: 'heroic-games-launcher', flatpak: 'com.heroicgameslauncher.hgl', bins: ['heroic'], page: 'https://flathub.org/apps/com.heroicgameslauncher.hgl', about: 'Pour Epic, GOG et Amazon.' },
+  { id: 'lutris', name: 'Lutris', pacman: 'lutris', flatpak: 'net.lutris.Lutris', bins: ['lutris'], page: 'https://flathub.org/apps/net.lutris.Lutris', about: 'Pour EA, Ubisoft, Battle.net, Rockstar et d\'autres.' },
+  { id: 'faugus', name: 'Faugus Launcher', pacman: 'faugus-launcher', flatpak: 'io.github.Faugus.faugus-launcher', bins: ['faugus-launcher'], page: 'https://flathub.org/apps/io.github.Faugus.faugus-launcher', about: 'Pour les launchers et jeux Windows avec Proton.' }
 ];
 
 // Liste des programmes installés et présence de l'application Xbox (lecture seule).
@@ -56,6 +59,10 @@ const WIN_SCRIPT = [
 // Codes de winget qui veulent dire « c'est fait » (ou déjà fait, ou à terminer par un redémarrage).
 const WINGET_OK = [0, 3010, 1641, -1978335189, -1978335135];
 const INSTALL_TIMEOUT = 60 * 60 * 1000;
+
+const isCachy = (osRelease) => /^ID=["']?cachyos["']?\s*$/m.test(String(osRelease || ''));
+const isBazzite = (osRelease) => /^ID=["']?bazzite["']?\s*$/m.test(String(osRelease || ''));
+const BAZZITE_OWN = ['steam', 'lutris'];   // livrés avec Bazzite : pas de Flatpak en double
 
 // Windows rend des codes négatifs sous la forme de grands nombres positifs.
 const signed = (c) => (c > 0x7fffffff ? c - 0x100000000 : c);
@@ -124,9 +131,19 @@ function createLauncherInstall(o) {
     return { installed: false, how: '' };
   }
 
+  async function readOsRelease() {
+    if (win || !o.readFile) return '';
+    try { return await o.readFile('/etc/os-release'); } catch (e) { return ''; }
+  }
+  // 1.3.2 : sur CachyOS seulement, et si « pacman » et « pkexec » (la fenêtre de mot de passe du système) sont là.
+  async function pacmanTools(osRelease) {
+    if (win || !isCachy(osRelease)) return null;
+    const [pacman, pkexec] = [await linuxBin('pacman'), await linuxBin('pkexec')];
+    return pacman && pkexec ? { pacman, pkexec } : null;
+  }
+
   async function list() {
-    let osRelease = '';
-    if (!win && o.readFile) { try { osRelease = await o.readFile('/etc/os-release'); } catch (e) { osRelease = ''; } }
+    const osRelease = await readOsRelease();
     const system = systemName(o.platform, o.release, osRelease);
     const items = [];
     let tool = false;
@@ -138,13 +155,18 @@ function createLauncherInstall(o) {
         items.push({ id: l.id, name: l.name, about: '', warn: '', installed, how: '', action: installed ? '' : (l.winget && winget ? 'install' : 'page') });
       }
     } else {
-      tool = !!(await linuxBin('flatpak'));
+      const pac = await pacmanTools(osRelease);
+      tool = !!pac || !!(await linuxBin('flatpak'));
       for (const l of LINUX) {
         const s = await linuxState(l);
-        items.push({ id: l.id, name: l.name, about: l.about, warn: l.warn && !s.installed ? l.warn : '', installed: s.installed, how: s.how, action: s.installed ? '' : (tool ? 'install' : 'page') });
+        const bazzite = isBazzite(osRelease) && BAZZITE_OWN.includes(l.id) && !s.installed;
+        const warn = bazzite ? 'Sur Bazzite, ce launcher est normalement déjà livré avec le système.' : (l.warn && !s.installed && !pac ? l.warn : '');
+        items.push({ id: l.id, name: l.name, about: l.about, warn, installed: s.installed, how: s.how, action: s.installed ? '' : (tool && !bazzite ? 'install' : 'page') });
       }
+      if (pac) return { ok: true, platform: 'linux', system, tool, running, items, cachy: true, method: 'pacman' };
     }
-    return { ok: true, platform: win ? 'win32' : 'linux', system, tool, running, items };
+    const cachy = isCachy(osRelease);   // 1.3.1 : CachyOS a un bouton qui installe tout d'un coup
+    return { ok: true, platform: win ? 'win32' : 'linux', system, tool, running, items, cachy, bazzite: !win && isBazzite(osRelease), method: win ? 'winget' : 'flatpak' };
   }
 
   async function installWindows(l) {
@@ -159,15 +181,44 @@ function createLauncherInstall(o) {
     return { ok: true, installed, message: installed ? l.name + ' est installé.' : 'L\'installation de ' + l.name + ' est lancée. Appuie sur « Actualiser » dans un moment.' };
   }
 
+  // Depuis l'AppImage ou le Flatpak, la demande est confiée à la session de l'utilisateur (« systemd-run »), hors de la bulle.
+  async function outside(file) {
+    const boxed = !!(env.APPIMAGE || env.APPDIR || env.OMNI_FLATPAK);
+    const systemd = boxed ? await linuxBin('systemd-run') : '';
+    return (args, timeout) => (systemd
+      ? o.exec(systemd, ['--user', '--wait', '--pipe', '--collect', '--quiet', '--', file].concat(args), { env: cleanEnv(env), timeout })
+      : o.exec(file, args, { env: cleanEnv(env), timeout }));
+  }
+  const lastLines = (r) => {
+    let detail = String(r.stderr || r.stdout || '').trim().split(/\r?\n/).slice(-2).join(' | ');
+    if (home) detail = detail.split(home).join('~');
+    return detail.slice(0, 200);
+  };
+
+  // 1.3.2 (demandé) : CachyOS. Seul le paquet du launcher est demandé ; « --needed » ne réinstalle rien. Le mot de passe est tapé dans la fenêtre
+  // du système (polkit) : il ne passe jamais par Omni Gaming. Sans cette fenêtre, rien n'est demandé dans un terminal caché.
+  async function installPacman(l, tools) {
+    const run = await outside(tools.pkexec);
+    const r = await run(['--disable-internal-agent', tools.pacman, '-S', '--needed', '--noconfirm', l.pacman], INSTALL_TIMEOUT);
+    if (r.code !== 0) {
+      const text = String(r.stderr || '') + String(r.stdout || '');
+      log('Launchers : pacman a échoué pour ' + l.name + ' (code ' + r.code + (r.timedOut ? ', trop long' : '') + ') ' + lastLines(r));
+      if (r.code === 126) return { ok: false, message: 'Installation annulée : le mot de passe n\'a pas été donné.' };
+      if (r.code === 127) return { ok: false, message: 'La fenêtre de mot de passe du système ne s\'est pas ouverte ou a refusé. Tu peux installer ' + l.name + ' avec « CachyOS Hello ».' };
+      if (/unable to lock database|impossible de verrouiller/i.test(text)) return { ok: false, message: 'Une autre installation ou mise à jour du système est déjà en cours : attends qu\'elle se termine, puis réessaie.' };
+      if (/failed retrieving|failed to retrieve|récupération|target not found|cible introuvable|\b404\b/i.test(text)) return { ok: false, message: 'Le système n\'a pas pu télécharger ' + l.name + '. Fais d\'abord les mises à jour du système, vérifie ta connexion, puis réessaie.' };
+      return { ok: false, message: 'L\'installation de ' + l.name + ' n\'a pas abouti (détails dans journal.txt).' };
+    }
+    const check = await (await outside(tools.pacman))(['-Q', l.pacman], 60000);
+    if (check.code !== 0) return { ok: false, message: 'L\'installation de ' + l.name + ' n\'a pas abouti (détails dans journal.txt).' };
+    log('Launchers : ' + l.name + ' installé (paquet du système).');
+    return { ok: true, installed: true, message: l.name + ' est installé.' };
+  }
+
   async function installLinux(l) {
     const flatpak = await linuxBin('flatpak');
     if (!flatpak) return { ok: false, message: 'Flatpak n\'est pas installé sur ce système : ajoute-le avec le gestionnaire de logiciels, puis réessaie.' };
-    // Depuis l'AppImage, la demande est confiée à la session de l'utilisateur (« systemd-run »), hors de la bulle.
-    const boxed = !!(env.APPIMAGE || env.APPDIR || env.OMNI_FLATPAK);
-    const systemd = boxed ? await linuxBin('systemd-run') : '';
-    const run = (args, timeout) => (systemd
-      ? o.exec(systemd, ['--user', '--wait', '--pipe', '--collect', '--quiet', '--', flatpak].concat(args), { env: cleanEnv(env), timeout })
-      : o.exec(flatpak, args, { env: cleanEnv(env), timeout }));
+    const run = await outside(flatpak);
     const steps = [
       [['remote-add', '--if-not-exists', '--user', 'flathub', FLATHUB], 120000],
       [['install', '--user', '-y', '--noninteractive', 'flathub', l.flatpak], INSTALL_TIMEOUT],
@@ -176,9 +227,7 @@ function createLauncherInstall(o) {
     for (const [args, timeout] of steps) {
       const r = await run(args, timeout);
       if (r.code !== 0) {
-        let detail = String(r.stderr || r.stdout || '').trim().split(/\r?\n/).slice(-2).join(' | ');
-        if (home) detail = detail.split(home).join('~');
-        log('Launchers : flatpak ' + args[0] + ' a échoué pour ' + l.name + ' (code ' + r.code + (r.timedOut ? ', trop long' : '') + ') ' + detail.slice(0, 200));
+        log('Launchers : flatpak ' + args[0] + ' a échoué pour ' + l.name + ' (code ' + r.code + (r.timedOut ? ', trop long' : '') + ') ' + lastLines(r));
         return { ok: false, message: 'L\'installation de ' + l.name + ' n\'a pas abouti. Vérifie ta connexion Internet et la place libre, puis réessaie (détails dans journal.txt).' };
       }
     }
@@ -194,9 +243,24 @@ function createLauncherInstall(o) {
     if (win && !l.winget) return { ok: false, message: 'Ce launcher s\'installe depuis sa page officielle.' };
     if (running) return { ok: false, message: 'Une installation est déjà en cours : attends qu\'elle se termine.' };
     running = l.id;
-    log('Launchers : installation de ' + l.name + ' demandée (' + (win ? 'winget' : 'Flatpak') + ').');
     try {
-      return win ? await installWindows(l) : await installLinux(l);
+      const pac = await pacmanTools(await readOsRelease());
+      log('Launchers : installation de ' + l.name + ' demandée (' + (win ? 'winget' : pac ? 'paquet du système' : 'Flatpak') + ').');
+      if (!win && BAZZITE_OWN.includes(l.id) && isBazzite(await readOsRelease())) return { ok: false, message: 'Sur Bazzite, ce launcher est normalement déjà livré avec le système.' };
+      return win ? await installWindows(l) : pac ? await installPacman(l, pac) : await installLinux(l);
+    } finally {
+      running = '';
+    }
+  }
+
+  // 1.3.5 : un navigateur de la liste fermée de core/media.js (« Multimédia ») s'installe de la même façon (winget ou Flathub).
+  async function installBrowser(b) {
+    if (!b || (win ? !b.winget : !b.flatpak)) return { ok: false, message: 'Ce navigateur s\'installe depuis sa page officielle.' };
+    if (running) return { ok: false, message: 'Une installation est déjà en cours : attends qu\'elle se termine.' };
+    running = b.id;
+    try {
+      log('Multimédia : installation de ' + b.name + ' demandée (' + (win ? 'winget' : 'Flatpak') + ').');
+      return win ? await installWindows({ name: b.name, winget: b.winget, reg: b.reg, files: b.win }) : await installLinux(b);
     } finally {
       running = '';
     }
@@ -223,7 +287,7 @@ function createLauncherInstall(o) {
     return 'absent';
   }
 
-  return { list, install, page, startSteamHidden, running: () => running };
+  return { list, install, installBrowser, page, startSteamHidden, running: () => running };
 }
 
 module.exports = { createLauncherInstall, WINDOWS, LINUX, FLATHUB, WINGET_OK, systemName };

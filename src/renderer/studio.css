@@ -77,7 +77,7 @@ html.ui-studio:not(.console) .lib-top>.seg{flex:0 1 auto;min-width:0;flex-wrap:n
 html.ui-studio:not(.console) .lib-top .seg-btn{height:32px;padding:0 clamp(8px,.8vw,13px);border-radius:var(--st-r);font-size:13.5px;font-weight:500;color:var(--text2)}
 html.ui-studio:not(.console) .lib-top .seg-btn:hover{background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text)}
 html.ui-studio:not(.console) .lib-top>.seg .seg-btn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-text);box-shadow:none}
-html.ui-studio:not(.console) .lib-top .seg-btn .n{font-size:12px;opacity:.7}
+html.ui-studio:not(.console) .lib-top .seg-btn .n{font-size:12px;opacity:.95}
 html.ui-studio:not(.console) .lib-tools{gap:8px;flex-wrap:nowrap}
 html.ui-studio:not(.console) .lib-tools .btn{height:34px;border-radius:var(--st-r);padding:0 13px;font-size:13.5px}
 html.ui-studio:not(.console) #btn-lib-sync{background:transparent}

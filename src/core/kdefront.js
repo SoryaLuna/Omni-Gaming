@@ -6,6 +6,7 @@
 const path = require('path').posix;
 
 const PLUGIN = 'omni-gaming-devant';
+const PLUGIN_SCREEN = 'omni-gaming-ecran';
 const NIX_BIN = '/run/current-system/sw/bin';
 
 const isKde = env => /(^|:)KDE(:|$)/i.test(String((env && env.XDG_CURRENT_DESKTOP) || ''));
@@ -28,6 +29,24 @@ const SCRIPT = [
   '}',
   ''
 ].join('\n');
+
+// 1.3.12 (demandé) : la page « Multimédia » qu'Omni vient d'ouvrir, reconnue à son titre provisoire, va sur l'écran choisi (le n-ième de gauche à
+// droite, comme dans la question posée). Aucune autre fenêtre n'est touchée. Plasma 6 (workspace.screens) et Plasma 5.
+function screenScript(token, number) {
+  if (!/^[A-Za-z0-9-]{6,40}$/.test(String(token)) || !(Number(number) >= 1)) throw new Error('demande refusée');
+  return [
+    '// Omni Gaming : met la page « Multimédia » qu\'il vient d\'ouvrir sur l\'écran choisi. Ne touche à aucune autre fenêtre.',
+    'var token = "' + token + '", wanted = ' + (Math.trunc(Number(number)) - 1) + ';',
+    'var six = typeof workspace.windowList === "function";',
+    'var list = six ? workspace.windowList() : workspace.clientList();',
+    'var outs = [];',
+    'if (six) for (var i = 0; i < workspace.screens.length; i++) outs.push({ to: workspace.screens[i], g: workspace.screens[i].geometry });',
+    'else for (var j = 0; j < workspace.numScreens; j++) outs.push({ to: j, g: workspace.clientArea(KWin.ScreenArea, j, workspace.currentDesktop) });',
+    'outs.sort(function (a, b) { return a.g.x - b.g.x || a.g.y - b.g.y; });',
+    'for (var k = 0; k < list.length; k++) if (String(list[k].caption || "").indexOf(token) >= 0 && outs[wanted]) workspace.sendClientToScreen(list[k], outs[wanted].to);',
+    ''
+  ].join('\n');
+}
 
 // Deux outils possibles pour parler à KWin : busctl (systemd) puis dbus-send. args : liste de textes.
 function commands(object, method, args) {
@@ -63,19 +82,19 @@ function createKdeFront(o) {
     return { ok: false, out: '' };
   }
 
-  async function activate() {
+  async function run(name, plugin, script) {
     if (!isKde(env)) return false;
     try {
-      const file = path.join(String(o.dir || ''), 'kwin-devant.js');
-      await o.writeFile(file, SCRIPT);
-      await call('/Scripting', 'org.kde.kwin.Scripting.unloadScript', [PLUGIN]);   // un reste d'un essai précédent
-      const loaded = await call('/Scripting', 'org.kde.kwin.Scripting.loadScript', [file, PLUGIN]);
+      const file = path.join(String(o.dir || ''), name);
+      await o.writeFile(file, script());
+      await call('/Scripting', 'org.kde.kwin.Scripting.unloadScript', [plugin]);   // un reste d'un essai précédent
+      const loaded = await call('/Scripting', 'org.kde.kwin.Scripting.loadScript', [file, plugin]);
       const n = loaded.ok ? scriptNumber(loaded.out) : null;
       if (n == null || n < 0) throw new Error('KWin n\'a pas pris le script');
-      let run = await call('/Scripting/Script' + n, 'org.kde.kwin.Script.run', []);
-      if (!run.ok) run = await call('/' + n, 'org.kde.kwin.Script.run', []);   // Plasma 5
-      await call('/Scripting', 'org.kde.kwin.Scripting.unloadScript', [PLUGIN]);
-      if (!run.ok) throw new Error('KWin n\'a pas lancé le script');
+      let r = await call('/Scripting/Script' + n, 'org.kde.kwin.Script.run', []);
+      if (!r.ok) r = await call('/' + n, 'org.kde.kwin.Script.run', []);   // Plasma 5
+      await call('/Scripting', 'org.kde.kwin.Scripting.unloadScript', [plugin]);
+      if (!r.ok) throw new Error('KWin n\'a pas lancé le script');
       return true;
     } catch (e) {
       if (!told) { told = true; log('Fenêtre : demande à KDE impossible (' + (e && e.message ? e.message : e) + ').'); }
@@ -83,7 +102,9 @@ function createKdeFront(o) {
     }
   }
 
-  return { activate, available: () => isKde(env) };
+  const activate = () => run('kwin-devant.js', PLUGIN, () => SCRIPT);
+  const toScreen = (token, number) => run('kwin-ecran.js', PLUGIN_SCREEN, () => screenScript(token, number));
+  return { activate, toScreen, available: () => isKde(env) };
 }
 
-module.exports = { createKdeFront, commands, scriptNumber, SCRIPT, PLUGIN };
+module.exports = { createKdeFront, commands, scriptNumber, screenScript, SCRIPT, PLUGIN };

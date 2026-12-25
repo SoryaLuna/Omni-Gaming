@@ -153,6 +153,10 @@ function browserAgent(ua) {
 
 // Erreurs réseau passagères (connexion coupée, délai, protocole) : la page est rechargée une fois toute seule.
 const TRANSIENT = new Set([-7, -100, -101, -102, -103, -104, -105, -106, -109, -118, -324, -337, -355]);
+// 1.3.12 (audit B1) : nouveaux essais tout seuls après un échec passager, de plus en plus espacés (puis toutes les minutes). Sans réseau du tout,
+// Omni n'essaie pas : il regarde seulement s'il revient, et recharge la page aussitôt.
+const RETRY_MS = [1500, 5000, 15000, 30000, 60000];
+const ONLINE_CHECK_MS = 3000;
 
 // 1.1.2 (demandé) : dans le chat Steam, « Jouer » sur une invitation ouvre le lien du jeu avec Steam. Seules ces formes exactes passent.
 const STEAM_JOIN = [
@@ -165,6 +169,19 @@ const STEAM_JOIN = [
 function isSteamInvite(url) {
   const u = String(url || '');
   return u.length <= 300 && !u.includes('..') && STEAM_JOIN.some(re => re.test(u));
+}
+
+// 1.3.1 (demandé) : un lien cliqué dans Discord, Element ou le chat Steam part dans le navigateur de l'ordinateur, la page de discussion reste en place.
+const CHAT_PAGES = ['discord', 'element', 'soc-steam'];
+// L'adresse à donner au navigateur, ou '' si ce n'est pas une page web ordinaire (http ou https, sans identifiant dans l'adresse).
+// « $ » est codé : sous Linux l'adresse passe par « systemd-run », qui remplacerait sinon « ${NOM} » par un réglage de l'ordinateur.
+function webLink(url) {
+  try {
+    const u = new URL(String(url));
+    if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) return '';
+    const href = u.href.replace(/\$/g, '%24');
+    return href.length <= 2000 ? href : '';
+  } catch (e) { return ''; }
 }
 
 // La page appartient-elle au site de cette boutique (https, même domaine ou sous-domaine) ?
@@ -224,7 +241,7 @@ function cleanRect(r) {
   return { x: n(o.x), y: n(o.y), width: n(o.width), height: n(o.height) };
 }
 
-// deps : { WebContentsView, session, getWindow, openExternal(url), emit(channel, payload), log }
+// deps : { WebContentsView, session, getWindow, openExternal(url), openWebLink(url), emit(channel, payload), log }
 function createShopView(deps) {
   const d = deps || {};
   const log = d.log || (() => {});
@@ -422,7 +439,7 @@ function createShopView(deps) {
     return {
       id: current, url: String(wc.getURL() || ''), title: String(wc.getTitle() || ''),
       loading: !!wc.isLoading(), canGoBack: h.back, canGoForward: h.forward,
-      failed: entry.failed || '', stuck: !!entry.stuck
+      failed: entry.failed || '', stuck: !!entry.stuck, full: full === current
     };
   }
   const push = () => { try { emit('shop', snapshot()); } catch (e) { /* la fenêtre se ferme */ } };
@@ -431,6 +448,40 @@ function createShopView(deps) {
   function setFailed(entry, reason) {
     entry.failed = reason;
     try { if (typeof entry.view.setVisible === 'function') entry.view.setVisible(!reason); } catch (e) { /* sans gravité */ }
+  }
+
+  // 1.3.12 (audit B1) : avant, une page impossible à ouvrir était rechargée toutes les 1,5 s sans fin (« did-finish-load » arrive aussi pour la page
+  // d'erreur de Chromium et remettait le compteur à zéro). « tries » ne repart de zéro que quand une vraie page s'est ouverte.
+  const isOnline = () => { try { return typeof d.isOnline !== 'function' || d.isOnline() !== false; } catch (e) { return true; } };
+  const retryMs = Array.isArray(d.retryMs) && d.retryMs.length ? d.retryMs : RETRY_MS;
+  const checkMs = Number(d.onlineCheckMs) > 0 ? Number(d.onlineCheckMs) : ONLINE_CHECK_MS;
+  function planRetry(entry, id) {
+    clearTimeout(entry.retryTimer);
+    const delay = retryMs[Math.min(entry.tries, retryMs.length - 1)];
+    const longest = retryMs[retryMs.length - 1];
+    let waited = 0;
+    let cut = false;   // le réseau a manqué pendant l'attente
+    const arm = () => {
+      const step = Math.max(1, Math.min(checkMs, (cut ? longest : delay) - waited));
+      entry.retryTimer = setTimeout(() => {
+        entry.retryTimer = null;
+        if (views.get(id) !== entry || !entry.failed || !isAlive(entry.view.webContents)) return;
+        waited += step;
+        const on = isOnline();
+        if (on && cut) { retry(entry, 0); return; }   // Internet est revenu
+        if (!on) cut = true;
+        if (waited >= (on ? delay : longest)) { retry(entry, entry.tries + 1); return; }
+        arm();
+      }, step);
+      if (entry.retryTimer && typeof entry.retryTimer.unref === 'function') entry.retryTimer.unref();
+    };
+    arm();
+  }
+  function retry(entry, tries) {
+    clearTimeout(entry.retryTimer);
+    entry.retryTimer = null;
+    entry.tries = tries;
+    try { entry.view.webContents.reload(); } catch (e) { /* page fermée entre-temps */ }
   }
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -461,7 +512,7 @@ function createShopView(deps) {
     let onSite = false;
     try {
       wc = entry && entry.view && entry.view.webContents;
-      if (isAlive(wc) && onDiscordSite(wc)) {
+      if (isAlive(wc) && onDiscordSite(wc) && !entry.failed) {   // 1.3.12 (audit B2) : jamais sur la page d'erreur de Chromium
         onSite = true;
         const tok = await probeToken(wc);
         if (o.unload || tok !== entry.tokenNote) {
@@ -504,7 +555,9 @@ function createShopView(deps) {
       configuredSessions.add(ses);
       // Aucune permission, sauf (pour Discord seulement) le micro, et seulement pour une page https du site de cette boutique.
       const allowMic = Array.isArray(shop.permissions) && shop.permissions.includes('microphone');
-      const allow = (perm, url, types) => (shop.id === 'discord' ? (allowMic ? discordAllowed(discordPrefs(), shop, perm, url, types) : false) : socialAllowed(shop, perm, url, types));
+      // 1.3.2 (demandé) : le plein écran (vidéo, partage d'écran) est accordé à toute page https, comme dans un navigateur : il ne donne accès à rien.
+      // Avant, il était refusé avec le reste, et le bouton « plein écran » des pages ne faisait rien.
+      const allow = (perm, url, types) => (perm === 'fullscreen' ? isHttps(url) : shop.id === 'discord' ? (allowMic ? discordAllowed(discordPrefs(), shop, perm, url, types) : false) : socialAllowed(shop, perm, url, types));
       ses.setPermissionRequestHandler((_wc, perm, cb, details) => cb(allow(perm, details && details.requestingUrl, details && details.mediaTypes)));
       if (ses.setPermissionCheckHandler) ses.setPermissionCheckHandler((_wc, perm, origin, details) => allow(perm, (details && details.requestingUrl) || origin, details && details.mediaType ? [details.mediaType] : null));
       // Partage d'écran : seulement pour une boutique qui le demande dans sa définition (Discord) ; la page ne choisit jamais la source elle-même.
@@ -524,6 +577,8 @@ function createShopView(deps) {
     const view = new d.WebContentsView({ webPreferences: prefsWeb });
     const wc = view.webContents;
     if (typeof d.onCtrlR === 'function' && typeof d.isCtrlR === 'function') wc.on('before-input-event', (e, input) => { if (d.isCtrlR(input)) { e.preventDefault(); d.onCtrlR(); } });   // 1.0 : Ctrl + R = « Redémarrer Omni ? », même dans une boutique
+    wc.on('enter-html-full-screen', () => enterFull(id));
+    wc.on('leave-html-full-screen', () => leaveFull(id));
     // Bloqueur de publicités et de traqueurs (jamais pour Discord, dont les appels doivent rester intacts) : seulement les requêtes de CETTE vue.
     // Instant Gaming : chaque page ouverte ici porte le lien partenaire (« igr=… » à la fin de l'adresse). Une page qui nous renverrait
     // aussitôt vers la même adresse sans le lien ne provoque jamais de boucle : on ne réécrit pas deux fois la même adresse en 5 secondes.
@@ -589,7 +644,7 @@ function createShopView(deps) {
     // 1.1.1 : sauf un vrai pop-up (window.open avec une taille : disposition « new-window ») d'une boutique : il s'ouvre dans une VRAIE petite fenêtre, https seulement,
     // avec la même session et sans aucun accès à l'application. Les pages de paiement (validation dans l'appli du téléphone, 3-D Secure, PayPal…) parlent à la page qui les
     // a ouvertes (window.opener) puis se ferment seules : chargées à la place de la boutique, elles ne pouvaient jamais lui dire « payé », d'où l'absence de confirmation d'achat.
-    // Les liens ordinaires (« nouvel onglet ») continuent de s'ouvrir dans la même vue ; Discord et Element gardent l'ancien comportement.
+    // Dans une boutique, les liens ordinaires (« nouvel onglet ») continuent de s'ouvrir dans la même vue ; Discord, Element et le chat Steam les envoient au navigateur (1.3.1).
     const kids = new Set();
     const closeKids = () => { for (const k of Array.from(kids)) { try { if (typeof k.isDestroyed !== 'function' || !k.isDestroyed()) k.close(); } catch (e) { /* déjà fermée */ } } kids.clear(); };
     let lastJoin = -1e9;
@@ -602,7 +657,18 @@ function createShopView(deps) {
       Promise.resolve().then(() => d.openExternal(url)).catch(() => log('Chat Steam : Steam n\'a pas pu être ouvert.'));
       return true;
     };
+    // 1.3.1 : dans le chat Steam, les pages de Steam restent dans la vue ; « linkfilter » est la page d'avertissement de Steam avant un autre site.
+    const staysInChat = (url) => id === 'soc-steam' && sameSite(shop, url) && !/^\/linkfilter(\/|$)/i.test(new URL(url).pathname);
+    let lastWeb = -1e9;
+    const openOutside = (href) => {
+      if (now() - lastWeb < 1000) return;   // une page ne peut pas ouvrir des onglets en rafale
+      lastWeb = now();
+      log('Page ' + id + ' : lien ouvert dans le navigateur.');   // jamais l'adresse : elle peut contenir un code
+      Promise.resolve().then(() => d.openWebLink(href)).catch(() => log('Page ' + id + ' : le navigateur n\'a pas pu être ouvert.'));
+    };
     wc.setWindowOpenHandler(({ url, disposition }) => {
+      const href = CHAT_PAGES.includes(id) && typeof d.openWebLink === 'function' && !staysInChat(url) ? webLink(url) : '';
+      if (href) { openOutside(href); return { action: 'deny' }; }
       if (!isHttps(url)) { chatLink(url); return { action: 'deny' }; }
       if (disposition === 'new-window' && !keepsAlive(id) && kids.size < 3) {
         const win = d.getWindow();
@@ -695,18 +761,15 @@ function createShopView(deps) {
     }
     wc.on('did-fail-load', (_e, code, desc, url, isMain) => {
       if (!isMain || code === -3) return;
-      log('Boutique ' + id + ' : page non chargée (' + desc + ', ' + code + ').');
       const e = views.get(id);
+      const reason = desc ? String(desc).replace(/^ERR_/, '').toLowerCase().replace(/_/g, ' ') : 'erreur ' + code;
+      if (!e || e.failed !== reason) log('Boutique ' + id + ' : page non chargée (' + desc + ', ' + code + ').');   // une ligne par panne, pas une par essai
       if (!e) return;
-      setFailed(e, desc ? String(desc).replace(/^ERR_/, '').toLowerCase().replace(/_/g, ' ') : 'erreur ' + code);
-      // erreur passagère : une seule nouvelle tentative automatique, après un court délai
-      if (TRANSIENT.has(code) && e.retried < 1) {
-        e.retried++;
-        setTimeout(() => { try { if (views.get(id) === e && !e.view.webContents.isDestroyed()) e.view.webContents.reload(); } catch (err) { /* page fermée entre-temps */ } }, 1500);
-      }
+      setFailed(e, reason);
+      if (TRANSIENT.has(code)) planRetry(e, id);
       if (current === id) push();
     });
-    const entry = { view, loaded: false, failed: '', stuck: false, retried: 0, ses, hiddenAt: 0, closePopups: closeKids };
+    const entry = { view, loaded: false, failed: '', stuck: false, tries: 0, retryTimer: null, ses, hiddenAt: 0, closePopups: closeKids };
     // Connexion gardée d'un démarrage à l'autre : cookies ET stockage de la page (là où Discord garde sa connexion) sont écrits sur le disque peu après
     // chaque chargement / changement de page, au lieu d'attendre l'écriture périodique (une fermeture rapide perdait la connexion).
     let flushTimer = null;
@@ -721,6 +784,7 @@ function createShopView(deps) {
     wc.on('responsive', () => { entry.stuck = false; if (current === id) push(); });
     wc.on('render-process-gone', (_e, details) => {
       entry.stuck = true;
+      leaveFull(id);
       log('Boutique ' + id + ' : le processus de la page s\'est arrêté (' + (details && details.reason ? details.reason : '?') + ').');
       if (current === id) push();
     });
@@ -729,17 +793,24 @@ function createShopView(deps) {
       if (!isMain) return;
       if (code === 403 || code === 429 || code === 503) log('Boutique ' + id + ' : le site a répondu HTTP ' + code + ' (' + (isHttps(url) ? new URL(url).hostname : '?') + ') : vérification anti-robot ou trop de demandes.');
     });
-    wc.on('did-start-navigation', (_e, _url, _inPlace, isMain) => { if (isMain && entry.failed) { setFailed(entry, ''); if (current === id) push(); } });
-    wc.on('did-finish-load', () => { entry.retried = 0; });
+    // 1.3.12 (audit B1) : le message reste en place pendant un nouvel essai (avant, il clignotait et la manette perdait « Réessayer »). « did-navigate »
+    // n'arrive que pour une vraie page, jamais pour la page d'erreur de Chromium.
+    wc.on('did-start-navigation', (_e, _url, _inPlace, isMain) => { if (isMain) { clearTimeout(entry.retryTimer); entry.retryTimer = null; } });
+    wc.on('did-navigate', () => {
+      if (entry.failed) { setFailed(entry, ''); log('Boutique ' + id + ' : la page s\'est ouverte' + (entry.tries > 1 ? ' après ' + entry.tries + ' essais' : '') + '.'); if (current === id) push(); }
+      entry.tries = 0;
+    });
     if (id === 'discord') {
       // Journal : 8 s après chaque chargement complet, la page est-elle connectée ou sur l'écran de connexion ? (6 lignes au plus)
       let pageNotes = 0;
       let pageTimer = null;
       wc.on('did-finish-load', () => {
         clearTimeout(pageTimer);
+        pageTimer = null;
+        if (entry.failed) return;   // 1.3.12 (audit B2) : page d'erreur de Chromium : y chercher la connexion arrêtait le processus de la page
         pageTimer = setTimeout(() => {
           pageTimer = null;
-          if (pageNotes >= 6 || (typeof wc.isDestroyed === 'function' && wc.isDestroyed())) return;
+          if (entry.failed || pageNotes >= 6 || (typeof wc.isDestroyed === 'function' && wc.isDestroyed())) return;
           pageNotes++;
           const kind = discordPageKind(wc.getURL());
           log('Discord : ' + Math.round((Number(d.pageNoteDelayMs) >= 0 ? Number(d.pageNoteDelayMs) : DISCORD_NOTE_DELAY_MS) / 1000) + ' s après le chargement, la page est ' + kind + '.');
@@ -858,6 +929,7 @@ function createShopView(deps) {
     parked = false;
     covered = false;
     if (!wasAttached) {
+      exitFull();
       detach();
       win.contentView.addChildView(entry.view);
       current = id;
@@ -870,7 +942,7 @@ function createShopView(deps) {
     if (!entry.loaded || q || go) {
       entry.loaded = true;
       load(entry, id, go || shops.shopUrl(id, q, siteLang()));
-    }
+    } else if (entry.failed && !wasAttached) retry(entry, 0);   // 1.3.12 : on revient sur une page en échec : nouvel essai tout de suite
     screenChanged();
     push();
     return { ok: true, info: snapshot() };
@@ -889,7 +961,54 @@ function createShopView(deps) {
 
   function setBounds(r) {
     rect = cleanRect(r);
-    if (current && !parked) views.get(current).view.setBounds(rect);
+    if (current && !parked && full !== current) views.get(current).view.setBounds(rect);
+    return { ok: true };
+  }
+
+  // ---------- 1.3.2 (demandé) : vrai plein écran ----------
+  // La page est un cadre posé dans la fenêtre d'Omni. Quand une vidéo ou un partage d'écran demande le plein écran, Electron met la fenêtre en plein
+  // écran mais laisse le cadre à sa taille : il faut l'agrandir à toute la fenêtre, puis le remettre à sa place à la sortie (Échap, ou B à la manette).
+  let full = '';          // id de la page en plein écran, ou ''
+  let fullWin = null;     // fenêtre dont on suit la taille pendant ce temps
+  let fullTimer = null;
+  function fitFull() {
+    const entry = full && full === current && !parked && views.get(full);
+    const win = d.getWindow();
+    if (!entry || !win || typeof win.getContentBounds !== 'function') return;
+    const b = win.getContentBounds();
+    entry.view.setBounds({ x: 0, y: 0, width: b.width, height: b.height });
+  }
+  function enterFull(id) {
+    if (current !== id || parked) return;
+    stopFull();
+    full = id;
+    fullWin = d.getWindow();
+    if (fullWin && typeof fullWin.on === 'function') fullWin.on('resize', fitFull);
+    fitFull();
+    fullTimer = setTimeout(fitFull, 350);   // la fenêtre finit parfois de s'agrandir après la page
+    if (fullTimer && typeof fullTimer.unref === 'function') fullTimer.unref();
+    push();
+  }
+  function stopFull() {
+    full = '';
+    if (fullTimer) { clearTimeout(fullTimer); fullTimer = null; }
+    if (fullWin && typeof fullWin.removeListener === 'function') fullWin.removeListener('resize', fitFull);
+    fullWin = null;
+  }
+  function leaveFull(id) {
+    if (full !== id) return;
+    stopFull();
+    const entry = views.get(id);
+    if (entry && current === id && !parked) entry.view.setBounds(rect);
+    push();
+  }
+  // Sortir du plein écran depuis Omni (B à la manette, changement de page, menu par-dessus).
+  function exitFull() {
+    const id = full;
+    const entry = id && views.get(id);
+    if (!entry) { stopFull(); return { ok: false }; }
+    try { Promise.resolve(entry.view.webContents.executeJavaScript('document.fullscreenElement && document.exitFullscreen()', true)).catch(() => {}); } catch (e) { /* page fermée */ }
+    leaveFull(id);
     return { ok: true };
   }
 
@@ -897,6 +1016,7 @@ function createShopView(deps) {
   // pour Chromium la page devenait « cachée » pendant que sa demande de partage attendait (un navigateur ordinaire ne cache jamais la page à ce
   // moment-là). Maintenant la vue reste dans la fenêtre, simplement poussée hors de l'écran (« garée »), et revient au même endroit après le choix.
   function park(entry) {
+    exitFull();
     parked = true;
     try { entry.view.setBounds({ x: -30000, y: 0, width: Math.max(rect.width, 300), height: Math.max(rect.height, 300) }); } catch (e) { /* sans gravité */ }
     // le clavier doit aller à la fenêtre de choix, pas à la page de Discord
@@ -933,6 +1053,7 @@ function createShopView(deps) {
   }
 
   function hide() {
+    exitFull();
     const entry = current && views.get(current);
     covered = false;
     if (entry && hasScreen(current) && pick && !pick.chosen) { park(entry); return { ok: true, parked: true }; }
@@ -950,6 +1071,7 @@ function createShopView(deps) {
     else if (action === 'reload') {
       const entry = views.get(current);
       const url = String(wc.getURL() || '');
+      entry.tries = 0;   // essai demandé : l'attente entre deux essais repart du début
       // Page vide ou jamais arrivée : « actualiser » repart de l'accueil ; deuxième essai de suite sur une page en échec : sans le cache.
       if (!url || url === 'about:blank') load(entry, current, shops.shopUrl(current, '', siteLang()));
       else if (entry.failed && typeof wc.reloadIgnoringCache === 'function') wc.reloadIgnoringCache();
@@ -961,7 +1083,7 @@ function createShopView(deps) {
       // s'est arrêté, la vue est reconstruite à neuf (même session, donc même connexion).
       const entry = views.get(current);
       if (entry.stuck) return rebuild(current);
-      setFailed(entry, '');
+      entry.tries = 0;
       load(entry, current, shops.shopUrl(current, '', siteLang()));
     }
     else if (action === 'browser') {
@@ -982,6 +1104,7 @@ function createShopView(deps) {
     const old = views.get(id);
     if (!win || !old) return { ok: false, message: 'La fenêtre n\'est pas prête.' };
     const r = rect;
+    exitFull();
     detach();
     try { win.contentView.removeChildView(old.view); } catch (e) { /* déjà retirée */ }
     if (old.saver) clearInterval(old.saver);
@@ -1036,6 +1159,7 @@ function createShopView(deps) {
 
   function destroy() {
     endPick('annulé (fermeture)');
+    stopFull();
     if (sweeper) { clearInterval(sweeper); sweeper = null; }
     detach();
     for (const entry of views.values()) {
@@ -1053,7 +1177,7 @@ function createShopView(deps) {
     const z = typeof wc.getZoomFactor === 'function' ? (wc.getZoomFactor() || 1) : 1;
     const x = ptr ? ptr.x / z : 0, y = ptr ? ptr.y / z : 0;
     const js = on
-      ? '(function(){var d=document,r=d.documentElement,e=d.getElementById("__omniPtr");if(!e){e=d.createElement("div");e.id="__omniPtr";var s=e.style;s.position="fixed";s.left="0";s.top="0";s.width="30px";s.height="30px";s.margin="-15px 0 0 -15px";s.borderRadius="50%";s.border="3px solid #7dd3fc";s.background="rgba(125,211,252,.25)";s.boxShadow="0 0 0 2px rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.45)";s.zIndex="2147483647";s.pointerEvents="none";s.boxSizing="border-box";r.appendChild(e);}e.style.transform="translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)";})()'
+      ? '(function(){var d=document,r=d.documentElement,e=d.getElementById("__omniPtr");if(!e){e=d.createElement("div");e.id="__omniPtr";var s=e.style;s.position="fixed";s.left="0";s.top="0";s.width="30px";s.height="30px";s.margin="-15px 0 0 -15px";s.borderRadius="50%";s.border="3px solid #7dd3fc";s.background="rgba(125,211,252,.25)";s.boxShadow="0 0 0 2px rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.45)";s.zIndex="2147483647";s.pointerEvents="none";s.boxSizing="border-box";r.appendChild(e);}var f=d.fullscreenElement;if(f!==(e.__f||null)){e.__f=f;if(e.showPopover){if(e.matches(":popover-open"))e.hidePopover();if(f){e.popover="manual";e.style.inset="0 auto auto 0";e.style.padding="0";e.style.overflow="visible";e.showPopover();}else{e.removeAttribute("popover");}}}e.style.transform="translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)";})()'
       : '(function(){var e=document.getElementById("__omniPtr");if(e)e.remove();})()';
     try { Promise.resolve(wc.executeJavaScript(js, true)).catch(() => {}); } catch (e) { /* page en cours de chargement */ }
   }
@@ -1088,7 +1212,7 @@ function createShopView(deps) {
     return { ok: true };
   }
 
-  return { pointer, show, warm, screenChanged, setBounds, hide, picture, cover, nav, destroy, flushAll, sweepIdle, snapshot, setLang, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
+  return { exitFull, pointer, show, warm, screenChanged, setBounds, hide, picture, cover, nav, destroy, flushAll, sweepIdle, snapshot, setLang, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
 }
 
-module.exports = { chatKeptOpen, titleCount, parseMessage, createShopView, browserAgent, cleanRect, isHttps, sameSite, isSteamInvite, discordPageKind, describeDiag, describePageLog, PAGE_SIZE_FIX_JS, TOKEN_PRESENT_JS, micAllowed, discordAllowed, socialAllowed, siteAllowed, NAV_ACTIONS };
+module.exports = { chatKeptOpen, titleCount, parseMessage, createShopView, browserAgent, cleanRect, isHttps, sameSite, isSteamInvite, webLink, discordPageKind, describeDiag, describePageLog, PAGE_SIZE_FIX_JS, TOKEN_PRESENT_JS, micAllowed, discordAllowed, socialAllowed, siteAllowed, NAV_ACTIONS };

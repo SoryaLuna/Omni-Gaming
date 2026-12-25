@@ -74,9 +74,9 @@ test('nom du fichier : « Omni Gaming JJ-MM-AAAA-HH-MM.zip »', () => {
   assert.strictEqual(backup.exportFileName(new Date(2026, 11, 31, 23, 59)), 'Omni Gaming 31-12-2026-23-59.zip');
 });
 
-test('les parties proposées sont les 8 de Heroic, traduites avec une description ; Wine/Proton est « sans objet »', () => {
+test('les parties proposées sont les 8 de Heroic et la collection de cartes (1.3.3), traduites avec une description ; Wine/Proton est « sans objet »', () => {
   const p = backup.partsInfo();
-  assert.deepStrictEqual(p.map(x => x.label), ['Paramètres généraux', 'Paramètres des jeux', 'Temps de jeu et historique', 'Connexion aux boutiques', 'Jeux installés et bibliothèque', 'Jeux ajoutés à la main', 'Versions Wine / Proton', 'Catégories personnalisées']);
+  assert.deepStrictEqual(p.map(x => x.label), ['Paramètres généraux', 'Paramètres des jeux', 'Temps de jeu et historique', 'Connexion aux boutiques', 'Jeux installés et bibliothèque', 'Jeux ajoutés à la main', 'Versions Wine / Proton', 'Catégories personnalisées', 'Collection de cartes']);
   assert.ok(p.every(x => x.description.length > 20));
   assert.strictEqual(p.find(x => x.id === 'wine').available, false);
   assert.strictEqual(p.find(x => x.id === 'login').defaultOn, false, 'la connexion n\'est jamais cochée d\'office');

@@ -13,7 +13,7 @@ const sha1 = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROO
 
 test('1.0 version : package.json, Nouveautés, patch note, LISEZ-MOI, guide Linux et historique au même numéro', () => {
   // 1.1 : la version en cours est lue dans package.json ; les notes de la 1.0 restent dans le pop-up (de la 0.40.3 à la 1.1, on montre les deux), dans LISEZ-MOI et dans l'historique.
-  assert.match(pkg.version, /^1\.[123]\.\d+$/);   // 1.1.1 : version de test (le dernier chiffre n'est pas 0), construite sur la 1.1.0 ; 1.2.0 et 1.3.0 : versions publiques suivantes
+  assert.match(pkg.version, /^1\.[1234]\.\d+$/);   // 1.1.1 : version de test (le dernier chiffre n'est pas 0), construite sur la 1.1.0 ; 1.2.0, 1.3.0 et 1.4.0 : versions publiques suivantes
   const nouveautes = require('../src/core/nouveautes');
   assert.ok(nouveautes.NOTES.length <= 2, 'le pop-up ne garde que la version en cours et la 1.0 : le reste est dans l\'historique');
   assert.equal(nouveautes.NOTES[0].version, pkg.version);

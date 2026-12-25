@@ -1,0 +1,13 @@
+{
+  "name": "omni-gaming-fabrication",
+  "private": true,
+  "description": "Outils qui fabriquent Omni Gaming, en versions exactes (voir .github/workflows/release.yml). Ce dossier ne sert pas au programme.",
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

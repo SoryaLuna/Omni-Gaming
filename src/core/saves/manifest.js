@@ -169,20 +169,6 @@ function parseLines(lines) {
   return block(lines.length ? lines[0].indent : 0);
 }
 
-// Texte YAML (un bloc) → valeur JS. Sert aussi aux tests.
-function parseYaml(text) {
-  const lines = [];
-  for (const raw of String(text).split(/\r?\n/)) {
-    if (/^\s*(#|$)/.test(raw)) continue;
-    if (/^---\s*$/.test(raw)) continue;
-    const s = stripComment(raw);
-    if (!s.trim()) continue;
-    const indent = s.length - s.replace(/^ +/, '').length;
-    lines.push({ indent, text: s.slice(indent) });
-  }
-  return parseLines(lines);
-}
-
 // ---------- Réduction d'un jeu à l'essentiel ----------
 
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : (typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : 0));
@@ -327,4 +313,4 @@ function buildLookup(entries) {
   };
 }
 
-module.exports = { INDEX_VERSION, parseYaml, parseManifest, reduceEntry, osAllowed, nameKey, buildLookup, keyOf, stripComment };
+module.exports = { INDEX_VERSION, parseLines, parseManifest, reduceEntry, osAllowed, nameKey, buildLookup, keyOf, stripComment };

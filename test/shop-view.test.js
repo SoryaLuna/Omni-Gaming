@@ -341,7 +341,7 @@ test('0.27 : « Accueil » repart de la boutique ; page bloquée : vue reconstru
   assert.strictEqual(env.sv.snapshot().stuck, false);
 });
 
-test('0.27 : actualiser une page vide repart de l\'accueil ; une page en échec est rechargée sans le cache ; une coupure passagère est retentée une fois', async () => {
+test('0.27 : actualiser une page vide repart de l\'accueil ; une page en échec est rechargée sans le cache', async () => {
   const env = fakeEnv();
   env.sv.show('epic', '', { x: 0, y: 0, width: 10, height: 10 });
   const wc = env.views[0].webContents;
@@ -356,14 +356,10 @@ test('0.27 : actualiser une page vide repart de l\'accueil ; une page en échec 
   assert.ok(wc.calls.includes('hard'), 'en échec : rechargement sans cache');
   wc.emit('did-fail-load', {}, -3, 'ERR_ABORTED', wc.url, true);   // annulation normale : ignorée
   wc.emit('did-start-navigation', {}, wc.url, false, true);
-  assert.strictEqual(env.sv.snapshot().failed, '', 'une nouvelle navigation efface l\'échec');
-  const calls = wc.calls.length;
-  wc.emit('did-fail-load', {}, -101, 'ERR_CONNECTION_RESET', wc.url, true);
-  wc.emit('did-fail-load', {}, -101, 'ERR_CONNECTION_RESET', wc.url, true);
-  await new Promise(r => setTimeout(r, 1700));
-  assert.strictEqual(wc.calls.filter(c => c === 'reload').length, 1, 'une seule nouvelle tentative automatique');
+  assert.strictEqual(env.sv.snapshot().failed, 'name not resolved', '1.3.12 : le message reste pendant le nouvel essai');
+  wc.emit('did-navigate');
+  assert.strictEqual(env.sv.snapshot().failed, '', 'une vraie page ouverte efface l\'échec');
 });
-
 
 // ---------- 0.29 : la connexion (cookies + stockage de la page, où Discord la garde) est écrite sur le disque ----------
 

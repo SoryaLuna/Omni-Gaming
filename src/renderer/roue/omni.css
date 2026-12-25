@@ -164,3 +164,8 @@ dialog#omni-kb::backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: none
 html.omni-console aside.panel .lrow:focus-within { background: var(--panel2); border-color: var(--accent); }
 html.omni-console aside.panel .lrow input.wt:focus { outline: 3px solid var(--accent); outline-offset: 2px; padding-right: 0.25rem; }
 html.omni-console aside.panel .lrow .wtw { gap: 0.45rem; }
+
+/* 1.3.13 (retour d'essai « petit freez ») : « Ma bibliothèque » compte des centaines de lignes. Celles qui sont hors de l'écran ne sont plus
+   mises en page ni peintes. La ligne choisie (clavier, manette) ou visée par un glisser reste entière, pour que son contour ne soit pas coupé. */
+.lrow[data-i] { min-height: 2.35rem; box-sizing: border-box; }
+.lrow[data-i]:not(:focus-within):not(.over) { content-visibility: auto; contain-intrinsic-size: auto 2.35rem; }

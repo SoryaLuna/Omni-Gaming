@@ -10,7 +10,6 @@ const path = require('path').posix;
 // « 47 » d'abord (petit téléchargement). « 43 » vient du paquet DirectX de 2010 (environ 100 Mo), que winetricks garde pour les jeux suivants.
 const VERBS = ['d3dcompiler_47', 'd3dcompiler_43'];
 const dllsOf = verb => ['drive_c/windows/system32/' + verb + '.dll', 'drive_c/windows/syswow64/' + verb + '.dll'];
-const DLLS = [].concat(...VERBS.map(dllsOf));
 const BUILTIN = /Wine (?:builtin|placeholder) DLL/;   // signature des fichiers de Wine et de Proton, au début du fichier
 const NOTE = 'omni-preparation.json';
 const MAX_FAILS = 3;
@@ -64,4 +63,4 @@ async function prepare(o) {
   return { done: true, ok, code: r ? r.code : -1 };
 }
 
-module.exports = { prepare, needsPrep, missing, overrides, VERBS, DLLS, NOTE, MAX_FAILS };
+module.exports = { prepare, needsPrep, missing, overrides, VERBS, NOTE, MAX_FAILS };

@@ -58,7 +58,7 @@ const methods = {
     const label = proton.KINDS[kind].label;
     if (this.protonJob) return { ok: false, busy: true, message: 'Un Proton est déjà en cours de téléchargement.' };
     this.protonMessage = '';
-    const job = this.protonJob = { kind, phase: 'start', done: 0, total: 0, canceled: false, at: 0 };
+    const job = this.protonJob = { kind, phase: 'start', done: 0, total: 0, canceled: false, at: 0, stop: new AbortController() };
     job.promise = this._runProtonDownload(job);
     return { ok: true, message: label + ' : téléchargement lancé. Tu peux continuer à utiliser Omni.' };
   },
@@ -72,7 +72,7 @@ const methods = {
       const tar = this.protonDeps.findTar ? await this.protonDeps.findTar() : 'tar';
       const r = await proton.install(job.kind, Object.assign({}, this.protonDeps, {
         list, tar,
-        canceled: () => job.canceled,
+        canceled: () => job.canceled, signal: job.stop.signal,
         onProgress: p => {
           const changed = p.phase !== job.phase;
           job.phase = p.phase; job.done = p.done; job.total = p.total;
@@ -93,8 +93,17 @@ const methods = {
     try { await this._applyPendingProton(); } catch (e) { this.log('Proton : choix non écrit dans Steam (' + (e && e.message ? e.message : e) + ').'); }
   },
 
+  // 1.3.12 (audit B6) : au démarrage, efface les restes d'un téléchargement de Proton interrompu.
+  async protonSweep() {
+    if (!this.protonDeps) return 0;
+    let n = 0;
+    try { n = await proton.sweep(this.protonDeps); } catch (e) { this.log('Proton : restes de téléchargement non vérifiés (' + (e && e.message ? e.message : e) + ').'); }
+    if (n) this.log('Proton : ' + n + (n > 1 ? ' téléchargements interrompus effacés.' : ' téléchargement interrompu effacé.'));
+    return n;
+  },
+
   protonCancel() {
-    if (this.protonJob) this.protonJob.canceled = true;
+    if (this.protonJob) { this.protonJob.canceled = true; this.protonJob.stop.abort(); }   // 1.3.12 : l'arrêt est immédiat (avant : au prochain morceau reçu)
     return { ok: true };
   },
 

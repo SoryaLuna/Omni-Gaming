@@ -2,6 +2,284 @@
 
 Ce fichier garde le détail de chaque version (le texte court affiché sur la page GitHub d'une version est dans `notes-de-version.md`).
 
+## Omni Gaming 1.4.0 (détail complet)
+
+Version publique. Elle réunit les versions d'essai 1.3.1 à 1.3.14 (détaillées ci-dessous), deux demandes et un dernier audit, limité à ce qui a changé depuis l'audit complet de la 1.3.12, à la mise à jour depuis la 1.3.0 et à la publication sur GitHub.
+
+- **Plateformes masquées** (demandé : « il n'y à pas d'option pour afficher les page multimédia masquer ») : « Afficher les masquées », en haut de la page « Multimédia », au bureau et en mode console. Elles s'affichent sous les autres, plus discrètes, avec « Réafficher » et « Tout réafficher ». « Masquer » dit maintenant où les retrouver. Leurs logos ne sont demandés aux sites que si on les affiche. En mode console, les boutons des « Réglages » d'une plateforme prennent toute la largeur : la manette passait de « Favori » à « Fermer » sans pouvoir les atteindre.
+- **Coupure de YouTube** (retour : la vidéo s'arrête avec AdGuard ou uBlock Origin, sous Firefox comme sous Chrome, quand la manette est activée ; vue depuis la 1.3.5) : YouTube vérifie qu'aucun programme ne commande la page et n'envoie sinon que la première minute environ. Mesuré ici : reliés à Omni pour la manette, Chrome et Firefox le disent au site (`navigator.webdriver` à vrai) ; dans une fenêtre ordinaire, non. Omni ne le cache pas au site. Choix de l'auteur : « fenêtre ordinaire ». YouTube et ses variantes s'ouvrent donc sans pilotage, avec Firefox s'il est installé (l'antipub y reste). « Utiliser la manette », dans les « Réglages » du site, permet de réessayer.
+- **« Se connecter »** (audit) : pour un site ajouté ouvert sans la manette, la page passait par Firefox et la connexion par le navigateur général, donc elle ne servait à rien. C'est maintenant le même navigateur.
+- **Page sans la manette encore ouverte** (audit) : elle bloquait les autres plateformes. La suivante prend sa place ; sa propre vignette la remet devant, sous Linux aussi. Une fenêtre de connexion n'est jamais fermée par Omni.
+- **AdGuard dans Firefox sans la manette** (audit) : ses réglages n'étaient jamais allumés et sa page d'accueil pouvait s'ouvrir sur le site. La première fois, Firefox s'ouvre un court instant relié à Omni, le temps de les poser, puis la page s'ouvre sans aucun lien.
+- **Messages et vignettes** (audit) : un seul message après l'ouverture (le second effaçait le premier) ; la vignette et les Options montrent le navigateur qui ouvrira vraiment ; les conditions d'utilisation de Firefox sont annoncées dès qu'un site passe par lui.
+- **Réglage oublié** (audit) : un favori ou un masquage fait pendant l'ouverture d'une page (quelques secondes) était perdu.
+- **Cas rares** (audit) : page rechargée pendant qu'Omni garde la manette, qui recommençait à l'écouter ; deux fenêtres ouvertes si une autre plateforme était demandée pendant la bascule Cloudflare ; ligne du journal comptée à tort comme un avertissement ; bureau KDE qui choisit lui-même l'écran d'une fenêtre ordinaire (Omni le dit).
+- **Textes** (audit) : Bazzite était dit « pas encore essayé » sur la page GitHub ; à la première ouverture de Firefox, il faut cliquer sur « Continuer », pas faire Ctrl + W. En anglais, « Il y a 3 mois » restait en français sur la fiche d'un jeu.
+
+### Contrôles faits
+
+- Envoi sur GitHub simulé : aucun fichier oublié ni ignoré, tests lancés dans une copie neuve, avec un compte ordinaire.
+- Mise à jour : la vraie 1.3.0 publiée a créé une bibliothèque, des favoris, des notes, des suivis, une catégorie, une roue et des réglages ; ouverts par la nouvelle version, tout est identique, sans écran de bienvenue ; la 1.3.0 relit encore ces données.
+- Electron 45.8.2 et les outils de fabrication sont les derniers publiés. Les avis de sécurité connus de npm concernent les outils de fabrication, et une fonction que la mise à jour automatique n'utilise pas.
+- Aucun jeton, mot de passe, adresse ni nom personnel dans les fichiers publiés.
+
+### Ce qui n'a pas pu être vérifié
+
+- YouTube lui-même : injoignable depuis l'atelier. La cause est déduite de la mesure ci-dessus et de projets libres qui décrivent la même coupure.
+- Windows pour les changements de cette version, et la vraie page d'accueil d'AdGuard (essayé avec le vrai Firefox, la vraie extension et une fausse page d'accueil).
+- CachyOS depuis la 1.3.2, Bazzite depuis la 1.3.8, deux vrais écrans sous Linux.
+- La nouvelle fabrication sur GitHub (outils figés, 1.3.12) n'y a encore jamais tourné : si elle échoue, rien n'est publié et l'ancienne version reste en place.
+
+## Omni Gaming 1.3.14 (détail complet)
+
+Version de test, non publiée sur GitHub. Elle traite le seul problème de la liste d'essais 1.3.13 : des publicités s'ouvraient dans la fenêtre ordinaire d'un site à vérification Cloudflare (essai 7).
+
+- **Cause** : ces fenêtres ne sont pas pilotées (c'est ce qui évite la boucle de Cloudflare), donc Omni n'y fermait plus les fenêtres surgissantes comme avec la manette.
+- **Choix** (demandé : « Firefox pour ces sites ») : un site ajouté à la main et ouvert sans la manette (retenu pour Cloudflare, ou « Utiliser la manette » désactivé) s'ouvre avec Firefox, avec les réglages `dom.popup_maximum` à 0 et `dom.popup_allowed_events` vide : « window.open », lien vers un nouvel onglet et clic fabriqué sont refusés. L'antipub choisi y est aussi ajouté.
+- **Retour en arrière** : Firefox recopie ces réglages dans son profil ; ils en sont retirés avant une connexion ou une page avec la manette.
+- **Limites** : Chrome, Edge et les autres n'ont aucun réglage équivalent (vérifié : pas d'option `block-new-web-contents` dans Chrome 153 ; une extension chargée par le lien de pilotage ne reste pas dans le profil). Sans Firefox, la page s'ouvre comme avant, avec un message. Les plateformes connues gardent le navigateur choisi et leurs fenêtres (connexions « avec Google » et semblables).
+
+### Ce qui n'a pas pu être vérifié
+
+Windows, un vrai site à publicités et une vraie vérification Cloudflare. Blocage et retour des réglages essayés avec Firefox 162 sous Linux sur une page qui imite trois sortes de publicités.
+
+## Omni Gaming 1.3.13 (détail complet)
+
+Version de test, non publiée sur GitHub. Elle corrige les deux problèmes de la liste d'essais 1.3.12 (Windows) et ajoute la demande faite au même moment sur Cloudflare.
+
+- **Petit freez de la roue et du booster** (essai 8) : la recherche de doublons de la roue d'origine comparait toutes les paires de noms et se relançait après chaque mise à jour, donc pendant la rotation et à l'ouverture d'un booster. Avec « Ma bibliothèque », elle dépassait un dixième de seconde. Elle attend maintenant que la roue soit au repos, ne se refait que si les choix ont changé et ne compare plus toutes les paires (résultat identique, vérifié sur 40 jeux de roues tirés au hasard). Les lignes de la liste hors de l'écran ne sont plus mises en page. Mesuré avec 500 jeux : plus de tâche longue au lancement ni au repesage.
+- **Manette sans effet après « Select » maintenu, page sur un autre écran** (essai 4) : la page reste visible et le système peut lui laisser le clavier. Omni garde désormais la manette lui-même : sa page se croit au premier plan, la page du site ne l'écoute plus, et le cadre de sélection reste visible en mode console. En mode bureau, qui ne se parcourt pas à la manette, un bandeau propose « A » (revenir à la page) et « B » (la fermer). La manette est rendue au retour à la page, à sa fermeture, quand un jeu démarre, au premier clic dans la page, quand Omni perd la main, ou au bout de 3 minutes si le système ne la lui a jamais donnée. Le journal note désormais si la page est bien revenue devant (Windows).
+- **Cloudflare** (demandé : « trouver une meilleure solution ») : la vérification fait noter le site dans les réglages ; il s'ouvre ensuite directement dans une fenêtre ordinaire en plein écran, sans pilotage, et donc sans boucle. La première fois, la fenêtre ordinaire est aussi en plein écran : plus besoin de la fermer pour rouvrir. Une vérification qui revient à la page suivante fait changer de fenêtre tout de suite (sans attendre 6 secondes). Omni ne maquille toujours pas le navigateur piloté.
+
+### Ce qui n'a pas pu être vérifié
+
+Windows (premier plan, assistant PowerShell, manette PS5), deux vrais écrans, une vraie manette et une vraie vérification Cloudflare. Essais faits sous Linux avec la page d'essai de la manette et une manette simulée.
+
+## Omni Gaming 1.3.12 (détail complet)
+
+Version de test, non publiée sur GitHub. Elle corrige tous les points de l'audit complet du 25 décembre 2026 (« Oui corrige tout »), et ajoute une demande faite pendant ces corrections : l'écran des pages Multimédia.
+
+- **Écran des pages « Multimédia »** (demandé : « pouvoir choisir sur quel écran affiché le multimédia lors du lancement quand plusieurs écran sont détecté, choix à faire au lancement ») : au lancement, une petite fenêtre montre les écrans branchés, avec leur nom, leur résolution, « Principal » et « Omni est ici ». Le dernier choix est déjà sélectionné. Avec un seul écran, ou si la page est déjà ouverte, aucune question. La fenêtre de connexion s'ouvre près d'Omni. Windows et X11 : le navigateur s'ouvre aux coordonnées de l'écran, puis Omni vérifie et corrige. KDE : KWin déplace la fenêtre, reconnue à un titre provisoire. GNOME et les autres sous Wayland : le navigateur est ouvert en mode X11, où la place demandée est respectée. Firefox sous Linux : option `--kiosk-monitor`. Si le bureau refuse, la page s'ouvre quand même et Omni dit comment la déplacer.
+- **Select maintenu, page sur un autre écran** : la page n'est plus réduite, elle continue de jouer. Sous Windows, « Revenir à la page » lui rend la main par le même assistant que pour Omni.
+
+Audit, sécurité :
+- **S1, fabrication sur GitHub** : les outils viennent d'une liste figée (`build/fabrication`), versions exactes vérifiées par leur empreinte ; leurs scripts d'installation ne sont pas exécutés ; la clé de publication n'existe que dans les étapes qui publient.
+- **S2, interrupteurs d'Electron** : fermés dans les fichiers livrés (exécuter un autre fichier avec le programme, ajouter du code au démarrage, prendre la main dessus, charger un dossier à côté).
+- **S3, journal** : les dernières lignes de Legendary, gogdl et Nile passent par le filtre des codes et des jetons.
+
+Audit, défauts :
+- **B1, sans Internet** : Social et Boutiques réessaient après 1,5 s, 5 s, 15 s, 30 s puis 60 s, et dès le retour de la connexion ; une seule ligne au journal par panne ; « Réessayer » garde le choix de la manette.
+- **B2, Discord** : plus de fermeture 8 secondes après une erreur de certificat ou de proxy ; le bon message s'affiche.
+- **B3, imports** : un titre fait seulement de symboles est ignoré, le reste est importé.
+- **B4, antivirus et réseaux d'entreprise** : les certificats de l'ordinateur sont ajoutés à ceux de Node, et donnés aux outils des magasins seulement s'ils en refusent un. Rien n'est désactivé.
+- **B5, bibliothèque abîmée** : le jeu illisible est retiré (copie de l'original gardée), avec un message ; un fichier de la mauvaise forme est remplacé par sa copie de secours.
+- **B6, Proton** : un téléchargement interrompu ne laisse plus de dossier caché.
+- **B7, erreurs du système** : disque plein, dossier protégé, fichier occupé ou introuvable dits simplement, sans chemin ni nom d'utilisateur ; un dossier de données supprimé pendant qu'Omni tourne est refait.
+- **B8, anglais** : favoris, colonnes de la vue Détail, rapport de recherche des jeux, fréquence de l'écran.
+- **B9, thème clair** : orange et vert plus foncés (4,5 au moins), compteurs de la barre plus nets, nom du bouton « Console » pour les lecteurs d'écran.
+- **B10, cas rares** : antipub téléchargé avec une connexion lente, « Annuler » immédiat pour Proton, magasin silencieux abandonné après 45 secondes, sortie de jeu énorme lue par la fin, choix de roue nommé « constructor ».
+- **P1** : le classeur de cartes ne laisse plus de minuteur.
+
+Audit, nettoyage :
+- **N1, N2** : fonctions, variables et styles inutilisés retirés ; 245 traductions sans texte français retirées. Deux styles du rapport (`.n2`, `.n3`) servaient en fait : gardés.
+- **N3** : `journal.txt` garde les derniers jours au-delà d'1 Mo.
+- **N4** : `docs/vos-donnees.md` décrit Multimédia et la collection de cartes.
+- **N5** : le robot de l'audit est gardé (`scripts/visite.js`) ; il passe avant chaque version.
+
+### Ce qui n'a pas pu être vérifié
+- Le choix de l'écran sous Windows (Chrome, Edge, Firefox) et avec de vrais écrans : essayé avec deux écrans virtuels, vrais gestionnaires de fenêtres de GNOME (46) et de KDE (5.27), vrais Chrome et Firefox. Plasma 6 : d'après sa documentation. Firefox sous KDE : essayé en mode X11 seulement.
+- La publication sur GitHub elle-même : la même suite d'étapes a été jouée ici, y compris la fabrication Windows.
+- Un vrai antivirus qui inspecte le https : essayé avec un certificat ajouté à l'ordinateur.
+- Le vrai matériel et les vraies plateformes.
+
+## Omni Gaming 1.3.11 (détail complet)
+
+Version de test, non publiée sur GitHub.
+
+- **Réglages d'AdGuard** (demandé le 25 décembre, avec une capture de sa page d'accueil : une note, « ou alors si possible les faire activer par défaut ») : AdGuard arrive avec les pisteurs, les réseaux sociaux et les sites malicieux éteints. La première fois qu'une page s'ouvre dans un navigateur, Omni allume ces réglages, avec « publicités de recherche » (déjà allumé d'origine), vérifie, puis ouvre la plateforme. Un mot d'attente s'affiche pendant ce temps, 15 secondes au plus. Une seule fois par navigateur : un réglage éteint ensuite par la personne le reste. Après deux échecs, nouvel essai une semaine plus tard. Les statistiques et « Débloquer les fonctionnalités avancées » ne sont pas touchés.
+- **Chrome, Edge et autres** : l'ordre part d'une page de l'extension que le navigateur garde cachée, avec les messages de ses propres cases. La version d'AdGuard pour ces navigateurs n'a pas « sites malicieux » : le navigateur a sa propre protection.
+- **Firefox** : il refuse à un pilote l'accès aux pages des extensions, une protection voulue. Omni coche donc les cases sur la page d'accueil d'AdGuard elle-même, dans un onglet en arrière-plan refermé ensuite, et les relit sur une page neuve. AdGuard n'est plus ajouté pendant une fenêtre de connexion, où sa page d'accueil s'ouvrait par-dessus.
+- **Petite note** : en bas de la page « Multimédia » et dans Options > Multimédia : réglages allumés, ou cases à cocher si la page d'accueil d'AdGuard s'affiche.
+- **Bouton B** (trouvé pendant ces essais) : sous Chrome, Edge et autres, B sur la toute première page d'une plateforme revenait à la page d'attente d'Omni, un écran vide. Il ne fait plus rien à cet endroit. Firefox n'avait pas ce défaut.
+- **Journal** : « réglages d'AdGuard activés », ou la raison de l'échec.
+
+### Ce qui n'a pas pu être vérifié
+- La vraie page d'accueil d'AdGuard (Firefox) : son site n'est pas joignable depuis l'atelier. Essayé avec la vraie extension et une fausse page portant les mêmes cases ; un pisteur et un bouton social étaient bien bloqués ensuite, et ne l'étaient pas sans ces réglages.
+- Edge, Brave, Vivaldi et Opera : même méthode que Chrome, non essayés.
+- Le vrai matériel et les vraies plateformes.
+
+## Omni Gaming 1.3.10 (détail complet)
+
+Version de test, non publiée sur GitHub.
+
+- **Rangées qui avancent** (retour du 25 décembre, Windows et Linux : « on bute sur les bords ») : cause, la correction 1.3.9 qui ne propose plus les vignettes cachées ; la sélection s'arrêtait au bord, ou restait sur la flèche du site. Maintenant, au bout d'une rangée de vignettes, un appui de plus actionne la flèche du site (au besoin en passant d'abord la souris au bout de la rangée), attend la fin du glissement, puis choisit la première vignette apparue. Sans aucune flèche, Omni fait glisser la rangée masquée. Au vrai bout, la sélection reste sur la ligne. Les boutons « Précédent / Suivant » d'un formulaire ne sont jamais actionnés tout seuls (il faut au moins trois vignettes sur la ligne).
+- **Journal** : « Sélection droite (page) » quand une rangée a tourné.
+
+### Ce qui n'a pas pu être vérifié
+- Les vraies plateformes (Netflix, Prime Video, Disney+…) : essayé sur trois fausses rangées (flèches fixes, flèches au survol, sans flèche).
+- Le vrai matériel, et Firefox.
+
+## Omni Gaming 1.3.9 (détail complet)
+
+Version de test, non publiée sur GitHub.
+
+- **Flèches et joystick** (fiche 1.3.8 : « Ça saute toujours », aussi avec Steam quitté) : le défaut a été rejoué avec une page à rangées chargées au fil du défilement, bandeau collé en haut et carrousels à débordement caché. Avant : un appui rapide vers le bas sautait au pied de page (environ 540 px) et la droite faisait glisser des rangées cachées. Après : environ 230 px au plus, les rangées cachées ne bougent plus, et la sélection suit la rangée quand elle arrive. Reste : tout en bas, avant que d'autres rangées arrivent, un lien du pied de page peut encore être choisi.
+- **Journal** : « Sélection bas (near) : a → b [page y, taille] », 150 lignes au plus par page ouverte : noms d'éléments et positions seulement, pour comprendre un saut qui resterait.
+- **Pavé tactile PS5** (retour « le curseur saute ») : l'envoi ne passe plus par une minuterie (ralentie quand Omni est caché), les déplacements s'additionnent au lieu d'être perdus, et Omni n'est plus ralenti en arrière-plan tant qu'une page est ouverte.
+- **Fenêtres publicitaires** (demandé : la page « merci » d'Opera et la page « bloqué » de l'antipub) : sur les sites ajoutés à la main seulement, une nouvelle fenêtre vers un autre site est fermée, sauf les pages de connexion et de paiement connues.
+- **Fenêtre ordinaire à la manette** (Windows, demandé) : un assistant PowerShell (`omni-souris.ps1`) déplace la vraie souris et tape quelques touches, seulement quand la fenêtre devant est celle du navigateur ouvert par Omni. Il ne lit rien à l'écran et s'arrête avec la fenêtre. La vérification reste validée par la personne. Le journal note « souris prête » puis « souris active ». Linux : pas de souris (Wayland ne le permet pas simplement).
+
+### Ce qui n'a pas pu être vérifié
+- La souris sous Windows : PowerShell n'est pas disponible ici, le script n'a jamais été exécuté.
+- Le pavé tactile et la manette sur du vrai matériel, les vraies plateformes (Netflix), la vraie vérification Cloudflare.
+
+## Omni Gaming 1.3.8 (détail complet)
+
+Version de test, non publiée sur GitHub.
+
+- **Écran « Ranger »** (retour d'essai Windows ; choix « Écran Ranger ») : ▲ et ▼ pour l'ordre, « Sur l'accueil » pour chaque plateforme ; « Tout voir » reste. Au bureau, les tuiles se glissent et se déposent. Une fois rangé, l'ordre remplace « favoris d'abord » (un nouveau favori passe quand même en tête) et l'accueil ne met plus la dernière ouverte devant.
+- **Flèches et joystick** (retour d'essai) : le défaut a été rejoué avec une page à bandeau fixe et des rangées qui se reconstruisent. Des appuis rapides tombaient pendant le défilement : la sélection repartait dans le bandeau (la loupe). Omni termine maintenant le défilement avant de chercher, ignore le bandeau tant qu'il reste du contenu, reste dans la même zone qui défile, et retrouve sa place quand le site reconstruit une rangée.
+- **Cloudflare en boucle** (demandé) : une page pilotée dit qu'elle est « commandée par un programme », ce qui est la cause probable (non prouvée, la vraie vérification n'a pas pu être jointe d'ici). Omni ne maquille pas le navigateur. Quand la vérification reste affichée 6 secondes, il lâche le navigateur et rouvre la page dans une fenêtre ordinaire, comme pour la connexion.
+- **Windows : Omni derrière** (retour d'essai) : Windows refuse qu'un programme passe devant tout seul. Un assistant PowerShell (`omni-devant.ps1`, dans le dossier de l'application) simule un appui sur Alt puis met la fenêtre d'Omni devant ; il note « oui » ou « non » au journal.
+- **Pavé tactile PS5** (retour d'essai Windows) : le doigt passe la page en mode souris et déplace le curseur ; l'appui clique ; la croix revient aux boutons. Sous Linux, le système le fait déjà.
+- **YouTube vers 45 secondes** : cause non trouvée. Le journal note maintenant une vidéo qui n'avance plus (position et état, sans titre ni adresse).
+
+### Ce qui n'a pas pu être vérifié
+
+- Rien n'a été essayé sur un vrai PC Windows ou Linux.
+- Le script Windows : syntaxe et déclaration vérifiées avec PowerShell 7 sous Linux ; la mise au premier plan elle-même ne peut pas être essayée d'ici.
+- Flèches, pavé tactile et vérification : vrais Chrome et Firefox, fausses pages et manette simulée. Pas sur Netflix ni sur la vraie vérification Cloudflare.
+
+## Omni Gaming 1.3.7 (détail complet)
+
+Version de test, non publiée sur GitHub.
+
+- **Antipub dans les pages Multimédia** (demandé : « adguard », puis « ajouter automatiquement ») : AdGuard par défaut, uBlock Origin ou « Aucun » au choix (bas de la page « Multimédia », ou Options > Multimédia). Omni télécharge l'extension officielle, sans témoin ni identifiant : depuis la page des versions de ses auteurs sur GitHub (Chrome, Edge, Brave… ; l'empreinte donnée par GitHub est vérifiée), ou depuis le site des modules de Mozilla (Firefox vérifie la signature). Nouvelle version cherchée une fois par semaine. Sous Chrome et les autres, elle est chargée par le tube privé d'Omni à chaque ouverture, rien n'est écrit dans le navigateur habituel ; la page « merci » d'AdGuard est refermée aussitôt. Sous Firefox, elle est posée dans le profil qu'Omni crée. AdGuard contacte ensuite ses propres serveurs pour ses listes de filtres. AdGuard et uBlock Origin sont des projets libres indépendants (GPL-3.0), non modifiés et non inclus dans Omni.
+- **Manette PS5 dans les pages** (retour d'essai Windows) : deux causes trouvées. Le micro-casque INZONE H9 II se déclarait comme une manette et n'était ignoré que dans Omni : la page l'ignore aussi. En sans-fil sous Windows, une fois qu'Omni a lu le pavé tactile, le navigateur ne peut plus lire la manette : Omni lui transmet les boutons et les sticks.
+- **Select maintenu** (demandé) : la fenêtre est réduite, Omni repasse devant, la lecture continue. La tuile de la plateforme ou « Revenir à la page » (mini lecteur) y ramènent, sans recharger. Select + Start ferme toujours la page.
+- **Échap maintenu au clavier** (retour d'essai Bazzite) : 1,5 seconde ferme la page. Un appui court reste au site.
+- **Les trois Linux pareils** (demandé) : essayé sur les gestionnaires de fenêtres de GNOME et de KDE, « Revenir à la page » ne faisait rien, car sous Wayland une fenêtre réduite ne peut pas se rouvrir toute seule. Sous Linux, la page n'est donc plus réduite : « Select » maintenu cache puis remontre la fenêtre d'Omni, qui passe devant (sous KDE, Omni le demande aussi à KWin), et « Revenir à la page » réduit Omni. Windows ne change pas. En mode bureau, le système peut replacer la fenêtre d'Omni à un autre endroit.
+- **Firefox piloté** (trouvé pendant ces essais, présent depuis la 1.3.5) : dès qu'un programme le pilote, Firefox applique ses réglages d'essais automatiques. Il se croyait toujours au premier plan (la page réagissait à la manette même avec Omni devant), et le blocage des fenêtres surgissantes, la protection contre les sites malveillants et la mise à jour des modules étaient coupés dans le profil d'Omni. Omni refuse maintenant ces réglages. Conséquence : Firefox peut afficher une fois ses conditions d'utilisation, à accepter à la souris.
+- **Flèches** : la page ne défile que si le bouton choisi sort de la bande du milieu, pour éviter les sauts.
+- **Limites** : sous Chrome et Edge, antipub et Échap seulement dans les pages où « Manette » est activée (pas dans la fenêtre de connexion). Certains services interdisent les bloqueurs dans leurs conditions.
+
+### Ce qui n'a pas pu être vérifié
+
+- Rien n'a été essayé sur un vrai PC Windows ou Linux.
+- Linux : essayé avec une vraie fenêtre Electron, Chrome et Firefox, sur les gestionnaires de fenêtres de GNOME 46 et de KDE Plasma 5.27 (sans écran) et en X11. Bazzite et CachyOS utilisent Plasma 6 : non essayé.
+- Essayé avec un vrai Chrome et un vrai Firefox 162 sur de fausses pages, avec une manette simulée : antipubs, Select maintenu, retour à la page, Échap tenu avec une fausse frappe clavier du système. Pas sur les vraies plateformes.
+- AdGuard sous Firefox : le site de Mozilla est injoignable d'ici, son fichier n'a pas pu être téléchargé ni essayé. uBlock Origin sous Firefox a été essayé avec le fichier signé publié par ses auteurs.
+- La manette PS5 sans fil : la transmission est essayée avec une manette simulée, pas la lecture de la vraie sous Windows.
+- Windows : sous Firefox, la réduction de la page a mis environ 5 secondes sur l'écran virtuel d'ici ; non mesuré sur un vrai PC.
+
+## Omni Gaming 1.3.6 (détail complet)
+
+Version de test, non publiée sur GitHub.
+
+- **Mini lecteur global** (demandé) : un petit bandeau en bas à droite, caché tant que rien ne joue, qui apparaît quand une plateforme ouverte par Omni joue quelque chose, en bureau comme en console. Titre, artiste, lecture ou pause, suivant et précédent (seulement si le site les déclare au système), « Fermer la page ». Il reste en pause, et disparaît quand la page se ferme, revient sur la connexion, ou n'a plus rien à jouer pendant quelques secondes.
+- **Choix retenus** (questions posées) : visible dans Omni seulement, pas par-dessus les jeux ; uniquement les plateformes de la page Multimédia, pas les fichiers de l'ordinateur ; le but est de commander la lecture quand on revient sur Omni (Alt+Tab).
+- **Comment** : Omni place une petite sonde dans les pages qu'il pilote déjà pour la manette. Elle dit ce qui joue et obéit à lecture, pause, suivant, précédent. Elle ne lit ni le texte de la page, ni les champs, ni les témoins ; la page n'a aucun moyen de parler à Omni, c'est Omni qui l'interroge toutes les 1,5 seconde. Les adresses électroniques sont effacées des titres. Rien n'est enregistré ni écrit dans le journal.
+- **Ouverture changée** : la fenêtre s'ouvre sur une page d'attente sombre, puis Omni charge la plateforme, pour que la sonde soit en place avant le site.
+- **Mode console** : « bas » mène au mini lecteur quand il n'y a plus rien en dessous, « haut » revient où l'on était ; la barre d'aide se décale.
+- **Limites** : pas de mini lecteur pour les plateformes dont « Manette » est désactivée, ni dans la fenêtre de connexion (après la connexion, fermer la fenêtre et rouvrir la plateforme). « Select + Start » ferme toujours la page.
+
+- **Manette dans les pages** (retour d'essai Windows de la 1.3.5) : « bas » pouvait faire remonter la page, quand le bouton choisi était sorti de l'écran après un défilement, ou quand un grand bloc commençant plus haut était visé. Omni repart maintenant de ce qu'on voit. Le joystick droit fait défiler la page lui-même, à chaque image, au lieu d'envoyer des coups de molette 20 fois par seconde (saccadé). Les deux défauts ont été rejoués avec une manette simulée, avant et après.
+- **Essai de la manette** : le nom, la disposition reconnue ou non, et le nombre de boutons et d'axes de la manette vue sont affichés, pour comprendre le souci de la manette PS5 sans fil.
+- **Encore ouverts** : manette PS5 sans fil non vue dans les pages (non reproductible sans la manette) ; vidéos YouTube qui s'arrêtent vers 45 secondes. Constat fait ici : une page pilotée par Omni voit un navigateur « commandé à distance » ; il n'est pas prouvé que ce soit la cause.
+
+### Ce qui n'a pas pu être vérifié
+
+- Rien n'a été essayé sur un vrai PC Windows ou Linux.
+- Le mini lecteur a été essayé avec un vrai Chrome et un vrai Firefox 162 sur de fausses pages de musique, pas sur Spotify, Netflix ou les autres vraies plateformes, qu'on ne peut pas joindre d'ici. Leur façon de déclarer titres et boutons n'a donc pas été vue.
+- La manette est simulée.
+
+## Omni Gaming 1.3.5 (détail complet)
+
+Version de test, non publiée sur GitHub. Elle réunit les trois étapes de la feuille de route Multimédia (1.3.5, 1.3.6 et 1.3.7).
+
+- **Page « Multimédia »** (bureau, entre « Bibliothèque » et « Collections ») et rangée sous la liste des jeux en mode console, avec les mêmes vignettes que les jeux (celle qui est choisie grandit, son nom est écrit en tête de rangée). Netflix, Prime Video, HBO Max, Disney+, Spotify et jusqu'à 24 sites ajoutés (https, ou http pour un serveur de la maison). Favoris, reprise de la dernière plateforme, réglage du navigateur général et par plateforme.
+- **Logos** : Omni prend l'icône que le site publie (manifeste d'application, icône « apple-touch », sinon l'icône de raccourci), sans témoin ni identifiant, la garde 30 jours dans le dossier de l'application et n'en embarque aucune. Sans icône : le nom sur une couleur.
+- **Ouverture** : fenêtre d'application (Chrome, Edge, Brave, Vivaldi, Chromium) ou plein écran (Firefox), avec un profil de navigateur réservé à Omni.
+- **Manette** : Omni pilote la page par le protocole de commande du navigateur (tube privé pour la famille Chromium, sinon port local le temps de la fenêtre ; WebDriver BiDi par port local pour Firefox). Le script de pilotage tourne à part de la page ; il ne lit que la manette et la place des boutons. Un champ de compte à saisir ferme ce lien et rouvre une fenêtre ordinaire.
+- **Firefox** : le profil créé par Omni autorise la lecture du contenu protégé (module officiel de Firefox), coupe les écrans de bienvenue et l'envoi de statistiques.
+- **Confort** : mini lecteur (MPRIS sous Linux, touches multimédia sous Windows), menu de la console pendant un jeu, minuteur de sommeil.
+- **Flatpak : dossier de données** (retour d'essai sur Bazzite : reconnexion demandée). Le Flatpak basculait sur le dossier de l'AppImage dès que celui-ci existait, même vide de connexions. Il choisit maintenant une fois (celui de la connexion la plus récente si les deux existent), retient ce choix et ne change plus.
+- **Contrôle avant envoi** (demandé) : corrigés avant livraison : relancer « Tester la manette » alors que l'essai était ouvert donnait une page vide ; « Remettre Omni à zéro » et la désinstallation complète laissaient les connexions des plateformes ; en mode console sans aucun jeu, la manette ne remontait pas depuis la rangée « Multimédia » ; avec le Flatpak, la recherche des navigateurs demandait chaque emplacement un par un (plusieurs secondes) ; une case sans effet pour les sites ajoutés ; dossier repris de l'AppImage puis supprimé ; quelques mots restés en français en anglais (dont « Reprendre » dans les téléchargements) ; Windows : Firefox installé pour un seul compte, et fermeture de sa fenêtre ordinaire.
+- **Second contrôle, pour CachyOS et GLF-OS** (demandé) : Firefox y est installé d'origine. Le mini lecteur parle au système avec « busctl », et « gdbus » en secours (absent d'un NixOS sans GNOME ; accents illisibles quand la langue du système n'est pas en UTF-8). La page Multimédia prévient que Firefox peut afficher ses conditions d'utilisation à la première connexion : Omni ne les accepte pas à la place de la personne.
+- **Tests modifiés** : empreinte du mode console (changements demandés), huit entrées du menu de la console devenues neuf avec « Multimédia ».
+
+### Ce qui n'a pas pu être vérifié
+
+- Rien n'a été essayé sur un vrai PC Windows ou Linux : l'interface l'a été dans Electron sur un écran virtuel.
+- Manette : essayée avec une manette simulée dans un vrai Chrome et de vrais Firefox 136 et 162, pas avec une vraie manette.
+- CachyOS et GLF-OS : contrôle fait à partir de leurs fichiers publics, sans les systèmes eux-mêmes. L'AppImage sous NixOS n'a pas pu être essayée.
+- Les vraies plateformes (connexion, lecture, logos) n'ont pas pu être jointes.
+- Windows (Firefox compris, mini lecteur, installation d'un navigateur), navigateurs en Flatpak et Omni en Flatpak lançant un navigateur : écrits mais non essayés.
+- La correction du dossier Flatpak est vérifiée en rejouant les deux dossiers du retour d'essai, pas sur une vraie Bazzite.
+
+## Omni Gaming 1.3.4 (détail complet)
+
+Version de test, non publiée sur GitHub.
+
+- **Boosters de la collection** (« Pour toi » > « Collection de cartes ») : un booster de plus par heure, cumulés jusqu'à 8 en réserve ; 8 ouvertures au plus par jour (heure de l'ordinateur, remise à zéro à minuit) ; un booster disponible dès la première visite. La réserve continue de se remplir quand la limite du jour est atteinte. Le tirage (10 jeux différents si la bibliothèque en a assez, au moins une carte Holo, la plus rare en dernier) est fait par le programme au moment de la déchirure ; fermer un paquet encore fermé ne coûte rien. La réserve est gardée dans `collection-cartes.json` ; l'import d'une sauvegarde ne la remplace pas. Horloge reculée : jamais plus d'une heure d'attente.
+- **Booster de la Roue des choix** : même animation, mais plus rien ne rejoint la collection ; cartes Commune ou Peu commune, gagnante « Rare ». Les cartes déjà obtenues par la Roue en 1.3.3 restent dans la collection.
+- **Bazzite** (journal de l'auteur) : « /sysroot », monté en lecture seule, était proposé comme disque d'installation et la création de « Omni Games » échouait. « /sysroot » est maintenant ignoré, le lien « /home » → « /var/home » est suivi et le disque du système s'appelle « Système ».
+- **Taille des jeux Epic** : les demandes passent une par une et une installation passe devant (erreur « installed data lock » vue dans le même journal).
+- **Tests modifiés** : la règle « carte gagnante au moins Holo » de la Roue est remplacée par « Rare » ; le rangement des cartes est vérifié avec les boosters de la collection.
+
+### Ce qui n'a pas pu être vérifié
+
+- Rien n'a été essayé sur un vrai PC Windows ou Linux : boosters et collection l'ont été dans Electron sur un écran virtuel.
+- Bazzite : la réparation est vérifiée avec une liste de disques imitée d'après le journal, pas sur une vraie Bazzite.
+- Manette : essayée avec les mêmes commandes que la manette, pas avec une vraie manette.
+
+## Omni Gaming 1.3.3 (détail complet)
+
+Version de test, non publiée sur GitHub.
+
+- **Raretés du Booster** (dessins propres à Omni, aucune carte existante reprise) : Commune 59,9 %, Peu commune 25 %, Rare 10 %, Holo 3,5 %, Full art 1 %, Chromatique 0,5 %, Omni (full art chromatique, satellite autour du logo) 0,1 %. La carte gagnante est tirée au moins en Holo. Le jeu tiré ne dépend pas de la rareté.
+- **Collection** : les cartes des jeux de la bibliothèque sont gardées dans `Documents/Omni/Mes Données/collection-cartes.json` (une entrée par nom de jeu ; un jeu retiré de la bibliothèque garde ses cartes). Classeur de 9 pochettes par page ; une ou deux pages selon la place. La pochette montre la carte la plus rare et le nombre d'exemplaires ; en grand, seules les raretés déjà tirées sont proposées. Une pochette vide ne reçoit ni nom ni image. Export et import : les nombres les plus grands sont gardés, sans addition (importer deux fois ne double rien).
+- **Roue « Ma bibliothèque »** : créée dans la Roue des choix à partir de la bibliothèque (sans doublon ni logiciels), actualisée à chaque ouverture. Un jeu retiré à la main reste retiré (« Tout remettre ») ; une roue supprimée n'est pas recréée (entrée du menu des roues pour la remettre). Les retraits du mode Élimination ne sont pas définitifs.
+- **Bazzite** : reconnu par `/etc/os-release`. Steam et Lutris, livrés en paquets du système, ne sont pas installés une deuxième fois ; Heroic et Faugus Launcher viennent de Flathub.
+- **Guides** : étapes Easy Flatpak pour ouvrir le fichier `.flatpak` sur CachyOS (confirmées par l'auteur). Omni 1.3.2 confirmé sur CachyOS avec KDE Plasma et GNOME.
+- **Test modifié** : la liste des parties d'une sauvegarde contient maintenant « Collection de cartes ».
+- Reportés : multimédia, mode Game de Bazzite.
+
+### Ce qui n'a pas pu être vérifié
+
+- Rien n'a été essayé sur un vrai PC Windows ou Linux : booster, classeur et roue l'ont été dans Electron sur un écran virtuel.
+- Manette : essayée avec les flèches du clavier (même chemin dans le programme), pas avec une vraie manette.
+- Bazzite (KDE Plasma et GNOME) : jamais essayé ; les indications viennent des fichiers publics de Bazzite.
+
+## Omni Gaming 1.3.2 (détail complet)
+
+Version de test, non publiée sur GitHub.
+
+- **Plein écran** : Omni refusait la permission « plein écran » aux pages intégrées, avec toutes les autres : la demande restait sans réponse. Elle est maintenant accordée aux pages https (comme dans un navigateur, elle ne donne accès à rien). Electron met alors la fenêtre en plein écran mais laisse le cadre de la page à sa taille : Omni l'agrandit à toute la fenêtre et le remet à sa place à la sortie (Échap, B à la manette, changement de page, menu d'Omni). Vaut pour Discord, Element, le Chat Steam et les boutiques. Le curseur à la manette reste visible par-dessus.
+- **Menu « Réglages » en mode console** : le menu du mode bureau (1.2.14) sert aussi à la console. La croix le parcourt ligne par ligne, A valide, B le ferme.
+- **CachyOS** : « Installer » (Options > Launchers, écran de bienvenue) utilise `pkexec pacman -S --needed --noconfirm` avec un paquet par launcher (`steam`, `heroic-games-launcher`, `lutris`, `faugus-launcher`, les noms de la liste officielle `cachyos-gaming-applications`). Aucune mise à jour du système n'est lancée. Sans `pacman` ou `pkexec`, et sur les autres systèmes, rien ne change (Flatpak ou page officielle). Même méthode que l'outil « Premier Démarrage » Linux de l'auteur.
+- **Test modifié** : « 1.2.14 menu Réglages » disait « bureau seulement » ; il vérifie maintenant bureau et console. Verrou du mode console mis à jour (console.js).
+
+### Ce qui n'a pas pu être vérifié
+
+- Plein écran : essayé dans Electron avec une page d'essai sur un écran virtuel, jamais dans un vrai Discord, Element ou Steam, ni sous Windows, Wayland ou avec une manette réelle.
+- Menu à la manette : essayé avec les flèches du clavier (même chemin dans le programme), pas avec une manette.
+- CachyOS : aucune installation réelle ; la fenêtre de mot de passe du système n'a pas pu être essayée.
+
+## Omni Gaming 1.3.1 (détail complet)
+
+Version de test, non publiée sur GitHub.
+
+- **Liens des discussions** : un lien cliqué dans Discord se chargeait à la place de la page de Discord, dans la vue intégrée (même chose pour Element et le Chat Steam). Il part maintenant dans le navigateur par défaut. Seules les adresses http et https sans identifiant sont transmises ; une ouverture par seconde au plus ; l'adresse n'est jamais écrite dans le journal. Chat Steam : les pages de steamcommunity.com restent dans la vue, sauf la page d'avertissement de Steam avant un autre site. Boutiques : rien ne change. AppImage : le navigateur est lancé hors de la « bulle » (`systemd-run`), pour ne pas se fermer avec Omni.
+- **CachyOS** : reconnu par `/etc/os-release` ; la page Launchers indique le bouton « Install Gaming packages » de CachyOS Hello (listes officielles `cachyos-gaming-meta` et `cachyos-gaming-applications` : Steam, Heroic, Lutris, Faugus Launcher, umu, Proton-CachyOS). Guide Linux complété : Flatpak absent d'origine, extension AppIndicator sous GNOME.
+- **GLF-OS avec GNOME** : fonctionnement confirmé par l'auteur.
+- Reportés à plus tard : les collections de cartes (« Pour toi > Collection de cartes ») et le multimédia. L'Electron ordinaire n'a pas le module de lecture protégée (Widevine) que Netflix et Spotify demandent : ils ne peuvent pas être lus à l'intérieur d'Omni tel qu'il est.
+
+### Ce qui n'a pas pu être vérifié
+
+- Rien n'a été essayé sur un vrai PC Windows ou Linux : liens cliqués dans un vrai compte Discord, ouverture du navigateur depuis l'AppImage et le Flatpak.
+- CachyOS (KDE Plasma et GNOME) : jamais essayé ; les indications viennent des fichiers officiels et du forum de CachyOS.
+
 ## Omni Gaming 1.3.0 (détail complet)
 
 **Version publique.** Elle réunit les changements des versions de test 1.2.1 à 1.2.17, détaillés plus bas. Windows et Linux partagent le même numéro.

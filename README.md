@@ -4,7 +4,7 @@
 
 Omni Gaming réunit dans une seule bibliothèque les jeux de Steam, Epic, GOG, Amazon Games, EA, Ubisoft, Battle.net, Xbox (détection locale), Rockstar et itch.io.
 Il offre une recherche, des filtres en temps réel, la détection des doublons, un mode bureau et un mode console (plein écran, à la manette),
-des thèmes, la sauvegarde de tes sauvegardes de jeux, une page de boutiques, une page Social (Discord, Element, chat Steam), une « Roue des choix » pour tirer au sort et des mises à jour automatiques.
+des thèmes, la sauvegarde de tes sauvegardes de jeux, une page de boutiques, une page Social (Discord, Element, chat Steam), une page Multimédia (Netflix, Spotify… à la manette), une « Roue des choix » pour tirer au sort et des mises à jour automatiques.
 **Windows et Linux** (AppImage ou Flatpak) partagent le même numéro de version.
 Il existe en **français** et en **English (United States)**, au bureau comme en mode console.
 
@@ -24,8 +24,10 @@ Si **Heroic** est installé, tu peux aussi installer par lui ; quand plusieurs f
 - **Installations** : page « Téléchargements » (pause, reprise, ordre), mises à jour, vérification des fichiers, désinstallation.
 - **Launchers** : ceux déjà sur le PC sont montrés ; ceux qui manquent s'installent d'un clic (seulement si tu le demandes).
 - **Messages** : un pop-up quand un message arrive sur Discord, Element ou le chat Steam (pages ouvertes dans Omni, notifications activées dans leurs réglages).
-- **Roue des choix** : pour tirer au sort ton prochain jeu, avec un mode booster à cartes.
-- **Pour toi** : jeux offerts, liste de souhaits Steam, statistiques, captures d'écran, amis, notifications.
+- **Multimédia** : Netflix, Prime Video, HBO Max, Disney+, Spotify et tes sites, ouverts dans ton navigateur à part, sur l'écran de ton choix, pilotables à la manette, avec un mini lecteur dans Omni pour ce qui joue et un antipub au choix (AdGuard ou uBlock Origin), ajouté tout seul.
+  YouTube et les sites à vérification Cloudflare s'ouvrent dans une fenêtre ordinaire : à la souris et au clavier, ou avec la manette comme souris sous Windows.
+- **Roue des choix** : pour tirer au sort ton prochain jeu, avec un mode booster à cartes et une roue « Ma bibliothèque » toujours à jour.
+- **Pour toi** : jeux offerts, liste de souhaits Steam, statistiques, collection de cartes (un booster par heure), captures d'écran, amis, notifications.
 - **Mode console** : à la manette, avec curseur, sons, écran de veille et boutons échangeables.
 - **Tes données** : sauvegardes de jeux, export et import, synchronisation par un dossier, import depuis Heroic et GOG Galaxy.
 - **Linux** : Proton au choix (et téléchargeable), sauvegardes des jeux Windows, alertes de mise à jour du système.
@@ -53,7 +55,7 @@ Si **Heroic** est installé, tu peux aussi installer par lui ; quand plusieurs f
 ## À propos de ce projet
 
 **Omni Gaming est entièrement codé par [Claude](https://www.anthropic.com/claude), l'intelligence artificielle d'Anthropic.**
-Son créateur **n'a aucune connaissance en programmation ni en développement** : il décrit ce qu'il souhaite, essaie chaque version sur son PC Windows,
+Son créateur **n'a aucune connaissance en programmation ni en développement** : il décrit ce qu'il souhaite, essaie chaque version sur ses PC Windows et Linux,
 rapporte ce qui ne va pas (captures d'écran, journaux), et Claude écrit, corrige et teste le code.
 
 Ce que cela veut dire concrètement :
@@ -127,7 +129,7 @@ Ce qu'Omni Gaming fait sous Linux :
 - copier et restaurer les **sauvegardes** des jeux Windows.
 
 Les jeux Xbox / Microsoft Store ne fonctionnent pas sous Linux, ni certains jeux protégés par un anti-triche.
-La version Linux a surtout été essayée sur **GLF-OS (KDE Plasma)** ; pas encore sur Bazzite, CachyOS ni GNOME : n'hésite pas à signaler un problème.
+La version Linux est surtout essayée sur **GLF-OS** (KDE Plasma et **GNOME**). Des versions d'essai de la 1.4 ont aussi fonctionné sur **Bazzite** et sur **CachyOS** (KDE Plasma et **GNOME**), mais pas les toutes dernières : n'hésite pas à signaler un problème.
 
 ## Signaler un problème
 
@@ -175,3 +177,6 @@ Il repose sur de beaux travaux libres :
 
 Omni Gaming n'est affilié à aucun des services cités (Steam, Epic Games, GOG, Amazon, EA, Ubisoft, Battle.net, Xbox, Rockstar, Discord) ;
 ces noms appartiennent à leurs propriétaires.
+Il n'est pas affilié non plus aux plateformes de la page Multimédia (Netflix, Prime Video, HBO Max, Disney+, Spotify) : leurs sites s'ouvrent dans le navigateur de ton PC.
+Les antipubs [AdGuard](https://github.com/AdguardTeam/AdguardBrowserExtension) et [uBlock Origin](https://github.com/gorhill/uBlock) (GPL-3.0) sont des projets indépendants :
+Omni Gaming les télécharge sur ton PC sans les modifier, ne les inclut pas et n'est affilié à aucun des deux.

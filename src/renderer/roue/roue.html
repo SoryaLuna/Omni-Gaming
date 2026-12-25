@@ -22,6 +22,7 @@ var ROUE_KEYS = {"store":"roue_vierge_wheels_v1","night":"roue_vierge_night_v1",
     </style>
     <link data-omni rel="stylesheet" href="omni.css">
 <link data-omni rel="stylesheet" href="booster.css">
+<link data-omni rel="stylesheet" href="cartes.css">
 </head>
 <body>
 <!-- Icônes dessinées (SVG, trait uniforme) : remplacent tous les emojis de l'interface -->
@@ -490,6 +491,7 @@ var ROUE_KEYS = {"store":"roue_vierge_wheels_v1","night":"roue_vierge_night_v1",
 <script id="mesHistorique" type="application/json">[]</script>
 <script data-omni src="../../shared/i18n.js"></script>
 <script data-omni src="../../shared/lang-en.js"></script>
+<script data-omni src="../../shared/rarity.js"></script>
 <script data-omni src="lang-en-roue.js"></script>
 <script data-omni src="omni-pre.js"></script>
 <script>
@@ -974,12 +976,22 @@ const NIGHT_KEY = ROUE_KEYS.night,
     const e = new Date(Date.now() - 18e6);
     return e.getFullYear() + "-" + (e.getMonth() + 1) + "-" + e.getDate();
   };
-let night = { id: nightId(), counts: {}, ex: {} },
+// Omni 1.3.12 : un choix (ou une roue) nommé « constructor », « toString »… ne doit pas être pris pour une fonction de JavaScript.
+const NO_COUNT = Object.freeze(Object.create(null)),
+  bare = (e) => Object.assign(Object.create(null), e && typeof e === "object" ? e : {}),
+  emptyNight = () => ({ id: nightId(), counts: bare(), ex: bare() });
+function readNight(e) {
+  const t = { id: e.id, counts: bare(e.counts), ex: bare(e.ex) };
+  for (const n in t.counts) t.counts[n] = bare(t.counts[n]);
+  for (const n in t.ex) Array.isArray(t.ex[n]) || delete t.ex[n];
+  return t;
+}
+let night = emptyNight(),
   hist = [];
 function loadNight() {
   try {
     const e = JSON.parse(localStorage.getItem(NIGHT_KEY));
-    e && e.id === nightId() && (night = e);
+    e && e.id === nightId() && (night = readNight(e));
   } catch {}
   try {
     hist = JSON.parse(localStorage.getItem(HIST_KEY)) || [];
@@ -996,11 +1008,11 @@ const saveNight = () => {
     } catch {}
   };
 function newNight() {
-  ((night = { id: nightId(), counts: {}, ex: {} }), (removedStack = []), saveNight(), updateWheel(), renderNight());
+  ((night = emptyNight()), (removedStack = []), saveNight(), updateWheel(), renderNight());
 }
 function renderNight() {
   const e = night.ex[currentWheel] || [],
-    t = night.counts[currentWheel] || {};
+    t = night.counts[currentWheel] || NO_COUNT;
   $("nightList").innerHTML =
     [...new Set(parseOptions(readOptions()).map((n) => n.name))]
       .map(
@@ -1038,7 +1050,7 @@ function undoRemove() {
 }
 function addHistory(e, t = "win", n = currentWheel) {
   if ((hist.unshift({ t: Date.now(), w: n, r: e, k: t }), (hist.length = Math.min(hist.length, 300)), saveHist(), t !== "out" && n === currentWheel)) {
-    const o = (night.counts[currentWheel] = night.counts[currentWheel] || {});
+    const o = (night.counts[currentWheel] = night.counts[currentWheel] || bare());
     (e.forEach((r) => {
       o[r] = (o[r] || 0) + 1;
     }),
@@ -1442,7 +1454,7 @@ const fmtLine = (e, t) => `${e.name}${e.tagText ? " [" + e.tagText + "]" : ""} (
 function beginWeightDrag(e, t) {
   const n = parseOptions(readOptions()),
     o = n.length,
-    r = night.counts[currentWheel] || {};
+    r = night.counts[currentWheel] || NO_COUNT;
   if (n.length !== options.length || (S.anti && Object.keys(r).length)) {
     $("result").innerText = "Ajustement impossible (filtre, exclusion ou anti-r\xE9p\xE9tition actif)";
     return;
@@ -2756,7 +2768,7 @@ function updateWheel() {
   }),
     renderTagChips(t));
   const n = night.ex[currentWheel] || [],
-    o = night.counts[currentWheel] || {},
+    o = night.counts[currentWheel] || NO_COUNT,
     r = t.filter((i) => !n.includes(i.name) && [...activeTags].every((c) => i.tags.includes(c)));
   (S.anti &&
     r.forEach((i) => {
@@ -5431,7 +5443,7 @@ async function wipeAll() {
     (currentWheel = null),
     (hist = []),
     saveHist(),
-    (night = { id: nightId(), counts: {}, ex: {} }),
+    (night = emptyNight()),
     (removedStack = []),
     saveNight(),
     updateSelectorUI("Ma premi\xE8re roue"),
@@ -6621,6 +6633,7 @@ function tourStart() {
 </script>
 <script data-omni src="omni.js"></script>
 <script data-omni src="booster.js"></script>
+<script data-omni src="bibliotheque.js"></script>
 
 </body>
 </html>

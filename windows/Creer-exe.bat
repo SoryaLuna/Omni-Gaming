@@ -23,7 +23,7 @@ if not exist "node_modules\electron\package.json" (
 )
 
 echo  Installation de l'outil de creation du .exe (electron-builder)...
-call npm install --no-save --no-audit --no-fund electron-builder@26
+call npm install --no-save --no-audit --no-fund electron-builder@26.18.0
 if errorlevel 1 goto :echec
 
 set CSC_IDENTITY_AUTO_DISCOVERY=false

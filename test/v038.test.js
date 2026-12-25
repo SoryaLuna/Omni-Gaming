@@ -261,10 +261,10 @@ test('0.38 fabrication : .exe, puis AppImage (même version), puis publication ;
   assert.ok(/npx electron-builder --linux AppImage --x64 --publish never/.test(w));
   assert.ok(/node scripts\/latest-linux\.js dist/.test(w));
   assert.ok(/completer-brouillon\.sh[^\n]*x86_64\.AppImage[^\n]*latest-linux\.yml/.test(w), 'l\'AppImage est déposée et vérifiée par le même script que le .exe');
-  assert.ok(/Compléter le brouillon avec les fichiers Windows/.test(w) && /completer-brouillon\.sh[^\n]*installateur\.exe[^\n]*blockmap[^\n]*latest\.yml/.test(w), 'filet de sécurité Windows');
+  assert.ok(/Déposer le \.exe dans un brouillon de version/.test(w) && /completer-brouillon\.sh[^\n]*installateur\.exe[^\n]*blockmap[^\n]*latest\.yml/.test(w), 'filet de sécurité Windows');
   assert.ok(/always\(\) && needs\.exe\.result == 'success'/.test(w), 'la publication ne dépend que du .exe');
   assert.ok(/latest-linux\.yml/.test(w));
-  assert.ok(/npx electron-builder --win --x64 --publish always/.test(w));
+  assert.ok(/npx electron-builder --win --x64 --publish never/.test(w));   // 1.3.12 (audit S1)
   assert.ok(!/bash scripts\/publier-release\.sh[\s\S]*bash scripts\/publier-release\.sh/.test(w), 'une seule publication');
   const secrets = w.match(/secrets\.[A-Z_]+/g) || [];
   assert.deepStrictEqual([...new Set(secrets)], ['secrets.GITHUB_TOKEN']);

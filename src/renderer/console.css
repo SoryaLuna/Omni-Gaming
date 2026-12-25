@@ -47,7 +47,6 @@ html.console #btn-add,html.console .side-sources,html.console #side-theme,html.c
 html.console #c-top-right{display:flex;align-items:center;gap:20px;margin-left:auto}
 .c-padpill{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:23px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-size:18px;font-weight:600}
 .c-clock{font-size:26px;font-weight:700;letter-spacing:.02em;min-width:70px;text-align:right}
-.c-iconbtn{width:58px;height:58px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);display:inline-flex;align-items:center;justify-content:center;padding:0}
 
 /* ---------- Page ---------- */
 html.console #main{padding:130px 60px 120px;gap:24px}
@@ -66,8 +65,7 @@ html.console .theme-btn{height:60px;font-size:14px}
 html.console button:focus,html.console a:focus,html.console select:focus,html.console input:focus,html.console textarea:focus,html.console [tabindex="0"]:focus{
   outline:4px solid var(--accent);outline-offset:3px;border-radius:14px
 }
-html.console .nav-item:focus,html.console .c-iconbtn:focus{border-radius:29px}
-html.console .c-iconbtn:focus{border-radius:50%}
+html.console .nav-item:focus{border-radius:29px}
 html.console #main:focus{outline:none}
 
 /* ---------- Accueil : le jeu sélectionné en grand ---------- */
@@ -316,9 +314,6 @@ html.console .c-coll:focus{outline:4px solid var(--accent);outline-offset:3px;tr
 .c-coll-count{font-size:18px;color:var(--text2)}
 .c-coll-kind{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .c-coll-hint{margin-top:18px}
-
-/* Réglages : le bouton rond en haut à droite est une section comme les onglets */
-html.console .c-iconbtn[aria-current="page"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 
 /* Animation de lancement d'un jeu */
 #c-launch{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;background:rgba(var(--shade),.78);animation:l-fade .22s ease-out both;pointer-events:none}

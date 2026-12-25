@@ -89,7 +89,6 @@ html:not(.console) #main.shop-mode{height:calc(100vh - var(--hdr))}
 .lib-info #summary{color:var(--text);font-weight:600;font-size:14px;white-space:nowrap}
 /* Ligne des filtres (0.34) : plateformes, puis « Trié par » juste avant Genres, puis les autres filtres */
 .lib-filters{gap:8px 10px}
-.lib-lab{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:600;padding:0 2px 0 4px}
 .lib-filters .chip,.lib-filters .fchip{height:34px;font-size:13px}
 .lib-filters .lib-sep{margin:0 2px}
 .lib-filters #chips,.lib-filters #fchips{display:contents}

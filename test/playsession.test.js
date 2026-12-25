@@ -17,17 +17,6 @@ test('partie : comment reconnaître un jeu (nom du .exe et/ou dossier d\'install
   assert.strictEqual(ps.watchTarget({ exe: 'run.bat' }), null);
 });
 
-test('partie : un processus est « dans le dossier du jeu » seulement s\'il est dedans (pas un dossier voisin)', () => {
-  const dir = 'D:\\SteamLibrary\\steamapps\\common\\Hades';
-  assert.strictEqual(ps.inDir('D:\\SteamLibrary\\steamapps\\common\\Hades\\x64\\Hades.exe', dir), true);
-  assert.strictEqual(ps.inDir('d:/steamlibrary/steamapps/common/hades/Hades.exe', dir + '\\'), true, 'casse et barres ignorées');
-  assert.strictEqual(ps.inDir('D:\\SteamLibrary\\steamapps\\common\\Hades II\\Hades2.exe', dir), false, 'dossier voisin');
-  assert.strictEqual(ps.inDir('', dir), false);
-  assert.strictEqual(ps.inDir('C:\\x.exe', ''), false);
-  assert.ok(ps.isHelper('unins000.exe') && ps.isHelper('vcredist_x64.exe') && ps.isHelper('CrashReportClient.exe'));
-  assert.ok(!ps.isHelper('Hades.exe'));
-});
-
 const procwatch = require('../src/core/procwatch');
 
 test('processus : la commande PowerShell reçoit le dossier en base64 (jamais en clair), seulement sous Windows', async () => {

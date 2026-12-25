@@ -1,6 +1,10 @@
 'use strict';
-// Étape automatique d'electron-builder, exécutée juste avant de fabriquer l'AppImage (et ignorée pour Windows).
-// Elle remplace le programme d'Electron par un petit lanceur qui règle trois choses propres à Linux :
+// Étape automatique d'electron-builder, exécutée juste avant de fabriquer l'installateur, l'AppImage ou le Flatpak.
+//
+// Windows et Linux, 1.3.12 (audit S2) : elle ferme des interrupteurs qu'Electron laisse ouverts pour le développement. Avec eux, un autre programme
+// de l'ordinateur pouvait faire tourner son propre code sous le nom d'Omni Gaming.
+//
+// Linux seulement : elle remplace le programme d'Electron par un petit lanceur qui règle trois choses :
 //  - le bac à sable de Chromium (gardé quand le système le permet, retiré sinon, avec un nouvel essai automatique si ça plante) ;
 //  - Wayland / X11 (détection automatique, ou X11 forcé avec OMNI_X11=1) ;
 //  - un interrupteur de secours pour la carte graphique (OMNI_SANS_GPU=1).
@@ -80,8 +84,21 @@ exit "$CODE"
 
 exports.WRAPPER = WRAPPER;
 
+// Noms d'electron-builder (« electronFuses »). Ils ne peuvent pas être mis dans package.json : sous Linux, electron-builder les réglerait après
+// cette étape, donc sur le petit lanceur au lieu du vrai programme.
+const SWITCHES = {
+  runAsNode: false,                             // ELECTRON_RUN_AS_NODE : exécuter n'importe quel fichier avec le programme d'Omni
+  enableNodeOptionsEnvironmentVariable: false,  // NODE_OPTIONS : charger du code en plus au démarrage
+  enableNodeCliInspectArguments: false,         // --inspect : prendre la main sur le programme
+  onlyLoadAppFromAsar: true                     // seul le fichier app.asar est chargé, jamais un dossier « app » posé à côté
+};
+exports.SWITCHES = SWITCHES;
+
 exports.default = async function afterPack(context) {
-  if (!context || context.electronPlatformName !== 'linux') return;
+  if (!context) return;
+  const p = context.packager;
+  await p.addElectronFuses(context, await p.generateFuseConfig(SWITCHES));
+  if (context.electronPlatformName !== 'linux') return;
   const dir = context.appOutDir;
   const name = (context.packager && context.packager.executableName) || 'omni-gaming';
   const real = path.join(dir, name);

@@ -61,6 +61,15 @@ async function openLink(uri, o) {
   return runOutside(file, args, o);
 }
 
+// 1.3.1 : une page web, hors de la « bulle » de l'AppImage elle aussi. L'appelant a déjà vérifié l'adresse (http ou https, sans « $ »).
+async function openWeb(url, o) {
+  const u = String(url || '');
+  if (!/^https?:\/\//i.test(u) || u.includes('$')) return { ok: false, reason: '' };
+  const env = (o && o.env) || {};
+  if (!env.APPIMAGE && !env.APPDIR) return { ok: false, reason: '' };
+  return runOutside(await findBin('xdg-open', env, o.exists), [u], o);
+}
+
 // Ce qu'Omni voit du dossier de Steam, pour comprendre un jeu qui ne part pas (« ~ » : aucun nom d'utilisateur dans le journal).
 async function steamFacts(o) {
   const fs = (o && o.fs) || fsp;
@@ -104,4 +113,4 @@ async function closeSteam(o) {
   return 'failed';
 }
 
-module.exports = { openLink, runOutside, closeSteam, wrapArgs, binDirs, findBin, steamFacts, LINK_RE, SHARED_ENV };
+module.exports = { openLink, openWeb, runOutside, closeSteam, wrapArgs, binDirs, findBin, steamFacts, LINK_RE, SHARED_ENV };

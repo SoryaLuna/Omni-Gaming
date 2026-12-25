@@ -263,7 +263,17 @@ class Service {
     this.fresh = !this.settingsFile.data || Object.keys(this.settingsFile.data).length === 0;   // 1.0 : première installation (aucun réglage enregistré avant)
     const L = this.libraryFile.data;
     if (!L || !Array.isArray(L.games)) this.libraryFile.data = lib.emptyLibrary();
+    // 1.3.12 (audit B5) : un jeu abîmé est retiré (copie du fichier gardée, message à l'écran) au lieu de bloquer le démarrage.
+    const broken = lib.repair(this.libraryFile.data);
+    if (broken) {
+      if (typeof this.libraryFile.setAside === 'function') await this.libraryFile.setAside();
+      const said = broken > 1 ? broken + ' jeux abîmés ont été retirés de la bibliothèque ; une copie du fichier a été mise de côté.'
+        : 'Un jeu abîmé a été retiré de la bibliothèque ; une copie du fichier a été mise de côté.';
+      this.libraryFile.recovered = [this.libraryFile.recovered, said].filter(Boolean).join(' ');
+    }
     lib.migrate(this.libraryFile.data); // couches « brut » / « modifié par toi » (anciennes bibliothèques comprises)
+    if (broken) { try { await this.libraryFile.save(); } catch (e) { this.log('Bibliothèque : enregistrement impossible après la réparation (' + (e && e.message ? e.message : e) + ').'); } }
+    for (const f of [this.libraryFile, this.settingsFile]) if (f.recovered) this.log('Démarrage : ' + f.recovered);
     this.settingsFile.data = Object.assign({}, DEFAULT_SETTINGS, this.settingsFile.data);
     // 1.1.10 (audit S5) : un pseudo itch.io écrit par une ancienne version est effacé du fichier de réglages.
     if (this.settings.itchAccount) { this.settings.itchAccount = ''; await this.settingsFile.save(); }
@@ -483,7 +493,8 @@ class Service {
     const when = new Date(this.now());
     let authFiles = [];
     if (parts.includes('login') && d.authStore) authFiles = await d.authStore.list();
-    const buf = backupCore.buildZip({ library: this.library, settings: this.settings, authFiles, parts, now: when, appVersion: o.appVersion || '' });
+    const cards = parts.includes('cards') && d.cards ? await d.cards.read() : undefined;   // 1.3.3
+    const buf = backupCore.buildZip({ library: this.library, settings: this.settings, authFiles, cards, parts, now: when, appVersion: o.appVersion || '' });
     try {
       await d.mkdir(folder);
       let name = backupCore.exportFileName(when);
@@ -541,6 +552,7 @@ class Service {
       const before = JSON.stringify(this.library);
       const r = await backupCore.apply(opened, ids, { library: this.library, now: this.now(), launch: !!(opts && opts.launch === true) }, { fileExists: p => this.fileExists(p) });
       if (r.settingsPatch && Object.keys(r.settingsPatch).length) await this.saveSettings(r.settingsPatch);
+      if (r.cards && d.cards) r.summary.cards = (await d.cards.merge(r.cards)).games;
       if (r.authFiles.length && d.authStore) {
         await d.authStore.write(r.authFiles);
         this.epicCache = null; this.gogCache = null; this.amazonCache = null;
@@ -554,6 +566,7 @@ class Service {
       if (sm.gameSettings !== undefined) bits.push(plural(sm.gameSettings, 'jeu avec ses réglages', 'jeux avec leurs réglages'));
       if (sm.playtime !== undefined) bits.push(plural(sm.playtime, 'temps de jeu repris', 'temps de jeu repris'));
       if (sm.categories !== undefined) bits.push(plural(sm.categories, 'jeu catégorisé', 'jeux catégorisés'));
+      if (sm.cards !== undefined) bits.push(plural(sm.cards, 'jeu avec ses cartes', 'jeux avec leurs cartes'));
       if (sm.general !== undefined) bits.push('paramètres repris');
       if (sm.login !== undefined) bits.push('connexions reprises (ouvre « Connexion » pour vérifier)');
       return {
@@ -3526,7 +3539,8 @@ class Service {
     if (probe.length && probe.filter(looksLikePath).length > probe.length / 2) {
       return { ok: false, message: 'La colonne « ' + mapping.title + ' » contient des chemins de fichiers, pas des noms de jeux. Choisis une autre colonne pour le nom.' };
     }
-    const { games, skipped, hidden } = csv.rowsToGames(r.rows, mapping, options);
+    const { games, skipped: unread, hidden } = csv.rowsToGames(r.rows, mapping, options);
+    let skipped = unread;   // 1.3.12 (audit B3) : un titre fait seulement de symboles (« ??? ») est compté ici ; avant, il arrêtait tout l'import
     // Un jeu Steam importé avec son numéro : il peut être lancé, installé, et avoir sa pochette.
     for (const g of games) {
       if (canonicalLauncher(g.launcher) === 'Steam' && /^\d+$/.test(g.externalId || '')) Object.assign(g, steam.coverUrls(g.externalId));

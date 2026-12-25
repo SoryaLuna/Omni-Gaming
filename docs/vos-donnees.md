@@ -7,7 +7,11 @@
 | Bibliothèque, réglages, journal | `Documents/Omni/Mes Données` |
 | Connexions aux comptes (jetons, cookies) et clés d'API Steam / itch.io | dossier de l'application (`%APPDATA%` sous Windows, `~/.config` sous Linux) |
 | Historique des parties, liste de souhaits, notifications | `Documents/Omni/Mes Données/complements.json` |
+| Collection de cartes | `Documents/Omni/Mes Données/collection-cartes.json` |
 | Sauvegardes de jeux | `Documents/Omni/Sauvegarde jeux` |
+| Multimédia : plateformes affichées, réglages, logos, antipub | dossier de l'application (`multimedia.json` et `multimedia`) |
+| Multimédia : connexions (Netflix, Spotify…) | un profil de navigateur à part, dans le dossier de l'application (`multimedia`) ; avec un navigateur Flatpak, `~/.var/app/<navigateur>/config/omni-multimedia`. Seul le navigateur lit ces connexions |
+| Certificats de sécurité de l'ordinateur (copie faite seulement si un outil de téléchargement en a besoin : antivirus ou réseau d'entreprise) | `certificats.pem` dans le dossier de l'application ; ils sont publics |
 | Réglages partagés (seulement si un dossier est choisi) | `omni-synchro.zip` dans ce dossier : préférences, favoris, notes, suivi, catégories ; ni connexions, ni clés, ni chemins des jeux |
 | Lien avec Steam (seulement sur demande) | une entrée dans `userdata/<compte>/config/shortcuts.vdf` de Steam, avec une copie `.omni-bak` |
 | Jeux téléchargés par Omni | dossier `Omni Games` sur le disque choisi |
@@ -28,7 +32,8 @@ Un launcher décoché dans la recherche des jeux : ses jeux sont mis de côté d
 
 La connexion aux services se fait sur leur page officielle : Omni Gaming ne voit pas le mot de passe.
 Une exception, à la demande : les cases Steam « téléchargements » de la page Connexion. L'identifiant, le mot de passe et le code Steam Guard sont donnés à Aurelia (gardés en mémoire le temps de la connexion seulement), puis oubliés : rien n'est enregistré ni journalisé. La connexion par QR code reste possible. Une fois connecté, Aurelia lit aussi la liste de tes jeux Steam (noms, temps de jeu, dernière partie) ; elle reste sur ce PC.
-Le journal ne contient ni mot de passe, ni jeton, ni code de connexion, et il peut être effacé.
+Le journal ne contient ni mot de passe, ni jeton, ni code de connexion, et il peut être effacé. Au-delà d'1 Mo, il ne garde que les derniers jours.
+Pour les plateformes de **Multimédia**, la connexion se fait dans le navigateur : Omni Gaming ne voit ni l'identifiant, ni le mot de passe.
 
 ## Ce qui part vers Internet
 
@@ -46,6 +51,9 @@ Le journal ne contient ni mot de passe, ni jeton, ni code de connexion, et il pe
 | Microsoft (Linux, par `winetricks`) | fichiers Direct3D ajoutés avant le premier lancement d'un jeu Windows qui en a besoin |
 | registry.npmjs.org | mises à jour d'Electron |
 | Pages Boutiques et Social (Discord, Element, Steam…) | les sites eux-mêmes, avec leurs propres règles |
+| Plateformes de la page **Multimédia** (Netflix, Spotify… et sites ajoutés) | la page s'ouvre dans le navigateur choisi (Firefox, s'il est installé, pour un site ajouté ouvert sans la manette), avec les règles du site ; le logo est lu sur ce même site |
+| GitHub ou Mozilla (**Multimédia**, si un antipub est choisi) | télécharger AdGuard ou uBlock Origin, puis chercher une nouvelle version une fois par semaine |
+| AdGuard ou uBlock Origin | l'antipub choisi met à jour ses listes de filtres lui-même, sur ses propres serveurs |
 
 Omni Gaming n'a pas de serveur : aucune statistique ni aucun suivi n'est envoyé à son auteur.
 Les liens Instant Gaming portent l'identifiant partenaire de l'auteur (un achat soutient le projet).

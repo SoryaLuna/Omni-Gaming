@@ -63,5 +63,5 @@
     return label + ' : textes et boutons à ' + lay.pct + ' % de la taille automatique' + (isSaved ? ' · choix actuel' : '') + '.';
   }
 
-  return { PREFS, MEASURES: M, layout, caption };
+  return { PREFS, layout, caption };
 });

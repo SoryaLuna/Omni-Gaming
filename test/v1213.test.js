@@ -27,10 +27,12 @@ function prefixIo(files) {
   };
 }
 
+const DLLS = linuxprep.VERBS.flatMap(v => ['drive_c/windows/system32/' + v + '.dll', 'drive_c/windows/syswow64/' + v + '.dll']);
+
 test('1.2.13 préparation : la vraie DLL de Microsoft est ajoutée une fois, puis plus rien', async () => {
-  const sys = '/p/' + linuxprep.DLLS[0], wow = '/p/' + linuxprep.DLLS[1];
+  const sys = '/p/' + DLLS[0], wow = '/p/' + DLLS[1];
   const io = prefixIo({ [sys]: 'MZ Wine builtin DLL', [wow]: 'MZ Wine placeholder DLL', '/p/winetricks.log': 'd3dcompiler_47\nvcrun2022\n' });
-  for (const f of linuxprep.DLLS.slice(2)) io.files['/p/' + f] = 'MZ vraie';   // 1.2.14 : « d3dcompiler_43 » est déjà là ici
+  for (const f of DLLS.slice(2)) io.files['/p/' + f] = 'MZ vraie';   // 1.2.14 : « d3dcompiler_43 » est déjà là ici
   const calls = [];
   const run = async list => { calls.push(list); io.files[sys] = 'MZ vraie'; io.files[wow] = 'MZ vraie'; return { code: 0 }; };
   const r = await linuxprep.prepare({ prefix: '/p', toolKey: 'GE', io, run });

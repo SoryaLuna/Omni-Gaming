@@ -1,0 +1,50 @@
+/* 1.3.3 : raretés des cartes du Booster (dessins propres à Omni). La couleur de la rareté est --rar. */
+.bo-card { --rar: #aab2de; }
+.bo-card.rar-peucommune { --rar: #5fe3a1; }
+.bo-card.rar-rare { --rar: #5fb4ff; }
+.bo-card.rar-holo { --rar: #c79bff; }
+.bo-card.rar-fullart { --rar: #ffd86b; }
+.bo-card.rar-chroma { --rar: #ff7ad9; }
+.bo-card.rar-omni { --rar: #7ff6ff; }
+
+.bo-rar { display: flex; align-items: center; gap: 0.35em; min-width: 0; color: var(--rar); font-weight: 800; }
+.bo-rar i { font-style: normal; }
+.bo-rar span { overflow: hidden; text-overflow: ellipsis; }
+.bo-card .bo-face { border-color: var(--rar); }
+.bo-card.rar-holo .bo-holo { opacity: 0.3; }
+
+.bo-card.win .bo-face { box-shadow: 0 0 2rem var(--rar); }
+
+/* les images sur toute la carte */
+.bo-card.full .bo-face { border-color: var(--rar); box-shadow: 0 0 0 2px #fff8 inset, 0 0 2.4rem var(--rar); }
+.bo-card.full .bo-name { border-color: var(--rar); }
+/* « Chromatique » : le cadre et l'image changent de couleur */
+.bo-card.rar-chroma .bo-face, .bo-card.rar-omni .bo-face { animation: bo-chroma 3.2s linear infinite; }
+.bo-card.rar-chroma .bo-art img, .bo-card.rar-omni .bo-art img { filter: hue-rotate(28deg) saturate(1.45) contrast(1.06); }
+.bo-card.rar-chroma .bo-holo, .bo-card.rar-omni .bo-holo { opacity: 0.55; }
+@keyframes bo-chroma {
+  0% { border-color: #ff4d8d; } 20% { border-color: #ffd93d; } 40% { border-color: #4dff9a; }
+  60% { border-color: #4dc3ff; } 80% { border-color: #b14dff; } 100% { border-color: #ff4d8d; }
+}
+
+/* « Omni » (la plus rare) : un satellite tourne autour du logo */
+.bo-orbit { position: absolute; right: 5%; top: 27%; width: 32%; aspect-ratio: 1; z-index: 2; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, rgba(8, 10, 22, 0.8) 0%, rgba(8, 10, 22, 0.55) 55%, transparent 72%); }
+.bo-orbit svg { position: absolute; left: 22%; top: 22%; width: 56%; height: 56%; color: #fff; filter: drop-shadow(0 0 0.6rem var(--rar)); }
+.bo-orbit::before { content: ''; position: absolute; inset: 0; border: 2px solid var(--rar); border-radius: 50%; opacity: 0.75; }
+.bo-orbit i { position: absolute; inset: 0; animation: bo-turn 2.8s linear infinite; }
+.bo-orbit i::before { content: ''; position: absolute; left: 50%; top: -0.4rem; width: 0.85rem; height: 0.85rem; margin-left: -0.425rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0.5rem 0.2rem var(--rar); }
+
+/* la barre de la roue « Ma bibliothèque » */
+#biblioBar { flex-wrap: wrap; gap: 0.5rem; }
+#biblioBar span { flex: 1 1 100%; }
+#biblioBar .btn-action { border: 1px solid currentColor; }
+#biblioBar .btn-action[aria-pressed="true"] { background: rgba(127, 127, 255, 0.25); }
+
+/* la carte gagnante */
+.bo-card.win .bo-face { box-shadow: 0 0 0 2px #fff8 inset, 0 0 2.4rem rgba(255, 216, 107, 0.75); }
+.bo-card.win .bo-ribbon { position: relative; z-index: 2; }
+.bo-card.win:not(.full) .bo-ribbon { order: 2; position: absolute; top: calc(var(--ch) * 0.17); left: 50%; transform: translateX(-50%); }
+
+.bo-new { position: absolute; right: calc(var(--ch) * 0.03); top: calc(var(--ch) * 0.2); z-index: 3; padding: 0.2em 0.7em; border-radius: 999px; background: #e8384f; color: #fff; font-weight: 900; font-size: calc(var(--ch) * 0.034); letter-spacing: 0.05em; box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.5); }
+
+@media (prefers-reduced-motion: reduce) { .bo-card .bo-face, .bo-orbit i { animation: none; } }

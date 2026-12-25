@@ -218,14 +218,14 @@ test('1.2.14 menu : une page qui n\'a pas pu s\'ouvrir n\'est pas photographiée
   assert.equal(view.webContents.shots, 0);
 });
 
-test('1.2.14 menu « Réglages » : branché entre la page et Omni, bureau seulement', () => {
+test('1.2.14 menu « Réglages » : branché entre la page et Omni, bureau et console (1.3.2)', () => {
   const fs = require('fs');
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   assert.match(read('src/preload.js'), /'shopPicture', 'shopCover'/);
   assert.match(read('src/main.js'), /on\('shopPicture', \(\) => shopView\.picture\(\)\);/);
   assert.match(read('src/main.js'), /on\('shopCover', v => shopView\.cover\(v === true\)\);/);
   const app = read('src/renderer/app.js');
-  assert.match(app, /if \(!block \|\| S\.console\) return null;/);
+  assert.match(app, /if \(!block\) return null;/);   // 1.3.2 (demandé) : la console a le même menu
   assert.match(app, /class: 'plat-menu chat-drop', id: 'chat-drop'/);
   assert.equal(app.split('chatMenu ? null : chatBlock').length - 1, 2, 'Boutiques/Discord et Social');
   assert.match(app, /if \(covered\) closeChatMenu\(false\);/);

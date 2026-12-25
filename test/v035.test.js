@@ -263,7 +263,8 @@ test('0.35 : la fabrication automatique : tests d\'abord, version déjà publié
   assert.ok(/permissions:\s+contents: write/.test(w), 'les travaux qui publient (exe, appimage, publier) gardent le droit d\'écrire');
   assert.ok(/branches: \[main, master\]/.test(w));
   assert.ok(/node scripts\/preparer-release\.js/.test(w));
-  assert.ok(/npx electron-builder --win --x64 --publish always/.test(w), 'electron-builder dépose les fichiers dans un brouillon');
+  // 1.3.12 (audit S1) : electron-builder ne publie plus rien lui-même : il ne reçoit jamais la clé ; scripts/completer-brouillon.sh crée le brouillon.
+  assert.ok(/npx electron-builder --win --x64 --publish never/.test(w) && !/--publish always/.test(w));
   assert.ok(/isDraft/.test(w), 'un brouillon restant d\'un essai raté ne compte pas comme « déjà publié »');
   assert.ok(/bash scripts\/publier-release\.sh/.test(w));
   assert.ok(/gh release view/.test(w) && /latest\.yml/.test(w), 'une version déjà publiée n\'est pas refabriquée');

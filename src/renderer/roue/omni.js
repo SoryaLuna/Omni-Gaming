@@ -64,7 +64,7 @@
 
   // ---------- Soirée : appliquée dès l'activation, puis après chaque résultat (avant de relancer) ----------
   function drawnTonight() {
-    const c = (night.counts && night.counts[currentWheel]) || {};   // « night » : les tirages de la soirée (script de la roue)
+    const c = (night.counts && night.counts[currentWheel]) || Object.create(null);   // « night » : les tirages de la soirée (script de la roue)
     return options.filter(o => c[o] > 0);
   }
   const baseSoiree = toggleSoiree;
@@ -100,6 +100,80 @@
     if (consoleMode && color) document.querySelector('.center').style.setProperty('--wc', color);
     reweigh(text);
   };
+
+  // ---------- recherche des doublons : au repos seulement (1.3.13, retour d'essai « petit freez ») ----------
+  // Avec « Ma bibliothèque » (des centaines de jeux), elle prenait plus d'un dixième de seconde et se relançait après chaque mise à jour de la roue,
+  // donc pendant qu'elle tournait et à l'ouverture d'un booster. Elle attend maintenant que la roue soit au repos, ne se refait que si les choix
+  // ont changé, et ne compare plus toutes les paires de noms (résultat identique : vérifié par un test).
+  const digitsOf = k => (k.match(/\d+/g) || []).join(',');
+  const bare = d => d.words.filter((p, f) => f === 0 || !/^\d+$/.test(p)).join('');
+  const push = (map, key, value) => { const list = map.get(key); if (list) list.push(value); else map.set(key, [value]); };
+  findDups = function () {
+    commitCurrentWheel();
+    const names = new Set(wheelNames().map(d => norm(lastSeg(d)))), items = [];
+    let wheels = 0;
+    wheelNames().forEach(d => {
+      if (dupSkipImp && d.startsWith('Importation / ')) return;
+      const list = parseOptions(wheelsDatabase[d]);
+      if (list.length && list.every(f => names.has(norm(f.name)))) return;
+      wheels++;
+      list.forEach(f => {
+        const words = dupWords(f.name), key = words.join('');
+        if (key) items.push({ name: f.name, w: d, key, words });
+      });
+    });
+    const byKey = Object.create(null);
+    items.forEach(d => (byKey[d.key] = byKey[d.key] || []).push(d));
+    const groups = Object.values(byKey);
+    const exact = groups.filter(d => d.length > 1);
+    const s = groups.map(d => d[0]);
+    // Proches (une ou deux lettres d'écart) : seuls des noms de même initiale et de longueur voisine peuvent l'être.
+    const digits = s.map(d => digitsOf(d.key)), bySize = new Map();
+    s.forEach((d, i) => push(bySize, d.key[0] + d.key.length, i));
+    const near = [], isNear = new Set();
+    for (let d = 0; d < s.length; d++) {
+      const f = s[d].key, around = [];
+      for (let size = f.length - 2; size <= f.length + 2; size++) for (const p of bySize.get(f[0] + size) || []) if (p > d) around.push(p);
+      around.sort((a, b) => a - b);
+      for (const p of around) {
+        const m = s[p].key, g = Math.min(f.length, m.length), h = g >= 10 ? 2 : 1;
+        if (g >= 5 && digits[d] === digits[p] && lev(f, m, h) <= h) { near.push([s[d], s[p]]); isNear.add(d + ':' + p); }
+      }
+    }
+    // Séries (mêmes mots, numéros mis à part).
+    const stem = s.map(bare), sameStem = new Map();
+    stem.forEach((k, i) => push(sameStem, k, i));
+    const series = [];
+    for (let d = 0; d < s.length; d++) for (const p of sameStem.get(stem[d])) if (p > d) series.push([s[d], s[p]]);
+    // Même début de nom : le plus court est retrouvé par les premiers mots du plus long.
+    const byWords = new Map(s.map((d, i) => [d.words.join(' '), i])), starts = [];
+    s.forEach((long, x) => {
+      for (let size = 1; size < long.words.length; size++) {
+        const y = byWords.get(long.words.slice(0, size).join(' '));
+        if (y === undefined) continue;
+        const d = Math.min(x, y), p = Math.max(x, y);
+        if (stem[d] !== stem[p] && !isNear.has(d + ':' + p)) starts.push([d, p, [s[y], long]]);
+      }
+    });
+    starts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return { exact, near, prefix: starts.map(x => x[2]), series, stats: items.length + ' choix analysé(s) dans ' + wheels + ' roue(s)' };
+  };
+  let dupWait = 0, dupSeen = '';
+  const atRest = () => !isSpinning && !chain && !(window.OmniBooster && window.OmniBooster.isOpen());
+  const dupSign = () => (dupSkipImp ? '1' : '0') + JSON.stringify(wheelNames().map(d => [d, wheelsDatabase[d]]));
+  const baseCheck = checkDups;
+  checkDups = function () { commitCurrentWheel(); dupSeen = dupSign(); baseCheck(); };
+  scheduleDupCheck = function () {
+    clearTimeout(dupWait);
+    dupWait = setTimeout(function look() {
+      if (root.classList.contains('omni-booster-only')) return;   // la roue est cachée : rien à signaler
+      if (!atRest()) { dupWait = setTimeout(look, 1500); return; }
+      commitCurrentWheel();
+      if (dupSign() !== dupSeen) checkDups();
+    }, 1200);
+  };
+  clearTimeout(dupT);   // la recherche que la roue avait prévue à son ouverture passe par la nouvelle règle
+  scheduleDupCheck();
 
   // ---------- sons plus doux et plus « bois » ----------
   let out = null, outCtx = null;
@@ -800,7 +874,7 @@
       fit.lines.forEach((l, i) => x.fillText(l, 0, ch / 2 - ch * 0.12 + (i - (fit.lines.length - 1) / 2) * fit.size * 1.1, cw * 0.86));
       if (booster) {
         x.font = '900 ' + ch * 0.033 + 'px ' + font;
-        const label = T('LÉGENDAIRE · COLLECTOR');
+        const label = T((card && card.rarity) || 'Holo').toUpperCase();   // 1.3.3 : la rareté de la carte gagnante
         const lw = x.measureText(label).width + cw * 0.1;
         x.fillStyle = '#ffd86b'; rrect(x, -lw / 2, -ch / 2 + ch * 0.05, lw, ch * 0.062, ch * 0.031); x.fill();
         x.fillStyle = '#2a1c00'; x.fillText(label, 0, -ch / 2 + ch * 0.093);
@@ -907,7 +981,7 @@
     else if (m.t === 'touch') { root.classList.add('omni-pad'); setCursor(true); moveCursor(Number(m.x) || 0, Number(m.y) || 0); }   // 1.1.8 : pavé tactile
     else if (m.t === 'theme') { omniVars = m.vars || null; applyTheme(); resizeCanvas(true); buildCache(); draw(); }
     else if (m.t === 'glyphs') paintGlyphs(m.glyphs);
-    else if (m.t === 'focus') { window.focus(); if (consoleMode) home(); }
+    else if (m.t === 'focus') { window.focus(); if (window.OmniBooster && window.OmniBooster.isOpen()) window.OmniBooster.focus(); else if (consoleMode) home(); }
     else if (m.t === 'leaving') { try { persist(); } catch (e) { /* rien à garder */ } try { setBgm(false); if (audio) audio.suspend(); } catch (e) { /* sans son */ } }
   });
   window.addEventListener('pagehide', () => { try { persist(); } catch (e) { /* fermeture */ } });

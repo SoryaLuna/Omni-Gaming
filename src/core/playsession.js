@@ -52,16 +52,4 @@ function watchTarget(src) {
   return out;
 }
 
-// Un processus (nom, chemin) appartient-il au dossier d'un jeu ?
-function inDir(procPath, dir) {
-  if (!procPath || !dir) return false;
-  const a = String(procPath).replace(/\//g, '\\').toLowerCase();
-  const b = String(dir).replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase() + '\\';
-  return a.startsWith(b);
-}
-
-// Quelques processus d'aide qui vivent dans le dossier d'un jeu mais ne sont pas le jeu (désinstalleur, installateur, redistribuables).
-const HELPER_RE = /^(unins\d*|uninstall|setup|vcredist.*|dxsetup|dotnetfx.*|oalinst|crashreport.*|crashhandler.*|crashpad.*|unitycrashhandler.*|ue4prereq.*|installer|redist.*|beservice.*|easyanticheat.*)\.exe$/i;
-const isHelper = name => HELPER_RE.test(String(name || ''));
-
-module.exports = { EXE_RE, WRAPPER_RE, isWrapper, safeDir, safePosixDir, watchTarget, inDir, isHelper };
+module.exports = { EXE_RE, WRAPPER_RE, isWrapper, safeDir, safePosixDir, watchTarget };

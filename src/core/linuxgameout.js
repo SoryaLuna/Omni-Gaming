@@ -30,7 +30,7 @@ const HOST = ['flatpak-spawn', '--host'];
 // Flatpak : les réglages qu'Amazon prépare dans le bac à sable sont transmis à l'ordinateur au moment du lancement.
 const hostAmazon = () => ['/bin/sh', '-c', 'exec ' + HOST.join(' ') + ' ' + AMAZON_ENV.map(k => '--env=' + k + '="$' + k + '"').join(' ') + ' "$@"', 'sh'];
 function scrub(line, home) {
-  let s = line.replace(/[^\s=:]+@[^\s=:]+\.[a-z]{2,}/gi, '<adresse>').replace(/[A-Fa-f0-9]{32,}/g, '…').replace(/[A-Za-z0-9+_=-]{48,}/g, '…');
+  let s = line.replace(/[^\s=:@]+@[^\s=:@]+\.[a-z]{2,}/gi, '<adresse>').replace(/[A-Fa-f0-9]{32,}/g, '…').replace(/[A-Za-z0-9+_=-]{48,}/g, '…');
   if (home && home.length > 1) s = s.split(home).join('~');
   return maskUser(s, home).slice(0, 220);
 }
@@ -49,9 +49,13 @@ function d3dSummary(lines) {
   return seen.size ? 'Fichiers Direct3D chargés : ' + Array.from(seen.keys()).sort((a, b) => rank(a) - rank(b)).map(n => n + ' (' + seen.get(n) + ')').join(', ') : '';
 }
 
+// 1.3.12 (audit B10) : un jeu très bavard, ou une seule ligne immense, figeait Omni quelques secondes. Seule la fin du fichier est lue, en lignes courtes.
+const MAX_READ = 2 * 1024 * 1024;
+const MAX_LINE = 2000;
+
 // Les lignes à recopier dans journal.txt : les erreurs d'abord (les dernières), puis un peu de contexte, dans l'ordre d'arrivée.
 function gameLines(text, home) {
-  const raw = String(text || '').replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').split(/[\r\n]+/).map(l => l.trim()).filter(Boolean);
+  const raw = String(text || '').replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').split(/[\r\n]+/).map(l => l.slice(0, MAX_LINE).trim()).filter(Boolean);
   const d3d = d3dSummary(raw);
   const all = raw.filter(l => !/:loaddll:/.test(l));
   const safe = Array.from(new Set(all.filter(l => !SECRET_LINE.test(l))));
@@ -87,24 +91,37 @@ function createGameOut(o) {
     return file;
   }
 
+  // La fin du fichier : { buf, start (octets sautés avant) }.
+  async function readEnd(file) {
+    if (!fs.open) return { buf: Buffer.from(String(await fs.readFile(file, 'utf8'))), start: 0 };
+    const f = await fs.open(file, 'r');
+    try {
+      const { size } = await f.stat();
+      const len = Math.min(size, MAX_READ);
+      const { buffer, bytesRead } = await f.read(Buffer.alloc(len), 0, len, size - len);
+      return { buf: buffer.subarray(0, bytesRead), start: size - len };
+    } finally { await f.close(); }
+  }
+
   function watcher(file, say) {
     return title => {
-      let seen = 0;
+      let seen = 0;   // en octets
       let told = false;
       if (o.notify) later(async () => {
         let text = '';
-        try { text = String(await fs.readFile(file, 'utf8')); } catch (e) { return; }
+        try { text = (await readEnd(file)).buf.toString('utf8'); } catch (e) { return; }
         if (RUNTIME_LOAD.test(text) && !RUNTIME_FAIL.test(text)) o.notify('« ' + title + ' » : premier lancement, le moteur des jeux se télécharge. Ça peut prendre quelques minutes.', false);
       }, 8000);
       READ_AT.forEach((ms, i) => later(async () => {
-        let text = '';
-        try { text = String(await fs.readFile(file, 'utf8')); } catch (e) { return; }
+        let end = null;
+        try { end = await readEnd(file); } catch (e) { return; }
+        const text = end.buf.toString('utf8');
         if (o.notify && !told && RUNTIME_FAIL.test(text)) {
           told = true;
           o.notify('« ' + title + ' » n\'a pas démarré : le moteur des jeux n\'a pas pu être téléchargé. Réessaie dans un moment.', true);
         }
-        const lines = gameLines(text.slice(seen), home);
-        seen = text.length;
+        const lines = gameLines(end.buf.subarray(Math.max(0, seen - end.start)).toString('utf8'), home);
+        seen = end.start + end.buf.length;
         if (lines.length) { say('Jeu : ce que Proton a écrit pour « ' + title + ' » :'); for (const l of lines) say('Jeu :   ' + l); }
         else if (i === 0 && !text.trim()) say('Jeu : Proton n\'a encore rien écrit pour « ' + title + ' ».');
         if (i === READ_AT.length - 1) await fs.unlink(file).catch(() => {});
@@ -149,9 +166,7 @@ function createGameOut(o) {
         try { python = o.python ? await o.python() : null; } catch (e) { say('Jeu : Python impossible à préparer (' + (e && e.message ? e.message : e) + ').'); }
         launcher = python && python.path ? wrap.concat(python.path, script) : null;
         if (!launcher || !fine(await attempt(launcher.concat('--version')))) {
-          let text = '';
-          try { text = String(await fs.readFile(file, 'utf8')); } catch (e) { /* rien à recopier */ }
-          for (const l of gameLines(text, home)) say('Jeu :   ' + l);
+          for (const l of await linesOf(file)) say('Jeu :   ' + l);
           await fs.writeFile(file, '', { mode: 0o600 }).catch(() => {});
           return inside(wrap.length ? '« steam-run » ne démarre pas l\'« umu-run » d\'Omni' : 'l\'« umu-run » d\'Omni ne démarre pas');
         }
@@ -193,7 +208,7 @@ function createGameOut(o) {
   }
 
   async function linesOf(file) {
-    try { return gameLines(String(await fs.readFile(file, 'utf8')), home); } catch (e) { return []; }
+    try { return gameLines((await readEnd(file)).buf.toString('utf8'), home); } catch (e) { return []; }
   }
 
   // Dans la bulle : ancienne méthode, mais ce que Proton écrit est gardé pour journal.txt.
