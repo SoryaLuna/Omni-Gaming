@@ -44,8 +44,8 @@ test('1.1.2 curseur : zone morte du stick, plus vite à fond, reste dans la fen�
 
 test('1.1.2 mode console : cinq sections en haut, plus d\'Options dans le tour LB / RB', () => {
   const js = read('src/renderer/console.js');
-  assert.ok(js.includes("const SECTIONS = ['installed', 'library', 'collections', 'fav', 'what'];"));
-  for (const bit of ["['collections', 'Collections', 'layers', 'view']", "['fav', 'Favoris', 'star', 'tab']", "['what', 'À quoi jouer ?', 'dice', 'action']"]) assert.ok(js.includes(bit), bit);
+  assert.ok(js.includes("const SECTIONS = ['installed', 'library', 'collections', 'cartes', 'media'];"));   // 1.4.5 (maquette validée)
+  for (const bit of ["['collections', 'Collections', 'layers', 'view']", "['cartes', 'Cartes', 'cards', 'view']", "['media', 'Multimédia', 'tv', 'view']"]) assert.ok(js.includes(bit), bit);
   assert.ok(!js.includes("goSection('settings')") && !js.includes("SECTIONS.indexOf('settings')"));
 });
 

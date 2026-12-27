@@ -162,7 +162,40 @@
       menu.appendChild(row);
     }
 
+    // 1.4.5 : « Mes jeux » ajoute les jeux de la bibliothèque à la roue affichée (mode bureau).
+    function addGames(installedOnly) {
+      if (isSpinning) return;
+      const lines = textarea.value.split('\n').filter(l => String(l).trim());
+      const here = new Set(lines.map(lineKey));
+      const add = [];
+      for (const g of games) {
+        const k = key(g.name);
+        if (!k || here.has(k) || (installedOnly && !g.installed)) continue;
+        here.add(k);
+        add.push(safeName(g.name));
+      }
+      if (!add.length) { toast(T(games.length ? 'Ces jeux sont déjà dans la roue.' : 'Ta bibliothèque est vide pour le moment.')); return; }
+      setLines(lines.concat(add));
+      rowsChanged();
+    }
+
+    function mineButton() {
+      if (window.OmniRoue.mode !== 'desktop') return;
+      const mine = document.createElement('button');
+      mine.type = 'button'; mine.className = 'btn-action omni-mine'; mine.id = 'biblioAdd';
+      mine.textContent = '+ ' + T('Mes jeux');
+      mine.addEventListener('click', () => {
+        if (isSpinning) return;
+        popMenu(mine, [
+          { ic: 'plus', t: T('Tous mes jeux') + ' (' + games.length + ')', fn: () => addGames(false) },
+          { ic: 'plus', t: T('Jeux installés') + ' (' + games.filter(g => g.installed).length + ')', fn: () => addGames(true) }
+        ], true);
+      });
+      document.querySelector('#tab-list .pane-head').appendChild(mine);
+    }
+
     function hooks() {
+      mineButton();
       bar = document.createElement('div');
       bar.className = 'linkbar'; bar.id = 'biblioBar'; bar.hidden = true;
       $('linkBar').before(bar);
@@ -186,6 +219,21 @@
         for (const line of text) if (!now.has(lineKey(line))) forget(line);
         text = textarea.value.split('\n');
       });
+
+      // 1.4.5 : « Ma bibliothèque » se remplit toute seule : ses jeux ne comptent pas comme des doublons de tes roues.
+      if (typeof findDups === 'function') {
+        const find = findDups;
+        findDups = function () {
+          if (!exists()) return find.apply(this, arguments);
+          commitCurrentWheel();
+          if (currentWheel === state.name) return { exact: [], near: [], prefix: [], series: [], stats: '' };
+          const all = wheelsDatabase;
+          const rest = Object.create(null);
+          for (const n of Object.keys(all)) if (n !== state.name) rest[n] = all[n];
+          wheelsDatabase = rest;
+          try { return find.apply(this, arguments); } finally { wheelsDatabase = all; }
+        };
+      }
 
       const openMenu = toggleWheelMenu;
       toggleWheelMenu = function () { const r = openMenu.apply(this, arguments); menuEntry(); return r; };

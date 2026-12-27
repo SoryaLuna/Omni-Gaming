@@ -321,7 +321,7 @@ const EXE_NOISE = /unins|setup|crash|redist|launcher|bootstrap|helper|vc_?redist
 
 
 // ---------- XIVLauncher (lanceur communautaire de Final Fantasy XIV) ----------
-// On cherche seulement son programme dans les dossiers où il s'installe ; Omni Gaming le lance tel quel, sans rien modifier.
+// On cherche seulement son programme dans les dossiers où il s'installe ; Omni le lance tel quel, sans rien modifier.
 
 function xivLauncherCandidates(env) {
   const e = env || {};

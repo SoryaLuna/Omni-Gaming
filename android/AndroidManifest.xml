@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.soryaluna.omnigaming"
+    android:versionCode="20000"
+    android:versionName="2.0.0">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Lecture : envoyer sur Koofr dès que le réseau revient (seulement si la synchronisation est activée). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 1.4.15 : demander à ne pas ouvrir de liaison Wi-Fi directe (TDLS) avec le PC pendant la synchro. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!-- Les applications que « Multimédia » peut ouvrir (Android 11 et plus). -->
+    <queries>
+        <package android:name="com.netflix.mediaclient" />
+        <package android:name="com.amazon.avod.thirdpartyclient" />
+        <package android:name="com.disney.disneyplus" />
+        <package android:name="com.wbd.stream" />
+        <package android:name="com.spotify.music" />
+        <package android:name="com.google.android.youtube" />
+        <!-- Firefox et Brave : pour ouvrir les sites sans publicité. -->
+        <package android:name="org.mozilla.firefox" />
+        <package android:name="com.brave.browser" />
+    </queries>
+
+    <!-- usesCleartextTraffic : l'échange avec le PC se fait en http sur le réseau de la maison ; son contenu est chiffré par la clé du QR code. -->
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/AppTheme"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Le lecteur de la page « Lecture », et son QR code « continuer ailleurs ». -->
+        <activity
+            android:name=".lecture.ReaderActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
+        <activity
+            android:name=".lecture.CodeActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode" />
+        <service
+            android:name=".lecture.SyncJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
+</manifest>

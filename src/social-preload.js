@@ -1,6 +1,6 @@
 'use strict';
 // 1.1.3 (demandé) : pages Element et chat Steam. Quand la page prépare une notification, son titre et le début du texte sont aussi donnés à
-// Omni Gaming (ligne « [omni-msg] » lue par shop-view.js) pour le petit pop-up. Rien d'autre n'est lu, rien n'est écrit dans le journal.
+// Omni (ligne « [omni-msg] » lue par shop-view.js) pour le petit pop-up. Rien d'autre n'est lu, rien n'est écrit dans le journal.
 // La même fonction est dans discord-preload.js (un script de page ne peut pas en charger un autre).
 const { contextBridge } = require('electron');
 

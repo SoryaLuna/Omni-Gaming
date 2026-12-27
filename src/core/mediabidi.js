@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.5 (demandé : le navigateur déjà installé par la distribution, Flatpak compris) : la manette dans Firefox.
+// Omni 1.3.5 (demandé : le navigateur déjà installé par la distribution, Flatpak compris) : la manette dans Firefox.
 // Firefox se commande avec WebDriver BiDi, le protocole qu'il propose officiellement. Il n'a pas de tube privé : le lien passe
 // par un port de l'ordinateur lui-même (127.0.0.1), ouvert tant que la fenêtre l'est. Firefox n'accepte qu'un pilote à la fois :
 // une fois Omni branché, un autre programme est refusé. Comme pour les autres navigateurs, Omni ne demande ni le contenu des pages,

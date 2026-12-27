@@ -1,11 +1,11 @@
 'use strict';
-// 1.0.1 (test) : installation intégrée. Omni Gaming télécharge lui-même les jeux Epic (Legendary), GOG (gogdl) et Amazon (Nile) avec le compte
+// 1.0.1 (test) : installation intégrée. Omni télécharge lui-même les jeux Epic (Legendary), GOG (gogdl) et Amazon (Nile) avec le compte
 // de la personne, comme Heroic. 1.0.2 (test) : Steam aussi, par Aurelia (voir service-steam.js) ; sans connexion à Aurelia, Steam reste installé PAR
 // le client Steam (steam://install) et son avancement est lu dans les fichiers de Steam.
 //
 // Ces méthodes sont ajoutées à la classe Service (voir la fin de service.js) : elles gardent service.js lisible.
 // Règles : Windows, et Linux depuis la 1.1.3 (Epic, GOG, Amazon ; lancement avec Proton ou Wine, voir linuxrun.js) ; jamais de mot de passe vu ; aucun jeton dans le journal ; le dossier d'installation est
-// choisi par Omni Gaming à partir du disque cliqué (le texte venant de l'interface n'est jamais utilisé comme chemin).
+// choisi par Omni à partir du disque cliqué (le texte venant de l'interface n'est jamais utilisé comme chemin).
 
 const path = require('path');
 const fsp = require('fs/promises');
@@ -30,8 +30,8 @@ function safeFolderName(title, fallback) {
   return n;
 }
 
-// Un chemin est « géré par Omni Gaming » s'il est de la forme <disque>\Omni Games\<boutique>\<dossier du jeu>[\…] : c'est la seule zone où
-// Omni Gaming accepte de supprimer des fichiers (désinstallation d'un jeu GOG). Sous Linux : <dossier>/Omni Games/<boutique>/<jeu>[/…].
+// Un chemin est « géré par Omni » s'il est de la forme <disque>\Omni Games\<boutique>\<dossier du jeu>[\…] : c'est la seule zone où
+// Omni accepte de supprimer des fichiers (désinstallation d'un jeu GOG). Sous Linux : <dossier>/Omni Games/<boutique>/<jeu>[/…].
 function isManagedPath(p, launcher) {
   const s = String(p || '');
   if (s.startsWith('/')) {
@@ -153,7 +153,7 @@ const methods = {
     const src = g && g.sources[index];
     if (!src || (mode !== 'update' && mode !== 'repair')) return { ok: false, message: 'Jeu introuvable.' };
     const who = await this._maintainerOf(src);
-    if (!who) return { ok: false, message: 'Ce jeu n\'est pas géré par Omni Gaming : passe par son launcher.' };
+    if (!who) return { ok: false, message: 'Ce jeu n\'est pas géré par Omni : passe par son launcher.' };
     if (this._getInstaller().has(src.launcher, src.externalId)) return { ok: false, message: 'Ce jeu est déjà dans les téléchargements.' };
     if (opts && opts.dlc) src.dlc = true;
     const dir = String(src.installPath || '');
@@ -233,13 +233,13 @@ const methods = {
     else if (r.updates.length && this.notify && this.settings.dlNotify !== false) this.notify('Mises à jour de jeux disponibles : {}', String(r.updates.length));
   },
 
-  // À la fermeture d'Omni Gaming : on arrête les téléchargements en cours ; la file est gardée et reprend au prochain démarrage.
+  // À la fermeture d'Omni : on arrête les téléchargements en cours ; la file est gardée et reprend au prochain démarrage.
   stopInstalls() {
     if (this.installer) this.installer.shutdown();
-    if (this.steamdl && this.steamdl.aurelia && this.steamdl.aurelia.shutdown) this.steamdl.aurelia.shutdown().catch(() => { /* tant pis */ });   // 1.0.2 : l'arrière-plan d'Aurelia s'arrête avec Omni Gaming
+    if (this.steamdl && this.steamdl.aurelia && this.steamdl.aurelia.shutdown) this.steamdl.aurelia.shutdown().catch(() => { /* tant pis */ });   // 1.0.2 : l'arrière-plan d'Aurelia s'arrête avec Omni
   },
 
-  // Peut-on installer ce jeu depuis Omni Gaming ? { native, reason?, message?, active? }
+  // Peut-on installer ce jeu depuis Omni ? { native, reason?, message?, active? }
   async installInfo(gameId, index) {
     const info = await this._nativeInstallInfo(gameId, index);
     // 1.1.2 : « Via Heroic » est proposé quand Heroic est installé sur ce PC (Windows, jeux Epic, GOG, Amazon).
@@ -282,9 +282,9 @@ const methods = {
     if (!mod || !api || !api.startInstall) return { native: false, reason: 'unavailable' };
     if (this._getInstaller().has(src.launcher, src.externalId)) return { native: true, active: true };
     try {
-      if (!(await mod.toolReady())) return { native: false, reason: 'tool', message: 'Pour installer depuis Omni Gaming, connecte-toi d\'abord à ' + src.launcher + ' dans la page « Connexion ».' };
+      if (!(await mod.toolReady())) return { native: false, reason: 'tool', message: 'Pour installer depuis Omni, connecte-toi d\'abord à ' + src.launcher + ' dans la page « Connexion ».' };
       const st = src.launcher === 'Epic' ? await this.epicStatus() : src.launcher === 'GOG' ? await this.gogStatus() : await this.amazonStatus();
-      if (!st || !st.loggedIn) return { native: false, reason: 'login', message: 'Pour installer depuis Omni Gaming, connecte-toi d\'abord à ' + src.launcher + ' dans la page « Connexion ».' };
+      if (!st || !st.loggedIn) return { native: false, reason: 'login', message: 'Pour installer depuis Omni, connecte-toi d\'abord à ' + src.launcher + ' dans la page « Connexion ».' };
     } catch (e) {
       this.log('Installation (' + src.launcher + ') : état de la connexion illisible : ' + (e && e.message ? e.message : e));
       return { native: false, reason: 'login', message: 'Je n\'ai pas pu vérifier ta connexion à ' + src.launcher + '.' };
@@ -304,7 +304,7 @@ const methods = {
   // Lance l'installation sur le disque choisi (diskId = « D: » tel que donné par la liste des disques).
   async installGame(gameId, index, diskId, opts) {
     const info = await this.installInfo(gameId, index);
-    if (!info.native) return { ok: false, message: info.message || 'L\'installation depuis Omni Gaming n\'est pas disponible pour ce jeu : le launcher s\'ouvre à la place.' };
+    if (!info.native) return { ok: false, message: info.message || 'L\'installation depuis Omni n\'est pas disponible pour ce jeu : le launcher s\'ouvre à la place.' };
     if (info.active) return { ok: false, message: 'Ce jeu est déjà en cours d\'installation.' };
     const g = this.library.games.find(x => x.id === gameId);
     const src = g.sources[index];
@@ -370,8 +370,14 @@ const methods = {
 
   // 1.1.3 (Linux) : lancement d'un jeu Windows avec Proton (umu-run) ou Wine, dans un préfixe propre au jeu.
   async _launchOnLinux(g, src, cmd) {
-    const runner = await linuxrun.findRunner(this.linuxRun);
+    let runner = await linuxrun.findRunner(this.linuxRun);
     if (!runner) return { ok: false, message: linuxrun.NEED };
+    // 2.0 : NixOS et GLF-OS sans Steam du système : l'« umu-run » d'Omni ne peut pas démarrer, Nix installe le sien (core/nixumu.js).
+    if (runner.own && this.linuxRun.nixUmu) {
+      const got = await this.linuxRun.nixUmu(g.title);
+      if (!got.ok) return { ok: false, message: got.message };
+      if (got.path) runner = { kind: 'umu', path: got.path, nix: true };
+    }
     const prefix = linuxrun.prefixFor(this.linuxRun.home, src.launcher, src.externalId || g.id);
     let first = false;
     try { first = !(await this.linuxRun.exists(prefix)); await this.linuxRun.mkdir(prefix); } catch (e) {
@@ -485,7 +491,7 @@ const methods = {
       src.detectedBy = 'omni-import';
       await this.persist();
       this.emit('library', { reason: 'install' });
-      this.log('Linux : « ' + g.title + ' » (' + src.launcher + ') repris par Omni Gaming.');
+      this.log('Linux : « ' + g.title + ' » (' + src.launcher + ') repris par Omni.');
       return { ok: true };
     } catch (e) {
       this.log('Linux : « ' + g.title + ' » non repris (' + (e && e.message ? e.message : e) + ').');
@@ -529,7 +535,7 @@ const methods = {
     let warning = '';
     if (src.launcher === 'Steam') {
       const found = await this._steamDownloadedState(info.appId, info.library);   // 1.0.2
-      if (!found) return { ok: false, warning: 'Le téléchargement est terminé, mais Steam ne montre pas encore « ' + g.title + ' » comme installé. Omni Gaming réessaie tout seul ; si ça dure, ferme puis rouvre Steam, ou active « Redémarrer Steam après un téléchargement » dans la page « Connexion ».' };
+      if (!found) return { ok: false, warning: 'Le téléchargement est terminé, mais Steam ne montre pas encore « ' + g.title + ' » comme installé. Omni réessaie tout seul ; si ça dure, ferme puis rouvre Steam, ou active « Redémarrer Steam après un téléchargement » dans la page « Connexion ».' };
       Object.assign(src, { installed: true, installPath: found.installPath, sizeOnDisk: found.sizeOnDisk || src.sizeOnDisk || 0, detectedBy: 'steam-manifest', omniSteam: true });   // 1.1.4 : Omni saura le désinstaller lui-même
       if (found.updateAvailable !== undefined) src.updateAvailable = !!found.updateAvailable;
       if (found.manifestOnly) src.manifestOnly = found.manifestOnly; else delete src.manifestOnly;
@@ -553,13 +559,13 @@ const methods = {
     } else if (src.launcher === 'Epic') {
       const list = this.epic && this.epic.legendary && this.epic.legendary.installed ? await this.epic.legendary.installed() : [];
       const e = list.find(x => x.appName === info.appId);
-      if (!e) return { ok: false, warning: 'Le téléchargement est terminé, mais Legendary ne liste pas encore le jeu : Omni Gaming réessaie tout seul.' };
+      if (!e) return { ok: false, warning: 'Le téléchargement est terminé, mais Legendary ne liste pas encore le jeu : Omni réessaie tout seul.' };
       Object.assign(src, { installed: true, installPath: e.installPath, legendaryApp: e.appName, detectedBy: 'legendary', omniInstalled: 'legendary' });
       if (e.installSize > 0) src.sizeOnDisk = e.installSize;
     } else if (src.launcher === 'GOG') {
       const fsx = this.installFs || fsp;
       const dir = await gogCore.findInstallDir(info.base, info.appId, info.folderName || '', fsx);
-      if (!dir) return { ok: false, warning: 'Le téléchargement est terminé, mais le dossier du jeu n\'est pas encore retrouvé : Omni Gaming réessaie tout seul.' };
+      if (!dir) return { ok: false, warning: 'Le téléchargement est terminé, mais le dossier du jeu n\'est pas encore retrouvé : Omni réessaie tout seul.' };
       let play = null;
       const P = this.platform === 'linux' ? path.posix : path.win32;
       if (info.os === 'linux') {   // 1.2.2 : la version Linux de GOG se lance par « start.sh »
@@ -588,7 +594,7 @@ const methods = {
     return { ok: true, message, warning };
   },
 
-  // Un jeu installé par Omni Gaming (GOG, Amazon) reste « installé » tant que son dossier existe ; s'il a disparu, il redevient « à installer ».
+  // Un jeu installé par Omni (GOG, Amazon) reste « installé » tant que son dossier existe ; s'il a disparu, il redevient « à installer ».
   async _verifyOmniInstalls() {
     let changed = 0;
     for (const g of this.library.games) for (const src of g.sources) {
@@ -608,7 +614,7 @@ const methods = {
     return changed;
   },
 
-  // Désinstallation d'un jeu installé par Omni Gaming (GOG : suppression du dossier géré ; Amazon : par Nile).
+  // Désinstallation d'un jeu installé par Omni (GOG : suppression du dossier géré ; Amazon : par Nile).
   async _uninstallOmni(g, src) {
     if (src.launcher === 'Amazon' && src.nileApp) {
       if (!this.amazon || !this.amazon.nile || !this.amazon.nile.uninstall) return { ok: false, message: 'La désinstallation n\'est pas disponible ici.' };
@@ -621,7 +627,7 @@ const methods = {
         return { ok: false, message: 'La désinstallation de « ' + g.title + ' » a échoué (détails dans journal.txt).' };
       }
     } else if (src.launcher === 'GOG' && src.omniInstalled === 'gogdl') {
-      if (!isManagedPath(src.installPath, 'GOG')) return { ok: false, message: 'Pour ta sécurité, Omni Gaming ne supprime que les jeux qu\'il a installés dans son dossier « ' + ROOT_NAME + ' ». Supprime celui-ci toi-même.' };
+      if (!isManagedPath(src.installPath, 'GOG')) return { ok: false, message: 'Pour ta sécurité, Omni ne supprime que les jeux qu\'il a installés dans son dossier « ' + ROOT_NAME + ' ». Supprime celui-ci toi-même.' };
       try { await (this.installFs || fsp).rm(src.installPath, { recursive: true, force: true }); } catch (e) {
         this.log('Désinstallation GOG échouée (' + src.externalId + ') : ' + (e && e.message ? e.message : e));
         return { ok: false, message: 'Je n\'ai pas pu supprimer le dossier du jeu (un fichier est peut-être ouvert). Ferme le jeu et réessaie.' };
@@ -631,7 +637,7 @@ const methods = {
     src.installed = false; src.installPath = ''; src.exe = ''; src.args = ''; delete src.omniInstalled; delete src.nileApp; delete src.os; delete src.adopted;
     await this.persist();
     this.emit('library', { reason: 'uninstall' });
-    this.log('Désinstallation : « ' + g.title + ' » (' + src.launcher + ') désinstallé par Omni Gaming.');   // 1.2.13
+    this.log('Désinstallation : « ' + g.title + ' » (' + src.launcher + ') désinstallé par Omni.');   // 1.2.13
     return { ok: true, message: '« ' + g.title + ' » est désinstallé.' };
   },
 

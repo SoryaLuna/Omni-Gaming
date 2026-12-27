@@ -1,4 +1,4 @@
-# Omni Gaming en Flatpak (1.2.10). Fabriqué par linux/flatpak/construire.sh à partir du programme préparé par electron-builder (dist/linux-unpacked).
+# Omni en Flatpak (1.2.10). Fabriqué par linux/flatpak/construire.sh à partir du programme préparé par electron-builder (dist/linux-unpacked).
 # Il n'est pas destiné à Flathub : le fichier « .flatpak » est publié sur la page « Releases » du projet.
 app-id: io.github.SoryaLuna.OmniGaming
 runtime: org.freedesktop.Platform
@@ -46,7 +46,7 @@ modules:
     buildsystem: simple
     build-commands:
       - cp -a omni /app/omni
-      - install -Dm755 omni-gaming.sh /app/bin/omni-gaming
+      - install -Dm755 omni.sh /app/bin/omni-gaming
       - install -Dm644 io.github.SoryaLuna.OmniGaming.desktop /app/share/applications/io.github.SoryaLuna.OmniGaming.desktop
       - install -Dm644 io.github.SoryaLuna.OmniGaming.metainfo.xml /app/share/metainfo/io.github.SoryaLuna.OmniGaming.metainfo.xml
       - install -Dm644 icone-256.png /app/share/icons/hicolor/256x256/apps/io.github.SoryaLuna.OmniGaming.png

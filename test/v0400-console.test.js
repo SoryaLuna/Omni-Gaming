@@ -32,27 +32,34 @@ function selectors(css) {
   return out;
 }
 
-test('1.1.2 console : la barre du haut a Accueil, Bibliothèque, Collections, Favoris et À quoi jouer ? (demandé)', () => {
+test('console : la barre du haut suit la maquette validée (1.4.5) : Accueil, Jeux, Collections, Cartes, Multimédia', () => {
   const at = con.indexOf('hooks.navItems = () => [');
   const body = con.slice(at, con.indexOf('];', at));
   const items = [...body.matchAll(/\['(\w+)', '([^']+)'/g)].map(m => [m[1], m[2]]);
-  assert.deepStrictEqual(items, [['home', 'Accueil'], ['library', 'Bibliothèque'], ['collections', 'Collections'], ['fav', 'Favoris'], ['what', 'À quoi jouer ?']]);
-  assert.match(con, /if \(id === 'home'\) return view === 'home' && C\.tab !== 'fav';/);
+  assert.deepStrictEqual(items, [['home', 'Accueil'], ['library', 'Jeux'], ['collections', 'Collections'], ['cartes', 'Cartes'], ['media', 'Multimédia']]);
+  assert.match(con, /if \(id === 'home'\) return view === 'home';/);
+  // « Favoris » et « À quoi jouer ? » restent dans le menu.
+  for (const id of ['fav', 'what']) assert.ok(con.includes("['" + id + "', "), id);
 });
 
-test('0.40 console : le menu du bas a les huit entrées demandées + Activité, Manette, Son + Arrêt, dans cet ordre', () => {
+test('0.40 console : le menu du bas a les entrées demandées + Manette, Son + Arrêt, dans cet ordre', () => {
   const at = con.indexOf('const nav = [');
   const nav = [...con.slice(at, con.indexOf('];', at)).matchAll(/\['(\w+)', '([^']+)', '(\w+)'/g)].map(m => m[2]);
   // 1.0 : ordre demandé : Accueil · Bibliothèque · Favoris · Collections · À quoi jouer ? · Social · Boutique · Activité · Manette · Son · Changer d'écran · Options · Extinction
   // 1.0.2 (demandé) : « Téléchargements » juste après « Boutique »
   // 1.1.4 (demandé) : « Pour toi » dans le menu principal, juste après « Boutique »
-  // 1.3.5 (demandé) : « Multimédia », juste avant « Collections » (comme au bureau)
-  assert.deepStrictEqual(nav, ['Accueil', 'Bibliothèque', 'Favoris', 'Multimédia', 'Collections', 'À quoi jouer ?', 'Social', 'Boutique', 'Pour toi', 'Téléchargements']);
+  // 1.3.5 (demandé) : « Multimédia »
+  // 1.4.6 (demandé, maquette) : « Collections » reste dans la barre du haut ; la carte « Activité » devient « Synchroniser »
+  assert.deepStrictEqual(nav, ['Accueil', 'Bibliothèque', 'Favoris', 'Multimédia', 'À quoi jouer ?', 'Social', 'Boutique', 'Pour toi', 'Téléchargements']);
   const tAt = con.indexOf('const tools = [');
   const tools = [...con.slice(tAt, con.indexOf('].concat(', tAt)).matchAll(/\['(\w+)', '([^']+)', '(\w+)'/g)].map(m => m[2]);
-  assert.deepStrictEqual(tools, ['Activité', 'Manette', 'Son']);   // 0.40.3 : + « Écran » (seulement avec 2 écrans ou plus, voir v0403-ecrans.test.js) ; 1.0 : puis « Options »
+  assert.deepStrictEqual(tools, ['Manette', 'Son']);   // 0.40.3 : + « Écran » (seulement avec 2 écrans ou plus, voir v0403-ecrans.test.js) ; 1.0 : puis « Options »
   assert.match(con, /\[\],? ?\[\s*\['settings', 'Options', 'cog'/, '« Options » vient juste avant « Arrêt »');
   assert.match(con, /const powerItem = \['power', 'Arrêt', 'power'/);
+  // 1.4.6 : l'ordre du menu PS5, tel que la maquette
+  const i2 = con.indexOf('const items2 = [');
+  const ps5 = [...con.slice(i2, con.indexOf('const names = {};', i2)).matchAll(/\['([\w-]+)', '((?:\\.|[^'])+)', '(\w+)'/g)].map(m => m[1]);
+  assert.deepStrictEqual(ps5, ['home', 'foryou', 'social', 'shops', 'what', 'media', 'sync', 'downloads', 'sound', 'pad', 'screen', 'style', 'settings', 'guide-desktop', 'power']);   // 1.4.11 (demandé) : « Style » (PS5 / Xbox) à la place de « Thème »
   // chaque icône existe
   for (const ic of ['home', 'grid', 'tv', 'layers', 'star', 'dice', 'users', 'shop', 'gift', 'down', 'cog', 'bell', 'pad', 'volume', 'power', 'restart', 'exit']) assert.match(app, new RegExp('\\n\\s+' + ic + ": '"), 'icône ' + ic);
 });
@@ -82,7 +89,7 @@ test('0.40 console : touches — Menu / Start, M, C ouvrent le menu ; Retour le 
 });
 
 test('0.40 console : L1 / R1 parcourent toujours toutes les sections', () => {
-  assert.match(con, /const SECTIONS = \['installed', 'library', 'collections', 'fav', 'what'\];/);
+  assert.match(con, /const SECTIONS = \['installed', 'library', 'collections', 'cartes', 'media'\];/);   // 1.4.5 : les sections de la barre du haut
 });
 
 test('0.40 console : Social et Boutique ouvrent une page web sur tout l\'écran, avec une barre « Retour » (Échap, B ou clic) qui revient où l\'on était', () => {
@@ -91,7 +98,7 @@ test('0.40 console : Social et Boutique ouvrent une page web sur tout l\'écran,
   assert.match(con, /id: 'c-backbar'/);
   assert.match(con, /id: 'c-bar-back', onclick: \(\) => goBack\(\)/);
   assert.match(con, /if \(FULL_VIEWS\.includes\(S\.view\)\) \{ A\.showView\(/);
-  assert.match(con, /classList\.remove\('on-art', 'c-fullpage'\)/, 'quitter le mode console retire la classe');
+  assert.match(con, /classList\.remove\('on-art', 'c-fullpage', 'c-noside'\)/, 'quitter le mode console retire la classe');
   // le mode console a les mêmes onglets Social que le bureau (Discord, Element, Chat Steam) et garde la mention du clavier
   assert.match(app, /const withChat = true;/);
   assert.match(app, /social-keyboard-note/);

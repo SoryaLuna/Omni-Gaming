@@ -118,11 +118,11 @@ test('0.38 bibliothèque : Panorama avant Icônes ; pastilles installé / mise �
 // ---------- Linux : démarrage avec le système ----------
 
 test('0.38 Linux : démarrage avec le système = un fichier .desktop dans ~/.config/autostart qui vise l\'AppImage', () => {
-  const p = autostart.plan({ env: { HOME: '/home/sorya' }, appImage: '/home/sorya/Applications/OmniGaming-0.38.0-x86_64.AppImage', execPath: '/tmp/.mount_x/omni-gaming.bin', isPackaged: true });
+  const p = autostart.plan({ env: { HOME: '/home/alex' }, appImage: '/home/alex/Applications/OmniGaming-0.38.0-x86_64.AppImage', execPath: '/tmp/.mount_x/omni-gaming.bin', isPackaged: true });
   assert.ok(p.ok);
-  assert.strictEqual(p.file, '/home/sorya/.config/autostart/omni-gaming.desktop');
+  assert.strictEqual(p.file, '/home/alex/.config/autostart/omni-gaming.desktop');
   assert.match(p.content, /^\[Desktop Entry\]\nType=Application\n/);
-  assert.match(p.content, /\nExec="\/home\/sorya\/Applications\/OmniGaming-0\.38\.0-x86_64\.AppImage"\n/);
+  assert.match(p.content, /\nExec="\/home\/alex\/Applications\/OmniGaming-0\.38\.0-x86_64\.AppImage"\n/);
   assert.ok(!/\.mount_/.test(p.content), 'jamais le dossier temporaire de l\'AppImage');
   assert.match(p.content, /\nX-GNOME-Autostart-enabled=true\n/);
   const x = autostart.plan({ env: { HOME: '/h', XDG_CONFIG_HOME: '/h/cfg' }, execPath: '/opt/omni/omni-gaming', isPackaged: true });
@@ -171,7 +171,7 @@ test('0.38 Linux : raccourci du menu avec le logo : fichier .desktop relié à l
   assert.ok(p.ok);
   assert.strictEqual(p.file, '/home/u/.local/share/applications/omni-gaming.desktop');
   assert.strictEqual(p.iconFile, '/home/u/.local/share/icons/hicolor/512x512/apps/omni-gaming.png');
-  assert.match(p.content, /\nName=Omni Gaming\n/);
+  assert.match(p.content, /\nName=Omni\n/);
   assert.match(p.content, /\nExec="\/home\/u\/Jeux\/Omni Gaming\.AppImage"\n/);
   assert.match(p.content, /\nIcon=\/home\/u\/\.local\/share\/icons\/hicolor\/512x512\/apps\/omni-gaming\.png\n/);
   assert.match(p.content, /\nStartupWMClass=omni-gaming\n/);
@@ -239,7 +239,7 @@ test('0.38 Linux : l\'AppImage se met à jour comme le .exe ; hors AppImage (ou 
   const st = await a.scheduledCheck();
   assert.strictEqual(st.pending, '0.38.0');
   assert.strictEqual(st.phase, 'ready');
-  assert.deepStrictEqual(a.installNow(), { ok: true, message: 'Installation en cours : Omni Gaming va redémarrer.' });
+  assert.deepStrictEqual(a.installNow(), { ok: true, message: 'Installation en cours : Omni va redémarrer.' });
   assert.ok(a.autoUpdater.calls.includes('install:true:true'));
   assert.strictEqual(mk({ appImage: '' }).supported(), false, 'Linux sans AppImage (appimage-run, dossier) : pas de mise à jour automatique');
   assert.strictEqual(mk({ isPackaged: false }).supported(), false);
@@ -269,21 +269,21 @@ test('0.38 fabrication : .exe, puis AppImage (même version), puis publication ;
   const secrets = w.match(/secrets\.[A-Z_]+/g) || [];
   assert.deepStrictEqual([...new Set(secrets)], ['secrets.GITHUB_TOKEN']);
   const pkg = JSON.parse(read('package.json'));
-  assert.strictEqual(pkg.build.linux.artifactName, 'OmniGaming-${version}-x86_64.${ext}');
+  assert.strictEqual(pkg.build.linux.artifactName, 'Omni-${version}-x86_64.${ext}');
   assert.deepStrictEqual(pkg.build.linux.target, [{ target: 'AppImage', arch: ['x64'] }]);
   assert.ok(/^(0\.(38|39|40)|[1-9]\d*\.\d+)\.\d+$/.test(pkg.version), pkg.version);
 });
 
 test('0.38 fabrication : latest-linux.yml écrit à la main si electron-builder ne l\'a pas produit (format attendu par electron-updater)', () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-ll-'));
-  fs.writeFileSync(path.join(d, 'OmniGaming-0.38.0-x86_64.AppImage'), 'contenu');
+  fs.writeFileSync(path.join(d, 'Omni-0.38.0-x86_64.AppImage'), 'contenu');
   const logs = [];
   const r = latestLinux.main(d, m => logs.push(m), () => new Date('2026-12-12T10:00:00Z'));
   assert.strictEqual(r.created, true);
   const y = fs.readFileSync(path.join(d, 'latest-linux.yml'), 'utf8');
   const sha = require('crypto').createHash('sha512').update('contenu').digest('base64');
-  assert.ok(y.startsWith('version: 0.38.0\nfiles:\n  - url: OmniGaming-0.38.0-x86_64.AppImage\n    sha512: ' + sha + '\n    size: 7\n'), y);
-  assert.ok(y.includes('path: OmniGaming-0.38.0-x86_64.AppImage\nsha512: ' + sha) && y.includes("releaseDate: '2026-12-12T10:00:00.000Z'"));
+  assert.ok(y.startsWith('version: 0.38.0\nfiles:\n  - url: Omni-0.38.0-x86_64.AppImage\n    sha512: ' + sha + '\n    size: 7\n'), y);
+  assert.ok(y.includes('path: Omni-0.38.0-x86_64.AppImage\nsha512: ' + sha) && y.includes("releaseDate: '2026-12-12T10:00:00.000Z'"));
   assert.strictEqual(latestLinux.main(d, () => {}).created, false, 'un fichier correct n\'est pas réécrit');
   fs.writeFileSync(path.join(d, 'latest-linux.yml'), 'version: 0.1.0\n');
   assert.strictEqual(latestLinux.main(d, () => {}).created, true, 'un fichier d\'une autre version est corrigé');
@@ -317,8 +317,8 @@ function runPublish(opts) {
   const calls = fs.existsSync(path.join(state, 'calls.log')) ? fs.readFileSync(path.join(state, 'calls.log'), 'utf8').trim().split('\n') : [];
   return { status: r.status, out: (r.stdout || '') + (r.stderr || ''), calls };
 }
-const WIN = ['OmniGaming-0.38.0-installateur.exe', 'OmniGaming-0.38.0-installateur.exe.blockmap', 'latest.yml'];
-const LIN = ['OmniGaming-0.38.0-x86_64.AppImage', 'latest-linux.yml', 'OmniGaming-0.38.0-x86_64.flatpak'];   // 1.2.10 : + Flatpak
+const WIN = ['Omni-0.38.0-installateur.exe', 'Omni-0.38.0-installateur.exe.blockmap', 'latest.yml'];
+const LIN = ['Omni-0.38.0-x86_64.AppImage', 'latest-linux.yml', 'Omni-0.38.0-x86_64.flatpak'];   // 1.2.10 : + Flatpak
 
 test('0.38 publication : .exe + AppImage présents = tout est publié, rien à signaler', { skip: !haveBash() }, () => {
   const r = runPublish({ assets: WIN.concat(LIN) });
@@ -339,7 +339,7 @@ test('0.38 publication : OMNI_LINUX_OBLIGATOIRE=1 : sans l\'AppImage, rien n\'es
   const r = runPublish({ assets: WIN, env: { OMNI_LINUX_OBLIGATOIRE: '1' } });
   assert.notStrictEqual(r.status, 0);
   assert.ok(!r.calls.some(c => /--draft=false/.test(c)), r.calls.join('\n'));
-  assert.ok(/Introuvable \(ni sur GitHub, ni dans dist\) : OmniGaming-0\.38\.0-x86_64\.AppImage/.test(r.out), r.out);
+  assert.ok(/Introuvable \(ni sur GitHub, ni dans dist\) : Omni-0\.38\.0-x86_64\.AppImage/.test(r.out), r.out);
 });
 
 test('0.38 publication : il manque le .exe = rien n\'est publié, même avec l\'AppImage', { skip: !haveBash() }, () => {
@@ -412,7 +412,7 @@ test('0.38 brouillon : pas encore de brouillon = il est créé avec les fichiers
 test('0.38 brouillon : un fichier introuvable (ni sur GitHub ni dans dist) = échec clair, rien n\'est envoyé', { skip: !haveBash() }, () => {
   const r = runComplete({ release: true, assets: [WIN[1]], dist: [WIN[1]] });
   assert.notStrictEqual(r.status, 0);
-  assert.ok(/INTROUVABLE \(ni sur GitHub, ni dans dist\) : OmniGaming-0\.38\.0-installateur\.exe/.test(r.out), r.out);
+  assert.ok(/INTROUVABLE \(ni sur GitHub, ni dans dist\) : Omni-0\.38\.0-installateur\.exe/.test(r.out), r.out);
   assert.ok(!r.calls.some(c => /release (upload|create)/.test(c)));
 });
 

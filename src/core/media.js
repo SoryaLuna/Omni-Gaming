@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.5 (demandé) : « Multimédia ». Les plateformes, les navigateurs de l'ordinateur et les réglages.
+// Omni 1.3.5 (demandé) : « Multimédia ». Les plateformes, les navigateurs de l'ordinateur et les réglages.
 // Module sans Electron : testé par Node. Omni n'enregistre ni identifiant ni mot de passe : chaque plateforme se connecte
 // dans un profil de navigateur à part, que seul le navigateur lit.
 const nodePath = require('path');
@@ -7,7 +7,9 @@ const { cleanSaved } = require('./screens');
 
 const SITES = [
   { id: 'netflix', name: 'Netflix', url: 'https://www.netflix.com/browse', color: '#8e2630' },
-  { id: 'prime', name: 'Prime Video', url: 'https://www.primevideo.com/', color: '#1b5c85' },
+  // 1.4.10 : sous Linux, Prime Video répond « indisponible » quand Omni commande la page (essayé : sans la manette, le site s'ouvre ; sous Windows, les
+  // deux marchent). « plainOn » : sur ce système, la page s'ouvre en fenêtre ordinaire, sauf si la personne rallume « Utiliser la manette ».
+  { id: 'prime', name: 'Prime Video', url: 'https://www.primevideo.com/', color: '#1b5c85', plainOn: 'linux' },
   { id: 'hbo', name: 'HBO Max', url: 'https://www.hbomax.com/', color: '#49328a' },
   { id: 'disney', name: 'Disney+', url: 'https://www.disneyplus.com/', color: '#1d3f70' },
   { id: 'spotify', name: 'Spotify', url: 'https://open.spotify.com/', color: '#1f6b43' }
@@ -103,13 +105,14 @@ function normalize(raw) {
   }
   const ids = SITES.map(s => s.id).concat(custom.map(c => c.id));
   const strict = new Set(custom.filter(c => cutsPiloted(c.url)).map(c => c.id));
+  const optIn = new Set(SITES.filter(s => s.plainOn).map(s => s.id).concat([...strict]));
   const per = {};
   for (const id of ids) {
     const p = r.per && r.per[id];
     if (!p || typeof p !== 'object') continue;
     const one = {};
     if (browser(p.browser)) one.browser = p.browser;
-    if (p.pilot === false || (p.pilot === true && strict.has(id))) one.pilot = p.pilot;   // « vrai » n'est gardé que là où ce n'est pas la règle (YouTube)
+    if (p.pilot === false || (p.pilot === true && optIn.has(id))) one.pilot = p.pilot;   // « vrai » n'est gardé que là où ce n'est pas la règle (YouTube, Prime Video sous Linux)
     if (p.check === true) one.check = true;   // 1.3.13 : ce site demande la vérification « es-tu un humain ? »
     if (Object.keys(one).length) per[id] = one;
   }
@@ -135,18 +138,18 @@ function browserFor(config, siteId, found) {
 }
 
 // Les tuiles à afficher : l'ordre choisi (écran « Ranger ») ; tant que rien n'est rangé, favoris d'abord puis l'ordre d'origine.
-// « all » : aussi les plateformes masquées (fenêtre de choix).
-function siteList(config, all) {
+// « all » : aussi les plateformes masquées (fenêtre de choix). « platform » : le système (certaines plateformes s'y ouvrent autrement).
+function siteList(config, all, platform) {
   const list = SITES.map(s => Object.assign({ custom: false }, s))
     .concat(config.custom.map((c, i) => ({ id: c.id, name: c.name, url: c.url, color: CUSTOM_COLORS[i % CUSTOM_COLORS.length], custom: true })))
     .filter(s => all || !config.hidden.includes(s.id))
     .map(s => {
-      const own = config.per[s.id] || {}, strict = s.custom && cutsPiloted(s.url);
+      const own = config.per[s.id] || {}, strict = s.custom && cutsPiloted(s.url), refused = !!s.plainOn && s.plainOn === platform;
       return Object.assign(s, {
         fav: config.fav.includes(s.id), hidden: config.hidden.includes(s.id), home: !(config.nohome || []).includes(s.id),
-        browser: own.browser || '', check: !!own.check, strict,
+        browser: own.browser || '', check: !!own.check, strict, refused,
         // 1.3.13 : après une vérification Cloudflare, le site s'ouvre sans pilotage (fenêtre ordinaire en plein écran) ; YouTube, toujours (1.4.0).
-        pilot: own.pilot !== false && !own.check && (!strict || own.pilot === true)
+        pilot: own.pilot !== false && !own.check && (!(strict || refused) || own.pilot === true)
       });
     });
   const order = config.order || [];

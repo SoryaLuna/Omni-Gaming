@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.2.10 : mise à jour du Flatpak. Il n'est pas sur Flathub : le fichier « .flatpak » est publié sur la page « Releases » du projet, comme
+// Omni 1.2.10 : mise à jour du Flatpak. Il n'est pas sur Flathub : le fichier « .flatpak » est publié sur la page « Releases » du projet, comme
 // l'AppImage. Ce module a la même forme que « electron-updater » (événements, checkForUpdates, downloadUpdate, quitAndInstall), ce qui permet à
 // core/exeupdate.js de s'en servir sans rien changer à l'écran des mises à jour.
 // Sécurité : adresse de téléchargement du projet uniquement, empreinte SHA-256 donnée par GitHub obligatoire, installation par la commande « flatpak »
@@ -16,7 +16,7 @@ const { compareVersions, cleanVersion } = require('./exeupdate');
 const REPO = 'SoryaLuna/Omni-Gaming';
 const LATEST = 'https://api.github.com/repos/' + REPO + '/releases/latest';
 const DOWNLOAD = 'https://github.com/' + REPO + '/releases/download/';
-const assetName = v => 'OmniGaming-' + v + '-x86_64.flatpak';
+const assetName = v => 'Omni-' + v + '-x86_64.flatpak';
 const MAX_BYTES = 800 * 1024 * 1024;
 
 // Exécuté sur l'ordinateur, une fois Omni fermé. $1 identifiant, $2 fichier, $3 journal, $4 « 1 » : rouvrir Omni ensuite.

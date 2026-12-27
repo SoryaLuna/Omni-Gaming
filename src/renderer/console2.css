@@ -1,0 +1,453 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+   1.4.5 (maquettes validées) : le mode console « 2.0 ». Deux styles : PS5 (par défaut) et Xbox (classe « cs-xbox » sur <html>).
+   Les dimensions sont celles des maquettes (1280 × 720) multipliées par 1,5 : le mode console est dessiné en 1920 × 1080.
+   Toutes les règles sont réservées au mode console. */
+
+/* ---------- barre du haut : logo · LB · Accueil Jeux Collections Cartes Multimédia · RB ……… Menu · heure ---------- */
+html.console .c-shoulder,html.console .c-menubtn{display:inline-flex}
+html:not(.console) .c-shoulder,html:not(.console) .c-menubtn{display:none}
+html.console #side{height:120px;padding:0 72px;gap:12px}
+html.console .brand .logo-mark{width:60px;height:60px;margin-right:12px}
+html.console .c-shoulder{flex:none;align-items:center;justify-content:center}
+html.console .c-shoulder .c-key{min-width:62px;height:44px;padding:0 10px;border-radius:999px;background:transparent;border:3px solid var(--muted);color:var(--text);font-size:20px;font-weight:700}
+html.console #nav{gap:8px}
+html.console.ui-ps5 #nav .nav-item{height:56px;padding:0 27px;font-size:27px;font-weight:700;border:2px solid transparent;background:transparent;color:var(--text2);backdrop-filter:none;box-shadow:none}
+html.console.ui-ps5 #nav .nav-item svg,html.console.ui-ps5 #nav .nav-item .soon{display:none}
+html.console.ui-ps5 #nav .nav-item[aria-current="page"],html.console.ui-ps5 #nav .nav-item[aria-current="page"]:hover{background:var(--text);color:var(--bg);border-color:transparent}
+html.console.ui-ps5 #nav .nav-item:hover{background:var(--sel);color:var(--text)}
+html.console.ui-ps5 #nav .nav-item:focus,html.console.ui-ps5 #nav .nav-item[aria-current="page"]:focus{outline:none;box-shadow:0 0 0 4px var(--accent)}
+html.console #c-top-right{gap:30px}
+html.console .c-padpill{display:none}
+html.console .c-menubtn{align-items:center;gap:14px;height:56px;padding:0 18px;border:2px solid transparent;border-radius:999px;background:transparent;color:var(--text);font-size:25px;font-weight:600;cursor:pointer}
+html.console .c-menubtn .c-key{min-width:45px;height:45px;border-radius:999px;background:transparent;border:3px solid var(--muted);color:var(--text);font-size:20px}
+html.console .c-menubtn:hover{background:var(--sel)}
+html.console .c-menubtn:focus{outline:none;box-shadow:0 0 0 4px var(--accent)}
+html.console.ui-ps5 .c-clock{font-size:33px}
+
+/* ---------- aide du bas : au milieu, sans cadre ---------- */
+/* 1.4.11 (demandé) : centrée, avec de la marge pour la surbrillance. Elle se centre dans la place
+   qui reste à gauche de la progression ou du mini lecteur ; quand la place manque, le texte rétrécit (classes « serre » et « serre2 », posées par console.js). */
+html.console.ui-ps5 #c-hints{left:20px;right:20px;margin:0 auto;bottom:18px;transform:none;width:max-content;max-width:calc(100vw - 40px);box-sizing:border-box;height:60px;padding:0 20px;gap:42px;border:0;border-radius:999px;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--text);font-size:25px;font-weight:600}
+html.console.ui-ps5 #c-hints .c-key{min-width:45px;height:45px;border-radius:999px;font-size:20px;background:rgba(var(--shade),.55)}
+html.console.ui-ps5 #c-hints .c-key.col{width:45px}
+html.console.ui-ps5 #c-hints.serre{gap:28px;font-size:20px}
+html.console.ui-ps5 #c-hints.serre .c-key{min-width:38px;height:38px;font-size:17px}
+html.console.ui-ps5 #c-hints.serre .c-key.col{width:38px}
+html.console.ui-ps5 #c-hints.serre2{gap:18px;font-size:16px;padding:0 14px}
+html.console.ui-ps5 #c-hints.serre2 .c-key{min-width:32px;height:32px;font-size:14px}
+html.console.ui-ps5 #c-hints.serre2 .c-key.col{width:32px}
+/* sur les pages qui défilent, un fond doux garde l'aide lisible */
+html.console.ui-ps5:not(.on-art) #c-hints,html.console.ui-ps5:has(#main.c-page) #c-hints{padding:0 32px;background:rgba(var(--shade),.86)}
+
+/* 1.4.11 (demandé) : la progression reste en bas à droite, mais devant, et l'aide se range à sa gauche.
+   Téléchargements et messages : sous la barre du haut, sans toucher l'heure. */
+html.console .busy-pop{z-index:95}
+html.console.ui-ps5 .busy-pop .busy-bar>span{font-size:17px}
+@media(min-width:1601px){html.console.ui-ps5:has(#busy-pop) #c-hints{right:394px;max-width:calc(100vw - 414px)}}
+@media(max-width:1600px){html.console.ui-ps5 .busy-pop{bottom:90px}}
+html.console.ui-ps5.media-playing #c-hints{right:520px;max-width:calc(100vw - 540px)}
+@media(max-width:1500px){html.console.ui-ps5.media-playing #c-hints{right:410px;max-width:calc(100vw - 430px)}}
+html.console.ui-ps5 .dl-tray,html.console.ui-ps5 #omni-msgs{top:104px}
+
+/* ---------- accueil : commun aux deux styles ---------- */
+html.console.ui-ps5 #main.c-home{padding:124px 0 92px}
+html.console.ui-ps5 #main.c-home .r-head{display:none}
+html.console.ui-ps5 #main.c-home.c-fav .r-head{display:flex}
+html.console.ui-ps5 #main.c-home.c-fav .r-head .pos{display:none}
+html.console .r-name{display:none}
+html.console.ui-ps5 #main.c-home .h-chip:not(.run){display:none}
+html.console.ui-ps5 #main.c-home #h-fav{display:none}
+html.console.ui-ps5 #main.c-home .h-meta{display:none}
+html.console .h-read{display:flex;flex-direction:row;align-items:center;gap:24px;text-align:left;cursor:pointer;color:var(--text)}
+html.console .h-read-cover{flex:none;width:93px;height:132px;border-radius:15px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12)}
+html.console .h-read-cover img{width:100%;height:100%;object-fit:cover}
+html.console .h-read-words{display:flex;flex-direction:column;gap:8px;min-width:0}
+html.console .h-read-words .s{font-size:21px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- accueil « PS5 » : petite rangée en haut, jeu en grand, quatre cartes ---------- */
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-view{height:268px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-ribbon{--r-w:138px;--r-gap:21px;--sel-s:1.48;--title-w:0px;padding:16px 72px 14px 72px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-tile{opacity:.85;border-radius:27px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-tile.sel{opacity:1}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-cover{border-radius:27px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-cover .initial{font-size:52px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-tile:focus,html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-tile:hover{outline:none}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-tile.sel .r-cover{outline:3px solid color-mix(in srgb,var(--text) 45%,transparent);outline-offset:3px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-tile.sel:focus .r-cover{outline-color:var(--text)}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-tile:not(.sel):hover .r-cover{outline:3px solid var(--accent);outline-offset:3px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .r-tile.sel .r-name{display:block;position:absolute;left:calc(var(--r-w) + 18px);top:calc(var(--r-w) - 28px);font-size:calc(33px / var(--sel-s));font-weight:700;white-space:nowrap;color:var(--text);text-shadow:0 2px 10px rgba(0,0,0,.55);pointer-events:none}
+html.console .r-all{flex:none;align-self:flex-start;width:var(--r-w);height:var(--r-w);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:0;border:0;border-radius:27px;background:rgba(255,255,255,.11);color:var(--text);font-size:18px;font-weight:700;cursor:pointer;transition:transform .2s cubic-bezier(.2,.75,.25,1)}
+html.console .r-tile.sel ~ .r-all{transform:translateX(calc(var(--r-w) * (var(--sel-s) - 1) + var(--title-w, 0px)))}
+html.console .r-all:focus,html.console .r-all:hover{outline:4px solid var(--accent);outline-offset:4px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .c-hero{max-width:none;padding:0 72px 0;gap:0;justify-content:flex-end}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-title{font-size:96px;line-height:1.08}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-title.l{font-size:74px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-title.xl{font-size:56px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-actions{gap:21px;margin:26px 0 30px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-play{height:100px;min-width:360px;padding:0 70px;justify-content:center;gap:18px;font-size:36px;background:#fff;color:#14101f;border:3px solid transparent}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-play svg{width:32px;height:32px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-round{width:100px;height:100px;border:3px solid transparent;border-radius:999px;background:rgba(255,255,255,.14)}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-round svg{width:48px;height:48px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-play:focus,html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-round:focus{outline:none;transform:none;box-shadow:0 0 0 5px var(--accent)}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-play:hover{background:#fff;color:#14101f;box-shadow:0 0 0 4px var(--accent)}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-note{margin:-18px 0 18px;font-size:19px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-cards{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:27px;position:static;width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-card{width:auto;min-width:0;height:165px;min-height:0;padding:0 30px;justify-content:center;gap:12px;border:3px solid transparent;border-radius:27px;background:rgba(255,255,255,.09);box-shadow:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-card .k{font-size:22px;text-transform:none;letter-spacing:0;color:var(--text2)}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-card .v{font-size:36px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-read{flex-direction:row;justify-content:flex-start;gap:24px;padding:0 24px;background:color-mix(in srgb,var(--accent) 18%,var(--bg))}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-read .k{color:var(--accent-text);font-weight:700}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-read .v{font-size:30px}
+html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-read:focus,html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-read:hover{outline:none;border-color:var(--accent)}
+
+/* ---------- accueil « Xbox » : titre, grandes tuiles, quatre rubriques ---------- */
+html.console.cs-xbox #main.c-home .c-hero{order:-1;max-width:none;padding:0 72px 16px;flex-direction:row;flex-wrap:wrap;align-content:flex-end;align-items:baseline;justify-content:flex-start;column-gap:30px;row-gap:10px}
+html.console.cs-xbox #main.c-home #h-chips{flex-basis:100%}
+html.console.cs-xbox #main.c-home .h-title,html.console.cs-xbox #main.c-home .h-title.l{font-size:60px;line-height:1.15}
+html.console.cs-xbox #main.c-home .h-title.xl{font-size:46px}
+html.console.cs-xbox #main.c-home .h-meta{display:block;font-size:27px;color:var(--text)}
+html.console.cs-xbox #main.c-home .h-actions{margin:0}
+html.console.cs-xbox #main.c-home .h-actions > :not(.h-force){display:none}
+html.console.cs-xbox #main.c-home .h-cards,html.console.cs-xbox #main.c-home .h-note{display:none}
+html.console.cs-xbox #main.c-home .r-wrap{order:0;flex:none}
+html.console.cs-xbox #main.c-home .r-view{height:392px}
+html.console.cs-xbox #main.c-home .r-ribbon{--r-w:225px;--r-gap:21px;--sel-s:1.6;--title-w:0px;align-items:flex-end;padding:16px 72px 14px}
+html.console.cs-xbox #main.c-home .r-tile{height:var(--r-w);border-radius:14px;opacity:.92;transform-origin:left bottom}
+html.console.cs-xbox #main.c-home .r-tile.sel{opacity:1}
+html.console.cs-xbox #main.c-home .r-cover{border-radius:14px}
+html.console.cs-xbox #main.c-home .r-cover img{object-position:50% 22%}
+html.console.cs-xbox #main.c-home .r-cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72))}
+html.console.cs-xbox #main.c-home .r-name{display:block;position:absolute;left:14px;right:14px;bottom:12px;font-size:22px;font-weight:700;line-height:1.15;text-align:left;color:#f6f5ff;text-shadow:0 2px 8px rgba(0,0,0,.7);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;z-index:1;pointer-events:none}
+html.console.cs-xbox #main.c-home .r-tile.sel .r-name{left:calc(21px / var(--sel-s));right:calc(21px / var(--sel-s));bottom:calc(18px / var(--sel-s));font-size:calc(33px / var(--sel-s))}
+html.console.cs-xbox #main.c-home .r-tile:focus,html.console.cs-xbox #main.c-home .r-tile:hover{outline:none}
+html.console.cs-xbox #main.c-home .r-tile.sel .r-cover{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:3px}
+html.console.cs-xbox #main.c-home .r-tile.sel:focus .r-cover{outline-color:var(--accent);outline-width:4px}
+html.console.cs-xbox #main.c-home .r-tile:not(.sel):hover .r-cover{outline:3px solid var(--accent);outline-offset:3px}
+html.console .x-cats{order:2;flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:21px;padding:14px 72px 0}
+html.console .x-cats[hidden]{display:none}
+html.console .x-cat{display:flex;align-items:center;gap:30px;height:160px;min-width:0;padding:0 34px;border:3px solid transparent;border-radius:14px;color:#f6f5ff;text-align:left;cursor:pointer}
+html.console .x-cat.library{background:#2a2249}
+html.console .x-cat.collections{background:#1f3160}
+html.console .x-cat.cartes{background:#4a2348}
+html.console .x-cat.media{background:#17443f}
+html.console .x-cat svg{flex:none;width:48px;height:48px}
+html.console .x-words{display:flex;flex-direction:column;gap:6px;min-width:0}
+html.console .x-name{font-size:31px;font-weight:700}
+html.console .x-sub{font-size:22px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.console .x-cat:focus,html.console .x-cat:hover{outline:none;border-color:var(--text);box-shadow:0 0 0 4px var(--accent)}
+
+/* ---------- écrans étroits ou verticaux : plus compact ---------- */
+@media (orientation:portrait){
+  html.console #side{padding:0 20px}
+  html.console .c-shoulder,html.console .c-menubtn > span:last-child{display:none}
+  html.console.ui-ps5 #nav .nav-item{padding:0 12px;font-size:17px}
+  html.console.ui-ps5:not(.cs-xbox) #main.c-home .h-cards,html.console .x-cats{grid-template-columns:1fr 1fr;gap:12px}
+}
+
+/* ---------- « Choisis ton style » ---------- */
+html.console .modal.style-pick{width:min(1700px,94vw);max-width:none;background:var(--bg);text-align:center}
+.modal.style-pick{width:min(760px,94vw);max-width:none}
+.modal.style-pick .sp-intro{margin:0 0 22px;text-align:center;color:var(--text2)}
+.sp-choices{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.sp-choice{display:flex;flex-direction:column;align-items:stretch;gap:12px;height:auto;padding:18px;border:3px solid transparent;border-radius:24px;background:var(--surface2);color:var(--text);text-align:left;cursor:pointer;white-space:normal}
+.sp-choice:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.sp-choice:focus{outline:none;border-color:var(--text);box-shadow:0 0 0 4px var(--accent)}
+.sp-view{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;aspect-ratio:16/9;padding:6%;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 80% 25%,#3e4f86,transparent 65%),linear-gradient(180deg,#141a30,#0b0b14)}
+.sp-view i{display:block;flex:1;border-radius:6px;font-style:normal}
+.sp-view .sp-row{display:flex;gap:2%;align-items:flex-end}
+.sp-view .sp-tile{flex:0 0 7%;aspect-ratio:1;background:#6b2d3a}
+.sp-view .sp-tile.c0{flex-basis:11%;background:#3a4a6b;outline:2px solid #fff;outline-offset:2px}
+.sp-view .sp-tile.c1{background:#6b2d3a}.sp-view .sp-tile.c2{background:#4a5a2e}.sp-view .sp-tile.c3{background:#2f5a4a}.sp-view .sp-tile.c4{background:#2f5a5a}.sp-view .sp-tile.c5{background:#2f5a45}.sp-view .sp-tile.c6{background:#53406b}
+.sp-view.ps5 .sp-row{position:absolute;left:6%;right:6%;top:8%;align-items:flex-start}
+.sp-view .sp-line{display:block;height:7%;width:38%;border-radius:4px;background:#f1f0fa}
+.sp-view .sp-play{display:block;height:11%;width:23%;border-radius:999px;background:#fff}
+.sp-view .sp-cards{display:flex;gap:2%;height:16%}
+.sp-view.ps5 .sp-card{background:rgba(255,255,255,.14)}
+.sp-view.xbox .sp-tile{flex-basis:12%}
+.sp-view.xbox .sp-tile.c0{flex-basis:20%;outline-color:#a78bfa}
+.sp-view.xbox .sp-card.c0{background:#2a2249}.sp-view.xbox .sp-card.c1{background:#1f3160}.sp-view.xbox .sp-card.c2{background:#4a2348}.sp-view.xbox .sp-card.c3{background:#17443f}
+.sp-name{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:24px;font-weight:700}
+.sp-mark{display:inline-flex;align-items:center;gap:6px;font-size:16px;color:var(--ok)}
+.sp-sub{font-size:16px;color:var(--text2);font-weight:500}
+html.console .modal.style-pick .modal-head{justify-content:center}
+html.console .modal.style-pick h2{font-size:56px}
+html.console .sp-name{font-size:38px}
+html.console .sp-mark{font-size:26px}
+html.console .sp-sub,html.console .modal.style-pick .sp-intro{font-size:28px}
+
+/* ---------- le menu « Xbox » : panneau à gauche, onglets Menu · Amis · Alertes · Options ---------- */
+html.console #c-guide.sg .g-scrim{background:rgba(5,5,10,.6);backdrop-filter:none;-webkit-backdrop-filter:none}
+html.console .sg-panel{position:absolute;left:0;top:0;bottom:0;width:705px;max-width:92vw;display:flex;flex-direction:column;background:var(--surface);border-right:1px solid var(--border);box-shadow:30px 0 80px -30px rgba(0,0,0,.7);color:var(--text)}
+html.console .sg-head{display:flex;align-items:center;gap:20px;padding:34px 40px 12px}
+html.console .sg-head .logo-mark{width:52px;height:52px}
+html.console .sg-name{font-size:33px;font-weight:700}
+html.console .sg-clock{margin-left:auto;font-size:31px;font-weight:700}
+html.console .sg-tabs{display:flex;align-items:center;gap:10px;padding:14px 30px 0;border-bottom:1px solid var(--border)}
+html.console .sg-shoulder{display:flex}
+html.console .sg-shoulder .c-key{min-width:62px;height:44px;padding:0 10px;border-radius:999px;background:transparent;border:3px solid var(--muted);color:var(--text);font-size:20px}
+html.console .sg-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 14px;border:0;border-bottom:5px solid transparent;border-radius:0;background:transparent;color:var(--text2);font-size:19px;font-weight:700;cursor:pointer}
+html.console .sg-tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+html.console .sg-tab:focus,html.console .sg-tab:hover{outline:none;background:var(--sel);color:var(--text)}
+html.console .sg-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:22px 24px}
+html.console .sg-row{position:relative;flex:none;display:flex;align-items:center;gap:26px;min-height:68px;padding:0 30px;border:4px solid transparent;border-radius:18px;background:transparent;color:var(--text);font-size:28px;font-weight:600;text-align:left;cursor:pointer}
+html.console .sg-row svg{flex:none;width:32px;height:32px}
+html.console .sg-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.console .sg-value{flex:none;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:23px;color:var(--accent-text);font-weight:700}
+html.console .sg-row:has(.sg-progress){padding-bottom:12px}
+html.console .sg-progress{position:absolute;left:30px;right:30px;bottom:7px;height:7px;border-radius:9px;background:var(--surface2);overflow:hidden}
+html.console .sg-progress span{display:block;height:100%;background:var(--accent)}
+html.console .sg-row:hover{background:var(--sel)}
+html.console .sg-row:focus{outline:none;background:color-mix(in srgb,var(--accent) 20%,var(--surface));border-color:var(--accent)}
+html.console .sg-pow.danger{color:var(--danger)}
+html.console .sg-fold{flex:none;margin:2px 10px 10px 58px;padding:14px 18px;border-radius:16px;background:var(--surface2)}
+html.console .sg-power{display:flex;flex-direction:column;gap:2px}
+html.console .sg-power .sg-row{min-height:62px;padding:0 18px;font-size:25px}
+html.console .sg-friends,html.console .sg-alerts{padding:12px 6px 0}
+html.console .sg-friends .soc-fr-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html.console .sg-friends ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+html.console .sg-friends .soc-fr{width:100%;display:flex;align-items:center;gap:18px;padding:10px 16px;border:4px solid transparent;border-radius:16px;background:transparent;color:var(--text);text-align:left;cursor:pointer;font-size:24px}
+html.console .sg-friends .soc-fr img,html.console .sg-friends .fy-noavatar{flex:none;width:52px;height:52px;border-radius:999px;background:var(--surface2)}
+html.console .sg-friends .soc-fr-txt{display:flex;flex-direction:column;min-width:0}
+html.console .sg-friends .soc-fr-txt small{font-size:19px;color:var(--text2)}
+html.console .sg-friends .soc-fr:focus{outline:none;border-color:var(--accent)}
+html.console .sg-foot{display:flex;gap:42px;padding:18px 40px;border-top:1px solid var(--border)}
+html.console .sg-hint{display:inline-flex;align-items:center;gap:14px;padding:0;border:0;background:transparent;color:var(--text);font-size:26px;font-weight:600;cursor:pointer}
+html.console .sg-hint .c-key{min-width:45px;height:45px;border-radius:999px;font-size:20px}
+html.console .sg-friends .note,html.console .sg-alerts .note,html.console .sg-alerts .status-line{font-size:22px;line-height:1.4}
+html.console .sg-friends .soc-fr-head h2,html.console .sg-alerts h2{font-size:24px;margin:0}
+html.console .sg-friends .soc-fr-refresh{font-size:22px}
+html.console .sg-alerts .panel{padding:18px 20px;font-size:21px}
+
+/* « Lecture » en mode console : le cadre prend la place entre la barre du haut et les aides du bas */
+html.console #lecture-frame{display:flex;align-items:center;justify-content:center;height:calc(100vh - 250px);min-height:420px;overflow:hidden}
+@media (max-width:1500px){html.console #lecture-frame{height:calc(100vh - 232px)}}
+
+/* « Multimédia » en mode console (maquette) */
+html.console #main.c-page:has(>#media-page)>:first-child:not(#media-page){display:none}
+html.console .media-page{display:flex;flex-direction:column;gap:30px}
+html.console .media-tvread{display:flex;align-items:center;gap:34px;padding:34px 36px;border-radius:34px;background:color-mix(in srgb,var(--accent) 17%,var(--bg))}
+html.console .mtv-cover{flex:none;display:grid;place-items:center;width:176px;height:246px;border-radius:14px;overflow:hidden;background:#2f4a7c;color:#fff}
+html.console .mtv-cover img{width:100%;height:100%;object-fit:cover}
+html.console .mtv-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+html.console .mtv-kicker{font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:var(--accent-text)}
+html.console .mtv-text h2{font-size:52px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.console .mtv-text p{font-size:28px;margin:0;color:var(--text2)}
+html.console .mtv-acts{display:flex;gap:26px;flex:none}
+html.console .mtv-btn{height:96px;padding:0 46px;border-radius:22px;border:0;font-size:30px;font-weight:700;cursor:pointer;background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text)}
+html.console .mtv-btn.primary{background:var(--text);color:var(--bg)}
+html.console .mtv-btn:focus{outline:5px solid var(--text);outline-offset:7px}
+html.console .media-page .media-grid{grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:32px}
+html.console .media-page .media-tile{background:transparent;border:0}
+html.console .media-page .media-open{height:255px;border-radius:30px;overflow:hidden}
+html.console .media-page .media-name{font-size:46px}
+html.console .media-page .media-logo~.media-name{font-size:30px}
+/* les boutons d'une plateforme n'apparaissent que sur celle qu'on regarde (ils restent accessibles avec « bas ») */
+html.console .media-page .media-acts{opacity:0;transition:opacity .15s}
+html.console .media-page .media-tile:focus-within .media-acts,html.console .media-page .media-tile:hover .media-acts,html.console .media-page .media-tile.off .media-acts{opacity:1}
+html.console .mtv-row{display:flex;flex-wrap:wrap;gap:24px}
+html.console .mtv-chip{display:flex;align-items:center;gap:20px;height:96px;padding:0 46px;border-radius:22px;border:0;background:color-mix(in srgb,var(--text) 10%,var(--bg));color:var(--text);font-size:30px;font-weight:700;cursor:pointer}
+html.console .mtv-chip:focus{outline:5px solid var(--text);outline-offset:5px}
+html.console .mtv-tools{opacity:.85}
+html.console .media-comfort-win{font-size:24px;gap:20px;min-width:760px}
+html.console .media-comfort-win .status-line{font-size:22px}
+@media (max-width:1500px){
+  html.console .mtv-cover{width:120px;height:168px}
+  html.console .mtv-text h2{font-size:36px}
+  html.console .media-page .media-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+  html.console .media-page .media-open{height:180px}
+}
+html.console .modal:has(.media-comfort-win){width:min(1180px,92vw);max-width:none}
+html.console .modal:has(.media-comfort-win) h2{font-size:40px}
+html.console .media-comfort-win .seg{flex-wrap:wrap}
+html.console .media-comfort-win .seg-btn{height:66px;padding:0 30px;font-size:24px}
+html.console .media-comfort-win .mp-btn{width:90px;height:74px;font-size:30px}
+
+/* La fiche d'un jeu (maquette « ConsoleFiche ») */
+html.console .c-detail{gap:64px;align-items:flex-start}
+html.console .c-detail .c-detail-cover{flex:0 0 420px;height:630px;border-radius:20px}
+html.console .c-detail-info{gap:32px}
+html.console .c-detail-info h1{font-size:78px;line-height:1.05}
+html.console .c-detail-info .sub{font-size:24px;color:var(--text2);margin:8px 0 0}
+html.console .c-facts{display:flex;flex-wrap:wrap;gap:56px}
+html.console .c-fact{background:transparent;border:0;padding:0;min-width:0}
+html.console .c-fact .k{font-size:24px;color:var(--text2);text-transform:none;letter-spacing:0;font-weight:500}
+html.console .c-fact .v{font-size:36px;font-weight:700}
+html.console .c-detail .c-actions{gap:20px;align-items:center}
+html.console .c-detail .c-actions .btn{height:104px;padding:0 44px;border-radius:22px;border:0;font-size:32px;font-weight:700;display:inline-flex;align-items:center;gap:16px;background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text)}
+html.console .c-detail .c-actions #c-btn-play{min-width:360px;justify-content:center;background:var(--text);color:var(--bg);font-size:38px}
+html.console .c-detail .c-actions #c-btn-play:disabled{opacity:.55}
+html.console .c-detail .c-actions .btn.soft-on{background:var(--accent-soft);color:var(--accent-text)}
+html.console .c-detail .c-actions .btn:focus{outline:5px solid var(--text);outline-offset:6px}
+html.console .c-detail .c-actions.c-more .btn{height:80px;font-size:26px;padding:0 32px}
+html.console .c-detail .c-actions.c-more[hidden]{display:none}
+html.console .c-tabs{display:flex;gap:16px;margin-top:6px}
+html.console .c-tab{height:74px;padding:0 36px;border-radius:999px;border:0;background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text);font-size:27px;font-weight:700;cursor:pointer}
+html.console .c-tab[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+html.console .c-tab:focus{outline:5px solid var(--text);outline-offset:4px}
+html.console .c-pane-tab{display:flex;flex-direction:column;gap:22px}
+html.console .c-pane-tab[hidden]{display:none}
+html.console .c-detail-info .c-desc{font-size:30px;line-height:1.55;max-width:1200px;margin:0;color:color-mix(in srgb,var(--text) 90%,transparent)}
+html.console .c-detail-info .c-desc[hidden]{display:none}
+html.console .c-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:24px}
+html.console .c-shot{padding:0;border:0;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:var(--surface2);cursor:pointer}
+html.console .c-shot img{width:100%;height:100%;object-fit:cover}
+html.console .c-shot:focus{outline:5px solid var(--text);outline-offset:5px}
+@media (max-width:1500px){
+  html.console .c-detail .c-detail-cover{flex:none;width:260px;height:390px}
+  html.console .c-detail-info h1{font-size:48px}
+  html.console .c-detail .c-actions .btn{height:72px;font-size:22px;padding:0 24px}
+  html.console .c-detail .c-actions #c-btn-play{min-width:220px;font-size:26px}
+}
+
+/* 1.4.12 (demandé) : « Pour toi », « Cartes », « Statistiques » et « Téléchargements » prennent
+   la largeur de la page « Jeux ». Les rubriques de « Pour toi » restent ainsi au même endroit d'une rubrique à l'autre, et restent en haut quand on descend. */
+html.console #main.page-center>*,html.console #main.page-center:has(#omc-head)>*,html.console #main.page-center:has(#dl-page)>*{max-width:none}
+html.console #main>#fy-tabs{position:sticky;top:96px;z-index:6;flex-wrap:nowrap;overflow-x:auto;background:var(--bg);scrollbar-width:none}
+html.console:has(#fy-tabs){scrollbar-gutter:stable}
+html.console #main .fy-body button,html.console #main .fy-body select,html.console #main .fy-body input{scroll-margin-top:180px}
+
+/* « Cartes » en mode console */
+html.console #main:has(#omc-head):not(:has(>#fy-tabs)) .page-head h1{font-size:48px}
+html.console #omc-head{padding:30px 36px;border-radius:30px;gap:16px}
+html.console #omc-head h2{font-size:32px}
+html.console #omc-head .status-line,html.console #omc-head .note{font-size:22px;line-height:1.45}
+html.console #omc-head .omc-stats{font-size:24px;gap:10px 30px}
+html.console #omc-head #omc-qr{align-self:flex-start;min-height:60px;padding:0 28px;font-size:22px;gap:12px}
+html.console #main:has(#omc-head) #omc-sound{height:60px;font-size:22px;padding:0 24px}
+html.console #omc-booster{height:96px;font-size:30px;padding:0 46px;border-radius:22px}
+html.console #omc-booster:focus{outline:5px solid var(--text);outline-offset:6px}
+html.console #main:has(#omc-head) .omc-tools .seg-btn{height:60px;font-size:22px;padding:0 24px}
+html.console .omc-binder{--pw:clamp(120px,min(calc((100vh - 300px) * .28), calc((100cqw - 130px) / (3 * var(--spread)))),270px)}
+html.console .omc-pager{font-size:24px}
+
+/* « Téléchargements » en mode console (maquette) */
+html.console #main:has(#dl-page) .page-head h1{font-size:52px}
+html.console #main:has(#dl-page) .page-head p{display:none}
+html.console #dl-page .dl-row{display:flex;flex-direction:row;align-items:center;gap:34px;padding:24px 34px;border-radius:30px;border:0;background:color-mix(in srgb,var(--text) 6%,var(--bg))}
+html.console #dl-page .dl-thumb,html.console #dl-page .dl-thumb-btn,html.console #dl-page .dl-thumb-btn .dl-thumb{flex:none;width:86px;height:118px;border-radius:14px}
+html.console #dl-page .dl-thumb-btn{padding:0;border:0;overflow:hidden;background:transparent}
+html.console #dl-page .dl-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+html.console #dl-page .dl-card-name{flex:0 1 auto;font-size:34px}
+html.console #dl-page .dl-meta{font-size:24px;color:var(--text2)}
+html.console #dl-page .dl-bar{height:8px}
+html.console #dl-page .dl-card-actions{flex:none;flex-wrap:nowrap;align-items:center;gap:18px}
+html.console #dl-page .dl-pct{min-width:150px;text-align:right;font-size:30px;font-weight:700;color:var(--accent-text)}
+html.console #dl-page .dl-card-actions .btn{height:72px;font-size:22px;padding:0 26px;border-radius:16px}
+html.console #dl-page .dl-row:focus-within{box-shadow:0 0 0 5px var(--text)}
+html.console #dl-page .dl-thumb{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--sel)}
+html.console #dl-page .dl-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html.console #dl-page .dl-thumb .initial{font-size:36px;font-weight:800;color:rgba(255,255,255,.88)}
+html.console #dl-page .dl-thumb-btn:focus-visible{outline:5px solid var(--text)}
+html.console #dl-page h2,html.console #dl-page h3{font-size:28px}
+html.console #dl-options{padding:30px 34px;border-radius:30px}
+html.console #dl-options h2{font-size:30px}
+html.console #dl-options .set-title{font-size:27px}
+html.console #dl-options .set-desc{font-size:21px}
+html.console #dl-options .btn{font-size:22px;min-height:66px}
+html.console #dl-options .sw-state{font-size:20px}
+
+/* « À quoi jouer ? » : les questions en mode console (maquette) : question au milieu, réponses en grandes cartes */
+html.console #main.c-what .what-card:has(#wz){display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;padding:0}
+html.console #main.c-what .what-card:has(#wz) .what-side{display:none}
+html.console #main.c-what .what-card:has(#wz) .what-main{flex:1;max-width:1780px;width:100%}
+html.console #main.c-what #wz{align-items:center;text-align:center;width:100%;gap:24px}
+html.console #main.c-what #wz .wz-step{font-size:27px;color:var(--accent-text)}
+html.console #main.c-what #wz .wz-q{font-size:76px;line-height:1.15;font-weight:800}
+html.console #main.c-what #wz .wz-first{display:none}
+html.console #main.c-what #wz .wz-intro{font-size:26px}
+html.console #main.c-what #wz .wz-recap{justify-content:center}
+html.console #main.c-what #wz .wz-ans,html.console #main.c-what #wz .wz-recap-lab{font-size:21px}
+html.console #main.c-what #wz .wz-opts{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:34px;width:100%;margin-top:22px}
+html.console #main.c-what #wz .wz-opt{flex-direction:column;justify-content:center;width:390px;min-height:290px;padding:24px;border:0;border-radius:34px;font-size:44px;font-weight:800;text-align:center;line-height:1.2}
+html.console #main.c-what #wz .wz-opts.wz-many{gap:22px}
+html.console #main.c-what #wz .wz-many .wz-opt{width:400px;min-height:150px;font-size:31px;border-radius:26px}
+html.console #main.c-what #wz .wz-opt .wz-lab{color:inherit;font-weight:inherit}
+html.console #main.c-what #wz .wz-opt.on{box-shadow:inset 0 0 0 4px var(--accent)}
+html.console #main.c-what #wz .wz-opts[role="group"] .wz-tick{width:40px;height:40px;font-size:26px}
+html.console #main.c-what #wz .wz-opt:focus{outline:none;background:var(--text);color:var(--bg);box-shadow:0 0 0 6px var(--bg),0 0 0 11px var(--text)}
+html.console #main.c-what #wz .wz-next{width:auto;min-width:420px;height:88px;font-size:30px}
+html.console #main.c-what #wz .wz-extra{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+html.console #main.c-what #wz .wz-extra .btn{height:96px;padding:0 48px;font-size:30px;gap:16px;border-radius:24px}
+html.console #main.c-what #wz .wz-extra .btn svg{width:30px;height:30px}
+html.console #main.c-what #wz .wz-foot{justify-content:center;border:0;padding-top:0;gap:16px}
+html.console #main.c-what #wz .wz-foot .btn{font-size:21px;min-height:60px;padding:0 28px;background:transparent}
+html.console #main.c-what #wz .wz-foot .btn:focus{background:var(--text);color:var(--bg)}
+html.console #main.c-what #wz .wz-cards{width:100%;max-width:1300px;text-align:left}
+html.console #main.c-what #wz:has(.wz-cards){gap:16px}
+html.console #main.c-what #wz:has(.wz-cards) .wz-q{font-size:52px}
+html.console #main.c-what #wz .wz-cards{flex-direction:row;justify-content:center;align-items:stretch;gap:28px;max-width:1700px;text-align:center}
+html.console #main.c-what #wz .wz-card{display:flex;flex-direction:column;align-items:center;gap:12px;flex:1 1 0;max-width:520px;min-width:0;padding:22px;border-radius:30px;border:0}
+html.console #main.c-what #wz .wz-cover{width:168px;flex:none}
+html.console #main.c-what #wz .wz-info{align-items:center;gap:8px}
+html.console #main.c-what #wz .wz-title{font-size:30px}
+html.console #main.c-what #wz .wz-sub{font-size:19px}
+html.console #main.c-what #wz .wz-chip{font-size:17px}
+html.console #main.c-what #wz .wz-why{justify-content:center}
+html.console #main.c-what #wz .wz-acts{flex-direction:row;justify-content:center;gap:12px;margin-top:auto}
+html.console #main.c-what #wz .wz-acts .btn{height:66px;font-size:21px;padding:0 24px}
+
+/* 1.4.6 (vu à l'essai : « la barre des titres déborde ») : le menu du haut fait 120 px, mais les barres collées et les pages de réglages
+   partaient plus haut et passaient dessous. */
+html.console .c-head{top:120px}
+html.console.ui-ps5 #main.c-opts{padding-top:136px}
+html.console.ui-ps5 #main.c-what{padding-top:132px}
+@media (orientation:portrait){html.console #main{padding-top:130px}}
+
+/* 1.4.6 : « Filtres et tri » (X sur la page Jeux) */
+html.console .modal:has(.c-filters){width:min(1400px,94vw);max-width:none}
+html.console .c-filters-found{margin:0 0 6px;color:var(--text2);font-size:24px;font-weight:700}
+html.console .c-filters{display:flex;flex-direction:column;gap:14px}
+html.console .c-fsec h3{margin:0 0 8px;font-size:24px}
+html.console .modal:has(.c-filters) h2{font-size:34px}
+html.console .c-fchips{display:flex;flex-wrap:wrap;gap:10px;padding:4px}
+html.console .c-fchip{display:inline-flex;align-items:center;gap:8px;min-height:58px;padding:10px 22px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:22px;font-weight:700;cursor:pointer}
+html.console .c-fchip .n{color:var(--text2);font-size:18px}
+html.console .c-fchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+html.console .c-fchip[aria-pressed="true"] .n{color:inherit}
+html.console .c-fchip:focus{outline:3px solid var(--accent);outline-offset:3px}
+
+/* 1.4.16 (demandé) : la page Social du mode console avec les amis Steam à droite, cachés ou affichés avec X */
+html.console .soc-cbody{display:flex;flex:1 1 auto;min-height:0;gap:18px}
+html.console .soc-cview{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-width:0;min-height:0}
+html.console .soc-cview>[hidden],html.console .soc-friends[hidden]{display:none!important}
+html.console.c-fullpage .shop-page>.soc-cbody{grid-column:1/-1;grid-row:5;margin-top:8px;align-self:stretch;min-height:200px}
+html.console.c-fullpage .soc-cview>.shop-frame{flex:1 1 auto;min-height:0;border-radius:18px}
+html.console .c-backbar .soc-fr-toggle{flex:none;display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 18px;font-size:17px;border-radius:12px;white-space:nowrap}
+html.console .soc-friends{flex:0 0 clamp(250px,24vw,380px);min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+html.console .soc-fr-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html.console .soc-fr-head h2{margin:0;font-size:22px}
+html.console .soc-fr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+html.console .soc-fr{width:100%;display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);font:inherit;font-size:18px;text-align:left;cursor:pointer}
+html.console .soc-fr img,html.console .soc-fr .fy-noavatar{flex:none;width:44px;height:44px;border-radius:50%}
+html.console .soc-fr-txt{min-width:0;display:flex;flex-direction:column}
+html.console .soc-fr-txt b,html.console .soc-fr-txt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.console .soc-fr-txt small{font-size:14px;color:var(--muted)}
+html.console .soc-fr.ingame .soc-fr-txt small{color:#4ade80}
+html.console .soc-fr.offline{opacity:.6}
+
+/* 1.4.16 (maquette validée) : style Xbox, la barre du haut en tuiles carrées, comme le reste de l'écran */
+html.console:not(.cs-xbox) .c-sqbtn,html.console .c-menu-ic{display:none}
+html.console.cs-xbox #side{gap:12px;padding:0 48px}
+html.console.cs-xbox .brand{flex:none;width:84px;height:84px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+html.console.cs-xbox .brand .logo-mark{width:52px;height:52px;margin:0}
+html.console.cs-xbox .c-shoulder .c-key{min-width:56px;height:48px;border:0;border-radius:10px 26px 10px 10px;background:color-mix(in srgb,var(--text) 16%,transparent);font-size:19px;font-weight:800}
+html.console.cs-xbox #c-lb .c-key{border-radius:26px 10px 10px 10px}
+html.console.cs-xbox.ui-ps5 #nav{gap:10px}
+html.console.cs-xbox.ui-ps5 #nav .nav-item,html.console.cs-xbox.ui-ps5 #nav .nav-item:focus{height:84px;padding:0 28px;gap:14px;border-radius:10px;border:3px solid transparent;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);font-size:26px;font-weight:700}
+html.console.cs-xbox.ui-ps5 #nav .nav-item svg{display:inline-block;width:30px;height:30px}
+html.console.cs-xbox.ui-ps5 #nav .nav-item:hover{background:color-mix(in srgb,var(--text) 14%,transparent)}
+html.console.cs-xbox.ui-ps5 #nav .nav-item[aria-current="page"],html.console.cs-xbox.ui-ps5 #nav .nav-item[aria-current="page"]:hover,html.console.cs-xbox.ui-ps5 #nav .nav-item[aria-current="page"]:focus{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 40%,var(--surface)),color-mix(in srgb,var(--accent) 24%,var(--surface)));color:var(--text);border-color:var(--accent)}
+html.console.cs-xbox.ui-ps5 #nav .nav-item:focus,html.console.cs-xbox #c-top-right button:focus{outline:none;box-shadow:0 0 0 3px var(--bg),0 0 0 7px var(--text)}
+html.console.cs-xbox #c-top-right{gap:12px}
+html.console.cs-xbox .c-sqbtn,html.console.cs-xbox .c-menubtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;padding:0;border:3px solid transparent;border-radius:10px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);cursor:pointer}
+html.console.cs-xbox .c-sqbtn:hover,html.console.cs-xbox .c-menubtn:hover{background:color-mix(in srgb,var(--text) 14%,transparent)}
+html.console.cs-xbox .c-menu-ic{display:inline-flex}
+html.console.cs-xbox .c-menu-txt{display:none}
+html.console.cs-xbox #c-menu-key{position:absolute;right:4px;bottom:4px}
+html.console.cs-xbox #c-menu-key .c-key{min-width:24px;height:24px;border-width:2px;font-size:12px;padding:0 3px}
+html.console.cs-xbox .c-notif-dot{position:absolute;right:14px;top:14px;width:14px;height:14px;border-radius:50%;background:var(--accent)}
+html.console.cs-xbox .c-notif-dot[hidden]{display:none}
+html.console.cs-xbox .c-clock{font-size:33px;padding-left:14px}
+@media (max-width:1900px){html.console.cs-xbox.ui-ps5 #nav .nav-item svg{display:none}html.console.cs-xbox.ui-ps5 #nav .nav-item,html.console.cs-xbox.ui-ps5 #nav .nav-item:focus{padding:0 20px;font-size:23px}}
+@media (max-width:1400px){html.console.cs-xbox #side{padding:0 20px;gap:8px}html.console.cs-xbox .brand,html.console.cs-xbox .c-sqbtn,html.console.cs-xbox .c-menubtn{width:64px;height:64px}html.console.cs-xbox .c-menu-txt{display:none}html.console.cs-xbox.ui-ps5 #nav .nav-item,html.console.cs-xbox.ui-ps5 #nav .nav-item:focus{height:64px;padding:0 12px;font-size:17px}}
+

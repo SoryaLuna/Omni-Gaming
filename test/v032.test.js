@@ -23,15 +23,15 @@ test('0.32 : le menu du bureau n\'a plus Instant Gaming ni Système ; ils sont d
   assert.ok(!/\['instant'/.test(nav) && !/\['system'/.test(nav), 'plus d\'entrée dans le menu du bureau');
   assert.ok(/\['shops', 'Boutiques'/.test(nav) && /\['sources', 'Options'/.test(nav));
   assert.ok(!/\['discord', 'Discord'/.test(nav), '0.37 : Discord est maintenant un onglet de la page Social');
-  // 1.1.9 : au bureau, les rubriques sont dans un menu à gauche ; le panneau Système est dans « Mises à jour et PC », construit à l'ouverture
-  assert.ok(/\['systeme', 'Mises à jour et PC',[^\n]*\(\) => buildSystemPanel\(true\)/.test(app) && /if \(!S\.console\) TABS\.splice\(0, TABS\.length, \.\.\.deskTabs\(\)\);/.test(app));
+  // 1.1.9 : au bureau, les rubriques sont dans un menu à gauche ; le panneau Système est dans « Mon PC et mises à jour », construit à l'ouverture
+  assert.ok(/\['systeme', 'Mon PC et mises à jour',[^\n]*\(\) => buildSystemPanel\(true\)/.test(app) && /const TABS = deskTabs\(\);/.test(app));   // 1.4.16 : les mêmes rubriques au bureau et en mode console
   assert.ok(/lazyTab\[4\] && !panels\[id\]\.dataset\.full/.test(app));
   // Instant Gaming : onglet de Boutiques placé juste après Steam, avec la mention du lien partenaire
   assert.ok(/!x\.standalone \|\| x\.id === 'instant'/.test(app) && /shops\.splice\(shops\.findIndex\(x => x\.id === 'steam'\) \+ 1, 0, it\)/.test(app));
   assert.ok(/id: 'shop-affiliate'/.test(app) && /Lien partenaire/.test(app));
-  // mode console : sa propre page Système reste ; 0.40 : Instant Gaming est un onglet de sa page Boutique (le menu du bas n'a plus de raccourci à part)
+  // mode console : 1.4.16, « Système » est rangé dans les Options comme au bureau ; 0.40 : Instant Gaming est un onglet de sa page Boutique
   const con = read('src/renderer/console.js');
-  assert.ok(/\['system', 'Système', 'cpu'/.test(con) && /\['shops', 'Boutique', 'shop'/.test(con));
+  assert.ok(/view = 'sources'; }/.test(app) && /S\.optsTab = view === 'system' \? 'systeme' : 'comptes'/.test(app) && /\['shops', 'Boutique', 'shop'/.test(con));
 });
 
 test('0.32 : Discord n\'a plus de texte d\'explication sous son titre', () => {

@@ -1,5 +1,5 @@
 'use strict';
-// 1.0 : la barre de volume du Centre de contrôle (mode console, carte « Son »). Demandé : « il faut remplacer la fenêtre de son par la barre de volume ».
+// 1.0 : la barre de volume du Centre de contrôle (mode console, carte « Son »). Demandé.
 // Ces tests lisent le code (le comportement réel — clavier, souris, molette, manette — a été essayé dans un navigateur de test, hors de la livraison).
 const test = require('node:test');
 const assert = require('node:assert');

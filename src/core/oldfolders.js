@@ -1,6 +1,6 @@
 'use strict';
 // 1.1.3 (demandé) : « Chercher les anciens dossiers » : quand Omni se sert encore d'un dossier d'application portant un ancien nom,
-// tout est copié dans le dossier « Omni Gaming ». L'ancien dossier n'est jamais supprimé : il reste en secours.
+// tout est copié dans le dossier « Omni ». L'ancien dossier n'est jamais supprimé : il reste en secours.
 const nodefs = require('fs');
 const path = require('path');
 const datadir = require('./datadir');

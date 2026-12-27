@@ -1,6 +1,6 @@
-// Roue des choix dans Omni Gaming (1.1.2), après la roue : ce qui change par rapport à la roue d'origine, sans toucher à son code.
+// Roue des choix dans Omni (1.1.2), après la roue : ce qui change par rapport à la roue d'origine, sans toucher à son code.
 // Centre (logo Omni fixe, satellite en rotation), Soirée appliquée tout de suite, sons plus doux, image à partager, enregistrements par Omni,
-// thème « Comme Omni Gaming », manette (bureau et console) et mise en page console.
+// thème « Comme Omni », manette (bureau et console) et mise en page console.
 (function () {
   'use strict';
   const R = window.OmniRoue;
@@ -9,7 +9,7 @@
   const root = document.documentElement;
   const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; e.setAttribute('data-omni', ''); return e; };
 
-  // ---------- thème « Comme Omni Gaming » (par défaut) ----------
+  // ---------- thème « Comme Omni » (par défaut) ----------
   let omniVars = null;
   S.theme = 'omni';
   DEF_S.theme = 'omni';
@@ -43,6 +43,7 @@
   wrap.appendChild(badge);
   let hubKey = null;
   function paintHub() {
+    dropName();
     tintMark();
     const key = (centerImg ? 'i' + centerImg.src.length : '') + '|' + (S.centerText || '');
     if (key !== hubKey) {
@@ -60,7 +61,34 @@
   const baseDraw = draw;
   draw = function (t) { baseDraw(t); paintHub(); };
   const baseSpinning = setSpinning;
-  setSpinning = function (v) { baseSpinning(v); hub.disabled = false; paintHub(); };
+  setSpinning = function (v) { if (v) hideName(); baseSpinning(v); hub.disabled = false; paintHub(); };
+
+  // ---------- 1.4.8 (demandé) : le nom du gagnant, quand il ne se lit pas sur la roue ----------
+  // Avec beaucoup de choix, les parts sont trop fines pour porter un nom (ou le nom y est coupé) : il fallait ouvrir « Partager » pour le lire.
+  // Ce bandeau est à part de celui de la roue (« Soirée » et « Élimination » recalculent la roue juste après le résultat) : il reste jusqu'au
+  // prochain lancer, ou jusqu'à ce qu'on change de roue ou de mode.
+  let nameBox = null, nameWheel = '';
+  function unreadable(i) {
+    if (!G || i < 0 || i >= options.length) return false;
+    if (G.comp) return true;                                              // beaucoup de choix : des numéros, ou rien
+    const label = labels[i], name = String(options[i]);
+    if (label === undefined || (label.endsWith('\u2026') && !name.endsWith('\u2026'))) return true;   // nom coupé
+    return canvas.clientWidth > 0 && G.fs * canvas.clientWidth / SIZE < 11;   // trop petit à l'écran
+  }
+  function hideName() { if (nameBox) nameBox.classList.remove('show'); }
+  function dropName() { if (nameBox && nameBox.classList.contains('show') && (currentWheel !== nameWheel || S.mode !== 'wheel')) hideName(); }
+  function showName(pop) {
+    if (!nameBox) {
+      nameBox = mk('div', 'winner omni-name');
+      nameBox.setAttribute('aria-hidden', 'true');   // le résultat est déjà lu par les lecteurs d'écran
+      nameBox.setAttribute('data-notr', '');
+      pop.parentNode.appendChild(nameBox);
+    }
+    nameBox.innerHTML = pop.innerHTML;
+    nameWheel = currentWheel;
+    nameBox.classList.add('show');
+    pop.classList.remove('show');
+  }
 
   // ---------- Soirée : appliquée dès l'activation, puis après chaque résultat (avant de relancer) ----------
   function drawnTonight() {
@@ -91,17 +119,20 @@
   }
   const baseAnnounce = announce;
   announce = function (text, spoken, icon, color) {
+    hideName();
     baseAnnounce(text, spoken, icon, color);
-    // 1.1.4 (demandé) : le gagnant se voit déjà sur la roue ou sur sa carte : pas de bandeau. Dés et pièce : bandeau placé plus bas.
+    // 1.1.4 (demandé) : le gagnant se voit déjà sur la roue ou sur sa carte : pas de bandeau (1.4.8 : sauf s'il ne se lit pas sur la roue).
+    // Dés et pièce : bandeau placé plus bas.
     const pop = $('winner');
     const several = String(text).includes(' \u2022 ');   // plusieurs gagnants : la liste complète reste affichée
     pop.classList.toggle('omni-low', several || S.mode === 'die' || S.mode === 'coin');
-    if ((S.mode === 'wheel' || S.mode === 'cards') && !several) pop.classList.remove('show');
+    if (S.mode === 'wheel' && !several && text === options[winnerIndex] && unreadable(winnerIndex)) showName(pop);
+    else if ((S.mode === 'wheel' || S.mode === 'cards') && !several) pop.classList.remove('show');
     if (consoleMode && color) document.querySelector('.center').style.setProperty('--wc', color);
     reweigh(text);
   };
 
-  // ---------- recherche des doublons : au repos seulement (1.3.13, retour d'essai « petit freez ») ----------
+  // ---------- recherche des doublons : au repos seulement (1.3.13, retour d'essai : saccade) ----------
   // Avec « Ma bibliothèque » (des centaines de jeux), elle prenait plus d'un dixième de seconde et se relançait après chaque mise à jour de la roue,
   // donc pendant qu'elle tournait et à l'ouverture d'un booster. Elle attend maintenant que la roue soit au repos, ne se refait que si les choix
   // ont changé, et ne compare plus toutes les paires de noms (résultat identique : vérifié par un test).
@@ -200,12 +231,16 @@
     o.start(at); o.stop(at + dur + 0.03);
   }
   let noise = null;
-  function snap(at, vol, freq, dur, q) {
+  function whiteNoise() {
     if (!noise || noise.sampleRate !== audio.sampleRate) {
       noise = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.5), audio.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
+    return noise;
+  }
+  function snap(at, vol, freq, dur, q) {
+    whiteNoise();
     const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
     s.buffer = noise;
     f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 6;
@@ -216,11 +251,42 @@
   }
   const soundOn = () => audio && $('optSound').checked;
   const retro = () => S.palette === 'retro';
+
+  // 1.4.3 (demandé) : sons du tirage par cartes. La page de la roue appelle tick() aux moments clés, avec un nombre différent selon le geste :
+  // 6 ou 7 = les cartes se mélangent, 8 = une carte sort du paquet, 10 = elle se retourne.
+  function swish(at, vol, from, to, dur) {
+    const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+    s.buffer = whiteNoise();
+    f.type = 'bandpass'; f.Q.value = 1.1;
+    f.frequency.setValueAtTime(from, at);
+    f.frequency.exponentialRampToValueAtTime(to, at + dur);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + dur * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    s.connect(f); f.connect(g); g.connect(bus());
+    s.start(at); s.stop(at + dur + 0.02);
+  }
+  function cardSound(speed, t) {
+    if (speed >= 10) {                          // retournement : un souffle vif, puis la carte qui claque à plat
+      swish(t, 0.4, 1400, 5200, 0.1);
+      snap(t + 0.095, 0.55, 1900, 0.05, 1.6);
+      tone(190, t + 0.095, 0.08, 0.08, 'sine', 90);
+    } else if (speed === 8) {                   // glissement d'une carte hors du paquet
+      snap(t, 0.2, 3400, 0.03, 2);
+      swish(t + 0.01, 0.45, 900, 3200, 0.19);
+    } else {                                    // mélange : les cartes retombent une à une, très vite
+      for (let i = 0; i < 15; i++) {
+        const hump = Math.sin(Math.PI * (i + 0.5) / 15);
+        snap(t + i * 0.017 + Math.random() * 0.005, 0.1 + 0.3 * hump, 2600 + 110 * i + Math.random() * 500, 0.02, 1.3);
+      }
+    }
+  }
   tick = function (speed) {
     flap = -dir * 0.5;
     const now = performance.now();
     if (!soundOn() || now - lastSnd < 28) return;
     lastSnd = now;
+    if (S.mode === 'cards') return cardSound(speed, audio.currentTime);   // 1.4.3 : les cartes ont leurs sons
     const t = audio.currentTime, v = Math.min(Math.abs(speed) || 0, 30) / 30;
     snap(t, 0.5, 2100 + 900 * v, 0.035, 5);                        // le « clac » de la languette
     tone(760 + 260 * v, t, 0.045, retro() ? 0.035 : 0.07, retro() ? 'square' : 'triangle', 420);   // le corps, qui retombe
@@ -329,6 +395,7 @@
   function home() {
     const box = layer();
     if (box === document.body) {
+      if (tvOn() && !tvPanel() && shown(tvGo)) { focusOn(tvGo); return; }
       if (shown(hub)) { focusOn(hub); return; }
       // 1.1.5 : hors de la roue (cartes, dé, pièce), son centre est caché : on part d'une carte, sinon d'un bouton visible.
       const cards = pickables();
@@ -427,6 +494,7 @@
     if (window.OmniBooster && window.OmniBooster.back()) return;
     if (backClose()) { setTimeout(() => { if (!current(layer())) home(); }, 60); return; }
     if (chain) { omega = 0; endChain(); return; }
+    if (tvPanel()) { tvClose(); return; }   // 1.4.5 : Retour depuis la liste ou un réglage : les grands boutons reviennent
     if (sideOn() && inPanel()) { focusOn(hub); return; }   // Retour depuis la liste : on revient à la roue
     if (entry && currentWheel !== entry && wheelsDatabase[entry] && !isSpinning) { selector.value = entry; changeWheel(); setTimeout(home, 60); return; }
     R.tell('exit');
@@ -482,7 +550,7 @@
     if (el.matches('input:not([type=checkbox]):not([type=radio]):not([type=color]), textarea') && consoleMode) { openKb(el); return; }
     el.click();
   }
-  // ---------- liste des choix en mode console (1.1.6, demandé : « boutons directs ») ----------
+  // ---------- liste des choix en mode console (1.1.6, demandé) ----------
   // Haut / bas passent d'un choix à l'autre ; A le modifie, X le supprime, Y règle son poids ; gauche ou B revient à la roue.
   // Les cases « % » et « × » ne sont plus sur le chemin de la croix : on ne s'y coince plus.
   const rowAt = () => { const a = document.activeElement; return consoleMode && a && a !== document.body && $('rows').contains(a) ? a.closest('.lrow') : null; };
@@ -543,9 +611,10 @@
     if (k === 'ok') { ok(); return; }
     if (k === 'back') { back(); return; }
     if (box !== document.body) return;                     // une fenêtre est ouverte : les raccourcis attendent
-    // 1.1.8 : les mêmes raccourcis qu'en mode bureau (X tournoi, Y son, LB / RB roue ; LT / RT aussi), Start : mode projecteur.
-    if (k === 'x') { forceT = true; spin(); }
-    else if (k === 'y') { $('optSound').checked = !$('optSound').checked; onSettingsChange(); }
+    // 1.4.5 (maquette) : sur la roue du mode console, X ouvre les choix et Y passe à une autre roue (le tournoi et le son sont dans « Plus »).
+    // Ailleurs (petite fenêtre), comme avant : X tournoi, Y son. LB / RB (LT / RT aussi) : roue ; Start : mode projecteur.
+    if (k === 'x') { if (tvOn()) { if (tvPanel()) tvClose(); else tvShow('list'); } else { forceT = true; spin(); } }
+    else if (k === 'y') { if (tvOn()) cycleWheel(1); else toggleTvSound(); }
     else if (k === 'lb' || k === 'rb' || k === 'lt' || k === 'rt') cycleWheel(k === 'rb' || k === 'rt' ? 1 : -1);
     else if (k === 'menu') toggleFocus('proj');
   }
@@ -569,7 +638,7 @@
   // ---------- mode console : la ligne d'aide des boutons, en bas (rien à sélectionner) ----------
   let keys = null;
   // [classe, bouton, texte]
-  const HINTS = [['main', 'ok', 'Valider'], ['main', 'back', 'Retour'], ['main', 'x', 'Tournoi'], ['main', 'y', 'Son'], ['main', 'lbrb', 'Changer de roue'], ['main', 'r3', 'Curseur'],
+  const HINTS = [['main', 'ok', 'Valider'], ['main', 'back', 'Retour'], ['main', 'x', 'Choix'], ['main', 'y', 'Autre roue'], ['main', 'lbrb', 'Changer de roue'], ['main', 'r3', 'Curseur'],
     ['row', 'ok', 'Modifier'], ['row', 'x', 'Supprimer'], ['row', 'y', 'Poids'], ['row', 'back', 'Retour'],
     ['weigh', '', '◀ ▶ Changer le poids'], ['weigh', 'ok', 'Terminer'], ['weigh', 'x', 'Part égale']];
   // 1.1.4 (demandé) : modifier les choix à la manette. Clavier à l'écran : le texte va dans le champ choisi.
@@ -969,7 +1038,7 @@
     const dots = pal.slice(0, 8), by = H - 48 * u;
     dots.forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(56 * u + i * 30 * u, by, 10 * u, 0, 7); x.fill(); });
     x.textAlign = 'right'; x.fillStyle = muted; x.font = '700 ' + 28 * u + 'px ' + font;
-    x.fillText('Omni Gaming · ' + T('Roue des choix'), W - 48 * u, by + 10 * u);
+    x.fillText('Omni · ' + T('Roue des choix'), W - 48 * u, by + 10 * u);
     return cv;
   };
 
@@ -988,5 +1057,147 @@
   document.addEventListener('pointerdown', () => root.classList.remove('omni-pad'), true);   // souris reprise : plus de cadre forcé en mode bureau
   applyTheme();
   loadMark();
-  setTimeout(() => { entry = currentWheel; paintHub(); if (consoleMode) focusOn(hub); R.tell('ready'); }, 0);
+  // ---------- 1.4.5 : la roue allégée du bureau (maquette validée) ----------
+  // La barre de gauche disparaît : ses outils sont dans « ⋯ » en haut à droite, et « Stats » est sous la liste. Le mode de tirage et les
+  // réglages rapides passent au bas du panneau. Rien n'est retiré. La console, le téléphone et les petites fenêtres gardent l'ancienne page.
+  if (R.mode === 'desktop') {
+    const panel = $('panel'), modeBar = $('modeBar'), chips = $('chipRow');
+    const stage = modeBar.parentNode, after = chips.nextSibling;
+    const svg = name => '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+    const more = mk('button', 'icon-btn flat omni-more', svg('more'));
+    more.type = 'button';
+    more.title = T('Dossiers, historique, réglages, aide');
+    more.setAttribute('aria-label', more.title);
+    more.addEventListener('click', () => popMenu(more, [
+      { ic: 'folder', t: T('Dossiers et roues'), fn: () => openTree() },
+      { ic: 'search', t: T('Chercher dans les roues'), fn: () => { showTab('list'); panel.classList.add('omni-find'); $('searchBox').focus(); } },
+      { ic: 'moon', t: T('Soirée'), fn: () => showTab('night') },
+      { ic: 'clock', t: T('Historique'), fn: () => showTab('history') },
+      { ic: 'sliders', t: T('Réglages'), fn: () => showTab('settings') },
+      { sep: 1 },
+      { ic: 'file', t: T('Fichier : importer, exporter'), fn: () => setTimeout(() => openFileMenu(more), 0) },
+      { ic: 'help', t: T('Aide'), fn: () => openHelp() }
+    ], true));
+    document.querySelector('.top-right').appendChild(more);
+    const stats = mk('button', 'sc omni-stats', svg('chart') + '<span></span>');
+    stats.type = 'button';
+    stats.querySelector('span').textContent = T('Stats');
+    stats.addEventListener('click', () => showTab('stats'));
+    chips.appendChild(stats);
+    const back = mk('button', 'btn-action ghost omni-back', svg('chev-right') + '<span></span>');
+    back.type = 'button';
+    back.querySelector('span').textContent = T('Retour aux choix');
+    back.addEventListener('click', () => showTab('list'));
+    panel.insertBefore(back, $('tab-list'));
+    $('searchBox').addEventListener('blur', () => { if (!$('searchBox').value) panel.classList.remove('omni-find'); });
+    const undoRedo = Array.from(document.querySelectorAll('.searchrow > button'));
+    const head = document.querySelector('#tab-list .pane-head'), row = document.querySelector('.searchrow');
+    let wide = null;
+    const place = () => {
+      const lite = !MOBQ.matches;
+      root.classList.toggle('omni-lite', lite);
+      // 1.4.6 (demandé) : en « Dé » et en « Pièce » le panneau est caché ; le choix du mode reprend alors sa place sous le
+      // bouton, sinon on reste bloqué dans ce mode.
+      const inPanel = lite && !document.body.classList.contains('solo');
+      if (inPanel && modeBar.parentNode !== panel) panel.append(modeBar, chips);
+      else if (!inPanel && modeBar.parentNode !== stage) {
+        stage.insertBefore(chips, after);
+        stage.insertBefore(modeBar, chips);
+      }
+      if (wide === lite) return;
+      wide = lite;
+      if (lite) undoRedo.forEach(b => head.insertBefore(b, $('modeBtn')));
+      else undoRedo.forEach(b => row.appendChild(b));
+    };
+    MOBQ.addEventListener('change', place);
+    new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    place();
+  }
+
+  // ---------- 1.4.5 : la roue du mode console (maquette validée) ----------
+  // La roue à gauche ; à droite son nom, le nombre de choix et de grands boutons. Rien n'est retiré : « Mes choix » et « Mode soirée »
+  // montrent le panneau à la place des boutons (Retour le referme), et « Plus » garde les tirages, le tournoi, le son et le reste.
+  let tvBox = null, tvGo = null;
+  const tvOn = () => !!tvBox && root.classList.contains('omni-tv');
+  const tvPanel = () => tvOn() && root.classList.contains('omni-tv-panel');
+  function toggleTvSound() { $('optSound').checked = !$('optSound').checked; onSettingsChange(); }
+  function tvShow(tab) {
+    showTab(tab);
+    root.classList.add('omni-tv-panel');
+    setTimeout(() => { if (!tvPanel()) return; if (tab === 'list') openList(); else focusOn(items($('tab-' + tab))[0] || document.querySelector('.tab.active')); }, 60);
+  }
+  function tvClose() { root.classList.remove('omni-tv-panel'); focusOn(tvGo); }
+  function tvTree() {   // la liste des roues s'ouvre sur la roue affichée
+    openTree();
+    setTimeout(() => { const b = [...$('treeBox').querySelectorAll('button[data-a="op"]')].find(x => x.dataset.p === currentWheel); if (b) focusOn(b); }, 40);
+  }
+  function tvMore(from) {
+    popMenu(from, [
+      { ic: 'trophy', t: T('Tournoi'), fn: () => setTimeout(() => { forceT = true; spin(); }, 0) },
+      { ic: 'volume', t: T(S.sound ? 'Couper le son' : 'Mettre le son'), fn: toggleTvSound },
+      { sep: 1 },
+      { ic: 'folder', t: T('Dossiers et roues'), fn: () => openTree() },
+      { ic: 'chart', t: T('Stats'), fn: () => tvShow('stats') },
+      { ic: 'clock', t: T('Historique'), fn: () => tvShow('history') },
+      { ic: 'sliders', t: T('Réglages'), fn: () => tvShow('settings') },
+      { ic: 'file', t: T('Fichier : importer, exporter'), fn: () => { tvShow('list'); setTimeout(() => openFileMenu($('fileBtn')), 90); } },
+      { ic: 'help', t: T('Aide'), fn: () => tvShow('help') }
+    ], true);
+    setTimeout(home, 30);
+  }
+  if (consoleMode) {
+    const svg = name => '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+    tvBox = mk('section', 'omni-tv-side');
+    const name = mk('h2'); name.setAttribute('data-notr', '');
+    const count = mk('p', 'omni-tv-count');
+    const button = (cls, ic_, label, run) => {
+      const b = mk('button', 'omni-tv-btn ' + cls, svg(ic_) + '<span></span>');
+      b.type = 'button';
+      b.querySelector('span').textContent = T(label);
+      b.addEventListener('click', run);
+      return b;
+    };
+    tvGo = button('omni-tv-go', 'wheel', 'Tourner la roue', () => spin());
+    // 1.4.6 (vu à l'essai : « bloqué en dé ») : les quatre tirages sont toujours à l'écran, au-dessus du gros bouton.
+    const modes = mk('div', 'omni-tv-modes');
+    modes.setAttribute('role', 'group');
+    modes.setAttribute('aria-label', T('Mode de tirage'));
+    for (const [id, label, ic_] of [['wheel', 'Roue', 'wheel'], ['cards', 'Cartes', 'card'], ['die', 'Dé', 'dice'], ['coin', 'Pièce', 'coin']]) {
+      const b = button('omni-tv-mode', ic_, label, () => { setDrawMode(id); paint(); });
+      b.dataset.mode = id;
+      modes.append(b);
+    }
+    const more = button('omni-tv-more', 'more', 'Plus', () => tvMore(more));
+    tvBox.append(name, count, modes, tvGo,
+      button('omni-tv-list', 'list', 'Mes choix', () => tvShow('list')),
+      button('omni-tv-tree', 'folder', 'Changer de roue', () => tvTree()),
+      button('omni-tv-night', 'moon', 'Mode soirée', () => tvShow('night')),
+      more);
+    document.querySelector('main.layout').appendChild(tvBox);
+    const paint = () => {
+      name.textContent = $('wheelTitle').textContent;
+      const n = String(wheelsDatabase[currentWheel] ? wheelsDatabase[currentWheel].filter(x => String(x).trim()).length : 0);
+      count.textContent = n === '1' ? T('1 choix') : T('{n} choix').replace('{n}', n);
+      const label = document.querySelector('.btn-spin .sl');
+      if (label) tvGo.querySelector('span').textContent = label.textContent;
+      const icon = document.querySelector('.btn-spin use');
+      if (icon) tvGo.querySelector('use').setAttribute('href', icon.getAttribute('href'));
+      for (const b of modes.children) b.setAttribute('aria-pressed', b.dataset.mode === S.mode ? 'true' : 'false');
+    };
+    new MutationObserver(paint).observe($('wheelTitle'), { childList: true, characterData: true, subtree: true });
+    new MutationObserver(paint).observe(document.querySelector('.btn-spin'), { childList: true, characterData: true, subtree: true, attributes: true });
+    new MutationObserver(paint).observe($('rows'), { childList: true, subtree: true });
+    $('rows').addEventListener('input', paint);
+    const place = () => {
+      root.classList.toggle('omni-tv', !MOBQ.matches);
+      if (MOBQ.matches) root.classList.remove('omni-tv-panel');
+      window.dispatchEvent(new Event('resize'));
+    };
+    MOBQ.addEventListener('change', place);
+    place();
+    paint();
+    setTimeout(paint, 200);
+  }
+
+  setTimeout(() => { entry = currentWheel; paintHub(); if (consoleMode) focusOn(tvOn() ? tvGo : hub); R.tell('ready'); }, 0);
 })();

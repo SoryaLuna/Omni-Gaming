@@ -1,11 +1,11 @@
 'use strict';
-// Commandes d'alimentation du mode console : éteindre ou redémarrer, en choisissant le mode (console ou bureau) du prochain démarrage d'Omni Gaming.
+// Commandes d'alimentation du mode console : éteindre ou redémarrer, en choisissant le mode (console ou bureau) du prochain démarrage d'Omni.
 // Ce fichier ne lance rien : il prépare les commandes (fichier + arguments, jamais de ligne de commande à interpréter),
 // ce qui permet de les tester. main.js les exécute après une confirmation à l'écran.
 //
 // 0.40.3 : une seule fenêtre « Éteindre / Redémarrer » avec deux grandes cartes (mode console, mode bureau) ; le choix ne vaut que pour le prochain démarrage.
-//  - Windows : une valeur RunOnce (Windows l'efface tout seul après la prochaine ouverture de session) lance Omni Gaming avec --omni-console ou --omni-bureau.
-//  - Linux  : un petit fichier ~/.config/autostart/omni-gaming-prochain-demarrage.desktop (le dossier lu par KDE Plasma, GNOME, Xfce…) ; Omni Gaming
+//  - Windows : une valeur RunOnce (Windows l'efface tout seul après la prochaine ouverture de session) lance Omni avec --omni-console ou --omni-bureau.
+//  - Linux  : un petit fichier ~/.config/autostart/omni-gaming-prochain-demarrage.desktop (le dossier lu par KDE Plasma, GNOME, Xfce…) ; Omni
 //             le retire dès qu'il démarre, ou tout de suite si l'extinction échoue.
 //  - Dans les deux cas, un fichier daté (core/nextstart.js) sert de filet si le drapeau se perd.
 
@@ -52,7 +52,7 @@ function onceEntry(o, mode) {
   const dir = path.join(xdg, 'autostart');
   return {
     dir, file: path.join(dir, ONCE_FILE),
-    content: ['[Desktop Entry]', 'Type=Application', 'Version=1.0', 'Name=Omni Gaming (prochain démarrage)', 'Comment=Ouvre Omni Gaming une seule fois, dans le mode choisi',
+    content: ['[Desktop Entry]', 'Type=Application', 'Version=1.0', 'Name=Omni (prochain démarrage)', 'Comment=Ouvre Omni une seule fois, dans le mode choisi',
       'Exec=' + exec, 'Icon=omni-gaming', 'Terminal=false', 'Categories=Game;', 'StartupNotify=false', 'X-GNOME-Autostart-enabled=true', 'X-GNOME-Autostart-Delay=3', ''].join('\n')
   };
 }
@@ -72,14 +72,14 @@ function powerCommand(kind, o) {
     const last = what === 'shutdown' ? off : reboot;
     if (!mode) return { ok: true, steps: [last] };
     const value = runOnceValue(opt, mode);
-    if (!value) return { ok: false, message: 'Chemin du programme illisible : impossible de préparer la réouverture d\'Omni Gaming.' };
+    if (!value) return { ok: false, message: 'Chemin du programme illisible : impossible de préparer la réouverture d\'Omni.' };
     return { ok: true, steps: [{ file: 'reg.exe', args: ['add', RUN_ONCE_KEY, '/v', RUN_ONCE_NAME, '/t', 'REG_SZ', '/d', value, '/f'] }, last] };
   }
   if (platform === 'linux') {
     const last = { file: 'systemctl', args: [what === 'shutdown' ? 'poweroff' : 'reboot'] };
     if (!mode) return { ok: true, steps: [last] };
     const once = onceEntry(opt, mode);
-    if (!once) return { ok: false, message: 'Chemin du programme introuvable : impossible de préparer la réouverture d\'Omni Gaming au prochain démarrage.' };
+    if (!once) return { ok: false, message: 'Chemin du programme introuvable : impossible de préparer la réouverture d\'Omni au prochain démarrage.' };
     return { ok: true, steps: [last], once };
   }
   return { ok: false, message: 'Cette action n\'est pas disponible sur ce système.' };
@@ -92,7 +92,7 @@ function cancelRunOnce(platform) {
     : null;
 }
 
-// Chemin du fichier « prochain démarrage » de Linux (pour le retirer au démarrage d'Omni Gaming ou si l'extinction échoue).
+// Chemin du fichier « prochain démarrage » de Linux (pour le retirer au démarrage d'Omni ou si l'extinction échoue).
 function onceFilePath(o) {
   const e = onceEntry(Object.assign({ appImage: '/x' }, o || {}, { appImage: '/x' }), 'console');
   return e ? e.file : '';

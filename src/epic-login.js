@@ -1,7 +1,7 @@
 'use strict';
 // Connexion à Epic Games par une fenêtre web : la page officielle d'Epic, comme dans un navigateur.
 // À la fin, Epic renvoie un code à usage unique ; on le donne à Legendary, qui ouvre la session.
-// Omni Gaming ne voit jamais le mot de passe, et le code n'est jamais écrit dans le journal.
+// Omni ne voit jamais le mot de passe, et le code n'est jamais écrit dans le journal.
 const { BrowserWindow, session } = require('electron');
 const { LOGIN_URL, LOGIN_USER_AGENT, codeFromUrl, codeFromRedirectPage } = require('./core/epic');
 const { showSite } = require('./core/sitetitle');

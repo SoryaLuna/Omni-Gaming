@@ -1,4 +1,4 @@
-/* Roue des choix dans Omni Gaming (1.1.2). Le style d'origine de la roue reste dans roue.html ; ici seulement ce qui change dans Omni :
+/* Roue des choix dans Omni (1.1.2). Le style d'origine de la roue reste dans roue.html ; ici seulement ce qui change dans Omni :
    centre (logo Omni fixe, satellite en rotation), roue plus grande et boutons plus petits, même habillage quel que soit le style, mode console. */
 
 /* ---------- même habillage de l'interface quels que soient la palette, le style de roue et le thème ---------- */
@@ -42,6 +42,9 @@ html.omni-embed[data-skin] .winner.show { opacity: 1 !important; }
 html.omni-embed[data-skin][data-skin] .winner { top: var(--wheel) !important; transform: translate(-50%, -42%) scale(0.9); }
 html.omni-embed[data-skin][data-skin] .winner.show { transform: translate(-50%, -42%) scale(1); }
 html.omni-embed[data-skin] .winner .ic { color: var(--accent); }
+/* 1.4.8 (demandé) : nom illisible sur la roue : un grand bandeau en bas de la roue, sans rien cacher dessous. */
+html.omni-embed[data-skin][data-skin][data-skin] .winner.omni-name { top: calc(var(--wheel) * 0.97) !important; transform: translate(-50%, -100%) scale(0.95); max-width: calc(var(--wheel) * 0.94); width: max-content; white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.2; font-size: clamp(1.2rem, calc(var(--wheel) * 0.052), 3rem); pointer-events: none; z-index: 6; }
+html.omni-embed[data-skin][data-skin][data-skin] .winner.omni-name.show { transform: translate(-50%, -100%) scale(1); }
 .brand, .rail-brand { color: var(--text); }
 
 /* « Résultat : » n'est plus affiché (déjà sur la roue et dans Partager) ; il reste lu par les lecteurs d'écran. */
@@ -136,6 +139,37 @@ html.omni-console.omni-in-list .omni-help .omni-help-main, html.omni-console.omn
 .omni-files { display: flex; flex-direction: column; gap: 0.5rem; max-height: 46vh; overflow: auto; margin: 0.8rem 0; padding: 4px; }
 .omni-file { display: flex; justify-content: space-between; gap: 1rem; align-items: center; text-align: left; padding: 0.8rem 1rem; border-radius: 0.8rem; border: 1px solid var(--line2); background: var(--panel2); color: var(--text); cursor: pointer; font: inherit; }
 .omni-file small { color: var(--muted); }
+/* 1.4.5 : la roue du mode console (maquette validée) : la roue à gauche, son nom et de grands boutons à droite. Les boutons du bureau
+   sont rangés (« Plus » les garde), le panneau des choix ne s'affiche qu'à la demande, à la place des grands boutons. */
+.omni-tv-side { display: none; }
+html.omni-console.omni-tv .layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+html.omni-console.omni-tv .rail, html.omni-console.omni-tv .center .topbar, html.omni-console.omni-tv .modebar,
+html.omni-console.omni-tv .chiprow, html.omni-console.omni-tv .btn-spin, html.omni-console.omni-tv aside.panel { display: none; }
+html.omni-console.omni-tv.omni-tv-panel aside.panel { display: flex; }
+html.omni-console.omni-tv.omni-desktop { --wheel: max(15rem, min(calc(var(--H) - 7rem), 50vw)); }
+html.omni-console.omni-tv .omni-tv-side { display: flex; flex-direction: column; justify-content: center; gap: clamp(0.6rem, 1.9vh, 1.2rem); min-width: 0; min-height: 0; padding: 0.5rem 3.5rem 0.5rem 1rem; }
+html.omni-console.omni-tv.omni-tv-panel .omni-tv-side { display: none; }
+.omni-tv-side h2 { margin: 0; font-size: clamp(1.6rem, 3.3vw, 3.75rem); line-height: 1.15; overflow-wrap: anywhere; }
+.omni-tv-count { margin: -0.4rem 0 0.4rem; color: var(--muted); font-size: clamp(1rem, 2.8vh, 1.8rem); }
+.omni-tv-btn { display: flex; flex: none; align-items: center; justify-content: center; gap: 1rem; min-height: clamp(3rem, 9vh, 5.8rem); border: 0; border-radius: 1.4rem; background: var(--btn); color: var(--text); font: 700 clamp(1rem, 3vh, 1.9rem) Inter, "Segoe UI", sans-serif; cursor: pointer; }
+.omni-tv-btn .ic { width: 1.15em; height: 1.15em; }
+.omni-tv-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.omni-tv-modes .omni-tv-btn { min-height: clamp(2.6rem, 6vh, 4rem); gap: 0.5rem; border-radius: 999px; font-size: clamp(0.9rem, 2.2vh, 1.4rem); }
+.omni-tv-modes .omni-tv-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 22%, var(--btn)); box-shadow: inset 0 0 0 3px var(--accent); }
+/* 1.4.9 : colonne étroite (écran en hauteur, petite fenêtre) : les quatre tirages sur deux rangées, sinon leurs noms se chevauchent. Leur texte grossit
+   avec la hauteur de la fenêtre : la largeur à partir de laquelle ils tiennent sur une rangée monte avec elle. */
+html.omni-console.omni-tv .omni-tv-side { container-type: inline-size; }
+@container (max-width: 26rem) { .omni-tv-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-height: 700px) { @container (max-width: 32rem) { .omni-tv-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } } }
+@media (min-height: 850px) { @container (max-width: 38rem) { .omni-tv-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } } }
+.omni-tv-go { min-height: clamp(4rem, 12vh, 7.8rem); font-size: clamp(1.3rem, 3.9vh, 2.45rem); background: var(--accent); color: var(--acc-ink); }
+.omni-tv-more { min-height: clamp(2.6rem, 6vh, 4rem); align-self: center; padding: 0 2.4rem; font-size: clamp(0.95rem, 2.3vh, 1.45rem); background: transparent; color: var(--muted); }
+html.omni-console .omni-tv-btn:focus, html.omni-pad .omni-tv-btn:focus { outline: 4px solid var(--text); outline-offset: 3px; }
+html.omni-console.omni-tv .popmenu { min-width: 26rem; max-height: calc(100vh - 8rem); overflow: auto; padding: 0.7rem; border-radius: 1.2rem; }
+html.omni-console.omni-tv .popmenu .pm-i { font-size: clamp(1rem, 2.4vh, 1.5rem); min-height: clamp(2.4rem, 5vh, 3.4rem); }
+html.omni-console.omni-tv .popmenu .pm-i .ic { width: 1.2em; height: 1.2em; }
+html.omni-console.omni-tv dialog#treeDlg { zoom: 1.7; }
+
 /* 1.1.5 : la carte choisie aux flèches ou à la manette se voit (elle se soulève) */
 html.omni-embed .ch.pick { transition: translate .15s ease; }
 html.omni-embed .ch.pick:focus { outline: 4px solid var(--accent); outline-offset: 4px; border-radius: 12px; translate: 0 -24px; z-index: 30; }
@@ -165,7 +199,55 @@ html.omni-console aside.panel .lrow:focus-within { background: var(--panel2); bo
 html.omni-console aside.panel .lrow input.wt:focus { outline: 3px solid var(--accent); outline-offset: 2px; padding-right: 0.25rem; }
 html.omni-console aside.panel .lrow .wtw { gap: 0.45rem; }
 
-/* 1.3.13 (retour d'essai « petit freez ») : « Ma bibliothèque » compte des centaines de lignes. Celles qui sont hors de l'écran ne sont plus
+/* 1.3.13 (retour d'essai : saccade) : « Ma bibliothèque » compte des centaines de lignes. Celles qui sont hors de l'écran ne sont plus
    mises en page ni peintes. La ligne choisie (clavier, manette) ou visée par un glisser reste entière, pour que son contour ne soit pas coupé. */
 .lrow[data-i] { min-height: 2.35rem; box-sizing: border-box; }
 .lrow[data-i]:not(:focus-within):not(.over) { content-visibility: auto; contain-intrinsic-size: auto 2.35rem; }
+
+/* 1.4.4 : au bureau, dans une fenêtre pas très large, le nom de la roue s'écrit un peu plus petit au lieu d'être coupé. */
+@media (max-width: 1400px) {
+  html.omni-desktop:not(.omni-console) h1#wheelTitle { font-size: 1.2rem; -webkit-line-clamp: 3; max-width: 100%; }
+}
+
+/* ---------- 1.4.5 : la roue allégée du bureau (maquette validée) ---------- */
+html.omni-lite .rail { display: none; }
+html.omni-lite .layout { grid-template-columns: minmax(0, 1fr) clamp(19rem, 27vw, 25rem); }
+html.omni-lite body.focus .layout { grid-template-columns: minmax(0, 1fr); }
+html.omni-lite body.solo .layout { grid-template-columns: minmax(0, 1fr); }
+html.omni-lite .center .topbar { display: flex; align-items: center; gap: 0.6rem; }
+html.omni-lite .center .top-left { display: contents; }
+html.omni-lite .center .topbar .crumbwrap { order: 1; min-width: 0; flex: none; width: auto; }
+html.omni-lite .center .topbar h1 { order: 2; }
+html.omni-lite .center .topbar .top-left > button { order: 3; }
+html.omni-lite .center .topbar .top-right { order: 4; }
+html.omni-lite .top-left .brand, html.omni-lite .top-left button[onclick="openTree()"], html.omni-lite .top-right button[onclick="openHelp()"] { display: none; }
+html.omni-lite .center .topbar h1 { order: 0; margin: 0; font-size: 1.15rem; max-width: 18rem; }
+html.omni-lite .top-right { margin-left: auto; }
+html.omni-lite .crumbs:not(:has(> :nth-child(2))) { display: none; }
+/* 1.4.6 (demandé) : sans dossier à afficher, le bouton « Changer de roue » est un rond, la flèche bien au milieu */
+html.omni-lite .crumbwrap:not(:has(.crumbs > :nth-child(2))) { padding: 0; width: 44px; height: 44px; justify-content: center; border-radius: 50%; }
+html.omni-lite .crumbwrap:not(:has(.crumbs > :nth-child(2))) > .crumbpick { width: 100%; height: 100%; padding: 0; border-radius: 50%; }
+html.omni-lite .panel .btn-action.ghost#modeBtn span { display: none; }
+html.omni-lite .panel .searchrow { display: none; }
+html.omni-lite .panel.omni-find .searchrow { display: flex; }
+html.omni-lite .panel .savebar { display: none; }
+html.omni-lite #soireeChip { display: none; }
+html.omni-lite .btn-spin { min-width: 15rem; min-height: 3rem; font-size: 1.1rem; margin-top: 1rem; }
+html.omni-lite .btn-spin .kc { display: none; }
+html.omni-lite .panel > .modebar { width: auto; max-width: 100%; margin: 0.5rem 0.7rem 0; transform: none; align-self: stretch; justify-content: stretch; gap: 0.35rem; }
+html.omni-lite .panel > .modebar > * { flex: 1 1 0; min-width: 0; justify-content: center; padding-left: 0.3rem; padding-right: 0.3rem; }
+html.omni-lite .panel > .modebar .mk { display: none; }
+html.omni-lite .panel > .modebar .ml { justify-content: center; padding-left: 0; padding-right: 0; }
+html.omni-lite .panel > .modebar .ml svg { display: none; }
+html.omni-lite .panel > .chiprow { margin: 0.5rem 0.7rem 0.7rem; flex-wrap: nowrap; justify-content: stretch; gap: 0.5rem; }
+html.omni-lite .panel > .chiprow { width: auto; max-width: 100%; }
+html.omni-lite .panel > .chiprow > * { flex: 1 1 0; min-width: 0; justify-content: center; gap: 0.3rem; padding-left: 0.4rem; padding-right: 0.4rem; }
+html.omni-lite .panel > .chiprow .sw, html.omni-lite .panel > .chiprow > * > svg:last-child:not(:first-child) { display: none; }
+html.omni-lite .omni-back { align-self: flex-start; margin: 0.6rem 0.7rem 0; display: inline-flex; align-items: center; gap: 0.3rem; }
+html.omni-lite .omni-back svg { transform: rotate(180deg); }
+html.omni-lite .panel:has(#tab-list.active) .omni-back { display: none; }
+html.omni-lite .panel { min-width: 0; overflow: hidden; }
+html.omni-lite .panel .pane-head { gap: 0.25rem; flex-wrap: wrap; }
+
+/* 1.4.11 (audit) : téléphone couché ou petite fenêtre : le bouton « Liste » passait sous le bord du panneau. */
+@media (max-width: 1000px) { .panel .pane-head { flex-wrap: wrap; row-gap: 0.25rem; } }

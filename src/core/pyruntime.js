@@ -8,7 +8,7 @@
 // Ce module règle ça sans rien installer sur le système :
 //  1. il cherche d'abord un Python 3.10 ou plus récent déjà présent (et qui sait faire du HTTPS) ;
 //  2. sinon il télécharge le Python autonome « python-build-standalone » (dépôt officiel astral-sh sur github.com), vérifie son empreinte SHA-256,
-//     le range dans le dossier des outils d'Omni Gaming (jamais ailleurs) et le teste.
+//     le range dans le dossier des outils d'Omni (jamais ailleurs) et le teste.
 //
 // Le réseau, le disque et le lancement des programmes sont injectés : tout est testable sans Internet.
 
@@ -154,7 +154,7 @@ class PythonRuntime {
     return null;
   }
 
-  // Python téléchargé par Omni Gaming, s'il est toujours là et fonctionne.
+  // Python téléchargé par Omni, s'il est toujours là et fonctionne.
   async findDownloaded() {
     const cur = this.stateFile.data && this.stateFile.data.current;
     if (!cur || typeof cur.bin !== 'string') return null;
@@ -182,7 +182,7 @@ class PythonRuntime {
     return this.download();
   }
 
-  // Le Python d'Omni Gaming (celui qu'il a téléchargé), même si le système en a un : sert quand celui du système ne convient pas.
+  // Le Python d'Omni (celui qu'il a téléchargé), même si le système en a un : sert quand celui du système ne convient pas.
   ensureOwn() {
     return (async () => (await this.findDownloaded()) || this.download())();
   }
@@ -240,7 +240,7 @@ class PythonRuntime {
     this.stateFile.data.current = { version: pick.version, tag, bin };
     await this.stateFile.save();
     await this._cleanup(slug);
-    this.log('Python : ' + pick.version + ' installé pour les outils (dans le dossier des outils d\'Omni Gaming).');
+    this.log('Python : ' + pick.version + ' installé pour les outils (dans le dossier des outils d\'Omni).');
     return Object.assign(found, { source: 'downloaded' });
   }
 

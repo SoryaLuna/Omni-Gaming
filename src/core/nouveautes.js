@@ -1,5 +1,5 @@
 'use strict';
-// Pop-up « Nouveautés » (0.38.2 ; 0.39.0 : entrée en haut ; 1.0 : les anciennes versions sont dans docs/historique-des-versions.md ; 1.1.1 : la version en cours et la précédente publique) : à la première ouverture après une installation ou une mise à jour, Omni Gaming montre en français simple ce qui a changé,
+// Pop-up « Nouveautés » (0.38.2 ; 0.39.0 : entrée en haut ; 1.0 : les anciennes versions sont dans docs/historique-des-versions.md ; 1.1.1 : la version en cours et la précédente publique) : à la première ouverture après une installation ou une mise à jour, Omni montre en français simple ce qui a changé,
 // pour que celles et ceux qui ne vont jamais sur GitHub le sachent quand même.
 //
 // Les notes sont écrites à la main ici (dans src/, donc dans l'application installée : notes-de-version.md, lui, n'y est pas). À chaque nouvelle version,
@@ -8,8 +8,20 @@
 
 const NOTES = [
   {
+    version: '2.0.0',
+    title: 'Omni 2.0 : sur ton téléphone, cartes neuves et mode console revu',
+    items: [
+      'Omni arrive sur Android : tes jeux, tes collections, la roue, les boosters et la Lecture dans ta poche. Un QR code sur le PC les envoie au téléphone, et les cartes gagnées des deux côtés s\'additionnent.',
+      'Les cartes des boosters sont redessinées, et les pages du classeur se tournent avec un bruit de papier, au bureau comme en mode console.',
+      'Mode console : style PS5 ou Xbox, clavier à l\'écran, Options rangées comme au bureau avec une recherche, et des déplacements à la manette qui ne sautent plus de rangée.',
+      '« Lecture », dans Multimédia : ajoute tes sites et reprends là où tu t\'étais arrêté, sur le PC comme sur le téléphone.',
+      '« Premier démarrage du PC » installe tes logiciels et propose des réglages pour Windows ou Linux. Les réglages peuvent être annulés.',
+      'Linux : les jeux Epic, GOG et Amazon repartent sur GLF OS, un bouton ouvre le pare-feu pour le téléphone, et un autre autorise la manette à servir de souris sur les sites.'
+    ]
+  },
+  {
     version: '1.4.0',
-    title: 'Omni Gaming 1.4 : Multimédia à la manette et cartes à collectionner',
+    title: 'Omni 1.4 : Multimédia à la manette et cartes à collectionner',
     items: [
       'Nouvelle page « Multimédia » : Netflix, Prime Video, HBO Max, Disney+, Spotify et tes propres sites s\'ouvrent depuis Omni, au bureau comme en mode console.',
       'Tu les commandes à la manette. « Select » maintenu ramène à Omni sans fermer la page, « Select + Start » maintenus la ferment. Avec plusieurs écrans, Omni te demande sur lequel l\'afficher.',
@@ -18,18 +30,6 @@ const NOTES = [
       '« Pour toi » > « Collection de cartes » : un booster par heure, sept raretés et un classeur à remplir. La Roue des choix a aussi une roue « Ma bibliothèque », toujours à jour.',
       'Discord, Element et Chat Steam : les liens s\'ouvrent dans ton navigateur, et les vidéos passent en vrai plein écran.',
       'Corrections : Social et Boutiques après une coupure d\'Internet, démarrage bloqué par un jeu abîmé, messages plus clairs, et installation des jeux et des launchers sur Bazzite et CachyOS.'
-    ]
-  },
-  {
-    version: '1.3.0',
-    title: 'Omni Gaming 1.3 : Linux comme Windows, messages et launchers',
-    items: [
-      'Messages : quand un message Discord, Element ou Chat Steam arrive, le pop-up apparaît de nouveau, au même endroit que les téléchargements.',
-      'Omni montre les launchers déjà sur ton PC et installe ceux qui manquent, seulement quand tu cliques (Options > Launchers).',
-      'Jouer à un jeu Steam ne montre plus la fenêtre de Steam, et l\'Aide explique les nouveautés.',
-      'Linux : un Flatpak en plus de l\'AppImage, et les jeux Steam, Epic, GOG et Amazon s\'installent depuis Omni, avec le Proton de ton choix.',
-      'Linux : les sauvegardes de tes jeux Windows sont trouvées et remises au bon endroit, et EA, Ubisoft, Battle.net et Rockstar passent par Faugus ou Lutris.',
-      'Corrections : succès Steam, jeux Amazon, fin de partie mieux reconnue, mise à jour du système signalée, et beaucoup de lancements sous Linux.'
     ]
   }
 ];

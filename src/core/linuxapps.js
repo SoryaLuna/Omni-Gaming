@@ -1,5 +1,5 @@
 'use strict';
-// 1.1 (Linux) : retrouver et ouvrir Heroic et Faugus Launcher depuis Omni Gaming.
+// 1.1 (Linux) : retrouver et ouvrir Heroic et Faugus Launcher depuis Omni.
 //
 //   Heroic  : « heroic://launch?appName=…&runner=… » (le seul lien que Heroic comprend). Pour LANCER un jeu installé (pour installer, Heroic est ouvert sans lien, voir service.js).
 //   Faugus  : « faugus-launcher --game <identifiant> » (identifiant lu dans games.json). Flatpak : « flatpak run io.github.Faugus.faugus-launcher --game … ».
@@ -37,7 +37,7 @@ function faugusArgs(gameid) {
   return GAMEID_OK.test(String(gameid || '')) ? ['--game', String(gameid)] : [];
 }
 
-// Environnement propre pour un programme lancé depuis l'AppImage d'Omni Gaming : les dossiers de l'AppImage (APPDIR) ne doivent pas
+// Environnement propre pour un programme lancé depuis l'AppImage d'Omni : les dossiers de l'AppImage (APPDIR) ne doivent pas
 // se retrouver dans le PATH ou les bibliothèques d'un autre programme.
 const LIST_VARS = ['PATH', 'LD_LIBRARY_PATH', 'XDG_DATA_DIRS', 'XDG_CONFIG_DIRS', 'GIO_EXTRA_MODULES', 'GST_PLUGIN_SYSTEM_PATH', 'PERLLIB', 'PYTHONPATH'];
 const SINGLE_VARS = ['GSETTINGS_SCHEMA_DIR', 'QT_PLUGIN_PATH', 'GDK_PIXBUF_MODULE_FILE'];

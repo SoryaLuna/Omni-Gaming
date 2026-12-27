@@ -1,10 +1,10 @@
 @echo off
 setlocal
 cd /d "%~dp0.."
-title Omni Gaming - Creation du .exe
+title Omni - Creation du .exe
 
 echo.
-echo  Creation du programme Omni Gaming (.exe) pour Windows.
+echo  Creation du programme Omni (.exe) pour Windows.
 echo  Cette etape telecharge des outils (environ 300 Mo) et dure 5 a 10 minutes
 echo  la premiere fois. Laisse cette fenetre ouverte jusqu'au message final.
 echo.
@@ -46,7 +46,7 @@ if errorlevel 1 goto :echec
 echo.
 echo  ===========================================================
 echo   Termine. Le fichier est dans le dossier "dist" :
-echo     OmniGaming-version-installateur.exe   (installe le logiciel avec un raccourci)
+echo     Omni-version-installateur.exe         (installe le logiciel avec un raccourci)
 echo  ===========================================================
 echo.
 echo  Windows peut afficher "Windows a protege votre PC" au premier lancement :

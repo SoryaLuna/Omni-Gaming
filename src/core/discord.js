@@ -1,5 +1,5 @@
 'use strict';
-// Discord : Omni Gaming ne l'affiche pas dans sa fenêtre (la voix, le micro et les notifications n'y fonctionneraient pas, et une page web
+// Discord : Omni ne l'affiche pas dans sa fenêtre (la voix, le micro et les notifications n'y fonctionneraient pas, et une page web
 // ne se pilote pas à la manette). Il ouvre simplement l'application Discord déjà installée, comme son raccourci le fait ;
 // sans application, la version web s'ouvre dans le navigateur. Aucun identifiant, jeton ni message n'est lu ni gardé.
 const path = require('path');

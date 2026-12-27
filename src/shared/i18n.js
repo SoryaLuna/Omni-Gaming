@@ -1,5 +1,5 @@
 'use strict';
-// Langues d'Omni Gaming (1.0) : français (langue d'origine du code) et English (United States).
+// Langues d'Omni (1.0) : français (langue d'origine du code) et English (United States).
 //
 // Comment ça marche, en bref :
 //  - Tous les textes du programme sont écrits en FRANÇAIS dans le code. Ce français est la « clé » : le dictionnaire (shared/lang-en.js) dit ce qu'il

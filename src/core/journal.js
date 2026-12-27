@@ -9,7 +9,7 @@ const path = require('path');
 const DAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const LINE = '-'.repeat(80);
-const BANNER = '='.repeat(80) + '\n OMNI GAMING - JOURNAL D\'ACTIVITÉ\n Encodage : UTF-8 | Heures : locales | Le plus récent est en bas\n' + '='.repeat(80) + '\n';
+const BANNER = '='.repeat(80) + '\n OMNI - JOURNAL D\'ACTIVITÉ\n Encodage : UTF-8 | Heures : locales | Le plus récent est en bas\n' + '='.repeat(80) + '\n';
 const SRC_W = 16;
 
 const pad2 = n => String(n).padStart(2, '0');

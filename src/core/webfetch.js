@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.12 (audit B10) : les demandes Internet d'Omni, avec une limite d'attente.
+// Omni 1.3.12 (audit B10) : les demandes Internet d'Omni, avec une limite d'attente.
 // Node attend 5 minutes un serveur qui ne répond plus : pendant ce temps, la synchronisation d'un magasin restait bloquée. Ici, le serveur a
 // 45 secondes pour commencer à répondre. La durée d'un téléchargement n'est pas limitée : une connexion lente peut finir un gros fichier.
 

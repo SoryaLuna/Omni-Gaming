@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ouvre Omni Gaming directement depuis les fichiers du dossier, sans fabriquer d'AppImage (test rapide sous NixOS).
+# Ouvre Omni directement depuis les fichiers du dossier, sans fabriquer d'AppImage (test rapide sous NixOS).
 # Au premier lancement, Electron (environ 100 Mo) se télécharge : aucune fenêtre n'apparaît pendant ce temps.
 # Usage : bash linux/lancer-nixos.sh            (ajoute --sans-sandbox si l'application refuse de s'ouvrir)
 

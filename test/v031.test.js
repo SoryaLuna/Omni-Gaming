@@ -132,7 +132,9 @@ test('interface : Social est dans le menu du bureau et dans le menu du bas de la
   assert.ok(/users: '/.test(a), 'icône');
   const at = a.indexOf('function renderSocial()');
   const body = a.slice(at, a.indexOf("Cadence des animations d'Omni Gaming", at));
-  assert.ok(!/friend|fr-row|steamFriends/i.test(body), 'plus de liste d\'amis dans la page');
+  // 1.4.4 (maquettes de la 2.0 validées) : au bureau, « Amis Steam » est un onglet ; la liste reste dessinée par extras.js.
+  assert.ok(!/fr-row|steamFriends/i.test(body), 'la page Social ne construit pas elle-même la liste d\'amis');
+  assert.ok(/renderSection\('friends', native\)/.test(body));
   assert.ok(/social-keyboard-note/.test(body) && /S\.console/.test(body) && /il faut un clavier/.test(body), 'mention du clavier en mode console');
   assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(body), 'pas de HTML construit dans la page Social');
 });

@@ -311,7 +311,7 @@ test('0.35 : LISEZ-MOI (BOM + fins de ligne Windows) décrit la 0.35.0 avant la 
   assert.deepStrictEqual(Array.from(raw.slice(0, 3)), [0xef, 0xbb, 0xbf], 'BOM');
   const txt = raw.toString('utf8');
   assert.ok(!/[^\r]\n/.test(txt), 'fins de ligne Windows partout');
-  assert.ok(/OMNI GAMING – version \d+\.\d+\.\d+/.test(txt));
+  assert.ok(/OMNI – version \d+\.\d+\.\d+/.test(txt));
   assert.ok(txt.indexOf('NOUVEAUTÉS DE LA 0.35.0') > 0 && txt.indexOf('NOUVEAUTÉS DE LA 0.35.0') < txt.indexOf('NOUVEAUTÉS DE LA 0.34.0'));
   assert.ok(/CE QUI N'A PAS PU ÊTRE ESSAYÉ \(0\.35\.0\)/.test(txt));
   const v = JSON.parse(read('package.json')).version.split('.').map(Number);
@@ -350,7 +350,7 @@ function runPublish(opts) {
   const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
   const work = path.join(dir, 'work'); fs.mkdirSync(path.join(work, 'dist'), { recursive: true });
   const state = path.join(dir, 'state'); fs.mkdirSync(state);
-  const files = ['OmniGaming-0.35.0-installateur.exe', 'OmniGaming-0.35.0-installateur.exe.blockmap', 'latest.yml'].filter(f => !(opts.missing || []).includes(f));
+  const files = ['Omni-0.35.0-installateur.exe', 'Omni-0.35.0-installateur.exe.blockmap', 'latest.yml'].filter(f => !(opts.missing || []).includes(f));
   for (const f of files) fs.writeFileSync(path.join(work, 'dist', f), 'x');
   if (opts.notes !== false) { fs.mkdirSync(path.join(work, 'docs'), { recursive: true }); fs.writeFileSync(path.join(work, 'docs', 'notes-de-version.md'), '## notes'); }
   if (opts.tagSha) fs.writeFileSync(path.join(state, 'tag'), opts.tagSha);
@@ -362,8 +362,8 @@ function runPublish(opts) {
     '  "api repos/o/r/git/ref/tags/v0.35.0") if [ -f "$STATE/tag" ]; then cat "$STATE/tag"; else exit 1; fi ;;',
     '  "api -X") if [ "$3" = POST ]; then [ -n "$NO_TAG" ] && exit 1; echo "$(echo "$*" | sed -n "s/.*sha=\\([^ ]*\\).*/\\1/p")" > "$STATE/tag"; else echo "$(echo "$*" | sed -n "s/.*sha=\\([^ ]*\\).*/\\1/p")" > "$STATE/tag"; fi ;;',
     '  "release view") if [ "$3" = "v0.35.0" ] && [ -f "$STATE/release" ]; then if echo "$*" | grep -q json; then cat "$STATE/assets" 2>/dev/null; fi; else exit 1; fi ;;',
-    '  "release create") echo draft > "$STATE/release"; if [ -n "$ASSETS_SEEN" ]; then printf "$ASSETS_SEEN" > "$STATE/assets"; else printf "OmniGaming-0.35.0-installateur.exe\\nOmniGaming-0.35.0-installateur.exe.blockmap\\nlatest.yml\\n" > "$STATE/assets"; fi ;;',
-    '  "release upload") if [ -n "$ASSETS_SEEN" ]; then printf "$ASSETS_SEEN" > "$STATE/assets"; else printf "OmniGaming-0.35.0-installateur.exe\\nOmniGaming-0.35.0-installateur.exe.blockmap\\nlatest.yml\\n" > "$STATE/assets"; fi ;;',
+    '  "release create") echo draft > "$STATE/release"; if [ -n "$ASSETS_SEEN" ]; then printf "$ASSETS_SEEN" > "$STATE/assets"; else printf "Omni-0.35.0-installateur.exe\\nOmni-0.35.0-installateur.exe.blockmap\\nlatest.yml\\n" > "$STATE/assets"; fi ;;',
+    '  "release upload") if [ -n "$ASSETS_SEEN" ]; then printf "$ASSETS_SEEN" > "$STATE/assets"; else printf "Omni-0.35.0-installateur.exe\\nOmni-0.35.0-installateur.exe.blockmap\\nlatest.yml\\n" > "$STATE/assets"; fi ;;',
     '  "release edit") [ -n "$NO_ASSETS" ] && : ;;',
     'esac',
     'exit 0',
@@ -385,7 +385,7 @@ test('0.35 : publier-release.sh : fabrication neuve = étiquette créée, brouil
   const publish = r.calls.findIndex(c => /^gh release edit v0\.35\.0 --draft=false/.test(c));
   assert.ok(create >= 0 && publish > create, r.calls.join('\n'));
   const c = r.calls[create];
-  assert.ok(/--draft/.test(c) && /--target abc123/.test(c) && /--notes-file docs\/notes-de-version\.md/.test(c) && /--title Omni Gaming 0\.35\.0/.test(c));
+  assert.ok(/--draft/.test(c) && /--target abc123/.test(c) && /--notes-file docs\/notes-de-version\.md/.test(c) && /--title Omni 0\.35\.0/.test(c));
   for (const f of ['installateur.exe', 'installateur.exe.blockmap', 'latest.yml']) assert.ok(c.includes(f), f);
   assert.ok(/Terminé/.test(r.out));
 });
@@ -398,17 +398,17 @@ test('0.35 : publier-release.sh : un fichier manquant (ni sur GitHub ni dans dis
 });
 
 test('0.35 : publier-release.sh : brouillon déjà complet déposé par electron-builder = simple publication (rien à renvoyer, même sans latest.yml dans dist)', { skip: !haveBash() }, () => {
-  const all = 'OmniGaming-0.35.0-installateur.exe\nOmniGaming-0.35.0-installateur.exe.blockmap\nlatest.yml\n';
+  const all = 'Omni-0.35.0-installateur.exe\nOmni-0.35.0-installateur.exe.blockmap\nlatest.yml\n';
   const r = runPublish({ release: 'draft', assets: all, missing: ['latest.yml'] });
   assert.strictEqual(r.status, 0, r.out);
   assert.ok(!r.calls.some(c => /^gh release (create|upload)/.test(c)), r.calls.join('\n'));
-  assert.ok(r.calls.some(c => /^gh release edit v0\.35\.0 --title Omni Gaming 0\.35\.0 --notes-file/.test(c)));
+  assert.ok(r.calls.some(c => /^gh release edit v0\.35\.0 --title Omni 0\.35\.0 --notes-file/.test(c)));
   assert.ok(r.calls.some(c => /^gh release edit v0\.35\.0 --draft=false/.test(c)));
   assert.strictEqual(r.tag, 'abc123');
 });
 
 test('0.35 : publier-release.sh : brouillon incomplet = seuls les fichiers manquants sont ajoutés ; étiquette d\'un essai précédent déplacée', { skip: !haveBash() }, () => {
-  const r = runPublish({ tagSha: 'vieux', release: 'draft', assets: 'OmniGaming-0.35.0-installateur.exe\n' });
+  const r = runPublish({ tagSha: 'vieux', release: 'draft', assets: 'Omni-0.35.0-installateur.exe\n' });
   assert.strictEqual(r.status, 0, r.out);
   assert.strictEqual(r.tag, 'abc123');
   const up = r.calls.find(c => c.startsWith('gh release upload v0.35.0'));
@@ -422,11 +422,11 @@ test('0.35 : publier-release.sh : si GitHub refuse de créer l\'étiquette, on c
   const r = runPublish({ env: { NO_TAG: '1' }, notes: false });
   assert.strictEqual(r.status, 0, r.out);
   assert.ok(/GitHub la créera à la publication/.test(r.out));
-  assert.ok(r.calls.some(c => c.startsWith('gh release create') && /--notes Omni Gaming 0\.35\.0/.test(c)));
+  assert.ok(r.calls.some(c => c.startsWith('gh release create') && /--notes Omni 0\.35\.0/.test(c)));
 });
 
 test('0.35 : publier-release.sh : si un fichier n\'apparaît pas sur la page après publication, échec clair', { skip: !haveBash() }, () => {
-  const r = runPublish({ env: { ASSETS_SEEN: 'OmniGaming-0.35.0-installateur.exe\\n' } });
+  const r = runPublish({ env: { ASSETS_SEEN: 'Omni-0.35.0-installateur.exe\\n' } });
   assert.notStrictEqual(r.status, 0);
   assert.ok(/ERREUR : .*n'apparaît pas/.test(r.out), r.out);
 });

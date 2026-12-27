@@ -24,7 +24,7 @@ function fakeApi(pages, onCall) {
   const f = async (url, init) => {
     calls.push({ url: String(url), auth: init && init.headers && init.headers.Authorization });
     if (onCall) { const r = onCall(String(url), init); if (r) return r; }
-    if (/\/profile$/.test(String(url))) return resp(200, { user: { username: 'sorya', display_name: 'Sorya' } });
+    if (/\/profile$/.test(String(url))) return resp(200, { user: { username: 'alex', display_name: 'Alex' } });
     const p = pages[i++];
     return resp(200, p || { owned_keys: [] });
   };
@@ -83,7 +83,7 @@ test('itch.io : jamais plus de MAX_PAGES demandes même si la réponse ne se ter
 
 test('itch.io : vérification de la clé et lecture du nom du compte', async () => {
   const ok = await itch.checkKey({ apiKey: ' ' + KEY + ' ', fetchImpl: fakeApi([{ owned_keys: [] }]) });
-  assert.deepStrictEqual({ key: ok.key, account: ok.account }, { key: KEY, account: 'Sorya' });
+  assert.deepStrictEqual({ key: ok.key, account: ok.account }, { key: KEY, account: 'Alex' });
   const noName = await itch.checkKey({ apiKey: KEY, fetchImpl: fakeApi([{ owned_keys: [] }], (u) => (/\/profile$/.test(u) ? resp(403, {}) : null)) });
   assert.strictEqual(noName.account, '', 'clé bonne même si le nom n\'est pas lisible');
   await assert.rejects(() => itch.checkKey({ apiKey: 'xx', fetchImpl: fakeApi([]) }), e => e.code === 'login' && /bonne forme/.test(e.message));
@@ -135,7 +135,7 @@ test('itch.io : connexion = clé enregistrée, jamais renvoyée à l\'interface 
   assert.strictEqual(svc.settings.itchApiKey, '');
   const r = await svc.itchLogin('  ' + KEY + ' ');
   assert.strictEqual(r.ok, true);
-  assert.strictEqual(r.account, 'Sorya');
+  assert.strictEqual(r.account, 'Alex');
   assert.strictEqual(svc.settings.itchApiKey, KEY);
   assert.strictEqual(svc.settings.itchAccount, '', 'le pseudo n\'est pas écrit dans les réglages (1.1.10)');
   assert.deepStrictEqual(svc.itchStatus(), { ok: true, available: true, loggedIn: true, account: '' });

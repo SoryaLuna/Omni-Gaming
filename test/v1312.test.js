@@ -379,5 +379,5 @@ test('Windows : une page restée visible sur l\'autre écran reprend la main (as
 
 test('version : le numéro est le même partout', () => {
   const v = require('../package.json').version;
-  assert.match(v, /^1\.3\.12$|^1\.[4-9]\.\d+$|^1\.3\.(1[3-9]|[2-9]\d)$/);
+  assert.match(v, /^1\.3\.12$|^1\.[4-9]\.\d+$|^1\.3\.(1[3-9]|[2-9]\d)$|^2\.\d+\.\d+$/);
 });

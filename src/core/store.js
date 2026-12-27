@@ -10,6 +10,26 @@ function sameShape(data, model) {
   return kind(model) !== 'objet' || Object.keys(model).every(k => kind(model[k]) === 'valeur' || kind(data[k]) === kind(model[k]));
 }
 
+// 1.4.11 (audit) : un antivirus, OneDrive ou l'indexation de Windows peut tenir un fichier une fraction de seconde : l'opération échouait et l'enregistrement
+// était perdu. On réessaie quelques fois (moins de 2 secondes en tout) ; toute autre erreur passe tout de suite.
+const HELD = new Set(['EPERM', 'EACCES', 'EBUSY']);
+async function patient(run, waits) {
+  for (const ms of waits || [40, 80, 160, 320, 640]) {
+    try { return await run(); } catch (e) { if (!e || !HELD.has(e.code)) throw e; }
+    await new Promise(r => setTimeout(r, ms));
+  }
+  return run();
+}
+// Écrit un fichier en entier et attend qu'il soit vraiment sur le disque : une coupure de courant juste après le remplacement ne laisse pas un fichier vide.
+async function writeWhole(file, data, mode) {
+  const h = await fsp.open(file, 'w', mode || 0o666);
+  try {
+    await h.writeFile(data, 'utf8');
+    try { await h.sync(); } catch (e) { /* disque réseau qui ne sait pas le faire */ }
+  } finally { await h.close(); }
+}
+const replaceFile = (from, to) => patient(() => fsp.rename(from, to));
+
 // Fichier JSON avec écriture sécurisée : on écrit d'abord dans un fichier temporaire,
 // on garde une copie « .bak » de la version précédente, puis on remplace.
 class JsonFile {
@@ -72,21 +92,27 @@ class JsonFile {
   // compte que sous Linux/macOS ; sous Windows, le dossier de l'utilisateur est déjà privé.
   async _writeNow(obj) {
     const tmp = this.file + '.tmp';
-    const write = () => fsp.writeFile(tmp, JSON.stringify(obj), this.mode ? { encoding: 'utf8', mode: this.mode } : 'utf8');
+    const text = JSON.stringify(obj);
+    const write = () => patient(() => writeWhole(tmp, text, this.mode));
     try { await write(); } catch (e) {
       if (!e || e.code !== 'ENOENT') throw e;
       await fsp.mkdir(path.dirname(this.file), { recursive: true });   // 1.3.12 (audit B7) : dossier supprimé ou déplacé pendant qu'Omni tourne : refait
       await write();
     }
     try { await fsp.copyFile(this.file, this.file + '.bak'); } catch (e) { /* première écriture */ }
-    await fsp.rename(tmp, this.file);
+    await replaceFile(tmp, this.file);
   }
 
-  save() {
-    const run = () => this._writeNow(this.data);
-    this.queue = this.queue.then(run, run);
-    return this.queue;
+  // Plusieurs demandes pendant une écriture : une seule écriture de plus suffit, elle prend tout ce qui a changé (1.4.11).
+  _queue(write) {
+    if (this.next) return this.next;
+    const run = () => { this.next = null; return write(); };
+    this.next = this.queue.then(run, run);
+    this.queue = this.next;
+    return this.next;
   }
+
+  save() { return this._queue(() => this._writeNow(this.data)); }
 }
 
 // 1.0 (audit S1) : les réglages, sans leurs clés secrètes. Les clés (clé d'API Steam, clé d'API itch.io) vont dans un fichier PRIVÉ, dans le dossier de l'application
@@ -127,7 +153,7 @@ class SplitJsonFile extends JsonFile {
   }
 
   save() {
-    const run = async () => {
+    return this._queue(async () => {
       const pub = Object.assign({}, this.data);
       const sec = {};
       for (const k of this.keys) {
@@ -139,10 +165,8 @@ class SplitJsonFile extends JsonFile {
       this.secrets.data = sec;
       try { await this.secrets._writeNow(sec); this.secretError = ''; } catch (e) { this.secretError = e && e.message ? e.message : String(e); kept = true; }
       await this._writeNow(kept ? this.data : pub);
-    };
-    this.queue = this.queue.then(run, run);
-    return this.queue;
+    });
   }
 }
 
-module.exports = { JsonFile, SplitJsonFile, sameShape };
+module.exports = { JsonFile, SplitJsonFile, sameShape, patient, writeWhole, replaceFile };

@@ -1,8 +1,8 @@
 'use strict';
 // Page Discord : micro, sortie audio, partage d'écran et zoom, réglables sans recharger la page (voir shop-view.js).
-//  - Partage d'écran (0.30) : la page demande « getDisplayMedia » ; Omni Gaming affiche son propre choix (écran ou fenêtre, avec ou sans le son de
+//  - Partage d'écran (0.30) : la page demande « getDisplayMedia » ; Omni affiche son propre choix (écran ou fenêtre, avec ou sans le son de
 //    l'ordinateur) et ne répond qu'à la page de Discord. Le son de l'ordinateur ne se capte qu'en entier (Windows) : voir shop-view.js.
-//  - Micro : la page demande son micro à Chromium ; Omni Gaming répond selon l'interrupteur « Accès micro ». Pour couper un micro déjà ouvert sans
+//  - Micro : la page demande son micro à Chromium ; Omni répond selon l'interrupteur « Accès micro ». Pour couper un micro déjà ouvert sans
 //    recharger, un petit script posé dans la page garde les pistes audio du micro et les met en sourdine (track.enabled) : la sourdine propre de
 //    Discord continue de fonctionner (on se souvient de ce que Discord voulait et on le rétablit à la réactivation).
 //  - Sortie audio : le son de la page entière est coupé ou rétabli (setAudioMuted), et la permission « choix de la sortie » suit l'interrupteur.

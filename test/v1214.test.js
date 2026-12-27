@@ -240,5 +240,5 @@ test('1.2.14 « Mises à jour et PC » : Flatpak ou AppImage à côté de la ver
   assert.match(app, /'Version ' \+ cur\.installed \+ \(packName\(\) \? ' · ' \+ packName\(\) : ''\)/);
   const { toText } = require('../src/core/sysinfo');
   const info = { app: { version: '1.2.14', pack: 'Flatpak' }, os: {}, memory: {}, gpus: [], disks: [], screens: [], notes: [] };
-  assert.match(toText(info), /Omni Gaming 1\.2\.14 \(Flatpak\) — Electron/);
+  assert.match(toText(info), /Omni 1\.2\.14 \(Flatpak\) — Electron/);
 });

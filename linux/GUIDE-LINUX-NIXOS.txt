@@ -1,9 +1,9 @@
-OMNI GAMING 1.4.0 – VERSION LINUX (AppImage et Flatpak)
+OMNI 2.0.0 – VERSION LINUX (AppImage et Flatpak)
 =======================================================
 
-Omni Gaming existe sous Linux en deux emballages du même programme : une AppImage (un seul fichier) et un Flatpak. La version publique est publiée
-sur la page « Releases » du projet sur GitHub avec la version Windows et LE MÊME NUMÉRO DE VERSION. La dernière version publique est la 1.4.0 :
-OmniGaming-1.4.0-x86_64.AppImage et OmniGaming-1.4.0-x86_64.flatpak (choisis-en un, voir le point 1).
+Omni existe sous Linux en deux emballages du même programme : une AppImage (un seul fichier) et un Flatpak. La version publique est publiée
+sur la page « Releases » du projet sur GitHub avec la version Windows et LE MÊME NUMÉRO DE VERSION. La dernière version publique est la 2.0.0 : Omni-2.0.0-x86_64.AppImage, ou le paquet Flatpak
+Omni-2.0.0-x86_64.flatpak.
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -23,11 +23,167 @@ IMPORTANT – CE QUI A ÉTÉ TESTÉ ET PAS TESTÉ
 -------------------------------------------
 La version Linux est surtout essayée sur GLF-OS (KDE Plasma ; GNOME confirmé aussi) : installation, lancement, pop-up des messages, retour d'Omni après un
 jeu, raccourci sur le Bureau, redémarrage en mode console, veille, désinstallation, sauvegardes, page Système et, jusqu'à la version d'essai 1.3.14, Multimédia
-à la manette. Sur Bazzite (KDE Plasma, Flatpak), les versions d'essai jusqu'à la 1.3.8 fonctionnent, Multimédia compris. Sur CachyOS, la 1.3.2 fonctionne avec
-KDE Plasma et avec GNOME (Flatpak installé avec Easy Flatpak) ; les versions suivantes n'y ont pas été essayées. Restent à essayer : les messages reçus pendant
-un jeu, les alertes de mise à jour du système et le choix de l'écran avec deux vrais écrans. La 1.4.0 elle-même a été fabriquée et ouverte sur la machine où le
+à la manette. Sur Bazzite (KDE Plasma, Flatpak), les versions d'essai jusqu'à la 1.4.16 fonctionnent. Sur CachyOS, la version d'essai 1.4.16 fonctionne (Flatpak, mode console à la manette) ;
+la 1.3.2 y avait été essayée avec KDE Plasma et avec GNOME. Restent à essayer : les messages reçus pendant
+un jeu, les alertes de mise à jour du système et le choix de l'écran avec deux vrais écrans. La 2.0.0 elle-même a été fabriquée et ouverte sur la machine où le
 programme est écrit (Ubuntu, écran virtuel).
 Si quelque chose ne va pas : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉS DE LA 2.0.0
+----------------------
+Version publique. Nouveau depuis la 1.4.0 :
+- Application « Omni » pour Android, avec l'échange par QR code (jeux, roues, cartes, lectures).
+- Cartes des boosters redessinées, classeur aux pages qui se tournent (bureau et mode console), écran « Bienvenue sur Omni 2.0 ».
+- Mode console : style PS5 ou Xbox, clavier à l'écran (bouton Y), Options rangées comme au bureau avec une recherche.
+- Page « Lecture » dans Multimédia et « Premier démarrage du PC ».
+- GNOME pris en charge. CachyOS : installation en Flatpak ou depuis les dépôts et l'AUR.
+- La manette sert de souris dans les sites de Multimédia. Si le système le refuse, Omni propose « Autoriser la manette » (mot de passe
+  du système), jusqu'au redémarrage du PC.
+- Le téléphone ne joint pas le PC ? Dans la fenêtre du QR code, « Ouvrir le pare-feu » (mot de passe du système). Sur NixOS et GLF OS,
+  l'ouverture dure jusqu'au redémarrage. Avec ufw (CachyOS), la règle reste et le même bouton la referme.
+- GLF OS et NixOS : les jeux Epic, GOG et Amazon repartent sans le Steam du système. Au premier lancement d'un tel jeu, Omni installe
+  « umu-launcher » avec Nix, pour ton compte seulement et sans mot de passe. Pour l'enlever : nix profile remove umu-launcher
+- Steam installé en Flatpak peut de nouveau être redémarré par Omni ; un jeu qui ne démarre pas ramène Omni devant.
+- Le nouveau Flatpak s'installe une fois à la main (nouveau nom de fichier) ; tes jeux et tes réglages sont gardés.
+- Pas encore essayé sur un vrai Linux : les boutons « Ouvrir le pare-feu » et « Autoriser la manette », et l'installation automatique d'umu-launcher par Omni.
+- Détail de chaque version d'essai ci-dessous ; même numéro que Windows : 2.0.0.
+
+NOUVEAUTÉS DE LA 1.4.16
+-----------------------
+- Cartes des boosters redessinées, retournées une par une.
+- Classeur : les pages se tournent, avec un bruit de papier qu'on peut couper.
+- Social : bouton pour cacher les amis Steam (touche X en mode console).
+- Mode console : menu « Social », barre du haut Xbox en tuiles, Options rangées
+  comme au bureau avec une recherche, manette sans saut de rangée.
+- Pas encore essayé avec une vraie manette sur Linux.
+
+NOUVEAUTÉS DE LA 1.4.15 (version de test)
+----------------------------------------
+- La synchro du téléphone marche une fois puis échoue ? Ouvre le QR code : « Réparer la liaison Wi-Fi ». Le système demande ton mot de passe et le
+  Wi-Fi se coupe quelques secondes. « Annuler la réparation » remet comme avant.
+- À la main, pour vérifier : iw dev wlan0 station dump | grep -E "Station|TDLS" (« TDLS peer: yes » : la liaison directe est ouverte).
+  Pour la couper jusqu'au redémarrage : sudo wpa_cli -i wlan0 set tdls_disabled 1
+- GLF OS (NixOS) : la réparation tient jusqu'à la prochaine reconnexion du Wi-Fi.
+- Pour installer le Flatpak par-dessus l'ancien, dans un terminal :
+    flatpak install --user ~/Téléchargements/Omni-1.4.15-x86_64.flatpak
+
+NOUVEAUTÉS DE LA 1.4.14 (version de test)
+----------------------------------------
+- Page « Cartes » : « Synchroniser (QR code) » et « Importer ».
+- Le téléphone n'atteint pas le PC ? Ouvre le QR code, puis tape dans le navigateur du téléphone l'adresse du PC suivie de :47831
+  (l'adresse s'affiche avec : ip -4 -br addr). « Erreur 404 » : le réseau est bon. « La connexion a échoué » : c'est le réseau entre les deux
+  (Wi-Fi invité, VPN du téléphone, isolation des appareils dans la box).
+- Pour installer le Flatpak par-dessus l'ancien, dans un terminal :
+    flatpak install --user ~/Téléchargements/Omni-1.4.14-x86_64.flatpak
+
+NOUVEAUTÉS DE LA 1.4.13 (version de test)
+----------------------------------------
+- La synchro avec le téléphone n'efface plus de cartes : tout s'additionne, même avec un PC Windows et un PC Linux.
+- Pour installer le Flatpak par-dessus l'ancien, dans un terminal :
+    flatpak install --user ~/Téléchargements/Omni-1.4.13-x86_64.flatpak
+- Pas encore essayé sur un vrai Linux.
+
+NOUVEAUTÉS DE LA 1.4.12 (version de test)
+----------------------------------------
+- Mode console : clavier à l'écran partout ; dans les sites de Multimédia, appuie sur Y, écris, puis « Envoyer ».
+- Ce clavier tape selon la disposition choisie dans le système (KDE, GNOME). Il demande le même droit que la souris à la manette.
+- La synchro avec le téléphone envoie de nouveau tes boosters. Sur CachyOS, si le téléphone n'atteint pas le PC du tout, le pare-feu
+  peut en être la cause : sudo ufw allow 47831/tcp
+- Pour installer le Flatpak par-dessus l'ancien, dans un terminal :
+    flatpak install --user ~/Téléchargements/Omni-1.4.12-x86_64.flatpak
+- Pas encore essayé sur un vrai Linux.
+
+NOUVEAUTÉS DE LA 1.4.11 (version de test)
+----------------------------------------
+- Grand contrôle : stabilité, vitesse, sécurité. L'affichage se rouvre tout seul s'il s'arrête.
+- Steam : aucune page web ne peut plus l'ouvrir toute seule. Dans le journal, « Steam : … demandé depuis Omni » apparaît chaque fois
+  qu'Omni l'appelle : s'il s'ouvre sans cette ligne, cela ne vient pas d'Omni.
+- Steam passe devant quand tu appuies sur le bouton Xbox ou PS : dans Steam, Paramètres > Manette, désactive l'option qui affiche
+  Steam avec ce bouton (« Guide Button Focuses Steam » en anglais).
+- Mode console : aide des boutons au milieu, progression devant, carte « Style » (PS5 ou Xbox) dans le menu PS5.
+- Pour installer le Flatpak par-dessus l'ancien, dans un terminal :
+    flatpak install --user ~/Téléchargements/Omni-1.4.11-x86_64.flatpak
+- Pas encore essayé sur un vrai Linux.
+
+NOUVEAUTÉS DE LA 1.4.10 (version de test)
+----------------------------------------
+- La manette sert de souris dans les fenêtres ordinaires de Multimédia (YouTube, Prime Video), comme sous Windows :
+  stick gauche pour le curseur, A pour cliquer, B retour, Select maintenu : Omni, Select + Start : fermer.
+- Il faut le droit d'écrire dans /dev/uinput. L'installation de Steam l'ajoute (sur NixOS : hardware.steam-hardware.enable = true;).
+  Pour vérifier, dans un terminal : ls -l /dev/uinput puis, dans Multimédia, ouvre YouTube.
+- Prime Video s'ouvre en fenêtre ordinaire : la page commandée par Omni répondait « indisponible ».
+- Mode console : la manette ne saute plus de boutons dans les fenêtres de Multimédia ; A change « Ouvrir avec ».
+- Pour installer le Flatpak par-dessus l'ancien, dans un terminal :
+    flatpak install --user ~/Téléchargements/Omni-1.4.10-x86_64.flatpak
+- Pas encore essayé sur un vrai Linux.
+
+NOUVEAUTÉS DE LA 1.4.9 (version de test)
+----------------------------------------
+- CachyOS : le Premier démarrage installe en Flatpak ou par CachyOS (dépôts officiels et AUR), au choix.
+- Paquets officiels : un seul mot de passe, dans la fenêtre du système. AUR : dans un terminal, tu réponds aux questions.
+- Mises à jour : les Flatpak par Omni, le reste avec « Ouvrir Cachy-Update ».
+- CachyOS n'a pas Flatpak d'origine. Pour installer le Flatpak d'Omni, dans un terminal :
+    sudo pacman -S flatpak
+    flatpak install --user ~/Téléchargements/Omni-1.4.9-x86_64.flatpak
+  Si Omni n'apparaît pas dans le menu, ferme ta session puis rouvre-la.
+- Pas encore essayé sur un vrai CachyOS.
+
+NOUVEAUTÉS DE LA 1.4.8 (version de test)
+----------------------------------------
+- Bazzite : le Premier démarrage installe en Flatpak seulement (Bazzite est fait pour). Les rares logiciels sans Flatpak ouvrent leur page officielle.
+- Sous GNOME comme sous KDE, les réglages proposés sont ceux du bureau reconnu.
+- Roue des choix : le nom du gagnant s'affiche en grand quand il ne se lit pas sur la roue.
+- Mode console : les flèches haut et bas de l'accueil suivent l'ordre à l'écran.
+- Les fichiers à télécharger s'appellent Omni-…. Un Flatpak plus ancien ne voit pas seul la nouvelle version : installe-la une fois à la main.
+
+NOUVEAUTÉS DE LA 1.4.7 (version de test)
+----------------------------------------
+- « Premier démarrage du PC » arrive sous Linux : à la bienvenue, ou dans Options > Mon PC et mises à jour.
+- Omni reconnaît la distribution (GLF-OS, CachyOS, Bazzite, NixOS) et le bureau (KDE Plasma ou GNOME).
+- Logiciels en Flatpak (Flathub) ou en paquet Nix, installés pour ton compte seulement : aucun mot de passe.
+  Après une installation en paquet Nix, la commande « nix-env » ne marche plus sur ton compte (« nix profile » la remplace).
+- « Auto », « Semi auto » (Flatpak ou Nix logiciel par logiciel) ou « Manuel » (un par un).
+- Réglages de KDE ou de GNOME, annulables. Disques : montrés, sans formatage.
+- À essayer : une installation en Flatpak, une en paquet Nix, un réglage puis « Remettre comme avant ».
+- Pas encore essayé sur un vrai GLF-OS.
+
+NOUVEAUTÉS DE LA 1.4.6 (version de test)
+----------------------------------------
+- Version pour Windows : choix de la façon d'installer au Premier démarrage, filtres à la manette en mode console et retours d'essai.
+- Sous Linux, le Premier démarrage arrive avec la 1.4.7.
+
+NOUVEAUTÉS DE LA 1.4.5 (version de test)
+----------------------------------------
+- Bureau : écrans redessinés ; sur l'Accueil, une deuxième rangée des jeux installés et une carte « Lecture ».
+- Nouvelle page « Lecture » (mangas, webtoons) dans Multimédia, avec synchronisation par QR code ou par Koofr (lectures seulement).
+- Mode console : accueil façon PS5 ou façon Xbox, écrans redessinés, roue plus simple.
+- Le « Premier démarrage du PC » est réservé à Windows : il n'apparaît pas sous Linux.
+- Pas encore de paquet Linux pour cette version, et rien n'a été essayé sous Linux pour les nouveaux écrans.
+
+NOUVEAUTÉS DE LA 1.4.4 (version de test)
+----------------------------------------
+- Nouveau menu en haut et nouvelle page « Accueil ».
+- Les rubriques de « Pour toi » sont rangées dans « Jeux », « Cartes », « Boutiques » et « Social ».
+- Les comptes se relient dans Options > Comptes et boutiques.
+- Aucun paquet Linux pour cet essai : rien à installer sous Linux pour le moment.
+
+
+NOUVEAUTÉS DE LA 1.4.3 (version de test)
+----------------------------------------
+- Le logiciel s'appelle maintenant « Omni » (menu des applications, fenêtres, messages).
+- Roue des choix, mode Cartes : des sons quand les cartes se mélangent, sortent du paquet et se retournent.
+- Version de test : 8 boosters en réserve.
+
+NOUVEAUTÉS DE LA 1.4.2 (version de test)
+----------------------------------------
+- Omni sur Android (application 0.0.2) : animations, roue lancée au doigt, tes propres roues sur le téléphone, et un Multimédia à ranger, avec une ouverture « sans pub » dans Firefox.
+- Sur le PC : Options > Sauvegardes et données > « Connecter mon téléphone… » affiche un QR code à scanner avec le téléphone.
+- Les roues créées sur le téléphone arrivent dans la Roue des choix du PC, sans doublons. Rien n'est supprimé sur le PC.
+- Corrigé : en 1.4.1, les roues faites sur le PC n'arrivaient pas sur le téléphone.
+- Le pare-feu doit laisser passer le téléphone (port TCP 47831). Sur NixOS et GLF-OS, il est souvent fermé : passe par « Enregistrer un fichier à la place »,
+  ou ouvre ce port (NixOS : networking.firewall.allowedTCPPorts = [ 47831 ];).
+- Flatpak : rien à régler, il a déjà accès au réseau.
+- Pas encore essayé : sur un vrai appareil Android et sur un vrai réseau de maison.
 
 NOUVEAUTÉS DE LA 1.4.0
 ----------------------
@@ -224,7 +380,7 @@ NOUVEAUTÉS DE LA 1.2.10 (version de test)
 - Si un jeu ne démarre pas : clique une seule fois sur « Jouer », attends
   3 minutes, puis envoie journal.txt. Il n'y a ni jeton ni nom de compte.
 - Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
-  l'horloge, « Quitter Omni Gaming ».
+  l'horloge, « Quitter Omni ».
 
 NOUVEAUTÉS DE LA 1.2.9 (version de test)
 ----------------------------------------
@@ -239,7 +395,7 @@ NOUVEAUTÉS DE LA 1.2.9 (version de test)
   téléchargement.
 - Amazon : un jeu dont le dossier a disparu se retélécharge vraiment.
 - Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
-  l'horloge, « Quitter Omni Gaming ».
+  l'horloge, « Quitter Omni ».
 
 NOUVEAUTÉS DE LA 1.2.8 (version de test)
 ----------------------------------------
@@ -253,7 +409,7 @@ NOUVEAUTÉS DE LA 1.2.8 (version de test)
 - Linux : un jeu Steam refusé parce que Steam est ouvert est maintenant
   téléchargé dans sa version Linux.
 - Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
-  l'horloge, « Quitter Omni Gaming ».
+  l'horloge, « Quitter Omni ».
 
 NOUVEAUTÉS DE LA 1.2.7 (version de test)
 ----------------------------------------
@@ -270,7 +426,7 @@ NOUVEAUTÉS DE LA 1.2.6 (version de test)
   vaut acceptation des conditions de l'éditeur du launcher.
 - Linux : la version Flatpak de Steam est préparée par la communauté, pas par
   Valve.
-- Nouveau réglage « Ouvrir Steam caché quand Omni Gaming démarre » (désactivé
+- Nouveau réglage « Ouvrir Steam caché quand Omni démarre » (désactivé
   au départ), sous la liste des launchers.
 
 NOUVEAUTÉS DE LA 1.2.5 (version de test)
@@ -280,7 +436,7 @@ NOUVEAUTÉS DE LA 1.2.5 (version de test)
   sa fenêtre reste comme elle est.
 - Linux : « Fermer le jeu » marche aussi avec les jeux Steam lancés avec Proton.
 - Avant d'ouvrir une nouvelle version : clic droit sur l'icône d'Omni près de
-  l'horloge, « Quitter Omni Gaming » (sinon l'ancienne reste ouverte).
+  l'horloge, « Quitter Omni » (sinon l'ancienne reste ouverte).
 
 NOUVEAUTÉS DE LA 1.2.4 (version de test)
 ----------------------------------------
@@ -400,7 +556,7 @@ NOUVEAUTÉS DE LA 1.1.4 (version de test)
   avec images et tri.
 - Les jeux désinstallés ailleurs ne restent plus « installés ».
 - « Tout supprimer » : tu coches ce que tu gardes, copié dans le dossier
-  « Omni Gaming données » du Bureau ; l'AppImage part à la Corbeille et les
+  « Omni données » du Bureau ; l'AppImage part à la Corbeille et les
   fichiers créés par Omni sont retirés. Tes jeux ne sont pas touchés.
 - Mode console : sons « Orbite » avec les thèmes Xbox.
 
@@ -449,7 +605,7 @@ NOUVEAUTÉS DE LA 1.1.1 (version de test)
 - Installer depuis Omni (Epic, GOG, Amazon, Steam) : Windows seulement pour l'instant. Sous Linux, rien ne change : « Installer » ouvre Heroic (GOG, Epic,
   Amazon) ou Steam comme avant (le téléchargement par Omni demanderait de gérer Wine / Proton, comme Heroic : ce sera pour plus tard).
 - Heroic : le message d'installation est plus précis. Heroic s'ouvre sur le jeu, tu cliques sur « Oui » puis sur « Installer » dans sa fenêtre, et c'est Heroic
-  qui lance le téléchargement (Omni Gaming ne peut pas le faire à sa place).
+  qui lance le téléchargement (Omni ne peut pas le faire à sa place).
 - Écran de veille du mode console : après un moment sans rien toucher (15 minutes au départ), le logo d'Omni bouge doucement avec l'heure. N'importe quel
   bouton le réveille sans rien valider. Réglage dans Options > Mode console (jamais, 1, 5, 15 ou 30 minutes). Il ne se lance jamais pendant un jeu. Pas encore
   essayé sous Wayland ni avec une vraie manette.
@@ -462,14 +618,14 @@ NOUVEAUTÉS DE LA 1.1.0
 ----------------------
 Correctif pour Linux (et une correction du Panorama, aussi sous Windows).
 - Heroic : « Installer » sur un jeu GOG, Epic ou Amazon ouvre Heroic sur ce jeu (lien heroic://launch?appName=…&runner=…). Heroic propose lui-même
-  d'installer le jeu s'il ne l'est pas ; il faut être connecté à la boutique dans Heroic. « Mettre à jour » ouvre Heroic. Omni Gaming cherche Heroic dans le
+  d'installer le jeu s'il ne l'est pas ; il faut être connecté à la boutique dans Heroic. « Mettre à jour » ouvre Heroic. Omni cherche Heroic dans le
   PATH et les dossiers habituels (dont /run/current-system/sw/bin sur NixOS et ~/.nix-profile/bin), puis en Flatpak (com.heroicgameslauncher.hgl). Les
   programmes ouverts depuis l'AppImage ne reçoivent plus les dossiers internes de l'AppImage (APPDIR).
-- Faugus Launcher : Omni Gaming lit sa liste de jeux (games.json : ~/.local/share/faugus-launcher/, anciennes versions ~/.config/faugus-launcher/, Flatpak :
+- Faugus Launcher : Omni lit sa liste de jeux (games.json : ~/.local/share/faugus-launcher/, anciennes versions ~/.config/faugus-launcher/, Flatpak :
   ~/.var/app/io.github.Faugus.faugus-launcher/{data,config}/faugus-launcher/). Un jeu EA, Battle.net… ajouté dans Faugus et qui porte le même titre que dans ta
   bibliothèque passe à « installé » après une synchronisation, et se lance avec « Jouer » (bureau et console) par « faugus-launcher --game <identifiant> »
   (Flatpak : « flatpak run io.github.Faugus.faugus-launcher --game … »). Lecture seule. Un jeu sans identifiant dans games.json (très ancienne version) est
-  reconnu mais ne peut pas être lancé par Omni Gaming. Faugus en AppImage ou hors du PATH n'est pas retrouvé.
+  reconnu mais ne peut pas être lancé par Omni. Faugus en AppImage ou hors du PATH n'est pas retrouvé.
 - Lutris : Battle.net, Epic et itch.io sont aussi reconnus. Le bouton « Jouer » apparaît pour un jeu vu par Heroic, Lutris ou Faugus même sans lien du
   launcher d'origine. Options › Outils › « Tester la détection » montre d'où vient chaque jeu.
 - Panorama : en revenant de la fiche d'un jeu, la liste de gauche garde sa place.
@@ -479,7 +635,7 @@ Correctif pour Linux (et une correction du Panorama, aussi sous Windows).
 
 NOUVEAUTÉS DE LA 1.0.0
 ----------------------
-- Langues : Omni Gaming existe en français et en English (United States), au bureau comme en mode console. Options › Général › Langue ; le changement est
+- Langues : Omni existe en français et en English (United States), au bureau comme en mode console. Options › Général › Langue ; le changement est
   immédiat. Les boutiques et le Social s'ouvrent dans la même langue. Seul le journal technique reste en français. L'anglais est traduit par moi : dis-moi si
   une phrase sonne bizarrement.
 - Accueil pas à pas à la première ouverture (et une fois si tu viens de la 0.40.3 ou plus ancien) : langue, mode bureau ou console, connexion des comptes,
@@ -492,11 +648,11 @@ NOUVEAUTÉS DE LA 1.0.0
 - Mode console : barre de volume dans le Centre de contrôle (carte « Son » : curseur, molette, LB / RB ; X à la manette ou D au clavier pour couper le son),
   style des sons, trois styles d'icônes, petites lumières de fond (interrupteur), indicateur de batterie sur un PC portable (lu par
   Electron ; jamais essayé sur une vraie batterie Linux), onglets de la bibliothèque réordonnés, clavier QWERTY affiché en anglais.
-- Ctrl + R : « Redémarrer Omni ? ». Omni Gaming se relance dans le même mode. Sous AppImage, il se relance depuis le même fichier (variable APPIMAGE).
+- Ctrl + R : « Redémarrer Omni ? ». Omni se relance dans le même mode. Sous AppImage, il se relance depuis le même fichier (variable APPIMAGE).
 - Mémoire : quelques centaines de Mo au repos, jusqu'à environ 2 Go avec les boutiques et le Social ouverts. Ctrl + R la libère. La bibliothèque ne garde
   en mémoire que les jeux proches de l'écran, et les pages de boutique ou de Social inutilisées se ferment après 10 minutes (Discord et Element restent ouverts).
-- Clés API Steam et itch.io : rangées dans un fichier privé du profil de l'application (~/.config/Omni Gaming/prive/cles-api.json), plus dans « Mes Données ».
-- Si Omni Gaming s'ouvre sans « bac à sable », la raison est notée dans ~/.local/state/omni-gaming/lanceur.log (point 7).
+- Clés API Steam et itch.io : rangées dans un fichier privé du profil de l'application (~/.config/Omni/prive/cles-api.json), plus dans « Mes Données ».
+- Si Omni s'ouvre sans « bac à sable », la raison est notée dans ~/.local/state/omni-gaming/lanceur.log (point 7).
 - Succès Steam : le nombre ne saute plus d'une valeur à l'autre.
 - Pas essayé sur une vraie distribution (CachyOS, Bazzite, Nobara, GLF-OS), ni sous Wayland, ni avec une vraie manette : navigateur de test et tests
   automatiques seulement.
@@ -504,22 +660,22 @@ NOUVEAUTÉS DE LA 1.0.0
 
 NOUVEAUTÉS DE LA 0.40.3
 -----------------------
-- Adresse stable de l'AppImage : Omni Gaming range un lien ~/.local/share/omni-gaming/OmniGaming.AppImage qui pointe vers le fichier actuel. Le raccourci du
+- Adresse stable de l'AppImage : Omni range, dans son dossier caché de ~/.local/share, un lien qui pointe vers le fichier actuel. Le raccourci du
   menu, le démarrage automatique et l'épingle de la barre des tâches visent ce lien : après une mise à jour (le nom du fichier change : 0.40.2 → 0.40.3), ils
   ne visent plus un fichier disparu. Si ton épingle KDE date d'avant la 0.40.3, retire-la et épingle-la à nouveau une seule fois. Si un raccourci refuse de
-  suivre, renommer l'AppImage en « OmniGaming.AppImage » (sans numéro) et la laisser toujours au même endroit peut aussi aider. Le lien n'écrase jamais
+  suivre, renommer l'AppImage en « Omni.AppImage » (sans numéro) et la laisser toujours au même endroit peut aussi aider. Le lien n'écrase jamais
   un vrai fichier du même nom ; il est retiré quand tu décoches « Raccourci dans le menu des applications ». Si le raccourci a été écrit ou retouché par un
-  outil comme AppImageLauncher (lignes « X-AppImage-… »), Omni Gaming ne le réécrit pas.
+  outil comme AppImageLauncher (lignes « X-AppImage-… »), Omni ne le réécrit pas.
 - Mode console, « Éteindre » et « Redémarrer » : une même fenêtre avec deux grandes cartes (mode console / mode bureau au prochain démarrage ; dernier choix
   rappelé). Sous Linux : « systemctl poweroff » ou « systemctl reboot », et un petit fichier de démarrage unique ~/.config/autostart/omni-gaming-prochain-
-  demarrage.desktop (le dossier lu par KDE Plasma, GNOME, Xfce…) ; Omni Gaming le retire dès qu'il démarre, ou tout de suite si l'extinction échoue. Un
+  demarrage.desktop (le dossier lu par KDE Plasma, GNOME, Xfce…) ; Omni le retire dès qu'il démarre, ou tout de suite si l'extinction échoue. Un
   fichier daté (valable 3 jours) sert de filet. Cela suppose que ton bureau ouvre les programmes de ~/.config/autostart (c'est le cas de KDE Plasma sur GLF-OS)
   et que l'ouverture de session est automatique ou faite par toi : rien ne s'ouvre avant de te connecter.
 - Mode console, « Écran » dans le menu du bas (au moins deux écrans) : choisir l'écran du mode console, « Garder cet écran ? » avec retour automatique après
-  10 secondes. Sous Wayland, un programme ne peut pas déplacer sa fenêtre : Omni Gaming te propose de repasser en mode bureau, de déplacer la fenêtre à la main,
-  puis de revenir en mode console. Pour que le déplacement marche tout seul, lance Omni Gaming sous X11 / XWayland :  OMNI_X11=1 ./OmniGaming-…AppImage
-  Quand tu lances un jeu, Omni Gaming reste affiché s'il est sur un écran secondaire (le jeu s'ouvre sur l'écran principal).
-- Jeux installés, sous Linux : Omni Gaming lit maintenant Heroic (natif : ~/.config/heroic ; Flatpak : ~/.var/app/com.heroicgameslauncher.hgl/config/heroic)
+  10 secondes. Sous Wayland, un programme ne peut pas déplacer sa fenêtre : Omni te propose de repasser en mode bureau, de déplacer la fenêtre à la main,
+  puis de revenir en mode console. Pour que le déplacement marche tout seul, lance Omni sous X11 / XWayland :  OMNI_X11=1 ./Omni-…AppImage
+  Quand tu lances un jeu, Omni reste affiché s'il est sur un écran secondaire (le jeu s'ouvre sur l'écran principal).
+- Jeux installés, sous Linux : Omni lit maintenant Heroic (natif : ~/.config/heroic ; Flatpak : ~/.var/app/com.heroicgameslauncher.hgl/config/heroic)
   et Lutris (commande « lutris -o -j », en natif puis en Flatpak net.lutris.Lutris), les DEUX fichiers de bibliothèques de Steam (steamapps/libraryfolders.vdf et
   config/libraryfolders.vdf), les disques montés à part (/mnt, /media, /run/media, ou ton propre point de montage) et ~/Games ou ~/Jeux. Les variables
   XDG_CONFIG_HOME et XDG_DATA_HOME sont respectées. Un jeu vu par Heroic ou Lutris se lance par leur lien (heroic://launch…, lutris:rungameid/…). Options ›
@@ -527,7 +683,7 @@ NOUVEAUTÉS DE LA 0.40.3
   fichiers de Heroic pour GOG, Amazon et les jeux ajoutés à la main n'étant pas documentés, leur lecture est tolérante mais jamais essayée sur un vrai Heroic.
 - Succès Steam : méthode officielle avec ta clé API Steam d'abord, l'ancienne méthode en secours. La fenêtre « Éteindre / Redémarrer », « Écran », la barre
   d'aide cliquable et le rapport de détection sont les mêmes que sous Windows.
-- Pas fait : le paquet Flatpak d'Omni Gaming (plus tard) ; la lecture d'itch.io.
+- Pas fait : le paquet Flatpak d'Omni (plus tard) ; la lecture d'itch.io.
 - Même numéro de version que Windows : 0.40.3.
 
 NOUVEAUTÉS DE LA 0.40.2
@@ -545,7 +701,7 @@ NOUVEAUTÉS DE LA 0.40.2
 
 NOUVEAUTÉS DE LA 0.40.1
 -----------------------
-- Barre de défilement de la liste (mode Panorama) au style d'Omni Gaming ; l'orbite de la transition garde son inclinaison (seul le satellite
+- Barre de défilement de la liste (mode Panorama) au style d'Omni ; l'orbite de la transition garde son inclinaison (seul le satellite
   tourne) ; ce guide ne parle plus des anciens « essais ». Même numéro de version que Windows : 0.40.1.
 
 NOUVEAUTÉS DE LA 0.40.0
@@ -575,11 +731,11 @@ NOUVEAUTÉS DE LA 0.39.0
 
 NOUVEAUTÉS DE LA 0.38.2
 -----------------------
-- Omni Gaming se réduit maintenant aussi au lancement d'un jeu sous Linux, et revient devant à la fin de la partie. Pour un jeu Steam, il demande
+- Omni se réduit maintenant aussi au lancement d'un jeu sous Linux, et revient devant à la fin de la partie. Pour un jeu Steam, il demande
   à Steam quel jeu tourne ; il reconnaît aussi un programme lancé depuis le dossier du jeu (y compris un jeu Windows lancé par Wine / Proton).
   S'il est sur un écran secondaire, il reste affiché. Cette détection n'a été essayée qu'avec de faux processus et un petit programme de test,
   pas avec un vrai jeu Steam (Flatpak, Proton…) : si Omni ne se réduit pas ou ne revient pas, envoie-moi journal.txt (lignes « Fenêtre : »).
-- Omni Gaming se souvient de sa position et de sa taille d'une fois sur l'autre. Sous Wayland, un programme ne peut pas toujours choisir sa
+- Omni se souvient de sa position et de sa taille d'une fois sur l'autre. Sous Wayland, un programme ne peut pas toujours choisir sa
   position : dans ce cas la taille est reprise et la position est celle que choisit ton bureau.
 - Succès Steam : nouvelle lecture de la progression de tous les jeux, et un bouton « Tester la lecture des succès » (page « Connexion », à côté de
   Steam) dont le rapport peut être copié et envoyé.
@@ -587,7 +743,7 @@ NOUVEAUTÉS DE LA 0.38.2
 
 NOUVEAUTÉ DE LA 0.38.1
 ----------------------
-Epic et GOG fonctionnent maintenant aussi sur les systèmes sans Python (GLF-OS, NixOS) : Omni Gaming télécharge son propre Python au besoin.
+Epic et GOG fonctionnent maintenant aussi sur les systèmes sans Python (GLF-OS, NixOS) : Omni télécharge son propre Python au besoin.
 Dans Options › Outils et connexion, Legendary et gogdl doivent passer à « Installé » ; si ce n'est pas le cas, le message d'erreur (et
 journal.txt) dit maintenant ce que le système a répondu : envoie-le moi.
 
@@ -606,16 +762,16 @@ SOMMAIRE
 
 1. RÉCUPÉRER L'APPIMAGE
 -----------------------
-Sur GitHub, page « Releases » du projet : télécharge le fichier « OmniGaming-…-x86_64.AppImage » (environ 100 à 150 Mo).
+Sur GitHub, page « Releases » du projet : télécharge le fichier « Omni-…-x86_64.AppImage » (environ 100 à 150 Mo).
 Range-le dans un dossier à toi qui ne bougera plus (par exemple ~/Applications). Ensuite, rends-le exécutable :
   - par la souris : clic droit › Propriétés › Permissions › cocher « Autoriser l'exécution du fichier comme un programme » ;
-  - ou au terminal :  chmod +x ~/Applications/OmniGaming-*.AppImage
+  - ou au terminal :  chmod +x ~/Applications/Omni-*.AppImage
 Puis double-clique dessus (ou lance-le dans un terminal, pratique pour lire les messages d'erreur).
 
 Ou le Flatpak (depuis la 1.2.10)
-  Télécharge le fichier « OmniGaming-…-x86_64.flatpak ». Double-clique dessus (il s'ouvre dans Discover ou Logiciels), ou au terminal :
-      flatpak install --user ~/Téléchargements/OmniGaming-1.3.3-x86_64.flatpak
-  La première fois, Flatpak télécharge aussi son « moteur » depuis Flathub (plusieurs centaines de Mo). Ensuite, ouvre « Omni Gaming » depuis le menu.
+  Télécharge le fichier « Omni-…-x86_64.flatpak ». Double-clique dessus (il s'ouvre dans Discover ou Logiciels), ou au terminal :
+      flatpak install --user ~/Téléchargements/Omni-1.3.3-x86_64.flatpak
+  La première fois, Flatpak télécharge aussi son « moteur » depuis Flathub (plusieurs centaines de Mo). Ensuite, ouvre « Omni » depuis le menu.
   Le Flatpak a les accès pour lire tes disques et lancer Steam, Proton et tes jeux sur ton ordinateur. Il reprend la bibliothèque et, en principe, les connexions
   de l'AppImage s'ils sont sur le même ordinateur. N'ouvre pas les deux en même temps. Pour le retirer : depuis Omni (Options), ou
   « flatpak uninstall io.github.SoryaLuna.OmniGaming ».
@@ -623,7 +779,7 @@ Ou le Flatpak (depuis la 1.2.10)
 2. L'OUVRIR, DISTRIBUTION PAR DISTRIBUTION
 ------------------------------------------
 Depuis la 1.2.10, l'AppImage n'a plus besoin de « FUSE 2 ». Un secours si elle refuse de s'ouvrir, sans rien installer :
-  ./OmniGaming-1.3.3-x86_64.AppImage --appimage-extract-and-run
+  ./Omni-1.3.3-x86_64.AppImage --appimage-extract-and-run
 (l'AppImage se déballe alors dans un dossier temporaire à chaque ouverture : un peu plus lent.)
 
 CachyOS (KDE Plasma ou GNOME) et distributions basées sur Arch
@@ -636,10 +792,10 @@ CachyOS (KDE Plasma ou GNOME) et distributions basées sur Arch
         1. ouvre « Package Installer » (CachyOS) ; dans Settings > Sources, active Flatpak ;
         2. onglet Flatpak : « Install Flatpak » (ton mot de passe est demandé) ;
         3. cherche « Easy Flatpak » et installe-le ;
-        4. avec Easy Flatpak, installe le fichier « OmniGaming-…-x86_64.flatpak » depuis Téléchargements.
+        4. avec Easy Flatpak, installe le fichier « Omni-…-x86_64.flatpak » depuis Téléchargements.
     La même chose au terminal :
         sudo pacman -S flatpak
-        flatpak install --user ~/Téléchargements/OmniGaming-1.3.3-x86_64.flatpak
+        flatpak install --user ~/Téléchargements/Omni-1.3.3-x86_64.flatpak
     Réponds oui pour ajouter Flathub. Si Omni n'apparaît pas dans le menu, ferme ta session puis rouvre-la.
   - KDE Plasma : épingler à la barre des tâches, voir le point 3.
   - GNOME : sans l'extension « AppIndicator », il n'y a pas d'icône près de l'horloge et la croix ferme vraiment Omni. Pour l'avoir :
@@ -660,7 +816,7 @@ GLF-OS
   - D'après les fichiers publics de GLF-OS, l'ouverture des AppImage est déjà activée : rien à configurer.
   - Rends le fichier exécutable une fois : clic droit › « Propriétés », puis « Est exécutable » (KDE, onglet Permissions) ou « Exécutable comme
     programme » (GNOME). Ensuite, double-clic.
-  - Si rien ne s'ouvre, dans un terminal :  appimage-run ~/Téléchargements/OmniGaming-1.3.3-x86_64.AppImage
+  - Si rien ne s'ouvre, dans un terminal :  appimage-run ~/Téléchargements/Omni-1.3.3-x86_64.AppImage
     (le texte qui s'affiche dit alors pourquoi : copie-le dans ton retour).
   - Steam, Heroic et Faugus Launcher sont fournis avec GLF-OS.
 
@@ -676,12 +832,12 @@ NixOS et autres distributions basées sur Nix
 
     puis, au terminal :   sudo nixos-rebuild switch
   - Ensuite, double-clique sur l'AppImage ou lance-la au terminal (« binfmt » la fait passer par appimage-run tout seul).
-  - Sans cette configuration, tu peux quand même l'ouvrir avec :   nix-shell -p appimage-run --run "appimage-run ~/Applications/OmniGaming-1.3.3-x86_64.AppImage"
+  - Sans cette configuration, tu peux quand même l'ouvrir avec :   nix-shell -p appimage-run --run "appimage-run ~/Applications/Omni-1.3.3-x86_64.AppImage"
     (ou, depuis le dossier du projet : bash linux/lancer-appimage.sh).
 
 Pour GLF-OS comme pour NixOS
   - Les outils d'Epic et de GOG (Legendary et gogdl) sont de petits programmes Python. GLF-OS et NixOS n'ont pas « python3 » d'office : depuis la
-    0.38.1, Omni Gaming télécharge tout seul son propre Python (environ 20 Mo, une seule fois, vérifié, rangé dans son dossier d'outils, rien
+    0.38.1, Omni télécharge tout seul son propre Python (environ 20 Mo, une seule fois, vérifié, rangé dans son dossier d'outils, rien
     d'installé sur le système) au premier démarrage ou au clic sur « Installer » dans Options › Outils et connexion. Il faut juste Internet.
     (Avec la 0.38.0, ces deux outils répondaient « code de sortie 127 » : c'est ce que la 0.38.1 corrige.) Nile (Amazon) est un programme tout
     en un dans sa version actuelle. Si tu lances un jour Omni autrement que par l'AppImage, ajoute  programs.nix-ld.enable = true;
@@ -690,20 +846,20 @@ Pour GLF-OS comme pour NixOS
 
 3. ÉPINGLER À LA BARRE DES TÂCHES (KDE PLASMA, GNOME…) AVEC LE LOGO
 -----------------------------------------------------------------
-Dès le premier lancement depuis le fichier .AppImage, Omni Gaming ajoute un raccourci « Omni Gaming » (avec son logo) à ton menu d'applications.
+Dès le premier lancement depuis le fichier .AppImage, Omni ajoute un raccourci « Omni » (avec son logo) à ton menu d'applications.
 Ce sont deux petits fichiers dans ton dossier personnel, sans droits administrateur :
     ~/.local/share/applications/omni-gaming.desktop
     ~/.local/share/icons/hicolor/512x512/apps/omni-gaming.png
 Pour épingler :
-  - KDE Plasma : ouvre Omni Gaming ; clic droit sur son icône dans la barre des tâches › « Épingler au gestionnaire de tâches » ;
-    ou cherche « Omni Gaming » dans le lanceur d'applications, clic droit › « Épingler au gestionnaire de tâches ».
-  - GNOME : ouvre Omni Gaming ; clic droit sur son icône dans le dock › « Ajouter aux favoris » ; ou cherche-le dans « Activités ».
-  - Xfce, Cinnamon, COSMIC, etc. : cherche « Omni Gaming » dans le menu des applications, clic droit › « Ajouter au tableau de bord / au dock ».
+  - KDE Plasma : ouvre Omni ; clic droit sur son icône dans la barre des tâches › « Épingler au gestionnaire de tâches » ;
+    ou cherche « Omni » dans le lanceur d'applications, clic droit › « Épingler au gestionnaire de tâches ».
+  - GNOME : ouvre Omni ; clic droit sur son icône dans le dock › « Ajouter aux favoris » ; ou cherche-le dans « Activités ».
+  - Xfce, Cinnamon, COSMIC, etc. : cherche « Omni » dans le menu des applications, clic droit › « Ajouter au tableau de bord / au dock ».
 Si tu déplaces ou renommes le fichier AppImage, le raccourci se corrige tout seul au lancement suivant (si l'épingle ne suit pas, retire-la et
 épingle-la à nouveau).
 (Le raccourci n'est créé que si l'application sait quel fichier AppImage elle est : ouverte directement ou avec --appimage-extract-and-run, oui ;
 avec appimage-run sous GLF-OS ou NixOS, oui aussi en principe : à vérifier.)
-Pour retirer le raccourci : Omni Gaming › Options › Général › Démarrage et fermeture › décocher « Raccourci dans le menu des applications ».
+Pour retirer le raccourci : Omni › Options › Général › Démarrage et fermeture › décocher « Raccourci dans le menu des applications ».
 Si, malgré tout, l'icône reste générique (une roue ou un rectangle) : déconnecte-toi puis reconnecte-toi une fois (certains bureaux ne relisent
 la liste des applications qu'à ce moment-là), ou lance dans un terminal :  update-desktop-database ~/.local/share/applications
 Si tu utilises AppImageLauncher, il peut ajouter son propre raccourci : garde un seul des deux.
@@ -732,7 +888,7 @@ Les sauvegardes qu'un jeu range dans le registre de Windows ne sont pas copiées
 
 5. MISES À JOUR
 ---------------
-Quand l'AppImage est ouverte directement (double-clic ou ./OmniGaming-…AppImage), Omni Gaming cherche tout seul les nouvelles versions sur GitHub
+Quand l'AppImage est ouverte directement (double-clic ou ./Omni-…AppImage), Omni cherche tout seul les nouvelles versions sur GitHub
 (au démarrage, puis tous les 1 jour / 1 semaine / 1 mois selon Options › Mises à jour et PC), les télécharge avec une barre de progression,
 vérifie leur empreinte, puis REMPLACE le fichier AppImage par la nouvelle version quand tu fermes le programme (ou tout de suite avec
 « Redémarrer et installer »). Il faut donc que le dossier qui contient l'AppImage soit modifiable par toi (le dossier personnel, oui).
@@ -749,19 +905,19 @@ Dans tous ces cas, télécharge simplement la nouvelle AppImage sur GitHub et re
   ~/Documents/Omni/Mes Données/        bibliothèque, réglages, journal.txt (comme « Documents\Omni\Mes Données » sous Windows ; le dossier
                                        « Documents » est celui de ta session, même s'il porte un autre nom dans ta langue)
   ~/Documents/Omni/Sauvegarde jeux/    copies de sauvegardes de jeux
-  ~/.config/Omni Gaming/               connexions aux comptes, sessions des boutiques, outils Epic / GOG / Amazon
-                                       (Flatpak : ~/.var/app/io.github.SoryaLuna.OmniGaming/config/Omni Gaming/)
+  ~/.config/Omni/               connexions aux comptes, sessions des boutiques, outils Epic / GOG / Amazon
+                                       (Flatpak : ~/.var/app/io.github.SoryaLuna.OmniGaming/config/Omni/)
 Elles sont séparées de celles de Windows. Pour récupérer ta bibliothèque Windows : Options › « Sauvegarde et transfert » › exporter sous
 Windows, copier le fichier, importer sous Linux.
 
 7. OPTIONS DE SECOURS ET PROBLÈMES FRÉQUENTS
 --------------------------------------------
 À mettre devant la commande, dans un terminal :
-  OMNI_SANS_SANDBOX=1 ./OmniGaming-1.3.3-x86_64.AppImage   retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur)
-  OMNI_X11=1 ./OmniGaming-…AppImage                         force X11 / XWayland (si la fenêtre, le plein écran ou le choix de l'écran se comporte mal sous Wayland)
-  OMNI_SANS_GPU=1 ./OmniGaming-…AppImage                    coupe l'accélération graphique (si la fenêtre reste noire ; l'affichage sera lent)
+  OMNI_SANS_SANDBOX=1 ./Omni-1.3.3-x86_64.AppImage   retire le « bac à sable » de Chromium (si rien ne s'ouvre ; moins protecteur)
+  OMNI_X11=1 ./Omni-…AppImage                         force X11 / XWayland (si la fenêtre, le plein écran ou le choix de l'écran se comporte mal sous Wayland)
+  OMNI_SANS_GPU=1 ./Omni-…AppImage                    coupe l'accélération graphique (si la fenêtre reste noire ; l'affichage sera lent)
 Par défaut, le bac à sable est gardé quand ton système le permet ; si le programme se ferme aussitôt, il se relance une fois sans, en l'écrivant
-dans le terminal. (Sous NixOS, remplace « ./OmniGaming-… » par « appimage-run OmniGaming-… ».)
+dans le terminal. (Sous NixOS, remplace « ./Omni-… » par « appimage-run Omni-… ».)
 Depuis la 1.0, cette décision est aussi notée dans le fichier ~/.local/state/omni-gaming/lanceur.log (les 100 dernières lignes) et dans le journal d'Omni
 (Système › Voir le journal) : colle-le-moi si l'application s'ouvre sans bac à sable et que tu ne sais pas pourquoi.
 
@@ -778,22 +934,22 @@ Depuis la 1.0, cette décision est aussi notée dans le fichier ~/.local/state/o
 8. CE QU'IL FAUT ESSAYER, DANS CET ORDRE
 ----------------------------------------
  1. L'application s'ouvre ; le logo, les polices et les couleurs sont corrects.
- 2. Barre des tâches : l'icône est celle d'Omni Gaming ; clic droit › épingler ; fermer, rouvrir depuis l'épingle. Sous KDE, la croix réduit
-    Omni près de l'horloge (clic droit sur l'icône › « Quitter Omni Gaming » pour le fermer vraiment).
+ 2. Barre des tâches : l'icône est celle d'Omni ; clic droit › épingler ; fermer, rouvrir depuis l'épingle. Sous KDE, la croix réduit
+    Omni près de l'horloge (clic droit sur l'icône › « Quitter Omni » pour le fermer vraiment).
  3. Options : le dossier Steam est bien trouvé ; la bibliothèque affiche tes jeux Steam installés (bouton Synchroniser).
  4. Connexion Steam (fenêtre officielle) : la liste complète des jeux arrive.
- 5. Lancer un jeu Steam depuis Omni Gaming ; puis « Installer » sur un jeu non installé (choisir « Via Omni » ou « Via Steam »).
+ 5. Lancer un jeu Steam depuis Omni ; puis « Installer » sur un jeu non installé (choisir « Via Omni » ou « Via Steam »).
  6. Fiche d'un jeu : succès, « Ouvrir la page boutique ». Page Social : Discord, Element, Chat Steam.
  7. Mode console : plein écran, choix de l'écran, fluidité ; manette : détection, glyphes, navigation.
  8. Options › Comptes et boutiques : Legendary, gogdl et Nile « Installé » (au premier démarrage, compte une ou deux minutes si Omni télécharge
     son Python) ; puis connexion Epic / GOG / Amazon si tu veux ; sinon passe.
- 9. Options › Démarrage et fermeture : « Démarrer Omni Gaming au démarrage du PC », puis ouvre une nouvelle session pour vérifier.
+ 9. Options › Démarrage et fermeture : « Démarrer Omni au démarrage du PC », puis ouvre une nouvelle session pour vérifier.
 10. Mise à jour : quand une version plus récente sortira, Options › Mises à jour et PC › « Vérifier les mises à jour ».
 11. Éteindre / Redémarrer le système depuis le Menu de la console : à ne tester que si tu es prêt à éteindre le PC.
 
 9. COMMENT FAIRE UN RETOUR
 --------------------------
-- Dans Omni Gaming : Options › « Copier le diagnostic » (version, système, dernières lignes du journal, sans mot de passe ni code), puis colle
+- Dans Omni : Options › « Copier le diagnostic » (version, système, dernières lignes du journal, sans mot de passe ni code), puis colle
   le texte dans ta réponse. Dis aussi ta distribution (CachyOS, Bazzite, Nobara, GLF-OS…), ton bureau (KDE, GNOME…) et Wayland ou X11.
 - Si l'application ne s'ouvre pas du tout : lance-la dans un terminal et copie ce qu'il affiche, plus le fichier
   ~/Documents/Omni/Mes Données/journal.txt s'il existe.
@@ -803,10 +959,10 @@ Depuis la 1.0, cette décision est aussi notée dans le fichier ~/.local/state/o
 --------------------------------------------------------------
 Réservé aux curieux : l'AppImage officielle est fabriquée par GitHub, tu n'as pas besoin de ça.
 Depuis le dossier du projet (le zip décompressé), dans un terminal :
-  bash linux/construire-appimage.sh   fabrique dist/OmniGaming-1.3.3-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
+  bash linux/construire-appimage.sh   fabrique dist/Omni-1.3.3-x86_64.AppImage (Node.js requis ; sous NixOS, le script prépare tout seul node et steam-run ;
                                   environ 300 Mo téléchargés, 5 à 10 minutes ; cette copie n'a pas de mise à jour automatique)
   bash linux/lancer-appimage.sh       ouvre l'AppImage fabriquée (sous NixOS, par appimage-run)
-  bash linux/lancer-nixos.sh          ouvre Omni Gaming directement depuis les fichiers du dossier, sans AppImage (premier lancement : téléchargement d'Electron,
+  bash linux/lancer-nixos.sh          ouvre Omni directement depuis les fichiers du dossier, sans AppImage (premier lancement : téléchargement d'Electron,
                                   environ 100 Mo, sans fenêtre pendant ce temps)
   bash linux/demarrer.sh              le lanceur habituel pour Linux (même chose que lancer-nixos.sh, hors NixOS)
 Si linux/lancer-nixos.sh marche et pas l'AppImage, dis-le : le problème vient de l'emballage.

@@ -280,13 +280,13 @@ function splitArgs(text) {
   return out;
 }
 
-// Mettre à jour : Omni Gaming n'installe rien lui-même, il ouvre le launcher du jeu à l'endroit où ses mises à jour se lancent (Steam :
+// Mettre à jour : Omni n'installe rien lui-même, il ouvre le launcher du jeu à l'endroit où ses mises à jour se lancent (Steam :
 // page « Téléchargements » ; GOG : fiche du jeu dans Galaxy ; les autres : le launcher). Seulement pour un jeu installé.
-// Un jeu Epic installé par Omni Gaming (Legendary) est inconnu du launcher Epic : pas de lien.
+// Un jeu Epic installé par Omni (Legendary) est inconnu du launcher Epic : pas de lien.
 const UPDATE_LAUNCHERS = ['Steam', 'Epic', 'GOG', 'Amazon', 'EA', 'Ubisoft', 'Battle.net', 'Xbox'];
 function updateCommand(src) {
   if (!src || !src.installed) return null;
-  if (src.omniInstalled) return null;   // 1.0.1 (test) : installé par Omni Gaming : pas de launcher à ouvrir pour la mise à jour
+  if (src.omniInstalled) return null;   // 1.0.1 (test) : installé par Omni : pas de launcher à ouvrir pour la mise à jour
   switch (src.launcher) {
     case 'Steam': return { type: 'uri', uri: 'steam://nav/downloads' };
     case 'Epic': return src.legendaryApp ? null : { type: 'uri', uri: 'com.epicgames.launcher://' };
@@ -320,10 +320,10 @@ function launchCommand(src, mode) {
   if (src.installedManual && src.installed && src.exe) return { type: 'exe', exe: src.exe, args: splitArgs(src.args) };
   // 1.2.13 (Linux) : jeu GOG repris sur le disque : lancé par le fichier que sa fiche désigne (le lien GOG Galaxy n'existe pas ici).
   if (src.adopted && src.installed && src.exe) return { type: 'exe', exe: src.exe, args: splitArgs(src.args) };
-  // Jeu Epic installé par Omni Gaming (via Legendary) : le launcher Epic ne le connaît pas, même si le jeu
+  // Jeu Epic installé par Omni (via Legendary) : le launcher Epic ne le connaît pas, même si le jeu
   // garde son lien de lancement du launcher (la synchronisation l'enregistre pour tous les jeux possédés).
   if (src.launcher === 'Epic' && src.legendaryApp && src.installed) return { type: 'legendary', app: src.legendaryApp };
-  // 1.0.1 (test) : un jeu Amazon installé par Omni Gaming (Nile) se lance par Nile (le lien « amazon-games:// » dépend de l'application Amazon Games).
+  // 1.0.1 (test) : un jeu Amazon installé par Omni (Nile) se lance par Nile (le lien « amazon-games:// » dépend de l'application Amazon Games).
   if (src.launcher === 'Amazon' && src.nileApp && src.installed) return { type: 'nile', app: src.nileApp };
   // 1.1 (Linux) : un jeu vu par Faugus Launcher se lance par « faugus-launcher --game <identifiant> » (voir service.launch) ; « faugus:run/… » est un repère interne, jamais ouvert comme lien.
   if (src.installed && src.detectedBy === 'faugus' && typeof src.altLaunchUri === 'string') {

@@ -1,7 +1,7 @@
 'use strict';
 const { acquiredFrom } = require('./acquired');
 // Comptes lus par la session web (Battle.net, EA) : on se connecte sur le site officiel, dans une fenêtre de
-// l'application, puis Omni Gaming relit — en lecture seule — la liste des jeux du compte avec cette session.
+// l'application, puis Omni relit — en lecture seule — la liste des jeux du compte avec cette session.
 // Aucun mot de passe n'est vu, aucune modification n'est faite sur le compte, aucun jeu n'est touché.
 //
 // Ces adresses ne sont pas des interfaces officielles documentées : elles peuvent changer sans prévenir.

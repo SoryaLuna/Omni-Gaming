@@ -21,12 +21,16 @@
 //       zoom ×1 à 100 % de Windows, 125 %, 150 %… déjà appliqués par le système), ajustable avec « Taille de l'interface »
 //       (×0,7 à ×1,3) ; en mode console, la taille suit la fenêtre comme en B (on regarde l'écran de plus loin).
 //
+// 1.4.6 (demandé) : la console est 20 % plus petite qu'avant (CONSOLE_FIT), dans les deux
+// méthodes. Le choix « Très grande » redonne à peu près l'ancienne taille.
+//
 // Fonctions pures (testées) : le processus principal applique le résultat avec webContents.setZoomFactor.
 
 const PLAN_W = 1920;
 const PLAN_H = 1080;
 const MIN_ZOOM = 0.6;
 const MAX_ZOOM = 4;
+const CONSOLE_FIT = 0.8;
 
 // Réglage « Taille de l'interface » : un coefficient appliqué en plus du calcul automatique.
 const PREFS = require('../shared/uipreview').PREFS;   // les mêmes coefficients servent à la miniature des Options (shared/uipreview.js)
@@ -58,7 +62,8 @@ function computeScale(o) {
   const opts = o || {};
   const pref = PREFS[opts.pref] || 1;
   if (parseMethod(opts.method) === 'A' && opts.mode !== 'console') return clamp(floor01(pref), MIN_ZOOM, MAX_ZOOM);   // A, bureau : la taille de Windows, ajustée par le réglage
-  return clamp(floor01(autoScale(opts) * pref), MIN_ZOOM, MAX_ZOOM);
+  const fit = opts.mode === 'console' ? CONSOLE_FIT : 1;
+  return clamp(floor01(autoScale(opts) * pref * fit), MIN_ZOOM, MAX_ZOOM);
 }
 
 // Contenu du fichier scale-method.txt (« A » ou « B », lignes commençant par # ignorées) → 'A' ou 'B' ; tout le reste : 'A' (méthode retenue depuis la 0.23).
@@ -111,4 +116,4 @@ function describe(o) {
   return { width: Math.round(w), height: Math.round(h), tier: t.id, tierLabel: t.label, aspect: a.id, aspectLabel: a.label, ratio: a.ratio, zoom, virtual: v, wide: a.ratio >= 2.15, ultra: a.ratio >= 3, method, methodLabel: METHODS[method] };
 }
 
-module.exports = { parseMethod, METHODS, computeScale, autoScale, virtualSize, aspectOf, tierOf, describe, PREFS, PREF_IDS, TIERS, PLAN_W, PLAN_H, MIN_ZOOM, MAX_ZOOM };
+module.exports = { parseMethod, METHODS, computeScale, autoScale, virtualSize, aspectOf, tierOf, describe, PREFS, PREF_IDS, TIERS, PLAN_W, PLAN_H, MIN_ZOOM, MAX_ZOOM, CONSOLE_FIT };

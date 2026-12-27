@@ -1,5 +1,5 @@
 'use strict';
-// 1.3.5 : le Flatpak choisit une fois son dossier de données et n'en change plus (retour d'essai sur Bazzite : « j'ai dû me reconnecter »).
+// 1.3.5 : le Flatpak choisit une fois son dossier de données et n'en change plus (retour d'essai sur Bazzite).
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');

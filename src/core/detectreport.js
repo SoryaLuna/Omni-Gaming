@@ -1,6 +1,6 @@
 'use strict';
 // 0.40.3 : rapport de détection des jeux installés (Options › Outils › « Tester la détection des jeux installés »).
-// Il montre, launcher par launcher, ce qu'Omni Gaming a lu sur le PC, ce qu'il a retenu, ce qu'il a écarté et pourquoi, puis pour chaque jeu
+// Il montre, launcher par launcher, ce qu'Omni a lu sur le PC, ce qu'il a retenu, ce qu'il a écarté et pourquoi, puis pour chaque jeu
 // installé d'où vient l'information. Lecture seule, rien n'est modifié par ce rapport.
 // Le nom d'utilisateur du PC est remplacé par « <utilisateur> » (voir privacy.js) : le rapport peut être collé dans un message.
 
@@ -64,7 +64,7 @@ function buildReport(detect, library, extra) {
 function reportText(rep, home) {
   const mask = t => maskUser(String(t == null ? '' : t), home);
   const L = [];
-  L.push('Rapport de détection — Omni Gaming ' + (rep.version || '') + ' — ' + rep.platform + ' — ' + rep.at.slice(0, 19).replace('T', ' '));
+  L.push('Rapport de détection — Omni ' + (rep.version || '') + ' — ' + rep.platform + ' — ' + rep.at.slice(0, 19).replace('T', ' '));
   L.push('');
   L.push('Résumé : ' + rep.installedCount + ' jeu(x) installé(s) dans la bibliothèque'
     + (Object.keys(rep.byLauncher).length ? ' (' + Object.entries(rep.byLauncher).map(([k, v]) => k + ' ' + v).join(', ') + ')' : '') + '.');

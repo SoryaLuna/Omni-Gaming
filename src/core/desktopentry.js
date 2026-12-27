@@ -1,6 +1,6 @@
 'use strict';
-// Entrée de menu « Omni Gaming » pour l'AppImage (0.38) : c'est elle qui permet d'ÉPINGLER Omni Gaming à la barre des tâches de KDE Plasma, GNOME,
-// Xfce, Cinnamon, COSMIC… avec le logo d'Omni Gaming. Ces bureaux relient la fenêtre ouverte à un fichier « .desktop » (nom, icône, programme à lancer) :
+// Entrée de menu « Omni » pour l'AppImage (0.38) : c'est elle qui permet d'ÉPINGLER Omni à la barre des tâches de KDE Plasma, GNOME,
+// Xfce, Cinnamon, COSMIC… avec le logo d'Omni. Ces bureaux relient la fenêtre ouverte à un fichier « .desktop » (nom, icône, programme à lancer) :
 // une AppImage n'en a pas tant qu'on n'en écrit pas un. On range donc, dans le dossier personnel de l'utilisateur (aucun droit administrateur) :
 //   ~/.local/share/applications/omni-gaming.desktop            le raccourci (menu des applications + épinglage)
 //   ~/.local/share/icons/hicolor/512x512/apps/omni-gaming.png  le logo
@@ -21,7 +21,7 @@ function dataHome(o) {
 }
 
 // 0.39 : anciens emplacements de l'AppImage (la mise à jour la renomme : OmniGaming-0.38.2-… → OmniGaming-0.39.0-…). On les garde en commentaire dans le raccourci,
-// pour que n'importe quel raccourci ou épingle qui visait un ancien nom retrouve Omni Gaming (lien vers le fichier actuel).
+// pour que n'importe quel raccourci ou épingle qui visait un ancien nom retrouve Omni (lien vers le fichier actuel).
 const HISTORY_KEY = '# OmniAnciensChemins=';
 const MAX_HISTORY = 6;
 
@@ -67,7 +67,7 @@ function entryText(execPath, iconPath, history) {
     '[Desktop Entry]',
     'Type=Application',
     'Version=1.0',
-    'Name=Omni Gaming',
+    'Name=Omni',
     'GenericName=Bibliothèque de jeux',
     'Comment=Tous mes jeux de tous mes launchers au même endroit',
     'Exec=' + quoteArg(execPath),

@@ -1,7 +1,7 @@
 'use strict';
-// 1.2.16 (Linux, KDE Plasma) : sous Wayland, une fenêtre n'a pas le droit de passer devant toute seule. Après une partie, l'icône d'Omni Gaming
+// 1.2.16 (Linux, KDE Plasma) : sous Wayland, une fenêtre n'a pas le droit de passer devant toute seule. Après une partie, l'icône d'Omni
 // ne faisait que clignoter dans la barre des tâches. KWin (le gestionnaire de fenêtres de KDE) accepte la demande par son interface de scripts :
-// un petit script met la fenêtre d'Omni Gaming devant, et rien d'autre. Ailleurs (GNOME…), rien n'est tenté.
+// un petit script met la fenêtre d'Omni devant, et rien d'autre. Ailleurs (GNOME…), rien n'est tenté.
 // Tout est injecté (commande, écriture de fichier, variables d'environnement) : testable sans KDE.
 const path = require('path').posix;
 
@@ -11,9 +11,9 @@ const NIX_BIN = '/run/current-system/sw/bin';
 
 const isKde = env => /(^|:)KDE(:|$)/i.test(String((env && env.XDG_CURRENT_DESKTOP) || ''));
 
-// Script exécuté par KWin : la fenêtre d'Omni Gaming (et seulement elle) est rouverte et activée. Plasma 6 et Plasma 5.
+// Script exécuté par KWin : la fenêtre d'Omni (et seulement elle) est rouverte et activée. Plasma 6 et Plasma 5.
 const SCRIPT = [
-  '// Omni Gaming : met sa propre fenêtre devant après une partie. Ne touche à aucune autre fenêtre.',
+  '// Omni : met sa propre fenêtre devant après une partie. Ne touche à aucune autre fenêtre.',
   'var six = typeof workspace.windowList === "function";',
   'var list = six ? workspace.windowList() : workspace.clientList();',
   'var mine = null;',
@@ -21,7 +21,7 @@ const SCRIPT = [
   '  var w = list[i];',
   '  var id = (String(w.resourceClass || "") + " " + String(w.desktopFileName || "") + " " + String(w.resourceName || "")).toLowerCase();',
   '  if (!w.normalWindow || !/omni[-. ]?gaming/.test(id)) continue;',
-  '  if (!mine || String(w.caption || "").indexOf("Omni Gaming") === 0) mine = w;',
+  '  if (!mine || String(w.caption || "").indexOf("Omni") === 0) mine = w;',
   '}',
   'if (mine) {',
   '  mine.minimized = false;',
@@ -35,7 +35,7 @@ const SCRIPT = [
 function screenScript(token, number) {
   if (!/^[A-Za-z0-9-]{6,40}$/.test(String(token)) || !(Number(number) >= 1)) throw new Error('demande refusée');
   return [
-    '// Omni Gaming : met la page « Multimédia » qu\'il vient d\'ouvrir sur l\'écran choisi. Ne touche à aucune autre fenêtre.',
+    '// Omni : met la page « Multimédia » qu\'il vient d\'ouvrir sur l\'écran choisi. Ne touche à aucune autre fenêtre.',
     'var token = "' + token + '", wanted = ' + (Math.trunc(Number(number)) - 1) + ';',
     'var six = typeof workspace.windowList === "function";',
     'var list = six ? workspace.windowList() : workspace.clientList();',

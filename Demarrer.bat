@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Omni Gaming
+title Omni
 
 rem Node.js : verifie, et installe tout seul (copie portable, sans droits administrateur) s'il manque. Voir windows\verifier-node.bat.
 set "VERIF=%~dp0windows\verifier-node.bat"
@@ -27,14 +27,14 @@ if not exist "node_modules\electron\package.json" (
   )
 )
 
-rem Mise a jour d'Omni Gaming deja telechargee et verifiee par l'application (dossier maj-omni) : mise en place ici, en quelques secondes.
+rem Mise a jour d'Omni deja telechargee et verifiee par l'application (dossier maj-omni) : mise en place ici, en quelques secondes.
 if exist "maj-omni\pret.txt" call :maj_omni
 
 rem Mise a jour d'Electron preparee par l'application (Options > Outils et connexion) : installee ici, avant l'ouverture.
 if exist "maj-electron.txt" call :maj_electron
 
 echo.
-echo  Demarrage d'Omni Gaming. Laisse cette fenetre ouverte, tu peux la reduire.
+echo  Demarrage d'Omni. Laisse cette fenetre ouverte, tu peux la reduire.
 echo  Au tout premier lancement, Electron, le moteur de l'application, se telecharge
 echo  d'abord : environ 100 Mo, quelques minutes. Aucune fenetre n'apparait pendant ce
 echo  temps, c'est normal. L'application s'ouvre toute seule ensuite.
@@ -42,7 +42,7 @@ echo.
 call npm start
 if errorlevel 1 (
   echo.
-  echo  Omni Gaming s'est arrete avec une erreur.
+  echo  Omni s'est arrete avec une erreur.
   echo  Copie le message ci-dessus et envoie-le moi.
   pause
 )
@@ -58,7 +58,7 @@ echo %OV%| findstr /r /x "[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*" >nul
 if errorlevel 1 exit /b 0
 if not exist "maj-omni\%OV%\package.json" exit /b 0
 echo.
-echo  Mise a jour d'Omni Gaming vers %OV% : quelques secondes.
+echo  Mise a jour d'Omni vers %OV% : quelques secondes.
 if exist "maj-omni\precedent" rmdir /s /q "maj-omni\precedent" >nul 2>nul
 mkdir "maj-omni\precedent" >nul 2>nul
 rem Copie de securite de la version actuelle (le code seulement).
@@ -71,12 +71,12 @@ if errorlevel 1 goto :maj_omni_retour
 rem Nouvelles dependances eventuelles : instantane quand rien ne change.
 call npm install --no-audit --no-fund >nul 2>nul
 rmdir /s /q "maj-omni\%OV%" >nul 2>nul
-echo  Omni Gaming %OV% est en place.
+echo  Omni %OV% est en place.
 exit /b 0
 
 :maj_omni_retour
 echo.
-echo  La mise a jour d'Omni Gaming a echoue. On revient a la version precedente.
+echo  La mise a jour d'Omni a echoue. On revient a la version precedente.
 robocopy "maj-omni\precedent" "." /E /XF Demarrer.bat /NFL /NDL /NJH /NJS /NP >nul
 exit /b 0
 

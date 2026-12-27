@@ -1,6 +1,6 @@
 'use strict';
 // 1.1.2 : la bibliothèque se met à jour toute seule après un téléchargement ou une installation.
-//  - Téléchargement d'Omni Gaming fini mais jeu pas encore retrouvé : « src.omniPending » (gardé sur le jeu, donc réessayé même après un redémarrage).
+//  - Téléchargement d'Omni fini mais jeu pas encore retrouvé : « src.omniPending » (gardé sur le jeu, donc réessayé même après un redémarrage).
 //  - Installation demandée au launcher officiel (Steam, Epic, EA…) : on regarde de temps en temps si le jeu est apparu sur le disque.
 //  - Téléchargement de Steam qui se termine (ou mise à jour) : la fiche passe à « installé » sans « Synchroniser ».
 // Lecture seule : rien n'est modifié chez les launchers, aucun appel à Internet.
@@ -60,7 +60,7 @@ const methods = {
     this._armInstallWatch();
   },
 
-  // Vérifie les installations attendues (minuterie, retour sur la fenêtre d'Omni Gaming). Retourne le nombre de jeux mis à jour.
+  // Vérifie les installations attendues (minuterie, retour sur la fenêtre d'Omni). Retourne le nombre de jeux mis à jour.
   async checkPendingInstalls() {
     if (this.checkingInstalls || !this._hasPendingInstalls()) return 0;
     this.checkingInstalls = true;

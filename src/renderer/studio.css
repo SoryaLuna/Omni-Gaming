@@ -11,7 +11,7 @@
 html.ui-studio:not(.console){
   --hdr:60px;
   --pad:clamp(14px,2.2vw,44px);
-  --page-max:3600px;
+  --page-max:7680px;
   --st-r:10px;--st-r2:14px;
   --st-rail:clamp(250px,19vw,350px);
   --st-hero:clamp(240px,42vh,640px);
@@ -163,9 +163,6 @@ html.ui-studio:not(.console) .coll-tools .chip[aria-pressed="true"]{background:v
 html.ui-studio:not(.console) .coll-find .input{height:36px;width:clamp(180px,16vw,260px)}
 html.ui-studio:not(.console) .coll-find #btn-cat-new{height:36px;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;order:3}
 html.ui-studio:not(.console) .coll-find #btn-cat-new:hover{filter:brightness(1.08);background:var(--accent)}
-html.ui-studio:not(.console) .coll-fam-head{margin:clamp(18px,3vh,32px) 0 12px;padding-bottom:0;border-bottom:0}
-html.ui-studio:not(.console) .coll-family{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
-html.ui-studio:not(.console) .coll-fam-n{font-size:12px;margin-left:8px}
 html.ui-studio:not(.console) .coll-grid{grid-template-columns:repeat(auto-fill,minmax(clamp(260px,22vw,400px),1fr));gap:clamp(12px,1.4vw,22px)}
 html.ui-studio:not(.console) .coll-card{position:relative;gap:6px;padding:clamp(16px,1.5vw,24px);border-radius:var(--st-r2);transition:border-color .16s ease,background-color .16s ease,transform .16s ease}
 html.ui-studio:not(.console) .coll-card:hover,html.ui-studio:not(.console) .coll-card:focus-visible{outline:0;border-color:color-mix(in srgb,var(--accent) 55%,var(--border));background:color-mix(in srgb,var(--accent) 5%,var(--surface));transform:translateY(-2px)}

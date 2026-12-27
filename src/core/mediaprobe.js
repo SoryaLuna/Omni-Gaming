@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.6 (demandé) : le mini lecteur global. « probe » est placée dans les pages qu'Omni ouvre et pilote, et dans elles seules.
+// Omni 1.3.6 (demandé) : le mini lecteur global. « probe » est placée dans les pages qu'Omni ouvre et pilote, et dans elles seules.
 // Elle ne fait que deux choses : dire ce qui joue (titre, artiste, lecture ou pause) et obéir à « lecture / pause, suivant, précédent ».
 // Elle ne lit ni le texte de la page, ni les champs, ni les témoins, et ne reçoit aucun moyen de parler à Omni : c'est Omni qui l'interroge.
 // Pour les boutons, elle garde les commandes que le site déclare lui-même au système (MediaSession), celles des touches multimédia.

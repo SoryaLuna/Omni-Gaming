@@ -1,7 +1,7 @@
 'use strict';
 // Clés d'accès (passkeys) : certains sites de connexion (Amazon, Microsoft…) ouvrent d'eux-mêmes la fenêtre de sécurité
 // de Windows (« Choisir une clé d'accès ») dès que la page s'affiche. Dans les fenêtres de connexion et les boutiques de
-// Omni Gaming, ce script — lancé avant la page, dans chaque cadre — dit au site que les clés d'accès ne sont pas
+// Omni, ce script — lancé avant la page, dans chaque cadre — dit au site que les clés d'accès ne sont pas
 // disponibles : il propose alors le mot de passe, comme dans un navigateur sans clé d'accès.
 // Réglable dans Options (« Bloquer les invites de clé d'accès »). Ce fichier doit rester autonome (aucun require relatif) :
 // un script de préchargement « sandbox » n'en a pas le droit.
@@ -11,7 +11,7 @@ function blockPasskeys() {
   try {
     var refuse = function () {
       var err;
-      try { err = new DOMException('Les clés d\'accès sont désactivées dans Omni Gaming.', 'NotAllowedError'); } catch (e) { err = new Error('NotAllowedError'); err.name = 'NotAllowedError'; }
+      try { err = new DOMException('Les clés d\'accès sont désactivées dans Omni.', 'NotAllowedError'); } catch (e) { err = new Error('NotAllowedError'); err.name = 'NotAllowedError'; }
       return Promise.reject(err);
     };
     // Les fonctions sont enveloppées dans un « Proxy » plutôt que remplacées : leur nom, leur longueur et leur aspect « code natif »

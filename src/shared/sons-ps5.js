@@ -1,5 +1,5 @@
 // Fichier fabriqué par scripts/faire-sons.js à partir de assets/sons-ps5/ : ne pas le modifier à la main.
-// Sons du mode console (pack « ps5 »), synthétisés pour Omni Gaming (aucun échantillon extérieur).
+// Sons du mode console (pack « ps5 »), synthétisés pour Omni (aucun échantillon extérieur).
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.LudoSonsPs5 = factory();

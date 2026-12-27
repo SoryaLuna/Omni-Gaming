@@ -10,6 +10,11 @@ node-portable/
 Thumbs.db
 # Anciens fichiers rangés par windows/Nettoyer-ancienne-version.bat (à supprimer à la main quand tu veux)
 _a-supprimer/
-# Données personnelles d'Omni Gaming (si tu lances le programme depuis ce dossier)
+# Données personnelles d'Omni (si tu lances le programme depuis ce dossier)
 donnees/
 Mes Données/
+
+# Omni pour Android : ce qui est fabriqué, et la clé de signature (jamais sur GitHub).
+android/build/
+*.keystore
+*.jks

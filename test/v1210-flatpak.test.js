@@ -277,8 +277,8 @@ test('1.2.10 fabrication : AppImage sans FUSE2, recette Flatpak cohérente avec 
   assert.match(yml, new RegExp('^app-id: ' + ID.replace(/\./g, '\\.') + '$', 'm'));
   assert.equal(flathost.APP_ID, ID);
   for (const a of ['--filesystem=host', '--filesystem=~/.var/app', '--talk-name=org.freedesktop.Flatpak', '--device=all', '--filesystem=/run/udev:ro', '--share=network']) assert.ok(yml.includes('  - ' + a + '\n'), a);
-  const sh = read('linux', 'flatpak', 'omni-gaming.sh');
+  const sh = read('linux', 'flatpak', 'omni.sh');
   assert.match(sh, /export TMPDIR="\$XDG_RUNTIME_DIR\/app\/\$FLATPAK_ID"/);
   assert.match(sh, /exec zypak-wrapper \/app\/omni\/omni-gaming\.bin /);
-  for (const f of ['construire.sh', 'omni-gaming.sh', ID + '.yml', ID + '.desktop']) assert.ok(!read('linux', 'flatpak', f).includes('\r'), f);
+  for (const f of ['construire.sh', 'omni.sh', ID + '.yml', ID + '.desktop']) assert.ok(!read('linux', 'flatpak', f).includes('\r'), f);
 });

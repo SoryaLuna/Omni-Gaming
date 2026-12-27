@@ -118,11 +118,13 @@ const STORE_IMAGES_COOLDOWN_MS = 10 * 60 * 1000;   // une fiche qui n'a pas rép
 const VIEW_MODES = ['jaquettes', 'details', 'liste', 'tableau'];   // façons d'afficher la bibliothèque : jaquettes, Panorama (« details »), Liste, Détail (« tableau ») ; 1.0 : « Liste » revient, compacte, et « Détail » est nouveau
 const LEGACY_VIEW_MODES = { icones: 'jaquettes' };   // ancien réglage : il retombe sur la vue la plus proche
 const TABLE_SORT_RE = /^(title|hours|last|size|ach|genre|release):(asc|desc)$/;   // 1.0 : tri du tableau « Détail » : colonne:sens
-const DEFAULT_SETTINGS = { theme: 'sombre', freeAlerts: true, dlResume: true, dlAutoUpdate: false, dlSlow: false, dlNotify: true, customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, steamApiKey: '', steamId: '', steamDir: '', shortcutOnInstall: false, autoSyncAfterGame: true, energySaver: 'auto', screenPrimaryFollow: false, screenPrimaryMemo: null, autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, steamDlRestart: false, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordKeepOpen: false, elementKeepOpen: false, steamChatKeepOpen: false, msgPopup: true, msgPreview: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleStick: 'normal', consoleSaver: '15', consoleGlyphs: 'auto', autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], consoleTheme: '', consoleNextMode: 'console', consoleScreen: null, diskSearch: true, diskSearchNetwork: false, diskSearchFolders: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '', lang: '', onboarding: null, consoleParticles: true, consoleSoundPack: 'ps5', consoleVolume: 55, consoleIconStyle: 'ps5', itchApiKey: '', protonDefault: '', linuxStores: {}, steamQuietStart: false, chatSeen: [] };
+const DEFAULT_SETTINGS = { theme: 'sombre', freeAlerts: true, dlResume: true, dlAutoUpdate: false, dlSlow: false, dlNotify: true, customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, startPage: 'accueil', steamApiKey: '', steamId: '', steamDir: '', shortcutOnInstall: false, autoSyncAfterGame: true, energySaver: 'auto', screenPrimaryFollow: false, screenPrimaryMemo: null, autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, steamDlRestart: false, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordKeepOpen: false, elementKeepOpen: false, steamChatKeepOpen: false, msgPopup: true, msgPreview: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleStick: 'normal', consoleSaver: '15', consoleGlyphs: 'auto', autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], consoleTheme: '', consoleNextMode: 'console', consoleScreen: null, diskSearch: true, diskSearchNetwork: false, diskSearchFolders: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '', lang: '', onboarding: null, consoleParticles: true, consoleSoundPack: 'ps5', consoleVolume: 55, consoleIconStyle: 'ps5', consoleStyle: '', itchApiKey: '', protonDefault: '', linuxStores: {}, steamQuietStart: false, chatSeen: [] };
 const STICK_MODES = ['normal', 'inverted', 'off'];
 // 1.0 : deux sons au choix (inspirations PS5 et Xbox) et trois styles d'icônes pour le mode console.
 const SOUND_PACKS = ['ps5', 'xbox'];
 const ICON_STYLES = ['ps5', 'xbox', 'classic'];
+// 1.4.5 : l'accueil et le menu du mode console façon PS5 ou façon Xbox ('' : pas encore choisi).
+const CONSOLE_STYLES = ['', 'ps5', 'xbox'];
 // Volume du mode console : un curseur de 0 à 100. Avant la 1.0 il y avait quatre crans (off, low, medium, high) : ils deviennent 0, 25, 55 et 100.
 const GLYPH_CHOICES = ['auto', 'xbox', 'playstation', 'nintendo'];
 const SYNC_EVERY = [0, 15, 30, 60, 120, 240, 480];   // minutes ; 0 = jamais (en dehors du démarrage)
@@ -203,7 +205,7 @@ class Service {
     // itch.io : { readdir, readFile } (lecture seule des dossiers de l'application itch) ; par défaut, le vrai disque.
     this.itchFs = deps.itchFs || { readdir: (d) => require('fs/promises').readdir(d), readFile: (f) => require('fs/promises').readFile(f) };
     this.itchBusy = false;
-    // Temps de jeu suivi par Omni Gaming (jeux hors Steam lancés d'ici) : délais réglables pour les tests.
+    // Temps de jeu suivi par Omni (jeux hors Steam lancés d'ici) : délais réglables pour les tests.
     // pollMs : toutes les 10 s (0.30 ; avant 30 s) : une partie terminée est reconnue en 10 à 20 s au lieu de 30 à 60 s, donc Omni revient plus vite.
     // 1.2.15 : recheckMs : quand la personne revient sur Omni et que le jeu n'est plus là, le second relevé vient aussitôt (Linux : relevés toutes les 6 s, voir main.js).
     this.track = Object.assign({ startWaitMs: 120000, startPollMs: 3000, pollMs: 10000, recheckMs: 3000, flushEvery: 60, minSeconds: 60, untrackedGraceMs: 60000 }, deps.track || {});
@@ -306,6 +308,7 @@ class Service {
     this.settings.blockPasskeys = this.settings.blockPasskeys !== false;
     this.settings.customTheme = palette.normalizeCustom(this.settings.customTheme);
     this.settings.themeDots = this.settings.themeDots !== false;
+    this.settings.startPage = this.settings.startPage === 'library' ? 'library' : 'accueil';
     this.settings.adblock = this.settings.adblock !== false;
     this.settings.discordMic = this.settings.discordMic !== false;
     this.settings.discordAudio = this.settings.discordAudio !== false;
@@ -332,6 +335,7 @@ class Service {
     }
     this.settings.consoleVolume = cleanVolume(this.settings.consoleVolume, this.settings.consoleSound);
     if (!ICON_STYLES.includes(this.settings.consoleIconStyle)) this.settings.consoleIconStyle = DEFAULT_SETTINGS.consoleIconStyle;
+    if (!CONSOLE_STYLES.includes(this.settings.consoleStyle)) this.settings.consoleStyle = '';
     this.settings.itchApiKey = typeof this.settings.itchApiKey === 'string' ? this.settings.itchApiKey.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80) : '';
     delete this.settings.consoleBgBlur;   // 1.0 : l'option « Flou d'arrière-plan » est supprimée : le fond du mode console est toujours net
     this.settings.modeTransition = this.settings.modeTransition !== false;
@@ -374,6 +378,8 @@ class Service {
       socialApps: shops.SOCIAL_APPS.map(x => ({ launcher: x.launcher, label: x.label, note: x.note, unavailable: !!x.unavailable })),
       notice: [this.libraryFile.recovered, this.settingsFile.recovered].filter(Boolean).join(' ') || null,
       onboardingPending: onboardingCore.isPending(this.settings.onboarding, this.version),   // 1.0 : l'écran de bienvenue doit-il s'afficher ?
+      welcomePending: onboardingCore.isWelcomePending(this.settings.onboarding, this.version),   // 2.0 : « Bienvenue sur Omni 2.0 » après une mise à jour
+      version: this.version || '',
       fresh: this.fresh === true
     };
   }
@@ -388,6 +394,7 @@ class Service {
     else if (!validConsoleTheme(s.consoleTheme, s.themeExtras)) s.consoleTheme = DEFAULT_SETTINGS.theme;   // le thème de la console vient d'être supprimé
     if (p.customTheme && typeof p.customTheme === 'object') s.customTheme = palette.normalizeCustom(Object.assign({}, s.customTheme, p.customTheme));
     if (typeof p.themeDots === 'boolean') s.themeDots = p.themeDots;
+    if (p.startPage === 'accueil' || p.startPage === 'library') s.startPage = p.startPage;   // 1.4.4 : page ouverte en premier (bureau)
     if (p.a11y && typeof p.a11y === 'object') s.a11y = a11y.clean(Object.assign({}, s.a11y, p.a11y));   // 0.39 : accessibilité
     if (p.padMap && typeof p.padMap === 'object') s.padMap = padmap.clean(p.padMap);   // 1.1.3 : boutons de la manette
     if (p.keys && typeof p.keys === 'object') s.keys = keymap.clean(p.keys);             // 1.1.3 : raccourcis clavier
@@ -407,7 +414,7 @@ class Service {
     if (typeof p.minimizeOnLaunch === 'boolean') s.minimizeOnLaunch = p.minimizeOnLaunch;
     if (typeof p.savesAuto === 'boolean') s.savesAuto = p.savesAuto;
     if (typeof p.autoStartOs === 'boolean') s.autoStartOs = p.autoStartOs;
-    if (typeof p.menuEntry === 'boolean') s.menuEntry = p.menuEntry;   // 0.38 : raccourci dans le menu des applications (Linux, AppImage) : permet d'épingler Omni Gaming à la barre des tâches
+    if (typeof p.menuEntry === 'boolean') s.menuEntry = p.menuEntry;   // 0.38 : raccourci dans le menu des applications (Linux, AppImage) : permet d'épingler Omni à la barre des tâches
     if (typeof p.closeToTray === 'boolean') s.closeToTray = p.closeToTray;   // 0.34 : la croix réduit dans la zone de notification
     if (typeof p.steamQuietStart === 'boolean') s.steamQuietStart = p.steamQuietStart;   // 1.2.6 : ouvrir Steam caché avec Omni
     if (typeof p.trayHintShown === 'boolean') s.trayHintShown = p.trayHintShown;
@@ -455,6 +462,7 @@ class Service {
     if (typeof p.consoleSoundPack === 'string' && SOUND_PACKS.includes(p.consoleSoundPack)) s.consoleSoundPack = p.consoleSoundPack;
     if (p.consoleVolume !== undefined) { s.consoleVolume = cleanVolume(p.consoleVolume, s.consoleSound); s.consoleSound = volumeToLevel(s.consoleVolume); }
     if (typeof p.consoleIconStyle === 'string' && ICON_STYLES.includes(p.consoleIconStyle)) s.consoleIconStyle = p.consoleIconStyle;
+    if (typeof p.consoleStyle === 'string' && CONSOLE_STYLES.includes(p.consoleStyle)) s.consoleStyle = p.consoleStyle;
     if (typeof p.itchApiKey === 'string') s.itchApiKey = p.itchApiKey.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
     if (typeof p.consoleStick === 'string' && STICK_MODES.includes(p.consoleStick)) s.consoleStick = p.consoleStick;
     if (typeof p.consoleSaver === 'string' && veille.CHOICES.includes(p.consoleSaver)) s.consoleSaver = p.consoleSaver;
@@ -1007,7 +1015,7 @@ class Service {
         }
       }
     }
-    let viaLegendary = null; // jeux installés par Omni Gaming (Legendary) ; null = illisible
+    let viaLegendary = null; // jeux installés par Omni (Legendary) ; null = illisible
     if (this.epic.legendary && this.epic.legendary.installed) {
       try { viaLegendary = await this.epic.legendary.installed(); } catch (e) { warnings.push('Epic : lecture des jeux installés par Legendary impossible (' + e.message + ').'); }
     }
@@ -1054,13 +1062,13 @@ class Service {
       for (const g of L.games) {
         for (const src of g.sources) {
           if (src.launcher === 'Epic' && src.legendaryApp && !ids.has(src.legendaryApp)) {
-            src.legendaryApp = ''; // désinstallé en dehors d’Omni Gaming
+            src.legendaryApp = ''; // désinstallé en dehors d’Omni
             if (!installedIds.has(src.externalId) && !src.installedManual) src.installed = false;
           }
         }
       }
-      // Un jeu installé autrefois par Omni Gaming (versions 0.5 à 0.17) reste géré par Legendary (lancement, désinstallation).
-      // Depuis la 0.18, Omni Gaming n'installe plus de jeu Epic : c'est le launcher Epic qui s'en charge.
+      // Un jeu installé autrefois par Omni (versions 0.5 à 0.17) reste géré par Legendary (lancement, désinstallation).
+      // Depuis la 0.18, Omni n'installe plus de jeu Epic : c'est le launcher Epic qui s'en charge.
       for (const g of viaLegendary) {
         const r = lib.upsert(L, {
           title: g.title, launcher: 'Epic', externalId: g.appName, installed: true, installPath: g.installPath, legendaryApp: g.appName, detectedBy: 'legendary'
@@ -1128,7 +1136,7 @@ class Service {
     };
   }
 
-  // 0.40.3 : ce qu'Omni Gaming a trouvé (ou non) du côté local d'Epic, pour le journal et pour le rapport de détection.
+  // 0.40.3 : ce qu'Omni a trouvé (ou non) du côté local d'Epic, pour le journal et pour le rapport de détection.
   _noteEpicDetection(installed) {
     const mask = t => maskUser(t, os.homedir());
     const paths = installed.paths || {};
@@ -1176,7 +1184,7 @@ class Service {
       if (this.isOff(launcher)) continue;   // 1.1.3
       // Le dossier d'installation fait foi : ce qui n'y est plus n'est plus « installé ». Les sources ajoutées à la main
       // (sans identifiant) ne sont pas touchées.
-      for (const g of L.games) for (const src of g.sources) if (src.launcher === launcher && src.externalId && !src.installedManual && !src.omniInstalled) src.installed = false;   // 1.0.1 : un jeu installé par Omni Gaming reste installé (son dossier est vérifié à part)
+      for (const g of L.games) for (const src of g.sources) if (src.launcher === launcher && src.externalId && !src.installedManual && !src.omniInstalled) src.installed = false;   // 1.0.1 : un jeu installé par Omni reste installé (son dossier est vérifié à part)
       if (res.dlcIds && res.dlcIds.length) this._dropGogDlc(res.dlcIds);   // 1.1.5 : les DLC de GOG ne sont pas des jeux
       for (const g of res.games || []) {
         const inc = { title: g.title, launcher, externalId: g.externalId, installed: true, installPath: g.installPath, detectedBy: 'launcher-scan' };
@@ -1629,7 +1637,7 @@ class Service {
 
   // ---------- itch.io (1.0) ----------
   // Connexion = la clé API personnelle (créée par la personne dans les réglages de son compte itch.io). Le mot de passe n'est jamais vu ; la clé reste dans les
-  // réglages d'Omni Gaming, ne va jamais dans une adresse ni dans le journal, et n'est pas envoyée à l'interface.
+  // réglages d'Omni, ne va jamais dans une adresse ni dans le journal, et n'est pas envoyée à l'interface.
   itchStatus() {
     const key = itchCore.cleanKey(this.settings.itchApiKey);
     return { ok: true, available: true, loggedIn: !!key, account: '' };
@@ -1723,11 +1731,11 @@ class Service {
 
   // ---------- Social ----------
 
-  // Ouvre l'application d'un launcher (pour ses amis et son chat) quand il n'a pas de page web. Seuls les liens de la liste d'Omni Gaming sont ouverts.
+  // Ouvre l'application d'un launcher (pour ses amis et son chat) quand il n'a pas de page web. Seuls les liens de la liste d'Omni sont ouverts.
   async socialApp(launcher) {
     const app = shops.SOCIAL_APPS.find(x => x.launcher === String(launcher || ''));
     if (!app) return { ok: false, message: 'Launcher inconnu.' };
-    if (!app.uri) return { ok: false, message: app.label + ' : pas disponible dans Omni Gaming.' };
+    if (!app.uri) return { ok: false, message: app.label + ' : pas disponible dans Omni.' };
     try { await this.openExternal(app.uri); return { ok: true, message: app.label + ' : l\'application s\'ouvre (si rien ne se passe, lance-la depuis le menu Démarrer).' }; }
     catch (e) { return { ok: false, message: 'Je n\'ai pas pu ouvrir ' + app.label + ' : ' + (e && e.message ? e.message : e) }; }
   }
@@ -2287,7 +2295,7 @@ class Service {
 
   // 0.40.3 : les jeux « installés à la main » dont le fichier a disparu repassent à « à installer » (et le journal le dit).
   async _verifyManualInstalls() {
-    let changed = await this._verifyOmniInstalls();   // 1.0.1 : jeux installés par Omni Gaming (GOG, Amazon)
+    let changed = await this._verifyOmniInstalls();   // 1.0.1 : jeux installés par Omni (GOG, Amazon)
     for (const g of this.library.games) for (const src of g.sources) {
       if (!src.installedManual) continue;
       let ok = false;
@@ -2556,7 +2564,7 @@ class Service {
   // « 0 sur 18 » (profil privé, jeton refusé…) effaçait les « 18 sur 18 » lus par l'autre, puis la lecture suivante remettait 18 : le chiffre sautait à chaque synchronisation.
   // Règle : une AUTRE méthode ne peut jamais faire baisser un nombre déjà lu (surtout pas jusqu'à 0) ; la même méthode, elle, peut le corriger (des succès remis à zéro
   // dans Steam, par exemple). On garde donc la lecture qui voit le plus, et le journal le dit (une fois par jeu).
-  // 1.0 : langue des pages et de l'API Steam (descriptions, genres, noms des succès) : celle d'Omni Gaming.
+  // 1.0 : langue des pages et de l'API Steam (descriptions, genres, noms des succès) : celle d'Omni.
   steamLang() { return this.settings && this.settings.lang && this.settings.lang !== 'fr' ? 'english' : 'french'; }
 
   _achKeep(src, next, via) {
@@ -2961,7 +2969,7 @@ class Service {
         else if (adopted.message) return { ok: false, message: adopted.message };
         if (storeLink(cmd)) {
           for (const line of ((this.detect && this.detect.linux && this.detect.linux.lines) || []).filter(l => /heroic|legendary|gog|nile/i.test(l)).slice(0, 12)) this.log('Lancement : ' + line.trim());
-          return { ok: false, message: '« ' + g.title + ' » n\'a pas été installé par Omni Gaming, et ni Heroic, ni Lutris, ni Faugus ne le connaissent pour l\'instant. S\'il est en cours de téléchargement, attends la fin ; sinon lance-le depuis le programme qui l\'a installé.' };
+          return { ok: false, message: '« ' + g.title + ' » n\'a pas été installé par Omni, et ni Heroic, ni Lutris, ni Faugus ne le connaissent pour l\'instant. S\'il est en cours de téléchargement, attends la fin ; sinon lance-le depuis le programme qui l\'a installé.' };
         }
       }
     }
@@ -3075,10 +3083,10 @@ class Service {
     return job;
   }
 
-  // ---------- Parties suivies par Omni Gaming ----------
-  // Pour tous les jeux lancés depuis l'application (Steam, Epic, GOG, launchers tiers, jeux ajoutés à la main) : Omni Gaming regarde (lecture
+  // ---------- Parties suivies par Omni ----------
+  // Pour tous les jeux lancés depuis l'application (Steam, Epic, GOG, launchers tiers, jeux ajoutés à la main) : Omni regarde (lecture
   // seule : « tasklist » et le chemin du programme) si le programme du jeu tourne. Du démarrage à la fermeture, il compte le temps passé et
-  // note la dernière partie ; pendant ce temps le jeu est « en cours » (la manette d'Omni Gaming est mise en pause, voir console.js).
+  // note la dernière partie ; pendant ce temps le jeu est « en cours » (la manette d'Omni est mise en pause, voir console.js).
   // Le programme est reconnu par le nom de son .exe et/ou par son dossier d'installation (voir core/playsession.js) ; un jeu sans aucun des deux
   // n'est pas suivi (seule la date de lancement est notée).
   // Pour un jeu Steam, le temps mesuré est gardé à part (« localHours ») : Steam a ses propres heures, on affiche la plus grande des deux,
@@ -3440,7 +3448,7 @@ class Service {
       try { open = this.platform === 'linux' ? await this._runLinuxApp('heroic', []) : await this.openHeroic([]); } catch (e) { open = false; }
       return open ? { ok: true, message: 'Heroic s\'ouvre : désinstalle « ' + g.title + ' » depuis sa fiche dans Heroic.' } : { ok: false, message: 'Ce jeu a été installé avec Heroic : ouvre Heroic pour le désinstaller.' };
     }
-    if (src.omniInstalled && src.launcher !== 'Epic') return this._uninstallOmni(g, src);   // 1.0.1 : GOG, Amazon installés par Omni Gaming
+    if (src.omniInstalled && src.launcher !== 'Epic') return this._uninstallOmni(g, src);   // 1.0.1 : GOG, Amazon installés par Omni
     if (src.launcher === 'Epic' && src.legendaryApp) {
       if (!this.epic || !this.epic.legendary || !this.epic.legendary.uninstall) return { ok: false, message: 'La désinstallation n\'est pas disponible ici.' };
       try {

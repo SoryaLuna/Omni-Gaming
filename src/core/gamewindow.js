@@ -1,6 +1,6 @@
 'use strict';
-// Au lancement d'un jeu, Omni Gaming passe au second plan (il arrivait qu'il reste devant, surtout en plein écran / mode console),
-// puis revient devant à la fin de la partie. Rien d'autre n'est touché : seulement la fenêtre d'Omni Gaming.
+// Au lancement d'un jeu, Omni passe au second plan (il arrivait qu'il reste devant, surtout en plein écran / mode console),
+// puis revient devant à la fin de la partie. Rien d'autre n'est touché : seulement la fenêtre d'Omni.
 //
 //  - « running » (le jeu est reconnu par son programme) : on réduit la fenêtre tout de suite ;
 //  - jeu non suivi (aucun .exe connu) ou jeu lent à démarrer : on réduit après un court délai (afterMs) ;
@@ -44,14 +44,14 @@ function createGameWindow(opts) {
       let keep = '';
       try { keep = keepVisible() || ''; } catch (e) { keep = ''; }
       if (keep) {
-        if (!keptVisible) log('Fenêtre : Omni Gaming reste affiché (' + keep + ').');
+        if (!keptVisible) log('Fenêtre : Omni reste affiché (' + keep + ').');
         keptVisible = true;
         return false;
       }
       if (typeof w.setAlwaysOnTop === 'function') w.setAlwaysOnTop(false);
       w.minimize();
       minimizedByUs = true;
-      log('Fenêtre : Omni Gaming passe au second plan (' + why + ').');
+      log('Fenêtre : Omni passe au second plan (' + why + ').');
       return true;
     } catch (e) {
       log('Fenêtre : second plan impossible (' + (e && e.message ? e.message : e) + ').');
@@ -81,10 +81,10 @@ function createGameWindow(opts) {
     const w = getWin();
     if (!alive(w)) return false;
     // Omni est resté affiché exprès (autre écran) et personne ne l'a réduit depuis : il n'y a rien à ramener, on ne vole pas le focus pour rien.
-    try { if (kept && !wasByUs && !w.isMinimized()) { log('Fenêtre : fin de la partie, Omni Gaming était resté affiché : rien à faire.'); return false; } } catch (e) { /* on continue */ }
+    try { if (kept && !wasByUs && !w.isMinimized()) { log('Fenêtre : fin de la partie, Omni était resté affiché : rien à faire.'); return false; } } catch (e) { /* on continue */ }
     try {
       front(w, true);
-      log('Fenêtre : Omni Gaming revient devant (' + (why || 'fin de la partie') + (wasByUs ? '' : ' ; elle n\'avait pas été réduite par Omni') + ').');
+      log('Fenêtre : Omni revient devant (' + (why || 'fin de la partie') + (wasByUs ? '' : ' ; elle n\'avait pas été réduite par Omni') + ').');
     } catch (e) {
       log('Fenêtre : retour au premier plan impossible (' + (e && e.message ? e.message : e) + ').');
       return false;
@@ -99,7 +99,7 @@ function createGameWindow(opts) {
         const ok = typeof w2.isFocused === 'function' ? (w2.isFocused() && !w2.isMinimized()) : true;
         if (ok) return;
         front(w2, true);
-        log('Fenêtre : Omni Gaming n\'était pas passé devant : nouvel essai.');
+        log('Fenêtre : Omni n\'était pas passé devant : nouvel essai.');
         if (activate) askDesktop();
       } catch (e) {
         log('Fenêtre : retour au premier plan impossible (' + (e && e.message ? e.message : e) + ').');
@@ -119,7 +119,7 @@ function createGameWindow(opts) {
         if (!alive(w)) return;
         try {
           const ok = typeof w.isFocused !== 'function' || (w.isFocused() && !w.isMinimized());
-          log(ok ? 'Fenêtre : KDE a mis Omni Gaming devant.' : 'Fenêtre : KDE n\'a pas mis Omni Gaming devant : clique sur son icône dans la barre des tâches.');
+          log(ok ? 'Fenêtre : KDE a mis Omni devant.' : 'Fenêtre : KDE n\'a pas mis Omni devant : clique sur son icône dans la barre des tâches.');
           if (ok) afterFront();
         } catch (e) { /* sans gravité */ }
       }, checkMs));
@@ -159,9 +159,17 @@ function createGameWindow(opts) {
     }
   }
 
+  // 2.0 : le jeu n'a pas pu démarrer du tout (core/linuxgameout.js) : Omni revient devant, pour que le message se voie.
+  function failed() {
+    clearT(timer); timer = null;
+    session = false;
+    notedUnknown = true;
+    if (minimizedByUs) bringBack('le jeu n\'a pas démarré');
+  }
+
   function dispose() { clearT(timer); timer = null; clearT(checkTimer); checkTimer = null; }
   function state() { return { minimizedByUs, sawRunning, session, keptVisible }; }
-  return { launched, onRunning, sendBack, bringBack, dispose, state };
+  return { launched, onRunning, sendBack, bringBack, failed, dispose, state };
 }
 
 module.exports = { createGameWindow };

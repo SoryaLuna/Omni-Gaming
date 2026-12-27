@@ -11,6 +11,22 @@
   const FILTERS = [['all', 'Toutes'], ['got', 'Obtenues']];
   const SORTS = [['name', 'Nom'], ['rarity', 'Rareté'], ['launcher', 'Launcher'], ['date', 'Date'], ['copies', 'Exemplaires']];
   let filter = 'all', sort = 'name', page = 0, watcher = null;
+  // 1.4.5 : au bureau, la collection se montre en grille (les cartes obtenues) ou en classeur. Le choix est retenu sur ce PC.
+  const GRID_STEP = 60, NEW_MS = 24 * 3600 * 1000;
+  const LOOK_KEY = 'omni-cartes-affichage';
+  let show = 'toutes', rarity = '', platform = '', shownMax = GRID_STEP;
+  const look = () => { try { return localStorage.getItem(LOOK_KEY) === 'classeur' ? 'classeur' : 'grille'; } catch (e) { return 'grille'; } };
+  const setLook = (v) => { try { localStorage.setItem(LOOK_KEY, v); } catch (e) { /* stockage indisponible : le choix vaut pour cette fois */ } };
+
+  // Les cartes obtenues à montrer dans la grille, de la plus rare à la plus courante.
+  function pick(slots, what, rar, launcher, rank, now) {
+    const list = slots.filter(s => s.owned &&
+      (what !== 'nouvelles' || now - Date.parse(s.first || '') < NEW_MS) &&
+      (what !== 'doubles' || s.total > 1) &&
+      (!rar || s.best === rar) &&
+      (!launcher || s.launchers.includes(launcher)));
+    return list.sort((a, b) => rank(b.best) - rank(a.best) || a.title.localeCompare(b.title, 'fr'));
+  }
 
   // Les pages à montrer : « at » est la première page voulue ; à deux pages, on commence toujours par une page de gauche.
   function spreadOf(count, at, spread) {
@@ -46,7 +62,7 @@
   }
 
   // Le bouton « Ouvrir un booster » de la collection, avec son décompte.
-  function boosterBlock(first, empty) {
+  function boosterBlock(first, empty, onShow) {
     const { h, call, toast, I18N } = A();
     let b = first || { stock: 0, opened: 0, max: 8, canOpen: false, nextAt: 0 };
     let day = new Date().toDateString();
@@ -60,6 +76,7 @@
       line.textContent = boosterText(b, Date.now(), I18N.t.bind(I18N));
       // « aria-disabled » et non « disabled » : à la manette, le curseur peut s'y poser et l'explication s'affiche.
       button.setAttribute('aria-disabled', b.canOpen && !empty ? 'false' : 'true');
+      if (onShow) onShow(b);
     };
     show();
     const timer = setInterval(async () => {
@@ -94,18 +111,14 @@
     return svg;
   }
 
-  // Une carte d'une rareté donnée (le même dessin dans la pochette et en grand).
-  function face(slot, id, count) {
-    const { h } = A();
+  // Une carte d'une rareté donnée (le même dessin dans la pochette, en grand et à l'ouverture : shared/tcg.js). live : la carte bouge.
+  function face(slot, id, count, live) {
     const rar = R().get(id);
-    return h('span', { class: 'omc-tc rar-' + rar.id + (R().fullArt(rar.id) ? ' full' : '') },
-      h('span', { class: 'omc-art' }, picture(slot)),
-      h('span', { class: 'omc-name', 'data-notr': '' }, h('span', null, slot.title)),
-      h('span', { class: 'omc-line', 'data-notr': '' }, slot.launchers.join(' · ')),
-      h('span', { class: 'omc-rar' }, h('i', { 'aria-hidden': 'true' }, rar.mark + ' '), h('span', null, rar.name)),
-      R().index(rar.id) >= R().index('holo') ? h('span', { class: 'omc-holo', 'aria-hidden': 'true' }) : null,
-      rar.id === 'omni' ? h('span', { class: 'omc-orbit', 'aria-hidden': 'true' }, mark(), h('i')) : null,
-      count > 1 ? h('span', { class: 'omc-count', 'data-notr': '' }, '×' + count) : null);
+    return window.OmniTcg.card({
+      rarity: rar, full: R().fullArt(rar.id), title: slot.title, art: picture(slot), genre: slot.genre, launchers: slot.launchers,
+      hours: slot.hours, ach: slot.ach, lastPlayed: slot.lastPlayed, num: slot.num, of: slot.of, copies: count, live,
+      logo: rar.id === 'omni' ? mark() : null
+    });
   }
 
   // La carte en grand : seules les raretés déjà tirées pour ce jeu sont proposées.
@@ -117,7 +130,7 @@
     const buttons = versions.map(r => h('button', { type: 'button', class: 'omc-version', 'data-rar': r.id, onclick: () => show(r.id) },
       face(slot, r.id, slot.counts[r.id])));
     const show = id => {
-      big.replaceChildren(face(slot, id, 0));
+      big.replaceChildren(face(slot, id, slot.counts[id], true));
       note.replaceChildren(h('b', null, R().get(id).name), h('span', { 'data-notr': '' }, ' · ' + I18N.t('Exemplaires : {n}', { n: slot.counts[id] })));
       buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.rar === id ? 'true' : 'false'));
     };
@@ -143,84 +156,256 @@
     return h('button', { type: 'button', class: 'omc-pocket', onclick: () => view(slot) }, face(slot, slot.best, slot.total));
   }
 
+  // 1.4.5 : la page « Cartes » du bureau : les boosters à gauche, la collection à droite.
+  function desk(box, r, slots) {
+    const { h, call, toast, I18N, segmented, openPhoneModal, icon, showView } = A();
+    const got = slots.filter(s => s.owned);
+    const count = document.getElementById('dz-count');
+    if (count) count.textContent = I18N.t('{n} sur {t}', { n: got.length, t: slots.length });
+    const ready = h('h2', { class: 'omc-ready', id: 'omc-ready', 'data-notr': '' });
+    const packs = h('aside', { class: 'omc-packs', id: 'omc-head' },
+      h('div', { class: 'omc-pack', 'aria-hidden': 'true' }, mark()),
+      ready,
+      boosterBlock(r && r.booster, !slots.some(s => s.inLibrary), (b) => {
+        const n = Math.max(0, Math.min(b.stock, b.max - b.opened));
+        ready.textContent = I18N.t(n > 1 ? '{n} boosters à ouvrir' : '{n} booster à ouvrir', { n });
+      }),
+      h('p', { class: 'note' }, '10 cartes, au moins une Holo. Un booster arrive toutes les heures (8 en réserve au plus) et tu peux en ouvrir 8 par jour.'),
+      h('p', { class: 'status-line', id: 'omc-total', 'data-notr': '' }, I18N.t('Boosters ouverts : {b}', { b: (r && r.packs) || 0 })));
+    const main = h('div', { class: 'omc-main' });
+    const draw = () => {
+      const mode = look();
+      const toggle = segmented('omc-look', [['grille', 'Grille'], ['classeur', 'Classeur']], mode, v => { setLook(v); draw(); }, 'Présentation');
+      if (mode === 'classeur') { main.replaceChildren(...binderParts(slots, toggle)); return; }
+      if (watcher) { watcher.disconnect(); watcher = null; }
+      const launchers = [...new Set(got.flatMap(s => s.launchers))].sort((a, b) => a.localeCompare(b, 'fr'));
+      const grid = h('div', { class: 'omc-grid', id: 'omc-grid' });
+      const empty = h('p', { class: 'note', id: 'omc-empty' });
+      const more = h('button', { type: 'button', class: 'btn', id: 'omc-more', onclick: () => { shownMax += GRID_STEP; paint(); } }, 'Voir plus de cartes');
+      const paint = () => {
+        const list = pick(slots, show, rarity, platform, R().index, Date.now());
+        grid.replaceChildren(...list.slice(0, shownMax).map(pocket));
+        more.hidden = list.length <= shownMax;
+        empty.hidden = list.length > 0;
+        empty.textContent = I18N.t(!got.length ? 'Aucune carte pour le moment : ouvre un booster.' : 'Aucune carte ne correspond.');
+      };
+      const again = () => { shownMax = GRID_STEP; paint(); };
+      const choice = (id, label, value, rows, set) => h('select', { class: 'input omc-select', id, 'aria-label': label, onchange: e => { set(e.target.value); again(); } },
+        rows.map(([v, text]) => h('option', { value: v, selected: v === value }, text)));
+      if (platform && !launchers.includes(platform)) platform = '';
+      main.replaceChildren(
+        h('div', { class: 'omc-tools' },
+          segmented('omc-show', [['toutes', 'Toutes'], ['nouvelles', 'Nouvelles'], ['doubles', 'Doubles']], show, v => { show = v; again(); }, 'Afficher'),
+          h('div', { class: 'omc-right' },
+            choice('omc-rarity', 'Rareté', rarity, [['', 'Toutes les raretés']].concat(R().LIST.map(x => [x.id, x.name])), v => { rarity = v; }),
+            choice('omc-platform', 'Plateforme', platform, [['', 'Toutes les plateformes']].concat(launchers.map(l => [l, l])), v => { platform = v; }),
+            toggle)),
+        grid, more, empty,
+        h('div', { class: 'omc-stats' }, R().LIST.map(x => h('span', { class: 'omc-stat rar-' + x.id },
+          h('i', { 'aria-hidden': 'true' }, x.mark + ' '), h('span', null, x.name), ' ', h('b', { 'data-notr': '' }, String(got.filter(s => s.best === x.id).length))))));
+      paint();
+    };
+    box.replaceChildren(h('div', { class: 'row omc-phone' },
+      // 1.4.14 (demandé) : un seul QR code envoie et reçoit ; « Importer » prend un fichier posé sur ce PC.
+      h('button', { type: 'button', class: 'btn', id: 'omc-send', title: 'Envoyer et recevoir avec le téléphone, par QR code', onclick: openPhoneModal }, icon('qr', 18), h('span', null, 'Synchroniser (QR code)')),
+      h('button', { type: 'button', class: 'btn', id: 'omc-receive', title: 'Importer le fichier envoyé par ton téléphone', onclick: async () => { const res = await call('phoneImport'); if (res && !res.canceled && res.message) { toast(res.message, !res.ok); if (res.ok && A().S.view === 'cartes') showView('cartes'); } } }, 'Importer')),
+      h('div', { class: 'omc-desk' }, packs, main));
+    draw();
+    if (window.OmniRoueHost && window.OmniRoueHost.cameBack()) setTimeout(() => { const b = document.getElementById('omc-booster'); if (b) b.focus(); }, 150);
+  }
+
+  // 1.4.16 (demandé) : la page tourne autour des anneaux comme dans un vrai classeur, avec un bruit de papier (désactivable). 2.0 : en mode console aussi.
+  const SOUND_KEY = 'omni.binderSound';
+  const soundOn = () => { try { return localStorage.getItem(SOUND_KEY) !== 'non'; } catch (e) { return true; } };
+  const setSound = (v) => { try { localStorage.setItem(SOUND_KEY, v ? 'oui' : 'non'); } catch (e) { /* stockage indisponible */ } };
+  let audio = null;
+  function pageSound() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audio) audio = new AC();
+      if (audio.state === 'suspended') audio.resume();
+      // un froissement qui monte, puis la page qui se pose : du bruit filtré, aucun fichier à charger
+      const burst = (at, dur, type, from, to, level) => {
+        const n = Math.floor(audio.sampleRate * dur);
+        const buffer = audio.createBuffer(1, n, audio.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (0.55 + 0.45 * Math.random() * Math.sin(i / 90));
+        const src = audio.createBufferSource();
+        src.buffer = buffer;
+        const filter = audio.createBiquadFilter();
+        filter.type = type;
+        filter.Q.value = 0.8;
+        const t = audio.currentTime + at;
+        filter.frequency.setValueAtTime(from, t);
+        filter.frequency.exponentialRampToValueAtTime(to, t + dur);
+        const gain = audio.createGain();
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(level, t + dur * 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audio.destination);
+        src.start(t);
+      };
+      burst(0, 0.55, 'bandpass', 900, 3800, 0.3);
+      burst(0.56, 0.12, 'lowpass', 700, 180, 0.45);
+    } catch (e) { /* pas de son disponible : la page tourne en silence */ }
+  }
+
+  // Une image de la page, sans rien qu'on puisse choisir : elle ne sert que pendant que la page tourne.
+  function still(sheet) {
+    const copy = sheet.cloneNode(true);
+    for (const b of copy.querySelectorAll('button')) {
+      const s = document.createElement('span');
+      s.className = b.className;
+      s.append(...b.childNodes);
+      b.replaceWith(s);
+    }
+    for (const el of copy.querySelectorAll('[tabindex]')) el.removeAttribute('tabindex');   // à la manette, le curseur n'entre pas dans la page qui tourne
+    return copy;
+  }
+
+  // old : les pages d'avant (copies). Les nouvelles sont déjà en place dessous.
+  function flip(sheets, old, forward) {
+    const { h } = A();
+    const now = [...sheets.querySelectorAll(':scope > .omc-sheet')];
+    if (!now.length || !old.length) return () => {};
+    const two = now.length === 2 && old.length === 2;
+    const layer = h('div', { class: 'omc-flip', 'aria-hidden': 'true' });
+    layer.inert = true;
+    const at = (node, ref) => {
+      Object.assign(node.style, { position: 'absolute', left: ref.offsetLeft + 'px', top: ref.offsetTop + 'px', width: ref.offsetWidth + 'px', height: ref.offsetHeight + 'px' });
+      return node;
+    };
+    const leaf = h('div', { class: 'omc-leaf ' + (forward ? 'next' : 'prev') + (two ? '' : ' solo') });
+    if (two) {
+      const [left, right] = now;
+      const half = (right.offsetLeft - left.offsetLeft - left.offsetWidth) / 2;   // l'axe des anneaux, entre les deux pages
+      const from = forward ? right : left;
+      layer.appendChild(at(still(forward ? old[0] : old[1]), forward ? left : right));   // l'autre page d'avant reste là jusqu'à ce que la feuille se pose
+      at(leaf, from);
+      leaf.style.transformOrigin = forward ? (-half) + 'px center' : (from.offsetWidth + half) + 'px center';
+      leaf.append(h('div', { class: 'front' }, still(forward ? old[1] : old[0])), h('div', { class: 'back' }, still(forward ? left : right)));
+    } else {
+      if (!forward) layer.appendChild(at(still(old[0]), now[0]));
+      at(leaf, now[0]);
+      leaf.style.transformOrigin = 'left center';
+      leaf.append(h('div', { class: 'front' }, still(forward ? old[0] : now[0])));
+    }
+    layer.appendChild(leaf);
+    sheets.appendChild(layer);
+    const done = () => layer.remove();
+    leaf.addEventListener('animationend', e => { if (e.target === leaf) done(); });
+    setTimeout(done, 1200);
+    return done;
+  }
+
+  // Le classeur : les pochettes, les pages qui tournent, les tris. Rend les éléments à poser ; « extra » va au bout de la barre des tris.
+  function binderParts(slots, extra) {
+    const { h, segmented, I18N } = A();
+    const sheets = h('div', { class: 'omc-sheets', id: 'omc-sheets' });
+    const binder = h('div', { class: 'omc-binder', id: 'omc-binder' }, sheets);
+    const label = h('span', { class: 'omc-where', id: 'omc-where', 'aria-live': 'polite', 'data-notr': '' });
+    const nav = (id, sign, name, to) => h('button', { type: 'button', class: 'btn omc-turn', id, 'aria-label': name, title: name, onclick: () => turn(to) }, h('span', { 'aria-hidden': 'true', 'data-notr': '' }, sign));
+    const first = nav('omc-first', '«', 'Première page', 'first'), prev = nav('omc-prev', '‹', 'Page précédente', 'prev');
+    const next = nav('omc-next', '›', 'Page suivante', 'next'), last = nav('omc-last', '»', 'Dernière page', 'last');
+    const pager = h('div', { class: 'omc-pager', id: 'omc-pager' }, first, prev, label, next, last);
+    const empty = h('p', { class: 'note', id: 'omc-empty' });
+    let spread = 1;
+    const wanted = () => (twoPages(binder.clientWidth, window.innerHeight) ? 2 : 1);
+    const paint = () => {
+      const list = select(slots.slice(), filter, sort, R().index);
+      spread = wanted();
+      const at = spreadOf(list.length, page, spread);
+      page = at.first;
+      const pages = [];
+      for (let p = at.first; p < at.first + spread; p++) {
+        const cells = list.slice(p * PER_PAGE, (p + 1) * PER_PAGE).map(pocket);
+        while (cells.length < PER_PAGE) cells.push(h('div', { class: 'omc-pocket none', 'aria-hidden': 'true' }));
+        pages.push(h('div', { class: 'omc-sheet' }, cells));
+      }
+      if (spread === 2) pages.splice(1, 0, h('div', { class: 'omc-spine', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
+      binder.style.setProperty('--spread', String(spread));
+      sheets.replaceChildren(...pages);
+      label.textContent = at.last > at.first ? I18N.t('Pages {a}–{b} sur {t}', { a: at.first + 1, b: at.last + 1, t: at.total }) : I18N.t('Page {a} sur {t}', { a: at.first + 1, t: at.total });
+      // « aria-disabled » et non « disabled » : à la manette, le curseur doit rester sur le bouton arrivé au bout.
+      for (const b of [first, prev]) b.setAttribute('aria-disabled', at.first === 0 ? 'true' : 'false');
+      for (const b of [next, last]) b.setAttribute('aria-disabled', at.first >= at.end ? 'true' : 'false');
+      binder.hidden = pager.hidden = list.length === 0;
+      empty.hidden = list.length > 0;
+      empty.textContent = I18N.t(!slots.length ? 'Ta bibliothèque est vide pour le moment.' : 'Aucune carte pour le moment.');
+    };
+    let landing = null;   // la page en train de tourner
+    function turn(to) {
+      const before = page;
+      const total = select(slots.slice(), filter, sort, R().index).length;
+      const at = spreadOf(total, to === 'first' ? 0 : to === 'last' ? Infinity : page + (to === 'next' ? spread : -spread), spread);
+      if (at.first === before) return;
+      if (landing) { landing(); landing = null; }
+      const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const real = !calm && binder.isConnected;
+      const old = real ? [...sheets.querySelectorAll(':scope > .omc-sheet')].map(still) : [];
+      page = at.first;
+      paint();
+      if (real) landing = flip(sheets, old, page > before);
+      else {
+        sheets.classList.remove('turn-next', 'turn-prev');
+        void sheets.offsetWidth;   // relance l'animation de la page qui tourne
+        sheets.classList.add(page > before ? 'turn-next' : 'turn-prev');
+      }
+      if (soundOn()) pageSound();
+    }
+    binder.addEventListener('keydown', e => {
+      if (e.key !== 'PageDown' && e.key !== 'PageUp') return;
+      e.preventDefault();
+      turn(e.key === 'PageDown' ? 'next' : 'prev');
+      const card = sheets.querySelector('button.omc-pocket');
+      if (card) card.focus();
+    });
+    paint();
+    if (watcher) watcher.disconnect();
+    if (typeof ResizeObserver === 'function') {
+      // Le classeur n'a sa largeur qu'une fois posé dans la page : le premier passage choisit aussi « une ou deux pages ».
+      watcher = new ResizeObserver(() => { if (binder.clientWidth && wanted() !== spread) paint(); });
+      watcher.observe(binder);
+    }
+    const sound = h('button', { type: 'button', class: 'btn', id: 'omc-sound', 'aria-pressed': String(soundOn()) }, soundOn() ? 'Bruit des pages : oui' : 'Bruit des pages : non');
+    sound.addEventListener('click', () => {
+      const on = !soundOn();
+      setSound(on);
+      sound.setAttribute('aria-pressed', String(on));
+      sound.textContent = I18N.t(on ? 'Bruit des pages : oui' : 'Bruit des pages : non');
+      if (on) pageSound();
+    });
+    return [h('div', { class: 'row omc-tools' },
+      segmented('omc-filter', FILTERS, filter, v => { filter = v; page = 0; paint(); }, 'Afficher'),
+      segmented('omc-sort', SORTS, sort, v => { sort = v; page = 0; paint(); }, 'Trier par'),
+      h('div', { class: 'omc-right' }, sound, extra || null)),
+    binder, pager, empty];
+  }
+
   // L'onglet de « Pour toi » (même principe que les autres : prépare, puis dessine).
   async function tab(box) {
-    const { h, call, segmented, I18N } = A();
+    const { h, call, I18N } = A();
     const r = await call('cardsView');
     const slots = (r && r.slots) || [];
     return () => {
+      if (!A().S.console) { desk(box, r, slots); return; }
       const got = slots.filter(s => s.owned);
       const head = h('section', { class: 'panel', id: 'omc-head' },
         h('h2', { class: 'display' }, 'Collection de cartes'),
+        // 2.0 (demandé) : le QR code du téléphone à portée de manette (touche X).
+        h('button', { type: 'button', class: 'btn', id: 'omc-qr', title: 'Envoyer et recevoir avec le téléphone, par QR code', onclick: A().openPhoneModal }, A().icon('qr', 18), h('span', null, 'Synchroniser (QR code)')),
         h('p', { class: 'status-line', id: 'omc-total', 'data-notr': '' }, I18N.t('Jeux avec une carte : {n} sur {t} · Boosters ouverts : {b}', { n: got.length, t: slots.length, b: (r && r.packs) || 0 })),
         h('div', { class: 'omc-stats' }, R().LIST.map(x => h('span', { class: 'omc-stat rar-' + x.id },
           h('i', { 'aria-hidden': 'true' }, x.mark + ' '), h('span', null, x.name), ' ', h('b', { 'data-notr': '' }, String(got.filter(s => s.best === x.id).length))))),
         boosterBlock(r && r.booster, !slots.some(s => s.inLibrary)),
         h('p', { class: 'note' }, 'Un booster arrive toutes les heures (8 en réserve au plus) et tu peux en ouvrir 8 par jour. Ses 10 jeux rejoignent ta collection, avec au moins une carte « Holo ».'));
-      const sheets = h('div', { class: 'omc-sheets', id: 'omc-sheets' });
-      const binder = h('div', { class: 'omc-binder', id: 'omc-binder' }, sheets);
-      const label = h('span', { class: 'omc-where', id: 'omc-where', 'aria-live': 'polite', 'data-notr': '' });
-      const nav = (id, sign, name, to) => h('button', { type: 'button', class: 'btn omc-turn', id, 'aria-label': name, title: name, onclick: () => turn(to) }, h('span', { 'aria-hidden': 'true', 'data-notr': '' }, sign));
-      const first = nav('omc-first', '«', 'Première page', 'first'), prev = nav('omc-prev', '‹', 'Page précédente', 'prev');
-      const next = nav('omc-next', '›', 'Page suivante', 'next'), last = nav('omc-last', '»', 'Dernière page', 'last');
-      const pager = h('div', { class: 'omc-pager', id: 'omc-pager' }, first, prev, label, next, last);
-      const empty = h('p', { class: 'note', id: 'omc-empty' });
-      let spread = 1;
-      const wanted = () => (twoPages(binder.clientWidth, window.innerHeight) ? 2 : 1);
-      const paint = () => {
-        const list = select(slots.slice(), filter, sort, R().index);
-        spread = wanted();
-        const at = spreadOf(list.length, page, spread);
-        page = at.first;
-        const pages = [];
-        for (let p = at.first; p < at.first + spread; p++) {
-          const cells = list.slice(p * PER_PAGE, (p + 1) * PER_PAGE).map(pocket);
-          while (cells.length < PER_PAGE) cells.push(h('div', { class: 'omc-pocket none', 'aria-hidden': 'true' }));
-          pages.push(h('div', { class: 'omc-sheet' }, cells));
-        }
-        if (spread === 2) pages.splice(1, 0, h('div', { class: 'omc-spine', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
-        binder.style.setProperty('--spread', String(spread));
-        sheets.replaceChildren(...pages);
-        label.textContent = at.last > at.first ? I18N.t('Pages {a}–{b} sur {t}', { a: at.first + 1, b: at.last + 1, t: at.total }) : I18N.t('Page {a} sur {t}', { a: at.first + 1, t: at.total });
-        // « aria-disabled » et non « disabled » : à la manette, le curseur doit rester sur le bouton arrivé au bout.
-        for (const b of [first, prev]) b.setAttribute('aria-disabled', at.first === 0 ? 'true' : 'false');
-        for (const b of [next, last]) b.setAttribute('aria-disabled', at.first >= at.end ? 'true' : 'false');
-        binder.hidden = pager.hidden = list.length === 0;
-        empty.hidden = list.length > 0;
-        empty.textContent = I18N.t(!slots.length ? 'Ta bibliothèque est vide pour le moment.' : 'Aucune carte pour le moment.');
-      };
-      function turn(to) {
-        const before = page;
-        const total = select(slots.slice(), filter, sort, R().index).length;
-        const at = spreadOf(total, to === 'first' ? 0 : to === 'last' ? Infinity : page + (to === 'next' ? spread : -spread), spread);
-        if (at.first === before) return;
-        page = at.first;
-        paint();
-        sheets.classList.remove('turn-next', 'turn-prev');
-        void sheets.offsetWidth;   // relance l'animation de la page qui tourne
-        sheets.classList.add(page > before ? 'turn-next' : 'turn-prev');
-      }
-      binder.addEventListener('keydown', e => {
-        if (e.key !== 'PageDown' && e.key !== 'PageUp') return;
-        e.preventDefault();
-        turn(e.key === 'PageDown' ? 'next' : 'prev');
-        const card = sheets.querySelector('button.omc-pocket');
-        if (card) card.focus();
-      });
-      box.replaceChildren(head,
-        h('div', { class: 'row omc-tools' },
-          segmented('omc-filter', FILTERS, filter, v => { filter = v; page = 0; paint(); }, 'Afficher'),
-          segmented('omc-sort', SORTS, sort, v => { sort = v; page = 0; paint(); }, 'Trier par')),
-        binder, pager, empty);
-      paint();
+      box.replaceChildren(head, ...binderParts(slots));
       if (window.OmniRoueHost && window.OmniRoueHost.cameBack()) setTimeout(() => { const b = document.getElementById('omc-booster'); if (b) b.focus(); }, 150);
-      if (watcher) watcher.disconnect();
-      if (typeof ResizeObserver === 'function') {
-        watcher = new ResizeObserver(() => { if (binder.clientWidth && wanted() !== spread) paint(); });
-        watcher.observe(binder);
-      }
     };
   }
 
-  return { select, spreadOf, twoPages, boosterText, tab, FILTERS, SORTS, PER_PAGE };
+  return { select, pick, spreadOf, twoPages, boosterText, tab, FILTERS, SORTS, PER_PAGE };
 });

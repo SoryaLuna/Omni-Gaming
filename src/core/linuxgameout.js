@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.2.8 (Linux) : démarrer un jeu Epic, GOG ou Amazon HORS de la « bulle » de l'AppImage, comme Steam depuis la 1.2.4.
+// Omni 1.2.8 (Linux) : démarrer un jeu Epic, GOG ou Amazon HORS de la « bulle » de l'AppImage, comme Steam depuis la 1.2.4.
 // Sous NixOS (GLF-OS…), « appimage-run » enferme Omni : Proton lancé depuis l'intérieur doit créer une seconde bulle et s'arrête.
 // « systemd-run --user » confie le jeu à la session de l'utilisateur. Ce que Proton écrit va dans un fichier provisoire (lisible par toi seul) :
 // Omni en recopie les lignes utiles dans journal.txt, sans jeton ni nom de compte, puis efface le fichier.
@@ -23,6 +23,8 @@ const USEFUL_LINE = /srt-|pressure-vessel|steamrt|runtime|download|umu|proton|wi
 // 1.2.12 : ce que l'écran doit dire (sinon « rien ne se passe »).
 const RUNTIME_FAIL = /Digest mismatched|_v2-entry-point \(umu\) cannot be found/;
 const RUNTIME_LOAD = /Downloading steamrt/;
+// 2.0 : le programme qui lance le jeu n'a pas pu démarrer du tout (sinon Omni reste réduit, et « rien ne se passe »).
+const NO_RUN = /(^|\n)\s*(\/usr\/bin\/)?env: .{0,3}python3?.{0,3}:/;
 const STATE = '.local/state/omni-gaming';
 const READ_AT = [20000, 60000, 150000];   // lectures après 20 s, 1 min et 2 min 30 (le premier lancement prépare Proton)
 const CAPTURE = 'exec "$@" >>"$0" 2>&1';   // dans l'AppImage : « $0 » est le fichier provisoire, le reste la commande
@@ -120,6 +122,10 @@ function createGameOut(o) {
           told = true;
           o.notify('« ' + title + ' » n\'a pas démarré : le moteur des jeux n\'a pas pu être téléchargé. Réessaie dans un moment.', true);
         }
+        if (o.notify && !told && NO_RUN.test(text)) {
+          told = true;
+          o.notify('« ' + title + ' » n\'a pas démarré : il manque un programme pour lancer les jeux Windows (détails dans journal.txt).', true);
+        }
         const lines = gameLines(end.buf.subarray(Math.max(0, seen - end.start)).toString('utf8'), home);
         seen = end.start + end.buf.length;
         if (lines.length) { say('Jeu : ce que Proton a écrit pour « ' + title + ' » :'); for (const l of lines) say('Jeu :   ' + l); }
@@ -147,7 +153,7 @@ function createGameOut(o) {
 
     let launcher;
     if (!runner.own) {
-      const umu = await host('umu-run');
+      const umu = runner.nix ? runner.path : await host('umu-run');   // 2.0 : celui que Nix vient d'installer (core/nixumu.js)
       if (!umu) return inside('« umu-run » introuvable');
       launcher = [umu];
     } else {
@@ -177,7 +183,7 @@ function createGameOut(o) {
 
     // « --description » : sans lui, la commande entière (avec le jeton du jeu) serait recopiée dans le journal du système.
     const args = (gameEnv, keys, extra) => {
-      const a = ['--user', '--collect', '--quiet', '--description=Omni Gaming : jeu', '--property=Type=exec', '--property=KillMode=process'].concat(keep, out, extra);
+      const a = ['--user', '--collect', '--quiet', '--description=Omni : jeu', '--property=Type=exec', '--property=KillMode=process'].concat(keep, out, extra);
       for (const k of new Set(SHARED_ENV.concat(GAME_ENV, keys || []))) if (gameEnv[k] !== undefined && gameEnv[k] !== '') a.push('--setenv=' + k + '=' + gameEnv[k]);
       return a;
     };

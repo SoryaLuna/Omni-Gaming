@@ -1,4 +1,4 @@
-# Omni Gaming - installe une copie portable de Node.js (derniere version LTS officielle) dans le dossier indique.
+# Omni - installe une copie portable de Node.js (derniere version LTS officielle) dans le dossier indique.
 # Sans droits administrateur, rien n'est installe dans Windows : le dossier peut simplement etre supprime pour tout retirer.
 # Le fichier est telecharge depuis nodejs.org et son empreinte SHA-256 est comparee a celle publiee par nodejs.org avant tout usage.
 param(

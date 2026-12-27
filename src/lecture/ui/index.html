@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <title>Lecture</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="../../shared/osk.css">
+</head>
+<body>
+  <main id="home">
+    <header class="head">
+      <div>
+        <button id="back-media" type="button" class="link">‹ Multimédia</button>
+        <h1>Lecture</h1>
+      </div>
+      <div class="head-actions">
+        <button id="qr" type="button" class="btn">▦ QR code</button>
+        <button id="sync" type="button" class="btn">⇄ Synchro</button>
+        <button id="add" type="button" class="btn primary">+ Ajouter</button>
+      </div>
+    </header>
+    <div class="tools">
+      <nav id="views" class="seg" aria-label="Affichage">
+        <button id="view-shelves" type="button">Bibliothèque</button>
+        <button id="view-list" type="button">Liste</button>
+        <button id="view-site" type="button">Par site</button>
+      </nav>
+      <div id="statuses" role="group" aria-label="Filtrer par statut"></div>
+      <span class="grow"></span>
+      <div id="sync-status" role="status" hidden></div>
+      <label class="sort"><span>Trier :</span> <select id="sort"></select></label>
+      <input id="search" type="search" placeholder="Chercher un titre" aria-label="Chercher un titre">
+    </div>
+    <div id="letters" hidden></div>
+    <div id="resume"></div>
+    <div id="library"></div>
+  </main>
+
+  <section id="reader" hidden>
+    <header id="bar">
+      <button id="r-home" type="button" title="Fermer la lecture (Alt + Début)">✕ Fermer</button>
+      <button id="r-back" type="button" title="Page précédente (Alt + ←)" aria-label="Page précédente">‹</button>
+      <button id="r-forward" type="button" title="Page suivante (Alt + →)" aria-label="Page suivante">›</button>
+      <button id="r-reload" type="button" title="Recharger (F5)" aria-label="Recharger">↻</button>
+      <span id="r-title" data-notr></span>
+      <label id="r-light" title="Luminosité de la page, sans toucher aux réglages de l'ordinateur">☀
+        <input id="light" type="range" min="20" max="100" step="5" value="100" aria-label="Luminosité">
+        <span id="light-value">100 %</span>
+      </label>
+      <button id="r-column" type="button" title="Colonne de lecture centrée ou pleine largeur">⇔ Colonne</button>
+      <button id="r-ads" type="button" title="Antipub de ce site">Antipub</button>
+      <button id="r-send" type="button" title="Continuer sur un autre appareil (QR code)">▦ QR</button>
+      <button id="r-follow" type="button" class="primary">+ Suivre</button>
+    </header>
+    <div id="stage">
+      <img id="shot" alt="" hidden>
+      <div id="error" hidden>
+        <h2>Impossible d'ouvrir la page</h2>
+        <p id="error-text"></p>
+        <button id="retry" type="button" class="btn primary">Réessayer</button>
+      </div>
+    </div>
+    <footer id="c-foot" hidden><div id="c-foot-title"><strong data-notr></strong><span></span></div><div id="c-foot-keys"></div></footer>
+  </section>
+
+  <div id="toast" role="status" hidden></div>
+  <dialog id="modal"></dialog>
+  <script src="../../shared/i18n.js"></script>
+  <script src="../../shared/lang-en.js"></script>
+  <script src="../../shared/spatial.js"></script>
+  <script src="../../shared/osk.js"></script>
+  <script src="../assets/qrcode.js"></script>
+  <script src="../assets/qr.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

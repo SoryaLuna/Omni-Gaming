@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.7 (demandé) : un antipub dans les pages Multimédia, ajouté tout seul.
+// Omni 1.3.7 (demandé) : un antipub dans les pages Multimédia, ajouté tout seul.
 // Omni télécharge l'extension officielle (AdGuard ou uBlock Origin, toutes deux libres) depuis la page de versions de ses auteurs
 // (GitHub) ou depuis le magasin de Mozilla, sans témoin ni identifiant, et la garde sur l'ordinateur.
 //   Chrome, Edge, Brave… : Omni la charge à chaque ouverture d'une page, par son tube privé (rien n'est écrit dans ton navigateur).

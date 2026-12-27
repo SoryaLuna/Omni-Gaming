@@ -1,6 +1,6 @@
 'use strict';
-// Parties suivies par Omni Gaming : comment reconnaître le programme d'un jeu lancé depuis l'application, pour compter le temps passé
-// (du démarrage à la fermeture du programme), connaître la dernière partie et savoir qu'un jeu est en cours (la manette d'Omni Gaming
+// Parties suivies par Omni : comment reconnaître le programme d'un jeu lancé depuis l'application, pour compter le temps passé
+// (du démarrage à la fermeture du programme), connaître la dernière partie et savoir qu'un jeu est en cours (la manette d'Omni
 // se met alors en pause, voir console.js). Lecture seule : on regarde seulement si un programme tourne, on n'y touche jamais.
 
 const EXE_RE = /^[A-Za-z0-9_.-]+\.exe$/;

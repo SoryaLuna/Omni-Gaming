@@ -1,5 +1,5 @@
 'use strict';
-// Mise à jour silencieuse d'Omni Gaming lui-même.
+// Mise à jour silencieuse d'Omni lui-même.
 //
 // Principe : l'application reste utilisable le plus longtemps possible. TOUT ce qui est long (vérifier, télécharger, contrôler, décompresser)
 // se fait pendant qu'elle tourne, sans fenêtre ni question. Au prochain démarrage, Demarrer.bat n'a plus qu'à copier des fichiers déjà prêts
@@ -10,7 +10,7 @@
 //  1. vérifier  : le JSON est lu (taille et durée limitées) et contrôlé ; seule une version plus récente que celle installée compte ;
 //  2. préparer  : le zip est téléchargé, son empreinte SHA-256 et sa taille doivent correspondre au JSON, puis chaque fichier est vérifié
 //                 (aucun chemin qui sort du dossier, aucun fichier de données ni de node_modules) et rangé dans « maj-omni/<version>/ » ;
-//                 le contenu doit être une vraie version d'Omni Gaming (même nom de paquet, bonne version, src/main.js présent) ;
+//                 le contenu doit être une vraie version d'Omni (même nom de paquet, bonne version, src/main.js présent) ;
 //  3. repère    : « maj-omni/pret.txt » contient la version prête. Demarrer.bat l'installe au prochain lancement.
 //
 // Rien ici ne touche à tes données (bibliothèque, réglages, connexions : elles sont ailleurs que dans le dossier de l'application),
@@ -85,7 +85,7 @@ function safeRelPath(name) {
 class AppUpdater {
   constructor(deps) {
     this.appDir = deps.appDir;
-    this.installed = deps.installed;                 // version d'Omni Gaming en cours (package.json)
+    this.installed = deps.installed;                 // version d'Omni en cours (package.json)
     this.packageName = deps.packageName || 'omni-gaming';
     this.isPackaged = !!deps.isPackaged;
     this.fetchImpl = deps.fetchImpl;
@@ -151,7 +151,7 @@ class AppUpdater {
       this.lastError = '';
     } catch (e) {
       this.lastError = 'vérification impossible (' + (e && e.message ? e.message : 'erreur') + ')';
-      this.log('Omni Gaming : ' + this.lastError);
+      this.log('Omni : ' + this.lastError);
     }
     return this.status();
   }
@@ -175,7 +175,7 @@ class AppUpdater {
     if (!this.supported()) return { ok: false, message: 'Cette installation ne peut pas se mettre à jour toute seule.' };
     if (this.busy) return { ok: false, message: 'Une mise à jour est déjà en préparation.' };
     this.busy = true;
-    const failMsg = (m) => { this.lastError = m; this.log('Omni Gaming : ' + m); return { ok: false, message: m }; };
+    const failMsg = (m) => { this.lastError = m; this.log('Omni : ' + m); return { ok: false, message: m }; };
     let dest = '';
     try {
       const m = this.last && this.last.manifest;
@@ -194,7 +194,7 @@ class AppUpdater {
       const pkg = files.list.find(f => f.rel === 'package.json');
       let meta;
       try { meta = JSON.parse(pkg.data.toString('utf8')); } catch (e) { return failMsg('le package.json de la mise à jour est illisible.'); }
-      if (!meta || meta.name !== this.packageName) return failMsg('ce fichier n\'est pas une version d\'Omni Gaming : mise à jour refusée.');
+      if (!meta || meta.name !== this.packageName) return failMsg('ce fichier n\'est pas une version d\'Omni : mise à jour refusée.');
       if (meta.version !== m.version) return failMsg('la version du fichier (' + meta.version + ') n\'est pas celle annoncée (' + m.version + ').');
       if (!files.list.some(f => f.rel === 'src/main.js')) return failMsg('la mise à jour est incomplète (src/main.js manque).');
 
@@ -212,8 +212,8 @@ class AppUpdater {
       await fsp.rename(work, dest);
       await fsp.writeFile(this.readyPath(), m.version + '\n', 'utf8');
       this.lastError = '';
-      this.log('Omni Gaming : version ' + m.version + ' préparée (' + files.list.length + ' fichiers), installation au prochain démarrage');
-      return { ok: true, message: 'Omni Gaming ' + m.version + ' est téléchargé et prêt : il s\'installera tout seul au prochain démarrage (quelques secondes).' };
+      this.log('Omni : version ' + m.version + ' préparée (' + files.list.length + ' fichiers), installation au prochain démarrage');
+      return { ok: true, message: 'Omni ' + m.version + ' est téléchargé et prêt : il s\'installera tout seul au prochain démarrage (quelques secondes).' };
     } catch (e) {
       return failMsg('préparation impossible (' + (e && e.message ? e.message : 'erreur') + ')');
     } finally {
@@ -258,7 +258,7 @@ class AppUpdater {
     const st = await this.check();
     if (!st.feed) return { ok: true, message: '', state: st };
     if (st.lastError) return { ok: false, message: st.lastError, state: st };
-    if (!st.available) return { ok: true, message: 'Omni Gaming est à jour (version ' + this.installed + ').', state: st };
+    if (!st.available) return { ok: true, message: 'Omni est à jour (version ' + this.installed + ').', state: st };
     if (st.pending === st.available) return { ok: true, message: 'La version ' + st.available + ' est déjà prête : elle s\'installera au prochain démarrage.', state: st };
     const r = await this.stage();
     return { ok: r.ok, message: r.message, state: await this.status() };

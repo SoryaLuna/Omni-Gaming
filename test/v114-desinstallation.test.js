@@ -32,11 +32,11 @@ test('tout coché : copie sur le Bureau, sans les connexions, et rien n\'est éc
   const w = world();
   assert.deepStrictEqual(M.KEEP.filter(k => M.keepSources(w)[k]), ['library', 'saves', 'wheels']);
   const r = M.keepData(Object.assign({ keep: M.KEEP }, w));
-  assert.deepStrictEqual([r.ok, r.where, path.basename(r.folder)], [true, 'desktop', 'Omni Gaming données']);
+  assert.deepStrictEqual([r.ok, r.where, path.basename(r.folder)], [true, 'desktop', 'Omni données']);
   assert.deepStrictEqual(walk(r.folder).map(f => path.relative(r.folder, f).split(path.sep).join('/')).sort(),
     ['Bibliothèque et réglages/bibliotheque.json', 'Bibliothèque et réglages/reglages.json', 'Roue Des choix/Sauvegarde/r.json', 'Sauvegarde jeux/Jeu/a.sav']);
   const again = M.keepData(Object.assign({ keep: ['wheels'] }, w));
-  assert.strictEqual(path.basename(again.folder), 'Omni Gaming données (2)');
+  assert.strictEqual(path.basename(again.folder), 'Omni données (2)');
   assert.deepStrictEqual(M.keepData(Object.assign({ keep: [] }, w)), { ok: true, folder: '', where: '' });
 });
 

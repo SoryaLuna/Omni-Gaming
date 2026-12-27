@@ -1,8 +1,8 @@
 {
   "name": "omni-gaming",
-  "productName": "Omni Gaming",
-  "version": "1.4.0",
-  "description": "Omni Gaming : tous mes jeux de tous mes launchers au même endroit",
+  "productName": "Omni",
+  "version": "2.0.0",
+  "description": "Omni : tous mes jeux de tous mes launchers au même endroit",
   "main": "src/main.js",
   "desktopName": "omni-gaming.desktop",
   "private": true,
@@ -16,14 +16,19 @@
   "dependencies": {
     "electron-updater": "^6.6.2"
   },
+  "overrides": {
+    "electron-updater": {
+      "semver": "7.8.6"
+    }
+  },
   "devDependencies": {
     "electron": "^45.3.3"
   },
-  "author": "Omni Gaming",
+  "author": "Omni",
   "build": {
     "appId": "fr.omnigaming.app",
-    "productName": "Omni Gaming",
-    "copyright": "Omni Gaming",
+    "productName": "Omni",
+    "copyright": "Omni",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -56,9 +61,10 @@
       "category": "Game",
       "icon": "build/icon.png",
       "executableName": "omni-gaming",
-      "artifactName": "OmniGaming-${version}-x86_64.${ext}"
+      "artifactName": "Omni-${version}-x86_64.${ext}"
     },
     "win": {
+      "executableName": "Omni",
       "target": [
         {
           "target": "nsis",
@@ -67,7 +73,7 @@
           ]
         }
       ],
-      "artifactName": "OmniGaming-${version}-${target}.${ext}",
+      "artifactName": "Omni-${version}-${target}.${ext}",
       "icon": "build/icon.ico"
     },
     "nsis": {
@@ -76,8 +82,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Omni Gaming",
-      "artifactName": "OmniGaming-${version}-installateur.${ext}",
+      "shortcutName": "Omni",
+      "artifactName": "Omni-${version}-installateur.${ext}",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "deleteAppDataOnUninstall": false

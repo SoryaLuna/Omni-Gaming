@@ -97,7 +97,7 @@ h1,h2,h3{margin:0}
 .badge-dup{position:absolute;top:8px;right:8px;background:#14161B;color:#F5B84B;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:600}
 .play{position:absolute;right:8px;bottom:60px;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;opacity:0;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .card:hover .play,.card:focus-within .play{opacity:1}
-.card-title{font-size:14px;font-weight:600;line-height:1.3}
+.card-title{font-size:14px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 .card-genres{font-size:12px;color:var(--muted)}
 .badges{display:flex;flex-wrap:wrap;gap:6px}
 .badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-size:11px;font-weight:500}
@@ -417,7 +417,6 @@ details.more .more-body{color:var(--text2);font-size:inherit;line-height:1.5}
 
 /* ---------- Collections (mode bureau) ---------- */
 .coll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
-.coll-family{font-size:20px;margin:26px 0 12px}
 #coll-bar{margin:18px 0 6px}
 .coll-card{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-align:left;min-width:0}
 .coll-card:hover,.coll-card:focus-visible{border-color:var(--accent);outline:2px solid var(--accent)}
@@ -530,10 +529,6 @@ img,a,svg{-webkit-user-drag:none;user-drag:none}
 .coll-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin:0 0 6px}
 .coll-find{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .coll-find .input{width:240px;max-width:100%}
-.coll-fam-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
-.coll-fam-head .coll-family{margin:0}
-.coll-fam-n{margin-left:10px;font-size:13px;font-weight:600;color:var(--muted)}
-.coll-more{font-size:14px}
 .coll-card{transition:transform .12s ease,border-color .12s ease}
 .coll-card:hover{transform:translateY(-2px)}
 .coll-name{font-size:17px}
@@ -555,7 +550,7 @@ img,a,svg{-webkit-user-drag:none;user-drag:none}
 .rep-warn{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.45}
 .rep-warn li{overflow-wrap:anywhere}
 
-/* 0.37 : mise à jour d'Omni Gaming (barre de progression, fenêtre d'annonce) */
+/* 0.37 : mise à jour d'Omni (barre de progression, fenêtre d'annonce) */
 .upd-wrap{display:flex;flex-direction:column;gap:6px;margin-top:8px;min-width:240px}
 .upd-bar{position:relative;height:10px;border-radius:5px;background:var(--sel);overflow:hidden}
 .upd-fill{height:100%;width:0;background:var(--accent);border-radius:5px;transition:width .25s ease}
@@ -620,7 +615,7 @@ html.a11y-targets .switch{min-height:46px}
 /* 0.39 : décompte avant le redémarrage automatique (fenêtre de mise à jour) */
 .upd-count{font-size:30px;font-weight:800;text-align:center;padding:14px 0;color:var(--accent-text);font-variant-numeric:tabular-nums}
 
-/* 1.0.1 (test) : panneau « Téléchargements » (installations faites par Omni Gaming + téléchargements Steam, en lecture seule). */
+/* 1.0.1 (test) : panneau « Téléchargements » (installations faites par Omni + téléchargements Steam, en lecture seule). */
 .dl-tray{position:fixed;right:16px;bottom:16px;width:340px;max-width:calc(100vw - 32px);max-height:60vh;overflow:auto;z-index:850;display:flex;flex-direction:column;gap:10px;padding:12px 14px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
 .dl-head{display:flex;align-items:center;justify-content:space-between}
 .dl-title{font-weight:700;font-size:13px;letter-spacing:.02em;color:var(--text2)}
@@ -825,15 +820,30 @@ html:not(.console) #btn-foryou:hover { background: var(--sel); }
 .omc-stat i, .omc-rar i { font-style: normal; }
 .omc-tools { flex-wrap: wrap; gap: 10px; }
 .omc-binder { --spread: 1; --pw: clamp(96px, min(calc((100vh - 300px) * .23), calc((100cqw - 130px) / (3 * var(--spread)))), 190px); container-type: inline-size; padding: 14px; border-radius: 18px; border: 1px solid #343a63; background: linear-gradient(160deg, #222745, #121426); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
-.omc-sheets { display: flex; justify-content: center; align-items: stretch; gap: 6px; }
+.omc-sheets { position: relative; display: flex; justify-content: center; align-items: stretch; gap: 6px; perspective: 2200px; }
 .omc-sheet { display: grid; grid-template-columns: repeat(3, var(--pw)); align-content: start; gap: 10px; padding: 12px; border-radius: 12px; background: #1a1d36; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
-.omc-spine { display: flex; flex-direction: column; justify-content: space-around; align-items: center; width: 26px; }
+.omc-spine { position: relative; z-index: 6; display: flex; flex-direction: column; justify-content: space-around; align-items: center; width: 26px; }
 .omc-spine i { display: block; width: 24px; height: 9px; border-radius: 999px; background: linear-gradient(#f3f5ff, #6b7194); box-shadow: 0 2px 3px rgba(0, 0, 0, .5); }
 .omc-sheets.turn-next { animation: omc-turn-next .28s ease-out; }
 .omc-sheets.turn-prev { animation: omc-turn-prev .28s ease-out; }
 @keyframes omc-turn-next { from { opacity: .25; transform: perspective(1400px) rotateY(14deg); } to { opacity: 1; transform: none; } }
 @keyframes omc-turn-prev { from { opacity: .25; transform: perspective(1400px) rotateY(-14deg); } to { opacity: 1; transform: none; } }
-.omc-pocket { position: relative; display: block; box-sizing: border-box; width: 100%; aspect-ratio: 69 / 100; min-width: 0; margin: 0; padding: 4px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .07); color: #fff; font: inherit; }
+/* 1.4.16 : la feuille qui tourne autour des anneaux (recto : la page quittée ; verso : la page découverte) */
+.omc-flip { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.omc-flip .omc-sheet { box-sizing: border-box; }
+.omc-leaf { transform-style: preserve-3d; animation: .7s cubic-bezier(.45, .05, .35, 1) forwards; }
+.omc-leaf > div { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.omc-leaf > .back { transform: rotateY(180deg); }
+.omc-leaf .omc-sheet { width: 100%; height: 100%; box-shadow: 0 0 40px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.omc-leaf.next { animation-name: omc-leaf-next; }
+.omc-leaf.prev { animation-name: omc-leaf-prev; }
+.omc-leaf.solo.next { animation-name: omc-leaf-away; }
+.omc-leaf.solo.prev { animation-name: omc-leaf-back; }
+@keyframes omc-leaf-next { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
+@keyframes omc-leaf-prev { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+@keyframes omc-leaf-away { from { transform: rotateY(0); opacity: 1; } 70% { opacity: 1; } to { transform: rotateY(-100deg); opacity: 0; } }
+@keyframes omc-leaf-back { from { transform: rotateY(-100deg); opacity: 0; } 30% { opacity: 1; } to { transform: rotateY(0); opacity: 1; } }
+.omc-pocket { position: relative; display: block; box-sizing: border-box; width: 100%; aspect-ratio: 5 / 7; min-width: 0; margin: 0; padding: 3px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .07); color: #fff; font: inherit; }
 button.omc-pocket { cursor: pointer; transition: transform .14s ease; }
 button.omc-pocket:hover, button.omc-pocket:focus-visible { transform: scale(1.06); z-index: 3; }
 button.omc-pocket:focus-visible, .omc-pocket.empty:focus, .omc-version:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -844,56 +854,28 @@ button.omc-pocket:focus-visible, .omc-pocket.empty:focus, .omc-version:focus-vis
 .omc-turn[aria-disabled="true"] { opacity: .4; cursor: default; }
 .omc-where { min-width: 130px; text-align: center; font-weight: 700; }
 
-/* la carte : le même dessin en pochette et en grand (les tailles suivent sa largeur) */
-.omc-tc { --rar: #aab2de; position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; aspect-ratio: 69 / 100; container-type: inline-size; overflow: hidden; gap: 3px; padding: 3px; border: 3px solid var(--rar); border-radius: 8px; background: #12152b; color: #fff; text-align: center; }
-.omc-art { position: relative; display: block; flex: 1 1 0; min-height: 0; border-radius: 5px; overflow: hidden; }
+/* la carte : son dessin est dans shared/tcg.css */
 .omc-pic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--border); }
 .omc-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .omc-pic .initial { font-size: 34cqw; font-weight: 700; color: rgba(255, 255, 255, .88); }
-.omc-name, .omc-line, .omc-rar { position: relative; z-index: 2; display: block; flex: 0 0 auto; }
-.omc-name span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 8.6cqw; font-weight: 800; line-height: 1.15; min-height: 2.3em; }
-.omc-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 6.8cqw; color: #aab2de; min-height: 1.2em; }
-.omc-rar { font-size: 8cqw; font-weight: 800; color: var(--rar); white-space: nowrap; }
-.omc-count { position: absolute; top: 5px; right: 5px; z-index: 4; padding: 0 7px; border-radius: 999px; background: rgba(8, 10, 22, .92); color: #fff; font-size: max(11px, 7cqw); font-weight: 800; }
-.omc-holo { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: color-dodge; opacity: .26; background: linear-gradient(115deg, transparent 20%, #ff4d8d 32%, #ffd93d 42%, #4dff9a 52%, #4dc3ff 62%, #b14dff 72%, transparent 84%); background-size: 260% 260%; background-position: 40% 40%; }
-.omc-pocket:hover .omc-holo, .omc-pocket:focus-visible .omc-holo, .omc-big .omc-holo { animation: omc-holo 2.6s linear infinite; }
-@keyframes omc-holo { from { background-position: 100% 100%; } to { background-position: 0 0; } }
-/* les images sur toute la carte */
-.omc-tc.full { justify-content: space-between; box-shadow: 0 0 10px var(--rar); }
-.omc-tc.full .omc-art { position: absolute; inset: 0; border-radius: 0; }
-.omc-tc.full .omc-name { order: -1; border: 1px solid var(--rar); border-radius: 6px; background: rgba(8, 10, 22, .9); }
-.omc-tc.full .omc-name span { min-height: 0; padding: 0 2cqw; }
-.omc-tc.full .omc-line { margin-top: auto; background: rgba(8, 10, 22, .86); border-radius: 6px 6px 0 0; }
-.omc-tc.full .omc-rar { margin-top: -3px; background: rgba(8, 10, 22, .86); border-radius: 0 0 6px 6px; }
-.omc-tc.rar-chroma, .omc-tc.rar-omni { animation: omc-chroma 3.6s linear infinite; }
-.omc-tc.rar-chroma .omc-pic img, .omc-tc.rar-omni .omc-pic img { filter: hue-rotate(28deg) saturate(1.45) contrast(1.06); }
-@keyframes omc-chroma { 0% { border-color: #ff4d8d; } 20% { border-color: #ffb400; } 40% { border-color: #2fbf7a; } 60% { border-color: #3a94ee; } 80% { border-color: #a66cf0; } 100% { border-color: #ff4d8d; } }
-/* « Omni » : un satellite tourne autour du logo */
-.omc-orbit { position: absolute; right: 5%; top: 24%; z-index: 3; width: 34%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(8, 10, 22, .82) 0%, rgba(8, 10, 22, .55) 55%, transparent 72%); }
-.omc-orbit::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--rar); border-radius: 50%; opacity: .8; }
-.omc-orbit svg { position: absolute; left: 22%; top: 22%; width: 56%; height: 56%; color: #fff; }
-.omc-orbit i { position: absolute; inset: 0; animation: omc-orbit 2.8s linear infinite; }
-.omc-orbit i::before { content: ''; position: absolute; left: 50%; top: -2.5cqw; width: 5cqw; height: 5cqw; margin-left: -2.5cqw; border-radius: 50%; background: #fff; box-shadow: 0 0 2cqw 1cqw var(--rar); }
-@keyframes omc-orbit { to { transform: rotate(360deg); } }
 
 /* la carte en grand */
 .omc-view { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 22px; }
-.omc-big { width: min(260px, 100%, calc((100vh - 230px) * .69)); }
-.omc-big .omc-tc { gap: 6px; padding: 7px; border-width: 7px; border-radius: 16px; }
-.omc-big .omc-tc.full .omc-rar { margin-top: -6px; }
+.omc-big { width: min(300px, 100%, calc((100vh - 230px) * .714)); perspective: 1100px; }
+.omc-big > .tcg { transition: transform .25s ease; }
+.omc-big:hover > .tcg { transform: rotateY(-10deg) rotateX(7deg) translateY(-4px); }
 .omc-side { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .omc-which b { font-size: 18px; }
 .omc-versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 86px)); gap: 10px; }
 .omc-version { display: block; margin: 0; padding: 3px; border: 2px solid transparent; border-radius: 10px; background: none; font: inherit; cursor: pointer; }
 .omc-version[aria-pressed="true"] { border-color: var(--accent); }
-.omc-version .omc-tc { border-width: 2px; }
 .rar-peucommune { --rar: #2fbf7a; }
 .rar-rare { --rar: #3a94ee; }
 .rar-holo { --rar: #a66cf0; }
 .rar-fullart { --rar: #d9a514; }
 .rar-chroma { --rar: #e8469f; }
 .rar-omni { --rar: #10b7c9; }
-@media (prefers-reduced-motion: reduce) { .omc-tc, .omc-holo, .omc-orbit i, .omc-sheets, button.omc-pocket { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .omc-sheets, button.omc-pocket, .omc-big > .tcg { animation: none !important; transition: none !important; } .omc-big:hover > .tcg { transform: none; } }
 .omc-booster { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.6rem 0 0.2rem; }
 .omc-booster .status-line { margin: 0; }
 #omc-booster[aria-disabled="true"] { opacity: 0.5; cursor: default; }

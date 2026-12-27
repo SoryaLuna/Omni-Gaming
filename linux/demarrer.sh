@@ -70,7 +70,7 @@ START=$(date +%s)
 CODE=$?
 # Arrêt immédiat avec le bac à sable : un seul nouvel essai sans, annoncé clairement.
 if [ "$CODE" -ne 0 ] && [ -z "$FORCED" ] && [ -z "$SANDBOX" ] && [ $(( $(date +%s) - START )) -lt 15 ]; then
-  echo "Omni Gaming s'est arrêté tout de suite (code $CODE) : nouvel essai sans le bac à sable de Chromium."
+  echo "Omni s'est arrêté tout de suite (code $CODE) : nouvel essai sans le bac à sable de Chromium."
   note "arrêt immédiat avec le bac à sable (code $CODE) : nouvel essai SANS le bac à sable de Chromium."
   OMNI_SANDBOX_NOTE="sans bac à sable : nouvel essai après un arrêt immédiat (code $CODE)"
   export OMNI_SANDBOX_NOTE

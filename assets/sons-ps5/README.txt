@@ -1,4 +1,4 @@
-Omni Gaming - Sons de navigation du mode console (profil "Douce et profonde", style PS5)
+Omni - Sons de navigation du mode console (profil "Douce et profonde", style PS5)
 
 Formats : WAV 48 kHz 16 bits stéréo (dossier wav/) et OGG Vorbis (dossier ogg/).
 Tous les sons sont synthétisés (aucun échantillon extérieur) avec les mêmes paramètres que le module OmniNavSounds.

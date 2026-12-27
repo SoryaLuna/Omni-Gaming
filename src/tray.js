@@ -1,12 +1,12 @@
 'use strict';
-// Zone de notification (0.34) : la croix de la fenêtre réduit Omni Gaming près de l'horloge au lieu de le fermer, pour que Discord et les
+// Zone de notification (0.34) : la croix de la fenêtre réduit Omni près de l'horloge au lieu de le fermer, pour que Discord et les
 // synchronisations continuent en arrière-plan. Réglage « closeToTray » (oui par défaut, décochable dans les Options).
 //
 // - Windows ; et Linux seulement quand le bureau sait afficher l'icône (1.2.1, d.trayHost : KDE, ou GNOME avec AppIndicator). Sinon la croix ferme
 //   vraiment : la fenêtre ne doit jamais disparaître sans moyen de la rouvrir ;
 // - mode bureau seulement : le mode console se ferme vraiment, comme avant ;
 // - si l'icône ne peut pas être créée, la croix ferme vraiment (jamais de fenêtre cachée sans moyen de la rouvrir) ;
-// - quitter pour de bon : clic droit sur l'icône > « Quitter Omni Gaming », « Quitter » du mode console, fin d'une mise à jour, arrêt de Windows.
+// - quitter pour de bon : clic droit sur l'icône > « Quitter Omni », « Quitter » du mode console, fin d'une mise à jour, arrêt de Windows.
 // Ce module ne touche pas à Electron directement : tout lui est passé (d), pour pouvoir le tester avec de fausses pièces.
 function createTrayMode(d) {
   let tray = null;
@@ -46,9 +46,9 @@ function createTrayMode(d) {
   const tr = (x) => (typeof d.tr === 'function' ? d.tr(x) : x);
   function menu() {
     return d.Menu.buildFromTemplate([
-      { label: tr('Ouvrir Omni Gaming'), click: () => showMainWindow() },
+      { label: tr('Ouvrir Omni'), click: () => showMainWindow() },
       { type: 'separator' },
-      { label: tr('Quitter Omni Gaming'), click: () => d.app.quit() }
+      { label: tr('Quitter Omni'), click: () => d.app.quit() }
     ]);
   }
   // La langue vient de changer : le menu de l'icône est refait.
@@ -58,7 +58,7 @@ function createTrayMode(d) {
     if (alive()) return tray;
     try {
       tray = new d.Tray(image());
-      tray.setToolTip('Omni Gaming');
+      tray.setToolTip('Omni');
       tray.setContextMenu(menu());
       tray.on('click', () => showMainWindow());
       tray.on('double-click', () => showMainWindow());
@@ -79,7 +79,7 @@ function createTrayMode(d) {
     try {
       if (settings().trayHintShown === true) return;
       if (typeof d.saveSettings === 'function') Promise.resolve(d.saveSettings({ trayHintShown: true })).catch(() => {});
-      const title = tr('Omni Gaming reste actif');
+      const title = tr('Omni reste actif');
       const content = tr('Il continue en arrière-plan (Discord, synchronisations). Clique sur son icône près de l\'horloge pour le rouvrir ; clic droit > Quitter pour le fermer pour de bon.');
       if (alive() && typeof tray.displayBalloon === 'function') tray.displayBalloon({ iconType: 'info', title, content });
       else if (d.Notification && d.Notification.isSupported()) new d.Notification({ title, body: content, silent: true }).show();

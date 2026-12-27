@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fabrique le fichier AppImage d'Omni Gaming (dossier « dist »).
+# Fabrique le fichier AppImage d'Omni (dossier « dist »).
 # Pensé pour NixOS, fonctionne aussi sur une autre distribution qui a déjà Node.js.
 # Usage : bash linux/construire-appimage.sh
 # Il faut Internet (environ 300 Mo la première fois) et 5 à 10 minutes.
@@ -56,7 +56,7 @@ command -v npm >/dev/null 2>&1 || { echo "npm est introuvable. Installe Node.js 
 
 VERSION="$(node -p "require('./package.json').version" 2>/dev/null)"
 echo
-echo "Fabrication d'Omni Gaming $VERSION (AppImage)."
+echo "Fabrication d'Omni $VERSION (AppImage)."
 echo
 
 echo "[1/3] Installation des composants de base (Electron, environ 100 Mo)..."

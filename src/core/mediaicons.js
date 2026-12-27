@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.5 (demandé) : le logo de chaque plateforme. C'est l'icône que le site publie lui-même pour « installer la page comme
+// Omni 1.3.5 (demandé) : le logo de chaque plateforme. C'est l'icône que le site publie lui-même pour « installer la page comme
 // application » (ou son icône de raccourci) : Omni va la chercher sur le site, la garde sur l'ordinateur et n'en embarque aucune.
 // Sans Electron : testé par Node. Rien n'est envoyé au site (ni témoin ni identifiant) et aucune adresse n'est écrite dans le journal.
 // En cas d'échec, la vignette garde simplement le nom de la plateforme.

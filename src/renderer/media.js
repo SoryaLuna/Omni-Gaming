@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.5 (demandé) : « Multimédia ». La page du bureau (entre Bibliothèque et Collections), la rangée de l'accueil du mode
+// Omni 1.3.5 (demandé) : « Multimédia ». La page du bureau (entre Bibliothèque et Collections), la rangée de l'accueil du mode
 // console (sous la liste des jeux), le mini lecteur, le minuteur et les réglages des navigateurs (Options).
 // Chargé après app.js ; utilise ses outils par window.LudoApp. Les noms et titres venus d'ailleurs sont marqués data-notr (jamais traduits).
 (function () {
@@ -24,7 +24,7 @@
     const key = st.sites.filter(s => showOff || !s.hidden).map(s => s.id + ' ' + s.url).sort().join('\n');
     if (key === iconsKey) return;
     iconsKey = key;
-    A().call('mediaIcons', showOff).then(r => { if (r && r.ok && r.icons) { icons = r.icons; if (Object.keys(icons).length) { redraw(); if (barNow) paintNowBar(barNow); } } }).catch(() => { iconsKey = ''; });
+    A().call('mediaIcons', showOff).then(r => { if (r && r.ok && r.icons) { icons = r.icons; if (Object.keys(icons).length) { redraw(); if (barNow) paintNowBar(barNow); document.dispatchEvent(new Event('omni-media-icons')); } } }).catch(() => { iconsKey = ''; });
   }
   function logo(site, cls) {
     const i = icons[site.id];
@@ -42,10 +42,10 @@
   const padSite = site => { const b = browserOf(site); return !!(b && b.pilot && site.pilot); };
   // Celui qui l'ouvrira vraiment : un site ajouté, sans la manette, passe par Firefox s'il est là (même règle que core/mediaservice.js).
   const opensWith = site => (st && site.custom && !site.pilot && st.browsers.find(b => b.id === 'firefox')) || browserOf(site);
-  // Sans pilotage, la manette déplace quand même la souris sous Windows.
-  const padWords = site => (padSite(site) ? 'manette' : st && st.platform === 'win32' ? 'souris à la manette' : 'souris et clavier');
+  // Sans pilotage, la manette déplace quand même la souris (1.4.10 : sous Linux aussi, quand le système le permet : « padMouse »).
+  const padWords = site => (padSite(site) ? 'manette' : st && st.padMouse ? 'souris à la manette' : 'souris et clavier');
   // La même chose dans les Options, où le navigateur choisi est affiché à côté.
-  const padOption = site => (padSite(site) ? 'Manette active' : (opensWith(site) || {}).id !== (browserOf(site) || {}).id ? 'S\'ouvre avec Firefox, parce que « Utiliser la manette » y est désactivé.' : st.platform === 'win32' ? 'Souris à la manette' : 'Souris et clavier');
+  const padOption = site => (padSite(site) ? 'Manette active' : (opensWith(site) || {}).id !== (browserOf(site) || {}).id ? 'S\'ouvre avec Firefox, parce que « Utiliser la manette » y est désactivé.' : st.padMouse ? 'Souris à la manette' : 'Souris et clavier');
   const visible = () => st.sites.filter(s => !s.hidden);
   const masked = () => (st ? st.sites.filter(s => s.hidden) : []);
 
@@ -90,27 +90,33 @@
 
   // Le message après l'ouverture : un seul, le plus utile (1.4.0, audit : le second effaçait le premier).
   function openedText(r, name) {
-    const win = !!st && st.platform === 'win32';
-    if (r.login) return 'Connecte-toi à ' + name + ' avec le clavier et la souris, puis ferme la fenêtre. Omni ne voit pas ce que tu tapes.';
+    const mouse = !!st && st.padMouse;
+    if (r.login) return 'Connecte-toi à ' + name + ' avec le clavier et la souris (ou à la manette : Y ouvre le clavier à l\'écran, en mode console), puis ferme la fenêtre. Omni n\'enregistre rien de ce que tu tapes.';
     if (r.byDesk) return 'Ton bureau a choisi l\'écran lui-même. Pour changer la page d\'écran : touche Windows + Maj + flèche gauche ou droite.';
     if (r.adWaiting) return 'Antipub en cours de téléchargement : il sera actif à la prochaine ouverture de la page.';
     if (r.steam) return 'Steam est ouvert : si un bouton agit deux fois dans la page, ferme Steam le temps de regarder.';
     if (r.cuts && r.popups === 'nofox') return name + ' s\'ouvre en fenêtre ordinaire, pour que ses vidéos ne soient pas coupées. Installe Firefox pour y garder l\'antipub.';
-    if (r.cuts) return win
+    if (r.cuts) return mouse
       ? name + ' s\'ouvre en fenêtre ordinaire, pour que ses vidéos ne soient pas coupées. Manette : stick gauche pour le curseur, A pour cliquer, X pour la pause, Y pour le plein écran.'
       : name + ' s\'ouvre en fenêtre ordinaire, pour que ses vidéos ne soient pas coupées : utilise la souris et le clavier.';
     if (r.check) {
       if (r.popups === 'nofox') return name + ' demande la vérification Cloudflare : Omni l\'ouvre en fenêtre ordinaire. Installe Firefox pour bloquer ses publicités surgissantes.';
-      if (r.popups === 'blocked') return win
+      if (r.popups === 'blocked') return mouse
         ? name + ' demande la vérification Cloudflare : Omni l\'ouvre avec Firefox, qui bloque les publicités surgissantes (manette : stick gauche pour le curseur, A pour cliquer).'
         : name + ' demande la vérification Cloudflare : Omni l\'ouvre avec Firefox, qui bloque les publicités surgissantes (à la souris).';
-      return win
+      return mouse
         ? name + ' demande la vérification Cloudflare : Omni l\'ouvre en fenêtre ordinaire (manette : stick gauche pour le curseur, A pour cliquer).'
         : name + ' demande la vérification Cloudflare : Omni l\'ouvre en fenêtre ordinaire (à la souris).';
     }
-    if (r.popups === 'blocked') return name + ' s\'ouvre avec Firefox, sans la manette : ses publicités surgissantes sont bloquées.';
-    if (r.popups === 'nofox') return name + ' s\'ouvre sans la manette. Installe Firefox pour bloquer ses publicités surgissantes.';
-    if (r.noPad) return name + ' s\'ouvre dans ' + r.browser + ' sans la manette : utilise la souris et le clavier.';
+    if (r.popups === 'blocked') return mouse
+      ? name + ' s\'ouvre avec Firefox, où la manette sert de souris : ses publicités surgissantes sont bloquées.'
+      : name + ' s\'ouvre avec Firefox, sans la manette : ses publicités surgissantes sont bloquées.';
+    if (r.popups === 'nofox') return mouse
+      ? name + ' s\'ouvre avec la manette en souris. Installe Firefox pour bloquer ses publicités surgissantes.'
+      : name + ' s\'ouvre sans la manette. Installe Firefox pour bloquer ses publicités surgissantes.';
+    if (r.noPad) return mouse
+      ? name + ' : la manette sert de souris. Stick gauche pour le curseur, A pour cliquer, Select maintenu pour revenir à Omni, Select + Start pour fermer.'
+      : name + ' s\'ouvre dans ' + r.browser + ' sans la manette : utilise la souris et le clavier.';
     if (r.pad === false) return 'La manette ne sera peut-être pas vue : ouvre la page « Multimédia » et appuie sur « Autoriser la manette ».';
     return '';
   }
@@ -174,6 +180,9 @@
 
   // Ce que fait « Utiliser la manette » pour ce site, et pourquoi il est parfois éteint.
   function padWhy(site) {
+    if (site.refused) return site.pilot
+      ? 'Essai : sous Linux, Prime Video peut répondre « indisponible » quand Omni commande la page. Éteins si c\'est le cas.'
+      : 'Sous Linux, Prime Video répond « indisponible » quand Omni commande la page : Omni l\'ouvre donc en fenêtre ordinaire. Tu peux rallumer pour essayer.';
     if (site.strict) return site.pilot
       ? 'Essai : YouTube peut couper la vidéo au bout d\'une minute environ, parce qu\'Omni commande la page. Éteins pour ne plus avoir de coupure.'
       : 'YouTube coupe ses vidéos au bout d\'une minute environ quand un programme commande la page : Omni l\'ouvre donc en fenêtre ordinaire, avec Firefox s\'il est installé (l\'antipub y reste). Tu peux rallumer pour essayer.';
@@ -210,7 +219,7 @@
               const again = document.getElementById('media-off-toggle');
               if (again) again.focus();
             } }, site.hidden ? 'Réafficher' : 'Masquer')),
-        h('p', { class: 'status-line' }, '« Se connecter » ouvre une fenêtre ordinaire, sans lien avec Omni : tape ton compte et ton mot de passe avec le clavier, puis ferme la fenêtre.')),
+        h('p', { class: 'status-line' }, '« Se connecter » ouvre une fenêtre ordinaire, sans lien avec Omni : tape ton compte et ton mot de passe au clavier (ou au clavier à l\'écran, bouton Y en mode console), puis ferme la fenêtre.')),
       buttons: [{ label: 'Fermer', primary: true }]
     });
     modal = win.close;
@@ -252,7 +261,7 @@
         h('p', { class: 'status-line' }, qualityNote()),
         h('p', { class: 'status-line' }, 'Un antipub (AdGuard) est ajouté tout seul aux pages. Tu peux le changer en bas de la page « Multimédia ».'),
         st.browsers.some(b => b.id === 'firefox') ? h('p', { class: 'status-line' }, 'Avec Firefox, Omni autorise, dans le profil à part qu\'il crée, la lecture des vidéos protégées (module officiel de Firefox).') : null,
-        h('p', { class: 'status-line' }, 'La première fois, chaque site te demande de te connecter : fais-le au clavier. Omni ne voit jamais tes mots de passe et n\'enregistre aucun identifiant.')),
+        h('p', { class: 'status-line' }, 'La première fois, chaque site te demande de te connecter : fais-le au clavier (ou au clavier à l\'écran, bouton Y en mode console). Omni n\'enregistre jamais tes mots de passe ni aucun identifiant.')),
       buttons: [{ label: 'Plus tard' }, { label: 'Enregistrer', primary: true, id: 'media-setup-ok', onClick: async () => {
         take(await A().call('mediaSave', { setup: true, browser: chosen, hidden: boxes.filter(x => !x.box.checked).map(x => x.s.id) }));
         redraw();
@@ -346,21 +355,21 @@
     root.classList.add('media-playing');
   }
 
-  function timerControl(prefix) {
+  function timerControl(prefix, after) {
     const { h } = A();
     const cur = st ? st.timer.minutes : 0;
     const left = st && st.timer.left ? Math.ceil(st.timer.left / 60000) : 0;
     return h('div', { class: 'media-timer' },
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Minuteur de sommeil' }, [0, 15, 30, 60, 90, 120].map(m => h('button', {
         type: 'button', class: 'seg-btn', id: (prefix || 'mt-') + m, 'aria-pressed': m === cur ? 'true' : 'false',
-        onclick: async () => { take(await A().call('mediaTimer', m)); redraw(); if (m) A().toast('Minuteur : la lecture s\'arrêtera dans ' + m + ' min.'); }
+        onclick: async () => { take(await A().call('mediaTimer', m)); redraw(); if (after) after(); if (m) A().toast('Minuteur : la lecture s\'arrêtera dans ' + m + ' min.'); }
       }, m ? m + ' min' : 'Aucun'))),
       h('span', { class: 'status-line' }, left ? 'Arrêt dans ' + left + ' min.' : 'Met la lecture en pause et ferme la page Multimédia.'));
   }
 
   // ---------- antipub (1.3.7, demandé) ----------
   let recheck = null;
-  function blockerControl(prefix) {
+  function blockerControl(prefix, after) {
     const { h } = A();
     const ab = (st && st.adblock) || { choice: 'adguard', status: 'off' };
     if (ab.status === 'loading' && !recheck) recheck = setTimeout(async () => { recheck = null; await load(); redraw(); }, 4000);
@@ -376,7 +385,7 @@
     return h('div', { class: 'media-timer' },
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Antipub' }, [['adguard', 'AdGuard'], ['ublock', 'uBlock Origin'], ['none', 'Aucun']].map(([v, label]) => h('button', {
         type: 'button', class: 'seg-btn', id: (prefix || 'mad-') + v, 'aria-pressed': v === ab.choice ? 'true' : 'false', 'data-notr': v === 'none' ? null : '',
-        onclick: async () => { take(await A().call('mediaSave', { adblock: v })); redraw(); }
+        onclick: async () => { take(await A().call('mediaSave', { adblock: v })); redraw(); if (after) after(); }
       }, label))),
       h('span', { class: 'status-line' }, said),
       note ? h('span', { class: 'status-line media-adnote' }, note) : null);
@@ -416,13 +425,14 @@
   }
   if (window.OmniTouchpad && window.OmniTouchpad.watchTouch) window.OmniTouchpad.watchTouch(relayTouch);
 
-  // ---------- la manette dans une fenêtre ordinaire (1.3.9, Windows) ----------
-  // Tant qu'une fenêtre ordinaire d'Omni est ouverte et qu'Omni n'est pas devant : la manette déplace la souris (core/winmouse.js).
+  // ---------- la manette dans une fenêtre ordinaire (1.3.9 ; 1.4.10 : Linux aussi) ----------
+  // Tant qu'une fenêtre ordinaire d'Omni est ouverte et qu'Omni n'est pas devant : la manette déplace la souris (core/winmouse.js, core/linuxmouse.js).
   const padMouse = window.OmniPadMouse ? window.OmniPadMouse.create() : null;
   let mouseTimer = null;
   function mouseTick() {
     const busy = document.documentElement.classList.contains('game-running');
     const cmd = padMouse.step(window.OmniPadMouse.read(navigator, window.OmniPadFilter), performance.now(), !busy && !document.hasFocus());
+    if (cmd && cmd.kb && !A().S.console) { delete cmd.kb; cmd.k = 'f'; }   // au bureau : Y reste le plein écran de la vidéo
     if (cmd) A().call('mediaMouse', cmd);
   }
   function plainWindow(on) {
@@ -534,8 +544,8 @@
   function padHelp() {
     const { h } = A();
     const rows = [['Croix / stick gauche', 'Choisir un bouton de la page ; au bout d\'une rangée, elle avance'], ['A', 'Valider'], ['B', 'Retour (ou quitter le plein écran)'], ['X', 'Lecture / pause'],
-      ['Y', 'Clavier à l\'écran (recherche)'], ['LB / RB', 'Reculer / avancer'], ['LT / RT', 'Volume de la vidéo (ou faire défiler)'], ['Stick droit', 'Faire défiler'], ['Pavé tactile (PS5, Windows)', 'Déplacer le curseur ; appuyer pour cliquer'],
-      ['Start', 'Plein écran de la vidéo'], ['Select', 'Mode souris (et retour au mode boutons)'], ['Select (maintenu)', 'Revenir à Omni sans fermer la page'], ['Select + Start (maintenus)', 'Fermer la page et revenir à Omni'], ['Échap (maintenu, au clavier)', 'Fermer la page et revenir à Omni'], ['Fenêtre ordinaire (Windows)', 'Stick gauche : souris ; A : clic ; B : retour ; X : lecture / pause ; Y : plein écran ; croix : flèches']];
+      ['Y', 'Clavier à l\'écran'], ['LB / RB', 'Reculer / avancer'], ['LT / RT', 'Volume de la vidéo (ou faire défiler)'], ['Stick droit', 'Faire défiler'], ['Pavé tactile (PS5, Windows)', 'Déplacer le curseur ; appuyer pour cliquer'],
+      ['Start', 'Plein écran de la vidéo'], ['Select', 'Mode souris (et retour au mode boutons)'], ['Select (maintenu)', 'Revenir à Omni sans fermer la page'], ['Select + Start (maintenus)', 'Fermer la page et revenir à Omni'], ['Échap (maintenu, au clavier)', 'Fermer la page et revenir à Omni'], ['Fenêtre ordinaire', 'Stick gauche : souris ; A : clic ; B : retour ; X : lecture / pause ; Start : plein écran ; croix : flèches ; Y : clavier à l\'écran (mode console)']];
     return h('details', { class: 'more media-help', id: 'media-help' }, h('summary', null, 'Les boutons de la manette dans la page'),
       h('div', { class: 'more-body' }, h('dl', { class: 'media-keys' }, rows.map(([k, v]) => [h('dt', null, k), h('dd', null, v)]))));
   }
@@ -547,6 +557,74 @@
     return h('p', { class: 'status-line', id: 'media-test-result' }, seen.length
       ? 'Dernier essai : Omni a reçu ' + seen.length + ' bouton' + (seen.length > 1 ? 's' : '') + ' (' + seen.join(', ') + ').'
       : 'Dernier essai : Omni n\'a reçu aucun bouton. Vérifie la manette, et ferme Steam s\'il est ouvert.');
+  }
+
+  // 1.4.5 : la grande carte « Lecture » (mangas, webtoons), en tête de la page au bureau.
+  let readings = null;
+  const CLOTH = ['#2c4a7c', '#7a3d1d', '#0f5a57'];
+  function readingCard() {
+    const { h, showView, call, icon } = A();
+    const d = readings;
+    const books = (d && d.books) || [];
+    const counts = (d && d.counts) || {};
+    const lines = [counts.reading ? counts.reading + ' en cours' : '', counts.todo ? counts.todo + ' à lire' : '', counts.done ? counts.done + (counts.done > 1 ? ' terminées' : ' terminée') : ''].filter(Boolean);
+    const last = d && d.last;
+    const go = () => { showView('lecture'); if (last) call('lectureOpen', last.id); };
+    return h('article', { class: 'media-reading', id: 'media-reading' },
+      h('div', { class: 'mrd-top' },
+        h('h2', { class: 'display' }, 'Lecture'),
+        h('p', { class: 'mrd-sub' }, 'Tes scans, reprise à la page exacte.'),
+        h('div', { class: 'mrd-books' },
+          books.map((b, i) => h('span', { class: 'mrd-book', style: 'background:' + CLOTH[i % CLOTH.length], title: b.title },
+            b.cover ? h('img', { src: b.cover, alt: '' }) : h('span', { 'data-notr': '' }, b.title))),
+          lines.length ? h('ul', { class: 'mrd-counts' }, lines.map(t => h('li', null, t))) : null,
+          d && !d.total ? h('p', { class: 'mrd-empty' }, 'Ajoute un site, ouvre un chapitre : il s\'enregistre tout seul.') : null)),
+      h('div', { class: 'mrd-acts' },
+        last ? h('button', { type: 'button', class: 'btn primary mrd-go', id: 'media-read-go', onclick: go },
+          h('span', null, 'Reprendre : '), h('span', { class: 'mrd-title', 'data-notr': '' }, last.title), last.chapter ? h('span', { class: 'mrd-chap' }, last.chapter) : null) : null,
+        h('button', { type: 'button', class: 'btn' + (last ? '' : ' primary'), id: 'media-read-open', onclick: () => showView('lecture') }, icon('book', 18), 'Ouvrir')));
+  }
+
+  // ---------- mode console (1.4.5, maquette « ConsoleMultimedia ») : bandeau « Lecture », plateformes en grand, petits boutons en bas ----------
+  function readingBanner() {
+    const { h, showView, call, icon } = A();
+    const last = readings && readings.last;
+    const go = () => { showView('lecture'); if (last) call('lectureOpen', last.id); };
+    return h('article', { class: 'media-tvread', id: 'media-reading' },
+      h('span', { class: 'mtv-cover', 'aria-hidden': 'true' }, last && last.cover ? h('img', { src: last.cover, alt: '' }) : icon('book', 46)),
+      h('div', { class: 'mtv-text' },
+        h('span', { class: 'mtv-kicker' }, 'Lecture'),
+        last ? h('h2', { class: 'display', 'data-notr': '' }, last.title) : h('h2', { class: 'display' }, 'Tes mangas et webtoons'),
+        h('p', null, last ? (last.detail || last.chapter) : 'Ajoute un site, ouvre un chapitre : il s\'enregistre tout seul.')),
+      h('div', { class: 'mtv-acts' },
+        last ? h('button', { type: 'button', class: 'mtv-btn primary', id: 'media-read-go', onclick: go }, 'Reprendre') : null,
+        h('button', { type: 'button', class: 'mtv-btn' + (last ? '' : ' primary'), id: 'media-read-open', onclick: () => showView('lecture') }, 'Mes lectures')));
+  }
+
+  // Un réglage de confort dans sa fenêtre : on la redessine après chaque choix, et la sélection reste sur le bouton choisi.
+  function comfortWindow(title, make) {
+    const { h, clear, openModal } = A();
+    const body = h('div', { class: 'media-form media-comfort-win' });
+    const fill = () => {
+      const keep = document.activeElement && body.contains(document.activeElement) ? document.activeElement.id : '';
+      clear(body);
+      for (const n of [].concat(make(fill))) if (n) body.appendChild(n);
+      if (keep) { const el = document.getElementById(keep); if (el) el.focus({ preventScroll: true }); }
+    };
+    fill();
+    openModal({ title, body, buttons: [{ label: 'Fermer', primary: true }] });
+  }
+  const blockerNote = () => A().h('p', { class: 'status-line' }, 'Avec Chrome ou Edge, il agit dans les pages où la manette est activée. Certains services (YouTube, Spotify gratuit, offres avec publicité) interdisent les bloqueurs : si une vidéo refuse de se lancer, choisis « Aucun » puis rouvre la page.');
+
+  function comfortButtons() {
+    const { h, icon } = A();
+    const chip = (id, ico, label, run) => h('button', { type: 'button', class: 'mtv-chip', id, onclick: run }, ico ? icon(ico, 26) : null, h('span', null, label));
+    const minutes = st.timer.minutes;
+    return [
+      chip('media-player-open', 'play', 'Mini lecteur', () => comfortWindow('Mini lecteur', () => [h('p', { class: 'status-line' }, 'Commande la musique ou la vidéo en cours, même pendant un jeu.'), miniPlayer()])),
+      chip('media-timer-open', 'timer', minutes ? 'Minuteur : ' + minutes + ' min' : 'Minuteur : aucun', () => comfortWindow('Minuteur de sommeil', again => timerControl('', again))),
+      chip('media-blocker-open', 'shield', 'Antipub', () => comfortWindow('Antipub', again => [blockerControl('', again), blockerNote()]))
+    ];
   }
 
   function build(box, onLeave) {
@@ -561,28 +639,34 @@
       for (const n of notices()) box.appendChild(n);
       const last = st.last && siteById(st.last), off = masked();
       if (!off.length) showOff = false;
-      box.appendChild(h('div', { class: 'media-bar' },
-        last && !last.hidden ? h('button', { type: 'button', class: 'btn primary', id: 'media-resume', onclick: () => open(last.id) }, (st.piloted && st.open === last.id ? 'Revenir à ' : 'Reprendre ') + last.name) : null,
+      const tv = !desk();
+      const resume = last && !last.hidden ? h('button', { type: 'button', class: 'btn primary', id: 'media-resume', onclick: () => open(last.id) }, (st.piloted && st.open === last.id ? 'Revenir à ' : 'Reprendre ') + last.name) : null;
+      const tools = () => [
         h('button', { type: 'button', class: 'btn', id: 'media-test', onclick: test }, 'Tester la manette'),
         h('button', { type: 'button', class: 'btn', id: 'media-add', onclick: addSite }, 'Ajouter un site'),
         h('button', { type: 'button', class: 'btn', id: 'media-setup', onclick: setup }, 'Choisir les plateformes'),
         h('button', { type: 'button', class: 'btn', id: 'media-rank', onclick: rank }, 'Ranger'),
-        off.length ? h('button', { type: 'button', class: 'btn', id: 'media-off-toggle', 'aria-expanded': showOff ? 'true' : 'false', onclick: toggleMasked }, showOff ? 'Ne plus afficher les masquées' : 'Afficher les masquées (' + off.length + ')') : null));
+        off.length ? h('button', { type: 'button', class: 'btn', id: 'media-off-toggle', 'aria-expanded': showOff ? 'true' : 'false', onclick: toggleMasked }, showOff ? 'Ne plus afficher les masquées' : 'Afficher les masquées (' + off.length + ')') : null];
+      if (tv) box.appendChild(readingBanner());
+      else box.appendChild(h('div', { class: 'media-bar' }, resume, ...tools()));
       const result = testResult();
       if (result) box.appendChild(result);
       const list = visible();
-      box.appendChild(list.length ? h('div', { class: 'media-grid' }, list.map(tile)) : h('p', { class: 'status-line' }, 'Toutes les plateformes sont masquées : « Afficher les masquées » les retrouve.'));
+      const reading = tv ? null : readingCard();
+      box.appendChild(list.length || reading ? h('div', { class: 'media-grid' + (reading ? ' with-reading' : '') }, reading, list.map(tile)) : h('p', { class: 'status-line' }, 'Toutes les plateformes sont masquées : « Afficher les masquées » les retrouve.'));
+      if (!list.length && reading) box.appendChild(h('p', { class: 'status-line' }, 'Toutes les plateformes sont masquées : « Afficher les masquées » les retrouve.'));
       if (showOff) {
         box.appendChild(h('section', { class: 'media-off', id: 'media-off', 'aria-label': 'Plateformes masquées' },
           h('div', { class: 'media-off-head' }, h('h2', { class: 'display' }, 'Plateformes masquées'),
             off.length > 1 ? h('button', { type: 'button', class: 'btn small', id: 'media-show-all', onclick: () => unmask() }, 'Tout réafficher') : null),
           h('div', { class: 'media-grid' }, off.map(tile))));
       }
-      box.appendChild(h('div', { class: 'media-comfort' },
+      if (tv) box.appendChild(h('div', { class: 'mtv-row' }, ...comfortButtons()));
+      if (tv) box.appendChild(h('div', { class: 'media-bar mtv-tools' }, resume, ...tools()));
+      else box.appendChild(h('div', { class: 'media-comfort' },
         h('section', { class: 'panel set-card' }, h('h2', { class: 'display' }, 'Mini lecteur'), h('p', { class: 'status-line' }, 'Commande la musique ou la vidéo en cours, même pendant un jeu.'), miniPlayer()),
         h('section', { class: 'panel set-card' }, h('h2', { class: 'display' }, 'Minuteur de sommeil'), timerControl()),
-        h('section', { class: 'panel set-card', id: 'media-adblock' }, h('h2', { class: 'display' }, 'Antipub'), blockerControl(),
-          h('p', { class: 'status-line' }, 'Avec Chrome ou Edge, il agit dans les pages où la manette est activée. Certains services (YouTube, Spotify gratuit, offres avec publicité) interdisent les bloqueurs : si une vidéo refuse de se lancer, choisis « Aucun » puis rouvre la page.'))));
+        h('section', { class: 'panel set-card', id: 'media-adblock' }, h('h2', { class: 'display' }, 'Antipub'), blockerControl(), blockerNote())));
       const help = padHelp();
       if (helpOpen) help.open = true;
       box.appendChild(help);
@@ -591,6 +675,7 @@
     paintPage = paint;
     onLeave(() => { paintPage = null; showOff = false; });
     paint();
+    A().call('lectureLatest').then(r => { if (r && r.ok) { readings = r; if (box.isConnected) paint(); } });
     load().then(() => { paint(); if (st && !st.setup && box.isConnected && !document.querySelector('#modal-root .modal')) setup(); });
   }
 
@@ -712,6 +797,31 @@
     hold = { bar, prev: holdButtons(), timer: setInterval(tick, 40) };   // un bouton déjà enfoncé ne compte pas
   }
 
+  // 2.0 (demandé) : Linux, le système refuse la souris à la manette. Omni propose de l'autoriser : le mot de passe est demandé par le système.
+  async function noMouse() {
+    let can = false;
+    try { can = !!(await window.api.mediaMouseCan()).can; } catch (e) { can = false; }
+    const { h, openModal, toast } = A();
+    if (!can || document.querySelector('#modal-root .modal')) {
+      toast('La manette ne peut pas servir de souris ici : le système ne l\'autorise pas. Installer Steam ajoute ce droit ; redémarre ensuite le PC.', true);
+      return;
+    }
+    openModal({
+      title: 'La manette en souris',
+      body: h('p', { style: 'margin:0;line-height:1.6;color:var(--text2)' }, 'Le système n\'autorise pas encore la manette à déplacer la souris. Omni peut l\'autoriser jusqu\'au redémarrage du PC. Le système demande ton mot de passe : Omni ne le voit pas.'),
+      buttons: [
+        { id: 'btn-mouse-later', label: 'Plus tard' },
+        { id: 'btn-mouse-allow', label: 'Autoriser la manette', primary: true, onClick: async () => {
+          let r;
+          try { r = await window.api.mediaMouseAllow(); } catch (e) { r = { ok: false, message: 'La manette n\'a pas pu être autorisée (détails dans journal.txt).' }; }
+          toast(r.message, !r.ok);
+        } }
+      ]
+    });
+    const b = document.getElementById('btn-mouse-allow');
+    if (b) b.focus();
+  }
+
   // ---------- ce qui vient du programme ----------
   if (window.api && window.api.onMedia) window.api.onMedia(async ev => {
     if (!ev || !window.LudoApp) return;
@@ -719,17 +829,20 @@
     if (ev.type === 'pilot') { relayOn = !!ev.on; relayKey = ''; return; }
     if (ev.type === 'plain') { plainWindow(!!ev.on); return; }
     if (ev.type === 'hold') { dropHold(); return; }   // 1.3.13 : la manette n'est plus retenue
+    if (ev.type === 'nomouse') { noMouse(); return; }
     if (ev.type === 'mine') return;
+    if (ev.type === 'skipped') { A().toast('Certains caractères n\'ont pas pu être tapés : le clavier de ce PC ne les a pas. Vérifie le champ.', true); return; }
     const { toast } = A();
-    if (ev.type === 'home' && desk()) holdBar(ev.name || '');   // 1.3.13 : en bureau, le bandeau dit quoi faire à la manette
+    if (ev.type === 'home' && ev.keyboard) { if (window.OmniKeyboard) window.OmniKeyboard.forWindow(ev.name || ''); }   // 1.4.12 : Y
+    else if (ev.type === 'home' && desk()) holdBar(ev.name || '');   // 1.3.13 : en bureau, le bandeau dit quoi faire à la manette
     else if (ev.type === 'home') toast(ev.plain ? ev.name + ' reste ouvert : sa vignette t\'y ramène.' : ev.name + ' reste ouvert : sa vignette ou le mini lecteur t\'y ramènent.');
     else if (ev.type === 'adblock') toast('Antipub ' + ev.name + ' prêt : il sera ajouté aux pages.');
     else if (ev.type === 'check') {
       if (ev.popups === 'nofox') toast('Vérification Cloudflare : fais-la dans la fenêtre qui s\'ouvre. Omni retient ce site ; installe Firefox pour bloquer ses publicités surgissantes.');
-      else if (st && st.platform === 'win32') toast('Vérification Cloudflare : fais-la dans la fenêtre qui s\'ouvre (manette : stick gauche pour le curseur, A pour cliquer). Omni retient ce site et l\'ouvrira désormais ainsi.');
+      else if (st && st.padMouse) toast('Vérification Cloudflare : fais-la dans la fenêtre qui s\'ouvre (manette : stick gauche pour le curseur, A pour cliquer). Omni retient ce site et l\'ouvrira désormais ainsi.');
       else toast('Vérification Cloudflare : fais-la à la souris dans la fenêtre qui s\'ouvre (sans la manette). Omni retient ce site et l\'ouvrira désormais ainsi.');
     }
-    else if (ev.type === 'login') toast('Connexion demandée par ' + ev.name + ' : connecte-toi avec le clavier et la souris (Omni ne voit rien), puis ferme la fenêtre et rouvre ' + ev.name + '.');
+    else if (ev.type === 'login') toast('Connexion demandée par ' + ev.name + ' : connecte-toi au clavier et à la souris, ou à la manette (Y : clavier à l\'écran, en mode console), puis ferme la fenêtre et rouvre ' + ev.name + '.');
     else if (ev.type === 'screen') toast('Ton bureau a choisi l\'écran lui-même. Pour changer la page d\'écran : touche Windows + Maj + flèche gauche ou droite.', true);   // 1.3.12
     else if (ev.type === 'test') testSeen = Array.isArray(ev.buttons) ? ev.buttons : [];
     else if (ev.type === 'timer') toast('Minuteur terminé : la lecture est arrêtée.');
@@ -737,5 +850,5 @@
     redraw();
   });
 
-  window.OmniMedia = { build, row, optionsCard, miniPlayer, open, load, state: () => st };
+  window.OmniMedia = { build, row, optionsCard, miniPlayer, open, load, logo, state: () => st };
 })();

@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.7 : qui est devant, Omni ou la page d'une plateforme.
+// Omni 1.3.7 : qui est devant, Omni ou la page d'une plateforme.
 // Windows : la page est réduite (« Select » maintenu) puis rouverte ; Omni reste derrière elle.
 // Linux (GNOME, KDE, sous Wayland) : une fenêtre réduite ne peut pas se rouvrir toute seule, essayé avec le gestionnaire de fenêtres de GNOME.
 // La page n'est donc jamais réduite : c'est Omni qui passe devant elle, ou qui se réduit pour la laisser voir.

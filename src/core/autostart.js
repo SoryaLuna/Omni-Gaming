@@ -1,5 +1,5 @@
 'use strict';
-// « Démarrer Omni Gaming au démarrage du PC » sous Linux (0.38) : un petit fichier « omni-gaming.desktop » dans ~/.config/autostart,
+// « Démarrer Omni au démarrage du PC » sous Linux (0.38) : un petit fichier « omni-gaming.desktop » dans ~/.config/autostart,
 // le dossier que lisent GNOME, KDE Plasma, Xfce, Cinnamon, COSMIC… (norme « XDG Autostart »). Rien n'est installé ailleurs, aucun droit administrateur.
 // Sous Windows, c'est Electron qui s'en charge (voir applyAutostart dans main.js).
 //
@@ -23,7 +23,7 @@ function entryText(parts) {
     '[Desktop Entry]',
     'Type=Application',
     'Version=1.0',
-    'Name=Omni Gaming',
+    'Name=Omni',
     'Comment=Tous mes jeux de tous mes launchers au même endroit',
     'Exec=' + execLine(parts),
     'Icon=omni-gaming',

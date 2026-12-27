@@ -114,7 +114,7 @@ test('0.40 console : plus de bouton Options en haut à droite (les Options reste
   const js = read('src/renderer/console.js');
   assert.ok(!js.includes("id: 'c-settings'") && !js.includes('paintGear'), 'bouton retiré');
   assert.ok(js.includes("['settings', 'Options'") || /'settings', 'Options'/.test(js), 'Options toujours dans le menu du bas');
-  assert.match(js, /const SECTIONS = \['installed', 'library', 'collections', 'fav', 'what'\]/);   // 1.1.2 (demandé) : LB / RB ne mènent plus aux Options
+  assert.match(js, /const SECTIONS = \['installed', 'library', 'collections', 'cartes', 'media'\]/);   // 1.4.5 (maquette validée) : LB / RB suivent la barre du haut ; toujours plus d'Options
 });
 
 test('0.40 console : les boutons (Accueil, Bibliothèque, Jouer, Favori, Détails, fiche) et l\'aide du bas ont la même matière que le menu du bas', () => {

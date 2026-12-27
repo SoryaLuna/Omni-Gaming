@@ -37,7 +37,14 @@ const methods = {
       const file = path.join(dir, FILE);
       let pulled = false;
       let remote = null;
-      try { remote = backup.inspect(await d.readFile(file)); } catch (e) { remote = null; }
+      try { remote = backup.inspect(await d.readFile(file)); this.syncUnread = 0; } catch (e) {
+        // 1.4.11 (audit) : le fichier est là mais ne se lit pas : l'autre appareil (ou le cloud) est sans doute en train de le copier. L'écraser effacerait ses
+        // changements : on attend le prochain passage. Toujours illisible après quatre passages (une heure) : il est abîmé, on le remplace.
+        if (e && e.code !== 'ENOENT' && (this.syncUnread = (this.syncUnread || 0) + 1) < 5) {
+          return { ok: false, message: 'Le fichier de synchronisation n\'est pas encore complet : Omni réessaiera dans un quart d\'heure.' };
+        }
+        remote = null;
+      }
       const stamp = remote ? String(remote.manifest.exportedAt || '') : '';
       // Un autre « cachet » que le dernier vu : le fichier vient d'un autre appareil (l'heure des appareils ne compte pas).
       if (remote && stamp && stamp !== String(this.settings.syncStamp || '')) {

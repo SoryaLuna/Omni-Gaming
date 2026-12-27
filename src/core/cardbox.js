@@ -11,20 +11,35 @@ const isHttps = u => typeof u === 'string' && /^https:\/\//.test(u);
 const games = list => (Array.isArray(list) ? list : []).filter(g => g && typeof g.title === 'string' && g.title.trim() && !F.isSoftware(g));
 
 // Les jeux de la bibliothèque, un seul par nom : { clé → { title, launchers, installed, cover, gameId } }.
+// 1.4.16 : avec ce que la carte affiche : genre, heures, dernière partie et succès (quand ils sont connus).
 function byKey(list) {
   const out = new Map();
   for (const g of games(list)) {
     const key = roucards.key(g.title);
     if (!key) continue;
     let e = out.get(key);
-    if (!e) { e = { key, title: g.title, launchers: [], installed: false, cover: '', gameId: g.id, own: false }; out.set(key, e); }
+    if (!e) { e = { key, title: g.title, launchers: [], installed: false, cover: '', gameId: g.id, own: false, genre: '', hours: 0, lastPlayed: '', ach: null }; out.set(key, e); }
     for (const s of g.sources || []) if (s.launcher && !e.launchers.includes(s.launcher)) e.launchers.push(s.launcher);
+    facts(e, g);
     if (F.isInstalled(g)) e.installed = true;
     const url = roucards.imageSources(g).find(isHttps) || '';
     if (!e.cover && url) e.cover = url;
     if (!e.own && (g.customCover || g.cover)) { e.gameId = g.id; e.own = true; }
   }
   return out;
+}
+
+// Deux fiches du même jeu : on garde le plus grand temps de jeu (la même partie ne compte pas deux fois), la partie la plus récente
+// et la liste de succès la plus longue.
+function facts(e, g) {
+  if (!e.genre) e.genre = (Array.isArray(g.genres) ? g.genres : []).find(x => typeof x === 'string' && x) || '';
+  e.hours = Math.max(e.hours, F.gameHours(g) || 0);
+  const last = String(F.lastPlayedAt(g) || '');
+  if (last > e.lastPlayed) e.lastPlayed = last;
+  for (const s of g.sources || []) {
+    const a = s.achievements, total = Number(a && a.total) || 0, done = Number(a && a.unlocked) || 0;
+    if (total > 0 && (!e.ach || total > e.ach.total || (total === e.ach.total && done > e.ach.done))) e.ach = { done, total };
+  }
 }
 
 const count = counts => Object.values(counts || {}).reduce((s, n) => s + (Number(n) || 0), 0);
@@ -51,6 +66,9 @@ function boosterState(kept, now) {
   }
   return { stock, nextAt, day, opened: kept.day === day ? whole(kept.opened) : 0 };
 }
+
+// 1.4.3 (demandé) : à chaque nouvelle version de test (x.y.z avec z ≥ 1), 8 boosters en réserve et le compte du jour remis à zéro.
+const isTestVersion = version => /^\d+\.\d+\.[1-9]\d*$/.test(String(version));
 
 // Ce que l'écran montre.
 function boosterStatus(state, now) {
@@ -110,13 +128,26 @@ function view(data, library) {
     return {
       key, title: lib ? lib.title : c.title, launchers: lib ? lib.launchers : (c.launchers || []), inLibrary: !!lib,
       installed: !!(lib && lib.installed), gameId: lib ? lib.gameId : '', cover: lib ? lib.cover : (isHttps(c.cover) ? c.cover : ''),
+      genre: lib ? lib.genre : '', hours: lib ? lib.hours : 0, lastPlayed: lib ? lib.lastPlayed : '', ach: lib ? lib.ach : null,
       owned: count(counts) > 0, best: best(counts), counts, total: count(counts), first: (c && c.first) || '', last: (c && c.last) || ''
     };
   };
   const slots = [...known.values()].map(e => slot(e.key, e));
   for (const key of Object.keys(cards)) if (!known.has(key) && count(cards[key].counts) > 0) slots.push(slot(key, null));
   slots.sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+  slots.forEach((x, i) => { x.num = i + 1; x.of = slots.length; });   // le numéro de la carte dans la collection
   return { slots, packs: (data && Number(data.packs)) || 0 };
+}
+
+// 1.4.16 : ce que les cartes d'un booster ouvert affichent (la page du booster n'a pas la bibliothèque).
+function details(data, library, cards) {
+  const slots = new Map(view(data, library).slots.map(s => [s.key, s]));
+  return (cards || []).map(c => {
+    const s = slots.get(roucards.key(c.name));
+    if (!s) return c;
+    const info = { launchers: s.launchers, genre: s.genre, hours: s.hours, lastPlayed: s.lastPlayed, ach: s.ach, num: s.num, of: s.of, copies: s.total };
+    return Object.assign({}, c, { info });
+  });
 }
 
 // La liste de la roue « Ma bibliothèque » : un nom par jeu, sans doublon, avec « installé ou non ».
@@ -167,6 +198,38 @@ function merge(data, other) {
   return { data: store, games };
 }
 
+// 1.4.1 (demandé) : les boosters ouverts sur le téléphone. Chacun n'est ajouté qu'une fois (son numéro est retenu dans « phone »).
+const BOOSTER_ID = /^[A-Za-z0-9-]{8,64}$/;
+function addBoosters(data, boosters) {
+  const store = data && typeof data === 'object' && data.cards && typeof data.cards === 'object' ? data : empty();
+  const seen = new Set(Array.isArray(store.phone) ? store.phone : []);
+  let packs = 0, added = 0;
+  for (const b of (Array.isArray(boosters) ? boosters : []).slice(0, 1000)) {
+    if (!b || typeof b.id !== 'string' || !BOOSTER_ID.test(b.id) || seen.has(b.id) || !Array.isArray(b.cards)) continue;
+    const when = day(b.at) || new Date(0).toISOString();
+    let n = 0;
+    for (const x of b.cards.slice(0, PACK)) {
+      if (!x || typeof x.title !== 'string' || !x.title.trim() || x.title.length > 200 || R.index(x.rarity) < 0) continue;
+      const key = roucards.key(x.title);
+      if (!key) continue;
+      let c = own(store.cards, key) ? store.cards[key] : null;
+      if (!c) { c = { title: x.title, launchers: [], cover: '', first: when, last: when, counts: {} }; store.cards[key] = c; }
+      c.counts = c.counts || {};
+      c.counts[x.rarity] = (Number(c.counts[x.rarity]) || 0) + 1;
+      if (!c.first || when < c.first) c.first = when;
+      if (!c.last || when > c.last) c.last = when;
+      if (!c.cover && isHttps(x.cover)) c.cover = x.cover;
+      if (!c.launchers || !c.launchers.length) c.launchers = (Array.isArray(x.launchers) ? x.launchers : []).filter(l => typeof l === 'string' && l.length < 40).slice(0, 12);
+      n++;
+    }
+    seen.add(b.id);
+    if (n) { packs++; added += n; }
+  }
+  store.packs = (Number(store.packs) || 0) + packs;
+  store.phone = [...seen].slice(-2000);
+  return { data: store, packs, cards: added };
+}
+
 // 1.3.12 (audit B5) : une carte abîmée dans le fichier est ignorée, au lieu de bloquer toute la collection.
 function repair(d) {
   if (!d || typeof d !== 'object' || !d.cards || typeof d.cards !== 'object') return d;
@@ -192,8 +255,19 @@ function createStore(file) {
       if (JSON.stringify(state) !== JSON.stringify(d.booster)) { d.booster = state; await keep(d); }
       return boosterStatus(state, now);
     },
-    async merge(other) { const r = merge(await data(), other); await keep(r.data); return r; }
+    // Une seule fois par version de test : « boosted » retient la dernière version servie.
+    async testBoosters(version, now) {
+      if (!isTestVersion(version)) return false;
+      const d = await data();
+      if (d.boosted === version) return false;
+      d.boosted = version;
+      d.booster = { stock: BOOSTER_MAX, nextAt: now + HOUR, day: '', opened: 0 };
+      await keep(d);
+      return true;
+    },
+    async merge(other) { const r = merge(await data(), other); await keep(r.data); return r; },
+    async addBoosters(boosters) { const r = addBoosters(await data(), boosters); if (r.packs) await keep(r.data); return r; }
   };
 }
 
-module.exports = { empty, openBooster, boosterState, boosterStatus, view, byKey, libraryList, best, clean, merge, createStore, BOOSTER_MAX, HOUR };
+module.exports = { empty, addBoosters, openBooster, boosterState, boosterStatus, view, details, byKey, libraryList, best, clean, merge, createStore, isTestVersion, BOOSTER_MAX, HOUR };

@@ -9,7 +9,7 @@ Seule la dernière version publiée sur GitHub reçoit des corrections.
 Utiliser **Security → Report a vulnerability** sur la page GitHub du projet (signalement privé).
 Si ce bouton n'est pas disponible, ouvrir un ticket sans détail technique en demandant un contact privé.
 
-Indiquer la version d'Omni Gaming, le système, et les étapes pour reproduire.
+Indiquer la version d'Omni, le système, et les étapes pour reproduire.
 Ne jamais joindre de mot de passe, de jeton, de cookie ni de code de connexion.
 
 ## Principes
@@ -21,4 +21,4 @@ Ne jamais joindre de mot de passe, de jeton, de cookie ni de code de connexion.
 - Interface isolée (context isolation, sandbox, politique de contenu) ; pont fermé entre la page et le programme.
 - Les programmes non signés déclenchent un avertissement de Windows : ne télécharger que depuis la page GitHub du projet.
 
-Voir aussi : [Ce qu'Omni Gaming fait avec vos données](vos-donnees.md).
+Voir aussi : [Ce qu'Omni fait avec vos données](vos-donnees.md).

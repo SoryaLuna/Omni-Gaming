@@ -4,6 +4,7 @@
 const fs = require('fs');
 const fsp = require('fs/promises');
 const path = require('path');
+const { replaceFile } = require('./store');
 
 const SCHEME = 'omni-roue';
 const PAGE = SCHEME + '://app/renderer/roue/roue.html';
@@ -23,10 +24,13 @@ const SERVED = {
   'renderer/roue/booster.css': 'text/css; charset=utf-8',
   'shared/i18n.js': 'text/javascript; charset=utf-8',
   'shared/rarity.js': 'text/javascript; charset=utf-8',
+  'shared/tcg.js': 'text/javascript; charset=utf-8',   // 1.4.16 : le dessin des cartes
+  'shared/tcg.css': 'text/css; charset=utf-8',
   'renderer/roue/bibliotheque.js': 'text/javascript; charset=utf-8',
   'renderer/roue/cartes.css': 'text/css; charset=utf-8',
   'shared/lang-en.js': 'text/javascript; charset=utf-8',
-  'renderer/roue/lang-en-roue.js': 'text/javascript; charset=utf-8'
+  'renderer/roue/lang-en-roue.js': 'text/javascript; charset=utf-8',
+  'renderer/roue/vide.html': 'text/html; charset=utf-8'   // 1.4.1 : page vide, pour lire les roues gardées (dans le cadre de renderer/roue-porte.html)
 };
 
 // URL demandée → { file, type } ou null (autre hôte, fichier non prévu, chemin détourné).
@@ -87,7 +91,7 @@ async function write(documentsDir, folder, name, content) {
   }
   const tmp = final + '.tmp';
   await fsp.writeFile(tmp, data);
-  await fsp.rename(tmp, final);
+  await replaceFile(tmp, final);
   if (folder === 'BackUp') await prune(dir);
   return path.basename(final);
 }

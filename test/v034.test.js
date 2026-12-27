@@ -245,10 +245,10 @@ test('0.34 : la croix réduit dans la zone de notification (icône, menu, bulle 
   assert.strictEqual(t.onWindowClose(e), true);
   assert.strictEqual(e.prevented, true, 'la fermeture est empêchée');
   assert.strictEqual(p.win.visible, false, 'la fenêtre est cachée');
-  assert.ok(p.calls.includes('balloon:Omni Gaming reste actif'), 'bulle d\'explication');
+  assert.ok(p.calls.includes('balloon:Omni reste actif'), 'bulle d\'explication');
   assert.deepStrictEqual(p.saved, [{ trayHintShown: true }], 'la bulle ne reviendra pas');
-  assert.strictEqual(p.Tray.last.tip, 'Omni Gaming');
-  assert.deepStrictEqual(p.Tray.last.menu.filter(m => m.label).map(m => m.label), ['Ouvrir Omni Gaming', 'Quitter Omni Gaming']);
+  assert.strictEqual(p.Tray.last.tip, 'Omni');
+  assert.deepStrictEqual(p.Tray.last.menu.filter(m => m.label).map(m => m.label), ['Ouvrir Omni', 'Quitter Omni']);
 
   // deuxième fermeture : réduit encore, sans nouvelle bulle ni nouvelle icône
   t.showMainWindow();
@@ -262,9 +262,9 @@ test('0.34 : la croix réduit dans la zone de notification (icône, menu, bulle 
   p.Tray.last.handlers.click();
   assert.strictEqual(p.win.visible, true);
   p.win.visible = false; p.win.minimized = true;
-  p.Tray.last.menu.find(m => m.label === 'Ouvrir Omni Gaming').click();
+  p.Tray.last.menu.find(m => m.label === 'Ouvrir Omni').click();
   assert.ok(p.win.visible && !p.win.minimized);
-  p.Tray.last.menu.find(m => m.label === 'Quitter Omni Gaming').click();
+  p.Tray.last.menu.find(m => m.label === 'Quitter Omni').click();
   assert.ok(p.calls.includes('quit'));
 });
 

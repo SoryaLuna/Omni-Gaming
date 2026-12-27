@@ -29,11 +29,11 @@ test('0.40.x version : package.json, « Nouveautés », notes de version, LISEZ-
   const list = NOTES.NOTES || NOTES.notes || NOTES;
   const first = Array.isArray(list) ? list[0] : null;
   assert.ok(first && first.version === V && first.items.length >= 4, 'première entrée = la version du programme');
-  assert.match(read('docs/notes-de-version.md'), new RegExp('^## Omni Gaming ' + Vre + '\\r?\\n'));
+  assert.match(read('docs/notes-de-version.md'), new RegExp('^## Omni ' + Vre + '\\r?\\n'));
   const lisez = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'), 'utf8');
-  assert.ok(lisez.includes('OMNI GAMING – version ' + V) && lisez.includes('NOUVEAUTÉS DE LA ' + V) && lisez.includes('NOUVEAUTÉS DE LA 0.40.2'));
+  assert.ok(lisez.includes('OMNI – version ' + V) && lisez.includes('NOUVEAUTÉS DE LA ' + V) && lisez.includes('NOUVEAUTÉS DE LA 0.40.2'));
   const guide = read('linux/GUIDE-LINUX-NIXOS.txt');
-  assert.ok(guide.startsWith('OMNI GAMING ' + V) && guide.includes('OmniGaming-' + V + '-x86_64.AppImage') && guide.includes('NOUVEAUTÉS DE LA ' + V));
+  assert.ok(guide.startsWith('OMNI ' + V) && guide.includes('Omni-' + V + '-x86_64.AppImage') && guide.includes('NOUVEAUTÉS DE LA ' + V));
 });
 
 test('0.40.2 documents : LISEZ-MOI garde son double BOM et ses fins de ligne CRLF ; le guide Linux reste en LF', () => {
@@ -186,7 +186,6 @@ test('0.40.2 manette : console.js dessine les touches en SVG et n\'écrit plus �
   assert.match(js, /function glyphSvg\(parts, cls\)/);
   assert.match(js, /createElementNS\(SVGNS, 'svg'\)/);
   assert.match(js, /const keyChip = k => fillKey\(h\('span'\), k, 'c-key'\)/);
-  assert.match(js, /const btnKey = \(k\) => fillKey\(/);
   assert.ok(!/\/\^\[✕○□△\]\$\//.test(js), 'plus de test de caractères de police');
   const css = read('src/renderer/options.css');
   assert.match(css, /\.kg\{[^}]*stroke:currentColor/);
@@ -224,11 +223,12 @@ test('0.40.2 réglages console : index.html charge options.css en dernier ; chaq
 
 test('0.40.2 réglages console : la coque (barre, liste, réglages, aide) et sa navigation existent', () => {
   const js = read('src/renderer/console.js');
-  for (const frag of ['function addSettingsShell(view)', 'function buildRail(view, rail, pane)', 'function shellNav(dir, a, els)', 'function updateHelp(e)', 'function helpFor(e)', "const SHELL_VIEWS = ['connexion', 'system', 'sources']",
+  for (const frag of ['function addSettingsShell(view)', 'function buildRail(view, rail, pane)', 'function shellNav(dir, a, els)', 'function updateHelp(e)', 'function helpFor(e)', "const SHELL_VIEWS = ['sources']",
     "requestAnimationFrame(() => { addSettingsShell(view); focusInitial(view); })", "id: 'c-shell'", "id: 'c-pane'", "id: 'c-rail'", "id: 'c-sethelp'", 'hooks.themes = () =>']) assert.ok(js.includes(frag), frag);
   assert.ok(!/addSettingsBar/.test(js), 'l\'ancienne barre n\'est plus utilisée');
-  // LB / RB : Connexion → Système → Options, puis le tour des sections continue
-  assert.match(js, /const id = SET_TABS\[\(SET_TABS\.findIndex\(t => t\[0\] === S\.view\) \+ delta \+ SET_TABS\.length\) % SET_TABS\.length\]\[0\];/);   // 1.1.2 : LB / RB restent dans les réglages
+  // 1.4.16 : « Connexion » et « Système » sont dans les Options ; LB / RB y changent de rubrique (PS5) ou de groupe (Xbox)
+  assert.match(js, /if \(SHELL_VIEWS\.includes\(S\.view\)\) \{ stepSettings\(delta\); return; \}/);
+  assert.match(read('src/renderer/app.js'), /if \(S\.console && \(view === 'connexion' \|\| view === 'system'\)\) \{ S\.optsTab = view === 'system' \? 'systeme' : 'comptes'; view = 'sources'; \}/);
   // la partie de droite défile (stick, PgPréc / PgSuiv), pas la fenêtre
   assert.match(js, /sp\.scrollTop \+= px/);
   assert.match(js, /sp\.scrollBy\(\{ top: delta \* sp\.clientHeight \* 0\.8/);
@@ -282,8 +282,9 @@ test('0.40.2 console.css est inchangé (les styles vivent dans options.css) ; co
 });
 
 test('0.40.2 manette : le comportement (A, B, X, Y, LB, RB, LT, RT, Menu) n\'a pas changé', () => {
+  // 1.4.6 (demandé) : sur la page « Jeux », X ouvre « Filtres et tri » au lieu de la fiche. Le reste est inchangé.
   const js = read('src/renderer/console.js');
-  for (const frag of ["if (k === 'lb') stepTab(-1)", "k === 'rb') stepTab(1)", "k === 'lt') jump(-1)", "k === 'rt') jump(1)", "k === 'x') { if (S.view === 'home' || S.view === 'library') openDetails(targetGameId()); }", "k === 'menu') openGuide()"]) assert.ok(js.includes(frag.replace(/^if /, '')) || js.includes(frag), frag);
+  for (const frag of ["if (k === 'lb') stepTab(-1)", "k === 'rb') stepTab(1)", "k === 'lt') jump(-1)", "k === 'rt') jump(1)", "k === 'x') { if (S.view === 'home') openDetails(targetGameId()); else if (S.view === 'library') openFilters(); }", "k === 'menu') openGuide()"]) assert.ok(js.includes(frag.replace(/^if /, '')) || js.includes(frag), frag);
 });
 
 // ---------- retours après la première 0.40.2 : espace vide, Options unique, pages plein écran, vignettes, thèmes du prototype ----------

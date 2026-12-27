@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.2.4 (Linux) : démarrer un launcher HORS de la « bulle » de l'AppImage.
+// Omni 1.2.4 (Linux) : démarrer un launcher HORS de la « bulle » de l'AppImage.
 // Sous NixOS (GLF-OS…), « appimage-run » enferme Omni : tout ce qu'Omni démarre reste enfermé avec lui (Steam et ses jeux compris), ne voit pas
 // le système comme d'habitude et se ferme avec Omni. « systemd-run --user » confie le programme à la session de l'utilisateur, comme un clic dans
 // le menu des applications. Si ce n'est pas possible, l'appelant garde l'ancienne méthode (demande passée au système).
@@ -55,8 +55,11 @@ async function openLink(uri, o) {
   const env = (o && o.env) || {};
   if (!env.APPIMAGE && !env.APPDIR && !env.OMNI_FLATPAK) return { ok: false, reason: '' };
   let file = /^steam:/.test(uri) ? await findBin('steam', env, o.exists) : '';
-  // 1.2.5 : pour jouer, Steam démarre sans sa fenêtre (« -silent » : seulement l'icône près de l'horloge).
-  const args = file && PLAY_RE.test(uri) ? ['-silent', uri] : [uri];
+  // 1.2.5 : pour jouer, Steam démarre sans sa fenêtre (« -silent » : seulement l'icône près de l'horloge). 1.4.11 : seulement s'il est fermé ; déjà ouvert,
+  // il reçoit le lien seul, comme avec un raccourci créé par Steam. o.running (facultatif) : Steam est-il ouvert ?
+  const play = !!file && PLAY_RE.test(uri);
+  const open = play && o.running ? await Promise.resolve(o.running()).catch(() => false) : false;
+  const args = play && !open ? ['-silent', uri] : [uri];
   if (!file) file = await findBin('xdg-open', env, o.exists);   // Steam en Flatpak, Heroic, Lutris : le programme associé au lien
   return runOutside(file, args, o);
 }
@@ -77,9 +80,9 @@ async function steamFacts(o) {
   if (!home) return '';
   const there = async p => { try { await fs.stat(p); return true; } catch (e) { return false; } };
   const out = [];
-  for (const rel of ['.steam/steam', '.local/share/Steam']) {
+  for (const rel of ['.steam/steam', '.local/share/Steam', '.var/app/' + STEAM_APP + '/data/Steam']) {
     const dir = path.join(home, rel);
-    if (!(await there(dir))) { out.push('~/' + rel + ' : absent'); continue; }
+    if (!(await there(dir))) { if (!rel.startsWith('.var/')) out.push('~/' + rel + ' : absent'); continue; }   // 2.0 : Flatpak : dit seulement s'il existe
     let link = false;
     try { link = (await fs.lstat(dir)).isSymbolicLink(); } catch (e) { /* non lu */ }
     const has = [];
@@ -88,6 +91,8 @@ async function steamFacts(o) {
   }
   return out.join(' ; ');
 }
+
+const STEAM_APP = 'com.valvesoftware.Steam';
 
 // 1.2.12 : Steam ne lit la liste des jeux installés qu'à son démarrage. On lui demande de se fermer (« steam -shutdown », option officielle) ;
 // l'appelant le rouvre en lançant le jeu. o : { env, exec, exists, running(), direct(programme, arguments), sleep(ms) }.
@@ -101,10 +106,15 @@ async function closeSteam(o) {
   const game = await o.exec(pgrep, ['-f', 'SteamLaunc[h] AppId='], { timeout: 10000 });
   if (game && game.code === 0) return 'busy';
   if (!game || game.code !== 1) return 'failed';   // 1 : aucun programme trouvé ; autre chose : on ne sait pas
-  const steam = await findBin('steam', env, o.exists);
+  // 2.0 : Steam en Flatpak (le seul sur certaines installations GNOME) n'a pas de commande « steam » : on le lui demande par « flatpak run ».
+  const flatpak = await findBin('flatpak', env, o.exists);
+  const ps = flatpak ? await o.exec(flatpak, ['ps', '--columns=application'], { timeout: 10000 }) : null;
+  const boxed = !!ps && ps.code === 0 && String(ps.stdout || '').split(/\r?\n/).some(l => l.trim() === STEAM_APP);
+  const steam = boxed ? flatpak : await findBin('steam', env, o.exists);
   if (!steam) return 'failed';
-  const outside = await runOutside(steam, ['-shutdown'], o);
-  if (!outside.ok) { try { await o.direct(steam, ['-shutdown']); } catch (e) { return 'failed'; } }
+  const args = boxed ? ['run', STEAM_APP, '-shutdown'] : ['-shutdown'];
+  const outside = await runOutside(steam, args, o);
+  if (!outside.ok) { try { await o.direct(steam, args); } catch (e) { return 'failed'; } }
   const sleep = o.sleep || (ms => new Promise(r => setTimeout(r, ms)));
   for (let i = 0; i < 45; i++) {
     await sleep(1000);

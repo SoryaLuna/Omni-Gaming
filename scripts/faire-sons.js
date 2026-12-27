@@ -7,7 +7,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 // 1.1.4 : deux packs enregistrés : « ps5 » et « orbite » (style « Xbox »).
 const PACKS = {
-  ps5: { dir: 'sons-ps5', global: 'LudoSonsPs5', note: 'Sons du mode console (pack « ps5 »), synthétisés pour Omni Gaming (aucun échantillon extérieur).' },
+  ps5: { dir: 'sons-ps5', global: 'LudoSonsPs5', note: 'Sons du mode console (pack « ps5 »), synthétisés pour Omni (aucun échantillon extérieur).' },
   orbite: { dir: 'sons-orbite', global: 'LudoSonsOrbite', note: 'Sons du mode console (style « Xbox », identité « Orbite ») : sons originaux synthétisés, fournis par l\'auteur.' }
 };
 

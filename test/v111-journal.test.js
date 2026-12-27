@@ -46,7 +46,7 @@ test('fichier : bandeau au début, titre du jour avec le jour de la semaine, ré
   now = D(2026, 12, 17, 19, 40, 2); w.write('Outils : vérification de Nile impossible — GitHub limite');
   now = D(2026, 12, 18, 9, 14, 2); w.write('Init : démarrage d\'Omni Gaming 1.1.1');   // vendredi
   const t = fs.readFileSync(file, 'utf8');
-  assert.ok(t.startsWith('='.repeat(80) + '\n OMNI GAMING - JOURNAL D\'ACTIVITÉ'));
+  assert.ok(t.startsWith('='.repeat(80) + '\n OMNI - JOURNAL D\'ACTIVITÉ'));
   assert.ok(t.includes(' Jeudi 17 décembre 2026') && t.includes(' Vendredi 18 décembre 2026'));
   assert.ok(t.indexOf(' Jeudi 17 décembre 2026') < t.indexOf(' Vendredi 18 décembre 2026'), 'ordre chronologique, le plus récent en bas');
   assert.match(t, /Résumé du jour : 3 entrées \| 0 avertissement \| 1 erreur\n/);

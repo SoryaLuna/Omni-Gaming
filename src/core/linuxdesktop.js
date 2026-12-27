@@ -1,5 +1,5 @@
 'use strict';
-// 1.2.1 (Linux, GLF-OS d'abord) : ce qu'Omni Gaming sait du bureau Linux. Lecture seule : rien n'est écrit ni modifié.
+// 1.2.1 (Linux, GLF-OS d'abord) : ce qu'Omni sait du bureau Linux. Lecture seule : rien n'est écrit ni modifié.
 //  - trayHost : le bureau sait-il afficher une icône près de l'horloge ? (KDE Plasma : oui ; GNOME : avec l'extension AppIndicator).
 //    Sans cela, la croix de la fenêtre doit fermer Omni : une fenêtre cachée ne doit jamais rester sans moyen de la rouvrir.
 //  - describe : une ligne pour journal.txt (distribution, bureau, Wayland ou X11, programmes de jeu trouvés). Aucun chemin ni nom d'utilisateur.

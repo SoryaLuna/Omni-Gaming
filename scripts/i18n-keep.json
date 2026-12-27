@@ -1,8 +1,12 @@
 {
   "_pourquoi": "Textes français volontairement laissés tels quels : lignes du journal et des rapports de diagnostic (restent en français pour pouvoir être lues et envoyées), noms de dossiers, mots-clés de détection, noms propres, formats techniques. Chaque entrée = un texte exact trouvé par scripts/i18n-scan.js.",
   "gardes": {
+    "lecture/core/urls.js": [
+      "(?:chapter|chapitre|chap|ch|episode|ep|scan|volume|vol|tome)"
+    ],
     "renderer/roue/bibliotheque.js": [
-      "btn-action ghost"
+      "btn-action ghost",
+      "btn-action omni-mine"
     ],
     "core/autostart.js": [
       "Comment=Tous mes jeux de tous mes launchers au même endroit"
@@ -37,7 +41,7 @@
       "installation incomplète",
       "sans identifiant",
       "origine non notée (jeu détecté avant la 0.40.3 : lance « Tester la détection »)",
-      "Rapport de détection — Omni Gaming {} — {} — {}",
+      "Rapport de détection — Omni {} — {} — {}",
       "Résumé : {} jeu(x) installé(s) dans la bibliothèque{}.",
       "  Pas encore lu (Steam introuvable ou aucune synchronisation depuis le démarrage).",
       "  Dossier de Steam : {}",
@@ -71,8 +75,7 @@
     "core/diskscan.js": [
       "system volume information",
       "__Installer",
-      "nom du dossier",
-      "Jeux"
+      "nom du dossier"
     ],
     "core/epic.js": [
       "?action=launch",
@@ -89,6 +92,7 @@
       " (automatique, annulable)."
     ],
     "core/gamewindow.js": [
+      "le jeu n'a pas démarré",
       "fin de la partie",
       " ; elle n'avait pas été réduite par Omni",
       "délai après le lancement",
@@ -136,8 +140,8 @@
       "$1«utilisateur»"
     ],
     "core/power.js": [
-      "Name=Omni Gaming (prochain démarrage)",
-      "Comment=Ouvre Omni Gaming une seule fois, dans le mode choisi"
+      "Name=Omni (prochain démarrage)",
+      "Comment=Ouvre Omni une seule fois, dans le mode choisi"
     ],
     "core/procwatch.js": [
       "$r=Get-CimInstance Win32_Process -Property Name,ExecutablePath | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($d,[StringComparison]::OrdinalIgnoreCase) -and $_.Name -notmatch '^(unins|uninstall|setup|vcredist|dxsetup|dotnetfx|oalinst|crashreport|crashhandler|crashpad|unitycrashhandler|ue4prereq|installer|redist|beservice|easyanticheat)' } | Select-Object -First 1 -ExpandProperty Name;"
@@ -323,7 +327,7 @@
     ],
     "core/tools.js": [
       "Heroic-Games-Launcher/heroic-gogdl",
-      "#!/bin/sh\n# Écrit par Omni Gaming : lance cet outil avec Python sans dépendre du PATH.\nunset PYTHONHOME PYTHONPATH PYTHONSTARTUP PYTHONINSPECT PYTHONUSERBASE\n{}",
+      "#!/bin/sh\n# Écrit par Omni : lance cet outil avec Python sans dépendre du PATH.\nunset PYTHONHOME PYTHONPATH PYTHONSTARTUP PYTHONINSPECT PYTHONUSERBASE\n{}",
       "Open-Wine-Components/umu-launcher"
     ],
     "core/uiscale.js": [
@@ -354,6 +358,8 @@
     ],
     "main.js": [
       "non demandé",
+      "demande inconnue",
+      "autre fichier",
       "raccourci du menu dirigé vers ",
       " ({} ancien(s) nom(s) redirigé(s))",
       "il est sur un écran secondaire",
@@ -384,7 +390,13 @@
       "{} mise(s) à jour disponible(s)",
       "le fichier n'est pas vide",
       "Multimédia : la manette est pour Omni (la page reste ouverte).",
-      "Multimédia : la manette n'est plus retenue par Omni."
+      "Multimédia : la manette n'est plus retenue par Omni.",
+      "jeu demandé",
+      "installation ou désinstallation demandée",
+      "page demandée",
+      "page de la roue muette",
+      "mémoire de la roue muette",
+      "liste des plateformes muette"
     ],
     "renderer/app.js": [
       "Rockstar Games Launcher",
@@ -416,10 +428,13 @@
       "library",
       "fav",
       "kb-row kb-actions",
-      "starting"
+      "starting",
+      "c-actions c-more",
+      "sync",
+      "enrich"
     ],
     "renderer/index.html": [
-      "Omni Gaming",
+      "Omni",
       "Console",
       "Menu"
     ],
@@ -559,8 +574,8 @@
       "Faugus Launcher"
     ],
     "core/journal.js": [
-      "{}\n OMNI GAMING - JOURNAL D'ACTIVITÉ\n Encodage : UTF-8 | Heures : locales | Le plus récent est en bas\n=",
-      "{}\n OMNI GAMING - JOURNAL D'ACTIVITÉ\n Encodage : UTF-8 | Heures : locales | Le plus récent est en bas\n{}\n",
+      "{}\n OMNI - JOURNAL D'ACTIVITÉ\n Encodage : UTF-8 | Heures : locales | Le plus récent est en bas\n=",
+      "{}\n OMNI - JOURNAL D'ACTIVITÉ\n Encodage : UTF-8 | Heures : locales | Le plus récent est en bas\n{}\n",
       "ERREUR",
       "\n  Résumé du jour : {} | {} | {}\n",
       " entrées",
@@ -575,7 +590,7 @@
       "{} (jeu)",
       "Identifiant de jeu invalide.",
       "Argument de raccourci invalide.",
-      "Comment=Omni Gaming",
+      "Comment=Omni",
       "dans le menu",
       "sur le Bureau"
     ],
@@ -589,7 +604,8 @@
     "renderer/roue/omni.js": [
       "btn-action omni-choices-close",
       "wxcvbnéèàç",
-      "btn-action primary"
+      "btn-action primary",
+      "btn-action ghost omni-back"
     ],
     "renderer/roue-host.js": [
       "{}?mode={}&lang={}"
@@ -603,7 +619,7 @@
     "core/selfmanage.js": [
       "Avant remise à zéro",
       "copie impossible : {}",
-      "Omni Gaming données",
+      "Omni données",
       "Bibliothèque et réglages",
       "copie incomplète : {}",
       "trop de dossiers « {} »"
@@ -630,6 +646,8 @@
     ],
     "core/zipshortcut.js": [
       "raccourci « {} » prêt",
+      "raccourci « {} » retiré",
+      "barre des tâches, ancien nom",
       "raccourci « Omni Gaming » rendu à la version installée",
       "ancien raccourci « Omni Gaming » (logo Electron) retiré",
       "menu Démarrer",
@@ -658,6 +676,10 @@
     "core/linuxopen.js": [
       "« systemd-run » absent",
       " oui"
+    ],
+    "core/firewall.js": [
+      "exec ufw allow \"$1/tcp\" comment \"Omni (telephone)\"",
+      " jusqu'au redémarrage."
     ],
     "core/linuxgameout.js": [
       "« systemd-run » a refusé, code {}",
@@ -704,7 +726,8 @@
       "par port local",
       "Multimédia : page affichée sur l'écran {}.",
       "Multimédia : le bureau n'a pas laissé Omni mettre la page sur l'écran {}.",
-      "Multimédia : navigateur rouvert sans choisir l'écran.", "Multimédia : nouvelles fenêtres (publicités) bloquées dans Firefox pour ce site."
+      "Multimédia : navigateur rouvert sans choisir l'écran.",
+      "Multimédia : nouvelles fenêtres (publicités) bloquées dans Firefox pour ce site."
     ],
     "core/mediatest.js": [
       "Essai de la manette",
@@ -730,6 +753,50 @@
     ],
     "core/kdefront.js": [
       "demande refusée"
+    ],
+    "core/pcsetup/catalog.js": [
+      "Epic Games Launcher",
+      "{}\\Epic Games\\Launcher\\Portal\\Binaries\\Win32\\EpicGamesLauncher.exe",
+      "{}\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe",
+      "{}\\Battle.net\\Battle.net Launcher.exe",
+      "{}\\Ubisoft\\Ubisoft Game Launcher\\UbisoftConnect.exe",
+      "Heroic Games Launcher",
+      "Minecraft Launcher",
+      "{}\\Minecraft Launcher\\MinecraftLauncher.exe",
+      "{}\\Rockstar Games\\Launcher\\Launcher.exe",
+      "RSI Launcher",
+      "{}\\Roberts Space Industries\\RSI Launcher\\RSI Launcher.exe",
+      "ArtCraft Launcher",
+      "OBS Studio",
+      "{}\\obs-studio\\bin\\64bit\\obs64.exe",
+      "Craft Launcher"
+    ],
+    "core/pcsetup/scripts.js": [
+      "$c = $LASTEXITCODE; $ErrorActionPreference = 'Stop'; if ($c -ne 0) { throw 'Ce mode d''alimentation n''existe pas sur ce PC' }",
+      "  if ((Test-Path (Join-Path $env:LOCALAPPDATA 'Microsoft\\OneDrive\\OneDrive.exe')) -or (Test-Path (Join-Path $env:ProgramFiles 'Microsoft OneDrive\\OneDrive.exe'))) { throw 'OneDrive est toujours là après la désinstallation' } }",
+      "  if (@(Get-AppxPackage -AllUsers -Name $n | Where-Object { -not $_.NonRemovable }).Count -gt 0) { throw ('encore présente. ' + $err) }",
+      "$vols = @{}; try { Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { $vols[[string]$_.DriveLetter] = $_ } } catch { }",
+      "  if ($d.IsSystem -or $d.IsBoot) { throw 'Disque de Windows : refusé' }",
+      "  if ([string]$d.UniqueId -cne {} -or [long]$d.Size -ne {}) { throw 'Le disque a changé depuis la lecture : rien n''a été fait' }",
+      "  foreach ($p in @(Get-Partition -DiskNumber {} -ErrorAction SilentlyContinue)) { if ($p.DriveLetter -and [int][char]$p.DriveLetter -ne 0 -and $keep -contains ([string]$p.DriveLetter).ToUpper()) { throw 'Disque utilisé par Windows ou Omni : refusé' } }",
+      "  $v = Format-Volume -Partition $p -FileSystem {} -NewFileSystemLabel {} -Confirm:$false"
+    ],
+    "shared/osk.js": [
+      "&é\"'(-è_çà",
+      "!?,;:%ù@.§"
+    ],
+    "core/phonesync.js": [
+      "un appareil du réseau a ouvert l'adresse (essai) : le PC est joignable.",
+      "demande reçue.",
+      "demande trop grosse, refusée.",
+      "demande d'un ancien QR code, refusée.",
+      "échec de la réponse ({})."
+    ],
+    "core/wifitdls.js": [
+      "# Ajoute par Omni : coupe la liaison Wi-Fi directe (TDLS), qui peut empecher ce PC de repondre au telephone.",
+      "# Pour annuler : Omni, fenetre du QR code, « Annuler la reparation » ; ou supprime ce fichier.",
+      " jusqu'à la prochaine reconnexion.",
+      " (réglage gardé)."
     ]
   }
 }

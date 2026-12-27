@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.13 (retour d'essai Windows, page sur un autre écran que celui d'Omni) : après « Select » maintenu, Omni voyait les appuis
+// Omni 1.3.13 (retour d'essai Windows, page sur un autre écran que celui d'Omni) : après « Select » maintenu, Omni voyait les appuis
 // sans rien faire : la page restait visible et le système pouvait lui laisser le clavier. Omni garde donc la manette lui-même, même quand
 // le système ne lui donne pas la main, jusqu'au retour à la page, à sa fermeture, ou à un passage ailleurs. Module pur : testé par Node.
 

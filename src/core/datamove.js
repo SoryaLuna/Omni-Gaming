@@ -108,12 +108,12 @@ function resolveDataDir({ documentsDir, oldDir, fsx, now }) {
 function markerText(target, date) {
   const d = date instanceof Date ? date.toISOString() : String(date);
   return [
-    'Omni Gaming a déplacé ses données (' + d + ').',
+    'Omni a déplacé ses données (' + d + ').',
     '',
     'Nouvel emplacement : ' + target,
     '',
     'Les fichiers de ce dossier (bibliotheque.json, reglages.json, journal.txt) sont des COPIES d\'avant le déplacement :',
-    'Omni Gaming ne s\'en sert plus. Une fois que tu as vérifié que tout fonctionne, tu peux les supprimer.',
+    'Omni ne s\'en sert plus. Une fois que tu as vérifié que tout fonctionne, tu peux les supprimer.',
     'Les connexions aux comptes et les outils restent dans ce dossier d\'application : ne les supprime pas.',
     ''
   ].join('\r\n');

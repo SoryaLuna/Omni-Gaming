@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0.."
-title Omni Gaming - Ranger les anciens fichiers
+title Omni - Ranger les anciens fichiers
 
 echo.
 echo  Depuis la version 0.40.0, les fichiers du projet sont ranges dans des dossiers

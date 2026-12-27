@@ -119,7 +119,7 @@ test('console : la fenêtre « Éteindre / Redémarrer » a deux grandes cartes,
   const con = read('src/renderer/console.js');
   const i = con.indexOf('function askPowerMode');
   const body = con.slice(i, con.indexOf('function closeGuide', i));
-  assert.match(body, /'Au prochain démarrage, Omni Gaming s\\'ouvrira en :'/);
+  assert.match(body, /'Au prochain démarrage, Omni s\\'ouvrira en :'/);
   assert.match(body, /card\('console', 'pad', 'Mode console'/);
   assert.match(body, /card\('bureau', 'monitor', 'Mode bureau'/);
   assert.match(body, /'Dernier choix'/);

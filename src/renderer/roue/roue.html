@@ -23,6 +23,7 @@ var ROUE_KEYS = {"store":"roue_vierge_wheels_v1","night":"roue_vierge_night_v1",
     <link data-omni rel="stylesheet" href="omni.css">
 <link data-omni rel="stylesheet" href="booster.css">
 <link data-omni rel="stylesheet" href="cartes.css">
+    <link data-omni rel="stylesheet" href="../../shared/tcg.css">
 </head>
 <body>
 <!-- Icônes dessinées (SVG, trait uniforme) : remplacent tous les emojis de l'interface -->
@@ -286,7 +287,7 @@ var ROUE_KEYS = {"store":"roue_vierge_wheels_v1","night":"roue_vierge_night_v1",
                 <li>Sous la roue, la puce <b>Style</b> règle palette, couleurs, thème et animation du mode choisi ; la puce <b>Règles</b> règle le nombre de gagnants, les aiguilles, le tournoi et le retrait du gagnant. <b>Réglages</b> : cinq tuiles (apparence, son et effets, tirage et soirée, accessibilité et confort, sauvegardes et données) avec une recherche ; « Rétablir » remet un groupe à zéro.</li>
                 <li><b>Accessibilité et confort</b> : animations réduites (mouvements courts, sans confettis), économie d'énergie (30 images par seconde ; automatique quand la batterie est faible) et taille de l'interface de 90 à 130 %. Pour voir la fluidité réelle, ajoutez <code>?perf=1</code> à l'adresse de la page.</li>
                 <li>Menu <b>Affichage</b> : projecteur (<kbd>F</kbd>, plein écran) ou OBS (<kbd>O</kbd>, fond vert #00FF00 pour l'incrustation). La croix <b>Quitter</b> reste visible ; <kbd>Échap</kbd> fonctionne aussi. Pour ne pas l'avoir dans la capture, recadrez la source OBS.</li></ul></details>
-            <details><summary><svg class="ic" aria-hidden="true"><use href="#i-gamepad"/></svg>Dans Omni Gaming</summary><ul>
+            <details><summary><svg class="ic" aria-hidden="true"><use href="#i-gamepad"/></svg>Dans Omni</summary><ul>
                 <li><b>Sauvegardes</b> : dans Documents › Omni › Roue Des choix. « BackUp » garde une copie par jour (50 au plus), « Sauvegarde » reçoit ce que vous enregistrez, « Importation » sert aux fichiers à importer.</li>
                 <li><b>Mode console</b> : A tourne, B revient en arrière, X soirée, Y style, LB / RB changent de mode, LT / RT changent de roue. Les choix se modifient en mode bureau.</li>
                 <li><b>Soirée</b> : dès qu'elle est active, les choix déjà tirés ce soir ont moins de place sur la roue ; la roue se met à jour après chaque résultat.</li>
@@ -331,7 +332,7 @@ var ROUE_KEYS = {"store":"roue_vierge_wheels_v1","night":"roue_vierge_night_v1",
                     <label class="field">Nombre de faces (1 à 100) <input type="number" id="optFaces" min="1" max="100" value="6"></label>
                 </div>
                 <label class="field" data-for="coin">Animation de la pièce <select id="animCoin"><option value="a">Lancer</option><option value="b">Toupie</option></select></label>
-                <label class="field">Thème <select id="theme"><option value="omni">Comme Omni Gaming</option><option value="oled">OLED (noir profond)</option><option value="dark">Sombre</option><option value="light">Clair</option><option value="auto">Auto (jour / nuit)</option></select></label>
+                <label class="field">Thème <select id="theme"><option value="omni">Comme Omni</option><option value="oled">OLED (noir profond)</option><option value="dark">Sombre</option><option value="light">Clair</option><option value="auto">Auto (jour / nuit)</option></select></label>
     </div>
     <div class="cp-foot"><button type="button" class="btn-action ghost" onclick="resetGroup('style')"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Rétablir</button></div>
 </div>
@@ -492,6 +493,7 @@ var ROUE_KEYS = {"store":"roue_vierge_wheels_v1","night":"roue_vierge_night_v1",
 <script data-omni src="../../shared/i18n.js"></script>
 <script data-omni src="../../shared/lang-en.js"></script>
 <script data-omni src="../../shared/rarity.js"></script>
+    <script data-omni src="../../shared/tcg.js"></script>
 <script data-omni src="lang-en-roue.js"></script>
 <script data-omni src="omni-pre.js"></script>
 <script>

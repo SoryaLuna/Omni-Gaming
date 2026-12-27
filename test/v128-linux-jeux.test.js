@@ -69,7 +69,7 @@ test('« --wrapper » : systemd-run puis umu-run, réglages du jeu transmis, com
   assert.equal(w[0], '/run/current-system/sw/bin/env');
   assert.ok(w.includes('LD_LIBRARY_PATH'));
   assert.ok(w.indexOf('/run/current-system/sw/bin/systemd-run') > 0);
-  for (const x of ['--user', '--expand-environment=no', '--same-dir', '--description=Omni Gaming : jeu', '--setenv=WINEPREFIX=' + env.WINEPREFIX, '--setenv=PROTONPATH=/p/GE', '--setenv=STORE=egs', '--setenv=MANGOHUD=1', '--setenv=DISPLAY=:0']) assert.ok(w.includes(x), x);
+  for (const x of ['--user', '--expand-environment=no', '--same-dir', '--description=Omni : jeu', '--setenv=WINEPREFIX=' + env.WINEPREFIX, '--setenv=PROTONPATH=/p/GE', '--setenv=STORE=egs', '--setenv=MANGOHUD=1', '--setenv=DISPLAY=:0']) assert.ok(w.includes(x), x);
   assert.ok(!w.some(x => /AUTRE|FUEL/.test(x)));
   assert.deepEqual(w.slice(-2), ['--', '/run/current-system/sw/bin/umu-run']);
   const amazon = split(o.wrapper(env, [], 'Amazon'));

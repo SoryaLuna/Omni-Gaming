@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.8 (retour d'essai Windows) : après « Select » maintenu ou la fermeture d'une page, Omni restait derrière :
+// Omni 1.3.8 (retour d'essai Windows) : après « Select » maintenu ou la fermeture d'une page, Omni restait derrière :
 // Windows refuse qu'un programme passe devant tout seul. Un petit assistant PowerShell simule un appui sur « Alt », ce qui
 // l'autorise, puis met la fenêtre d'Omni devant. Il n'agit que sur la fenêtre d'Omni et s'arrête tout seul ensuite.
 
@@ -79,7 +79,7 @@ function createWinFront(o) {
         for (const l of lines) {
           if (l === 'pok' || l === 'pko') { log('Fenêtre : page remise devant : ' + (l === 'pok' ? 'oui' : 'non') + '.'); continue; }
           if (l !== 'ok' && l !== 'ko') continue;
-          log('Fenêtre : Omni Gaming mis devant : ' + (l === 'ok' ? 'oui' : 'non') + '.');
+          log('Fenêtre : Omni mis devant : ' + (l === 'ok' ? 'oui' : 'non') + '.');
           if (o.after) o.after(l === 'ok');
         }
       });

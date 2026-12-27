@@ -136,7 +136,7 @@ function page(state) {
 }
 const site = (id, name, more) => Object.assign({ id, name, url: 'https://' + id + '.test/', color: '#333', custom: false, fav: false, hidden: false, home: true, browser: '', pilot: true, check: false, strict: false }, more);
 const BROWSERS = [{ id: 'chrome', name: 'Google Chrome', pilot: true, drm: true }, { id: 'firefox', name: 'Firefox', pilot: true, drm: true }];
-const stateOf = (sites, more) => Object.assign({ ok: true, platform: 'win32', setup: true, browser: 'chrome', last: '', ranked: false, browsers: BROWSERS, installable: [], sites, open: '', piloted: false, playing: null, adblock: { choice: 'none', status: 'off' }, timer: { minutes: 0, left: 0 }, test: null }, more);
+const stateOf = (sites, more) => Object.assign({ ok: true, platform: 'win32', padMouse: true, setup: true, browser: 'chrome', last: '', ranked: false, browsers: BROWSERS, installable: [], sites, open: '', piloted: false, playing: null, adblock: { choice: 'none', status: 'off' }, timer: { minutes: 0, left: 0 }, test: null }, more);
 
 test('masquées : le bouton n\'apparaît que s\'il y en a, montre les vignettes, et la sélection n\'est jamais perdue', async () => {
   const p = page(stateOf([site('netflix', 'Netflix', { hidden: true }), site('hbo', 'HBO Max', { hidden: true }), site('spotify', 'Spotify')]));

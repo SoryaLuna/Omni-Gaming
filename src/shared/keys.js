@@ -5,8 +5,8 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.OmniKeys = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const ACTIONS = [['search', 'Chercher un jeu'], ['restart', 'Redémarrer Omni Gaming'], ['sync', 'Synchroniser'], ['library', 'Ouvrir la bibliothèque'],
-    ['what', 'Ouvrir « À quoi jouer ? »'], ['downloads', 'Ouvrir les téléchargements'], ['foryou', 'Ouvrir « Pour toi »'], ['options', 'Ouvrir les options'], ['add', 'Ajouter un jeu'], ['console', 'Mode console (aller et retour)']];
+  const ACTIONS = [['search', 'Chercher un jeu'], ['restart', 'Redémarrer Omni'], ['sync', 'Synchroniser'], ['library', 'Ouvrir la bibliothèque'],
+    ['what', 'Ouvrir « À quoi jouer ? »'], ['downloads', 'Ouvrir les téléchargements'], ['foryou', 'Ouvrir les notifications'], ['options', 'Ouvrir les options'], ['add', 'Ajouter un jeu'], ['console', 'Mode console (aller et retour)']];
   const DEFAULTS = { search: 'Ctrl+F', restart: 'Ctrl+R', sync: '', library: '', what: '', downloads: '', foryou: '', options: '', add: '', console: '' };
   // Déjà prises par le système ou par la saisie.
   const RESERVED = new Set(['Ctrl+C', 'Ctrl+V', 'Ctrl+X', 'Ctrl+A', 'Ctrl+Z', 'Ctrl+Y', 'Ctrl+Shift+I', 'Alt+F4', 'F12', 'Ctrl+Tab', 'Alt+Tab']);

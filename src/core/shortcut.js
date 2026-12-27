@@ -1,5 +1,5 @@
 'use strict';
-// 1.1.2 : raccourci sur le Bureau pour lancer un jeu. Le raccourci ouvre Omni Gaming avec « --omni-jeu=… » : Omni lance alors le jeu
+// 1.1.2 : raccourci sur le Bureau pour lancer un jeu. Le raccourci ouvre Omni avec « --omni-jeu=… » : Omni lance alors le jeu
 // par son launcher habituel (temps de jeu, sauvegardes et retour à Omni à la fin de la partie comme d'habitude).
 // Partie pure (noms, arguments, fichier Linux) : se teste sans Windows ni Linux. L'écriture du fichier est faite par main.js.
 const { quoteArg } = require('./autostart');
@@ -51,7 +51,7 @@ function winQuote(a) {
 // Fichier « .desktop » (KDE, GNOME…). « parts » : programme puis arguments. « icon » : chemin complet de l'image (1.1.4).
 function linuxEntry(title, parts, icon) {
   const image = typeof icon === 'string' && icon.startsWith('/') && !/[\r\n\0]/.test(icon) ? icon : 'omni-gaming';
-  return ['[Desktop Entry]', 'Type=Application', 'Name=' + safeName(title), 'Comment=Omni Gaming',
+  return ['[Desktop Entry]', 'Type=Application', 'Name=' + safeName(title), 'Comment=Omni',
     'Exec=' + parts.map(quoteArg).join(' '), 'Icon=' + image, 'Terminal=false', 'Categories=Game;', ''].join('\n');
 }
 

@@ -1,8 +1,8 @@
 'use strict';
-// 1.1.3 (demandé) : remettre Omni Gaming à zéro, le désinstaller (en gardant ou en supprimant ses données) et le réinstaller.
+// 1.1.3 (demandé) : remettre Omni à zéro, le désinstaller (en gardant ou en supprimant ses données) et le réinstaller.
 // Règle : on ne supprime QUE ce qu'Omni a créé pour lui. Les jeux installés ne sont jamais touchés, ni les autres dossiers de la personne.
 // La remise à zéro garde les sauvegardes et les roues. 1.1.4 : « tout supprimer » demande quoi garder ; ce qui est coché est d'abord copié
-// (et vérifié) dans « Omni Gaming données » sur le Bureau, sinon dans Documents ; sans copie réussie, rien n'est supprimé.
+// (et vérifié) dans « Omni données » sur le Bureau, sinon dans Documents ; sans copie réussie, rien n'est supprimé.
 const nodefs = require('fs');
 const path = require('path');
 const datamove = require('./datamove');
@@ -14,7 +14,7 @@ const stablelink = require('./stablelink');
 
 const FLAG = 'remise-a-zero.json';
 const COPY_DIR = 'Avant remise à zéro';
-const KEEP_DIR = 'Omni Gaming données';
+const KEEP_DIR = 'Omni données';
 const KEEP = ['library', 'saves', 'wheels'];
 const LIBRARY_FILES = ['bibliotheque.json', 'reglages.json', 'complements.json'];
 const ROUE_DIR = 'Roue Des choix';
@@ -127,7 +127,7 @@ function copyChecked(x, from, to) {
   if (x.statSync(to).size !== st.size) throw new Error('copie incomplète : ' + path.basename(from));
 }
 
-// Crée « Omni Gaming données » (ou « … (2) » s'il existe déjà : rien n'est jamais écrasé).
+// Crée « Omni données » (ou « … (2) » s'il existe déjà : rien n'est jamais écrasé).
 function newKeepFolder(x, base) {
   x.statSync(base);   // le Bureau ou Documents doit exister
   for (let n = 1; n < 100; n++) {
@@ -196,7 +196,7 @@ function isOwnShortcut(link, execPath) {
   const same = (a, b) => path.win32.normalize(String(a || '')).toLowerCase() === path.win32.normalize(String(b || '')).toLowerCase();
   return !!link && same(link.target, execPath) && /--omni-(jeu|boutique)=/.test(String(link.args || ''));
 }
-const isOwnDesktopEntry = text => /^Comment=Omni Gaming$/m.test(String(text)) && /^Exec=.*--omni-(jeu|boutique)=/m.test(String(text));
+const isOwnDesktopEntry = text => /^Comment=Omni( Gaming)?$/m.test(String(text)) && /^Exec=.*--omni-(jeu|boutique)=/m.test(String(text));
 
 const psText = s => "'" + String(s).replace(/['‘’‚‛]/g, '$&$&') + "'";
 const encoded = lines => Buffer.from(lines.join('\n'), 'utf16le').toString('base64');
@@ -246,12 +246,16 @@ function findUninstaller(execPath, fsx) {
   const x = fsx || nodefs;
   if (!execPath) return '';
   const P = path.win32;
-  const file = P.join(P.dirname(execPath), 'Uninstall Omni Gaming.exe');
-  try { return x.existsSync(file) ? file : ''; } catch (e) { return ''; }
+  // 1.4.8 : le programme s'appelle « Omni.exe ». Une installation plus ancienne peut encore avoir l'ancien désinstallateur.
+  for (const name of ['Uninstall Omni.exe', 'Uninstall Omni Gaming.exe']) {
+    const file = P.join(P.dirname(execPath), name);
+    try { if (x.existsSync(file)) return file; } catch (e) { /* illisible : on essaie le suivant */ }
+  }
+  return '';
 }
 
-// Fichier proposé pour réinstaller : seulement un installateur d'Omni Gaming.
-const isOmniInstaller = file => /^OmniGaming-\d{1,3}\.\d{1,3}\.\d{1,4}-installateur( \(\d+\))?\.exe$/i.test(path.win32.basename(String(file || '')));
+// Fichier proposé pour réinstaller : seulement un installateur d'Omni.
+const isOmniInstaller = file => /^Omni(?:Gaming)?-\d{1,3}\.\d{1,3}\.\d{1,4}-installateur( \(\d+\))?\.exe$/i.test(path.win32.basename(String(file || '')));
 
 module.exports = { FLAG, COPY_DIR, KEEP_DIR, KEEP, APP_ITEMS, installMark, requestReset, takeReset, copyLibrary, applyReset, keepSources, keepData, fullRemovalPaths, emptyAfter,
   isOwnShortcut, isOwnDesktopEntry, cleanupCommand, flatpakCleanup, findUninstaller, isOmniInstaller };

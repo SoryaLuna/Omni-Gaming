@@ -1,5 +1,5 @@
 'use strict';
-// Cadence des animations propres à Omni Gaming (boucle de la manette du mode console…) : elle suit la fréquence de l'écran où se trouve
+// Cadence des animations propres à Omni (boucle de la manette du mode console…) : elle suit la fréquence de l'écran où se trouve
 // la fenêtre (60 Hz → 60 passages par seconde, 180 Hz → 180…), au lieu de tourner à la cadence du moteur d'affichage, qui sur plusieurs écrans
 // de fréquences différentes peut être celle de l'écran le plus rapide (360 Hz).
 // Module partagé (navigateur et Node, pour les tests).

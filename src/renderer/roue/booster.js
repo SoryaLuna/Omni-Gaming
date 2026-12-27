@@ -231,6 +231,7 @@
         run.names = r.cards.map(c => String(c.name));
         run.rarities = r.cards.map(c => c.rarity);
         run.fresh = r.cards.map((c, i) => (c.isNew ? i : -1)).filter(i => i >= 0);
+        run.meta = r.cards.map(c => c.info || {});   // 1.4.16 : ce que la carte affiche (temps de jeu, succès…)
         if (!run.dead) pictures(run);
         return true;
       });
@@ -449,6 +450,7 @@
       const card = run.cards[i];
       if (!card) return;
       const info = run.info[run.names[i]];
+      if (run.external) { fillTcg(card, info); return; }
       const art = card.querySelector('.bo-art'), moves = card.querySelector('.bo-moves');
       if (info && info.image && /^data:image\//.test(info.image) && !art.querySelector('img')) {
         const img = mk('img'); img.alt = ''; img.src = info.image;
@@ -464,8 +466,43 @@
         moves.appendChild(row);
       }
     }
+    // 1.4.16 (demandé) : le booster de la collection montre les mêmes cartes que la page « Cartes » (shared/tcg.js).
+    function omniSvg() {
+      const holder = mk('div');
+      holder.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#omni-mark"/></svg>';
+      return holder.firstElementChild;
+    }
+    function fillTcg(card, info) {
+      const art = card.querySelector('.tcg-art');
+      if (!art || art.querySelector('img') || !info || !info.image || !/^data:image\//.test(info.image)) return;
+      const img = mk('img'); img.alt = ''; img.src = info.image;
+      const sign = art.querySelector('svg');
+      if (sign) sign.remove();
+      art.insertBefore(img, art.firstChild);
+    }
+    function makeTcg(run, i, rar) {
+      const card = mk('div', 'bo-card bo-tcg rar-' + rar.id);
+      card.style.setProperty('--card', run.colors[i]);
+      const inner = mk('div', 'bo-inner');
+      const backFace = mk('div', 'bo-back');
+      backFace.appendChild(window.OmniTcg.back(omniSvg()));
+      const face = mk('div', 'bo-face');
+      const m = (run.meta && run.meta[i]) || {};
+      face.appendChild(window.OmniTcg.card({
+        rarity: rar, full: R.fullArt(rar.id), title: run.names[i], art: omniSvg(), genre: m.genre, launchers: m.launchers, hours: m.hours,
+        ach: m.ach, lastPlayed: m.lastPlayed, num: m.num, of: m.of, copies: m.copies, t: T, logo: rar.id === 'omni' ? omniSvg() : null
+      }));
+      if (run.fresh.includes(i)) face.appendChild(mk('div', 'bo-new', 'NOUVELLE'));
+      inner.append(backFace, face);
+      card.appendChild(inner);
+      run.cards[i] = card;
+      return card;
+    }
+    // La carte qu'on regarde bouge (reflets, couleurs) ; celles rangées en dessous restent immobiles.
+    const live = (card, on) => { const c = card.querySelector('.bo-face > .tcg'); if (c) c.classList.toggle('live', on); };
     function makeCard(run, i, winner) {
       const rar = R.get(run.rarities[i]);
+      if (run.external) return makeTcg(run, i, rar);
       const card = mk('div', 'bo-card rar-' + rar.id + (R.fullArt(rar.id) ? ' full' : '') + (winner ? ' win' : ''));
       card.style.setProperty('--card', run.colors[i]);
       const inner = mk('div', 'bo-inner');
@@ -520,7 +557,7 @@
       }
       const box = run.scene.getBoundingClientRect();
       const W = box.width, H = box.height;
-      const ch = Math.max(230, Math.min(H * 0.72, 440)), cw = ch * 0.69;
+      const ch = Math.max(230, Math.min(H * 0.72, 440)), cw = ch * (run.external ? 5 / 7 : 0.69);
       run.root.style.setProperty('--cw', cw + 'px');
       run.root.style.setProperty('--ch', ch + 'px');
       const first = SIZE - run.nWin;                              // les gagnantes sont à la fin
@@ -545,13 +582,25 @@
       for (let i = 0; i < first; i++) {
         if (run.dead) return;
         const card = run.cards[i];
+        // 1.4.16 (demandé) : dans le booster de la collection, on retourne une par une et on s'arrête sur les rares.
+        const rank = run.external ? R.index(run.rarities[i]) : 0;
         run.status.textContent = T('Carte') + ' ' + (i + 1) + ' / ' + SIZE;
         card.style.zIndex = '40';
+        if (rank >= R.index('holo') && !run.fast) {
+          card.classList.add('charging');
+          play('rise', 0.6);
+          await wait(run, 620);
+          card.classList.remove('charging');
+          if (run.dead) return;
+        }
         if (!run.fast) play('swish', 0.2);
         place(card, 0, midY - 14, bigScale, true);
+        live(card, true);
         await wait(run, 90);
         for (const el of card.querySelectorAll('.bo-name span')) fit(el);
-        await wait(run, 620);
+        if (rank >= R.index('holo') && !run.fast) { play('win'); burst(run, midY - 14); }
+        await wait(run, 620 + (rank >= R.index('fullart') ? 1500 : rank >= R.index('holo') ? 1000 : rank >= R.index('rare') ? 500 : 0));
+        live(card, false);
         card.style.zIndex = String(10 + i);
         place(card, trayX(i), trayY, small, true);
         if (!run.fast) play('place');
@@ -570,6 +619,7 @@
         if (run.dead) return;
         card.classList.remove('charging');
         place(card, 0, midY, bigScale, true);
+        live(card, true);
         play('swish', 0.35, 0.55);
         await wait(run, 300);
         for (const el of card.querySelectorAll('.bo-name span')) fit(el);

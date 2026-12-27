@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.2.10 (Linux, Flatpak) : le « bac à sable » de Flatpak cache une partie de l'ordinateur. Tout ce qui le concerne passe par ici :
+// Omni 1.2.10 (Linux, Flatpak) : le « bac à sable » de Flatpak cache une partie de l'ordinateur. Tout ce qui le concerne passe par ici :
 //  - « flatpak-spawn --host » pour lancer un programme (Steam, Proton, systemctl…) comme en dehors du Flatpak ;
 //  - des lectures demandées à l'ordinateur pour les dossiers invisibles (/usr, /var, /etc, /proc…). Le dossier personnel et les disques se lisent directement.
 // Rien n'est construit à partir d'un texte libre pour un shell : un programme + une liste d'arguments. Les seuls petits scripts « sh » sont fixes.

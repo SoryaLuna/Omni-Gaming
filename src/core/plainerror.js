@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.12 (audit B7) : une erreur du système dite avec des mots simples. Avant, l'écran montrait par exemple « ENOSPC: no space left on
+// Omni 1.3.12 (audit B7) : une erreur du système dite avec des mots simples. Avant, l'écran montrait par exemple « ENOSPC: no space left on
 // device, write », ou un chemin complet avec le nom d'utilisateur de l'ordinateur. Le détail technique reste dans journal.txt.
 const { maskUser } = require('./privacy');
 

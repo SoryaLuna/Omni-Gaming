@@ -74,7 +74,7 @@ test('l\'échelle de Windows n\'entre pas dans le calcul (on part de la taille d
   assert.strictEqual(cs({ width: 2560, height: 1440, dsf: 1.5 }), 1.33);
   assert.strictEqual(cs({ width: 2560, height: 1440, dsf: 1 }), 1.33);
   assert.strictEqual(cs({ width: 1920, height: 1080, dsf: 1.25, mode: 'bureau' }), 1);
-  assert.strictEqual(cs({ width: 1920, height: 1080, mode: 'console' }), 1);
+  assert.strictEqual(cs({ width: 1920, height: 1080, mode: 'console' }), 0.8, '1.4.6 : la console est 20 % plus petite');
 });
 
 test('portrait : plan 1080×1920', () => {
@@ -185,10 +185,12 @@ test('méthode A (échelle de Windows) : bureau = taille de Windows × réglage 
   assert.strictEqual(cs({ method: 'A', mode: 'desktop', width: 1920, height: 1080, pref: 'large' }), 1.15);
   assert.strictEqual(cs({ method: 'A', mode: 'desktop', width: 2560, height: 1440, pref: 'small' }), 0.85);
   assert.strictEqual(cs({ method: 'a', mode: 'desktop', width: 2560, height: 1440, pref: 'xlarge' }), 1.3);
-  // A, console : la taille suit la fenêtre, comme en B
-  assert.strictEqual(cs({ method: 'A', mode: 'console', width: 3840, height: 2160, winWidth: 3840, winHeight: 2160 }), 2);
-  assert.strictEqual(cs({ method: 'A', mode: 'console', width: 2560, height: 1440, winWidth: 2560, winHeight: 1440 }), 1.33);
-  assert.strictEqual(cs({ method: 'A', mode: 'console', width: 2560, height: 1440, winWidth: 1280, winHeight: 720 }), 0.66);
+  // A, console : la taille suit la fenêtre, comme en B (et 20 % plus petite depuis la 1.4.6)
+  assert.strictEqual(cs({ method: 'A', mode: 'console', width: 3840, height: 2160, winWidth: 3840, winHeight: 2160 }), 1.6);
+  assert.strictEqual(cs({ method: 'A', mode: 'console', width: 2560, height: 1440, winWidth: 2560, winHeight: 1440 }), 1.06);
+  assert.strictEqual(cs({ method: 'A', mode: 'console', width: 2560, height: 1440, winWidth: 1280, winHeight: 720 }), 0.6, 'jamais sous le minimum');
+  assert.strictEqual(cs({ method: 'A', mode: 'console', width: 1920, height: 1080, pref: 'xlarge' }), 1.04, '« Très grande » redonne à peu près l\'ancienne taille');
+  assert.strictEqual(cs({ method: 'B', mode: 'console', width: 3440, height: 1440 }), 1.06, '21/9 : la hauteur décide');
 });
 
 test('scale-method.txt : une lettre A ou B, commentaires ignorés, tout le reste = A', () => {

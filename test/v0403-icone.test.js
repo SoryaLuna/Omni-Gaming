@@ -14,7 +14,7 @@ test('icône : réglages donnés à Windows (identifiant, icône du programme, c
   assert.strictEqual(d.appIconPath, 'C:\\Users\\Marie\\AppData\\Local\\Programs\\Omni Gaming\\Omni Gaming.exe');
   assert.strictEqual(d.appIconIndex, 0);
   assert.strictEqual(d.relaunchCommand, '"C:\\Users\\Marie\\AppData\\Local\\Programs\\Omni Gaming\\Omni Gaming.exe"');
-  assert.strictEqual(d.relaunchDisplayName, 'Omni Gaming');
+  assert.strictEqual(d.relaunchDisplayName, 'Omni');
   assert.strictEqual(appDetails({ platform: 'linux', packaged: true, execPath: '/x' }), null);
   assert.strictEqual(appDetails({ platform: 'win32', packaged: false, execPath: 'C:\\electron.exe' }), null, 'en développement, l\'icône d\'Electron ne doit pas servir');
   assert.strictEqual(appDetails({ platform: 'win32', packaged: true, execPath: '' }), null);
@@ -24,7 +24,7 @@ test('icône (1.1.6) : lancé par Demarrer.bat, la barre des tâches reçoit le 
   const d = appDetails({ platform: 'win32', packaged: false, execPath: 'C:\\Omni\\node_modules\\electron\\dist\\electron.exe', iconFile: 'C:\\Omni\\src\\assets\\icon.ico', launcher: 'C:\\Omni Gaming\\Demarrer.bat' });
   assert.strictEqual(d.appIconPath, 'C:\\Omni\\src\\assets\\icon.ico');
   assert.strictEqual(d.relaunchCommand, '"C:\\Omni Gaming\\Demarrer.bat"');
-  assert.strictEqual(d.relaunchDisplayName, 'Omni Gaming');
+  assert.strictEqual(d.relaunchDisplayName, 'Omni');
   assert.ok(!JSON.stringify(d).includes('electron.exe'));
   assert.strictEqual(appDetails({ platform: 'linux', packaged: false, iconFile: '/x.ico' }), null);
   const ico = fs.readFileSync(path.join(root, 'src', 'assets', 'icon.ico'));

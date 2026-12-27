@@ -270,14 +270,14 @@ function match(g, library) {
   return byId() || byTitle();
 }
 
-// Lien pour lancer le jeu depuis Omni Gaming (ouvert par le système : Heroic ou Lutris le reçoit).
+// Lien pour lancer le jeu depuis Omni (ouvert par le système : Heroic ou Lutris le reçoit).
 function launchLink(g) {
   if (g.via === 'heroic') {
     if (!/^[A-Za-z0-9_.:-]{1,120}$/.test(g.appName || '')) return '';
     return 'heroic://launch?appName=' + encodeURIComponent(g.appName) + '&runner=' + g.runner;
   }
   if (g.via === 'lutris' && Number.isInteger(g.id) && g.id > 0) return 'lutris:rungameid/' + g.id;
-  // Faugus n'a pas de lien : « faugus:run/<identifiant> » est un repère interne à Omni Gaming (jamais confié au système), lu par library.launchCommand.
+  // Faugus n'a pas de lien : « faugus:run/<identifiant> » est un repère interne à Omni (jamais confié au système), lu par library.launchCommand.
   if (g.via === 'faugus' && GAMEID_OK.test(g.gameid || '')) return 'faugus:run/' + g.gameid;
   return '';
 }

@@ -7,7 +7,8 @@
   // Module pur (aucune dépendance au navigateur) : chargé par la page et testé par Node.
 
   const ARROWS = { 4: 'left', 5: 'right', 6: 'down', 7: 'up', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };   // gâchettes hautes : avancer ; basses : volume
-  const TAPS = { 1: 'back', 2: 'space', 3: 'f' };   // B : retour ; X : lecture / pause ; Y : plein écran de la vidéo
+  // B : retour ; X : lecture / pause ; Start : plein écran de la vidéo (1.4.12 : comme dans les pages commandées). Y : le clavier à l'écran d'Omni.
+  const TAPS = { 1: 'back', 2: 'space', 9: 'f' };
   const CLICKS = [0, 17];                            // A, ou appui sur le pavé tactile
 
   // Les manettes vues, réunies en une seule : boutons enfoncés et axes les plus poussés.
@@ -59,7 +60,8 @@
       const click = CLICKS.some(down);
       if (click !== grabbed && (grabbed || CLICKS.some(pressed))) { grabbed = click; out.down = click; }
 
-      for (const i of Object.keys(TAPS)) if (!out.k && pressed(+i)) out.k = TAPS[i];
+      for (const i of Object.keys(TAPS)) if (!out.k && pressed(+i) && !(+i === 9 && b[8])) out.k = TAPS[i];   // Start avec Select : c'est « fermer »
+      if (pressed(3)) out.kb = true;
       for (const i of Object.keys(ARROWS)) {
         if (!down(+i)) { delete next[i]; continue; }
         if (out.k) continue;

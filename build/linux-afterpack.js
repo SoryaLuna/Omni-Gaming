@@ -2,7 +2,7 @@
 // Étape automatique d'electron-builder, exécutée juste avant de fabriquer l'installateur, l'AppImage ou le Flatpak.
 //
 // Windows et Linux, 1.3.12 (audit S2) : elle ferme des interrupteurs qu'Electron laisse ouverts pour le développement. Avec eux, un autre programme
-// de l'ordinateur pouvait faire tourner son propre code sous le nom d'Omni Gaming.
+// de l'ordinateur pouvait faire tourner son propre code sous le nom d'Omni.
 //
 // Linux seulement : elle remplace le programme d'Electron par un petit lanceur qui règle trois choses :
 //  - le bac à sable de Chromium (gardé quand le système le permet, retiré sinon, avec un nouvel essai automatique si ça plante) ;
@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 
 const WRAPPER = String.raw`#!/bin/sh
-# Lanceur d'Omni Gaming pour Linux (créé à la fabrication de l'AppImage).
+# Lanceur d'Omni pour Linux (créé à la fabrication de l'AppImage).
 # Variables utiles (à mettre devant la commande) :
 #   OMNI_SANS_SANDBOX=1   retire le bac à sable de Chromium (si l'application refuse de s'ouvrir)
 #   OMNI_AVEC_SANDBOX=1   impose le bac à sable, sans essai de repli
@@ -42,7 +42,7 @@ note() {
 }
 
 BASE=""
-# --class : nom de fenêtre « omni-gaming » (le programme d'Electron s'appelle « omni-gaming.bin ») ; la barre des tâches l'associe ainsi au raccourci et au logo d'Omni Gaming.
+# --class : nom de fenêtre « omni-gaming » (le programme d'Electron s'appelle « omni-gaming.bin ») ; la barre des tâches l'associe ainsi au raccourci et au logo d'Omni.
 if [ -n "$OMNI_X11" ]; then BASE="--ozone-platform=x11"; else BASE="--ozone-platform-hint=auto"; fi
 BASE="$BASE --class=omni-gaming"
 if [ -n "$OMNI_SANS_GPU" ]; then BASE="$BASE --disable-gpu"; fi
@@ -72,7 +72,7 @@ CODE=$?
 if [ "$CODE" -ne 0 ] && [ -z "$FORCED" ] && [ -z "$SANDBOX" ]; then
   NOW=$(date +%s)
   if [ $((NOW - START)) -lt 15 ]; then
-    echo "Omni Gaming s'est arrêté tout de suite (code $CODE) : nouvel essai sans le bac à sable de Chromium." >&2
+    echo "Omni s'est arrêté tout de suite (code $CODE) : nouvel essai sans le bac à sable de Chromium." >&2
     note "arrêt immédiat avec le bac à sable (code $CODE) : nouvel essai SANS le bac à sable de Chromium."
     OMNI_SANDBOX_NOTE="sans bac à sable : nouvel essai après un arrêt immédiat (code $CODE)"
     export OMNI_SANDBOX_NOTE

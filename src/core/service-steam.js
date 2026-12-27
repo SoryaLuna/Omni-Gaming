@@ -1,10 +1,10 @@
 'use strict';
-// 1.0.2 (test) : Steam téléchargé par Omni Gaming grâce à Aurelia (le client Steam « sans fenêtre » de Heroic 3.0).
+// 1.0.2 (test) : Steam téléchargé par Omni grâce à Aurelia (le client Steam « sans fenêtre » de Heroic 3.0).
 //
-// - Connexion (page « Connexion », ligne Steam) : QR code à scanner avec l'application Steam Mobile, jamais de mot de passe vu par Omni Gaming ;
+// - Connexion (page « Connexion », ligne Steam) : QR code à scanner avec l'application Steam Mobile, jamais de mot de passe vu par Omni ;
 //   de secours, la fenêtre noire d'Aurelia où la personne tape elle-même ses identifiants.
 // - Installation : même file que Epic / GOG / Amazon (service-install.js). Le jeu va dans une bibliothèque Steam du disque choisi
-//   (Steam la connaît déjà : Omni Gaming ne modifie jamais les fichiers de Steam lui-même).
+//   (Steam la connaît déjà : Omni ne modifie jamais les fichiers de Steam lui-même).
 // - Lancement et désinstallation : inchangés, c'est le client Steam (steam://…) : overlay, invitations et amis restent ceux de Steam.
 //
 // Ces méthodes sont ajoutées à la classe Service (voir la fin de service.js).
@@ -15,8 +15,8 @@ const fsp = require('fs/promises');
 const { parseVdf } = require('./vdf');
 
 const DL_PLATFORMS = ['win32', 'linux'];
-const NOT_HERE = 'Le téléchargement des jeux Steam par Omni Gaming n\'existe pas sur ce système.';
-const LOGIN_HINT = 'Pour télécharger depuis Omni Gaming, connecte-toi d\'abord à Steam (téléchargements) dans la page « Connexion ».';
+const NOT_HERE = 'Le téléchargement des jeux Steam par Omni n\'existe pas sur ce système.';
+const LOGIN_HINT = 'Pour télécharger depuis Omni, connecte-toi d\'abord à Steam (téléchargements) dans la page « Connexion ».';
 
 const methods = {
   // État de la connexion « téléchargements Steam » (la connexion de la liste des jeux est une autre chose : steamStatus).
@@ -145,7 +145,7 @@ const methods = {
     return { ok: true };
   },
 
-  // Secours : la fenêtre noire d'Aurelia. Omni Gaming ne voit rien de ce qui y est tapé ; « Vérifier » relit ensuite l'état.
+  // Secours : la fenêtre noire d'Aurelia. Omni ne voit rien de ce qui y est tapé ; « Vérifier » relit ensuite l'état.
   async steamDlLoginWindow() {
     if (!this.steamdl || this.platform !== 'win32') return { ok: false, message: 'Cette connexion n\'existe que sous Windows pour l\'instant.' };
     try {
@@ -155,7 +155,7 @@ const methods = {
       }
       const r = await this.steamdl.aurelia.openLoginWindow();
       if (r.ok) this.log('Connexion Steam (téléchargements) : fenêtre d\'Aurelia ouverte');
-      return r.ok ? { ok: true, message: 'Une fenêtre noire s\'est ouverte : réponds à ses questions (Omni Gaming ne voit rien de ce que tu tapes). Quand elle dit que tu es connecté, clique sur « Vérifier ».' } : r;
+      return r.ok ? { ok: true, message: 'Une fenêtre noire s\'est ouverte : réponds à ses questions (Omni ne voit rien de ce que tu tapes). Quand elle dit que tu es connecté, clique sur « Vérifier ».' } : r;
     } catch (e) {
       this.log('Connexion Steam (fenêtre) : ' + (e && e.message ? e.message : e));
       return { ok: false, message: 'Je n\'ai pas pu ouvrir la fenêtre de connexion (détails dans journal.txt).' };
@@ -188,7 +188,7 @@ const methods = {
     return { native: true };
   },
 
-  // Bibliothèque Steam du disque choisi (déjà connue de Steam). Les disques viennent de la détection d'Omni Gaming, jamais de l'interface.
+  // Bibliothèque Steam du disque choisi (déjà connue de Steam). Les disques viennent de la détection d'Omni, jamais de l'interface.
   async _steamLibraryOn(diskId) {
     const ov = await this.storageOverview();
     if (!ov || !ov.ok) return { disk: null, library: '' };

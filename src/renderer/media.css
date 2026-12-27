@@ -101,12 +101,10 @@ html.console .mn-logo{flex-basis:36px;width:36px;height:36px}
 html.console .mn-btn{width:42px;min-width:42px;height:38px}
 html.console .mn-title{font-size:15px}
 html.console .mn-sub{font-size:12px}
-html.console.media-playing #c-hints{padding-right:528px}
-html.console.ui-ps5.media-playing #c-hints{left:14px;transform:none;padding:0 14px;gap:14px;font-size:14px;max-width:calc(100vw - 528px)}
+html.console:not(.ui-ps5).media-playing #c-hints{padding-right:528px}
 @media(max-width:1500px){
   html.console.media-playing #media-now{width:min(378px,calc(100vw - 28px))}
-  html.console.media-playing #c-hints{padding-right:408px}
-  html.console.ui-ps5.media-playing #c-hints{padding-right:14px;max-width:calc(100vw - 418px)}
+  html.console:not(.ui-ps5).media-playing #c-hints{padding-right:408px}
   html.console .mn-logo{display:none}
 }
 html.console.media-playing .busy-pop,html.console.media-playing .run-bar{bottom:68px}
@@ -140,3 +138,22 @@ html.console .media-tile.off .media-act:first-child{font-size:16px}
 /* Mode console : dans les « Réglages » d'une plateforme, les deux boutons prennent toute la largeur. Serrés à gauche, la manette passait de « Favori »
    à « Fermer » sans les atteindre (en anglais surtout, où ils sont plus courts). */
 html.console .media-form .media-row-btns{display:grid;grid-template-columns:1fr 1fr}
+
+/* 1.4.5 : la grande carte « Lecture », au bureau */
+.media-reading{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:2px solid var(--accent);background:var(--surface);min-width:0}
+.mrd-top{flex:1;display:flex;flex-direction:column;gap:6px;padding:22px 24px;background:var(--accent-soft)}
+.mrd-top h2{margin:0;font-size:34px}
+.mrd-sub{margin:0;color:var(--text2)}
+.mrd-books{display:flex;align-items:flex-end;gap:14px;margin-top:14px;flex-wrap:wrap}
+.mrd-book{position:relative;width:clamp(86px,8vw,118px);aspect-ratio:2/3;border-radius:10px;overflow:hidden;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:700;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.mrd-book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mrd-counts{list-style:none;margin:0 0 8px 6px;padding:0;line-height:1.7}
+.mrd-empty{margin:0;color:var(--text2);max-width:320px}
+.mrd-acts{display:flex;gap:10px;padding:14px}
+.mrd-acts .btn{height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.mrd-go{flex:1;min-width:0;white-space:nowrap}
+.mrd-go .mrd-title{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mrd-go .mrd-chap::before{content:", "}
+.mrd-go .mrd-chap{text-transform:lowercase;flex:none}
+#media-read-open:only-child{flex:1}
+@media (max-width:760px){.media-reading{grid-column:span 1}}

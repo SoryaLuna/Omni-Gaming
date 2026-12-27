@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.5 : le lien entre Omni et la fenêtre d'une plateforme (protocole de commande du navigateur, famille Chromium).
+// Omni 1.3.5 : le lien entre Omni et la fenêtre d'une plateforme (protocole de commande du navigateur, famille Chromium).
 // Le lien passe par un tube privé entre Omni et le navigateur qu'il vient d'ouvrir : aucun autre programme ne peut s'y brancher.
 // Si ce tube ne répond pas (certains Flatpaks), un port local est utilisé le temps que la fenêtre est ouverte.
 // Omni ne demande jamais le contenu des pages, les témoins (cookies) ni le trafic réseau, et n'écrit aucune adresse visitée dans le journal.

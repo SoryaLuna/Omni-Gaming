@@ -13,7 +13,7 @@
   const NS = 'http://www.w3.org/2000/svg';
   const LAST = 5;
   const st = {
-    step: 0, mode: 'desktop', accounts: null, autoConsole: true, busy: false, resolve: null, off: [],
+    step: 0, mode: 'desktop', accounts: null, premier: null, inPremier: false, autoConsole: true, busy: false, resolve: null, off: [],
     upd: { state: 'idle', done: 0, total: 0, text: '', message: '', restart: '', pct: -1 }
   };
   const root = () => $('#onb-root');
@@ -49,6 +49,8 @@
 
   // ---------- Contenu de chaque étape ----------
 
+  const is20 = () => /^2\.0\./.test(String(S.version || ''));
+
   function stepWelcome() {
     const langs = A.segmented('onb-lang', A.I18N.LANGS.map(l => [l[0], l[1]]), (S.settings && S.settings.lang) || 'fr', (v) => { A.setLanguage(v).catch(() => {}); }, 'Langue');
     const modes = h('div', { class: 'onb-choices', role: 'radiogroup', 'aria-label': 'Mode d\'affichage', id: 'onb-modes' },
@@ -60,7 +62,7 @@
     function showAuto() { const el = $('#onb-auto'); if (el) el.hidden = st.mode !== 'console'; }
     return {
       body: [
-        h('h1', { class: 'display onb-title', id: 'onb-title' }, 'Bienvenue sur Omni Gaming'),
+        h('h1', { class: 'display onb-title', id: 'onb-title' }, is20() ? 'Bienvenue sur Omni 2.0' : 'Bienvenue sur Omni'),
         h('p', { class: 'onb-lead' }, 'Toute ta bibliothèque de jeux au même endroit : Steam, Epic, GOG, Amazon, EA, Ubisoft, Battle.net, Xbox et d\'autres.'),
         h('div', { class: 'onb-block' },
           h('h2', { class: 'onb-h' }, 'Langue'),
@@ -70,12 +72,42 @@
           h('p', { class: 'onb-note', style: 'margin-top:0' }, 'Police lisible, contraste, couleurs, animations : règle-les dès maintenant si tu en as besoin.'),
           h('button', { type: 'button', class: 'btn', id: 'onb-a11y', onclick: openAccess }, 'Accessibilité')),
         h('div', { class: 'onb-block' },
-          h('h2', { class: 'onb-h' }, 'Comment veux-tu utiliser Omni Gaming ?'),
+          h('h2', { class: 'onb-h' }, 'Comment veux-tu utiliser Omni ?'),
           modes,
-          auto)
+          auto),
+        premierBlock()
       ],
-      next: { label: 'Suivant', id: 'onb-next', onclick: () => goto(1) }
+      next: { label: 'Suivant', id: 'onb-next', onclick: () => (st.premier === 'yes' && canPrepare() ? openPremier() : goto(1)) }
     };
+  }
+
+  // 1.4.5 (demandé) : « Premier démarrage du PC ? » (Windows, et Linux depuis la 1.4.7). Oui : les logiciels et les réglages sont proposés avant la suite, sans rien imposer.
+  const canPrepare = () => (S.platform === 'win32' || S.platform === 'linux') && !!window.OmniPremier;
+  function premierBlock() {
+    if (!canPrepare()) return null;
+    const pick = (v) => { st.premier = v; pickIn($('#onb-pc'), v); save(); };
+    return h('div', { class: 'onb-block' },
+      h('h2', { class: 'onb-h' }, 'Premier démarrage du PC ?'),
+      h('div', { class: 'onb-choices', role: 'radiogroup', 'aria-label': 'Premier démarrage du PC ?', id: 'onb-pc' },
+        choice('onb-pc-yes', 'yes', 'Oui, préparer ce PC', S.platform === 'linux' ? 'Installer tes logiciels, régler ton bureau, puis configurer Omni. Rien n\'est fait sans ton clic.' : 'Installer tes logiciels, régler Windows, puis configurer Omni. Rien n\'est fait sans ton clic.', st.premier === 'yes', () => pick('yes')),
+        choice('onb-pc-no', 'no', 'Non, seulement Omni', 'Ton PC est déjà prêt : on passe à la configuration d\'Omni.', st.premier === 'no', () => pick('no'))),
+      h('p', { class: 'onb-note' }, 'Tu pourras préparer le PC plus tard dans Options › Mon PC et mises à jour.'));
+  }
+  async function openPremier() {
+    if (st.busy) return;
+    st.busy = true;
+    try {
+      await applyMode();
+      await call('saveSettings', { consoleAutoStart: st.mode === 'console' && st.autoConsole });
+      await save();
+    } finally { st.busy = false; }
+    clear(root());
+    st.inPremier = true;
+    window.OmniPremier.open('software', {
+      host: 'onb', wizard: true,
+      onBack: () => { st.inPremier = false; paint('#onb-next'); },
+      onDone: () => { st.inPremier = false; st.step = 0; goto(1); }
+    });
   }
 
   function openAccess() {
@@ -99,7 +131,7 @@
   function stepAccounts() {
     const group = h('div', { class: 'onb-choices', role: 'radiogroup', 'aria-label': 'Connecter tes comptes', id: 'onb-acc' },
       choice('onb-acc-yes', 'yes', 'Oui, connecter mes comptes', 'Tu relies Steam, Epic, GOG… tout de suite, sans quitter cet écran.', st.accounts === true, () => setAccounts(true)),
-      choice('onb-acc-no', 'no', 'Non, plus tard', 'Omni Gaming retrouve déjà les jeux installés sur cet ordinateur. Tu pourras te connecter quand tu veux.', st.accounts === false, () => setAccounts(false)));
+      choice('onb-acc-no', 'no', 'Non, plus tard', 'Omni retrouve déjà les jeux installés sur cet ordinateur. Tu pourras te connecter quand tu veux.', st.accounts === false, () => setAccounts(false)));
     const panel = h('div', { class: 'onb-conn', id: 'onb-conn', hidden: st.accounts !== true });
     function setAccounts(yes) {
       st.accounts = yes;
@@ -131,14 +163,14 @@
     const btn = h('button', {
       type: 'button', class: 'btn primary', id: 'onb-check', disabled: u.state === 'running',
       onclick: checkUpdates
-    }, u.state === 'done' ? 'Vérifier à nouveau' : 'Vérifier les mises à jour d\'Omni Gaming et des outils');
+    }, u.state === 'done' ? 'Vérifier à nouveau' : 'Vérifier les mises à jour d\'Omni et des outils');
     const restart = u.restart ? h('div', { class: 'onb-restart', id: 'onb-restart' },
       h('p', { class: 'onb-note' }, 'Un redémarrage est nécessaire pour installer la mise à jour. Tu reprendras exactement à cette étape.'),
-      h('button', { type: 'button', class: 'btn primary', id: 'onb-restart-btn', onclick: restartNow }, 'Redémarrer Omni Gaming et continuer')) : null;
+      h('button', { type: 'button', class: 'btn primary', id: 'onb-restart-btn', onclick: restartNow }, 'Redémarrer Omni et continuer')) : null;
     return {
       body: [
         h('h1', { class: 'display onb-title', id: 'onb-title' }, 'Mises à jour'),
-        h('p', { class: 'onb-lead' }, 'Omni Gaming peut vérifier maintenant s\'il existe une version plus récente de lui-même et de ses outils. Tout est téléchargé de façon vérifiée, rien d\'autre n\'est envoyé.'),
+        h('p', { class: 'onb-lead' }, 'Omni peut vérifier maintenant s\'il existe une version plus récente de lui-même et de ses outils. Tout est téléchargé de façon vérifiée, rien d\'autre n\'est envoyé.'),
         h('div', { class: 'onb-upd' }, btn, bar, line, restart)
       ],
       back: true, skip: u.state !== 'done',
@@ -152,10 +184,10 @@
       body: [
         h('h1', { class: 'display onb-title', id: 'onb-title' }, 'À savoir avant de commencer'),
         h('ul', { class: 'onb-list' },
-          li('Les launchers officiels restent utiles : Omni Gaming les réunit au même endroit. Sous Windows, il peut aussi installer lui-même les jeux Steam, Epic, GOG et Amazon.'),
+          li('Les launchers officiels restent utiles : Omni les réunit au même endroit. Sous Windows, il peut aussi installer lui-même les jeux Steam, Epic, GOG et Amazon.'),
           li('La connexion à tes comptes se fait sur la page officielle de chaque plateforme. Une exception, si tu veux télécharger tes jeux Steam dans Omni : ton mot de passe est tapé dans Omni, donné à l\'outil Aurelia puis oublié. Le QR code évite de le taper.'),
           li('En mode console, un clavier et une souris restent recommandés pour certaines fonctions (écrire un message, se connecter à un compte, parcourir les boutiques).'),
-          li('Omni Gaming utilise quelques centaines de Mo de mémoire au repos, et jusqu\'à environ 2 Go quand les boutiques et le social sont ouverts. Pour la libérer, redémarre-le avec Ctrl + R.'))
+          li('Omni utilise quelques centaines de Mo de mémoire au repos, et jusqu\'à environ 2 Go quand les boutiques et le social sont ouverts. Pour la libérer, redémarre-le avec Ctrl + R.'))
       ],
       back: true, skip: false,
       next: { label: 'Suivant', id: 'onb-next', onclick: () => goto(5) }
@@ -171,7 +203,7 @@
         h('ul', { class: 'onb-sum' },
           line('Langue', langName()),
           line('Mode', st.mode === 'console' ? 'Mode console' : 'Mode bureau'),
-          line('Comptes', st.accounts === true ? 'Connexion proposée à l\'étape précédente' : 'À connecter plus tard (Connexion)')),
+          line('Comptes', st.accounts === true ? 'Connexion proposée à l\'étape précédente' : 'À connecter plus tard (Options › Comptes et boutiques)')),
         h('p', { class: 'onb-note' }, 'Tout se règle ensuite dans les Options, et l\'aide est dans Options › Aide.')
       ],
       back: true, skip: false,
@@ -189,10 +221,10 @@
     st.upd.pct = st.upd.total > 0 ? Math.min(100, Math.round(st.upd.done * 100 / st.upd.total)) : -1;
     paintProgress();
   }
-  // Téléchargement d'Omni Gaming lui-même (version installée) : le pourcentage vient de la mise à jour intégrée.
+  // Téléchargement d'Omni lui-même (version installée) : le pourcentage vient de la mise à jour intégrée.
   function onAppUpdate(p) {
     if (!p || st.upd.state !== 'running' || p.phase !== 'downloading') return;
-    st.upd.text = 'Téléchargement d\'Omni Gaming ' + (p.available || '') + ' : ' + (Number(p.progress) || 0) + ' %';
+    st.upd.text = 'Téléchargement d\'Omni ' + (p.available || '') + ' : ' + (Number(p.progress) || 0) + ' %';
     paintProgress();
   }
   function paintProgress() {
@@ -218,14 +250,14 @@
     st.busy = true;
     await save();   // l'étape est déjà enregistrée : après le redémarrage, l'écran reprend ici
     const r = await call(st.upd.restart === 'install' ? 'appInstallNow' : 'restartOmni', st.mode === 'console' ? 'console' : 'bureau').catch(() => null);
-    if (r && r.ok === false) { st.busy = false; A.toast(r.message || 'Le redémarrage a échoué : ferme Omni Gaming puis rouvre-le.', true); }
+    if (r && r.ok === false) { st.busy = false; A.toast(r.message || 'Le redémarrage a échoué : ferme Omni puis rouvre-le.', true); }
     else setTimeout(() => { st.busy = false; }, 8000);   // si Omni est toujours là après 8 s, les boutons redeviennent utilisables
   }
 
   // ---------- Déplacements ----------
 
   function save() {
-    return call('saveSettings', { onboarding: { step: st.step, mode: st.mode, accounts: st.accounts } }).catch(() => null);
+    return call('saveSettings', { onboarding: { step: st.step, mode: st.mode, accounts: st.accounts, premier: st.premier } }).catch(() => null);
   }
   async function goto(n) {
     if (st.busy) return;
@@ -250,12 +282,13 @@
     st.busy = true;
     await applyMode();
     await call('saveSettings', { onboarding: { done: true, mode: st.mode, accounts: st.accounts } }).catch(() => null);
+    if (is20()) await call('whatsNewSeen').catch(() => null);   // 2.0 : pas de fenêtre « Nouveautés » juste après l'écran de bienvenue
     S.onboardingPending = false;
     off();
     clear(root());
     document.documentElement.classList.remove('onb-open');
     st.busy = false;
-    A.showView(S.console ? 'home' : 'library');
+    A.showView(S.console ? 'home' : A.startPage());
     A.finishBoot();
     if (st.resolve) st.resolve();
   }
@@ -279,7 +312,7 @@
       s.skip ? h('button', { type: 'button', class: 'btn', id: 'onb-skip', onclick: skip }, 'Passer cette étape') : null,
       h('button', { type: 'button', class: 'btn primary', id: s.next.id, disabled: s.next.disabled, onclick: s.next.onclick }, s.next.label));
     const modal = h('div', { class: 'modal onb-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'onb-title', 'data-step': String(st.step) },
-      h('div', { class: 'onb-top' }, logo(), h('span', { class: 'onb-brand' }, 'Omni Gaming'), h('span', { class: 'onb-grow' }), dots(),
+      h('div', { class: 'onb-top' }, logo(), h('span', { class: 'onb-brand' }, 'Omni'), h('span', { class: 'onb-grow' }), dots(),
         h('span', { class: 'onb-count' }, 'Étape ' + (st.step + 1) + ' sur ' + (LAST + 1))),
       h('div', { class: 'modal-body onb-body' }, s.body),
       foot);
@@ -289,6 +322,62 @@
     document.documentElement.classList.add('onb-open');   // le fond de la console se met en pause (l'écran de bienvenue a ses propres lumières)
     startFx();
     focusMain(focusSel);
+  }
+
+  // ---------- 2.0 (demandé) : « Bienvenue sur Omni 2.0 » après une mise à jour, une seule fois ----------
+  // Même place que l'écran de bienvenue (#onb-root) : la manette s'y promène comme dans une fenêtre, B le ferme.
+  function newsItems() {
+    return [
+      ['qr', 'Omni sur ton téléphone', 'Une application Android : ta bibliothèque, tes cartes et tes roues, par QR code.'],
+      ['cards', 'Des cartes toutes neuves', 'Nouvelle apparence et un classeur dont les pages tournent.'],
+      ['pad', 'Mode console', 'Accueil façon PS5 ou Xbox, clavier à l\'écran et Options bien rangées.'],
+      ['book', 'Lecture', 'Ajoute tes sites de lecture : Omni retient où tu en es.'],
+      ['sliders', 'Premier démarrage du PC', 'Tes logiciels et tes réglages, installés à ta demande.'],
+      S.platform === 'linux'
+        ? ['cpu', 'Sous Linux', 'Bazzite, CachyOS et GLF-OS mieux pris en charge, manette comprise.']
+        : ['check', 'Plus solide', 'Synchronisation, manette et fenêtres revues et corrigées.']
+    ];
+  }
+  function paintNews() {
+    const r = root();
+    if (!r) return;
+    const items = newsItems().map(([ic, title, text]) => h('li', { class: 'onb-news-item' },
+      h('span', { class: 'onb-news-ico', 'aria-hidden': 'true' }, A.icon(ic, 26)),
+      h('div', null, h('h2', { class: 'onb-h' }, title), h('p', { class: 'onb-note' }, text))));
+    const modal = h('div', { class: 'modal onb-modal onb-news', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'onb-title', id: 'onb-news' },
+      h('div', { class: 'onb-top' }, logo(), h('span', { class: 'onb-brand' }, 'Omni'), h('span', { class: 'onb-grow' }),
+        h('button', { type: 'button', class: 'x-btn', id: 'onb-news-x', 'aria-label': 'Fermer', title: 'Fermer', onclick: closeNews }, '×')),
+      h('div', { class: 'modal-body onb-body' },
+        h('h1', { class: 'display onb-title', id: 'onb-title' }, 'Bienvenue sur Omni 2.0'),
+        h('p', { class: 'onb-lead' }, 'Voici les grandes nouveautés.'),
+        h('ul', { class: 'onb-news-list' }, items),
+        h('p', { class: 'onb-note' }, 'La liste complète est dans Options › Mon PC et mises à jour.')),
+      h('div', { class: 'modal-foot onb-foot' }, h('span', { class: 'onb-grow' }),
+        h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: closeNews }, 'C\'est parti')));
+    const overlay = h('div', { class: 'overlay onb-overlay' + (S.console ? ' onb-console' : '') }, h('canvas', { class: 'onb-fx', id: 'onb-fx', 'aria-hidden': 'true' }), modal);
+    clear(r);
+    r.appendChild(overlay);
+    document.documentElement.classList.add('onb-open');
+    startFx();
+    focusMain('#onb-next');
+  }
+  async function closeNews() {
+    if (!st.news || st.busy) return;
+    st.busy = true;
+    await call('saveSettings', { onboarding: { welcome: true } }).catch(() => null);
+    await call('whatsNewSeen').catch(() => null);   // cet écran remplace la fenêtre « Nouveautés »
+    st.news = false;
+    st.busy = false;
+    S.welcomePending = false;
+    off();
+    clear(root());
+    document.documentElement.classList.remove('onb-open');
+    A.showView(S.console ? 'home' : A.startPage());
+    if (st.resolve) st.resolve();
+  }
+  async function welcome() {
+    st.news = true;
+    return new Promise((resolve) => { st.resolve = resolve; paintNews(); });
   }
 
   // Petite lumière : quelques particules qui montent doucement derrière l'écran de bienvenue en mode console (même moteur que le fond de la console).
@@ -329,7 +418,8 @@
   document.addEventListener('keydown', (e) => {
     const r = root();
     if (!r || !r.firstChild || realModal()) return;
-    if (e.key === 'Escape') { e.preventDefault(); back(); return; }
+    if (e.key === 'Escape' && st.news) { e.preventDefault(); e.stopPropagation(); closeNews(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (st.inPremier) window.OmniPremier.back(); else back(); return; }
     if (e.key !== 'Tab') return;
     const f = Array.from(r.querySelectorAll('button,input,select,a[href]')).filter((x) => !x.disabled && !x.closest('[hidden]') && x.offsetParent !== null);
     if (!f.length) return;
@@ -344,6 +434,8 @@
     const o = (S.settings && S.settings.onboarding) || {};
     st.step = Math.max(0, Math.min(LAST, Number(o.step) || 0));
     st.accounts = o.accounts === true ? true : o.accounts === false ? false : null;
+    st.premier = o.premier === 'yes' || o.premier === 'no' ? o.premier : null;
+    st.inPremier = false;
     st.mode = st.step > 0 ? (o.mode === 'console' ? 'console' : 'desktop') : (S.console ? 'console' : 'desktop');
     st.autoConsole = true;
     if (window.api && window.api.onUpdates) st.off.push(window.api.onUpdates(onUpdates));
@@ -352,5 +444,5 @@
     return new Promise((resolve) => { st.resolve = resolve; paint(); });
   }
 
-  window.OmniOnboarding = { run, state: st };
+  window.OmniOnboarding = { run, welcome, state: st };
 })();

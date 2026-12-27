@@ -48,3 +48,9 @@
 .bo-new { position: absolute; right: calc(var(--ch) * 0.03); top: calc(var(--ch) * 0.2); z-index: 3; padding: 0.2em 0.7em; border-radius: 999px; background: #e8384f; color: #fff; font-weight: 900; font-size: calc(var(--ch) * 0.034); letter-spacing: 0.05em; box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.5); }
 
 @media (prefers-reduced-motion: reduce) { .bo-card .bo-face, .bo-orbit i { animation: none; } }
+
+/* 1.4.16 : le booster de la collection montre les cartes de la page « Cartes » (shared/tcg.css) : la face et le dos sont nus. */
+.bo-card.bo-tcg .bo-face, .bo-card.bo-tcg .bo-back { display: block; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; animation: none; }
+.bo-tcg .tcg { height: 100%; aspect-ratio: auto; }
+.bo-tcg .bo-back span { font: inherit; letter-spacing: normal; }
+.bo-card.bo-tcg.charging .bo-back { box-shadow: 0 0 2.6rem 0.6rem var(--rar); border-radius: 6.4%; }

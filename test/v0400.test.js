@@ -11,10 +11,10 @@ const exists = f => fs.existsSync(path.join(ROOT, f));
 
 test('0.40 arborescence : la racine ne garde que l\'essentiel, le reste est rangé par usage', () => {
   const racine = fs.readdirSync(ROOT).filter(n => !['node_modules', 'dist', 'node-portable', 'maj-omni', 'maj-electron-prep', '_a-supprimer', 'donnees', '.git'].includes(n)).sort();
-  assert.deepStrictEqual(racine, ['.gitattributes', '.github', '.gitignore', 'Demarrer.bat', 'LICENSE', 'LISEZ-MOI.txt', 'README.md', 'assets', 'build', 'docs', 'linux', 'package.json', 'scripts', 'src', 'test', 'windows']);
+  assert.deepStrictEqual(racine, ['.gitattributes', '.github', '.gitignore', 'Demarrer.bat', 'LICENSE', 'LISEZ-MOI.txt', 'README.md', 'android', 'assets', 'build', 'docs', 'linux', 'package.json', 'scripts', 'src', 'test', 'windows']);
   for (const f of ['windows/Creer-exe.bat', 'windows/verifier-node.bat', 'windows/installer-node.ps1', 'windows/Nettoyer-ancienne-version.bat',
     'linux/demarrer.sh', 'linux/lancer-appimage.sh', 'linux/lancer-nixos.sh', 'linux/construire-appimage.sh', 'linux/GUIDE-LINUX-NIXOS.txt',
-    'docs/notes-de-version.md', 'docs/captures/bibliotheque.jpg', 'assets/scale-method.txt', 'assets/logo/omni-gaming-symbole.svg']) assert.ok(exists(f), f);
+    'docs/notes-de-version.md', 'docs/captures/bibliotheque.jpg', 'assets/scale-method.txt', 'assets/logo/omni-symbole.svg']) assert.ok(exists(f), f);
   for (const f of ['Creer-exe.bat', 'verifier-node.bat', 'installer-node.ps1', 'demarrer.sh', 'lancer-appimage.sh', 'lancer-nixos.sh', 'construire-appimage.sh',
     'GUIDE-LINUX-NIXOS.txt', 'notes-de-version.md', 'scale-method.txt', 'Captures', 'logo']) assert.ok(!exists(f), 'plus à la racine : ' + f);
 });
@@ -70,7 +70,7 @@ test('0.40.x version : package.json, notes de version, nouveautés, LISEZ-MOI (d
   const pkg = JSON.parse(read('package.json'));
   assert.match(pkg.version, /^(0\.40|[1-9]\d*\.\d+)\.\d+$/);   // 1.0 : la version a avancé ; la 0.40.0 reste dans les documents (la version en cours est vérifiée par v100-version.test.js)
   const V = pkg.version, Vre = V.replace(/\./g, '\\.');
-  assert.match(read('docs/notes-de-version.md'), new RegExp('^## Omni Gaming ' + Vre + '\\r?\\n'));
+  assert.match(read('docs/notes-de-version.md'), new RegExp('^## Omni ' + Vre + '\\r?\\n'));
   assert.ok(read('docs/historique-des-versions.md').includes('## Omni Gaming 0.40.0'), 'le détail de la 0.40.0 reste dans l\'historique');
   const nouveautes = require('../src/core/nouveautes');
   assert.strictEqual(nouveautes.NOTES[0].version, V);

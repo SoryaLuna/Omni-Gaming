@@ -1,7 +1,7 @@
 'use strict';
 // 1.0.2 (test) : Aurelia, le client Steam « sans fenêtre » (celui de Heroic 3.0), télécharge les jeux Steam dans les bibliothèques de Steam.
 //
-// Ce que fait Omni Gaming avec lui :
+// Ce que fait Omni avec lui :
 //  - connexion (1.1.5, demandé et accepté) : identifiant, mot de passe et code Steam Guard tapés dans Omni. Le mot de passe est donné à Aurelia
 //    par une variable d'environnement du seul programme de connexion (jamais sur la ligne de commande), puis oublié : ni enregistré, ni journalisé ;
 //  - en second, le QR code (Steam Mobile) ; de secours, une fenêtre noire d'Aurelia où la personne tape elle-même ses identifiants ;
@@ -165,7 +165,7 @@ function createAurelia(opts) {
 
   function env() {
     const e = Object.assign({}, baseEnv, { AURELIA_CONFIG_DIR: configDir, NO_COLOR: '1' });
-    delete e.AURELIA_PASSWORD;   // jamais de mot de passe donné à l'outil par Omni Gaming
+    delete e.AURELIA_PASSWORD;   // jamais de mot de passe donné à l'outil par Omni
     return e;
   }
 
@@ -388,7 +388,7 @@ function createAurelia(opts) {
     };
   }
 
-  // Secours : une fenêtre noire (celle d'Aurelia) où la personne tape elle-même son nom et son mot de passe. Omni Gaming ne les voit pas.
+  // Secours : une fenêtre noire (celle d'Aurelia) où la personne tape elle-même son nom et son mot de passe. Omni ne les voit pas.
   async function openLoginWindow() {
     if (platform !== 'win32') return { ok: false, message: 'Cette connexion n\'existe que sous Windows pour l\'instant.' };
     const t = await tool();
@@ -534,7 +534,7 @@ function createAurelia(opts) {
     return { done, cancel };
   }
 
-  // À la fermeture d'Omni Gaming : on demande à Aurelia d'arrêter son arrière-plan (sans erreur si ce n'est pas possible).
+  // À la fermeture d'Omni : on demande à Aurelia d'arrêter son arrière-plan (sans erreur si ce n'est pas possible).
   async function shutdown() {
     if (!used) return;
     try { const t = await resolveTool(); if (t && t.ok) await exec(t.path, ['daemon', 'stop'], { env: env(), timeout: 8000 }); } catch (e) { /* tant pis */ }

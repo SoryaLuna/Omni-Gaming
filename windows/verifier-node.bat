@@ -1,5 +1,5 @@
 @echo off
-rem Omni Gaming - verifie que Node.js est disponible (version 18 ou plus). Sinon, l'installe tout seul, sans droits administrateur,
+rem Omni - verifie que Node.js est disponible (version 18 ou plus). Sinon, l'installe tout seul, sans droits administrateur,
 rem dans le dossier "node-portable" de l'application (copie portable officielle de nodejs.org, empreinte SHA-256 verifiee).
 rem Rien n'est installe dans Windows : supprimer ce dossier retire tout.
 rem Utilisation : call "%~dp0verifier-node.bat"   (errorlevel 0 = Node.js pret, 1 = impossible)
@@ -17,7 +17,7 @@ echo.
 echo  Node.js (ou une version assez recente) n'est pas installe sur cet ordinateur.
 echo  Installation automatique : environ 30 Mo, une minute, sans droits administrateur.
 echo  Rien n'est installe dans Windows : le programme est range dans le dossier
-echo  "node-portable" d'Omni Gaming.
+echo  "node-portable" d'Omni.
 echo.
 set "NODE_ARCH=x64"
 if /i "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "NODE_ARCH=arm64"

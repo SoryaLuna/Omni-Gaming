@@ -15,6 +15,7 @@ const resolve = require('./resolve');
 const prefixes = require('./prefixes');
 const steam = require('../steam');
 const { Vault } = require('./vault');
+const { writeWhole, replaceFile } = require('../store');
 
 const MANIFEST_URL = 'https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml';
 const MAX_MANIFEST_BYTES = 200 * 1024 * 1024;
@@ -30,8 +31,8 @@ const rd = async (file) => JSON.parse(await fs.promises.readFile(file, 'utf8'));
 async function wr(file, obj) {
   await fs.promises.mkdir(nodePath.dirname(file), { recursive: true });
   const tmp = file + '.tmp';
-  await fs.promises.writeFile(tmp, typeof obj === 'string' ? obj : JSON.stringify(obj), 'utf8');
-  await fs.promises.rename(tmp, file);
+  await writeWhole(tmp, typeof obj === 'string' ? obj : JSON.stringify(obj));
+  await replaceFile(tmp, file);
 }
 const yieldNow = () => new Promise(r => setImmediate(r));
 
@@ -425,7 +426,7 @@ class SaveManager {
     this.busy = 'import';
     try {
       const root = await this._vaultRootIn(srcDir);
-      if (!root) return { ok: false, message: 'Ce dossier ne contient pas de sauvegardes de jeux d\'Omni Gaming.' };
+      if (!root) return { ok: false, message: 'Ce dossier ne contient pas de sauvegardes de jeux d\'Omni.' };
       const r = await this.getVault().mergeInto(root, this.getVault().dir, { prune: true });
       if (!r.ok) return r;
       r.message = r.added + ' version' + (r.added > 1 ? 's' : '') + ' importée' + (r.added > 1 ? 's' : '') + ' (' + r.games + ' jeu' + (r.games > 1 ? 'x' : '') + (r.skipped ? ', ' + r.skipped + ' déjà présente' + (r.skipped > 1 ? 's' : '') : '') + ')' + (r.errors.length ? ', ' + r.errors.length + ' abîmée(s) ignorée(s)' : '') + '.';

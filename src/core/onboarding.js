@@ -10,7 +10,8 @@
 //  - 1.1.1 : sur une VERSION DE TEST (dernier chiffre différent de 0 : 1.1.1, 1.2.1…), il revient une fois après chaque mise à jour, pour que l'auteur vérifie que rien ne casse de ce côté.
 //    Les versions publiques (1.1.0, 1.2.0…) gardent la règle ci-dessus. « testSeen » garde la version de test pour laquelle il a déjà été (re)proposé.
 //
-// Comment : le réglage « onboarding » garde { v, startedIn, startedFor, step, mode, accounts }.
+// Comment : le réglage « onboarding » garde { v, startedIn, startedFor, step, mode, accounts, premier }.
+//  - premier : réponse à « Premier démarrage du PC ? » (1.4.5) ;
 //  - v : numéro de l'écran de bienvenue terminé (0 = jamais) ; l'écran est à faire tant que v < VERSION ;
 //  - startedIn / startedFor : version d'Omni (et numéro d'écran de bienvenue) à partir desquels il a été proposé la première fois.
 //    Il n'est montré que pendant cette même version « majeure.mineure » (1.0.0, 1.0.1… oui ; 1.1.0 non).
@@ -18,6 +19,9 @@
 const VERSION = 2;
 const MODES = ['desktop', 'console'];
 const LAST_STEP = 5;   // 0 bienvenue · 1 launchers (1.2.6) · 2 comptes · 3 mises à jour · 4 à savoir · 5 terminé
+// 2.0 (demandé) : « Bienvenue sur Omni 2.0 », une seule fois, à la première ouverture de la 2.0 après une mise à jour. Une nouvelle installation
+// voit l'écran de bienvenue complet (avec ce titre), puis plus rien.
+const WELCOME = '2.0';
 
 // Version de test : le dernier chiffre n'est pas 0 (1.1.1, 1.2.2…). Les versions publiques finissent par 0.
 const isTestVersion = (v) => { const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(v || '')); return !!m && m[3] !== '0'; };
@@ -26,7 +30,7 @@ const int = (v, lo, hi, d) => { const n = Math.floor(Number(v)); return Number.i
 
 function clean(o) {
   const x = o && typeof o === 'object' ? o : {};
-  return {
+  const out = {
     v: int(x.v, 0, 999, 0),
     startedIn: typeof x.startedIn === 'string' ? x.startedIn.slice(0, 20) : '',
     startedFor: int(x.startedFor, 0, 999, 0),
@@ -35,6 +39,9 @@ function clean(o) {
     mode: MODES.includes(x.mode) ? x.mode : 'desktop',
     accounts: x.accounts === true ? true : x.accounts === false ? false : null
   };
+  if (x.premier === 'yes' || x.premier === 'no') out.premier = x.premier;   // 1.4.5 : réponse à « Premier démarrage du PC ? » (Windows), absente tant qu'elle n'est pas donnée
+  if (typeof x.welcome === 'string' && x.welcome) out.welcome = x.welcome.slice(0, 10);   // 2.0 : écran « Bienvenue sur Omni 2.0 » déjà vu
+  return out;
 }
 
 // Au démarrage : met l'état à jour pour la version d'Omni qui tourne.
@@ -57,6 +64,12 @@ function isPending(state, appVersion) {
   return o.startedFor === VERSION && !!o.startedIn && majorMinor(o.startedIn) === majorMinor(appVersion);
 }
 
+// « Bienvenue sur Omni 2.0 » (mise à jour) : seulement quand l'écran de bienvenue complet n'est pas à faire.
+function isWelcomePending(state, appVersion) {
+  const o = clean(state);
+  return majorMinor(appVersion) === WELCOME && o.welcome !== WELCOME && !isPending(o, appVersion);
+}
+
 // Changement demandé par la page (étape, mode, comptes) ou fin (« done »). Rien d'autre n'est accepté.
 function apply(state, patch, appVersion) {
   const o = clean(state);
@@ -64,9 +77,12 @@ function apply(state, patch, appVersion) {
   if (p.step !== undefined) o.step = int(p.step, 0, LAST_STEP, o.step);
   if (MODES.includes(p.mode)) o.mode = p.mode;
   if (p.accounts === true || p.accounts === false || p.accounts === null) o.accounts = p.accounts;
-  if (p.done === true) { o.v = VERSION; o.step = 0; }
+  if (p.premier === 'yes' || p.premier === 'no') o.premier = p.premier;
+  if (p.premier === null) delete o.premier;
+  if (p.done === true) { o.v = VERSION; o.step = 0; if (majorMinor(appVersion) === WELCOME) o.welcome = WELCOME; }
+  if (p.welcome === true) o.welcome = WELCOME;
   if (p.restart === true) { o.v = 0; o.startedFor = VERSION; o.startedIn = String(appVersion || o.startedIn); o.step = 0; }   // « Revoir l'écran de bienvenue » (Options)
   return o;
 }
 
-module.exports = { VERSION, MODES, LAST_STEP, majorMinor, isTestVersion, clean, prepare, isPending, apply };
+module.exports = { VERSION, MODES, LAST_STEP, WELCOME, majorMinor, isTestVersion, clean, prepare, isPending, isWelcomePending, apply };

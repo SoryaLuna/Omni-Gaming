@@ -13,7 +13,10 @@ const NAMES = [
   'capturesList', 'captureOpen', 'captureFolder', 'capturesPickDir', 'importHeroic', 'importGalaxy', 'exportLibrary', 'syncPickDir', 'syncStop', 'syncNow', 'addToSteam', 'detectInfo', 'detectApply', 'oldDirsInfo', 'oldDirsOpen', 'oldDirsMove', 'steamFriends', 'openOldVersions',
   'launchersList', 'launchersInstall', 'launchersPage',
   'savesStatus', 'savesDownload', 'savesScan', 'savesBackup', 'savesList', 'savesVersions', 'savesRestore', 'savesUndo', 'savesRestorePlan', 'savesRestoreAll', 'savesOpenFolder', 'savesExport', 'savesImport',
-  'mediaState', 'mediaSave', 'mediaSite', 'mediaAddSite', 'mediaRemoveSite', 'mediaOpen', 'mediaTest', 'mediaClose', 'mediaKeys', 'mediaNow', 'mediaControl', 'mediaPad', 'mediaShow', 'mediaMouse', 'mediaTimer', 'mediaAllowPad', 'mediaInstall', 'mediaIcons'
+  'mediaState', 'mediaSave', 'mediaSite', 'mediaAddSite', 'mediaRemoveSite', 'mediaOpen', 'mediaTest', 'mediaClose', 'mediaKeys', 'mediaNow', 'mediaControl', 'mediaPad', 'mediaShow', 'mediaMouse', 'mediaMouseCan', 'mediaMouseAllow', 'mediaType', 'mediaTimer', 'mediaAllowPad', 'mediaInstall', 'mediaIcons',
+  'phoneStart', 'phoneStop', 'phoneExport', 'phoneImport', 'phoneWifi', 'phoneWifiFix', 'phoneWifiUndo', 'phoneFirewall', 'phoneFirewallOpen', 'phoneFirewallClose',
+  'lectureShow', 'lectureBounds', 'lectureHide', 'lectureCover', 'lectureLatest', 'lectureNotice', 'lectureOpen', 'lecturePad', 'webType',
+  'pcState', 'pcDetect', 'pcInstall', 'pcStop', 'pcApply', 'pcUndo', 'pcBloatList', 'pcBloatRemove', 'pcDisks', 'pcFormat', 'pcWindowsUpdates', 'pcUpgradeAll', 'pcOpen'
 ];
 
 const api = {};
@@ -40,7 +43,7 @@ api.onSteamDl = (cb) => {
   ipcRenderer.on('steamdl', handler);
   return () => ipcRenderer.removeListener('steamdl', handler);
 };
-api.onInstalls = (cb) => {   // 1.0.1 (test) : avancement des installations faites par Omni Gaming
+api.onInstalls = (cb) => {   // 1.0.1 (test) : avancement des installations faites par Omni
   const handler = (_event, payload) => cb(payload);
   ipcRenderer.on('installs', handler);
   return () => ipcRenderer.removeListener('installs', handler);
@@ -126,6 +129,21 @@ api.onNotice = (cb) => {   // 1.1.2 : petit message venu du programme (raccourci
   return () => ipcRenderer.removeListener('notice', handler);
 };
 
+api.onLecture = (cb) => {   // 1.4.5 : « Lecture » (lecture ouverte ou fermée, retour à Multimédia, QR code demandé)
+  const handler = (_event, payload) => cb(payload);
+  ipcRenderer.on('lecture', handler);
+  return () => ipcRenderer.removeListener('lecture', handler);
+};
+api.onPcSetup = (cb) => {   // 1.4.5 : « Premier démarrage du PC » (avancement des installations et des réglages)
+  const handler = (_event, payload) => cb(payload);
+  ipcRenderer.on('pcsetup', handler);
+  return () => ipcRenderer.removeListener('pcsetup', handler);
+};
+api.onPhone = (cb) => {   // 1.4.1 : « Téléphone » (échange réussi, porte refermée)
+  const handler = (_event, payload) => cb(payload);
+  ipcRenderer.on('phone', handler);
+  return () => ipcRenderer.removeListener('phone', handler);
+};
 api.onMedia = (cb) => {   // 1.3.5 : « Multimédia » (fenêtre fermée, connexion demandée, essai manette, minuteur)
   const handler = (_event, payload) => cb(payload);
   ipcRenderer.on('media', handler);

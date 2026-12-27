@@ -2,11 +2,331 @@
 
 Ce fichier garde le détail de chaque version (le texte court affiché sur la page GitHub d'une version est dans `notes-de-version.md`).
 
+## Omni 2.0.0 (détail complet)
+
+Version publique. Elle réunit les versions d'essai 1.4.1 à 1.4.16 (détail plus bas) et ajoute, à la demande :
+
+- **Bienvenue** : écran « Bienvenue sur Omni 2.0 », une seule fois, après la mise à jour ou à la première installation (PC).
+- **GLF OS et NixOS, jeux Epic, GOG et Amazon** : sans le Steam du système, `umu-run` ne trouvait pas `python3`. Omni installe `umu-launcher` de nixpkgs avec `nix profile` (`core/nixumu.js`) et l'utilise.
+- **Téléphone et pare-feu** (Linux) : bouton « Ouvrir le pare-feu » pour le port 47831 (`core/firewall.js`, `pkexec`). NixOS : jusqu'au redémarrage ; `ufw` : règle gardée, refermable.
+- **Manette en souris** (Linux) : quand `/dev/uinput` est refusé, bouton « Autoriser la manette » (`core/mouseaccess.js`) : droit donné à la personne connectée jusqu'au redémarrage.
+- **Mode console** : le classeur a la même page qui tourne qu'au bureau, avec son bruit ; page « Cartes » : bouton « Synchroniser (QR code) » et touche X.
+- **Audit** : Steam en Flatpak fermé par sa propre commande ; Omni revient devant quand un jeu ne démarre pas ; dans les Options en style PS5, « bas » ne saute plus le curseur du volume ; la sélection reste sur l'onglet à l'ouverture des Boutiques et du Social ; la page « Ce qu'Omni fait avec vos données » parle du téléphone, de la Lecture et du pare-feu.
+- **Présentation** : README réorganisé, nouvelles captures.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucune vraie manette, aucun vrai Windows ni Linux, aucun téléphone réel sur la machine de fabrication. Les boutons « Ouvrir le pare-feu » et « Autoriser la manette » ont été essayés avec de faux outils seulement. L'installation de `umu-launcher` par Nix a été confirmée à la main sur GLF OS, pas encore par Omni lui-même. Déplacements essayés par un parcours automatique (styles PS5 et Xbox).
+
+## Omni 1.4.16 (détail complet)
+
+Version d'essai (demandé, maquettes validées).
+
+- **Cartes** : nouvelle apparence des cartes des boosters (sept raretés et dos), commune au PC et au téléphone (`src/shared/tcg.js`, `tcg.css`) ; cartes retournées une par une à l'ouverture. La carte de la roue ne change pas de principe.
+- **Classeur** (bureau) : la page tourne autour des anneaux, avec un bruit de papier fabriqué par le programme et un bouton pour le couper (préférence locale).
+- **Social** : bouton « Cacher / Afficher les amis Steam » au bureau et en mode console (touche X) ; le choix est gardé sur le PC, séparément pour les deux modes.
+- **Menu console** : « Amis » devient « Social ».
+- **Barre du haut Xbox** : tuiles avec icônes, cloche des notifications (pastille), bouton Menu carré.
+- **Options du mode console** : mêmes rubriques qu'au bureau, « Connexion » et « Système » réunies dedans ; PS5 : liste à gauche avec titres de groupe ; Xbox : groupes en haut (LB / RB), rubriques à gauche, réglages en tuiles ; recherche d'un réglage ; la barre du haut est masquée sur cette page. La carte d'aide du bas ne paraît que s'il y a plus à lire.
+- **Manette** : pour haut et bas, la rangée la plus proche d'abord, puis l'élément le plus proche dans cette rangée (avant : un saut vers un élément mieux aligné mais plus loin) ; en style Xbox, les tuiles des réglages se parcourent comme à l'écran ; au clavier, les flèches sortent de la case de recherche.
+- **Données personnelles** : phrases citées retirées des commentaires et des documents, noms d'exemple neutres dans les essais.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucune vraie manette, aucun vrai Windows ni Linux, aucun téléphone réel ; le bruit des pages n'a pas été écouté. Déplacements essayés par un parcours automatique de chaque élément dans les quatre directions (styles PS5 et Xbox), sur une machine d'essai.
+
+## Omni 1.4.15 (détail complet)
+
+Version d'essai (demandé).
+
+- **Cause** (Linux, certaines cartes Wi-Fi, téléphone Android) : après un échange, une liaison Wi-Fi directe (TDLS) reste ouverte entre le téléphone et le PC, à moitié montée. Les diffusions du PC arrivent au téléphone, ses réponses directes non : la poignée de main TCP échoue avant qu'Omni reçoive quoi que ce soit. `iw dev wlan0 station dump` montrait le téléphone en « TDLS peer: yes » ; après `wpa_cli set tdls_disabled 1`, trois synchros d'affilée ont réussi.
+- **PC (Linux)** : `core/wifitdls.js` repère la liaison, et la coupe à la demande (`pkexec`), avec un script dans `/etc/NetworkManager/dispatcher.d/90-omni-tdls`. Annulable.
+- **Téléphone** : `WifiManager.setTdlsEnabled(adresse du PC, false)` avant et après chaque envoi.
+- **Roue du téléphone** (demandé) : le bouton « Choix » s'appelle « Options », avec trois points ; il ouvre toujours la même liste.
+
+### Ce qui n'a pas pu être vérifié
+
+Le bouton de réparation n'a été essayé qu'avec de faux outils. La demande faite par le téléphone n'a pas été essayée sur un vrai téléphone. Systèmes sans interface de commande de wpa_supplicant (Fedora, Bazzite probablement) : pas de bouton, seulement un avertissement.
+
+## Omni 1.4.14 (détail complet)
+
+Version d'essai (demandé).
+
+- **Page Cartes** (bureau) : « Synchroniser (QR code) » et « Importer ».
+- **Attente** : 90 s après la lecture, 20 s après l'envoi des cartes (8 s auparavant, trop court quand le téléphone essaie d'abord des adresses muettes).
+- **Garde-fous** : huit secondes au plus pour la mémoire de la roue et la liste des plateformes.
+- **Journal** : chaque demande et chaque refus, le port, la version d'Omni.
+
+### Ce qui n'a pas pu être vérifié
+
+La panne « le téléphone n'atteint pas le PC » signalée sous Linux n'est pas résolue par cette version : le navigateur du téléphone ne joint pas non plus le PC. Aucun essai sur matériel réel.
+
+## Omni 1.4.13 (détail complet)
+
+Version d'essai (demandé).
+
+- **Cause** : après un échange, le téléphone remplaçait sa collection par celle du PC, et n'envoyait au PC que les boosters pas encore arrivés quelque part. Avec deux PC, les cartes propres à l'un disparaissaient du téléphone et n'arrivaient jamais sur l'autre.
+- **Correction** (choix : « tout s'additionne ») : le téléphone envoie toute sa collection ; le PC la fusionne (plus grand nombre d'exemplaires par rareté), ajoute les nouveaux boosters et renvoie le tout ; le téléphone fusionne à son tour. Même chose par le fichier « Sans Wi-Fi commun ».
+- **Essai** : vrai code du téléphone et vrai programme PC, Linux puis Windows puis Linux : trois collections identiques.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun essai sur un vrai Windows, un vrai Linux de bureau ni un vrai téléphone. Deux cartes identiques gagnées séparément sur deux appareils comptent pour le plus grand des deux nombres, pas pour leur somme.
+
+## Omni 1.4.12 (détail complet)
+
+Version d'essai (demandé).
+
+- **Synchronisation** : le téléphone envoie en deux temps (liste, puis cartes et roues). Depuis la 1.4.6, le PC fermait sa fenêtre après la première réponse : le second envoi échouait. La porte reste ouverte jusqu'à huit secondes sans nouvelle demande. Reproduit puis vérifié avec le code Java du téléphone.
+- **Clavier de la recherche** : depuis « Synchroniser », « gauche » ne bougeait pas à la manette ; « Rechercher un jeu » et « Trier » étaient inatteignables.
+- **Clavier à l'écran** (`shared/osk.js`) : champs d'Omni, pages de la Boutique et du Social (la page est raccourcie au-dessus du clavier), Lecture, fenêtres ordinaires (Omni passe devant, puis s'efface et tape le texte). Mots de passe compris (demandé) : affichés en points, ni gardés ni écrits.
+- **Linux** : la frappe suit la disposition du clavier du système (libxkbcommon), lue dans KDE, GNOME ou `localectl`. Vérifiée caractère par caractère en français, belge, américain, allemand et suisse. Un caractère que la disposition n'a pas est signalé à l'écran.
+- **Windows** : frappe par `SendKeys`, seulement si la fenêtre du navigateur est devant.
+- **Mode console** : pages étroites sur toute la largeur ; rubriques de « Pour toi » fixes ; déplacements rangée par rangée.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun essai sur un vrai Windows, un vrai Linux de bureau, un vrai téléphone ni une vraie manette. La frappe dans une fenêtre ordinaire n'a pas été essayée dans un vrai navigateur, ni le script Windows. Les fenêtres de connexion des launchers (fenêtres à part) n'ont pas le clavier à l'écran.
+
+## Omni 1.4.11 (détail complet)
+
+Version d'essai (demandé ; retours : thèmes du menu PS5 à remplacer par PS5 et Xbox, notifications cachées derrière le menu, boutons du bas qui dépassent, Steam qui s'ouvre sans arrêt sous Linux).
+
+- **Affichage arrêté** : la page principale d'Omni est rouverte dans le même mode (essayé en la faisant planter exprès) ; trois arrêts en une minute : proposition de redémarrer.
+- **Fichiers** (`core/store.js`) : nouvel essai (EPERM, EACCES, EBUSY, moins de 2 secondes), écriture forcée sur le disque avant le remplacement, demandes d'enregistrement regroupées. Même chose pour les sauvegardes de jeux et la roue.
+- **Synchronisation par dossier** : un fichier présent mais illisible n'est plus écrasé tout de suite (quatre passages d'attente).
+- **Steam sous Linux** : relecture de tout ce qui peut lancer Steam. Rien ne l'ouvre en boucle. Trois durcissements : aucune page web n'a de permission par défaut (dont « ouvrir un autre programme »), « -silent » n'est plus envoyé à un Steam déjà ouvert, et chaque demande est notée dans le journal. Steam a son propre réglage qui le met devant avec le bouton Xbox ou PS : ajouté à l'aide.
+- **Mode console** : carte « Style », aide au milieu (`fitHints`), progression devant et à droite de l'aide, haut et bas entre un bouton du menu et sa carte.
+- **Android** : `onRenderProcessGone` (Android 8 et plus) dans les trois écrans, page mise en pause en arrière-plan, bouton « Liste » de la roue, noms de collections très longs. Numéro interne 10411, nouvel APK.
+- **Composants** : `semver` 7.8.6 pour la mise à jour automatique (alerte GHSA-rfgr-cjwv-66j6), aussi dans la fabrication sur GitHub.
+- **Ménage** : 17 règles de style, 5 morceaux de code et 55 traductions qui ne servaient plus.
+- **Mesures** (bibliothèque de 3 000 jeux, sans carte graphique) : chaque page s'ouvre en moins de 0,25 seconde ; défilement à 60 images par seconde ; mémoire stable après huit tours de toutes les pages.
+- **Contrôles** : 712 clics automatiques en français et en anglais, toutes les pages du mode console à la fausse manette dans les deux styles, 32 commandes PowerShell relues par PowerShell, sept pages du téléphone en quatre tailles.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun essai sur un vrai Windows, un vrai Linux de bureau, un vrai téléphone ni une vraie manette. Steam n'a pas pu être lancé : la cause de son ouverture chez l'utilisateur n'est pas prouvée. La réouverture de la page sur Android n'a pas été provoquée sur un appareil.
+
+## Omni 1.4.10 (détail complet)
+
+Version d'essai (demandé) : manette dans la fenêtre « Réglages » de Prime Video, Prime Video sous Linux, et manette sous Linux.
+
+- **Manette, fenêtres de Multimédia** : parcours rangée par rangée (la règle de « Filtres et tri »), pour ne plus sauter de bouton. Le menu « Ouvrir avec » ouvrait une liste que la manette ne commande pas : A passe maintenant au choix suivant.
+- **Prime Video sous Linux** : la page pilotée par Omni répondait « indisponible ». Essai de l'utilisateur : avec « Utiliser la manette » coupé, le site s'ouvre. Sous Linux, Prime Video s'ouvre donc en fenêtre ordinaire ; l'interrupteur reste là pour réessayer. Sous Windows, rien ne change. Omni ne maquille pas son navigateur piloté pour tromper le site.
+- **La manette en souris sous Linux** (`core/linuxmouse.js`) : même comportement que sous Windows. Un script Python crée une souris et un clavier virtuels (« uinput ») ; Python est celui du système, sinon celui qu'Omni télécharge déjà pour ses outils. Aucun mot de passe. Si le système refuse, Omni le dit et la fenêtre reste ouverte.
+- **Limite** : Linux ne dit pas quelle fenêtre est devant. Omni n'envoie rien quand lui-même est devant ou qu'un jeu lancé par lui tourne ; si l'on passe à un autre programme pendant que la fenêtre reste ouverte, la manette y déplace aussi la souris.
+- **Android** : numéro interne 10410, sans nouvel APK (celui de la 1.4.5 reste valable).
+
+### Ce qui n'a pas pu être vérifié
+
+La manette a été jouée avec une fausse manette, pas une vraie. La souris virtuelle est vérifiée avec un faux « uinput » (les réglages et les événements sont relus), jamais sur un vrai Linux : ni le droit d'accès sur CachyOS, Bazzite et GLF-OS, ni la vitesse du curseur, ni la fermeture d'un navigateur Flatpak avec Select + Start. La cause exacte du refus chez Amazon n'est pas connue.
+
+## Omni 1.4.9 (détail complet)
+
+Version d'essai (demandé).
+
+- **Deux façons d'installer sur CachyOS** : Flatpak (proposé par défaut) ou « CachyOS / AUR ». Un paquet présent dans les dépôts officiels de CachyOS est pris là (un seul `pkexec pacman` pour tout le lot) ; sinon il vient de l'AUR. Noms repris du projet « Premier Démarrage Linux », vérifiés alors sur un vrai CachyOS.
+- **AUR** : toujours dans un terminal (Konsole, Ptyxis, GNOME Terminal…), sans réponse automatique, contenu des paquets affiché sans pagineur. `paru` et `base-devel` sont ajoutés avec `pacman` s'ils manquent. Aucun logiciel de prise en main à distance depuis l'AUR (AnyDesk reste en page officielle ou en Flatpak s'il existe).
+- **Ce qu'Omni retient** : seulement les paquets qu'il a réellement installés, pour ne jamais retirer ce qui était déjà là.
+- **Mises à jour** : les Flatpak par Omni ; le système et l'AUR avec Cachy-Update (ou arch-update), ouvert dans un terminal.
+- **Messages d'erreur** : base pacman occupée, paquet disparu, dépôts en retard (mettre à jour d'abord), dépendance qui empêche un retrait.
+- **Roue en mode console** : les quatre tirages passent sur deux rangées quand la colonne est trop étroite pour leurs noms (largeur mesurée, à douze tailles de fenêtre).
+- **Android** : numéro interne 10409, sans nouvel APK (celui de la 1.4.5 reste valable).
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun essai sur un vrai CachyOS : `pacman`, `pkexec`, `paru` et le terminal ont été remplacés par de faux programmes. GNOME sur CachyOS et Windows n'ont pas été essayés.
+
+## Omni 1.4.8 (détail complet)
+
+Version d'essai (demandé).
+
+- **Roue des choix** : le nom du gagnant écrit au centre de la roue était caché par le bouton au logo. Quand le nom ne se lit pas sur sa part (mode compact, nom coupé ou lettres de moins de 11 points), un bandeau l'affiche en bas de la roue jusqu'au tour suivant. Rien de changé pour une petite roue.
+- **Mode console** : de la rangée des jeux, « bas » va à Multimédia, puis à la suite (« Mes jeux / Collections » en style Xbox, « Jouer » puis « Continuer à lire » en style PS5) ; « haut » fait le chemin inverse.
+- **Bazzite** : Flatpak seul, même quand Nix est présent ; « Semi auto » (choisir la forme) n'est proposé que s'il y a deux formes ; les logiciels sans Flatpak (btop, DaVinci Resolve, 7-Zip, UnRAR) ouvrent leur page officielle. Ark ajouté en Flatpak.
+- **GNOME** : réglages et outils du système vérifiés sur des systèmes simulés Bazzite et CachyOS.
+- **Nom** : fichiers `Omni-…`, programme Windows `Omni.exe`, logo sans « Gaming ». Les identifiants cachés ne changent pas (données, réglages, identifiant Flatpak et Windows), rien n'est perdu. Désinstallateur, raccourcis, entrée Steam et raccourci de la version zip reconnaissent l'ancien et le nouveau nom.
+- **Android** : numéro interne 10408, sans nouvel APK (celui de la 1.4.5 reste valable).
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun essai sur un vrai Bazzite ni sur un vrai CachyOS. Sous Windows, rien n'a été essayé sur un vrai PC : la mise à jour avec le changement de nom (raccourcis, icône épinglée, démarrage automatique, Steam) est à essayer. La mise à jour automatique d'un Flatpak d'avant la 1.4.8 ne trouvera pas les nouveaux fichiers.
+
+## Omni 1.4.7 (détail complet)
+
+Version d'essai pour Linux, GLF OS d'abord (demandé).
+
+- **Premier démarrage sous Linux** : même écran que sous Windows, avec son propre moteur (`src/core/pcsetup/linux.js`) et sa liste fermée (`catalog-linux.js`, reprise du projet « Premier Démarrage Linux »). Omni ne passe jamais administrateur : Flatpak « --user » ou « nix profile », pour le compte seulement. Depuis l'AppImage, les commandes partent hors de la « bulle » (`systemd-run --user`).
+- **Comment installer ?** : au lieu des dossiers (Windows), le choix porte sur la forme. Auto, Semi auto (logiciel par logiciel), Manuel (un par un : installer, voir sa page, passer).
+- **Réglages** : 5 pour KDE Plasma, 6 pour GNOME ; la valeur d'avant est gardée et remise par « Remettre comme avant ».
+- **Disques** : montrés seulement ; le formatage reste dans le gestionnaire de partitions.
+- **Paquets non libres** (Chrome, Discord, Steam, Lutris, XIVLauncher…) : autorisation donnée à Nix pour la commande seulement.
+- **Lecture** : sans trousseau sous Linux, le texte dit « seulement brouillés » au lieu de « chiffrés ».
+- **Android** : numéro interne 10407, sans nouvel APK (celui de la 1.4.5 reste valable).
+
+Vérifié sur la machine de fabrication (Ubuntu) : commandes `nix profile` avec un paquet minuscule, noms des paquets dans NixOS 26.11, réglages de KDE et de GNOME appliqués puis remis, écrans sous KDE et GNOME.
+
+### Ce qui n'a pas pu être vérifié
+
+- Un vrai GLF OS : aucune installation réelle en Flatpak ou depuis nixpkgs (téléchargements non autorisés sur la machine de fabrication), l'effet des réglages à l'écran, les disques, les fenêtres du système.
+- CachyOS et Bazzite : reconnus, mais rien n'y a été essayé.
+
+## Omni 1.4.6 (détail complet)
+
+Version d'essai pour Windows, sur les retours de la fiche « essais 1.4.5 ».
+
+- **« Comment installer ? »** (demandé) : étape entre les réglages et l'installation. **Auto** : winget en silencieux, emplacements habituels. **Semi auto** : disque fixe et dossier commun, puis un dossier par logiciel (`--location`) ; messageries, composants, Microsoft Store et pages officielles imposent le leur ; un dossier resté vide est signalé. **Manuel** : `--interactive`, les fenêtres s'ouvrent une à une. Le dossier tapé est vérifié avant toute installation (chemin « X:\… », jamais dans Windows).
+- **AdwCleaner** (code winget -1978335107) : le paquet s'installe « pour l'utilisateur » et winget le refuse depuis un Omni lancé en administrateur. Omni réessaie pour tout le PC (`--scope machine`), puis ouvre la page officielle.
+- **Mode console, page Jeux** : X ouvre « Filtres et tri » (maquette « X Filtres et tri ») au lieu de la fiche ; les choix restent le temps de la séance, avec une pastille « Effacer les filtres ».
+- **Retours 1.4.5** : détection des logiciels déjà installés (nom dans Windows et dossiers Riot) ; grands écrans ; titre « Jeux » retiré ; roue au bureau et en console (modes visibles) ; console 20 % plus petite ; rangée « Multimédia » ; menu PS5 refait ; titres qui débordaient ; PS5 et Xbox côte à côte avec proposition des sons ; fenêtre du téléphone fermée après la synchronisation.
+- **Android** : numéro interne 10406, sans nouvel APK (celui de la 1.4.5 reste valable).
+
+### Ce qui n'a pas pu être vérifié
+
+- Un vrai Windows : les trois façons d'installer (les commandes winget sont vérifiées, pas leur effet ; certains installeurs peuvent ignorer le dossier choisi ou rester silencieux en mode Manuel), AdwCleaner, une vraie manette et un vrai grand écran.
+
+## Omni 1.4.5 (détail complet)
+
+Version d'essai pour Windows et Android (demandé, avec une fiche d'essai « En route vers la 2.0 »).
+
+- **Accueil** : deuxième rangée « Installés sur ce PC » ; carte « Lecture » sous « Regarder, écouter ».
+- **Zip de test** : nommé `Omni-…` (l'installateur et l'AppImage gardent le nom `OmniGaming-…`, qui sert aux mises à jour).
+- **Lecture** (projet « Marque-Page 2.0 » intégré) : dans Multimédia sur PC, bouton à part sur Android. Sites ajoutés par l'utilisateur, aucun nom de site dans le code. Synchronisation par QR code avec l'échange habituel, ou par Koofr, qui ne reçoit que les lectures et les sites de lecture, chiffrés.
+- **Écrans du bureau** (maquettes validées) : filtres en listes déroulantes, roue allégée, cartes en grille ou en classeur, heures par mois, rubriques d'Options « Bibliothèque » et « Mon PC et mises à jour ». Les derniers chiffres de l'identifiant Steam ne sont plus affichés.
+- **Mode console** : accueil et menu façon PS5 ou Xbox (sans logo ni image de Sony ou Microsoft), barre Accueil / Jeux / Collections / Cartes / Multimédia ; Favoris et « À quoi jouer ? » passent dans le menu ; roue simplifiée (X : choix, Y : autre roue, le reste sous « Plus »). Les réglages de la console gardent leur présentation. Le verrou de `console.js` et `console.css` (`test/console-lock.js`) a été mis à jour.
+- **Premier démarrage du PC** (projet « Premier Démarrage » intégré, Windows) : logiciels, réglages avec annulation, mises à jour, applications inutiles, formatage, comptes. Différences avec le projet d'origine : les pilotes NVIDIA et AMD et quelques logiciels ouvrent la page officielle ; pas de mémo PDF ; les comptes se créent dans les réglages de Windows (Omni ne demande aucun mot de passe) ; la position de la barre des tâches n'est pas reproduite ; les deux réglages sans retour possible sont marqués « Sans annulation ».
+- **Android** : numéro interne 10405, autorisation « état du réseau » (synchronisation de Lecture).
+- **Tests** : six anciens tests décrivaient l'ancienne présentation (autorisations Android, rubriques d'Options, barre et rubriques du mode console, roue de la console) ; ils suivent maintenant les maquettes validées.
+
+### Ce qui n'a pas pu être vérifié
+
+- Un vrai Windows : en particulier le Premier démarrage (installations, réglages, autorisation de Windows, formatage). La syntaxe des commandes a été vérifiée, pas leur effet.
+- Un vrai téléphone ou une vraie tablette Android, la caméra et le QR code.
+- De vrais sites de lecture, un vrai compte Koofr, les amis Steam, une vraie manette.
+
+## Omni 1.4.4 (détail complet)
+
+Version d'essai. Premier morceau de la 2.0, numéroté dans la suite des 1.4 (demandé).
+
+- **Menu du bureau** (maquettes validées) : huit entrées et quatre boutons à droite. « Connexion », « À quoi jouer ? », « Pour toi », « Téléchargements », « Options » et « + » ne sont plus des entrées de texte.
+- **Accueil** : nouvelle page, ouverte en premier (réglage « Page ouverte en premier »). La carte « Continuer à lire » des maquettes viendra avec le lecteur.
+- **Rangement de « Pour toi »** : chaque rubrique a rejoint sa page ; le mode console garde « Pour toi » tel quel.
+- **Corrections** : nom de la roue et barre des Boutiques coupés à 1280 pixels de large ; la page de la roue dépassait de la fenêtre.
+- **Tests** : quatre anciens tests décrivaient l'ancien menu (ordre Social / Boutiques, « Pour toi » dans le menu, amis hors de la page Social) ; ils suivent maintenant les maquettes validées.
+- **Android** : numéro interne 10404, aucun autre changement.
+
+### Ce qui n'a pas pu être vérifié
+
+- Un vrai Windows, avec de vrais comptes, de vraies jaquettes et une vraie manette.
+- Les boutiques, le Social et les plateformes vidéo en ligne : la machine de test n'y a pas accès.
+- Un vrai téléphone ou une vraie tablette Android.
+
+## Omni 1.4.3 (détail complet)
+
+Version d'essai. PC et application Android portent maintenant le même numéro (avant : PC 1.4.2, Android 0.0.5).
+
+- **Nom** (demandé) : tout ce qui s'affiche dit « Omni ». Ne changent pas, pour ne rien casser : l'identifiant de l'application, le dossier des données, le fichier « Omni Gaming.exe » et son désinstallateur, les noms des fichiers publiés (`OmniGaming-…`), l'adresse du dépôt, l'identifiant écrit dans les sauvegardes. Raccourcis Windows : l'installateur les renomme ; le dossier des raccourcis de jeux du menu Démarrer est repris ; l'entrée Steam ajoutée sous l'ancien nom n'est pas doublée.
+- **Sons des cartes** (demandé) : le mode Cartes n'avait que le « clac » de la roue et la fanfare. Il a maintenant un mélange, une sortie de carte et un retournement, fabriqués par le programme (aucun fichier son ajouté). Même code sur PC et Android.
+- **8 boosters de test sur PC** (demandé) : une fois par version de test, comme sur Android.
+- **Android** : numéro interne 10403 (la mise à jour se pose par-dessus la 0.0.5). Contient la 0.0.5 (nouvel écran de la roue).
+
+### Ce qui n'a pas pu être vérifié
+
+- Les sons à l'oreille : ils ont été vérifiés par mesure sur une machine de test, pas écoutés.
+- Le renommage sur un vrai Windows ou un vrai Linux : raccourcis, entrée dans Steam, mise à jour depuis une version nommée « Omni Gaming ».
+- Un vrai téléphone ou une vraie tablette Android.
+
+## Omni Gaming 1.4.2 (détail complet)
+
+Version d'essai (demandé). Côté PC : 1.4.2. Application Android : 0.0.2.
+
+- **Animations et fluidité** (application Android) : transitions entre les pages, la jaquette « vole » vers la fiche et revient, jeux chargés par paquets de 60, position gardée au retour. La mise en page générale reste la même. Les animations se coupent si Android demande de les réduire.
+- **Icônes du bas** : style « Anneau » (choisi parmi des maquettes) : la page ouverte est dans un anneau Omni avec son satellite.
+- **Roue des choix** : comme celle du PC, lancée au doigt dans les deux sens, avec lumières, « clics », vibrations, confettis. Le gagnant est tiré au sort d'abord (avec les pourcentages), puis la roue s'arrête dessus. Roues créées sur le téléphone : un nom, un choix par ligne.
+- **Roues vers le PC** (demandé) : à chaque échange, les roues du téléphone sont ajoutées à celles du PC (`core/phonewheels.js`). Même nom et mêmes choix : rien n'est ajouté. Même nom, choix différents : « Nom (téléphone) ». Une roue modifiée sur le téléphone seulement est mise à jour ; modifiée sur le PC seulement, le PC la renvoie au téléphone. Rien n'est jamais supprimé sur le PC.
+- **Correction** : depuis la 1.4.1, les roues faites sur le PC n'arrivaient pas sur le téléphone. La page de la roue est un cadre dans la page d'Omni, et sa mémoire est séparée de celle d'une fenêtre ouverte directement sur elle, où Omni regardait. Omni passe maintenant par une page cachée avec le même cadre (`renderer/roue-porte.html`). Vu dans la vraie application : roue créée par la page de la roue, reçue sur le téléphone ; roues du téléphone visibles dans la page de la roue.
+- **Boosters et cartes** : paquet à déchirer, cartes à retourner, éclats selon la rareté, classeur qui se tourne au doigt, carte qui s'incline.
+- **Multimédia** : grandes cartes, icônes des applications installées, ordre et masquage, choix « appli » ou « sans pub » pour chaque carte. YouTube et les sites ajoutés s'ouvrent par défaut sans pub.
+- **Antipub** (demandé) : une application Android ne peut pas filtrer les autres applications. Choix de l'auteur : Firefox avec uBlock Origin. Omni ouvre les sites dans Firefox, donne la page d'uBlock Origin et copie les blocages à coller dans « Mes filtres ». Une liste de départ peut être ajoutée à la construction (`OMNI_BLOCAGES`), hors du dépôt.
+- **Autorisation ajoutée** : vibration.
+
+### Contrôles faits
+
+- Suite de tests complète ; nouveaux tests pour la fusion des roues, l'arrêt de la roue, les blocages et le Multimédia.
+- Écrans de l'application essayés dans Chrome, en taille téléphone et tablette, avec un faux pont Android et le vrai code d'échange du PC.
+
+### Ce qui n'a pas pu être vérifié
+
+- L'application sur un vrai téléphone ou une vraie tablette Android : fluidité, vibrations, icônes des applications, ouverture dans Firefox, ajout des blocages dans uBlock Origin.
+- L'échange sur un vrai réseau de maison.
+
+### Application Android 0.0.5 (PC inchangé : 1.4.2)
+
+Demandé après essai de la 0.0.4 : remplacer les fenêtres grises d'Android par des listes dans l'esprit d'Omni, rendre les menus de la roue pratiques sur téléphone, et pouvoir allumer la soirée rapidement. Fait d'après la maquette choisie.
+
+- **Listes à choisir** : un panneau Omni qui monte du bas remplace toutes les listes grises d'Android, dans l'application et dans la roue.
+- **Roue, écran au repos** : la roue en grand, deux puces (mes roues, façon de tirer), le rond **Soirée** (allumée ou éteinte en un toucher), le bouton **Tourner** et le rond **Choix**.
+- **Résultat** : une carte avec **Relancer**, **Pas ce soir** et **C'est parti**.
+- **Tiroir** (glisser vers le haut) : Choix, Soirée, Résultats, Réglages. Il prend la place du menu de l'application tant qu'il est ouvert ; glisser vers le bas ou la touche retour le referme, glisser de côté change d'onglet.
+- **Choix** : toucher une ligne pour la modifier (nom, chance, pas ce soir, supprimer), la glisser vers la gauche pour la supprimer, champ d'ajout fixé en bas.
+- **Page Jeux** : la recherche et le filtre passent dans une barre en bas, sous le pouce.
+- En grand écran, la roue garde la présentation du PC. La roue du PC ne change pas.
+- Pas repris de la maquette : la couleur choisie pour chaque choix (la roue ne sait pas le faire, les couleurs viennent de la palette).
+- Contrôles faits : suite de tests complète ; écrans, boutons et gestes essayés dans Chrome de 320 × 568 à 1280 × 752, avec un faux pont Android.
+- Ce qui n'a pas pu être vérifié : un vrai téléphone ou une vraie tablette Android (gestes au doigt, clavier, touche retour, sons, vibrations).
+
+### Application Android 0.0.4 (PC inchangé : 1.4.2)
+
+- Page Roue : une seule barre en bas. La barre d'onglets de la roue devient un bouton **Menu** qui ouvre 6 grandes cases (Choix, Soirée, Stats, Historique, Aide, Réglages) ; dans chaque page, **Menu** revient aux cases et la croix revient à la roue. La touche retour du téléphone ferme d'abord le menu. En grand écran, les onglets restent sur le côté. La roue du PC ne change pas.
+- L'aide de la roue et les écrans de premier démarrage parlent du menu, plus d'onglets.
+- Rond de l'icône choisie, dans le menu du bas : recentré (il était décalé par un second centre de rotation).
+- Très petits téléphones : le texte « Tourner la roue » n'est plus coupé.
+- Versions de test : 8 boosters en réserve et compte du jour remis à zéro, une seule fois par version.
+- Ce qui n'a pas pu être vérifié : un vrai téléphone Android (gestes, touche retour, sons).
+
+### Application Android 0.0.3 (PC inchangé : 1.4.2)
+
+Demandé après essai de la 0.0.2 sur téléphone.
+
+- **Icônes du bas** recentrées dans leur anneau.
+- **Filtres** de la bibliothèque, des collections et des cartes en menus déroulants.
+- **Roue des choix** : la page de la roue du PC, dans sa version téléphone (styles, règles, soirée, statistiques, dés, pièce, cartes), à la place de la roue propre à l'application. Elle est recopiée dans l'APK au moment de la construction (`android/roue-page.js`). Les roues s'échangent dans les deux sens : modifiées ou renommées d'un côté, elles le sont de l'autre, sans doublon ; une roue supprimée sur le téléphone n'y revient pas et reste sur le PC. Les roues créées avec la 0.0.2 sont reprises.
+- **Boosters** : le tirage du PC (mêmes animations, mêmes sons).
+- **Multimédia** : choix du navigateur, Firefox (par défaut, avec uBlock Origin), Brave (bloqueur intégré) ou celui du téléphone. Les blocages se copient et se collent à la main : une application ne peut pas écrire dans les réglages d'un autre navigateur. La liste des blocages n'est pas publiée. En option, le DNS privé `dns.adguard-dns.com` d'Android.
+
+Contrôles faits : suite de tests complète, avec de nouveaux tests (`test/android003.test.js`) ; application essayée dans Chrome à la taille 360 × 780 avec un faux pont Android et le vrai code d'échange du PC.
+
+Ce qui n'a pas pu être vérifié : un vrai téléphone (roue, sons, vibrations, téléchargement des jaquettes pour les cartes, enregistrement de fichiers depuis la roue, ouverture dans Firefox et Brave, chemins des réglages de Brave et de Firefox).
+
+## Omni Gaming 1.4.1 (détail complet)
+
+Version d'essai (demandé). Côté PC : 1.4.1. Application Android : 0.0.1.
+
+- **Application Android** (dossier `android/`) : accueil en grille, fiche d'un jeu (lecture seule), collections (mes catégories, sagas, genres, bibliothèque, boutiques), Roue des choix (« Ma bibliothèque » et les roues du PC), boosters et classeur, Multimédia (ouvre l'application de la plateforme, sinon le site), tablette avec la fiche à droite. Même code que le PC pour les raretés, les sagas, les filtres et les cartes. Construite sans Android Studio (`android/construire-apk.sh`). En français seulement.
+- **Échange par QR code** : « Connecter mon téléphone… » (Options > Sauvegardes et données). Un petit serveur sur le réseau local, ouvert seulement tant que la fenêtre est affichée (10 minutes au plus, fermé après 20 demandes refusées), port 47831 si possible. La clé est neuve à chaque ouverture et n'est que dans le QR code ; tout est chiffré avec elle dans les deux sens.
+- **Ce qui part vers le téléphone** : titres, boutiques, temps de jeu, genres, description courte, jaquettes, catégories, roues, cartes, sites de Multimédia. Ni compte, ni mot de passe, ni jeton, ni chemin du PC, ni note.
+- **Cartes** : les boosters ouverts sur le téléphone sont ajoutés à la collection du PC, une seule fois chacun. Chaque appareil a sa propre réserve (un par heure, huit au plus, huit ouverts par jour).
+- **Sans réseau commun** : un fichier `.omni` dans chaque sens.
+- **Pas dans la 0.0.1** : connexion aux comptes des boutiques depuis le téléphone (prévue plus tard), modification des fiches.
+- **Signature** : l'APK est signé avec une clé gardée hors du dépôt ; une mise à jour ne s'installe par-dessus que si elle est signée avec la même clé. Google prévoit d'exiger en 2027 la vérification des développeurs pour installer des applications hors de sa boutique.
+
+### Contrôles faits
+
+- Suite de tests complète ; nouveaux tests pour l'échange et la logique du téléphone.
+- Échange réel entre le code du PC et le code Java de l'application (1 500 jeux, boosters aller et retour, mauvaise clé, PC absent).
+- Écrans de l'application vus dans Chrome, en taille téléphone et tablette, avec un faux pont Android ; lecture du QR code par une caméra simulée.
+- Bouton, QR code et fichiers essayés dans la vraie application (Electron, machine de test).
+
+### Ce qui n'a pas pu être vérifié
+
+- L'application sur un vrai téléphone ou une vraie tablette Android (installation, caméra, ouverture des autres applications, enregistrement de fichier).
+- L'échange sur un vrai réseau de maison, et la demande du pare-feu de Windows.
+
 ## Omni Gaming 1.4.0 (détail complet)
 
 Version publique. Elle réunit les versions d'essai 1.3.1 à 1.3.14 (détaillées ci-dessous), deux demandes et un dernier audit, limité à ce qui a changé depuis l'audit complet de la 1.3.12, à la mise à jour depuis la 1.3.0 et à la publication sur GitHub.
 
-- **Plateformes masquées** (demandé : « il n'y à pas d'option pour afficher les page multimédia masquer ») : « Afficher les masquées », en haut de la page « Multimédia », au bureau et en mode console. Elles s'affichent sous les autres, plus discrètes, avec « Réafficher » et « Tout réafficher ». « Masquer » dit maintenant où les retrouver. Leurs logos ne sont demandés aux sites que si on les affiche. En mode console, les boutons des « Réglages » d'une plateforme prennent toute la largeur : la manette passait de « Favori » à « Fermer » sans pouvoir les atteindre.
+- **Plateformes masquées** (demandé) : « Afficher les masquées », en haut de la page « Multimédia », au bureau et en mode console. Elles s'affichent sous les autres, plus discrètes, avec « Réafficher » et « Tout réafficher ». « Masquer » dit maintenant où les retrouver. Leurs logos ne sont demandés aux sites que si on les affiche. En mode console, les boutons des « Réglages » d'une plateforme prennent toute la largeur : la manette passait de « Favori » à « Fermer » sans pouvoir les atteindre.
 - **Coupure de YouTube** (retour : la vidéo s'arrête avec AdGuard ou uBlock Origin, sous Firefox comme sous Chrome, quand la manette est activée ; vue depuis la 1.3.5) : YouTube vérifie qu'aucun programme ne commande la page et n'envoie sinon que la première minute environ. Mesuré ici : reliés à Omni pour la manette, Chrome et Firefox le disent au site (`navigator.webdriver` à vrai) ; dans une fenêtre ordinaire, non. Omni ne le cache pas au site. Choix de l'auteur : « fenêtre ordinaire ». YouTube et ses variantes s'ouvrent donc sans pilotage, avec Firefox s'il est installé (l'antipub y reste). « Utiliser la manette », dans les « Réglages » du site, permet de réessayer.
 - **« Se connecter »** (audit) : pour un site ajouté ouvert sans la manette, la page passait par Firefox et la connexion par le navigateur général, donc elle ne servait à rien. C'est maintenant le même navigateur.
 - **Page sans la manette encore ouverte** (audit) : elle bloquait les autres plateformes. La suivante prend sa place ; sa propre vignette la remet devant, sous Linux aussi. Une fenêtre de connexion n'est jamais fermée par Omni.
@@ -35,7 +355,7 @@ Version publique. Elle réunit les versions d'essai 1.3.1 à 1.3.14 (détaillée
 Version de test, non publiée sur GitHub. Elle traite le seul problème de la liste d'essais 1.3.13 : des publicités s'ouvraient dans la fenêtre ordinaire d'un site à vérification Cloudflare (essai 7).
 
 - **Cause** : ces fenêtres ne sont pas pilotées (c'est ce qui évite la boucle de Cloudflare), donc Omni n'y fermait plus les fenêtres surgissantes comme avec la manette.
-- **Choix** (demandé : « Firefox pour ces sites ») : un site ajouté à la main et ouvert sans la manette (retenu pour Cloudflare, ou « Utiliser la manette » désactivé) s'ouvre avec Firefox, avec les réglages `dom.popup_maximum` à 0 et `dom.popup_allowed_events` vide : « window.open », lien vers un nouvel onglet et clic fabriqué sont refusés. L'antipub choisi y est aussi ajouté.
+- **Choix** (demandé) : un site ajouté à la main et ouvert sans la manette (retenu pour Cloudflare, ou « Utiliser la manette » désactivé) s'ouvre avec Firefox, avec les réglages `dom.popup_maximum` à 0 et `dom.popup_allowed_events` vide : « window.open », lien vers un nouvel onglet et clic fabriqué sont refusés. L'antipub choisi y est aussi ajouté.
 - **Retour en arrière** : Firefox recopie ces réglages dans son profil ; ils en sont retirés avant une connexion ou une page avec la manette.
 - **Limites** : Chrome, Edge et les autres n'ont aucun réglage équivalent (vérifié : pas d'option `block-new-web-contents` dans Chrome 153 ; une extension chargée par le lien de pilotage ne reste pas dans le profil). Sans Firefox, la page s'ouvre comme avant, avec un message. Les plateformes connues gardent le navigateur choisi et leurs fenêtres (connexions « avec Google » et semblables).
 
@@ -49,7 +369,7 @@ Version de test, non publiée sur GitHub. Elle corrige les deux problèmes de la
 
 - **Petit freez de la roue et du booster** (essai 8) : la recherche de doublons de la roue d'origine comparait toutes les paires de noms et se relançait après chaque mise à jour, donc pendant la rotation et à l'ouverture d'un booster. Avec « Ma bibliothèque », elle dépassait un dixième de seconde. Elle attend maintenant que la roue soit au repos, ne se refait que si les choix ont changé et ne compare plus toutes les paires (résultat identique, vérifié sur 40 jeux de roues tirés au hasard). Les lignes de la liste hors de l'écran ne sont plus mises en page. Mesuré avec 500 jeux : plus de tâche longue au lancement ni au repesage.
 - **Manette sans effet après « Select » maintenu, page sur un autre écran** (essai 4) : la page reste visible et le système peut lui laisser le clavier. Omni garde désormais la manette lui-même : sa page se croit au premier plan, la page du site ne l'écoute plus, et le cadre de sélection reste visible en mode console. En mode bureau, qui ne se parcourt pas à la manette, un bandeau propose « A » (revenir à la page) et « B » (la fermer). La manette est rendue au retour à la page, à sa fermeture, quand un jeu démarre, au premier clic dans la page, quand Omni perd la main, ou au bout de 3 minutes si le système ne la lui a jamais donnée. Le journal note désormais si la page est bien revenue devant (Windows).
-- **Cloudflare** (demandé : « trouver une meilleure solution ») : la vérification fait noter le site dans les réglages ; il s'ouvre ensuite directement dans une fenêtre ordinaire en plein écran, sans pilotage, et donc sans boucle. La première fois, la fenêtre ordinaire est aussi en plein écran : plus besoin de la fermer pour rouvrir. Une vérification qui revient à la page suivante fait changer de fenêtre tout de suite (sans attendre 6 secondes). Omni ne maquille toujours pas le navigateur piloté.
+- **Cloudflare** (demandé) : la vérification fait noter le site dans les réglages ; il s'ouvre ensuite directement dans une fenêtre ordinaire en plein écran, sans pilotage, et donc sans boucle. La première fois, la fenêtre ordinaire est aussi en plein écran : plus besoin de la fermer pour rouvrir. Une vérification qui revient à la page suivante fait changer de fenêtre tout de suite (sans attendre 6 secondes). Omni ne maquille toujours pas le navigateur piloté.
 
 ### Ce qui n'a pas pu être vérifié
 
@@ -59,7 +379,7 @@ Windows (premier plan, assistant PowerShell, manette PS5), deux vrais écrans, u
 
 Version de test, non publiée sur GitHub. Elle corrige tous les points de l'audit complet du 25 décembre 2026 (« Oui corrige tout »), et ajoute une demande faite pendant ces corrections : l'écran des pages Multimédia.
 
-- **Écran des pages « Multimédia »** (demandé : « pouvoir choisir sur quel écran affiché le multimédia lors du lancement quand plusieurs écran sont détecté, choix à faire au lancement ») : au lancement, une petite fenêtre montre les écrans branchés, avec leur nom, leur résolution, « Principal » et « Omni est ici ». Le dernier choix est déjà sélectionné. Avec un seul écran, ou si la page est déjà ouverte, aucune question. La fenêtre de connexion s'ouvre près d'Omni. Windows et X11 : le navigateur s'ouvre aux coordonnées de l'écran, puis Omni vérifie et corrige. KDE : KWin déplace la fenêtre, reconnue à un titre provisoire. GNOME et les autres sous Wayland : le navigateur est ouvert en mode X11, où la place demandée est respectée. Firefox sous Linux : option `--kiosk-monitor`. Si le bureau refuse, la page s'ouvre quand même et Omni dit comment la déplacer.
+- **Écran des pages « Multimédia »** (demandé) : au lancement, une petite fenêtre montre les écrans branchés, avec leur nom, leur résolution, « Principal » et « Omni est ici ». Le dernier choix est déjà sélectionné. Avec un seul écran, ou si la page est déjà ouverte, aucune question. La fenêtre de connexion s'ouvre près d'Omni. Windows et X11 : le navigateur s'ouvre aux coordonnées de l'écran, puis Omni vérifie et corrige. KDE : KWin déplace la fenêtre, reconnue à un titre provisoire. GNOME et les autres sous Wayland : le navigateur est ouvert en mode X11, où la place demandée est respectée. Firefox sous Linux : option `--kiosk-monitor`. Si le bureau refuse, la page s'ouvre quand même et Omni dit comment la déplacer.
 - **Select maintenu, page sur un autre écran** : la page n'est plus réduite, elle continue de jouer. Sous Windows, « Revenir à la page » lui rend la main par le même assistant que pour Omni.
 
 Audit, sécurité :
@@ -123,10 +443,10 @@ Version de test, non publiée sur GitHub.
 
 Version de test, non publiée sur GitHub.
 
-- **Flèches et joystick** (fiche 1.3.8 : « Ça saute toujours », aussi avec Steam quitté) : le défaut a été rejoué avec une page à rangées chargées au fil du défilement, bandeau collé en haut et carrousels à débordement caché. Avant : un appui rapide vers le bas sautait au pied de page (environ 540 px) et la droite faisait glisser des rangées cachées. Après : environ 230 px au plus, les rangées cachées ne bougent plus, et la sélection suit la rangée quand elle arrive. Reste : tout en bas, avant que d'autres rangées arrivent, un lien du pied de page peut encore être choisi.
+- **Flèches et joystick** (fiche 1.3.8 : le saut d'image, aussi avec Steam quitté) : le défaut a été rejoué avec une page à rangées chargées au fil du défilement, bandeau collé en haut et carrousels à débordement caché. Avant : un appui rapide vers le bas sautait au pied de page (environ 540 px) et la droite faisait glisser des rangées cachées. Après : environ 230 px au plus, les rangées cachées ne bougent plus, et la sélection suit la rangée quand elle arrive. Reste : tout en bas, avant que d'autres rangées arrivent, un lien du pied de page peut encore être choisi.
 - **Journal** : « Sélection bas (near) : a → b [page y, taille] », 150 lignes au plus par page ouverte : noms d'éléments et positions seulement, pour comprendre un saut qui resterait.
 - **Pavé tactile PS5** (retour « le curseur saute ») : l'envoi ne passe plus par une minuterie (ralentie quand Omni est caché), les déplacements s'additionnent au lieu d'être perdus, et Omni n'est plus ralenti en arrière-plan tant qu'une page est ouverte.
-- **Fenêtres publicitaires** (demandé : la page « merci » d'Opera et la page « bloqué » de l'antipub) : sur les sites ajoutés à la main seulement, une nouvelle fenêtre vers un autre site est fermée, sauf les pages de connexion et de paiement connues.
+- **Fenêtres publicitaires** (demandé) : sur les sites ajoutés à la main seulement, une nouvelle fenêtre vers un autre site est fermée, sauf les pages de connexion et de paiement connues.
 - **Fenêtre ordinaire à la manette** (Windows, demandé) : un assistant PowerShell (`omni-souris.ps1`) déplace la vraie souris et tape quelques touches, seulement quand la fenêtre devant est celle du navigateur ouvert par Omni. Il ne lit rien à l'écran et s'arrête avec la fenêtre. La vérification reste validée par la personne. Le journal note « souris prête » puis « souris active ». Linux : pas de souris (Wayland ne le permet pas simplement).
 
 ### Ce qui n'a pas pu être vérifié
@@ -154,7 +474,7 @@ Version de test, non publiée sur GitHub.
 
 Version de test, non publiée sur GitHub.
 
-- **Antipub dans les pages Multimédia** (demandé : « adguard », puis « ajouter automatiquement ») : AdGuard par défaut, uBlock Origin ou « Aucun » au choix (bas de la page « Multimédia », ou Options > Multimédia). Omni télécharge l'extension officielle, sans témoin ni identifiant : depuis la page des versions de ses auteurs sur GitHub (Chrome, Edge, Brave… ; l'empreinte donnée par GitHub est vérifiée), ou depuis le site des modules de Mozilla (Firefox vérifie la signature). Nouvelle version cherchée une fois par semaine. Sous Chrome et les autres, elle est chargée par le tube privé d'Omni à chaque ouverture, rien n'est écrit dans le navigateur habituel ; la page « merci » d'AdGuard est refermée aussitôt. Sous Firefox, elle est posée dans le profil qu'Omni crée. AdGuard contacte ensuite ses propres serveurs pour ses listes de filtres. AdGuard et uBlock Origin sont des projets libres indépendants (GPL-3.0), non modifiés et non inclus dans Omni.
+- **Antipub dans les pages Multimédia** (demandé, puis « ajouter automatiquement ») : AdGuard par défaut, uBlock Origin ou « Aucun » au choix (bas de la page « Multimédia », ou Options > Multimédia). Omni télécharge l'extension officielle, sans témoin ni identifiant : depuis la page des versions de ses auteurs sur GitHub (Chrome, Edge, Brave… ; l'empreinte donnée par GitHub est vérifiée), ou depuis le site des modules de Mozilla (Firefox vérifie la signature). Nouvelle version cherchée une fois par semaine. Sous Chrome et les autres, elle est chargée par le tube privé d'Omni à chaque ouverture, rien n'est écrit dans le navigateur habituel ; la page « merci » d'AdGuard est refermée aussitôt. Sous Firefox, elle est posée dans le profil qu'Omni crée. AdGuard contacte ensuite ses propres serveurs pour ses listes de filtres. AdGuard et uBlock Origin sont des projets libres indépendants (GPL-3.0), non modifiés et non inclus dans Omni.
 - **Manette PS5 dans les pages** (retour d'essai Windows) : deux causes trouvées. Le micro-casque INZONE H9 II se déclarait comme une manette et n'était ignoré que dans Omni : la page l'ignore aussi. En sans-fil sous Windows, une fois qu'Omni a lu le pavé tactile, le navigateur ne peut plus lire la manette : Omni lui transmet les boutons et les sticks.
 - **Select maintenu** (demandé) : la fenêtre est réduite, Omni repasse devant, la lecture continue. La tuile de la plateforme ou « Revenir à la page » (mini lecteur) y ramènent, sans recharger. Select + Start ferme toujours la page.
 - **Échap maintenu au clavier** (retour d'essai Bazzite) : 1,5 seconde ferme la page. Un appui court reste au site.
@@ -609,7 +929,7 @@ Version de test, non publiée sur GitHub. Faite à partir de la liste d'essais r
 - La synchronisation est lancée juste après la connexion. La « Connexion à Steam » par page web reste proposée (Steam Famille, succès).
 
 ### Roue des choix en mode console
-- Essai : « le clavier ne fonctionne pas sur le mode console » et liste « pas ergonomique ».
+- Essai : clavier en mode console et ergonomie de la liste.
 - Cause trouvée en simulation : le clavier à l'écran s'ouvrait derrière les fenêtres de la roue (nom d'une roue, enregistrement), donc inutilisable. Il est maintenant une fenêtre modale, devant tout.
 - Autre cause : arrivé sur la case « % », gauche / droite changeaient le poids et la manette ne ressortait plus. La croix ne va plus que de nom en nom ; A modifie, X supprime (annulable avec la flèche ↶), Y règle le poids par pas de 5 (X : part égale), gauche ou B revient à la roue.
 - Le clavier à l'écran accepte aussi le vrai clavier ; en « Mode texte », une touche « Ligne » ajoute un choix.

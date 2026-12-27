@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.12 (audit B4) : les certificats de l'ordinateur.
+// Omni 1.3.12 (audit B4) : les certificats de l'ordinateur.
 // Les demandes Internet d'Omni passent par Node, qui ne connaît que sa propre liste de certificats. Un antivirus ou un réseau d'entreprise qui
 // inspecte le https ajoute le sien à ceux de l'ordinateur : les navigateurs l'acceptent, mais Omni ne pouvait plus lire les jeux ni télécharger
 // ses outils. On ajoute donc à Node les certificats de l'ordinateur. Rien n'est désactivé : un certificat inconnu des deux est toujours refusé.

@@ -53,7 +53,7 @@ function fakeWin(files) {
 const APPDATA = 'C:\\Users\\a\\AppData\\Roaming';
 const EXE = 'C:\\Users\\a\\AppData\\Local\\Programs\\Omni Gaming\\Omni Gaming.exe';
 const ICO = 'C:\\Users\\a\\AppData\\Local\\Programs\\Omni Gaming\\resources\\omni-icon.ico';
-const START = win.join(APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Omni Gaming.lnk');
+const START = win.join(APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Omni.lnk');
 const DESKTOP = 'C:\\Users\\a\\Desktop';
 const args = { appData: APPDATA, desktop: DESKTOP, execPath: EXE, iconFile: ICO, installed: true };
 
@@ -88,16 +88,19 @@ test('1.1.8 barre des tâches : le programme installé désigne le fichier .ico'
 
 // ---------- roue en mode console ----------
 
-test('1.1.8 roue : en mode console, c\'est l\'écran du mode bureau (rien n\'est caché)', () => {
+test('roue, mode console : depuis la 1.4.5, la maquette validée (grands boutons) ; rien n\'est perdu', () => {
+  // La 1.1.8 gardait l'écran du bureau en mode console. La maquette « mode console 2.0 » (validée) range les boutons du bureau :
+  // ils restent tous à portée par « Mes choix », « Changer de roue », « Mode soirée » et « Plus ».
   const pre = read('src/renderer/roue/omni-pre.js');
   assert.match(pre, /'omni-desktop'/);
   const css = read('src/renderer/roue/omni.css');
   for (const rule of css.match(/html\.omni-console[^{}]*\{[^{}]*\}/g) || []) {
     if (/\.omni-help/.test(rule)) continue;
-    assert.doesNotMatch(rule, /display:\s*none/, rule);
+    if (/display:\s*none/.test(rule)) assert.match(rule, /^html\.omni-console\.omni-tv/, rule);   // rangé seulement sous la roue à grands boutons
   }
   const js = read('src/renderer/roue/omni.js');
-  assert.doesNotMatch(js, /omni-choices/);
+  for (const label of ['Tourner la roue', 'Mes choix', 'Changer de roue', 'Mode soirée', 'Plus']) assert.ok(js.includes("'" + label + "'"), label);
+  for (const label of ['Roue', 'Cartes', 'Dé', 'Pièce', 'Tournoi', 'Couper le son', 'Dossiers et roues', 'Stats', 'Historique', 'Réglages', 'Fichier : importer, exporter', 'Aide']) assert.ok(js.includes(label), label);
   assert.match(css, /\.toast \{ bottom: calc\(var\(--sab\)/);
 });
 

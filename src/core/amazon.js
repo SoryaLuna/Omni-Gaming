@@ -226,7 +226,7 @@ function createNile(opts) {
   }
 
   // 1.2.9 : Nile garde la trace d'un jeu dont le dossier a disparu, répond « déjà à jour » et ne retélécharge rien.
-  // Avant une installation, cette trace est effacée si le dossier n'existe plus ou est vide (réglages de Nile propres à Omni Gaming).
+  // Avant une installation, cette trace est effacée si le dossier n'existe plus ou est vide (réglages de Nile propres à Omni).
   async function forgetMissing(id) {
     const list = await readJson('installed.json');
     if (!Array.isArray(list)) return;

@@ -1,6 +1,6 @@
 'use strict';
 // Filet de sécurité de la fabrication de l'AppImage (lancé par .github/workflows/release.yml) : verifie que le fichier « latest-linux.yml »
-// (la fiche que les Omni Gaming Linux lisent pour trouver la nouvelle version) existe dans « dist » ; s'il manque, il l'écrit lui-même
+// (la fiche que les Omni Linux lisent pour trouver la nouvelle version) existe dans « dist » ; s'il manque, il l'écrit lui-même
 // à partir du fichier .AppImage (même format que celui d'electron-builder : numéro de version, empreinte SHA-512, taille).
 // Tu n'as jamais besoin de le lancer toi-même.   Usage : node scripts/latest-linux.js [dossier_dist]
 const fs = require('fs');
@@ -34,7 +34,7 @@ function main(dist, log, now) {
   const images = fs.existsSync(d) ? fs.readdirSync(d).filter(f => /\.AppImage$/i.test(f)) : [];
   if (images.length !== 1) throw new Error('Il faut exactement un fichier .AppImage dans « ' + d + ' » (trouvé : ' + images.length + ').');
   const name = images[0];
-  const m = /^OmniGaming-(\d{1,3}\.\d{1,3}\.\d{1,4})-x86_64\.AppImage$/.exec(name);
+  const m = /^Omni-(\d{1,3}\.\d{1,3}\.\d{1,4})-x86_64\.AppImage$/.exec(name);
   if (!m) throw new Error('Nom inattendu pour l\'AppImage : ' + name);
   if (fs.existsSync(target)) {
     const t = fs.readFileSync(target, 'utf8');

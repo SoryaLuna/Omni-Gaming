@@ -172,11 +172,11 @@ test('1.2.16 KDE : la fenêtre qui n\'est pas passée devant le demande au burea
   await tick(); await tick();
   assert.equal(asked, 1);
   run.tm.fire();               // vérification après la demande
-  assert.ok(run.logs.includes('Fenêtre : KDE a mis Omni Gaming devant.'));
+  assert.ok(run.logs.includes('Fenêtre : KDE a mis Omni devant.'));
   const w2 = fakeWin();
   const no = playOnce(w2, async () => true);
   no.tm.fire(); await tick(); await tick(); no.tm.fire();
-  assert.ok(no.logs.some(l => /KDE n'a pas mis Omni Gaming devant/.test(l)));
+  assert.ok(no.logs.some(l => /KDE n'a pas mis Omni devant/.test(l)));
 });
 
 test('1.2.16 KDE : fenêtre déjà devant, ou rien à demander : aucune demande', async () => {

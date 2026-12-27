@@ -5,7 +5,7 @@
   'use strict';
   // Écran de veille du mode console (1.1.1).
   //
-  // Quand on ne touche plus à rien en mode console (ni manette, ni clavier, ni souris), l'écran s'assombrit et montre le logo d'Omni Gaming qui respire
+  // Quand on ne touche plus à rien en mode console (ni manette, ni clavier, ni souris), l'écran s'assombrit et montre le logo d'Omni qui respire
   // doucement, avec l'heure et la date. Le tout dérive lentement sur l'écran (il ne reste jamais au même endroit : bon pour les écrans OLED).
   //
   // Règles :

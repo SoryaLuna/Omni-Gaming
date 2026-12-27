@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.12 (demandé) : « choisir sur quel écran afficher le multimédia lors du lancement, quand plusieurs écrans sont détectés ».
+// Omni 1.3.12 (demandé) : « choisir sur quel écran afficher le multimédia lors du lancement, quand plusieurs écrans sont détectés ».
 // Ce module dit comment poser la page sur l'écran choisi. Chaque système a sa façon (essayé avec les gestionnaires de fenêtres de GNOME et de KDE) :
 //  - Windows, et Linux sous X11 : le navigateur s'ouvre aux coordonnées de l'écran, puis Omni vérifie et corrige (core/mediapilot.js, core/mediabidi.js) ;
 //  - KDE : sous Wayland, une application n'a pas le droit de choisir sa place. KWin déplace la fenêtre, reconnue à un titre provisoire (core/kdefront.js) ;

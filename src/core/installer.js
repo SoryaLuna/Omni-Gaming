@@ -279,7 +279,7 @@ class Installer {
           if (r && r.warning) { job.warning = r.warning; if (!job.message) job.message = r.warning; }
         } catch (e) {
           this.log(job.launcher + ' : installation terminée, mais la bibliothèque n\'a pas pu être mise à jour (' + (e && e.message ? e.message : e) + ').');
-          job.warning = 'Le jeu est installé, mais Omni Gaming n\'a pas pu le retrouver : lance « Synchroniser ».';
+          job.warning = 'Le jeu est installé, mais Omni n\'a pas pu le retrouver : lance « Synchroniser ».';
           job.message = job.warning;
         }
       }
@@ -316,7 +316,7 @@ class Installer {
     return false;
   }
 
-  // À la fermeture d'Omni Gaming : rien ne doit continuer à télécharger en cachette. La liste est gardée AVANT d'arrêter : rien n'est perdu.
+  // À la fermeture d'Omni : rien ne doit continuer à télécharger en cachette. La liste est gardée AVANT d'arrêter : rien n'est perdu.
   cancelAll() { for (const j of this.active()) this.cancel(j.id); }
 
   shutdown() {

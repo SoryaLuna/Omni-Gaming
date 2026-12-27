@@ -60,7 +60,7 @@
     const hooks = A().hooks;
     if (A().S.console && hooks.sound) hooks.sound('back');
     came = pack;
-    A().showView(pack ? 'foryou' : 'what');   // 1.3.4 : un booster de la collection ramène à la collection
+    A().showView(pack ? (A().S.console ? 'foryou' : 'cartes') : 'what');   // 1.3.4 : un booster de la collection ramène à la collection
   }
   window.addEventListener('message', (e) => {
     if (!frame || e.source !== frame.contentWindow) return;
@@ -171,7 +171,7 @@
     const S = A().S, h = A().h;
     box = h('section', { class: 'roue-host', id: 'roue-host', 'aria-label': 'Roue des choix' },
       h('div', { class: 'roue-fail' },
-        h('p', null, 'La roue n\'a pas pu s\'ouvrir. Ferme puis relance Omni Gaming.'),
+        h('p', null, 'La roue n\'a pas pu s\'ouvrir. Ferme puis relance Omni.'),
         h('button', { type: 'button', class: 'btn', onclick: exit }, 'Retour')));
     frame = document.createElement('iframe');
     frame.className = 'roue-frame';

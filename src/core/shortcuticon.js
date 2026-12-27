@@ -1,5 +1,5 @@
 'use strict';
-// 1.1.4 (demandé) : l'icône d'un raccourci de jeu est sa jaquette, sinon le logo d'Omni Gaming (jamais celui d'Electron).
+// 1.1.4 (demandé) : l'icône d'un raccourci de jeu est sa jaquette, sinon le logo d'Omni (jamais celui d'Electron).
 // Partie pure : se teste sans Electron. main.js décode et redimensionne les images, puis écrit le fichier.
 
 const SIZE = 256;

@@ -1,9 +1,9 @@
 'use strict';
-// Omni Gaming 1.2.6 : voir quels launchers sont là, lesquels manquent, et les installer quand l'utilisateur clique.
+// Omni 1.2.6 : voir quels launchers sont là, lesquels manquent, et les installer quand l'utilisateur clique.
 //  - Windows : « winget », l'outil d'installation de Windows (il prend le fichier chez l'éditeur et en vérifie l'empreinte).
 //  - Linux : le Flatpak de Flathub, pour le compte de l'utilisateur seulement (aucun mot de passe).
 //  - CachyOS (1.3.2) : le paquet du système (« pacman »), comme « CachyOS Hello ». Le mot de passe est demandé par le système (« pkexec ») :
-//    Omni Gaming ne le voit jamais. Aucune mise à jour du système n'est lancée.
+//    Omni ne le voit jamais. Aucune mise à jour du système n'est lancée.
 // Les deux méthodes viennent des outils « Premier Démarrage » de l'auteur.
 //  - Bazzite (1.3.3) : Steam et Lutris sont livrés avec le système (leurs Flatpaks y sont écartés) ; Heroic et Faugus passent par Flatpak.
 // Rien ne s'installe sans un clic. La liste ci-dessous est fermée : aucune commande n'est construite à partir d'un texte reçu.
@@ -196,7 +196,7 @@ function createLauncherInstall(o) {
   };
 
   // 1.3.2 (demandé) : CachyOS. Seul le paquet du launcher est demandé ; « --needed » ne réinstalle rien. Le mot de passe est tapé dans la fenêtre
-  // du système (polkit) : il ne passe jamais par Omni Gaming. Sans cette fenêtre, rien n'est demandé dans un terminal caché.
+  // du système (polkit) : il ne passe jamais par Omni. Sans cette fenêtre, rien n'est demandé dans un terminal caché.
   async function installPacman(l, tools) {
     const run = await outside(tools.pkexec);
     const r = await run(['--disable-internal-agent', tools.pacman, '-S', '--needed', '--noconfirm', l.pacman], INSTALL_TIMEOUT);

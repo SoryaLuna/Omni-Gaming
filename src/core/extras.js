@@ -57,12 +57,25 @@ function stats(games, sessions, now) {
     inYear.set(s.title, (inYear.get(s.title) || 0) + num(s.minutes) / 60);
   }
   const round = v => Math.round(v * 10) / 10;
+  // 1.4.5 : les six derniers mois (à cheval sur deux années en janvier), pour le graphique « Heures par mois ».
+  const lastMonths = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(year, new Date(now).getMonth() - i, 1);
+    lastMonths.push({ year: d.getFullYear(), month: d.getMonth(), hours: 0 });
+  }
+  for (const s of sessions || []) {
+    const d = new Date(s.at);
+    const m = lastMonths.find(x => x.year === d.getFullYear() && x.month === d.getMonth());
+    if (m) m.hours += num(s.minutes) / 60;
+  }
+  for (const m of lastMonths) m.hours = round(m.hours);
   const top = list => list.sort((a, b) => b.hours - a.hours).slice(0, 10).map(x => ({ title: x.title, hours: round(x.hours) }));
   return {
     total: round(total), played: rows.length, year,
     launchers: Object.keys(byLauncher).map(k => ({ launcher: k, hours: round(byLauncher[k]) })).sort((a, b) => b.hours - a.hours),
     top: top(rows),
     months: months.map(round),
+    lastMonths,
     yearHours: round(months.reduce((a, b) => a + b, 0)),
     yearGames: inYear.size,
     yearTop: top([...inYear].map(([title, hours]) => ({ title, hours }))),

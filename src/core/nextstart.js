@@ -1,7 +1,7 @@
 'use strict';
-// 0.40.3 : « au prochain démarrage, Omni Gaming s'ouvrira en mode console (ou en mode bureau) ».
+// 0.40.3 : « au prochain démarrage, Omni s'ouvrira en mode console (ou en mode bureau) ».
 // Quand on éteint ou redémarre le PC depuis le mode console, on choisit le mode du prochain démarrage. Ce choix est noté dans un petit fichier
-// daté : il est lu puis EFFACÉ à chaque lancement d'Omni Gaming, et périmé au bout de quelques jours (un PC éteint longtemps ne surprend pas).
+// daté : il est lu puis EFFACÉ à chaque lancement d'Omni, et périmé au bout de quelques jours (un PC éteint longtemps ne surprend pas).
 // Les drapeaux de la ligne de commande (--omni-console / --omni-bureau, posés par Windows RunOnce ou par le démarrage automatique Linux) font la même chose ;
 // ce fichier sert de filet quand le drapeau se perd (Omni déjà ouvert : le second lancement est absorbé).
 // Tout est injecté (système de fichiers, horloge) : le calcul se teste sans Windows ni Linux.

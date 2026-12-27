@@ -78,7 +78,9 @@ test('liste de souhaits : l\'image vient de Steam, y compris pour les jeux ajout
 test('Boutique : la page des jeux offerts d\'Epic, GOG et Amazon s\'ouvre dans la boutique elle-même', () => {
   for (const id of ['epic', 'gog', 'amazon']) for (const lang of ['fr', 'en']) assert.ok(shops.pageAllowed(id, shops.FREE_PAGES[id][lang]), id + ' ' + lang);
   assert.match(read('src/renderer/app.js'), /id: 'shop-free'/);
-  assert.match(read('src/renderer/app.js'), /\['foryou', 'Pour toi', 'gift', 'view'\]/);
+  // 1.4.4 (maquettes de la 2.0 validées) : au bureau, ces rubriques sont des onglets (Boutiques, Jeux, Social) ou un menu (Cartes).
+  assert.match(read('src/renderer/app.js'), /\[\['free', 'Jeux offerts'\], \['wish', 'Souhaits'\]\]/);
+  assert.match(read('src/renderer/app.js'), /\['cartes', 'Cartes', 'cards', 'view'\]/);
 });
 
 test('statistiques : plus de « null » écrit en bas de page', () => {

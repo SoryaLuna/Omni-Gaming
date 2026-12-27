@@ -7,7 +7,7 @@
 //  - la nouvelle version doit passer un test de démarrage (commande en lecture seule) avant d'être adoptée ;
 //  - l'ancienne version est gardée pour pouvoir revenir en arrière ;
 //  - seules les petites corrections (même série, ex. 0.21.1 → 0.21.2) s'installent toutes seules ;
-//    une nouvelle série (ex. 0.22.0) est annoncée mais attend d'être validée dans une version d’Omni Gaming.
+//    une nouvelle série (ex. 0.22.0) est annoncée mais attend d'être validée dans une version d’Omni.
 //
 // Le dossier, le réseau, le lancement des programmes et l'horloge sont injectés : tout est testable sans Internet.
 
@@ -24,7 +24,7 @@ const CHECK_EVERY_MS = 24 * 3600 * 1000;
 const SMOKE_TIMEOUT_MS = 60 * 1000; // ces programmes mettent quelques secondes à démarrer la première fois
 const API = 'https://api.github.com/repos/';
 
-// `validated` = la série de versions avec laquelle cette version d’Omni Gaming a été écrite.
+// `validated` = la série de versions avec laquelle cette version d’Omni a été écrite.
 const TOOLS = {
   legendary: {
     label: 'Legendary', usedFor: 'Epic Games', repo: 'legendary-gl/legendary',
@@ -341,7 +341,7 @@ class ToolManager {
     let launch = null;
     if (!smoke.ok && this.platform === 'linux' && this.python && await this._isPythonScript(finalFile)) {
       // 0.38.1 : sur Linux, Legendary et gogdl sont des scripts Python. Sans « python3 » sur le système (GLF-OS, NixOS…), le système répond
-      // « introuvable » (code 127) : on les lance alors avec un Python trouvé ou téléchargé par Omni Gaming.
+      // « introuvable » (code 127) : on les lance alors avec un Python trouvé ou téléchargé par Omni.
       this.log('Outils : ' + def.label + ' est un script Python et ne démarre pas tout seul (' + smoke.reason + (smoke.detail ? ' ; le système dit : « ' + smoke.detail + ' »' : '') + ') : essai avec un Python.');
       const via = await this._viaPython(finalFile);
       if (via.ok) { smoke = { ok: true }; launch = via; } else smoke = { ok: false, message: via.message };
@@ -591,9 +591,9 @@ class ToolManager {
   // Lanceur : un petit fichier qui appelle Python avec le chemin complet, au lieu de compter sur « python3 » dans le PATH.
   _launcherText(python, file) {
     const q = t => "'" + String(t).replace(/'/g, "'\\''") + "'";
-    return '#!/bin/sh\n# Écrit par Omni Gaming : lance cet outil avec Python sans dépendre du PATH.\n' +
+    return '#!/bin/sh\n# Écrit par Omni : lance cet outil avec Python sans dépendre du PATH.\n' +
       'unset PYTHONHOME PYTHONPATH PYTHONSTARTUP PYTHONINSPECT PYTHONUSERBASE\n' +
-      // Dans une AppImage, les bibliothèques d'Omni Gaming ne doivent pas être imposées à Python : on les retire de LD_LIBRARY_PATH.
+      // Dans une AppImage, les bibliothèques d'Omni ne doivent pas être imposées à Python : on les retire de LD_LIBRARY_PATH.
       'if [ -n "$APPDIR" ] && [ -n "$LD_LIBRARY_PATH" ]; then\n' +
       '  _omni_new=""; _omni_ifs=$IFS; IFS=:\n' +
       '  for _omni_d in $LD_LIBRARY_PATH; do\n' +
@@ -622,12 +622,12 @@ class ToolManager {
     if (found) {
       lastFail = await attempt(found);
       if (lastFail.ok) return lastFail;
-      this.log('Outils : lancement avec Python ' + found.version + ' (' + (found.source === 'system' ? 'celui du système' : 'celui d\'Omni Gaming') + ') impossible — ' + why(lastFail));
+      this.log('Outils : lancement avec Python ' + found.version + ' (' + (found.source === 'system' ? 'celui du système' : 'celui d\'Omni') + ') impossible — ' + why(lastFail));
     }
     if (!found || found.source === 'system') {
       let own;
       try { own = await this.python.ensureOwn(); } catch (e) {
-        return { ok: false, message: 'Cet outil a besoin de Python, et Omni Gaming n\'a pas pu en préparer un : ' + (e && e.message ? e.message : e) };
+        return { ok: false, message: 'Cet outil a besoin de Python, et Omni n\'a pas pu en préparer un : ' + (e && e.message ? e.message : e) };
       }
       const r = await attempt(own);
       if (r.ok) return r;

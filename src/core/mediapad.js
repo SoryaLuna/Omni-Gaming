@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.5 : la manette dans la fenêtre d'une plateforme. La fonction « pilot » est envoyée au navigateur et s'exécute dans un
+// Omni 1.3.5 : la manette dans la fenêtre d'une plateforme. La fonction « pilot » est envoyée au navigateur et s'exécute dans un
 // « monde à part » : la page du site ne la voit pas et ne peut pas parler à Omni. Elle lit la manette et la place des boutons à l'écran,
 // jamais le contenu de la page. Elle n'envoie à Omni que des ordres (cliquer ici, pause, retour…), que core/mediapilot.js vérifie.
 

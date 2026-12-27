@@ -155,7 +155,7 @@ test('Windows : l\'assistant dit aussi si la page est bien revenue devant', asyn
   const f = createWinFront({ dir: 'C:\\omni', fs: { writeFile: async () => {} }, spawn: () => child, handle: () => Buffer.from([1, 0, 0, 0]), log: m => logs.push(m), after: ok => after.push(ok), later: () => 0 });
   await f.raise(4321);
   child.stdout.emit('data', 'pok\r\npko\r\nok\r\n');
-  assert.deepStrictEqual(logs.map(l => l.replace(/^Fenêtre : /, '')), ['page remise devant : oui.', 'page remise devant : non.', 'Omni Gaming mis devant : oui.']);
+  assert.deepStrictEqual(logs.map(l => l.replace(/^Fenêtre : /, '')), ['page remise devant : oui.', 'page remise devant : non.', 'Omni mis devant : oui.']);
   assert.deepStrictEqual(after, [true], 'la réponse pour la page ne ramène pas Omni');
 });
 

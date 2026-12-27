@@ -3,7 +3,7 @@
 //
 // 1. Taille de la fenêtre. La page de Discord compare « outerWidth − innerWidth » (et la hauteur) : au-delà de 160 pixels, elle croit que les outils
 //    de développement sont ouverts à côté et EFFACE sa connexion du stockage de la page (elle ne la remet qu'en se fermant « pour de vrai »).
-//    Dans Omni Gaming, la page est plus petite que la fenêtre (menu à gauche, barre du haut) : Discord se trompait et perdait la connexion à
+//    Dans Omni, la page est plus petite que la fenêtre (menu à gauche, barre du haut) : Discord se trompait et perdait la connexion à
 //    chaque fermeture. Ici, la page voit sa propre taille comme taille de fenêtre : plus de faux « outils ouverts ».
 // 2. Partage d'écran : la réponse de la page à sa demande (flux reçu, erreur, piste arrêtée) est écrite dans la console de la page
 //    avec le préfixe « [omni-diag] », lu par Omni et noté dans le journal (nombres et noms d'erreur seulement, jamais de contenu).
@@ -19,7 +19,7 @@ try {
         if (!(host === 'discord.com' || /\.discord\.com$/.test(host))) return;
         var say = typeof console !== 'undefined' && console.info ? console.info.bind(console) : function () {};
 
-        // ---- 0. messages reçus (1.1.3) : pour le petit pop-up d'Omni Gaming ; même code que social-preload.js ----
+        // ---- 0. messages reçus (1.1.3) : pour le petit pop-up d'Omni ; même code que social-preload.js ----
         (function () {
       try {
         var host = String(location.hostname || '');

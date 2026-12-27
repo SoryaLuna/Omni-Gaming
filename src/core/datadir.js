@@ -2,7 +2,7 @@
 // Dossier des données (bibliothèque, réglages, connexions, sessions des fenêtres de connexion).
 // Electron le range sous le nom de l'application. Quand le programme s'appelait « Ma Ludothèque », ce dossier s'appelait donc
 // « Ma Ludotheque » : en changeant le nom du programme (version 0.16), il aurait changé, et tout aurait semblé disparu.
-// Règle : si un ancien dossier existe, on continue de s'en servir ; sinon (nouvelle installation) on utilise « Omni Gaming ».
+// Règle : si un ancien dossier existe, on continue de s'en servir ; sinon (nouvelle installation) on utilise « Omni ».
 const path = require('path');
 
 const NEW_NAME = 'Omni Gaming';

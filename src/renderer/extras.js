@@ -21,13 +21,16 @@
     }, (g.status === id ? '✓ ' : '') + label)));
   }
 
+  async function changeCover(g, reset) {
+    const { call, refresh, toast } = A();
+    const r = await call(reset ? 'updateGame' : 'pickCover', g.id, reset ? { customCover: '' } : undefined);
+    if (r && r.message) toast(r.message, !r.ok);
+    if (r && r.ok) await refresh();
+  }
+
   function trackPanel(g) {
-    const { h, call, refresh, toast } = A();
-    const cover = async reset => {
-      const r = await call(reset ? 'updateGame' : 'pickCover', g.id, reset ? { customCover: '' } : undefined);
-      if (r && r.message) toast(r.message, !r.ok);
-      if (r && r.ok) await refresh();
-    };
+    const { h } = A();
+    const cover = reset => changeCover(g, reset);
     return h('div', { class: 'panel', id: 'track-panel' }, h('h2', { class: 'display' }, 'Mon suivi'),
       statusButtons(g, 'chip'),
       h('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;margin-top:10px' },
@@ -96,7 +99,6 @@
   // ---------- Page « Pour toi » : notifications, jeux offerts, liste de souhaits, statistiques ----------
   const TABS = [['notifs', 'Notifications'], ['free', 'Jeux offerts'], ['wish', 'Souhaits'], ['stats', 'Statistiques'], ['cards', 'Collection de cartes'], ['shots', 'Captures'], ['friends', 'Amis']];
   let tab = 'notifs';
-  let drawn = 0;   // un dessin plus récent annule les réponses en retard
   const day = iso => { const d = new Date(iso); return Number.isFinite(d.getTime()) ? d.toLocaleDateString(A().I18N.locale(), { day: 'numeric', month: 'long' }) : ''; };
   const panel = (title, ...kids) => A().h('section', { class: 'panel' }, title ? A().h('h2', { class: 'display' }, title) : null, kids);
   const btn = (label, onclick, id, cls) => A().h('button', { type: 'button', class: 'btn small' + (cls ? ' ' + cls : ''), id, onclick }, label);
@@ -118,11 +120,34 @@
     const r = await call('extrasNotifs');
     const list = (r && r.list) || [];
     if (r && r.unread) call('extrasReadNotifs', false).then(paintBell);
+    if (!A().S.console) return deskNotifs(box, list);
     return () => box.replaceChildren(panel('Notifications',
       list.length ? h('ul', { class: 'fy-list' }, list.map(n => h('li', { class: n.read ? '' : 'fy-new' },
         h('span', { 'data-notr': '' }, I18N.tr(n.title).replace('{}', () => n.name)), h('small', { 'data-notr': '' }, day(n.at)))))
         : note('Rien pour l\'instant : les téléchargements finis, les jeux offerts et les soldes s\'affichent ici.'),
       list.length ? btn('Tout effacer', async () => { await call('extrasReadNotifs', true); renderTab(box); paintBell(); }, 'fy-clear') : null));
+  }
+
+  // 1.4.5 : au bureau, chaque notification a son dessin et son bouton « Voir ».
+  const NOTIF_KIND = {
+    download: ['down', S => { S.view !== 'downloads' && A().showView('downloads'); }],
+    free: ['star', S => { S.shopTab = 'free'; S.shopPage = ''; A().showView('shops'); }],
+    sale: ['shop', S => { S.shopTab = 'wish'; S.shopPage = ''; A().showView('shops'); }],
+    system: ['cog', null]
+  };
+  function deskNotifs(box, list) {
+    const { h, icon, I18N, S } = A();
+    const row = n => {
+      const [ic, go] = NOTIF_KIND[n.kind] || NOTIF_KIND.system;
+      return h('li', { class: 'nt-row' + (n.read ? '' : ' fy-new'), 'data-kind': n.kind },
+        h('span', { class: 'nt-ico', 'aria-hidden': 'true' }, icon(ic, 18)),
+        h('span', { class: 'nt-txt' }, h('b', { 'data-notr': '' }, I18N.tr(n.title).replace('{}', () => n.name)), h('small', { 'data-notr': '' }, day(n.at)),
+          go ? h('button', { type: 'button', class: 'btn small nt-go', onclick: () => { if (box._close) box._close(); go(S); } }, 'Voir') : null));
+    };
+    return () => box.replaceChildren(...[
+      list.length ? h('ul', { class: 'nt-list' }, list.map(row)) : note('Rien pour l\'instant : les téléchargements finis, les jeux offerts et les soldes s\'affichent ici.'),
+      list.length ? btn('Tout effacer', async () => { await A().call('extrasReadNotifs', true); renderTab(box); paintBell(); }, 'fy-clear') : null
+    ].filter(Boolean));
   }
 
   // 1.1.4 (demandé) : l'image du jeu dans les listes (souhaits et jeux offerts).
@@ -247,6 +272,7 @@
     };
     const month = i => new Date(s.year, i, 1).toLocaleDateString(I18N.locale(), { month: 'short' });
     const maxMonth = Math.max(0.1, ...s.months);
+    if (!A().S.console) return deskStats(box, s, bars, month, maxMonth);
     return () => box.replaceChildren(...[
       panel('Depuis toujours',
         h('div', { class: 'bigtime display', 'data-notr': '' }, fmtHours(s.total)),
@@ -261,6 +287,47 @@
         note('L\'historique des parties est mesuré par Omni à partir de la 1.1.3, pour les jeux lancés depuis Omni.')),
       s.recent.length ? panel('Dernières parties', h('ul', { class: 'fy-list' }, s.recent.map(x => h('li', null,
         h('b', { 'data-notr': '' }, x.title), h('small', { 'data-notr': '' }, day(x.at) + ' · ' + fmtHours(x.minutes / 60)))))) : null
+    ].filter(Boolean));
+  }
+
+  // 1.4.5 : au bureau, quatre chiffres, les heures des six derniers mois, les plus joués avec leur jaquette, puis le détail.
+  function deskStats(box, s, bars, month, maxMonth) {
+    const { h, fmtHours, I18N, S, F, coverNode, openGame } = A();
+    const games = S.games || [];
+    const done = games.filter(g => g.status === 'done').length;
+    const never = games.filter(g => !(F.gameHours(g) > 0) && !F.lastPlayedAt(g)).length;
+    const months = s.lastMonths || [];
+    const max = Math.max(0.1, ...months.map(m => m.hours));
+    const tile = (label, value, id) => h('div', { class: 'st-tile', id }, h('small', null, label), h('b', { 'data-notr': '' }, value));
+    const best = s.top.slice(0, 5).map(x => ({ x, g: games.find(g => g.title === x.title) }));
+    return () => box.replaceChildren(...[
+      h('div', { class: 'st-tiles' },
+        tile('Temps de jeu total', fmtHours(s.total), 'st-total'),
+        tile('Ce mois-ci', months.length ? fmtHours(months[months.length - 1].hours) : '—', 'st-month'),
+        tile('Jeux terminés', String(done), 'st-finished'),
+        tile('Jamais lancés', String(never), 'st-never')),
+      h('div', { class: 'st-cols' },
+        h('section', { class: 'panel st-chart' }, h('h2', { class: 'display' }, 'Heures par mois'),
+          h('div', { class: 'st-months', role: 'img', 'aria-label': 'Temps de jeu par mois' }, months.map(m => h('div', { class: 'st-month', 'data-notr': '' },
+            h('small', { class: 'st-h' }, m.hours > 0 ? fmtHours(m.hours) : ''),
+            h('i', { style: '--r:' + (m.hours / max).toFixed(3) }),
+            h('small', null, new Date(m.year, m.month, 1).toLocaleDateString(I18N.locale(), { month: 'short' }))))),
+          note('L\'historique des parties est mesuré par Omni à partir de la 1.1.3, pour les jeux lancés depuis Omni.')),
+        h('section', { class: 'panel st-top' }, h('h2', { class: 'display' }, 'Les plus joués'),
+          best.length ? h('ul', null, best.map(({ x, g }) => h('li', null,
+            h('button', { type: 'button', class: 'st-row', disabled: !g, onclick: () => g && openGame(g.id) },
+              g ? coverNode(g, 'st-cover', true) : h('span', { class: 'st-cover' }),
+              h('span', { class: 'st-name', 'data-notr': '' }, x.title),
+              h('b', { 'data-notr': '' }, fmtHours(x.hours))))))
+            : note('Pas encore de temps de jeu.'))),
+      h('div', { class: 'st-more' },
+        panel('Par plateforme', h('p', { class: 'status-line', 'data-notr': '' }, I18N.t('Jeux joués : {n}', { n: s.played })),
+          bars(s.launchers, x => x.launcher, x => A().dotColor(x.launcher))),
+        panel('Ton année',
+          h('p', { class: 'status-line', 'data-notr': '' }, I18N.t('{y} : {h} sur {n} jeux', { y: s.year, h: fmtHours(s.yearHours), n: s.yearGames })),
+          s.yearTop.length ? bars(s.yearTop, x => x.title) : null),
+        s.recent.length ? panel('Dernières parties', h('ul', { class: 'fy-list' }, s.recent.map(x => h('li', null,
+          h('b', { 'data-notr': '' }, x.title), h('small', { 'data-notr': '' }, day(x.at) + ' · ' + fmtHours(x.minutes / 60)))))) : null)
     ].filter(Boolean));
   }
 
@@ -309,15 +376,41 @@
       shown.length ? h('ul', { class: 'fy-list' }, shown.map(row)) : note(all.length ? 'Personne n\'est connecté pour le moment.' : 'Aucun ami trouvé sur ce compte.')));
   }
 
+  // 1.4.5 : la colonne « Amis Steam » de la page Social (bureau) : en jeu d'abord, hors ligne en dernier.
+  const FRIEND_ORDER = ['ingame', 'online', 'busy', 'away', 'offline'];
+  async function friendsColumn(box, force) {
+    const { h, call, I18N } = A();
+    const draw = kids => {
+      if (!box.isConnected) return;
+      box.replaceChildren(h('div', { class: 'soc-fr-head' }, h('h2', null, 'Amis Steam'),
+        h('button', { type: 'button', class: 'btn soc-fr-refresh', id: 'soc-friends-refresh', title: 'Actualiser', 'aria-label': 'Actualiser', onclick: () => friendsColumn(box, true) }, '↻')), ...kids);
+    };
+    draw([h('p', { class: 'note' }, 'Chargement…')]);
+    let r = null;
+    try { r = await call('steamFriends', !!force); } catch (e) { r = null; }
+    if (!r || !r.ok) { draw([h('p', { class: 'note' }, (r && r.message) || 'La liste d\'amis n\'a pas pu être lue.')]); return; }
+    const all = (r.friends || []).slice().sort((a, b) => FRIEND_ORDER.indexOf(a.state) - FRIEND_ORDER.indexOf(b.state));
+    if (!all.length) { draw([h('p', { class: 'note' }, 'Aucun ami trouvé sur ce compte.')]); return; }
+    draw([h('ul', { class: 'soc-fr-list' }, all.map(f => h('li', null, h('button', { type: 'button', class: 'soc-fr ' + f.state, title: 'Profil', onclick: () => open('friend', f.id) },
+      f.avatar ? h('img', { src: f.avatar, alt: '', loading: 'lazy' }) : h('span', { class: 'fy-noavatar', 'aria-hidden': 'true' }),
+      h('span', { class: 'soc-fr-txt' }, h('b', { 'data-notr': '' }, f.name),
+        h('small', null, f.state === 'ingame' ? h('span', { 'data-notr': '' }, I18N.t('Joue à {g}', { g: f.game })) : FRIEND_STATE[f.state]))))))]);
+  }
+
   async function renderTab(box, force) {
-    const mine = ++drawn;
-    const make = { notifs: notifsTab, free: freeTab, wish: wishTab, stats: statsTab, shots: shotsTab, friends: friendsTab, cards: window.OmniCards && window.OmniCards.tab }[tab];
+    // 1.4.4 : au bureau, chaque cadre garde sa propre rubrique (les notifications s'ouvrent par-dessus une autre page).
+    const mine = box.drawn = (box.drawn || 0) + 1;
+    const make = { notifs: notifsTab, free: freeTab, wish: wishTab, stats: statsTab, shots: shotsTab, friends: friendsTab, cards: window.OmniCards && window.OmniCards.tab }[box.dataset.fy || tab];
     try {
       const paint = await make(box, force);
-      if (mine === drawn && box.isConnected) paint();
+      if (mine === box.drawn && box.isConnected) paint();
     } catch (e) {
-      if (mine === drawn && box.isConnected) box.replaceChildren(panel(null, note('Cette page n\'a pas pu être chargée.')));
+      if (mine === box.drawn && box.isConnected) box.replaceChildren(panel(null, note('Cette page n\'a pas pu être chargée.')));
     }
+  }
+  function renderSection(id, box) {
+    box.dataset.fy = id;
+    return renderTab(box);
   }
 
   function renderForYou(main) {
@@ -335,10 +428,11 @@
     if (!b || b.firstChild) return;
     const { h, icon, showView } = A();
     b.appendChild(icon('bell', 18));
-    b.appendChild(h('span', { class: 'lbl' }, 'Pour toi'));
+    b.appendChild(h('span', { class: 'lbl' }, 'Notifications'));
     b.appendChild(h('span', { class: 'fy-badge', hidden: true }));
-    b.title = 'Pour toi : notifications, jeux offerts, souhaits, statistiques';
-    b.addEventListener('click', () => showView('foryou'));
+    b.title = 'Notifications';
+    b.setAttribute('aria-label', 'Notifications');
+    b.addEventListener('click', () => { if (A().S.console) showView('foryou'); else window.OmniBureau.openNotifs(); });
     setTimeout(paintBell, 1500);
     setInterval(paintBell, 60000);
   }
@@ -348,9 +442,13 @@
     // 1.1.4 (demandé) : le suivi en un clic, sous « Jouer » dans la vue Panorama.
     statusRow: g => { const { h } = A(); return h('div', { class: 'md-track', id: 'md-track' }, h('span', { class: 'md-track-k', 'aria-hidden': 'true' }, 'Suivi'), statusButtons(g, 'chip', 'md-st-')); },
     renderForYou,
+    renderSection,
     freeNews,   // 1.1.4 : nouveaux jeux offerts (fenêtre), ou ouverture de l'onglet depuis la notification
     detailMain: g => live(g, (box, v) => { box.replaceChildren(...newsBlock(g, v, 'panel')); }),
     detailSide: g => [trackPanel(g), launchPanel(g)].filter(Boolean),
+    launchPanel: g => launchPanel(g),   // 1.4.5 : la fiche du bureau range le suivi et la jaquette ailleurs
+    changeCover,
+    friendsColumn,
     consolePanels: g => {
       const { h } = A();
       return [h('section', { class: 'c-panel', id: 'c-panel-status' }, h('h2', { class: 'display' }, 'Mon suivi'), statusButtons(g, 'c-chip')),

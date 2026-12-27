@@ -9,7 +9,7 @@
 //    l'installe au prochain lancement, avant d'ouvrir l'application. Si l'installation échoue, Demarrer.bat revient
 //    à la version qui fonctionnait.
 //  - seules les mises à jour de la même série (ex. 45.5.0 → 45.6.0) sont proposées : une nouvelle série
-//    (ex. 46) peut changer des comportements et n'est pas testée avec cette version d'Omni Gaming ;
+//    (ex. 46) peut changer des comportements et n'est pas testée avec cette version d'Omni ;
 //  - la version vient du registre officiel de npm (https://registry.npmjs.org), jamais d'ailleurs ;
 //  - uniquement pour une installation lancée avec Demarrer.bat / demarrer.sh (pas pour un .exe empaqueté).
 //
@@ -195,7 +195,7 @@ class ElectronUpdater {
     if (compareVersions(version, this.installed) <= 0) return { ok: false, message: 'Cette version est déjà installée.' };
     await fsp.writeFile(this.flagPath(), String(version).trim() + '\n', 'utf8');
     this.log('Electron : mise à jour vers ' + version + ' préparée (installation au prochain lancement avec Demarrer.bat)');
-    return { ok: true, message: 'Mise à jour préparée : ferme Omni Gaming puis relance-le avec Demarrer.bat. Electron ' + version + ' s\'installera avant l\'ouverture (quelques minutes, une seule fois).' };
+    return { ok: true, message: 'Mise à jour préparée : ferme Omni puis relance-le avec Demarrer.bat. Electron ' + version + ' s\'installera avant l\'ouverture (quelques minutes, une seule fois).' };
   }
 
   async cancel() {

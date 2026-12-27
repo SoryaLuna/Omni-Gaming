@@ -243,7 +243,7 @@
 
     const el = {
       root: html('div', 'mt-ov'), bd: html('div', 'mt-bd'), halo: html('div', 'mt-halo'), stage: html('div', 'mt-stage'),
-      logo: html('div', 'mt-logo'), shock: html('div', 'mt-shock'), ttl: html('div', 'mt-ttl', 'OMNI GAMING'),
+      logo: html('div', 'mt-logo'), shock: html('div', 'mt-shock'), ttl: html('div', 'mt-ttl', 'OMNI'),
       bdg: html('div', 'mt-bdg'), sub: html('span', null, label), hint: html('div', 'mt-hint', 'Appuie sur une touche ou un bouton de manette pour passer')
     };
     el.root.setAttribute('aria-hidden', 'true');

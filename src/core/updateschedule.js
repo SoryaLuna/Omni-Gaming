@@ -1,5 +1,5 @@
 'use strict';
-// Quand chercher une mise à jour d'Omni Gaming (0.37) : « toutes les 1 jour / 1 semaine / 1 mois », et (au choix) à chaque démarrage.
+// Quand chercher une mise à jour d'Omni (0.37) : « toutes les 1 jour / 1 semaine / 1 mois », et (au choix) à chaque démarrage.
 // Rien d'autre que du calcul : le programme garde seulement l'heure de la dernière recherche réussie dans les réglages (appUpdateLastCheck).
 
 const HOUR = 3600 * 1000;
@@ -18,7 +18,7 @@ function isDue(o) {
   return now - last >= intervalMs(o && o.every);
 }
 
-// startup : on vient de lancer Omni Gaming. Avec « à chaque démarrage » on cherche toujours ; sinon seulement si le délai choisi est passé.
+// startup : on vient de lancer Omni. Avec « à chaque démarrage » on cherche toujours ; sinon seulement si le délai choisi est passé.
 function shouldCheck(o) {
   const x = o || {};
   if (x.startup && x.atStart !== false) return true;

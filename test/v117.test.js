@@ -35,7 +35,7 @@ const leftover = { target: OPTS.execPath, args: '', appUserModelId: 'fr.omnigami
 test('1.1.7 : le raccourci de la version zip porte le logo d\'Omni et les valeurs qu\'Electron attend (il ne le réécrit pas)', () => {
   const w = fakeWindows();
   Z.prepare(OPTS, w);
-  const link = w.files.get(PROGRAMS + 'Omni Gaming (zip).lnk');
+  const link = w.files.get(PROGRAMS + 'Omni (zip).lnk');
   assert.strictEqual(link.icon, OPTS.iconFile);
   assert.strictEqual(link.target, OPTS.execPath);
   assert.strictEqual(link.cwd, 'C:\\Omni Gaming\\node_modules\\electron\\dist');

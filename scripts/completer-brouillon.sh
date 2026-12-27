@@ -51,7 +51,7 @@ if [ "${#ajouter[@]}" -gt 0 ]; then
     CIBLE=()
     if [ -n "$SHA" ]; then CIBLE=(--target "$SHA"); fi
     echo "Création du brouillon ${TAG} avec ses fichiers."
-    gh release create "$TAG" "${ajouter[@]}" --draft --title "Omni Gaming ${VER}" --notes "Omni Gaming ${VER}" ${CIBLE[@]+"${CIBLE[@]}"}
+    gh release create "$TAG" "${ajouter[@]}" --draft --title "Omni ${VER}" --notes "Omni ${VER}" ${CIBLE[@]+"${CIBLE[@]}"}
   fi
 fi
 

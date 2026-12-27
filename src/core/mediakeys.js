@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.5 : le mini lecteur. Il commande ce qui joue sur l'ordinateur (Spotify, une vidéo, un navigateur) avec les moyens du
+// Omni 1.3.5 : le mini lecteur. Il commande ce qui joue sur l'ordinateur (Spotify, une vidéo, un navigateur) avec les moyens du
 // système : les « touches multimédia » sous Windows, MPRIS (le bus de session) sous Linux. Il ne lit que le titre et l'artiste,
 // pour les montrer à l'écran ; rien n'est enregistré ni écrit dans le journal.
 

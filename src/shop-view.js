@@ -1,7 +1,7 @@
 'use strict';
 // Boutiques affichées dans la fenêtre de l'application (comme dans Heroic) : chaque boutique est une vraie page web
 // dans une vue séparée posée sur la zone de la page « Boutiques », avec sa propre session de connexion (cookies à part),
-// sans accès à Omni Gaming ni à Node. Seul https est permis ; rien n'est téléchargé ; aucune permission n'est accordée.
+// sans accès à Omni ni à Node. Seul https est permis ; rien n'est téléchargé ; aucune permission n'est accordée.
 // Les dépendances d'Electron sont passées en paramètre (voir main.js) pour pouvoir tester sans Electron.
 const shops = require('./core/shops');
 const { showSite } = require('./core/sitetitle');
@@ -14,7 +14,7 @@ const FLUSH_AFTER_MS = 4000;   // après un chargement ou un changement de page,
 
 // Discord (page web) garde sa connexion dans le stockage de la page (« token »). Deux faits, tirés du journal d'un testeur (0.30) et de la page de Discord :
 //  - Elle l'EFFACE de ce stockage dès qu'elle croit que les outils de développement sont ouverts (elle compare la taille de la fenêtre et celle de la
-//    page : au-delà de 160 pixels d'écart, c'est « ouvert »). Dans Omni Gaming la page est plus petite que la fenêtre (menu à gauche) : Discord se
+//    page : au-delà de 160 pixels d'écart, c'est « ouvert »). Dans Omni la page est plus petite que la fenêtre (menu à gauche) : Discord se
 //    trompait, effaçait sa connexion, et ne la remettait qu'à la fermeture. Le petit script discord-preload.js rend à la page une taille de fenêtre
 //    égale à la sienne : la connexion reste dans le stockage, donc sur le disque (même si le programme est tué).
 //  - Elle ne remet sa connexion qu'au « beforeunload » VRAI (event.isTrusted) : un événement fabriqué par un script est ignoré. C'est pourquoi
@@ -204,7 +204,7 @@ function siteAllowed(shop, url) {
 }
 
 // Permissions d'une page sociale autre que Discord (Element) : exactement ce que sa définition annonce (« permissions »), seulement pour une page https de ses
-// domaines. Le micro = « media » en audio seulement (jamais la caméra) ; le partage d'écran = « display-capture » (la source se choisit dans Omni Gaming) ;
+// domaines. Le micro = « media » en audio seulement (jamais la caméra) ; le partage d'écran = « display-capture » (la source se choisit dans Omni) ;
 // « notifications » = les notifications du système quand un message arrive.
 function socialAllowed(shop, perm, url, types) {
   const perms = Array.isArray(shop.permissions) ? shop.permissions : [];
@@ -226,7 +226,7 @@ function micAllowed(allowMic, shop, perm, url, types) {
 // Permissions de la page Discord, selon les interrupteurs de la page (micro, sortie audio, partage d'écran) : le micro (« media » en audio
 // seulement) si « Accès micro » est actif, le choix de la sortie audio (« speaker-selection ») si « Accès sortie audio » est actif, et la capture
 // d'écran (« display-capture ») si « Partage d'écran » est actif. Seulement pour une page https du site de Discord ; tout le reste (caméra,
-// notifications…) reste refusé. Pour le partage d'écran, le choix de la source se fait dans Omni Gaming, jamais dans la page.
+// notifications…) reste refusé. Pour le partage d'écran, le choix de la source se fait dans Omni, jamais dans la page.
 function discordAllowed(prefs, shop, perm, url, types) {
   const p = discordCore.cleanPrefs(prefs);
   if (perm === 'media') return micAllowed(p.mic, shop, perm, url, types);
@@ -277,7 +277,7 @@ function createShopView(deps) {
   // Son de l'ordinateur (0.34). Windows sait capter le son de deux façons :
   //  - « loopback » : toute la sortie son de la carte audio par défaut. Échoue (« Could not start audio source ») sur certains casques / cartes qui
   //    annoncent un son surround (7.1) : Chromium ouvre alors la capture en stéréo et Windows la refuse ;
-  //  - « loopbackWithoutChrome » : le son de toutes les applications SAUF celui d'Omni Gaming (donc sans la voix des autres dans Discord : pas d'écho
+  //  - « loopbackWithoutChrome » : le son de toutes les applications SAUF celui d'Omni (donc sans la voix des autres dans Discord : pas d'écho
   //    chez ceux qui regardent). Windows convertit lui-même le format, donc le surround ne gêne pas. Demande Windows 11 (build 20348 et plus).
   // On essaie d'abord la méthode par application quand Windows la permet, puis la sortie entière, puis (en dernier) le partage sans le son.
   const winBuild = Number.isFinite(d.winBuild) ? d.winBuild : 0;   // 10.0.22631 -> 22631 ; 0 = inconnu
@@ -534,7 +534,7 @@ function createShopView(deps) {
     Promise.resolve(storageDiag.summarize(ses, { fs: d.fs })).then(t => log('Discord : session sur le disque ' + when + ' — ' + t + '.')).catch(() => {});
   }
 
-  // 1.0 : langue des sites (en-tête « Accept-Language ») = celle d'Omni Gaming.
+  // 1.0 : langue des sites (en-tête « Accept-Language ») = celle d'Omni.
   const siteLang = () => (typeof d.getLang === 'function' ? (d.getLang() && d.getLang() !== 'fr' ? 'en' : 'fr') : '');   // sans réglage de langue : adresses d'origine, comme avant
   const acceptLanguages = () => (siteLang() === 'en' ? 'en-US,en' : 'fr-FR,fr,en');
   // Changement de langue : en-tête remis à jour, et chaque boutique reprendra sa page d'accueil dans la nouvelle langue à sa prochaine ouverture.
@@ -672,7 +672,7 @@ function createShopView(deps) {
       if (!isHttps(url)) { chatLink(url); return { action: 'deny' }; }
       if (disposition === 'new-window' && !keepsAlive(id) && kids.size < 3) {
         const win = d.getWindow();
-        return { action: 'allow', overrideBrowserWindowOptions: { parent: win || undefined, width: 520, height: 720, autoHideMenuBar: true, title: 'Omni Gaming', webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true } } };
+        return { action: 'allow', overrideBrowserWindowOptions: { parent: win || undefined, width: 520, height: 720, autoHideMenuBar: true, title: 'Omni', webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true } } };
       }
       Promise.resolve(wc.loadURL(url)).catch(() => {});
       return { action: 'deny' };
@@ -681,7 +681,7 @@ function createShopView(deps) {
       const cwc = child && child.webContents;
       if (!cwc) return;
       kids.add(child);
-      showSite(child, 'Omni Gaming', details && details.url);   // 1.1.10 (audit S3) : on voit sur quel site on tape
+      showSite(child, 'Omni', details && details.url);   // 1.1.10 (audit S3) : on voit sur quel site on tape
       try { if (typeof child.removeMenu === 'function') child.removeMenu(); } catch (e) { /* sans gravité */ }
       const cguard = (e, url) => { if (!isHttps(url)) { e.preventDefault(); log('Boutique ' + id + ' : navigation refusée dans la fenêtre de paiement (pas en https).'); } };
       cwc.on('will-navigate', cguard);
@@ -718,7 +718,7 @@ function createShopView(deps) {
     });
     // 1.2.16 : la page sait si elle est à l'écran (voir tellScreen) ; redit à chaque nouveau document.
     if (MSG_PAGES.includes(id)) for (const ev of ['dom-ready', 'did-finish-load']) wc.on(ev, () => tellScreen(id, true));
-    // 1.1.3 (demandé) : message reçu -> pop-up d'Omni Gaming. Seulement depuis le site de la page, une fois par seconde au plus ; rien dans le journal.
+    // 1.1.3 (demandé) : message reçu -> pop-up d'Omni. Seulement depuis le site de la page, une fois par seconde au plus ; rien dans le journal.
     if (MSG_PAGES.includes(id) && typeof d.onMessage === 'function') {
       let lastMessage = -1e9;
       // 1.2.13 : le compteur du titre sert de secours quand la page n'a pas envoyé de notification.
@@ -1173,6 +1173,10 @@ function createShopView(deps) {
   // La page web est par-dessus l'interface d'Omni : le curseur est donc dessiné DANS la page (un rond sans effet sur les clics), et les
   // clics / le défilement sont envoyés à la vue comme ceux d'une vraie souris. Rien n'est lu dans la page.
   let ptr = null;   // { id, x, y } en points de la vue
+  const FIELD_JS = '(function(){var a=document.activeElement;while(a&&a.shadowRoot&&a.shadowRoot.activeElement)a=a.shadowRoot.activeElement;if(!a||a.readOnly||a.disabled)return null;'
+    + 'var t=(a.tagName||"").toUpperCase(),k=String((a.getAttribute&&a.getAttribute("type"))||"text").toLowerCase();'
+    + 'if(!(a.isContentEditable||t==="TEXTAREA"||(t==="INPUT"&&/^(text|search|email|url|tel|number|password)$/.test(k))))return null;return {editable:true,secret:t==="INPUT"&&k==="password"}})()';
+
   function pointerDraw(wc, on) {
     const z = typeof wc.getZoomFactor === 'function' ? (wc.getZoomFactor() || 1) : 1;
     const x = ptr ? ptr.x / z : 0, y = ptr ? ptr.y / z : 0;
@@ -1212,7 +1216,37 @@ function createShopView(deps) {
     return { ok: true };
   }
 
-  return { exitFull, pointer, show, warm, screenChanged, setBounds, hide, picture, cover, nav, destroy, flushAll, sweepIdle, snapshot, setLang, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
+  // ---------- 1.4.12 : clavier à l'écran ----------
+  // La page dit seulement si le champ choisi est un champ de texte (et si c'est un mot de passe), jamais ce qu'il contient. Ce qui est tapé part dans la page
+  // et n'est ni gardé ni écrit dans le journal.
+  async function type(action, value) {
+    const entry = current && !parked && views.get(current);
+    const wc = entry && entry.view.webContents;
+    if (!isAlive(wc)) return { ok: false };
+    if (action === 'field') {
+      const main = wc.mainFrame;
+      const frames = (main && main.framesInSubtree) || (main ? [main] : [wc]);   // un champ de connexion peut être dans un cadre
+      for (const frame of frames.slice(0, 40)) {
+        let r = null;
+        try { r = await withTimeout(Promise.resolve(frame.executeJavaScript(FIELD_JS)).catch(() => null), 700, null); } catch (e) { r = null; }
+        if (r && r.editable) return { ok: true, editable: true, secret: !!r.secret };
+      }
+      return { ok: true, editable: false, secret: false };
+    }
+    try { wc.focus(); } catch (e) { /* sans gravité */ }
+    const key = (keyCode, char) => {
+      wc.sendInputEvent({ type: 'keyDown', keyCode });
+      if (char) wc.sendInputEvent({ type: 'char', keyCode: char });
+      wc.sendInputEvent({ type: 'keyUp', keyCode });
+    };
+    if (action === 'text') { const t = String(value == null ? '' : value).slice(0, 40); if (t) await wc.insertText(t); }
+    else if (action === 'erase') key('Backspace');
+    else if (action === 'enter') key('Enter', '\r');
+    else return { ok: false };
+    return { ok: true };
+  }
+
+  return { type, exitFull, pointer, show, warm, screenChanged, setBounds, hide, picture, cover, nav, destroy, flushAll, sweepIdle, snapshot, setLang, setDiscord, resolveScreenPick, discordPrefs: () => Object.assign({}, discordPrefs()), _views: views };
 }
 
 module.exports = { chatKeptOpen, titleCount, parseMessage, createShopView, browserAgent, cleanRect, isHttps, sameSite, isSteamInvite, webLink, discordPageKind, describeDiag, describePageLog, PAGE_SIZE_FIX_JS, TOKEN_PRESENT_JS, micAllowed, discordAllowed, socialAllowed, siteAllowed, NAV_ACTIONS };

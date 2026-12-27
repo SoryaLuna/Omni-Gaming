@@ -1,6 +1,6 @@
 'use strict';
 // Écriture et lecture de fichiers .zip, sans aucune dépendance (zlib de Node pour la compression).
-// Sert à l'export / import d’Omni Gaming. Lecture prudente : tailles et nombre de fichiers limités,
+// Sert à l'export / import d’Omni. Lecture prudente : tailles et nombre de fichiers limités,
 // aucun nom de fichier du zip n'est jamais utilisé comme chemin sur le disque.
 
 const zlib = require('zlib');

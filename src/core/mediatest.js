@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.5 : la page d'essai de la manette, servie par Omni à cet ordinateur seulement (127.0.0.1).
+// Omni 1.3.5 : la page d'essai de la manette, servie par Omni à cet ordinateur seulement (127.0.0.1).
 // Elle n'envoie rien : elle montre les boutons vus par le navigateur et donne de quoi essayer « choisir », « pause », « clavier » et « retour ».
 const { NOT_A_PAD } = require('../shared/padfilter');
 const T = {

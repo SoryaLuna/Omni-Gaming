@@ -1,7 +1,7 @@
 'use strict';
 // Connexion à un service (GOG, Amazon…) par une fenêtre web : la page officielle du service, comme dans un navigateur.
 // À la fin, le service renvoie un code à usage unique (lu dans l'adresse) ; il est confié à l'outil libre correspondant.
-// Omni Gaming ne voit jamais le mot de passe, et le code n'est jamais écrit dans le journal.
+// Omni ne voit jamais le mot de passe, et le code n'est jamais écrit dans le journal.
 const { BrowserWindow, session } = require('electron');
 const { showSite } = require('./core/sitetitle');
 

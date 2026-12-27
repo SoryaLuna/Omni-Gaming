@@ -230,8 +230,9 @@ test('0.37 Social : la connexion d\'Element est écrite sur le disque comme cell
 
 test('0.37 Social : le menu bureau n\'a plus « Discord » ; la page Social a Discord, Element, Chat Steam (0.40 : aussi en mode console)', () => {
   const app = read('src/renderer/app.js');
-  assert.ok(!/\['shops', 'Boutiques', 'shop', 'view'\], \['discord'/.test(app), 'plus de Discord dans le menu bureau');
-  assert.match(app, /\['social', 'Social', 'users', 'view'\], \['shops', 'Boutiques', 'shop', 'view'\]/);
+  assert.ok(!/\['discord', 'Discord'/.test(app), 'plus de Discord dans le menu bureau');
+  // 1.4.4 (maquettes de la 2.0 validées) : Boutiques puis Social.
+  assert.match(app, /\['shops', 'Boutiques', 'shop', 'view'\],\s*\['social', 'Social', 'users', 'view'\]/);
   assert.match(app, /socialTab: 'discord'/);
   assert.match(app, /const withChat = true;/);   // 0.40 : le mode console a les mêmes onglets (son menu n'a plus de raccourci Discord)
   assert.match(app, /hasDiscord \? \[\{ id: 'discord', label: 'Discord', web: true \}\] : \[\]/);
@@ -415,7 +416,7 @@ test('0.37 Mises à jour : interface (barre de progression, fenêtre d\'annonce 
   assert.match(app, /'Rechercher les mises à jour toutes les…'/);
   assert.match(app, /function updMaybeOpen\(\)/);
   assert.match(app, /if \(!st \|\| UPD\.pop \|\| S\.console \|\| st\.mode !== 'exe' \|\| !st\.supported\) return;/);
-  assert.match(app, /Installation en cours… Omni Gaming va se fermer, puis se rouvrir tout seul/);
+  assert.match(app, /Installation en cours… Omni va se fermer, puis se rouvrir tout seul/);
   assert.match(app, /window\.api\.onAppUpdate\(st =>/);
   assert.match(read('src/renderer/styles.css'), /\.upd-bar\.indeterminate \.upd-fill/);
 });

@@ -23,6 +23,7 @@ const crypto = require('crypto');
 const nodePath = require('path');
 const { Transform } = require('stream');
 const { pipeline } = require('stream/promises');
+const { writeWhole, replaceFile } = require('../store');
 
 const KEEP = 5;
 const FORMAT = 1;
@@ -79,8 +80,8 @@ async function copyHash(src, dest) {
 
 async function writeJson(file, obj) {
   const tmp = file + '.tmp';
-  await fs.promises.writeFile(tmp, JSON.stringify(obj, null, 1), 'utf8');
-  await fs.promises.rename(tmp, file);
+  await writeWhole(tmp, JSON.stringify(obj, null, 1));
+  await replaceFile(tmp, file);
 }
 async function readJson(file) { return JSON.parse(await fs.promises.readFile(file, 'utf8')); }
 const exists = async p => { try { await fs.promises.access(p); return true; } catch (e) { return false; } };

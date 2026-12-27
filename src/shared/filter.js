@@ -105,13 +105,13 @@
     };
   }
 
-  // Heures d'un launcher : la plus grande des heures importées (Steam…) et du temps mesuré par Omni Gaming (jamais la somme).
+  // Heures d'un launcher : la plus grande des heures importées (Steam…) et du temps mesuré par Omni (jamais la somme).
   function sourceHours(x) {
     return Math.max(Number(x && x.hours) || 0, Number(x && x.localHours) || 0);
   }
 
   function gameHours(g) {
-    // Par launcher : la plus grande des heures importées (Steam…) et du temps mesuré par Omni Gaming (jamais la somme : la même partie serait comptée deux fois).
+    // Par launcher : la plus grande des heures importées (Steam…) et du temps mesuré par Omni (jamais la somme : la même partie serait comptée deux fois).
     return Math.round((g.sources || []).reduce((s, x) => s + sourceHours(x), 0) * 10) / 10;
   }
 
@@ -150,7 +150,7 @@
   // Même liste que le programme : un test vérifie qu'elles restent identiques.
   const UPDATE_LAUNCHERS = ['Steam', 'Epic', 'GOG', 'Amazon', 'EA', 'Ubisoft', 'Battle.net', 'Xbox'];
   function canUpdate(src) {
-    return !!src && !!src.installed && UPDATE_LAUNCHERS.indexOf(src.launcher) >= 0 && !(src.launcher === 'Epic' && src.legendaryApp) && !src.omniInstalled;   // 1.0.1 : un jeu installé par Omni Gaming n'a pas de launcher à ouvrir
+    return !!src && !!src.installed && UPDATE_LAUNCHERS.indexOf(src.launcher) >= 0 && !(src.launcher === 'Epic' && src.legendaryApp) && !src.omniInstalled;   // 1.0.1 : un jeu installé par Omni n'a pas de launcher à ouvrir
   }
   // Index de la première source dont on peut ouvrir le launcher pour mettre à jour ; -1 sinon.
   function updateIndex(g) {

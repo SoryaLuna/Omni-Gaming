@@ -315,7 +315,7 @@ test('0.39.0 mise à jour : « Annuler » arrête le décompte (rien n\'est inst
   assert.ok(up.snapshot().restartIn > 0);
   const r = up.cancelRestart();
   assert.strictEqual(r.ok, true);
-  assert.match(r.message, /quand tu fermeras Omni Gaming/);
+  assert.match(r.message, /quand tu fermeras Omni\./);
   assert.strictEqual(up.snapshot().restartIn, 0);
   await wait(120);
   assert.ok(!u.calls.some(c => c.startsWith('install')), 'annulé : jamais installé tout seul');

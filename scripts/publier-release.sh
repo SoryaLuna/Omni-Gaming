@@ -19,8 +19,8 @@ VER="${2:?numéro de version manquant (exemple : 0.35.0)}"
 SHA="${GITHUB_SHA:-}"
 REPO="${GH_REPO:-}"
 
-NOMS=("OmniGaming-${VER}-installateur.exe" "OmniGaming-${VER}-installateur.exe.blockmap" "latest.yml")
-NOMS_LINUX=("OmniGaming-${VER}-x86_64.AppImage" "latest-linux.yml" "OmniGaming-${VER}-x86_64.flatpak")
+NOMS=("Omni-${VER}-installateur.exe" "Omni-${VER}-installateur.exe.blockmap" "latest.yml")
+NOMS_LINUX=("Omni-${VER}-x86_64.AppImage" "latest-linux.yml" "Omni-${VER}-x86_64.flatpak")
 if [ "${OMNI_LINUX_OBLIGATOIRE:-}" = "1" ]; then NOMS+=("${NOMS_LINUX[@]}"); NOMS_LINUX=(); fi
 
 echo "Contenu du dossier dist :"
@@ -66,7 +66,7 @@ done
 if [ -f docs/notes-de-version.md ]; then
   NOTES=(--notes-file docs/notes-de-version.md)
 else
-  NOTES=(--notes "Omni Gaming ${VER}")
+  NOTES=(--notes "Omni ${VER}")
 fi
 
 # 4. L'étiquette v0.35.0 doit désigner l'état exact du projet qui vient d'être fabriqué.
@@ -89,12 +89,12 @@ if [ "$existe" = 1 ]; then
     echo "Ajout des fichiers manquants à la version ${TAG}."
     gh release upload "$TAG" "${ajouter[@]}" --clobber
   fi
-  gh release edit "$TAG" --title "Omni Gaming ${VER}" "${NOTES[@]}"
+  gh release edit "$TAG" --title "Omni ${VER}" "${NOTES[@]}"
 else
   CIBLE=()
   if [ -n "$SHA" ]; then CIBLE=(--target "$SHA"); fi
   echo "Création de la version ${TAG} en brouillon, avec ses fichiers."
-  gh release create "$TAG" "${ajouter[@]}" --draft --title "Omni Gaming ${VER}" "${NOTES[@]}" ${CIBLE[@]+"${CIBLE[@]}"}
+  gh release create "$TAG" "${ajouter[@]}" --draft --title "Omni ${VER}" "${NOTES[@]}" ${CIBLE[@]+"${CIBLE[@]}"}
 fi
 
 # 6. Publication, puis vérification de ce que voit le public.

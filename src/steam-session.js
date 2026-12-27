@@ -1,6 +1,6 @@
 'use strict';
 // Connexion à Steam par une fenêtre web : on se connecte sur le vrai site de Steam, comme dans un navigateur.
-// Omni Gaming ne voit jamais le mot de passe : il garde seulement la session (cookies) dans un espace
+// Omni ne voit jamais le mot de passe : il garde seulement la session (cookies) dans un espace
 // séparé du reste de l'application, et s'en sert pour lire la liste des jeux du compte.
 const { BrowserWindow, session } = require('electron');
 const { steamIdFromCookie, cookieTokenExpiry, tokenFromCookie } = require('./core/steam');

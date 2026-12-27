@@ -90,7 +90,7 @@ async function readInstalledFromLauncher(dir) {
 }
 
 // Deuxième avis : le launcher tient aussi une liste de tout ce qui est installé (LauncherInstalled.dat). Elle ne sert qu'à retrouver des jeux déjà connus
-// d'Omni Gaming (même identifiant) : elle contient aussi les extensions et les outils, que l'on n'ajoute jamais à la bibliothèque.
+// d'Omni (même identifiant) : elle contient aussi les extensions et les outils, que l'on n'ajoute jamais à la bibliothèque.
 function installedDatPath(opts) {
   const o = opts || {};
   const platform = o.platform || process.platform;
@@ -600,7 +600,7 @@ function createLegendary(opts) {
   }
 
   // Désinstalle un jeu installé par Legendary : ses fichiers sont supprimés. On ne lance pas le programme de
-  // désinstallation propre au jeu (--skip-uninstaller) : Omni Gaming ne fait tourner aucun programme tiers à ta place.
+  // désinstallation propre au jeu (--skip-uninstaller) : Omni ne fait tourner aucun programme tiers à ta place.
   // 1.2.13 : « legendary import » : reprendre un jeu Epic déjà présent sur le disque (rien n'est retéléchargé ni modifié). { ok, broken }.
   async function importGame(appName, dir) {
     if (!APP_NAME_RE.test(String(appName || '')) || !dir || String(dir).startsWith('-')) return { ok: false };

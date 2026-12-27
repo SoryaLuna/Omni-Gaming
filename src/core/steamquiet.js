@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.2.5 : « Jouer » à un jeu Steam sans voir la fenêtre de Steam. « -silent » (option officielle) : Steam reste près de l'horloge.
+// Omni 1.2.5 : « Jouer » à un jeu Steam sans voir la fenêtre de Steam. « -silent » (option officielle) : Steam reste près de l'horloge.
 // Steam tourne quand même : le jeu en a besoin (aucune protection n'est contournée). Sous Linux, voir core/linuxopen.js.
 const path = require('path').win32;
 

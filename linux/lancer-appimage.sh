@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Ouvre l'AppImage d'Omni Gaming fabriquée par linux/construire-appimage.sh (ou n'importe quel .AppImage donné en argument).
+# Ouvre l'AppImage d'Omni fabriquée par linux/construire-appimage.sh (ou n'importe quel .AppImage donné en argument).
 # Usage : bash linux/lancer-appimage.sh                (cherche le fichier dans « dist »)
-#         bash linux/lancer-appimage.sh /chemin/OmniGaming.AppImage
+#         bash linux/lancer-appimage.sh /chemin/Omni.AppImage
 # Les variables OMNI_SANS_SANDBOX=1, OMNI_X11=1 et OMNI_SANS_GPU=1 peuvent être mises devant la commande.
 
 [ -z "${BASH_VERSION:-}" ] && exec bash "$0" "$@"

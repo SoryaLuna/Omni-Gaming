@@ -1,4 +1,4 @@
-﻿﻿OMNI GAMING – version 1.4.0
+﻿﻿OMNI – version 2.0.0
 ===========================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -12,11 +12,261 @@ IMPORTANT – POUR LANCER TES JEUX, IL FAUT LES LAUNCHERS
   Omni (sauf les jeux qui demandent celui de leur éditeur).
 - Un jeu installé avec Heroic se lance avec Heroic : il doit rester installé.
 
-Omni Gaming ne modifie aucun fichier de jeu et ne touche à aucune protection
+Omni ne modifie aucun fichier de jeu et ne touche à aucune protection
 (DRM). Il ne retire un jeu que si tu le lui demandes. Les jeux Epic, GOG, Amazon
 et Steam peuvent être installés par Omni (Windows et Linux). Les jeux Steam, même
 téléchargés par Omni, se lancent toujours par Steam.
 Mode d'emploi complet : dans Omni, Options > Aide (et README.md).
+
+
+NOUVEAUTÉS DE LA 2.0.0
+----------------------
+Version publique, pour Windows, Linux et Android. Nouveau depuis la 1.4.0 :
+- Omni arrive sur Android : tes jeux, tes collections, la roue, les boosters,
+  Multimédia et Lecture. Un QR code sur le PC échange avec le téléphone ; les
+  cartes gagnées des deux côtés s'additionnent.
+- Cartes des boosters redessinées ; les pages du classeur se tournent, au bureau
+  comme en mode console.
+- Écran « Bienvenue sur Omni 2.0 », nouveau menu et page « Accueil » au bureau.
+- Mode console : style PS5 ou Xbox, clavier à l'écran (bouton Y), Options
+  rangées comme au bureau avec une recherche. Sur la page « Cartes », X ouvre le
+  QR code du téléphone.
+- Page « Lecture » dans Multimédia : tes sites, et la reprise là où tu t'étais
+  arrêté (synchro par QR code ou Koofr).
+- « Premier démarrage du PC » : logiciels, mises à jour et réglages annulables.
+- Linux : GNOME pris en charge ; CachyOS en Flatpak ou AUR ; la manette sert de
+  souris dans les sites ; boutons « Ouvrir le pare-feu » (téléphone) et
+  « Autoriser la manette » quand le système bloque.
+- Corrections : jeux Epic, GOG et Amazon sur GLF OS, Steam en Flatpak, jeu qui
+  ne démarre pas, déplacements à la manette, synchro du téléphone.
+- Le nom « Omni Gaming » devient « Omni » : tes jeux et tes réglages sont gardés.
+  Sous Linux, le nouveau Flatpak s'installe une fois à la main.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (2.0.0) : les boutons « Ouvrir le pare-feu » et
+« Autoriser la manette » sur un vrai Linux, l'installation automatique
+d'umu-launcher sur GLF OS, l'écran de bienvenue sur un vrai PC, et la mise à
+jour automatique depuis la 1.4.0.
+
+
+NOUVEAUTÉS DE LA 1.4.16 (version de test)
+----------------------------------------
+- Cartes des boosters redessinées (PC et Android), retournées une par une.
+- Classeur : les pages se tournent, avec un bruit de papier qu'on peut couper.
+- Social : bouton pour cacher les amis Steam (touche X en mode console).
+- Mode console : « Amis » devient « Social » ; nouvelle barre du haut en style
+  Xbox ; Options rangées comme au bureau, avec une recherche.
+- Manette : les déplacements ne sautent plus de rangée.
+- Installer le nouvel APK par-dessus l'ancien.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.16) : aucune vraie manette, aucun vrai
+téléphone, et le bruit des pages n'a pas été écouté.
+
+NOUVEAUTÉS DE LA 1.4.15 (version de test)
+----------------------------------------
+- Linux : si la synchro du téléphone ne marchait qu'une fois, la fenêtre du
+  QR code propose « Réparer la liaison Wi-Fi » (mot de passe du système).
+- Installer le nouvel APK par-dessus l'ancien.
+- Téléphone : sur la roue, « Choix » s'appelle « Options ».
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.15) : le bouton de réparation et le
+téléphone, sur de vrais appareils.
+
+NOUVEAUTÉS DE LA 1.4.14 (version de test)
+----------------------------------------
+- Page « Cartes » : « Synchroniser (QR code) » envoie et reçoit ;
+  « Importer » prend un fichier posé sur ce PC.
+- La synchro du téléphone attend plus longtemps et le journal dit tout.
+- L'application du téléphone ne change pas (1.4.13).
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.14) : aucun vrai Windows, Linux ou
+téléphone. Tout a été vérifié avec des tests et un faux téléphone.
+
+NOUVEAUTÉS DE LA 1.4.13 (version de test)
+----------------------------------------
+- La synchro n'efface plus de cartes : celles du téléphone et du PC
+  s'additionnent, même avec deux PC.
+- Installer le nouvel APK par-dessus l'ancien, sans désinstaller.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.13) : aucun vrai Windows, Linux ou
+téléphone. Tout a été vérifié avec des tests et un faux téléphone.
+
+NOUVEAUTÉS DE LA 1.4.12 (version de test)
+----------------------------------------
+- Mode console : un clavier à l'écran pour les champs d'Omni, la Boutique, le
+  Social, la Lecture et les sites de Multimédia (bouton Y). Il tape aussi les
+  mots de passe, sans les garder.
+- La synchro avec le téléphone envoie de nouveau tes boosters.
+- Mode console : « Pour toi », « Cartes », « Statistiques » et
+  « Téléchargements » prennent toute la largeur.
+- Page « Jeux » à la manette : « Rechercher un jeu » et « Trier » sont de
+  nouveau accessibles.
+- L'application du téléphone ne change pas (1.4.11).
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.12) : aucun vrai Windows, Linux ou
+téléphone, ni vraie manette. Tout a été vérifié avec des tests.
+
+NOUVEAUTÉS DE LA 1.4.11 (version de test)
+----------------------------------------
+- Grand contrôle de Windows, Linux et Android : stabilité, vitesse, sécurité.
+- Si l'affichage d'Omni s'arrête, il se rouvre tout seul dans le même mode.
+- Tes données sont mieux protégées (antivirus, OneDrive, coupure de courant).
+- Mode console : l'aide des boutons est au milieu et ne dépasse plus, la
+  progression passe devant. Menu PS5 : carte « Style » (PS5 ou Xbox).
+- Linux : aucune page web ne peut ouvrir Steam toute seule. Si Steam passe devant
+  Omni, regarde Options > Aide > Questions fréquentes.
+- Téléphone : nouvel APK 1.4.11. L'application ne se ferme plus quand Android
+  manque de mémoire.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.11) : aucun vrai Windows, Linux ou téléphone,
+ni vraie manette. Tout a été vérifié avec des tests et un robot.
+
+NOUVEAUTÉS DE LA 1.4.10 (version de test)
+----------------------------------------
+- Mode console : dans les fenêtres de Multimédia, la manette passe d'une rangée
+  à l'autre sans sauter de bouton, et A change le choix de « Ouvrir avec ».
+- Linux : dans une fenêtre ordinaire (YouTube par exemple), la manette sert de
+  souris, comme sous Windows. Select + Start ferme la fenêtre.
+- Linux : Prime Video s'ouvre dans une de ces fenêtres, pour ne plus afficher
+  « indisponible ».
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.10) : aucune vraie manette, et la souris à
+la manette n'a pas été essayée sur un vrai Linux.
+
+NOUVEAUTÉS DE LA 1.4.9 (version de test)
+----------------------------------------
+- CachyOS : le Premier démarrage installe en Flatpak ou par CachyOS (paquets
+  officiels et AUR), au choix.
+- Les paquets officiels demandent ton mot de passe une seule fois, dans la
+  fenêtre du système. Ceux de l'AUR passent par un terminal.
+- Mises à jour : Omni met à jour les Flatpak ; « Ouvrir Cachy-Update » s'occupe
+  du reste.
+- Mode console : les boutons Roue, Cartes, Dé et Pièce ne se chevauchent plus
+  dans une fenêtre haute ou étroite.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.9) : rien sur un vrai CachyOS. Les
+installations, le terminal de l'AUR et Cachy-Update sont à essayer chez toi.
+
+NOUVEAUTÉS DE LA 1.4.8 (version de test)
+----------------------------------------
+- Roue des choix : quand le nom du gagnant ne se lit pas sur la roue, il
+  s'affiche en grand en bas, jusqu'au tour suivant (bureau et console).
+- Mode console : les flèches haut et bas de l'accueil suivent l'ordre à l'écran
+  (jeux, Multimédia, puis le reste), en style Xbox comme en style PS5.
+- Bazzite : le Premier démarrage installe en Flatpak seulement. Les rares
+  logiciels sans Flatpak ouvrent leur page officielle.
+- Les fichiers à télécharger et le programme Windows (Omni.exe) portent le nom
+  « Omni ». Tes jeux et tes réglages ne changent pas. Si l'icône épinglée à la
+  barre des tâches ne répond plus, épingle-la à nouveau.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.8) : rien sur un vrai Bazzite ni un vrai
+CachyOS. Sous Windows, le changement de nom est à essayer sur ton PC.
+
+NOUVEAUTÉS DE LA 1.4.7 (version de test)
+----------------------------------------
+- Linux (GLF OS d'abord) : « Premier démarrage du PC », à la bienvenue ou dans
+  Options > Mon PC et mises à jour.
+- Chaque logiciel s'installe en Flatpak ou en paquet Nix, pour ton compte
+  seulement. Aucun mot de passe n'est demandé.
+- « Auto » (la forme que tu préfères), « Semi auto » (tu choisis logiciel par
+  logiciel) ou « Manuel » (un par un : tu installes ou tu passes).
+- Réglages de KDE Plasma ou de GNOME, avec « Remettre comme avant ».
+- Les disques sont montrés, rien n'est formaté : le gestionnaire de partitions
+  s'ouvre si tu en as besoin.
+- Rien de nouveau sous Windows.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.7) : rien sur un vrai GLF OS. Les vraies
+installations, les réglages, les disques et les fenêtres du système sont à
+essayer chez toi.
+
+NOUVEAUTÉS DE LA 1.4.6 (version de test)
+----------------------------------------
+- Premier démarrage : « Comment installer ? » avant d'installer. Auto (emplacements
+  habituels), Semi auto (tu choisis le disque et les dossiers, puis tout se fait
+  seul) ou Manuel (les fenêtres d'installation s'ouvrent une à une).
+- Mode console : sur « Jeux », X ouvre « Filtres et tri » ; rangée « Multimédia » de
+  retour sur l'accueil ; menu PS5 refait ; affichage 20 % plus petit (la taille
+  « Très grande » redonne à peu près l'ancienne) ; roue avec ses boutons Roue,
+  Cartes, Dé et Pièce.
+- Bureau : grands écrans (1440p, 4K, 21/9, 32/9) utilisés sur toute la largeur.
+- Battle.net, Minecraft, Star Citizen et TFT déjà installés sont mieux reconnus.
+- AdwCleaner : quand Omni est lancé en administrateur, il est essayé pour tout le
+  PC, puis sa page officielle s'ouvre.
+- La fenêtre « Connecter mon téléphone » se ferme quand la synchronisation est faite.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.6) : rien sur un vrai Windows. Les trois façons
+d'installer, AdwCleaner, une vraie manette et un vrai grand écran sont à essayer
+chez toi.
+
+NOUVEAUTÉS DE LA 1.4.5 (version de test)
+----------------------------------------
+- Bureau : les écrans sont redessinés. Sur l'Accueil, une deuxième rangée montre
+  tes autres jeux installés, et une carte « Lecture » est sous « Regarder, écouter ».
+- Nouvelle page « Lecture » (mangas, webtoons), dans Multimédia sur PC et avec son
+  bouton sur le téléphone. Synchronisation par QR code ou par Koofr : seulement tes
+  lectures et tes sites de lecture.
+- Mode console : accueil façon PS5 ou façon Xbox (tu choisis), écrans redessinés,
+  roue plus simple (le reste est sous « Plus »).
+- Windows : « Premier démarrage du PC » (à la bienvenue, ou Options > Mon PC et
+  mises à jour) : logiciels, réglages de Windows (annulables), mises à jour,
+  applications inutiles, formatage d'un disque, comptes.
+  ATTENTION : formater efface TOUT le disque choisi. Omni ne propose jamais le
+  disque de Windows et il faut écrire FORMATER.
+- Options : « Mes jeux » devient « Bibliothèque », « Mises à jour et PC » devient
+  « Mon PC et mises à jour ».
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.5) : rien sur un vrai Windows ni sur un vrai
+téléphone. Premier démarrage, de vrais sites de lecture, un vrai compte Koofr, la
+caméra et une vraie manette restent à essayer chez toi.
+
+NOUVEAUTÉS DE LA 1.4.4 (version de test)
+----------------------------------------
+- Nouveau menu en haut : Accueil, Jeux, Collections, Cartes, Roue, Multimédia,
+  Boutiques, Social. À droite : chercher, téléchargements, notifications, Options.
+- Nouvelle page « Accueil ». Pour ouvrir plutôt sur « Jeux » : Options > Général.
+- Statistiques et captures : dans « Jeux ». Collection de cartes : « Cartes ».
+  Jeux offerts et souhaits : « Boutiques ». Amis Steam : « Social ».
+- Les comptes se relient dans Options > Comptes et boutiques.
+- Le mode console ne change pas.
+- Version de test : 8 boosters en réserve.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.4) : le nouveau menu sur un vrai Windows,
+avec tes comptes et tes jeux, et un vrai téléphone Android.
+
+
+NOUVEAUTÉS DE LA 1.4.3 (version de test)
+----------------------------------------
+- Le logiciel s'appelle maintenant « Omni ». Tes jeux, tes réglages, tes
+  connexions et les mises à jour sont gardés.
+- Roue des choix, mode Cartes : des sons quand les cartes se mélangent, sortent
+  du paquet et se retournent.
+- Le PC et le téléphone portent le même numéro de version.
+- Version de test : 8 boosters en réserve.
+
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.3) : les raccourcis renommés sur un vrai
+Windows, les sons à l'oreille et un vrai téléphone Android.
+
+
+NOUVEAUTÉS DE LA 1.4.2 (version de test)
+----------------------------------------
+- Omni sur Android (version 0.0.2) : animations, défilement plus fluide, icônes
+  « Omni » en bas, roue lancée au doigt, boosters et cartes animés.
+- Sur le téléphone, tu peux créer tes propres roues. Elles arrivent sur le PC au
+  prochain échange, sans doublons. Rien n'est supprimé sur le PC.
+- Corrigé : en 1.4.1, les roues faites sur le PC n'arrivaient pas sur le
+  téléphone.
+- Multimédia : les vraies icônes des applications, des cartes à ranger ou à
+  masquer, et une ouverture « sans pub » avec Firefox et uBlock Origin (réglage
+  à faire une seule fois, expliqué dans l'application). Les applications des
+  plateformes, elles, gardent leurs pubs.
+- Sur le PC : Options > Sauvegardes et données > « Connecter mon téléphone… ».
+  Scanne le QR code avec Omni sur le téléphone, relié à la même box.
+- Le téléphone reçoit ta liste et tes roues ; le PC reçoit les cartes gagnées et
+  les roues du téléphone. Aucun compte, mot de passe ou jeton ne circule.
+- Windows peut demander d'autoriser Omni sur le réseau : réseaux privés.
+- NixOS (GLF-OS) : le pare-feu peut bloquer (port 47831). Passe alors par
+  « Enregistrer un fichier à la place ».
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (1.4.2) : l'application sur un vrai appareil
+Android (Firefox, uBlock Origin, vibrations, fluidité), et l'échange sur un vrai
+réseau de maison.
 
 
 NOUVEAUTÉS DE LA 1.4.0
@@ -362,7 +612,7 @@ NOUVEAUTÉS DE LA 1.2.10 (version de test)
 - Si un jeu ne démarre pas : clique une seule fois sur « Jouer », attends
   3 minutes, puis envoie journal.txt. Il n'y a ni jeton ni nom de compte.
 - Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
-  l'horloge, « Quitter Omni Gaming ».
+  l'horloge, « Quitter Omni ».
 
 NOUVEAUTÉS DE LA 1.2.9 (version de test)
 ----------------------------------------
@@ -377,7 +627,7 @@ NOUVEAUTÉS DE LA 1.2.9 (version de test)
   téléchargement.
 - Amazon : un jeu dont le dossier a disparu se retélécharge vraiment.
 - Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
-  l'horloge, « Quitter Omni Gaming ».
+  l'horloge, « Quitter Omni ».
 
 NOUVEAUTÉS DE LA 1.2.8 (version de test)
 ----------------------------------------
@@ -391,7 +641,7 @@ NOUVEAUTÉS DE LA 1.2.8 (version de test)
 - Linux : un jeu Steam refusé parce que Steam est ouvert est maintenant
   téléchargé dans sa version Linux.
 - Avant d'ouvrir la nouvelle version : clic droit sur l'icône d'Omni près de
-  l'horloge, « Quitter Omni Gaming ».
+  l'horloge, « Quitter Omni ».
 
 NOUVEAUTÉS DE LA 1.2.7 (version de test)
 ----------------------------------------
@@ -408,7 +658,7 @@ NOUVEAUTÉS DE LA 1.2.6 (version de test)
   vaut acceptation des conditions de l'éditeur du launcher.
 - Linux : la version Flatpak de Steam est préparée par la communauté, pas par
   Valve.
-- Nouveau réglage « Ouvrir Steam caché quand Omni Gaming démarre » (désactivé
+- Nouveau réglage « Ouvrir Steam caché quand Omni démarre » (désactivé
   au départ), sous la liste des launchers.
 
 NOUVEAUTÉS DE LA 1.2.5 (version de test)
@@ -418,7 +668,7 @@ NOUVEAUTÉS DE LA 1.2.5 (version de test)
   sa fenêtre reste comme elle est.
 - Linux : « Fermer le jeu » marche aussi avec les jeux Steam lancés avec Proton.
 - Avant d'ouvrir une nouvelle version : clic droit sur l'icône d'Omni près de
-  l'horloge, « Quitter Omni Gaming » (sinon l'ancienne reste ouverte).
+  l'horloge, « Quitter Omni » (sinon l'ancienne reste ouverte).
 
 NOUVEAUTÉS DE LA 1.2.4 (version de test)
 ----------------------------------------
@@ -522,7 +772,7 @@ NOUVEAUTÉS DE LA 1.1.7 (version de test)
   roue » fonctionne et propose « Nouvelle roue ».
 - Windows : nouveau correctif de l'icône dans la barre des tâches. Détache l'ancienne
   icône épinglée, lance Demarrer.bat, puis épingle la nouvelle. Au premier lancement,
-  Omni range son raccourci « Omni Gaming (zip) » dans le menu Démarrer.
+  Omni range son raccourci « Omni (zip) » dans le menu Démarrer.
 - Messages : avec le pop-up activé, une page Discord, Element ou Chat Steam déjà
   ouverte ne se ferme plus. Ouvre-la une fois après avoir lancé Omni.
 - Page Social : les réglages ne se dessinent plus les uns sur les autres.
@@ -566,7 +816,7 @@ NOUVEAUTÉS DE LA 1.1.4 (version de test)
 - Installer et désinstaller : « Installer via Omni » pour Steam ; les jeux
   désinstallés ailleurs ne restent plus « installés ».
 - « Tout supprimer » (Options > Données) : tu coches ce que tu gardes, copié dans
-  le dossier « Omni Gaming données » du Bureau, puis Omni se désinstalle. Tes
+  le dossier « Omni données » du Bureau, puis Omni se désinstalle. Tes
   jeux installés ne sont pas touchés.
 - Bureau : plus de bouton « Filtres », image du jeu sur les raccourcis (recrée
   les anciens), suivi en un clic en Panorama.
@@ -675,7 +925,7 @@ corrections. Aucun jeu n'est touché.
 
 NOUVEAUTÉS DE LA 1.1.1 (version de test)
 ----------------------------------------
-Mot d'ordre : installer les jeux depuis Omni Gaming (Epic, GOG, Amazon et Steam),
+Mot d'ordre : installer les jeux depuis Omni (Epic, GOG, Amazon et Steam),
 un écran de veille pour le mode console, et des correctifs. Windows et Linux :
 même numéro de version ; sous Linux, seul le message de Heroic change. Aucun jeu
 et aucun réglage n'est touché. Le client Steam doit rester installé.
@@ -696,7 +946,7 @@ et aucun réglage n'est touché. Le client Steam doit rester installé.
   c'est Steam. Si Steam ne voit pas le jeu après un téléchargement, ferme-le puis
   rouvre-le, ou coche « Redémarrer Steam après un téléchargement ».
 - Page « Téléchargements » (bureau) et petit panneau en bas à droite : ce qui se
-  télécharge (Omni Gaming et le client Steam), un bouton pour annuler, puis ce
+  télécharge (Omni et le client Steam), un bouton pour annuler, puis ce
   qui est fini. Si tu annules ou si Internet se coupe, « Installer » reprend où
   c'était arrêté. En mode console, « Téléchargements » est dans le menu du bas.
 - Écran de veille du mode console : après un moment sans rien toucher (15
@@ -733,7 +983,7 @@ jeu et aucun réglage n'est touché.
 - Linux, Faugus Launcher : les jeux (EA, Battle.net…) que tu as ajoutés dans
   Faugus Launcher (natif ou Flatpak) sont reconnus après une synchronisation :
   ils passent à « installé » et se lancent avec le bouton « Jouer », au bureau
-  comme en mode console. Omni Gaming ne fait que LIRE la liste de Faugus
+  comme en mode console. Omni ne fait que LIRE la liste de Faugus
   (games.json) : il ne modifie rien chez lui. Le jeu doit avoir le même titre
   dans Faugus et dans ta bibliothèque. Pour jouer, il lance « faugus-launcher
   --game <identifiant du jeu> ».
@@ -755,7 +1005,7 @@ NOUVEAUTÉS DE LA 1.0.0
 Mot d'ordre : une première version « complète » : deux langues, un accueil pas à
 pas, itch.io, de nouveaux affichages et un mode console plus vivant. Windows et
 Linux : même numéro de version. Aucun jeu et aucun réglage n'est touché.
-- Langues : Omni Gaming existe en français et en English (United States), au
+- Langues : Omni existe en français et en English (United States), au
   bureau comme en mode console. Tu choisis dans Options > Général > Langue (ou à
   la première ouverture) et le changement est immédiat. Les boutiques et le
   Social s'ouvrent dans la même langue. Seul le journal technique (journal.txt)
@@ -787,9 +1037,9 @@ Linux : même numéro de version. Aucun jeu et aucun réglage n'est touché.
   Logiciel · Steam · Steam Famille · Epic · GOG · Amazon · EA · Battle.net ·
   Ubisoft · Xbox · XIVLauncher · Rockstar · itch.io · Autres). En anglais, le
   clavier est affiché en QWERTY (Q · E).
-- Ctrl + R redémarre Omni Gaming, après la question « Redémarrer Omni ? ». Il
+- Ctrl + R redémarre Omni, après la question « Redémarrer Omni ? ». Il
   se rouvre dans le même mode (bureau ou console) et la mémoire repart de zéro.
-- Mémoire : au repos, Omni Gaming utilise quelques centaines de Mo de RAM. Avec
+- Mémoire : au repos, Omni utilise quelques centaines de Mo de RAM. Avec
   les boutiques, le Social et beaucoup d'images ouverts, il peut monter jusqu'à
   environ 2 Go. Un redémarrage (Ctrl + R) la libère. Tu ne perds rien.
 - Mémoire, en plus : la bibliothèque ne garde en mémoire que les jeux proches de
@@ -830,7 +1080,7 @@ n'est touché.
   recherche sur les disques. Les disques réseau sont ignorés (un interrupteur
   les inclut) et tu peux ajouter un dossier à examiner.
 - Mode console : « Éteindre » et « Redémarrer » ouvrent la même fenêtre, avec
-  deux grandes cartes : au prochain démarrage, Omni Gaming s'ouvre en mode
+  deux grandes cartes : au prochain démarrage, Omni s'ouvre en mode
   console ou en mode bureau (ton dernier choix est rappelé). Ça ne vaut que pour
   le prochain démarrage. La ligne « Redémarrer en mode console » disparaît du
   menu : c'est maintenant une carte de cette fenêtre. Windows et Linux.
@@ -838,27 +1088,27 @@ n'est touché.
   LB / RB…), même quand tu joues à la manette. Nouvelle entrée « Écran » dans le
   menu du bas (seulement si tu as au moins deux écrans) : tu choisis l'écran du
   mode console, avec « Garder cet écran ? » et un retour automatique à l'écran
-  d'avant au bout de 10 secondes. Omni Gaming s'ouvre ensuite sur cet écran.
+  d'avant au bout de 10 secondes. Omni s'ouvre ensuite sur cet écran.
   Sous Linux avec Wayland, une fenêtre ne peut pas être déplacée par un
-  programme : Omni Gaming te propose de repasser en mode bureau, de déplacer la
+  programme : Omni te propose de repasser en mode bureau, de déplacer la
   fenêtre à la main, puis de revenir en mode console.
 - Succès Steam : si tu as mis ta clé API Steam (Options > Connexion > Réglages
-  avancés de Steam), Omni Gaming l'utilise d'abord (méthode officielle, plus fiable) ; l'ancienne méthode reste
+  avancés de Steam), Omni l'utilise d'abord (méthode officielle, plus fiable) ; l'ancienne méthode reste
   en secours. Le test de lecture dit clairement si ton profil est privé.
-- Windows : l'icône d'Omni Gaming dans la barre des tâches est celle du nouveau
-  logo (Omni Gaming dit à Windows quelle icône utiliser ; il ne vide jamais le
+- Windows : l'icône d'Omni dans la barre des tâches est celle du nouveau
+  logo (Omni dit à Windows quelle icône utiliser ; il ne vide jamais le
   cache d'icônes), et l'installateur recrée le raccourci du Bureau. Si
   l'ancien logo reste sur une icône épinglée : détache-la puis épingle-la à
   nouveau, une seule fois.
-- Linux : Omni Gaming range un lien stable vers l'AppImage
-  (~/.local/share/omni-gaming/OmniGaming.AppImage). Le raccourci du menu, le
+- Linux : Omni range un lien stable vers l'AppImage
+  (dans son dossier caché de ~/.local/share). Le raccourci du menu, le
   démarrage automatique et l'épingle de la barre des tâches visent ce lien, qui
   suit chaque mise à jour : ils ne cassent plus quand le nom du fichier change
   (si ton épingle date d'avant la 0.40.3, épingle-la à nouveau une seule fois).
 - Pas essayé sur un vrai Windows, un vrai Linux (ni Wayland), un vrai
   redémarrage ni plusieurs vrais écrans : navigateur de test, faux dossiers et
   tests automatiques seulement. Dis-moi ce qui ne va pas.
-- Pas fait (volontairement) : le paquet Flatpak d'Omni Gaming, que nous ferons
+- Pas fait (volontairement) : le paquet Flatpak d'Omni, que nous ferons
   plus tard.
 
 
@@ -908,7 +1158,7 @@ NOUVEAUTÉS DE LA 0.40.1
 -----------------------
 Mot d'ordre : petites retouches. Windows et Linux : même numéro de version.
 - Bibliothèque, mode Panorama : la barre de défilement de la liste des jeux a
-  maintenant le même style que celles du reste d'Omni Gaming (fine, arrondie,
+  maintenant le même style que celles du reste d'Omni (fine, arrondie,
   sans fond clair), dans tous les thèmes. Elle avait gardé l'apparence « Windows ».
 - Transition bureau <-> console : l'orbite du logo ne se redresse plus au
   départ ; elle garde son inclinaison pendant tout le film et seul le satellite
@@ -1091,7 +1341,7 @@ SUCCÈS STEAM
   « ça ne marche que chez moi » n'est pas prouvée. Après la mise à jour,
   envoie le rapport du bouton et journal.txt d'un testeur.
 FENÊTRE
-- Omni Gaming se souvient de sa position et de sa taille (même sur un
+- Omni se souvient de sa position et de sa taille (même sur un
   deuxième écran). Écran débranché : il s'ouvre au centre, jamais hors de vue.
 - Il ne se réduit plus s'il est sur un écran secondaire pendant un jeu.
 - Réduction au lancement d'un jeu et retour à la fin : aussi sous Linux.
@@ -1107,7 +1357,7 @@ NOUVEAUTÉS DE LA 0.38.1
 LINUX : EPIC ET GOG SANS PYTHON INSTALLÉ (GLF-OS, NixOS…)
 - Sur Linux, Legendary (Epic) et gogdl (GOG) sont de petits programmes Python.
   Sans Python sur le système, ils ne démarraient pas (« code de sortie 127 »).
-  Omni Gaming cherche maintenant un Python déjà présent ; sinon il télécharge
+  Omni cherche maintenant un Python déjà présent ; sinon il télécharge
   le Python autonome officiel (environ 20 Mo, une seule fois, vérifié par son
   empreinte SHA-256) dans son propre dossier d'outils, sans rien installer sur
   le système, et lance Legendary et gogdl avec.
@@ -1127,8 +1377,8 @@ Version Windows (.exe) et version Linux (AppImage) sortent ensemble, avec le
 même numéro.
 
 VERSION LINUX (APPIMAGE)
-- Omni Gaming existe maintenant sous Linux, en un seul fichier :
-  OmniGaming-0.38.0-x86_64.AppImage, publié sur la page « Releases » de GitHub
+- Omni existe maintenant sous Linux, en un seul fichier :
+  l'AppImage de la 0.38.0, publiée sur la page « Releases » de GitHub
   avec le .exe. Visé : CachyOS et les distributions basées sur Arch ; Bazzite,
   Nobara et les basées sur Fedora ; GLF-OS et les basées sur Nix.
   Le guide GUIDE-LINUX-NIXOS.txt explique l'ouverture distribution par
@@ -1140,11 +1390,11 @@ VERSION LINUX (APPIMAGE)
   page Système et menu « Éteindre / Redémarrer » du mode console marchent.
 - Mises à jour automatiques de l'AppImage, comme le .exe : barre de
   progression, fenêtre d'annonce, « toutes les 1 jour / 1 semaine / 1 mois ».
-- On peut ÉPINGLER Omni Gaming à la barre des tâches (KDE Plasma, GNOME…)
-  avec son logo : au premier lancement, il ajoute un raccourci « Omni Gaming »
+- On peut ÉPINGLER Omni à la barre des tâches (KDE Plasma, GNOME…)
+  avec son logo : au premier lancement, il ajoute un raccourci « Omni »
   à ton menu d'applications (Options > Général > Démarrage et fermeture, pour
   le retirer).
-- « Démarrer Omni Gaming au démarrage du PC » marche aussi sous Linux.
+- « Démarrer Omni au démarrage du PC » marche aussi sous Linux.
 - Ce qui ne peut pas être identique (ces programmes n'existent que sous
   Windows) : détection locale d'EA app, Ubisoft Connect, Battle.net et Xbox ;
   jeux Windows hors Steam ; suivi du temps de jeu par surveillance des
@@ -1206,7 +1456,7 @@ SOCIAL
   connexion est gardée d'un démarrage à l'autre. Pas de micro ni de caméra :
   c'est le chat écrit.
 
-MISES À JOUR D'OMNI GAMING (Options > Outils et connexion)
+MISES À JOUR D'OMNI (Options > Outils et connexion)
 - Barre de progression : téléchargement (pourcentage, taille, vitesse),
   vérification du fichier, puis installation. Pendant l'installation elle-même,
   Windows ne donne pas de pourcentage : la barre indique « en cours ».
@@ -1221,7 +1471,7 @@ NOUVEAUTÉS DE LA 0.36.0
 -----------------------
 VERSION DE TEST DE LA MISE À JOUR AUTOMATIQUE
 - Aucune nouveauté : seul le numéro de version change (0.35.0 -> 0.36.0).
-- Elle sert à vérifier que l'Omni Gaming installé (avec l'installateur .exe)
+- Elle sert à vérifier que l'Omni installé (avec l'installateur .exe)
   trouve, télécharge et installe tout seul une nouvelle version depuis GitHub.
   Dans Options > Outils et connexion : « Vérifier les mises à jour », puis
   « Redémarrer et installer ».
@@ -1236,9 +1486,9 @@ GITHUB, INSTALLATEUR .EXE ET MISES À JOUR AUTOMATIQUES
   projet) et un fichier notes-de-version.md (le texte affiché sur la page de chaque version) sont ajoutés.
 - Fabrication automatique du .exe : le fichier .github/workflows/release.yml demande à GitHub de lancer les tests, puis de fabriquer l'installateur Windows et
   de le publier sur la page « Releases », dès que le numéro de version change dans package.json. Tu n'as rien à fabriquer toi-même.
-- Omni Gaming INSTALLÉ avec l'installateur .exe se met à jour tout seul : il regarde les versions publiées sur GitHub (au démarrage, puis toutes les 6 heures),
-  télécharge la nouvelle en arrière-plan, vérifie son empreinte, et l'installe quand tu fermes Omni Gaming. Dans Options › Outils et connexion, la carte
-  « Omni Gaming » dit où on en est, et un bouton « Redémarrer et installer » apparaît quand une version est prête. L'interrupteur « Mettre à jour Omni Gaming
+- Omni INSTALLÉ avec l'installateur .exe se met à jour tout seul : il regarde les versions publiées sur GitHub (au démarrage, puis toutes les 6 heures),
+  télécharge la nouvelle en arrière-plan, vérifie son empreinte, et l'installe quand tu fermes Omni. Dans Options › Outils et connexion, la carte
+  « Omni » dit où on en est, et un bouton « Redémarrer et installer » apparaît quand une version est prête. L'interrupteur « Mettre à jour Omni
   automatiquement » commande aussi ce téléchargement (coupé : la version est annoncée, et « Vérifier les mises à jour » la télécharge).
 - La version « dossier » (zip + Demarrer.bat) garde son ancienne méthode de mise à jour, sans changement. Les deux méthodes ne se mélangent jamais.
 - L'installateur ne contient plus de version « portable » : une version portable ne peut pas se mettre à jour toute seule. Creer-exe.bat fabrique l'installateur.
@@ -1303,11 +1553,11 @@ BIBLIOTHÈQUE : LA RÈGLE A–Z EST À GAUCHE
 - Quand tu tries par « Nom », la règle des lettres est maintenant sur le bord GAUCHE de la fenêtre, dans tous les modes d'affichage (elle ne recouvre
   pas les jeux).
 
-LA CROIX RÉDUIT OMNI GAMING DANS LA ZONE DE NOTIFICATION (Windows)
-- Par défaut, cliquer sur la croix ne ferme plus Omni Gaming : il se cache et reste actif près de l'horloge (petite icône en bas à droite), pour que
+LA CROIX RÉDUIT OMNI DANS LA ZONE DE NOTIFICATION (Windows)
+- Par défaut, cliquer sur la croix ne ferme plus Omni : il se cache et reste actif près de l'horloge (petite icône en bas à droite), pour que
   Discord et les synchronisations continuent.
-  * Pour le rouvrir : un clic sur l'icône (ou un clic droit › « Ouvrir Omni Gaming »). Relancer Omni Gaming le rouvre aussi.
-  * Pour le fermer pour de bon : clic droit sur l'icône › « Quitter Omni Gaming ».
+  * Pour le rouvrir : un clic sur l'icône (ou un clic droit › « Ouvrir Omni »). Relancer Omni le rouvre aussi.
+  * Pour le fermer pour de bon : clic droit sur l'icône › « Quitter Omni ».
   * La première fois, une petite bulle de Windows te l'explique (une seule fois).
   * Windows 11 peut ranger l'icône sous la petite flèche « ^ » : glisse-la vers la barre pour l'avoir toujours sous les yeux.
 - Pour garder l'ancien comportement (la croix ferme tout) : Options › Général › « Démarrage et fermeture » › décoche « Réduire dans la zone de
@@ -1354,7 +1604,7 @@ DISCORD : CE QUE DIT TON JOURNAL SUR LE SON DU PARTAGE
   cause n'a jamais été confirmée : ce sont des pistes, pas une certitude. À essayer, dans cet ordre, en refaisant un partage avec le son après chaque
   essai :
   1. Dans Windows (Paramètres › Système › Son), choisis une AUTRE sortie son par défaut (haut-parleurs de l'écran ou de la carte son) ;
-  2. ferme le logiciel de ton casque / de ta carte son (G HUB, Synapse, Sonar…), puis relance Omni Gaming ;
+  2. ferme le logiciel de ton casque / de ta carte son (G HUB, Synapse, Sonar…), puis relance Omni ;
   3. Panneau de configuration › Son › ta sortie › Propriétés › Avancé : décoche « Autoriser les applications à prendre le contrôle exclusif de cet
      appareil ».
   Si l'un de ces essais fait marcher le son, dis-moi lequel : ce sera la cause.
@@ -1461,7 +1711,7 @@ COIN « SOCIAL » SIMPLIFIÉ (d'après ton retour)
 - Retirés : l'onglet « Amis Steam » (avec tout ce qui lisait ta liste d'amis) et les onglets GOG, Xbox et Rockstar.
 - Il reste deux onglets. « Chat Steam » : la page du chat Steam, dans la fenêtre. « Autres launchers » : un bouton « Ouvrir l'application » pour
   Steam, Epic, Ubisoft Connect, EA et Battle.net (leurs amis sont dans leur application). GOG, Xbox et Rockstar y sont indiqués « Pas disponible
-  dans Omni Gaming » (carte grisée, sans bouton). Discord n'y est plus : il garde sa propre page.
+  dans Omni » (carte grisée, sans bouton). Discord n'y est plus : il garde sa propre page.
 - Mode console : un message précise qu'il faut un clavier pour écrire dans le chat (la manette ne peut pas écrire dans une page web).
 - Bureau et console : même contenu.
 
@@ -1545,11 +1795,11 @@ MODE CONSOLE : OMNI NE REVENAIT PAS APRÈS UN JEU, ET « QUITTER » ÉTAIT BLOQU
   branchée au mauvais endroit dans le programme. Elle ne se déclenchait donc jamais. Elle est maintenant branchée là où il faut.
 - Le retour est aussi plus solide : même si Windows avait déjà réduit Omni (jeu en plein écran), Omni revient devant à la fin de la partie.
   Il passe un instant « toujours au-dessus » (Windows refuse parfois qu'un programme prenne la place), puis vérifie qu'il est bien devant
-  et réessaie une fois sinon. Le journal le dit (« Fenêtre : Omni Gaming revient devant… »).
+  et réessaie une fois sinon. Le journal le dit (« Fenêtre : Omni revient devant… »).
 - La fin d'une partie est reconnue plus vite : contrôle toutes les 10 secondes au lieu de 30 (donc 10 à 20 secondes après la fermeture du jeu,
   au lieu de 30 à 60). Deux petits programmes d'aide qui restent parfois ouverts après un jeu (BEService, EasyAntiCheat, rapports de plantage)
   ne comptent plus comme « le jeu tourne ».
-- « Quitter Omni Gaming » et « Quitter le mode console » ne sont plus grisés pendant un jeu. Omni demande : « Annuler », « Le jeu est fermé »
+- « Quitter Omni » et « Quitter le mode console » ne sont plus grisés pendant un jeu. Omni demande : « Annuler », « Le jeu est fermé »
   (Omni oublie la partie, la manette redevient utilisable, tu restes dans Omni) ou « Quitter quand même » (le jeu, lui, reste ouvert).
 - La manette ne reste plus morte : si Omni reste devant plus de 6 secondes alors qu'il croit encore qu'un jeu tourne, la manette
   redevient utilisable dans Omni (pendant le démarrage du jeu, elle reste en pause comme avant).
@@ -1621,7 +1871,7 @@ INSTANT GAMING
 
 GOG DANS LA PAGE BOUTIQUES (Cloudflare)
 - Nouvelle piste, mesurée par d'autres projets Electron : la vérification Cloudflare tourne dans un cadre à part dans la page, et ce cadre lit
-  son identité de navigateur ailleurs que ce que je réglais. Il se présentait encore comme « Electron / Omni Gaming » alors que la page se disait
+  son identité de navigateur ailleurs que ce que je réglais. Il se présentait encore comme « Electron / Omni » alors que la page se disait
   Chrome, et la vérification tournait en boucle. Omni règle maintenant cette identité à la source, avant l'ouverture de la moindre page.
 - Retiré : le réglage d'identité par le « débogueur » (0.27) qui ne répondait jamais chez toi (« n'a pas répondu à temps » dans ton journal), et
   les en-têtes ajoutés en 0.29.0. Il n'y a plus ces lignes dans le journal, et les boutiques s'ouvrent sans attente.
@@ -1747,16 +1997,16 @@ FAÇONS D'AFFICHER LA BIBLIOTHÈQUE (comme l'explorateur de fichiers de Windows)
 BOUTON « METTRE À JOUR » (jeux installés seulement)
 - Au survol d'une jaquette installée (ou sur sa ligne), un bouton « Mettre à jour » ouvre le bon endroit du launcher : Steam (page des
   téléchargements), Epic, GOG Galaxy (page du jeu), Amazon Games, EA, Ubisoft Connect, Battle.net, Xbox (Microsoft Store > téléchargements
-  et mises à jour). Omni Gaming ne télécharge rien lui-même : c'est ton launcher qui met à jour.
+  et mises à jour). Omni ne télécharge rien lui-même : c'est ton launcher qui met à jour.
 
 LANCEURS
-- Amazon Games : si le launcher n'est pas encore ouvert, il s'ouvre d'abord (il affiche « recherche de mises à jour »), puis Omni Gaming
+- Amazon Games : si le launcher n'est pas encore ouvert, il s'ouvre d'abord (il affiche « recherche de mises à jour »), puis Omni
   renvoie la demande d'installation une fois qu'il est prêt.
 - EA : les jeux ont maintenant un bouton « Installer » (même principe que Steam, Epic et GOG).
 
 BOUTIQUES
 - Rockstar : le lien mène à « store.rockstargames.com/fr/view-all-games ».
-- GOG, Instant Gaming, Ubisoft, Rockstar : les protections « passkeys » d'Omni Gaming ne s'appliquent plus à ces boutiques (elles modifient
+- GOG, Instant Gaming, Ubisoft, Rockstar : les protections « passkeys » d'Omni ne s'appliquent plus à ces boutiques (elles modifient
   la page et peuvent faire échouer une connexion protégée par Cloudflare), et le navigateur intégré se présente avec l'identité complète
   d'un Chrome (en-têtes « client hints »), ce que demande ce genre de contrôle.
 - Instant Gaming : le paramètre de parrainage n'est plus ajouté sur les pages de connexion, de compte, de panier ni de paiement
@@ -1775,7 +2025,7 @@ SYSTÈME
 - Fréquence d'images : l'application suit maintenant l'écran où se trouve la fenêtre (60 Hz → 60 images par seconde, 180 Hz → 180…) au lieu
   de viser 360 en permanence, et s'adapte quand tu changes la fenêtre d'écran.
 - « Fluidité maximale (avancé) » : le réglage donnait l'effet inverse chez toi (moins d'images au lieu de plus). Son texte est clarifié, et
-  Omni Gaming mesure la cadence au démarrage : si elle tombe sous 70 % de celle de l'écran, il désactive tout seul le réglage et te le dit.
+  Omni mesure la cadence au démarrage : si elle tombe sous 70 % de celle de l'écran, il désactive tout seul le réglage et te le dit.
   Le réactiver à la main remet la mesure à zéro.
 
 OPTIONS ET THÈMES
@@ -1802,7 +2052,7 @@ CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.27.0)
   ouverture d'Amazon Games. Je n'ai pas pu reproduire ces blocages ici : ce sont des corrections de causes probables, à confirmer chez toi.
   Si GOG ou Instant Gaming refusent encore la connexion, copie-moi le journal (Système > Voir le journal).
 - La fréquence d'images selon l'écran, et la désactivation automatique de « Fluidité maximale » : testées avec des mesures simulées, pas avec
-  plusieurs écrans réels. Chromium ne permet pas de plafonner la fréquence à l'écran près : Omni Gaming règle donc sa propre cadence.
+  plusieurs écrans réels. Chromium ne permet pas de plafonner la fréquence à l'écran près : Omni règle donc sa propre cadence.
 - Détection de la machine : la lecture (PowerShell / Windows) est testée avec des réponses reconstituées, pas sur ton PC.
 - Boutons « Mettre à jour » : les adresses de chaque launcher sont celles qu'ils publient ; je n'ai pas pu les ouvrir pour de vrai.
 - Mode console : le défilement continu, la fiche et la barre des réglages sont testés au clavier et avec une manette simulée, pas avec ta manette.
@@ -1833,11 +2083,11 @@ FOND D'ÉCRAN DE L'ACCUEIL DU MODE CONSOLE (style PS5)
 NOUVEAUTÉS DE LA 0.26.0
 -----------------------
 MÉTADONNÉES ET SYNCHRONISATION (la suite de tes journaux)
-- Steam : quand la méthode « jeton » est refusée (c'était ton cas : « API avec le jeton refusée, HTTP 401 »), Omni Gaming ne la retente plus
+- Steam : quand la méthode « jeton » est refusée (c'était ton cas : « API avec le jeton refusée, HTTP 401 »), Omni ne la retente plus
   à chaque synchronisation. Elle faisait perdre environ une minute pour rien. Elle est sautée pendant 24 h, puis retentée ; une nouvelle
   connexion à Steam la remet en jeu tout de suite. La liste de tes jeux vient alors directement de la boutique de Steam.
 - Applications « inconnues de la boutique » (retirées de la vente, masquées…) : tes 122 applications Steam donnaient 57 jeux, 40 DLC et 25
-  inconnues. Omni Gaming interroge maintenant la fiche de chacune de ces 25 (au plus 30 par synchronisation) : un vrai jeu est ajouté, le
+  inconnues. Omni interroge maintenant la fiche de chacune de ces 25 (au plus 30 par synchronisation) : un vrai jeu est ajouté, le
   reste (DLC, outils, fiches supprimées) est ignoré. Leurs numéros sont écrits dans le journal pour qu'on puisse vérifier.
 - Rapport de synchronisation (Options > Général) : une ligne par launcher (Steam, Epic, GOG, Amazon, EA, Ubisoft, Rockstar…) avec ce qui a
   été trouvé et les avertissements, puis le résultat de la récupération des descriptions et images (fiches récupérées, jeux sans fiche sur
@@ -1870,7 +2120,7 @@ BIBLIOTHÈQUE (MODE BUREAU)
 OPTIONS
 - Réorganisées en six onglets : Apparence, Général, Comptes, Mode console, Données, Outils. La carte « Steam » à part n'existe plus : « Compléter
   les descriptions et images » est dans Général ; la clé API, l'identifiant et le dossier de Steam sont repliés sous Comptes.
-- Nouvelle option « Démarrer Omni Gaming au démarrage du PC » (Général). Elle ne fait que l'inscrire dans le démarrage de Windows.
+- Nouvelle option « Démarrer Omni au démarrage du PC » (Général). Elle ne fait que l'inscrire dans le démarrage de Windows.
 - Thèmes : Noir OLED, Sombre, Clair et Personnalisé, puis un « + » qui crée autant de thèmes personnalisés que tu veux (nom, quatre couleurs ;
   on peut les renommer et les supprimer) ; les préréglages de couleurs sont juste dessous. Les pastilles du haut montrent le thème choisi.
 - « Taille de l'interface » : laisse la souris 0,3 s sur un choix et toute l'interface prend cette taille en aperçu ; un clic la garde,
@@ -1890,8 +2140,8 @@ SAUVEGARDES DE JEUX
   fonctionne jeu par jeu.
 - Mention de PCGamingWiki et de Ludusavi : OUI, elle est nécessaire. Les emplacements de sauvegarde viennent de PCGamingWiki (licence
   Creative Commons CC BY-NC-SA 3.0, qui demande de citer la source), compilés par Ludusavi. Elle est donc gardée, en une ligne discrète au
-  bas de la carte « Sauvegardes de jeux », avec un lien vers la licence. La base est téléchargée sur ton PC, jamais fournie avec Omni Gaming.
-  Attention à la clause « NC » (pas d'usage commercial) si un jour Omni Gaming devenait payant : ce n'est pas un avis juridique.
+  bas de la carte « Sauvegardes de jeux », avec un lien vers la licence. La base est téléchargée sur ton PC, jamais fournie avec Omni.
+  Attention à la clause « NC » (pas d'usage commercial) si un jour Omni devenait payant : ce n'est pas un avis juridique.
 
 
 CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.26.1)
@@ -1923,7 +2173,7 @@ CE QUI N'A PAS PU ÊTRE ESSAYÉ SUR UN VRAI PC WINDOWS (0.26.0)
 NOUVEAUTÉS DE LA 0.25.0
 -----------------------
 « À QUOI JOUER ? » (bureau et console)
-- Nouvelle entrée « À quoi jouer ? » dans la barre du haut, pour les soirs où tu as envie de jouer sans arriver à choisir. Omni Gaming
+- Nouvelle entrée « À quoi jouer ? » dans la barre du haut, pour les soirs où tu as envie de jouer sans arriver à choisir. Omni
   te pose de 5 à 10 questions (déjà installé / rapide à télécharger / gros jeu, ambiance, durée de la partie, autres envies…), puis te
   propose 1 à 3 jeux de TA bibliothèque, avec la raison de chaque choix. Les questions sont tirées d'une banque plus grande : elles
   changent d'une fois à l'autre, et « Une autre proposition » ou « Recommencer » donnent un autre résultat.
@@ -1932,7 +2182,7 @@ NOUVEAUTÉS DE LA 0.25.0
 - Le filtre « rapide » / « gros » est une estimation d'après le genre et l'année du jeu : aucun éditeur ne donne la taille exacte à l'avance.
 
 SAGAS ET CHRONOLOGIE
-- Omni Gaming reconnaît les sagas tout seul, sans internet, d'après le titre (Borderlands, Borderlands 2, Borderlands: The Pre-Sequel
+- Omni reconnaît les sagas tout seul, sans internet, d'après le titre (Borderlands, Borderlands 2, Borderlands: The Pre-Sequel
   vont ensemble) et grâce à une liste intégrée de séries connues, avec l'ordre de leur histoire quand il diffère de l'ordre de sortie.
   Une saga n'existe qu'à partir de deux jeux dans ta bibliothèque.
 - Si un jeu est mal rangé : fiche du jeu > Modifier > champ « Saga » (écris un nom, ou un tiret « - » pour ne classer ce jeu dans aucune
@@ -1940,45 +2190,45 @@ SAGAS ET CHRONOLOGIE
 - Les collections de sagas sont maintenant dans le mode bureau comme dans le mode console, rangées par ordre alphabétique, chaque saga
   dans l'ordre chronologique de son histoire. Le tri « Saga / ordre chronologique » de la bibliothèque suit la même règle.
 - Les sites de chronologie (Chronologeek, ChronoCanon, PlayInOrder) n'offrent ni interface ouverte ni conditions de réutilisation :
-  Omni Gaming ne les interroge pas et n'en copie rien.
+  Omni ne les interroge pas et n'en copie rien.
 
 SAUVEGARDES DE JEUX (Options > « Sauvegardes de jeux »)
-- Omni Gaming retrouve où chaque jeu range ses sauvegardes grâce à la base communautaire de Ludusavi (issue de PCGamingWiki, que l'on
+- Omni retrouve où chaque jeu range ses sauvegardes grâce à la base communautaire de Ludusavi (issue de PCGamingWiki, que l'on
   doit citer : c'est fait dans l'écran). Cette base est téléchargée sur TON PC, quand tu cliques sur « Télécharger la base de règles »
   (la première fois), puis elle se met à jour en silence environ une fois par mois. Elle n'est pas fournie avec l'application.
 - « Détecter les sauvegardes » montre les jeux reconnus sur ce PC sans rien copier. « Tout sauvegarder maintenant » (ou « Sauvegarder »
   sur une ligne) copie les fichiers dans Documents\Omni\Sauvegarde jeux, un dossier par jeu. Chaque sauvegarde est une VERSION
   datée (5 par jeu, la plus ancienne disparaît ensuite) ; chaque copie est vérifiée par empreinte SHA-256 avant d'être validée. Une
   version abîmée est signalée, mise de côté, et n'efface jamais une bonne version.
-- Automatique : quelques secondes après la fermeture d'un jeu lancé depuis Omni Gaming, ses sauvegardes sont copiées si elles ont changé
+- Automatique : quelques secondes après la fermeture d'un jeu lancé depuis Omni, ses sauvegardes sont copiées si elles ont changé
   (interrupteur « Sauvegarder automatiquement à la fin d'une partie », activé par défaut).
 - « Versions… » liste les versions d'un jeu. « Restaurer » remet les fichiers EXACTEMENT à leur emplacement d'origine, après une
   confirmation. Avant chaque restauration, l'état actuel est mis de côté : « Annuler la dernière restauration » le remet. Sans choix
-  de version, « Restaurer la plus récente » prend la dernière version intacte, et saute les versions abîmées. Omni Gaming refuse de
+  de version, « Restaurer la plus récente » prend la dernière version intacte, et saute les versions abîmées. Omni refuse de
   restaurer un jeu qui est ouvert.
 - Changer de PC ou réinstaller Windows : « Exporter » copie tout le dossier de sauvegardes là où tu veux (clé USB, disque, OneDrive…) ;
   sur le nouveau PC, « Importer » le fusionne avec vérification. Puis « Restaurer » remet les fichiers à leur place.
 - Sécurité : la base de Windows (registre) n'est jamais lue ; les dossiers sensibles (clés SSH, mots de passe, profils de navigateur…)
-  sont toujours refusés, ainsi que les règles trop larges (ton dossier personnel, Documents ou AppData pris tels quels). Omni Gaming ne touche pas
+  sont toujours refusés, ainsi que les règles trop larges (ton dossier personnel, Documents ou AppData pris tels quels). Omni ne touche pas
   aux fichiers de jeu eux-mêmes ni à aucune protection (DRM) : il ne copie que les fichiers de sauvegarde et de réglages.
 
 MES DONNÉES
 - Ta bibliothèque, tes réglages et le journal sont maintenant dans Documents\Omni\Mes Données (facile à trouver et à sauvegarder).
   Le déplacement se fait tout seul, avec copie vérifiée avant toute chose ; l'ancien dossier N'EST PAS supprimé : il reste en place avec
-  un petit fichier DEPLACE.txt qui l'explique. Au moindre doute, Omni Gaming continue avec l'ancien dossier, sans rien perdre.
+  un petit fichier DEPLACE.txt qui l'explique. Au moindre doute, Omni continue avec l'ancien dossier, sans rien perdre.
 - Restent là où ils sont (dans AppData) : les connexions à tes comptes, les sessions des fenêtres de boutiques et les outils
   (Legendary, gogdl, Nile). Si ton dossier Documents est synchronisé par OneDrive, ta bibliothèque l'est aussi : c'est voulu pour
-  la sauvegarde, mais n'ouvre pas Omni Gaming sur deux PC en même temps avec le même dossier.
+  la sauvegarde, mais n'ouvre pas Omni sur deux PC en même temps avec le même dossier.
 
 MODE CONSOLE
 - Bibliothèque : bouton « Rechercher un jeu » (ou la touche « / » au clavier) qui ouvre un clavier AZERTY à l'écran, utilisable à la
   manette, avec une recherche en direct.
-- « Mettre Omni Gaming au second plan quand un jeu se lance » (Options, activé par défaut) : la fenêtre se réduit au lancement d'un jeu pour
+- « Mettre Omni au second plan quand un jeu se lance » (Options, activé par défaut) : la fenêtre se réduit au lancement d'un jeu pour
   laisser la place au jeu, et revient devant à la fin de la partie. Le cas où Omni restait devant le jeu est corrigé.
 
 FICHIERS .BAT
 - Demarrer.bat et Creer-exe.bat vérifient maintenant que Node.js est installé (version 18 ou plus). Sinon, une copie portable officielle
-  (nodejs.org, empreinte SHA-256 vérifiée) est installée toute seule dans le dossier « node-portable » d'Omni Gaming : environ 30 Mo,
+  (nodejs.org, empreinte SHA-256 vérifiée) est installée toute seule dans le dossier « node-portable » d'Omni : environ 30 Mo,
   une minute, sans droits administrateur et sans rien installer dans Windows. Supprimer ce dossier retire tout. Si l'installation
   automatique échoue, la page de téléchargement de Node.js s'ouvre avec les trois étapes à suivre.
 
@@ -2002,16 +2252,16 @@ NOUVEAUTÉS DE LA 0.24.0
 SUCCÈS EN FRANÇAIS
 - Les succès Steam (nom et description) sont demandés en français. Ceux déjà enregistrés en anglais sont rechargés tout seuls la
   prochaine fois que tu ouvres la fiche du jeu. Si un jeu n'a pas de traduction française chez son éditeur, Steam renvoie l'anglais :
-  Omni Gaming ne peut pas inventer la traduction.
+  Omni ne peut pas inventer la traduction.
 
 BOUTIQUES
 - « Ouvrir la page boutique » (fiche d'un jeu, mode bureau comme console) ouvre maintenant l'onglet « Boutiques » de l'application,
   directement sur la page du jeu dans sa boutique (par exemple Euro Truck Simulator 2 > page Steam d'Euro Truck Simulator 2). Seules les
   pages en https du site de la boutique concernée (Steam, Epic, GOG) sont acceptées.
 - « Rockstar Games Store » est de nouveau dans la barre principale (plus rangé sous « Autres boutiques »).
-- Instant Gaming : chaque page ouverte dans Omni Gaming porte « ?igr=SoryaLuna » à la fin de son adresse, pour que le lien partenaire
+- Instant Gaming : chaque page ouverte dans Omni porte « ?igr=SoryaLuna » à la fin de son adresse, pour que le lien partenaire
   s'applique vraiment. Si une adresse porte déjà un identifiant « igr », elle n'est jamais modifiée. Seul le lien change, rien d'autre.
-- La barre de recherche des boutiques suit la page affichée : elle n'apparaît que pour les boutiques où Omni Gaming sait chercher
+- La barre de recherche des boutiques suit la page affichée : elle n'apparaît que pour les boutiques où Omni sait chercher
   (Steam, Epic, GOG, Ubisoft, Instant Gaming). Sur Discord, Rockstar, Amazon, EA, Battle.net, Xbox, plus de champ grisé ni de message
   « pas de recherche » : la page a sa propre recherche.
 - Discord : les boutons « Aller à » (Messages privés, Accueil Discord) sont supprimés, en mode bureau comme en mode console.
@@ -2056,20 +2306,20 @@ TAILLE DE L'INTERFACE : méthode A retenue
   scale-method.txt contient « A » ; ne le modifie pas.
 
 MISES À JOUR SILENCIEUSES (Options > Outils et connexion > « Vérifier les mises à jour »)
-- Un seul bouton fait tout : il vérifie Legendary, gogdl et Nile, Electron/Chromium et Omni Gaming, puis TÉLÉCHARGE et PRÉPARE ce
-  qui est plus récent, sans te poser de question. Pendant ce temps Omni Gaming reste utilisable : rien n'est remplacé en cours de route.
+- Un seul bouton fait tout : il vérifie Legendary, gogdl et Nile, Electron/Chromium et Omni, puis TÉLÉCHARGE et PRÉPARE ce
+  qui est plus récent, sans te poser de question. Pendant ce temps Omni reste utilisable : rien n'est remplacé en cours de route.
 - Les mises à jour d'Electron (le moteur, avec Chromium) sont téléchargées en arrière-plan, dans un dossier à part. Au prochain
   lancement avec Demarrer.bat, elles se mettent en place en quelques secondes (au lieu de plusieurs minutes). Si le nouveau moteur
   ne démarre pas, l'ancien est remis automatiquement. L'option « Mettre à jour Electron automatiquement » est maintenant ACTIVÉE par défaut
   (même série seulement : une série plus récente n'est jamais installée toute seule). Décoche-la si tu préfères la désactiver.
-- Omni Gaming lui-même : la nouvelle version est téléchargée, vérifiée (empreinte SHA-256, chemins de fichiers contrôlés, jamais tes
+- Omni lui-même : la nouvelle version est téléchargée, vérifiée (empreinte SHA-256, chemins de fichiers contrôlés, jamais tes
   données ni tes connexions) et rangée dans le dossier maj-omni. Au prochain lancement avec Demarrer.bat, elle est mise en place
   en quelques secondes ; une copie de sécurité de l'ancienne version est gardée et remise en cas de problème.
-- Omni Gaming ne redémarre JAMAIS tout seul : tu continues à jouer, et la mise à jour se fait quand tu relances l'application.
+- Omni ne redémarre JAMAIS tout seul : tu continues à jouer, et la mise à jour se fait quand tu relances l'application.
 - Demarrer.bat lui-même n'est pas remplacé par une mise à jour automatique (il est en cours d'exécution pendant la mise en place) :
   si une version future le change, je te le dirai et tu le remplaceras à la main.
-- IMPORTANT : pour qu'Omni Gaming puisse se mettre à jour, il faut une adresse https vers un petit fichier .json qui annonce la
-  dernière version (version, adresse du .zip, empreinte SHA-256). Tu la colles dans « Adresse du flux de mise à jour d'Omni Gaming »
+- IMPORTANT : pour qu'Omni puisse se mettre à jour, il faut une adresse https vers un petit fichier .json qui annonce la
+  dernière version (version, adresse du .zip, empreinte SHA-256). Tu la colles dans « Adresse du flux de mise à jour d'Omni »
   (Options > Outils et connexion). Tant qu'aucune adresse n'est indiquée, il n'y a rien à télécharger : seuls les outils et Electron
   se mettent à jour. Je te donnerai le modèle du fichier quand tu voudras publier une version.
 - Vérification automatique : 20 secondes après le démarrage, puis toutes les 6 heures (réglable avec les interrupteurs).
@@ -2088,7 +2338,7 @@ BIBLIOTHÈQUE ET FICHES
 
 BOUTIQUES
 - Une seule barre pour toutes les boutiques, avec un onglet « Autres boutiques » pour les moins utilisées.
-- Blocage des publicités et des traqueurs intégré à Omni Gaming (réglable dans Options). uBlock Origin Lite ne peut pas être
+- Blocage des publicités et des traqueurs intégré à Omni (réglable dans Options). uBlock Origin Lite ne peut pas être
   installé dans Electron (il lui manque une fonction de Chromium), j'ai donc fait un blocage intégré à la place.
 
 DISCORD
@@ -2099,7 +2349,7 @@ THÈMES
   sont conservées, avec une pastille « Personnalisé » ; l'interrupteur « Pastilles de thème dans la barre du haut » (Options > Apparence) les affiche ou les masque.
 
 MODE CONSOLE
-- Pendant qu'un jeu tourne (ou quand Omni Gaming n'a plus le focus), la manette n'agit plus sur Omni : ce que tu fais dans le jeu ne
+- Pendant qu'un jeu tourne (ou quand Omni n'a plus le focus), la manette n'agit plus sur Omni : ce que tu fais dans le jeu ne
   déplace plus rien dans la bibliothèque. Les boutons restent ignorés encore une demi-seconde au retour, et les options de sortie
   sont verrouillées pendant le jeu (éteindre/redémarrer restent disponibles).
 - Icônes de la manette : Auto, Xbox, PlayStation ou Nintendo, dans la barre d'aide en bas et dans le Menu (Options > Mode console).
@@ -2128,14 +2378,14 @@ et la page Système (ligne « Méthode de taille ») l'affiche aussi.
   agrandie pour tenir dans l'écran, en mode bureau comme en mode console : même proportions partout (×1 en 1080p, ×1,33 en
   1440p, ×2 en 4K). Le réglage d'échelle de Windows n'entre pas dans le calcul.
 - Les deux utilisent le même programme ; seule diffère une lettre (A ou B) dans le fichier scale-method.txt. Tu peux donc
-  aussi passer de l'une à l'autre en changeant cette lettre (ferme puis relance Omni Gaming).
+  aussi passer de l'une à l'autre en changeant cette lettre (ferme puis relance Omni).
 - La page Système (en mode bureau et en mode console) affiche maintenant l'écran de la fenêtre : résolution RÉELLE en pixels,
   résolution vue par Windows, échelle Windows, zoom appliqué et taille de la page.
 - Comment choisir : déplace la fenêtre sur tes trois écrans (1440p 360 Hz, 1080p 240 Hz, 4K 120 Hz) avec chaque version et garde
   celle dont la taille te convient en bureau ; dis-moi laquelle, je supprime l'autre.
 
 INFOS DES JEUX HORS STEAM (pochette, catégories, genres, modes, description)
-- Pour un jeu d'un autre launcher (Final Fantasy XIV, The Division, Epic, GOG, Ubisoft, EA…), Omni Gaming cherche tout seul sa
+- Pour un jeu d'un autre launcher (Final Fantasy XIV, The Division, Epic, GOG, Ubisoft, EA…), Omni cherche tout seul sa
   fiche dans la boutique de Steam après chaque synchronisation (réglage « Compléter les descriptions et images »), puis charge la
   pochette, les genres, les catégories (Solo, Coop, Manette, Écran partagé, VR…) et la description. C'est la même source que
   SteamDB (SteamDB lit les données de Steam). Je ne lis pas SteamDB lui-même : son aide indique qu'il n'a pas d'API et que
@@ -2203,8 +2453,8 @@ NOUVEAUTÉS DU MODE CONSOLE
   viennent des infos récupérées (Steam…) : un jeu sans genre connu va dans « Sans genre » en fin de liste.
   « Énigme » et « Réflexion » sont rangés dans « Puzzle ».
 - MENU : cinq nouveaux boutons d'alimentation, toujours avec une confirmation : Éteindre le système, Redémarrer le
-  système, Redémarrer en mode console, Quitter le mode console, Quitter Omni Gaming. « Redémarrer en mode console »
-  demande à Windows de rouvrir Omni Gaming, une seule fois, à la prochaine ouverture de ta session (clé « RunOnce »
+  système, Redémarrer en mode console, Quitter le mode console, Quitter Omni. « Redémarrer en mode console »
+  demande à Windows de rouvrir Omni, une seule fois, à la prochaine ouverture de ta session (clé « RunOnce »
   de ton compte, sans droits d'administrateur) ; si tu as un mot de passe Windows, il faudra donc te connecter.
   Le Menu a aussi un raccourci Discord et Collections ; « Téléchargements » en a disparu.
 - ACCUEIL : Échap (B à la manette) ouvre maintenant le Menu, à la place de la touche M (qui marche toujours). Dans
@@ -2219,13 +2469,13 @@ NOUVEAUTÉS DU MODE BUREAU
   lance pendant que tu es dans une boutique ou qu'une fenêtre est ouverte.
 - BOUTIQUE XBOX : nouvelle adresse (jeux PC, Cloud Gaming, Xbox Play Anywhere).
 - PAGE « INSTANT GAMING » dans la barre de gauche (clés de jeux à prix réduit). Le lien contient l'identifiant
-  partenaire de l'auteur d'Omni Gaming : un achat le soutient. C'est écrit en haut de la page.
+  partenaire de l'auteur d'Omni : un achat le soutient. C'est écrit en haut de la page.
 - ONGLET « TÉLÉCHARGEMENTS » retiré : les installations passent par les launchers officiels.
 - DISCORD (barre de gauche, et Menu du mode console) : ouvre l'application Discord déjà installée sur ton PC (comme
   son raccourci), sinon la version web dans ton navigateur. Voir « Ce qui n'est pas fait » plus bas.
 - XIVLAUNCHER : si XIVLauncher est installé (dossier habituel de ton compte Windows), il apparaît dans la
   bibliothèque comme « Final Fantasy XIV (XIVLauncher) » après une synchronisation, et se lance d'un clic en mode
-  bureau comme en mode console. Omni Gaming ne fait que lancer son programme : il ne touche ni au jeu ni à XIVLauncher.
+  bureau comme en mode console. Omni ne fait que lancer son programme : il ne touche ni au jeu ni à XIVLauncher.
 - TES PROPRES JEUX EN .EXE : le bouton « Ajouter un jeu » demande maintenant le fichier d'abord (« Parcourir… »
   remplit le nom tout seul), et tu peux aussi GLISSER un .exe (ou un raccourci .lnk) sur la fenêtre. Le choix d'un
   fichier demande la souris : en mode console, ajoute-le depuis le mode bureau.
@@ -2243,9 +2493,9 @@ FLUIDITÉ
 CE QUI N'EST PAS FAIT
 - MISE À L'ÉCHELLE (DPI) : fait en 0.22.0 (versions A et B, voir plus haut).
 - DISCORD DANS LA FENÊTRE : non en 0.21.0 (fait en 0.22.0, voir plus haut). raisons d'alors : la voix, le micro et les notifications n'y fonctionneraient pas (les pages web
-  d'Omni Gaming n'ont aucune permission, par sécurité), une page web ne se pilote pas à la manette, et Discord
+  d'Omni n'ont aucune permission, par sécurité), une page web ne se pilote pas à la manette, et Discord
   n'apprécie pas les connexions faites dans des logiciels tiers. L'application Discord officielle reste donc celle qui
-  sert ; Omni Gaming la lance, et c'est tout (il ne lit ni ton compte, ni tes messages, ni ton jeton).
+  sert ; Omni la lance, et c'est tout (il ne lit ni ton compte, ni tes messages, ni ton jeton).
 À TESTER SUR TON PC (impossible à vérifier ici)
 - La manette après un passage par la Boutique (le correctif du focus).
 - Éteindre / Redémarrer / Redémarrer en mode console : ces commandes sont vérifiées par les tests, mais jamais lancées pour de vrai ici.
@@ -2283,7 +2533,7 @@ NOUVEAUTÉS DE LA 0.20.0
   avec ses filtres par launcher.
 - MENU = GUIDE. Le bouton Menu de la manette (ou la touche M) ouvre le Guide : synchronisation, téléchargement
   en cours, état de la manette, et des raccourcis vers Accueil, Bibliothèque, Boutiques, Synchroniser,
-  Téléchargements, Connexions et Réglages, plus « Passer en mode bureau » et « Quitter Omni Gaming ».
+  Téléchargements, Connexions et Réglages, plus « Passer en mode bureau » et « Quitter Omni ».
 - INSTALLATION : pour un jeu pas encore installé, le bouton dit « Installer via Steam / Epic… » et une
   ligne rappelle que l'installation se fait dans le launcher officiel et demande la souris.
 - TOUCHES (clavier / manette) : A = Jouer ou Installer, B = Retour, X = Détails, Y = Favori, LB / RB = filtres
@@ -2398,7 +2648,7 @@ NOUVEAUTÉS DE LA 0.18
   sont détectés tout seuls (page « Connexion », « Jeux installés sur ce PC »), sans connexion,
   avec l'explication affichée. Les jeux non installés : onglet « Boutiques », ajout à la main ou
   import Playnite. Il n'y a plus de bouton de connexion pour eux (ni de fenêtre qui s'ouvre).
-- BATTLE.NET ET « LE MOT DE PASSE CONSERVÉ » : Omni Gaming ne voit, ne lit et ne garde jamais ton
+- BATTLE.NET ET « LE MOT DE PASSE CONSERVÉ » : Omni ne voit, ne lit et ne garde jamais ton
   mot de passe (il n'a aucun gestionnaire de mots de passe). Ce qui est gardé, comme dans un
   navigateur, c'est la SESSION ouverte sur le site de Blizzard (30 jours, voir 0.15). Si le
   formulaire se remplit tout seul, c'est la case « Rester connecté » du site de Blizzard. « Se
@@ -2406,12 +2656,12 @@ NOUVEAUTÉS DE LA 0.18
 - STOCKAGE : tout est maintenant dans la page « Système » (disques, place libre, place prise par
   les jeux Steam et Epic, et la case du rappel de l'espace disponible avant d'installer, cochée
   par défaut). Il n'y a plus de « Stockage » dans « Options », ni de liste de disques en double.
-- EPIC : plus d'installation depuis Omni Gaming. « Installer » ouvre le launcher Epic officiel
+- EPIC : plus d'installation depuis Omni. « Installer » ouvre le launcher Epic officiel
   (après le rappel de place), comme pour GOG, Amazon, EA et Battle.net. Retirés : la case
-  « Installer les jeux Epic depuis Omni Gaming », l'enregistrement dans le launcher Epic (case et
+  « Installer les jeux Epic depuis Omni », l'enregistrement dans le launcher Epic (case et
   bouton) et les téléchargements Epic dans l'onglet « Téléchargements » (qui ne montre plus que
   ceux de Steam). Legendary ne sert plus qu'à la connexion, à la liste de tes jeux Epic, et à lancer
-  ou désinstaller les jeux installés autrefois par Omni Gaming.
+  ou désinstaller les jeux installés autrefois par Omni.
 - BOUTON « SYNCHRONISER » dans la Bibliothèque (en haut, à côté de la recherche) ; il est grisé
   pendant la synchronisation. Dans le mode console : « Synchroniser la bibliothèque » dans Réglages.
 - RÉCUPÉRATION DES INFOS (description, genres…) avec beaucoup de jeux : HONNÊTEMENT, on ne peut pas
@@ -2444,7 +2694,7 @@ NOUVEAUTÉS DE LA 0.18
   - « Vérifier les mises à jour » interroge le registre officiel de npm (registry.npmjs.org).
     Seules les mises à jour de la MÊME SÉRIE (par exemple 45.5.0 vers 45.6.0) sont proposées. Une
     série plus récente (46…) est seulement signalée : elle peut changer des comportements et n'est
-    pas essayée avec cette version d'Omni Gaming.
+    pas essayée avec cette version d'Omni.
   - « Préparer la mise à jour » : l'application ne peut pas se remplacer elle-même pendant qu'elle
     tourne (Windows verrouille ses fichiers). Elle écrit un petit fichier « maj-electron.txt » à côté de
     « Demarrer.bat » ; au prochain lancement avec « Demarrer.bat », la nouvelle version est
@@ -2471,7 +2721,7 @@ NOUVEAUTÉS DE LA 0.17
   launcher officiel s'ouvre et installe le jeu lui-même, au bon endroit, et le reconnaît ensuite.
   - EPIC : le launcher Epic s'ouvre (au lieu d'installer avec Legendary, ce qui n'était pas
     reconnu par le launcher Epic). L'ancienne méthode reste possible : « Options » > « Stockage »
-    > case « Installer les jeux Epic depuis Omni Gaming » (décochée par défaut).
+    > case « Installer les jeux Epic depuis Omni » (décochée par défaut).
   - EA et BATTLE.NET : il y a maintenant un bouton « Installer » sur les jeux possédés (liste
     du compte). Il ouvre l'application EA ou Battle.net sur le jeu. ESSAI : ces liens ne sont pas
     documentés officiellement par EA et Blizzard ; si l'application s'ouvre sans montrer le jeu,
@@ -2496,7 +2746,7 @@ NOUVEAUTÉS DE LA 0.17
 
 NOUVEAUTÉS DE LA 0.16
 ---------------------
-- Le logiciel s'appelle maintenant « OMNI GAMING » (avant : « Ma Ludothèque »), avec son logo
+- Le logiciel s'appelle maintenant « OMNI » (avant : « Ma Ludothèque »), avec son logo
   « Orbite » : un anneau en dégradé cyan et violet, entouré d'une orbite et d'un petit satellite.
   Le logo est dans le menu de gauche, sur l'écran de transition bureau / console, et en icône :
   celle de la fenêtre et de la barre des tâches, et celle du .exe (icône Windows en 7 tailles,
@@ -2505,11 +2755,11 @@ NOUVEAUTÉS DE LA 0.16
   Battle.net, EA, Ubisoft, Rockstar) et sauvegardes restent exactement où elles étaient. Le
   dossier des données garde son ancien nom (« Ma Ludotheque », dans le dossier AppData de
   Windows) tant qu'il existe : le nom du logiciel a changé, pas l'endroit où il range tes affaires.
-  Une toute nouvelle installation utilise un dossier « Omni Gaming ».
+  Une toute nouvelle installation utilise un dossier « Omni ».
 - Les anciennes sauvegardes (.zip faites avec « Ma Ludothèque », versions 0.11 à 0.15) sont
-  toujours acceptées à l'import. Les nouvelles s'appellent « Omni Gaming JJ-MM-AAAA-HH-MM.zip ».
-- Les fichiers du .exe s'appellent maintenant « OmniGaming-0.16.0-portable.exe » et
-  « OmniGaming-0.16.0-installateur.exe » (0.18.0 à partir de la 0.18).
+  toujours acceptées à l'import. Les nouvelles s'appellent « Omni JJ-MM-AAAA-HH-MM.zip ».
+- Les fichiers du .exe portent maintenant le nouveau nom et le numéro de version
+  (portable et installateur).
 - Le dossier « logo » (à côté de LISEZ-MOI.txt) contient le logo en SVG et en PNG, pour fond sombre
   et pour fond clair, ainsi que l'icône dans toutes les tailles : tu peux les utiliser ailleurs.
 
@@ -2556,7 +2806,7 @@ NOUVEAUTÉS DE LA 0.14 (0.14.0 et 0.14.1)
 1) INSTALLATION
 ---------------
 WINDOWS : sur la page « Releases » du projet sur GitHub, télécharge
-OmniGaming-…-installateur.exe et lance-le. Si Windows affiche « Windows a protégé
+Omni-…-installateur.exe et lance-le. Si Windows affiche « Windows a protégé
 votre PC » (le programme n'est pas signé) : « Informations complémentaires », puis
 « Exécuter quand même ».
 
@@ -2564,7 +2814,7 @@ LINUX : sur la même page, choisis UN des deux fichiers :
 - l'AppImage : rends-la exécutable (clic droit > Propriétés > Permissions), puis
   ouvre-la ;
 - le Flatpak : double-clique dessus (Discover ou Logiciels), ou tape
-  flatpak install --user OmniGaming-…-x86_64.flatpak
+  flatpak install --user Omni-…-x86_64.flatpak
 Tout est expliqué, distribution par distribution, dans linux/GUIDE-LINUX-NIXOS.txt.
 
 VERSION ZIP (pour essayer sans installer) : installe Node.js (version « LTS »,

@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.9 (demandé) : la manette dans une fenêtre ordinaire (vérification « es-tu un humain ? », connexion, ou plateforme
+// Omni 1.3.9 (demandé) : la manette dans une fenêtre ordinaire (vérification « es-tu un humain ? », connexion, ou plateforme
 // sans « Manette »). Omni ne peut pas commander cette fenêtre comme un programme : sous Windows, un petit assistant PowerShell déplace
 // la vraie souris et tape quelques touches, et seulement quand la fenêtre devant est celle du navigateur qu'Omni vient d'ouvrir.
 // Il ne lit rien à l'écran et s'arrête avec la fenêtre.
@@ -49,6 +49,8 @@ const SCRIPT = [
   "    'U' { if ($down) { $w::mouse_event(4, 0, 0, 0, $none); $down = $false } }",
   "    'K' { if (Test-Mine) { $k = [byte][int]$a[1]; $w::keybd_event($k, 0, 0, $none); $w::keybd_event($k, 0, 2, $none) } }",
   "    'H' { if (Test-Mine) { [Console]::Out.WriteLine('home') } }",
+  // 1.4.12 : le texte du clavier à l'écran d'Omni (en base64), tapé seulement si la bonne fenêtre est devant. SendKeys : + ^ % ~ ( ) { } [ ] sont protégés.
+  "    'S' { if (Test-Mine) { Add-Type -AssemblyName System.Windows.Forms; $t = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($a[1])); [System.Windows.Forms.SendKeys]::SendWait([regex]::Replace($t, '[+^%~(){}\\[\\]]', '{$0}')) } }",
   "    'C' { if (Test-Mine) { [Console]::Out.WriteLine('close') } }",
   "    'F' {",
   '      $h = (Get-Process -Id $target).MainWindowHandle',
@@ -71,16 +73,19 @@ const SCRIPT = [
 const int = (v, max) => Math.max(-max, Math.min(max, Math.round(Number(v) || 0)));
 
 // Un ordre venu d'Omni (lu à la manette) → les lignes pour l'assistant. Rien d'autre que ce qui est prévu ne passe.
-function lines(cmd) {
+// « map » : les codes des touches (core/linuxmouse.js a les siens) ; sans lui, ceux de Windows.
+function lines(cmd, map) {
+  const codes = map || KEYS;
   const out = [];
   if (!cmd || typeof cmd !== 'object') return out;
   if (Array.isArray(cmd.m)) { const x = int(cmd.m[0], 300), y = int(cmd.m[1], 300); if (x || y) out.push('M ' + x + ' ' + y); }
   if (cmd.w) { const n = int(cmd.w, 1200); if (n) out.push('W ' + n); }
   if (cmd.down === true) out.push('D');
   if (cmd.down === false) out.push('U');
-  if (typeof cmd.k === 'string' && Object.prototype.hasOwnProperty.call(KEYS, cmd.k)) out.push('K ' + KEYS[cmd.k]);
+  if (typeof cmd.k === 'string' && Object.prototype.hasOwnProperty.call(codes, cmd.k)) out.push('K ' + codes[cmd.k]);
   if (cmd.home === true) out.push('H');
   if (cmd.close === true) out.push('C');
+  if (typeof cmd.t === 'string' && cmd.t) out.push('S ' + Buffer.from(cmd.t.slice(0, 500), 'utf8').toString('base64'));   // 1.4.12 : clavier à l'écran
   return out;
 }
 

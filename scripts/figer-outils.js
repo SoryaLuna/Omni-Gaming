@@ -1,7 +1,7 @@
 'use strict';
 // Petit outil utilisé par la fabrication automatique sur GitHub (.github/workflows/release.yml). Tu n'as jamais besoin de le lancer toi-même.
 //
-// 1.3.12 (audit S1) : les outils qui fabriquent Omni Gaming viennent d'une liste FIGÉE, build/fabrication/ : versions exactes, chacune vérifiée
+// 1.3.12 (audit S1) : les outils qui fabriquent Omni viennent d'une liste FIGÉE, build/fabrication/ : versions exactes, chacune vérifiée
 // par son empreinte. Avant, GitHub prenait les dernières versions du moment : une version piratée d'un seul outil aurait pu se glisser dans Omni.
 // Ce programme recopie cette liste à la racine, sur la copie du projet que GitHub prépare (jamais sur tes fichiers), juste avant « npm ci ».
 //

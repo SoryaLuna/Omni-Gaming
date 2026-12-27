@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.12 : le robot de visite, gardé de l'audit (demandé : « Oui corrige tout », point N5).
+// Omni 1.3.12 : le robot de visite, gardé de l'audit (demandé, point N5).
 // Il ouvre Omni avec une fausse bibliothèque (titres piégés compris), dans un dossier provisoire, puis il :
 //   1. affiche chaque page du bureau en trois tailles de fenêtre ;
 //   2. clique une fois sur chaque bouton visible, et dans chaque petite fenêtre qui s'ouvre ;

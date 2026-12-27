@@ -1,6 +1,6 @@
 'use strict';
 // 1.1.2 (demandé) : Heroic Games Launcher sous Windows, pour le choix « Via Heroic » à l'installation (Epic, GOG, Amazon).
-// Omni Gaming trouve Heroic, lit sa version, lui envoie un lien, et lit (sans rien écrire) la liste des jeux qu'il a installés.
+// Omni trouve Heroic, lit sa version, lui envoie un lien, et lit (sans rien écrire) la liste des jeux qu'il a installés.
 // Sous Linux, voir linuxapps.js et linuxgames.js. Tout est injecté (fichiers, commande) : rien ici ne demande un vrai Windows.
 
 const path = require('path');

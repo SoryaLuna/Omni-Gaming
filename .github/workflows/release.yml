@@ -6,7 +6,7 @@
 #   2. il regarde si cette version est déjà publiée (si oui, il ne refabrique que ce qui manque : tu peux donc envoyer d'autres changements sans rien casser) ;
 #   3. sinon, il fabrique le .exe sur un PC Windows de GitHub, puis l'AppImage et le Flatpak sur des PC Linux de GitHub, avec le MÊME numéro de version ;
 #      tout est d'abord déposé dans un brouillon, puis scripts/publier-release.sh publie le tout d'un coup ;
-#   4. les Omni Gaming installés (Windows .exe ou Linux AppImage) trouvent la nouvelle version tout seuls et la téléchargent.
+#   4. les Omni installés (Windows .exe ou Linux AppImage) trouvent la nouvelle version tout seuls et la téléchargent.
 # Si la fabrication Linux échoue, la version Windows est publiée quand même (la page Actions le signale) ; relancer ensuite
 # « Run workflow » ajoute l'AppImage à la version déjà publiée, sans changer de numéro. C'est pareil pour le Flatpak.
 # Les notes affichées sur la page de la version viennent du fichier docs/notes-de-version.md (s'il existe).
@@ -119,7 +119,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
-        run: bash scripts/completer-brouillon.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}" "OmniGaming-${{ steps.v.outputs.version }}-installateur.exe" "OmniGaming-${{ steps.v.outputs.version }}-installateur.exe.blockmap" "latest.yml"
+        run: bash scripts/completer-brouillon.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}" "Omni-${{ steps.v.outputs.version }}-installateur.exe" "Omni-${{ steps.v.outputs.version }}-installateur.exe.blockmap" "latest.yml"
 
   appimage:
     name: Fabriquer l'AppImage (Linux)
@@ -188,7 +188,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
-        run: bash scripts/completer-brouillon.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}" "OmniGaming-${{ steps.v.outputs.version }}-x86_64.AppImage" "latest-linux.yml"
+        run: bash scripts/completer-brouillon.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}" "Omni-${{ steps.v.outputs.version }}-x86_64.AppImage" "latest-linux.yml"
 
   flatpak:
     name: Fabriquer le Flatpak (Linux)
@@ -221,7 +221,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           liste="$(gh release view "${{ steps.v.outputs.tag }}" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name' 2>/dev/null || true)"
-          if grep -qx "OmniGaming-${{ steps.v.outputs.version }}-x86_64.flatpak" <<< "$liste"; then
+          if grep -qx "Omni-${{ steps.v.outputs.version }}-x86_64.flatpak" <<< "$liste"; then
             echo "publiee=oui" >> "$GITHUB_OUTPUT"
             echo "Le Flatpak ${{ steps.v.outputs.version }} est déjà publié : rien à fabriquer."
           else
@@ -263,7 +263,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
-        run: bash scripts/completer-brouillon.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}" "OmniGaming-${{ steps.v.outputs.version }}-x86_64.flatpak"
+        run: bash scripts/completer-brouillon.sh "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.version }}" "Omni-${{ steps.v.outputs.version }}-x86_64.flatpak"
 
   publier:
     name: Publier sur GitHub (page Releases)

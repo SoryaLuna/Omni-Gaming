@@ -8,8 +8,10 @@
 const path = require('path').win32;
 
 const INSTALLED_ID = 'fr.omnigaming.app';
+const OLD_ZIP_NAME = 'Omni Gaming (zip)';   // 1.4.3 : « Omni Gaming » est devenu « Omni »
+const OLD_NAME = 'Omni Gaming';
 const ZIP = {
-  name: 'Omni Gaming (zip)',
+  name: 'Omni (zip)',
   appId: 'fr.omnigaming.app.zip',
   clsid: '{6C1D8E52-7A34-4B0F-9C2E-4F5A1D7B9E31}'
 };
@@ -22,7 +24,7 @@ function options({ execPath, appPath, iconFile }) {
     target: execPath,
     cwd: path.dirname(execPath),
     args: '"' + String(appPath).replace(/"/g, '') + '"',
-    description: 'Omni Gaming',
+    description: 'Omni',
     icon: iconFile,
     iconIndex: 0,
     appUserModelId: ZIP.appId,
@@ -36,7 +38,8 @@ function isLeftover(link) {
 }
 
 // Où la version installée se trouve d'habitude : si elle est là, son raccourci est rétabli au lieu d'être supprimé.
-const installedExes = localAppData => (localAppData ? ['Omni Gaming', 'omni-gaming'].map(d => path.join(localAppData, 'Programs', d, 'Omni Gaming.exe')) : []);
+// 1.4.8 : « Omni.exe » ; une installation d'avant garde « Omni Gaming.exe » jusqu'à sa mise à jour.
+const installedExes = localAppData => (localAppData ? ['Omni', 'Omni Gaming', 'omni-gaming'].flatMap(d => ['Omni.exe', 'Omni Gaming.exe'].map(f => path.join(localAppData, 'Programs', d, f))) : []);
 
 // Met le menu Démarrer en ordre. Renvoie ce qui a été fait (pour le journal). « deps » : fs, shell (d'Electron).
 function prepare({ appData, localAppData, execPath, appPath, iconFile }, { fs, shell }) {
@@ -46,6 +49,9 @@ function prepare({ appData, localAppData, execPath, appPath, iconFile }, { fs, s
   fs.mkdirSync(dir, { recursive: true });
   if (!shell.writeShortcutLink(mine, fs.existsSync(mine) ? 'replace' : 'create', options({ execPath, appPath, iconFile }))) throw new Error('raccourci refusé par Windows');
   done.push('raccourci « ' + ZIP.name + ' » prêt');
+  // 1.4.3 : le raccourci de la version zip portait l'ancien nom ; il vise le même identifiant, il est retiré
+  const before = path.join(dir, OLD_ZIP_NAME + '.lnk');
+  if (fs.existsSync(before)) { try { fs.unlinkSync(before); done.push('raccourci « ' + OLD_ZIP_NAME + ' » retiré'); } catch (e) { /* il reste */ } }
   const old = path.join(dir, 'Omni Gaming.lnk');
   if (fs.existsSync(old)) {
     let link = null;
@@ -53,7 +59,7 @@ function prepare({ appData, localAppData, execPath, appPath, iconFile }, { fs, s
     if (isLeftover(link)) {
       const exe = installedExes(localAppData).find(f => fs.existsSync(f));
       if (exe) {
-        shell.writeShortcutLink(old, 'replace', { target: exe, cwd: path.dirname(exe), args: '', description: 'Omni Gaming', icon: exe, iconIndex: 0, appUserModelId: INSTALLED_ID });
+        shell.writeShortcutLink(old, 'replace', { target: exe, cwd: path.dirname(exe), args: '', description: 'Omni', icon: exe, iconIndex: 0, appUserModelId: INSTALLED_ID });
         done.push('raccourci « Omni Gaming » rendu à la version installée');
       } else {
         fs.unlinkSync(old);
@@ -67,18 +73,21 @@ function prepare({ appData, localAppData, execPath, appPath, iconFile }, { fs, s
 // 1.1.8 : version installée (.exe). Ses raccourcis (menu Démarrer, bureau, épinglé à la barre) reçoivent le logo d'Omni depuis un vrai
 // fichier .ico. Windows affiche dans la barre des tâches l'icône du raccourci qui porte l'identifiant de l'application : si le .exe a été
 // fabriqué sans son icône, ou si un ancien raccourci de la version zip porte le même identifiant, c'est le logo d'Electron qui paraissait.
-const INSTALLED = { name: 'Omni Gaming', appId: INSTALLED_ID, clsid: '{6C1D8E52-7A34-4B0F-9C2E-4F5A1D7B9E32}' };
-const isOmniExe = t => /\\(omni gaming|omni-gaming)\.exe$/i.test(String(t || ''));
+const INSTALLED = { name: 'Omni', appId: INSTALLED_ID, clsid: '{6C1D8E52-7A34-4B0F-9C2E-4F5A1D7B9E32}' };
+// « Omni.exe » seul est un nom courant : il ne compte que dans le dossier où l'installateur d'Omni le pose.
+const isOmniExe = t => /\\(omni gaming|omni-gaming)\.exe$|\\programs\\(omni|omni gaming|omni-gaming)\\omni\.exe$/i.test(String(t || ''));
 const low = t => String(t || '').toLowerCase();
 
 const installedShortcuts = (appData, desktop) => [
   { label: 'menu Démarrer', file: path.join(programsDir(appData), INSTALLED.name + '.lnk'), create: true },
   { label: 'bureau', file: desktop ? path.join(desktop, INSTALLED.name + '.lnk') : '' },
-  { label: 'barre des tâches', file: path.join(appData, 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar', INSTALLED.name + '.lnk') }
+  { label: 'barre des tâches', file: path.join(appData, 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar', INSTALLED.name + '.lnk') },
+  // épinglé avant la 1.4.3 : le fichier garde l'ancien nom, son icône reste tenue à jour
+  { label: 'barre des tâches, ancien nom', file: path.join(appData, 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar', OLD_NAME + '.lnk') }
 ];
 
 // Le raccourci tel qu'il doit être pour le programme installé.
-const installedOptions = (execPath, iconFile) => ({ target: execPath, cwd: path.dirname(execPath), args: '', description: 'Omni Gaming',
+const installedOptions = (execPath, iconFile) => ({ target: execPath, cwd: path.dirname(execPath), args: '', description: 'Omni',
   icon: iconFile || execPath, iconIndex: 0, appUserModelId: INSTALLED.appId, toastActivatorClsid: INSTALLED.clsid });
 
 // « installed » : ce programme est la copie installée (son désinstallateur est à côté). Renvoie ce qui a été fait (pour le journal).

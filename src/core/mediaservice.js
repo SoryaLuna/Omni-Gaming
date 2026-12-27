@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.3.5 : « Multimédia ». Ouvre une plateforme dans une fenêtre de navigateur à part, avec la manette quand c'est possible,
+// Omni 1.3.5 : « Multimédia ». Ouvre une plateforme dans une fenêtre de navigateur à part, avec la manette quand c'est possible,
 // gère les réglages, le minuteur, la page d'essai et la permission « manette » des navigateurs Flatpak.
 // Sans Electron : testé par Node. Aucune adresse visitée n'est écrite dans le journal.
 const nodefs = require('fs');
@@ -18,17 +18,17 @@ const { createAdblock, CHOICES, PREFS: AD_PREFS } = require('./antipub');
 
 const UDEV = '/run/udev';
 // La page d'attente, sombre et sans contenu, avant que la plateforme soit chargée (Chrome n'accepte pas « about:blank » pour une fenêtre d'application).
-const START = 'data:text/html,' + encodeURIComponent('<meta charset=utf-8><title>Omni Gaming</title><body style="background:#07080f">');
+const START = 'data:text/html,' + encodeURIComponent('<meta charset=utf-8><title>Omni</title><body style="background:#07080f">');
 // 1.3.11 : la même, avec un mot, le temps de régler l'antipub (la première fois seulement).
 const PREP = { fr: 'Omni prépare l\'antipub : quelques secondes, une seule fois.', en: 'Omni is setting up the ad blocker: a few seconds, just once.' };
-const prepPage = lang => '<!doctype html><meta charset=utf-8><title>Omni Gaming</title><body style="background:#07080f;color:#c9cee6;font:24px sans-serif;display:grid;place-items:center;height:100vh;margin:0"><p>' + PREP[lang === 'en' ? 'en' : 'fr'];
+const prepPage = lang => '<!doctype html><meta charset=utf-8><title>Omni</title><body style="background:#07080f;color:#c9cee6;font:24px sans-serif;display:grid;place-items:center;height:100vh;margin:0"><p>' + PREP[lang === 'en' ? 'en' : 'fr'];
 const EXISTS_SCRIPT = 'for f in "$@"; do [ -e "$f" ] && printf \'%s\\n\' "$f"; done; exit 0';
 // Windows : demander aux processus lancés par « pid » de fermer leur fenêtre. Seul un nombre entre dans la commande.
 const closeChildren = pid => 'Get-CimInstance Win32_Process -Filter "ParentProcessId=' + Math.trunc(Number(pid) || -1) + '" | ForEach-Object { $p = Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue; if ($p) { $null = $p.CloseMainWindow() } }';
 
 // o : { platform, flat (core/flathost ou null), userData, home, env, exists, exec, spawn, store (JsonFile), keys (core/mediakeys),
 //       installer (core/launcherinstall), binDirs: [], steamRunning(), emit(évènement), log, lang(), fs, WebSocket, createPilot, createBidiPilot, iconFetch, adFetch, powershell, watchEvery,
-//       mouse (core/winmouse, Windows : la manette dans une fenêtre ordinaire), screens() (1.3.12 : les écrans branchés), kde (core/kdefront), raise(pid) (Windows) }
+//       mouse (core/winmouse ou core/linuxmouse : la manette dans une fenêtre ordinaire), screens() (1.3.12 : les écrans branchés), kde (core/kdefront), raise(pid) (Windows), mouseAccess (2.0, Linux : core/mouseaccess) }
 function createMediaService(o) {
   const log = o.log || (() => {});
   const fsp = (o.fs || nodefs).promises;
@@ -60,7 +60,7 @@ function createMediaService(o) {
     if (!adblock || c.adblock === 'none') return { choice: c.adblock, status: 'off' };
     if (!c.setup) return { choice: c.adblock, status: 'off' };   // rien n'est téléchargé avant que les plateformes soient choisies
     const used = new Map();
-    for (const s of media.siteList(c, false)) { const b = opensWith(c, s, list); if (b && b.pilot) used.set(b.id, b); }
+    for (const s of media.siteList(c, false, o.platform)) { const b = opensWith(c, s, list); if (b && b.pilot) used.set(b.id, b); }
     const all = [];
     let tuned = c.adblock === 'adguard' && used.size > 0;   // 1.3.11 : ses réglages sont allumés dans tous ces navigateurs
     for (const b of used.values()) {
@@ -108,7 +108,8 @@ function createMediaService(o) {
       ok: true, platform: win ? 'win32' : 'linux', setup: c.setup, browser: c.browser, last: c.last, ranked: c.order.length > 0,
       browsers: list.map(b => ({ id: b.id, name: b.name, pilot: b.pilot, drm: b.drm, flatpak: !!b.flatpak, pad: b.pad })),
       installable: installable.map(b => ({ id: b.id, name: b.name })),
-      sites: media.siteList(c, true), open: current, piloted: !!pilot, playing, adblock: await blocker(c, list),
+      padMouse: !!o.mouse && (!o.mouse.available || await o.mouse.available()),   // la manette peut servir de souris dans une fenêtre ordinaire
+      sites: media.siteList(c, true, o.platform), open: current, piloted: !!pilot, playing, adblock: await blocker(c, list),
       timer: { minutes: timer ? timerMinutes : 0, left: timer ? Math.max(0, timerEnd - Date.now()) : 0 },
       test: lastTest
     };
@@ -261,15 +262,11 @@ function createMediaService(o) {
 
   function openPlain(b, url, profile, opts) {
     const child = start(b, media.launchArgs(b, { url, profile, win, plain: !!opts.login }), false, opts.place);
-    const mine = { child, site: opts.site, login: !!opts.login, gecko: b.engine === 'gecko', at: Date.now() };
+    const mine = { child, site: opts.site, name: opts.name || '', login: !!opts.login, gecko: b.engine === 'gecko', at: Date.now() };
     plain = mine;
-    // 1.3.9 (Windows) : la manette déplace la souris dans cette fenêtre. « Select » maintenu ramène Omni, Select + Start la ferme.
+    // 1.3.9 (Windows, 1.4.10 : Linux aussi) : la manette déplace la souris dans cette fenêtre. « Select » maintenu ramène Omni, Select + Start la ferme.
     if (o.mouse && child.pid) {
-      o.mouse.start(child.pid, ask => {
-        if (plain !== mine) return;
-        if (ask === 'home') emit({ type: 'home', site: mine.site, name: opts.name || '', plain: true });
-        else closePlain().catch(() => {});
-      });
+      startMouse(mine);
       emit({ type: 'plain', on: true, pad: true });
     }
     const gone = () => {
@@ -281,6 +278,30 @@ function createMediaService(o) {
     };
     child.once('exit', gone);
     child.once('error', gone);
+  }
+  function startMouse(mine) {
+    o.mouse.start(mine.child.pid, ask => {
+      if (plain !== mine) return;
+      if (ask === 'home') emit({ type: 'home', site: mine.site, name: mine.name, plain: true });
+      else if (ask === 'skip') emit({ type: 'skipped' });   // 1.4.12 : un caractère que le clavier de ce PC ne sait pas taper
+      else if (ask === 'fail') emit({ type: 'nomouse' });   // Linux : le système ne laisse pas créer de souris virtuelle
+      else closePlain().catch(() => {});
+    });
+  }
+  // 2.0 (demandé) : Linux, le droit de créer la souris manque (GLF-OS…) : proposé à la demande (core/mouseaccess.js), puis la souris repart sur la
+  // fenêtre restée ouverte.
+  async function mouseCan() {
+    let can = false;
+    try { can = !!o.mouseAccess && await o.mouseAccess.can(); } catch (e) { can = false; }
+    return { ok: true, can };
+  }
+  async function mouseAllow() {
+    if (!o.mouseAccess) return { ok: false, message: 'Réglage prévu pour Linux seulement.' };
+    const r = await o.mouseAccess.allow();
+    if (!r.ok) return r;
+    const mine = plain;
+    if (mine && o.mouse && mine.child.pid) { o.mouse.stop(); startMouse(mine); return { ok: true, message: 'La manette peut maintenant servir de souris, jusqu\'au redémarrage du PC.' }; }
+    return { ok: true, message: 'La manette peut maintenant servir de souris, jusqu\'au redémarrage du PC. Rouvre le site.' };
   }
   async function closePlain() {
     const p = plain;
@@ -547,7 +568,7 @@ function createMediaService(o) {
 
   async function open(id, opts) {
     const c = await config();
-    const site = media.siteList(c, true).find(s => s.id === id);
+    const site = media.siteList(c, true, o.platform).find(s => s.id === id);
     if (!site) return { ok: false, message: 'Plateforme inconnue.' };
     // La page de cette plateforme est déjà ouverte (on est revenu à Omni) : on y retourne, sans la recharger.
     if (pilot && current === id && !(opts && opts.login) && pilot.running && pilot.running()) {
@@ -572,9 +593,29 @@ function createMediaService(o) {
     const on = list.find(s => s.id === Number(opts.screen));
     return on ? launch(site, { screen: on }) : { ok: false, message: 'Cet écran n\'est plus branché.' };
   }
-  // La manette lue par Omni, pour la fenêtre ordinaire (Windows).
+  // La manette lue par Omni, pour la fenêtre ordinaire.
   function mouse(cmd) {
-    if (plain && o.mouse) o.mouse.send(cmd);
+    if (!plain || !o.mouse) return { ok: true };
+    // 1.4.12 : Y sur la manette : Omni passe devant avec son clavier à l'écran (voir type()). La manette n'envoie jamais de texte elle-même.
+    if (cmd && cmd.kb) { emit({ type: 'home', site: plain.site, name: plain.name, plain: true, keyboard: true }); return { ok: true }; }
+    const rest = Object.assign({}, cmd);
+    delete rest.t;
+    o.mouse.send(rest);
+    return { ok: true };
+  }
+  // 1.4.12 : le texte du clavier à l'écran : Omni s'efface, la fenêtre revient devant, puis l'assistant y tape le texte. Rien n'est gardé ni écrit dans le
+  // journal (le texte peut être un mot de passe). Texte vide : on retourne seulement à la fenêtre.
+  async function type(text, enter) {
+    const mine = plain;
+    if (!mine || !o.mouse) return { ok: false, message: 'La fenêtre est fermée.' };
+    emit({ type: 'show' });
+    o.mouse.focus();
+    const t = String(text == null ? '' : text).slice(0, 500);
+    if (!t && enter !== true) return { ok: true };
+    await new Promise(r => setTimeout(r, o.typeDelay === undefined ? 900 : o.typeDelay));
+    if (plain !== mine) return { ok: false, message: 'La fenêtre est fermée.' };
+    if (t) o.mouse.send({ t });
+    if (enter === true) o.mouse.send({ k: 'enter' });
     return { ok: true };
   }
 
@@ -681,7 +722,7 @@ function createMediaService(o) {
     return r;
   }
 
-  return { state, icons, save, setSite, addSite, removeSite, open, show, pad, hold, mouse, test, close, keys, now, control, setTimer, allowPad, install, sleepNow, _plain: () => plain, _pilot: () => pilot, _adblock: () => adblock };
+  return { state, icons, save, setSite, addSite, removeSite, open, show, pad, hold, mouse, mouseCan, mouseAllow, type, test, close, keys, now, control, setTimer, allowPad, install, sleepNow, _plain: () => plain, _pilot: () => pilot, _adblock: () => adblock };
 }
 
 module.exports = { createMediaService };

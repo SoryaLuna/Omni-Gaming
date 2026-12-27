@@ -84,10 +84,10 @@ test('0.38.1 : versions de Python lues ; chemins écartés (tests, pip…) ; rec
   assert.strictEqual(skipPythonPath('python/lib/python3.13/lib-dynload/_ssl.cpython-313-x86_64-linux-gnu.so'), false);
   assert.strictEqual(skipPythonPath('python/lib/python3.13/ssl.py'), false);
   assert.strictEqual(skipPythonPath('python/lib/libpython3.13.so.1.0'), false);
-  const list = candidatePaths({ env: { PATH: '/mon/bin:relatif:/usr/bin', USER: 'sorya' }, home: '/home/sorya' });
+  const list = candidatePaths({ env: { PATH: '/mon/bin:relatif:/usr/bin', USER: 'alex' }, home: '/home/alex' });
   assert.strictEqual(list[0], '/mon/bin/python3');
   assert.ok(!list.some(p => p.startsWith('relatif')), 'un dossier du PATH qui n\'est pas absolu est ignoré');
-  for (const must of ['/usr/bin/python3', '/run/current-system/sw/bin/python3', '/home/sorya/.nix-profile/bin/python3', '/etc/profiles/per-user/sorya/bin/python3', '/nix/var/nix/profiles/default/bin/python3']) assert.ok(list.includes(must), must);
+  for (const must of ['/usr/bin/python3', '/run/current-system/sw/bin/python3', '/home/alex/.nix-profile/bin/python3', '/etc/profiles/per-user/alex/bin/python3', '/nix/var/nix/profiles/default/bin/python3']) assert.ok(list.includes(must), must);
   assert.strictEqual(new Set(list).size, list.length, 'pas de doublon');
 });
 
@@ -370,7 +370,7 @@ test('0.38.1 : outil Python : Python introuvable et impossible à télécharger 
   await m.init();
   const r = await m.install('legendary');
   assert.strictEqual(r.ok, false);
-  assert.ok(/Cet outil a besoin de Python, et Omni Gaming n'a pas pu en préparer un : Le téléchargement de Python a échoué/.test(r.message), r.message);
+  assert.ok(/Cet outil a besoin de Python, et Omni n'a pas pu en préparer un : Le téléchargement de Python a échoué/.test(r.message), r.message);
   assert.strictEqual(m.status()[0].state, 'absent');
   assert.strictEqual(m.status()[0].installable, true);
   assert.ok(/a besoin de Python/.test(m.status()[0].lastError));
@@ -464,7 +464,7 @@ test('0.38.1 : Python téléchargé qui ne démarre pas : l\'erreur donne la ré
 
 // ---------- Steam ----------
 test('0.38.1 : Steam sous Linux : dossier de données personnalisé, paquet Snap, installation Debian/Ubuntu', async () => {
-  const home = '/home/sorya';
+  const home = '/home/alex';
   const has = set => async p => set.includes(p);
   const dirOf = async (set, env) => steam.findSteamDir({ platform: 'linux', home, env: env || {}, exists: has(set) });
   assert.strictEqual(await dirOf([home + '/.local/share/Steam/steamapps']), home + '/.local/share/Steam');

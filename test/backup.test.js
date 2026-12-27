@@ -69,9 +69,9 @@ test('zip : aller-retour, accents, compression et détection des fichiers abîm�
   assert.ok(raw.length > 0);
 });
 
-test('nom du fichier : « Omni Gaming JJ-MM-AAAA-HH-MM.zip »', () => {
-  assert.strictEqual(backup.exportFileName(new Date(2026, 2, 4, 9, 5)), 'Omni Gaming 04-03-2026-09-05.zip');
-  assert.strictEqual(backup.exportFileName(new Date(2026, 11, 31, 23, 59)), 'Omni Gaming 31-12-2026-23-59.zip');
+test('nom du fichier : « Omni JJ-MM-AAAA-HH-MM.zip »', () => {
+  assert.strictEqual(backup.exportFileName(new Date(2026, 2, 4, 9, 5)), 'Omni 04-03-2026-09-05.zip');
+  assert.strictEqual(backup.exportFileName(new Date(2026, 11, 31, 23, 59)), 'Omni 31-12-2026-23-59.zip');
 });
 
 test('les parties proposées sont les 8 de Heroic et la collection de cartes (1.3.3), traduites avec une description ; Wine/Proton est « sans objet »', () => {
@@ -89,7 +89,7 @@ test('export : seules les parties cochées sont dans le zip ; sans « Connexion 
   svc.settings.steamApiKey = 'CLE-STEAM-SECRETE';
   const r = await svc.exportBackup({ parts: ['general', 'playtime', 'categories'], folder: path.join(dir, 'Bureau') });
   assert.ok(r.ok, r.message);
-  assert.strictEqual(r.name, 'Omni Gaming 04-03-2026-' + String(new Date(NOW).getHours()).padStart(2, '0') + '-' + String(new Date(NOW).getMinutes()).padStart(2, '0') + '.zip');
+  assert.strictEqual(r.name, 'Omni 04-03-2026-' + String(new Date(NOW).getHours()).padStart(2, '0') + '-' + String(new Date(NOW).getMinutes()).padStart(2, '0') + '.zip');
   const buf = written[r.path];
   assert.deepStrictEqual(names(buf), ['manifest.json', 'parts/categories.json', 'parts/general.json', 'parts/playtime.json']);
   const all = zip.readZip(buf).map(e => e.data.toString('utf8')).join('\n');
@@ -206,7 +206,7 @@ test('import : un zip malveillant ou étranger est refusé proprement, sans rien
   const before = JSON.stringify(svc.library);
   // zip valide mais pas d’Omni Gaming
   written['/a.zip'] = zip.createZip([{ name: 'manifest.json', data: Buffer.from('{"app":"Heroic"}') }]);
-  assert.match((await svc.importInspect('/a.zip')).message, /pas une sauvegarde d’Omni Gaming/);
+  assert.match((await svc.importInspect('/a.zip')).message, /pas une sauvegarde d’Omni\./);
   // sauvegarde faite avant le changement de nom (0.14 / 0.15 : « Ma Ludothèque ») : toujours acceptée
   written['/old.zip'] = zip.createZip([{ name: 'manifest.json', data: Buffer.from(JSON.stringify({ app: 'Ma Ludothèque', format: 1 })) }]);
   assert.ok((await svc.importInspect('/old.zip')).ok, 'ancienne sauvegarde « Ma Ludothèque » acceptée');

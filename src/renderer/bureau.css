@@ -1,0 +1,328 @@
+/* 1.4.4 : nouveau menu du bureau et page « Accueil ». Tout est limité au mode bureau : la console a ses propres feuilles. */
+html.console .side-tools{display:none}
+html:not(.console) #btn-add,html:not(.console) #btn-console-help{display:none}
+html:not(.console) .side-tools{order:6;flex:none;display:flex;align-items:center;gap:6px}
+html:not(.console) #btn-foryou{order:6}
+html:not(.console) .side-tool{position:relative;height:40px;min-width:40px;padding:0 11px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+html:not(.console) .side-tool:hover{background:var(--sel)}
+html:not(.console) .side-tool[aria-current="page"]{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
+html.ui-studio:not(.console) .side-tool{height:34px;min-width:34px;padding:0 8px;border-radius:var(--st-r)}
+html.ui-studio:not(.console) #btn-foryou{border-radius:var(--st-r)}
+html:not(.console) .side-tool .dl-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent,#fff);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+html:not(.console) .side-tool .dl-badge[hidden]{display:none}
+@media (max-width: 1500px){html:not(.console) .side-search .lbl{display:none}}
+/* un seul nom dans la barre : avec sept rubriques et ces boutons, la largeur est comptée */
+@media (max-width: 1360px){html.ui-studio:not(.console) .brand-name{display:none}}
+
+/* titre d'une page à rubriques */
+html:not(.console) .dz-head{display:flex;flex-wrap:wrap;align-items:center;gap:14px;flex:none;width:100%}
+html:not(.console) .dz-title{margin:0;font-size:24px}
+html:not(.console) .dz-count{margin-left:-6px;color:var(--muted);font-size:14px}
+html:not(.console) .dz-right{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px}
+html:not(.console) .dz-add{display:inline-flex;align-items:center;gap:8px}
+/* 1.4.6 (demandé) : « Jeux » sans titre, les onglets à la même place sur les trois vues (en haut à gauche) */
+html:not(.console) #dz-tabs{flex:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--st-r,10px);padding:2px;gap:2px;overflow:visible}
+html:not(.console) #dz-tabs .seg-btn{height:30px;padding:0 12px;border-radius:calc(var(--st-r,10px) - 2px);font-size:13.5px;font-weight:600}
+html:not(.console) #dz-tabs .seg-btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+html:not(.console) .lib-top>#dz-tabs{margin-right:6px}
+html:not(.console) .lib-view{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+html:not(.console) #main.page-center:has(>.dz-jeux){padding-top:8px}
+html:not(.console) #main.page-center>.dz-head.dz-jeux{max-width:none;margin:0;min-height:36px}
+html:not(.console) #main.page-center>.dz-head{max-width:1180px}
+html:not(.console) #main.page-what>.dz-head{max-width:1250px}
+html:not(.console) #main.page-roue{height:calc(100vh - var(--hdr));padding:0;gap:0}
+html.ui-studio:not(.console) #main.page-roue{padding:0;gap:0}
+/* la roue a besoin de toute la hauteur : les deux onglets seuls, serrés */
+html:not(.console) #main.page-roue>.dz-head{padding:4px var(--padx) 2px}
+html:not(.console) #main.page-roue>.dz-head .dz-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Boutiques et Social : les onglets sur leur ligne, la barre de navigation sur la suivante (rien n'est coupé) */
+html.ui-studio:not(.console) .shop-page{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+html.ui-studio:not(.console) .shop-page>#shop-tabs,html.ui-studio:not(.console) .shop-page>#social-tabs{flex-wrap:wrap}
+html.ui-studio:not(.console) .shop-page>#shop-more-row,html.ui-studio:not(.console) .shop-page>#shop-affiliate{margin-top:0}
+html.ui-studio:not(.console) .shop-page>.social-native,html.ui-studio:not(.console) .shop-page>#social-keyboard-note{margin-top:4px;align-self:stretch}
+html:not(.console) #shop-native{gap:14px}
+html:not(.console) #shop-native>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
+
+/* notifications : un panneau sous la cloche */
+html:not(.console) .overlay.notif-overlay{align-items:flex-start;justify-content:flex-end;padding:calc(var(--hdr) + 6px) 16px 16px;background:transparent}
+html:not(.console) .modal.notif-pop{width:min(420px,100%);max-height:min(640px,calc(100vh - var(--hdr) - 24px));box-shadow:0 18px 50px rgba(0,0,0,.45)}
+html:not(.console) .notif-pop .panel{border:0;background:transparent;padding:0}
+html:not(.console) .notif-pop .panel>h2{display:none}
+
+/* Accueil */
+html:not(.console) .accueil{width:100%;display:flex;flex-direction:column;gap:clamp(16px,2.4vh,26px)}
+html:not(.console) .acc-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,26vw,400px);gap:clamp(14px,1.4vw,22px);align-items:stretch}
+html:not(.console) .acc-hero{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--border);background:var(--surface);min-height:clamp(300px,46vh,500px);display:flex;align-items:flex-end;gap:22px;padding:clamp(18px,2vw,30px)}
+html:not(.console) .acc-art{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.5}
+html:not(.console) .acc-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--surface) 8%,transparent 75%),linear-gradient(0deg,var(--surface) 4%,transparent 60%)}
+html:not(.console) .acc-cover{position:relative;flex:none;width:clamp(120px,12vw,180px);aspect-ratio:2/3;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+html:not(.console) .acc-info{position:relative;min-width:0;display:flex;flex-direction:column;gap:8px}
+html:not(.console) .acc-kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
+html:not(.console) .acc-name{margin:0;font-size:clamp(28px,3.2vw,46px);line-height:1.08;overflow-wrap:anywhere}
+html:not(.console) .acc-facts{margin:0;color:var(--text2)}
+html:not(.console) .acc-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+html:not(.console) .acc-actions .btn{display:inline-flex;align-items:center;gap:8px;height:42px}
+html:not(.console) .acc-play{min-width:150px;justify-content:center;font-size:16px}
+html:not(.console) .acc-side{display:flex;flex-direction:column;gap:clamp(12px,1.6vh,18px);min-width:0}
+html:not(.console) .acc-card{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+html:not(.console) .acc-card[hidden]{display:none}
+html:not(.console) .acc-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html:not(.console) .acc-card-head h2{margin:0;font-size:15px}
+html:not(.console) .acc-card-head .link-btn{display:inline-flex;align-items:center;gap:6px}
+html:not(.console) .acc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html:not(.console) .acc-tile{aspect-ratio:1;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;font:inherit;min-width:0}
+html:not(.console) .acc-tile:hover{border-color:var(--accent)}
+html:not(.console) .acc-logo{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0}
+html:not(.console) .acc-logo img{width:70%;height:70%;object-fit:contain}
+html:not(.console) .acc-logo.full img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+html:not(.console) .acc-logo.text{font-size:11px;font-weight:600;text-align:center;overflow-wrap:anywhere;line-height:1.2}
+html:not(.console) .acc-dl-name{margin:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(.console) .acc-row{display:flex;flex-direction:column;gap:12px}
+html:not(.console) .acc-games{display:grid;grid-template-columns:repeat(var(--acc-cols,7),minmax(0,1fr));gap:14px}
+html:not(.console) .acc-game{border:0;background:transparent;color:var(--text);padding:3px;cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;font-size:13px;min-width:0;border-radius:12px}
+html:not(.console) .acc-game>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(.console) .acc-thumb{position:relative;width:100%;aspect-ratio:2/3;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+html:not(.console) .acc-game:hover .acc-thumb{outline:2px solid var(--accent);outline-offset:1px}
+html:not(.console) .acc-cover img,html:not(.console) .acc-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html:not(.console) .acc-cover .initial,html:not(.console) .acc-thumb .initial{font-size:34px;font-weight:700;color:#fff}
+@media (max-width: 1180px){
+  html:not(.console) .acc-top{grid-template-columns:minmax(0,1fr)}
+  html:not(.console) .acc-tiles{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+/* 1.4.6 (demandé) : écrans très hauts (4K) et très larges (21/9, 32/9) */
+@media (min-height: 1200px) and (max-height: 1699px){
+  html:not(.console) .acc-hero{min-height:clamp(380px,31vh,440px)}
+}
+@media (min-height: 1700px){
+  html:not(.console) .acc-hero{min-height:clamp(420px,24vh,520px)}
+  html:not(.console) .acc-cover{width:220px}
+}
+@media (min-width: 2400px) and (min-aspect-ratio: 2/1){
+  html:not(.console) .acc-top{grid-template-columns:minmax(0,1fr) clamp(620px,26vw,860px)}
+  html:not(.console) .acc-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch}
+  html:not(.console) .acc-side>#acc-dl{grid-column:1/-1}
+}
+
+/* ---------- 1.4.5 : « Lecture » ---------- */
+html:not(.console) .acc-read{display:flex;align-items:center;gap:12px;min-width:0}
+html:not(.console) .acc-read-cover{position:relative;flex:none;width:44px;height:62px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--surface2);border:1px solid var(--border)}
+html:not(.console) .acc-read-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html:not(.console) .acc-read-words{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+html:not(.console) .acc-read-words strong,html:not(.console) .acc-read-words span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(.console) .acc-read-words span{color:var(--text2);font-size:12.5px}
+html:not(.console) #acc-read-start{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+html:not(.console) #app:has(>#main.page-lecture){height:100vh;overflow:hidden}
+html:not(.console) #main.page-lecture{flex:1 1 0;min-height:0;padding:0;gap:0;overflow:hidden;width:100%;max-width:none}
+html:not(.console) #lecture-frame{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+
+/* 1.4.5 : la barre de la bibliothèque, comme sur les maquettes validées */
+html:not(.console) .lib-sortbox{display:flex}
+html.ui-studio:not(.console) .lib-drawer .lib-filters .achips{display:flex;align-items:center;gap:12px;margin:0 0 0 4px;font-size:13px;color:var(--muted)}
+html.ui-studio:not(.console) .lib-drawer .lib-filters .achips[hidden]{display:none}
+html.ui-studio:not(.console) .lib-top .lib-tools{margin-left:auto}
+
+/* 1.4.5 : Collections en grandes tuiles (trois jaquettes, le nom et le nombre) */
+html:not(.console) .coll-top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;width:100%}
+html:not(.console) .coll-top h1{margin:0;font-size:24px}
+html:not(.console) .coll-top .dz-count{margin-left:-6px}
+html:not(.console) .coll-top .coll-find{margin-left:auto}
+html:not(.console) .coll-sort{height:36px;width:auto;padding:0 12px;cursor:pointer}
+html.ui-studio:not(.console) .coll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(230px,18vw,330px),1fr));gap:clamp(12px,1.2vw,18px)}
+html.ui-studio:not(.console) .coll-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:10px;text-align:left}
+html.ui-studio:not(.console) .coll-covers{grid-column:1/-1;order:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;height:auto}
+html.ui-studio:not(.console) .coll-cover{width:100%;height:auto;aspect-ratio:4/5;border-radius:8px}
+html.ui-studio:not(.console) .coll-name{order:1;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ui-studio:not(.console) .coll-name::after{content:none}
+html.ui-studio:not(.console) .coll-meta{order:2;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+html.ui-studio:not(.console) .coll-kind{display:none}
+html:not(.console) .coll-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:180px;border:2px dashed var(--accent);border-radius:var(--st-r2,14px);background:transparent;color:var(--accent-text);font:inherit;font-weight:600;cursor:pointer}
+html:not(.console) .coll-new:hover{background:var(--accent-soft)}
+
+/* 1.4.5 : la page Cartes : les boosters à gauche, la collection à droite */
+html:not(.console) .omc-title>div{display:flex;align-items:baseline;gap:10px}
+html:not(.console) .omc-title h1{margin:0}
+html:not(.console) .omc-title .dz-count{margin:0}
+html:not(.console) #main.page-center:has(.omc-title)>.page-head,html:not(.console) #main.page-center:has(.omc-title)>.fy-body{width:100%;max-width:1500px}
+html:not(.console) .omc-phone{justify-content:flex-end;gap:10px;margin:-44px 0 14px}
+html:not(.console) .omc-desk{display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr);gap:18px;align-items:start}
+html:not(.console) .omc-packs{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:22px 18px;border-radius:14px;text-align:center;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--surface) 70%);position:sticky;top:calc(var(--hdr) + 10px)}
+html:not(.console) .omc-pack{align-self:center;width:118px;aspect-ratio:5/7;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#22d3ee,#6366f1 55%,#a855f7);box-shadow:0 18px 30px -18px rgba(0,0,0,.7)}
+html:not(.console) .omc-pack svg{width:74%;height:74%;color:#fff}
+html:not(.console) .omc-ready{margin:4px 0 0;font-size:17px}
+html:not(.console) .omc-packs .omc-booster{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+html:not(.console) .omc-packs #omc-booster{height:44px;justify-content:center}
+html:not(.console) .omc-packs p{margin:0;font-size:12.5px;line-height:1.5}
+html:not(.console) .omc-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+html:not(.console) .omc-main .omc-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+html:not(.console) .omc-right{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+html:not(.console) .omc-select{height:36px;width:auto;padding:0 10px;cursor:pointer}
+html:not(.console) .omc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,11vw,205px),1fr));gap:14px}
+html:not(.console) .omc-grid .omc-pocket{border-color:transparent;background:transparent;padding:0}
+html:not(.console) #omc-more{align-self:center}
+@media (max-width:1000px){html:not(.console) .omc-desk{grid-template-columns:minmax(0,1fr)}html:not(.console) .omc-packs{position:static}html:not(.console) .omc-phone{margin-top:0}}
+
+/* 1.4.5 : « Aide-moi à choisir » : les questions à gauche, la suggestion à droite */
+html:not(.console) #main.page-what>.what-page{width:100%;max-width:1250px;margin:0 auto}
+html:not(.console) .wd{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:18px;align-items:start}
+html:not(.console) .wd-left{display:flex;flex-direction:column;gap:10px;min-width:0}
+html:not(.console) .wd-q{margin:8px 0 0;font-size:16px}
+html:not(.console) .wd-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html:not(.console) .wd-opt{min-height:clamp(44px,7vh,66px);border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+html:not(.console) .wd-opt:hover{background:var(--sel)}
+html:not(.console) .wd-opt.on{background:var(--accent-soft);border-color:var(--accent)}
+html:not(.console) .wd-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+html:not(.console) .wd-acts .btn{height:44px;padding:0 20px}
+html:not(.console) .wd-side{padding:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));background:var(--surface)}
+html:not(.console) .wd-side[hidden]{display:none}
+html:not(.console) .wd:has(>.wd-side[hidden]){grid-template-columns:minmax(0,1fr)}
+html:not(.console) .wd-sug{display:flex;flex-direction:column;gap:10px}
+html:not(.console) .wd-lab{font-size:12px;color:var(--muted)}
+html:not(.console) .wd-pic{position:relative;aspect-ratio:1;max-height:36vh;border-radius:10px;overflow:hidden;background:var(--surface2)}
+html:not(.console) .wd-pic .what-cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+html:not(.console) .wd-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+html:not(.console) .wd-pic .initial{font-size:56px;font-weight:700;color:rgba(255,255,255,.88)}
+html:not(.console) .wd-title{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+html:not(.console) .wd-sub{font-size:12.5px;color:var(--muted)}
+html:not(.console) .wd-big{justify-content:center;height:42px;display:inline-flex;align-items:center;gap:8px}
+
+/* 1.4.5 : la fiche d'un jeu */
+html:not(.console) .gd{display:flex;flex-direction:column;gap:16px;width:100%;max-width:1400px;margin:0 auto}
+html:not(.console) .gd>.back{align-self:flex-start}
+html:not(.console) .gd-top{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end}
+html:not(.console) .gd-cover{flex:none;width:clamp(170px,15vw,240px);aspect-ratio:2/3;border-radius:14px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+html:not(.console) .gd-cover .initial{font-size:80px;font-weight:700;color:rgba(255,255,255,.88)}
+html:not(.console) .gd-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html:not(.console) .gd-info{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px}
+html:not(.console) .gd-info h1{margin:0;font-size:clamp(28px,3vw,42px);overflow-wrap:anywhere}
+html:not(.console) .gd-info .sub{margin:0}
+html:not(.console) .gd-info .pill{display:inline-flex;align-items:center;gap:6px}
+html:not(.console) .gd-state.on{border-color:#22c55e;color:#4ade80}
+html:not(.console) .gd-acts{display:flex;align-items:center;gap:10px}
+html:not(.console) .gd-play{min-width:200px;height:48px;justify-content:center;display:inline-flex;align-items:center;gap:10px;font-size:16px}
+html:not(.console) .gd-square{width:48px;height:48px;padding:0;justify-content:center;font-size:20px}
+html:not(.console) .gd-more{position:relative}
+html:not(.console) .gd-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:40;min-width:250px;padding:6px;display:flex;flex-direction:column;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));background:var(--surface);box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+html:not(.console) .gd-menu[hidden]{display:none}
+html:not(.console) .gd-item{padding:10px 12px;border:0;border-radius:8px;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+html:not(.console) .gd-item:hover,html:not(.console) .gd-item:focus-visible{background:var(--sel)}
+html:not(.console) .gd-item.danger{color:var(--danger)}
+html:not(.console) .gd-stats{display:flex;flex-wrap:wrap;gap:10px 28px}
+html:not(.console) .gd-stat .k{font-size:12px;color:var(--muted)}
+html:not(.console) .gd-stat .v{font-weight:700;font-size:16px}
+html:not(.console) .gd-info .md-track{margin:0}
+html:not(.console) .gd-tabs{align-self:flex-start}
+html:not(.console) .gd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:16px;align-items:start}
+html:not(.console) .gd-main,html:not(.console) .gd-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+html:not(.console) .gd-cols[hidden],html:not(.console) .gd-main[hidden]{display:none}
+html:not(.console) .gd .about p{margin:0;line-height:1.6;color:var(--text2)}
+html:not(.console) .gd-row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+html:not(.console) .gd-row:last-child{border-bottom:0}
+html:not(.console) .gd-row .k{color:var(--muted);flex:none}
+html:not(.console) .gd-row .v{font-weight:600;text-align:right;overflow-wrap:anywhere;min-width:0}
+html:not(.console) .gd-notes{font-size:14px;color:var(--text2);white-space:pre-wrap}
+@media (max-width:1000px){html:not(.console) .gd-cols{grid-template-columns:minmax(0,1fr)}}
+
+/* 1.4.5 : statistiques */
+html:not(.console) .st-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+html:not(.console) .st-tile{display:flex;flex-direction:column;gap:8px;padding:18px 16px;border-radius:14px;border:1px solid var(--border);background:var(--surface)}
+html:not(.console) .st-tile small{color:var(--muted);font-size:13px}
+html:not(.console) .st-tile b{font-size:30px;line-height:1.1}
+html:not(.console) .st-cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;align-items:stretch}
+html:not(.console) .st-chart{display:flex;flex-direction:column;gap:12px}
+html:not(.console) .st-months{flex:1;display:flex;gap:16px;align-items:stretch;min-height:240px}
+html:not(.console) .st-month{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:6px;text-align:center}
+html:not(.console) .st-month i{display:block;flex:none;height:calc((100% - 56px) * var(--r,0));min-height:2px;border-radius:8px 8px 0 0;background:var(--accent)}
+html:not(.console) .st-month small{font-size:12px;color:var(--muted);text-transform:capitalize}
+html:not(.console) .st-month .st-h{min-height:16px;text-transform:none}
+html:not(.console) .st-top ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+html:not(.console) .st-row{width:100%;display:flex;align-items:center;gap:12px;padding:4px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+html:not(.console) .st-row:hover:not(:disabled),html:not(.console) .st-row:focus-visible{background:var(--sel)}
+html:not(.console) .st-row:disabled{cursor:default}
+html:not(.console) .st-cover{flex:none;width:30px;height:40px;border-radius:7px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:var(--sel)}
+html:not(.console) .st-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html:not(.console) .st-cover .initial{font-size:15px;font-weight:700;color:rgba(255,255,255,.88)}
+html:not(.console) .st-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(.console) .st-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+@media (max-width:1000px){html:not(.console) .st-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}html:not(.console) .st-cols{grid-template-columns:minmax(0,1fr)}}
+
+/* 1.4.5 : téléchargements */
+html:not(.console) #main.page-downloads>.page-head,html:not(.console) #main.page-downloads>.dl-page,html:not(.console) #main.page-downloads>#dl-options{width:100%;max-width:1400px;margin-left:auto;margin-right:auto}
+html:not(.console) #dl-options{margin-top:0;margin-bottom:6px}
+html:not(.console) #dl-options[hidden]{display:none}
+html:not(.console) .dl-sec{font-size:16px;color:var(--text)}
+html:not(.console) .dl-row{flex-direction:row;align-items:center;gap:14px}
+html:not(.console) .dl-thumb-btn{flex:none;padding:0;border:0;background:transparent;cursor:pointer;border-radius:10px}
+html:not(.console) .dl-thumb{flex:none;width:46px;height:62px;border-radius:10px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:var(--sel)}
+html:not(.console) .dl-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html:not(.console) .dl-thumb .initial{font-size:20px;font-weight:700;color:rgba(255,255,255,.88)}
+html:not(.console) .dl-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+html:not(.console) .dl-mid .dl-card-name{flex:0 1 auto}
+html:not(.console) .dl-row .dl-card-actions{flex:none;flex-wrap:nowrap;align-items:center}
+html:not(.console) .dl-row .dl-bar{height:5px}
+html:not(.console) .dl-round{width:42px;height:42px;padding:0;justify-content:center}
+
+/* 1.4.5 : options, menu groupé */
+html:not(.console) #main.page-opts>.opts-layout{max-width:1250px}
+html:not(.console) .opts-side{min-height:calc(100vh - var(--hdr) - var(--opts-pt) - 56px)}
+html:not(.console) .opts-side .opts-tab{padding-top:7px;padding-bottom:7px;min-height:0}
+html:not(.console).a11y-targets .opts-side .opts-tab{min-height:46px}
+html:not(.console) .opts-group{display:block;padding:8px 12px 2px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+html:not(.console) .opts-side #opts-tab-aide{margin-top:auto}
+html:not(.console) .opts-side .opts-tabs{flex:1 0 auto}
+html:not(.console) .opts-main>.page-head{margin:0 0 16px}
+
+/* 1.4.5 : comptes en cartes (Options) */
+html:not(.console) .conn-wrap.conn-cards{max-width:none;gap:14px}
+html:not(.console) .conn-cards .conn-note{margin:0}
+html:not(.console) .conn-cards>.panel:not(.conn-dl){padding:0;border:0;background:transparent}
+html:not(.console) .conn-cards>.panel:not(.conn-dl)>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html:not(.console) .conn-cards .conn-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;align-items:stretch}
+html:not(.console) .conn-cards .conn-row{display:grid;grid-template-columns:40px minmax(0,1fr);grid-auto-rows:auto;align-content:start;align-items:center;gap:8px 12px;padding:16px;background:var(--surface)}
+html:not(.console) .conn-cards .conn-row>.conn-info{display:contents}
+html:not(.console) .conn-cards .conn-info>.conn-name{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}
+html:not(.console) .conn-cards .conn-info>:not(.conn-name){grid-column:1/-1;min-width:0;margin:0}
+html:not(.console) .conn-cards .conn-row>:first-child{grid-column:1;grid-row:1;width:40px;height:40px;font-size:16px}
+html:not(.console) .conn-cards .conn-row>.conn-actions{grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;margin:0;width:100%;align-self:end}
+html:not(.console) .conn-cards .conn-actions>.btn{width:100%;justify-content:center;white-space:normal}
+html:not(.console) .conn-cards .conn-actions>.tag-soon{align-self:center}
+html:not(.console) .conn-dl>.conn-sub{margin-top:8px}
+html:not(.console) .conn-dl:not(:has(>.conn-sub:not([hidden]))){display:none}
+html:not(.console) .conn-cards .conn-row .status-line{overflow-wrap:anywhere}
+html:not(.console) .conn-cards .conn-row:has(.conn-manual){grid-column:1/-1}
+
+/* 1.4.5 : page Social, avec la colonne des amis */
+html.ui-studio:not(.console) .shop-page.soc-desk{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+html:not(.console) .soc-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+html:not(.console) .soc-top>.shop-bar{flex:1 1 420px;min-width:0;justify-content:flex-end}
+html:not(.console) .soc-top>[hidden],html:not(.console) .soc-view>[hidden]{display:none!important}
+html:not(.console) .soc-body{flex:1 1 auto;min-height:0;display:flex;gap:14px}
+html:not(.console) .soc-view{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+html.ui-studio:not(.console) .soc-view>.shop-frame{flex:1 1 auto;min-height:200px;border-radius:var(--st-r2)}
+html:not(.console) .soc-friends{flex:0 0 232px;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+html:not(.console) .soc-fr-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html:not(.console) .soc-fr-head h2{margin:0;font-size:14px}
+html:not(.console) .soc-fr-refresh{height:30px;min-width:30px;padding:0 8px;justify-content:center}
+html:not(.console) .soc-fr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+html:not(.console) .soc-fr{width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+html:not(.console) .soc-fr:hover,html:not(.console) .soc-fr:focus-visible{background:var(--sel)}
+html:not(.console) .soc-fr img,html:not(.console) .soc-fr .fy-noavatar{flex:none;width:32px;height:32px;border-radius:50%}
+html:not(.console) .soc-fr-txt{min-width:0;display:flex;flex-direction:column}
+html:not(.console) .soc-fr-txt b,html:not(.console) .soc-fr-txt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(.console) .soc-fr-txt small{font-size:11px;color:var(--muted)}
+html:not(.console) .soc-fr.ingame .soc-fr-txt small{color:#4ade80}
+html:not(.console) .soc-fr.offline{opacity:.6}
+@media (min-width:1100px){html:not(.console) .soc-desk #social-tabs [data-social-tab="amis"]{display:none}}
+html:not(.console) .soc-friends[hidden]{display:none!important}
+html:not(.console) .soc-fr-toggle{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+@media (max-width:1099px){html:not(.console) .soc-friends,html:not(.console) .soc-fr-toggle{display:none}}
+
+/* 1.4.5 : notifications */
+html:not(.console) .nt-list{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:10px}
+html:not(.console) .nt-row{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:12px;background:var(--surface2)}
+html:not(.console) .nt-ico{flex:none;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--sel);color:var(--accent-text)}
+html:not(.console) .nt-txt{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+html:not(.console) .nt-txt b{overflow-wrap:anywhere}
+html:not(.console) .nt-txt small{color:var(--muted);font-size:12px}
+html:not(.console) .nt-go{margin-top:5px}
+html:not(.console) .modal.notif-pop{border:1px solid var(--accent)}

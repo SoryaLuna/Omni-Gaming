@@ -113,9 +113,9 @@ test('B4 : le programme principal affiche la boîte (Continuer / Redémarrer) et
 
 // ----- B5 : la boîte « ne peut pas démarrer » est traduite -----
 test('B5 : la boîte d\'erreur de démarrage passe par i18n et a son anglais', () => {
-  assert.match(read('src', 'main.js'), /showErrorBox\(i18n\.tr\('Omni Gaming ne peut pas démarrer'\)/);
+  assert.match(read('src', 'main.js'), /showErrorBox\(i18n\.tr\('Omni ne peut pas démarrer'\)/);
   const en = require('../src/shared/lang-en');
-  assert.ok(en['Omni Gaming ne peut pas démarrer'], 'traduction anglaise présente');
+  assert.ok(en['Omni ne peut pas démarrer'], 'traduction anglaise présente');
   assert.ok(en['Une erreur inattendue est survenue.']);
   assert.ok(en['Redémarrer Omni']);
 });

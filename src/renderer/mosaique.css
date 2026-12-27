@@ -70,11 +70,8 @@ html:not(.console) #main.shop-mode{height:calc(100vh - var(--hdr))}
 .seg-btn .n{font-size:12px;opacity:.8;font-weight:500}
 .seg-btn:hover{background:var(--sel)}
 .seg-btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-.lib-sort{display:inline-flex;align-items:center;gap:8px;margin-left:auto;color:var(--muted)}
-.lib-sort select{height:42px;min-height:0;width:auto;border-radius:21px;padding:0 14px;font-weight:600;color:var(--text)}
 .lib-row .chips{gap:8px}
 .lib-row .chip{height:34px;padding:0 14px;border-radius:17px}
-.lib-sep{width:1px;height:26px;background:var(--dash);margin:0 4px}
 .fchip{height:34px;padding:0 12px 0 16px;border-radius:17px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .fchip:hover{background:var(--sel)}
 .fchip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
@@ -90,7 +87,6 @@ html:not(.console) #main.shop-mode{height:calc(100vh - var(--hdr))}
 /* Ligne des filtres (0.34) : plateformes, puis « Trié par » juste avant Genres, puis les autres filtres */
 .lib-filters{gap:8px 10px}
 .lib-filters .chip,.lib-filters .fchip{height:34px;font-size:13px}
-.lib-filters .lib-sep{margin:0 2px}
 .lib-filters #chips,.lib-filters #fchips{display:contents}
 /* 0.40 : le tiroir enveloppe les lignes de filtres ; dans l'ancien style il est « transparent » (comme s'il n'existait pas), la barre est donc identique à avant */
 .lib-drawer{display:contents}
@@ -119,7 +115,7 @@ html:not(.console) .btn.primary{border-radius:24px}
 
 /* ---------- Fenêtres moins larges : l'en-tête se resserre par étapes, puis ne garde que les icônes ----------
    10 onglets (depuis « Social », 0.31) + 4 pastilles de thème : à pleine largeur l'en-tête a besoin d'environ 2100 px. Largeurs mesurées :
-   étape 1 (≤ 2120 px) ≈ 1750 px nécessaires ; étape 2 (de 1661 à 1760 px, sans le nom « Omni Gaming ») ≈ 1630 px ; étape 3 (≤ 1660 px) : icônes seules. */
+   étape 1 (≤ 2120 px) ≈ 1750 px nécessaires ; étape 2 (de 1661 à 1760 px, sans le nom « Omni ») ≈ 1630 px ; étape 3 (≤ 1660 px) : icônes seules. */
 @media (max-width:2120px){
   html:not(.console) #side{gap:14px}
   html:not(.console) #nav{gap:2px}
@@ -224,13 +220,8 @@ html:not(.console) .page-col{display:flex;flex-direction:column;gap:16px;min-wid
 
 
 /* ---------- 0.24 : barre compacte, puces de filtres actifs, jaquettes (actions au survol), règle A–Z ---------- */
-.lib-sort{margin-left:auto}
 .achips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .achips[hidden]{display:none}
-.achip{height:30px;padding:0 6px 0 12px;border-radius:15px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent-text);display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;white-space:nowrap}
-.achip:hover{background:var(--sel)}
-.achip .x{width:20px;height:20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1;background:rgba(255,255,255,.12)}
-.achip:hover .x{background:var(--accent);color:var(--on-accent)}
 .achips .link-btn{margin-left:4px}
 .card{scroll-margin-top:calc(var(--hdr) + var(--lib-barh,130px) + 12px)}
 .badge-dup{right:auto;left:8px}

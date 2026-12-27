@@ -1,12 +1,13 @@
 'use strict';
-// Export / import d’Omni Gaming (comme dans Heroic) : un fichier .zip dont on choisit les parties.
+// Export / import d’Omni (comme dans Heroic) : un fichier .zip dont on choisit les parties.
 // Ce module ne touche à aucun fichier : il fabrique le contenu du zip et lit un zip. Le service s'occupe du disque.
 
 const lib = require('./library');
 const { createZip, readZip } = require('./zip');
 
 const FORMAT = 1;
-const APP = 'Omni Gaming';
+const APP = 'Omni Gaming';   // identifiant interne des sauvegardes : ne change pas (relu aussi par les anciennes versions)
+const NAME = 'Omni';          // nom affiché
 const OLD_APP_NAMES = ['Ma Ludothèque'];   // sauvegardes faites avant le changement de nom (0.16) : toujours acceptées
 
 // Les parties proposées, dans l'ordre d'affichage. `sensitive` : contient des identifiants de connexion.
@@ -17,7 +18,7 @@ const PARTS = [
   { id: 'login', label: 'Connexion aux boutiques', description: 'Les sessions Epic, GOG et Amazon, et ta clé API Steam. ATTENTION : ces données donnent accès à tes comptes, ne partage jamais ce fichier. Les sessions des sites (Steam, Battle.net, EA…) ne se transportent pas : il faudra s\'y reconnecter.', defaultOn: false, sensitive: true },
   { id: 'library', label: 'Jeux installés et bibliothèque', description: 'La liste de tes jeux avec leurs launchers et leurs infos (genres, descriptions). Les jeux installés seront re-détectés à la prochaine synchronisation.', defaultOn: true },
   { id: 'sideloaded', label: 'Jeux ajoutés à la main', description: 'Les jeux que tu as ajoutés toi-même, avec leur fichier à lancer.', defaultOn: true },
-  { id: 'wine', label: 'Versions Wine / Proton', description: 'Sans objet sous Windows : Omni Gaming n\'utilise pas Wine ni Proton.', available: false },
+  { id: 'wine', label: 'Versions Wine / Proton', description: 'Sans objet sous Windows : Omni n\'utilise pas Wine ni Proton.', available: false },
   { id: 'categories', label: 'Catégories personnalisées', description: 'Les catégories que tu as données à tes jeux (Solo, Coop, À faire…).', defaultOn: true },
   { id: 'cards', label: 'Collection de cartes', description: 'Les cartes obtenues dans les boosters de la Roue des choix (1.3.3).', defaultOn: true }
 ];
@@ -34,10 +35,10 @@ const isManual = s => s.launcher === 'Manuel' || (!s.externalId && !!s.exe);
 const json = v => JSON.stringify(v, null, 2);
 const sourceId = s => ({ launcher: s.launcher, externalId: s.externalId || '' });
 
-// Nom du fichier : « Omni Gaming JJ-MM-AAAA-HH-MM.zip » (heure locale).
+// Nom du fichier : « Omni JJ-MM-AAAA-HH-MM.zip » (heure locale).
 function exportFileName(date) {
   const p = n => String(n).padStart(2, '0');
-  return APP + ' ' + p(date.getDate()) + '-' + p(date.getMonth() + 1) + '-' + date.getFullYear() + '-' + p(date.getHours()) + '-' + p(date.getMinutes()) + '.zip';
+  return NAME + ' ' + p(date.getDate()) + '-' + p(date.getMonth() + 1) + '-' + date.getFullYear() + '-' + p(date.getHours()) + '-' + p(date.getMinutes()) + '.zip';
 }
 
 function partsInfo() {
@@ -164,8 +165,8 @@ function inspect(buf) {
   const entries = readZip(buf);
   const map = new Map(entries.map(e => [e.name, e]));
   const manifest = parseJsonEntry(map, 'manifest.json', null);
-  if (!manifest || (manifest.app !== APP && !OLD_APP_NAMES.includes(manifest.app))) throw new Error('Ce fichier n\'est pas une sauvegarde d’Omni Gaming.');
-  if (!(manifest.format >= 1) || manifest.format > FORMAT) throw new Error('Cette sauvegarde vient d\'une version plus récente d’Omni Gaming : mets l\'application à jour.');
+  if (!manifest || (manifest.app !== APP && !OLD_APP_NAMES.includes(manifest.app))) throw new Error('Ce fichier n\'est pas une sauvegarde d’Omni.');
+  if (!(manifest.format >= 1) || manifest.format > FORMAT) throw new Error('Cette sauvegarde vient d\'une version plus récente d’Omni : mets l\'application à jour.');
   const has = name => map.has(name);
   const count = name => { const v = parseJsonEntry(map, name, []); return Array.isArray(v) ? v.length : 0; };
   const available = [];

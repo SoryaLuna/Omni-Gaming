@@ -52,3 +52,5 @@ html.omni-booster-only, html.omni-booster-only body { background: #07080f; overf
 @keyframes bo-turn { to { transform: rotate(360deg); } }
 @keyframes bo-spark { 0% { opacity: 1; transform: translate(0, 0) scale(0.4); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .bo-card, .bo-inner { transition-duration: 0.01s; } .bo-holo, .bo-rays, .bo-card.charging { animation: none; } .bo-spark { display: none; } }
+/* Omni sur téléphone : le texte sous les cartes tient sur deux lignes (place gardée dès le départ) */
+html.omni-mobile .bo-status { white-space: normal; text-overflow: clip; font-size: 0.88rem; line-height: 1.35; min-height: 2.7em; }

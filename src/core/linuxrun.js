@@ -1,5 +1,5 @@
 'use strict';
-// 1.1.3 (demandé) : Linux. Les jeux Epic, GOG et Amazon téléchargés par Omni Gaming sont les versions Windows : il faut Proton ou Wine pour les lancer.
+// 1.1.3 (demandé) : Linux. Les jeux Epic, GOG et Amazon téléchargés par Omni sont les versions Windows : il faut Proton ou Wine pour les lancer.
 // On utilise « umu-run » (le lanceur Proton de Heroic, Faugus et Lutris : il télécharge Proton tout seul au premier lancement), sinon « wine ».
 // Chaque jeu a son propre « préfixe » (son faux Windows) dans <dossier personnel>/Omni Games/Prefixes.
 

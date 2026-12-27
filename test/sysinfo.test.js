@@ -43,7 +43,7 @@ test('Windows : lecture de la configuration, cartes virtuelles ignorées, rien d
   assert.strictEqual(info.board, 'ASUSTeK TUF GAMING B550-PLUS');
   const t = sysinfo.toText(info);
   assert.ok(/Processeur : AMD Ryzen 7 5800X/.test(t) && /Mémoire : 32 Go · DDR5-6000 \(profil XMP \/ EXPO actif\)/.test(t) && /Écran 1 : 2560×1440 \(échelle 125 %\)/.test(t) && /Carte graphique : NVIDIA GeForce RTX 3070, 8,0 Go/.test(t), t);
-  assert.ok(/Omni Gaming 0\.11\.0/.test(t));
+  assert.ok(/Omni 0\.11\.0/.test(t));
 });
 
 test('mémoire vidéo : nvidia-smi d\'abord, puis le registre, puis AdapterRAM seulement s\'il n\'est pas plafonné', () => {

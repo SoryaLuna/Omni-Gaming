@@ -1,83 +1,59 @@
-## Omni Gaming 1.4.0
+## Omni 2.0.0
 
-Nouvelle page **Multimédia** (vidéo et musique à la manette), collection de cartes, meilleure prise en charge de CachyOS et de Bazzite, et nombreux correctifs. Windows et Linux partagent le même numéro de version.
+Application **Android**, échange avec le téléphone par QR code, cartes redessinées, page **Lecture**, **Premier démarrage du PC** et mode console revu. Windows, Linux et Android partagent le même numéro de version.
 
 ### Nouveautés
 
-**Multimédia**
-- Nouvelle page **Multimédia** au bureau, et rangée sous la liste des jeux en mode console.
-- Netflix, Prime Video, HBO Max, Disney+, Spotify et sites ajoutés à la main, chacun dans une fenêtre à part.
-- Navigateurs pris en charge : Chrome, Edge, Brave, Vivaldi, Chromium et Firefox, avec un profil réservé à Omni Gaming.
-- Pages commandées à la manette : choix des vignettes, lecture, recherche, volume, plein écran.
-- **Select** maintenu : retour à Omni Gaming sans fermer la page.
-- **Select + Start** maintenus, ou **Échap** maintenu au clavier : fermeture de la page.
-- Choix de l'écran à chaque lancement quand plusieurs écrans sont branchés.
-- Mini lecteur affiché quand une page ouverte par Omni Gaming joue quelque chose.
-- Minuteur de sommeil.
-- Antipub ajouté et réglé automatiquement : AdGuard, uBlock Origin ou **Aucun** au choix.
-- Ordre des plateformes et choix de celles de l'accueil avec **Ranger**.
-- Plateformes masquées retrouvées avec **Afficher les masquées**, au bureau et en mode console.
-- YouTube : ouverture dans une fenêtre ordinaire, pour éviter la coupure des vidéos au bout d'une minute environ.
-- Sites à vérification Cloudflare : retenus, puis ouverts directement dans une fenêtre ordinaire.
-- Sites ajoutés : publicités surgissantes bloquées, avec la manette ou avec Firefox.
-- Windows : manette utilisable comme une souris dans une fenêtre ordinaire.
+**Android et téléphone**
+- Application **Omni** pour Android : jeux, collections, roue, boosters, classeur, Multimédia et Lecture.
+- Échange entre le PC et le téléphone par QR code : listes, roues, cartes et lectures ; les cartes des deux côtés s'additionnent.
 
-**Cartes et Roue des choix**
-- Sept raretés de cartes, de **Commune** à **Omni** (0,1 %).
-- **Pour toi → Collection de cartes** : un booster de plus par heure, huit en réserve au plus, et un classeur des cartes obtenues.
-- Roue **Ma bibliothèque**, remplie et actualisée avec les jeux de la bibliothèque.
+**Cartes**
+- Nouvelle apparence des cartes des boosters, pour les sept raretés et le dos.
+- **Classeur** : pages qui se tournent autour des anneaux, avec un bruit de papier désactivable, au bureau comme en mode console.
 
-**Discussions**
-- Liens de Discord, Element et Chat Steam ouverts dans le navigateur par défaut.
-- Plein écran réel pour les vidéos et les partages d'écran.
-- Menu **Réglages** des pages de discussion disponible en mode console.
+**Bureau**
+- Nouveau menu et page **Accueil**.
+- Écran **Bienvenue sur Omni 2.0** au premier lancement.
+
+**Mode console**
+- Styles **PS5** et **Xbox**.
+- Clavier à l'écran pour les champs, la Boutique, le Social, la Lecture et les sites de Multimédia.
+- **Options** rangées comme au bureau, avec **Rechercher un réglage**.
+- Page **Cartes** : QR code du téléphone avec la touche **X** de la manette.
+
+**Lecture et Premier démarrage**
+- Page **Lecture** dans **Multimédia** : sites ajoutés par la personne, reprise de la lecture, synchronisation par QR code ou Koofr.
+- **Premier démarrage du PC** : logiciels, réglages annulables et mises à jour, sous Windows et Linux.
 
 **Linux**
-- CachyOS : installation de Steam, Heroic, Lutris et Faugus Launcher depuis **Options → Launchers**.
-- Bazzite : reconnaissance de Steam et de Lutris livrés avec le système.
-- Flatpak : dossier de données gardé d'une ouverture à l'autre, sans nouvelle connexion.
+- Prise en charge de GNOME, en plus de KDE Plasma.
+- CachyOS : installation en Flatpak ou depuis les dépôts et l'AUR.
+- La manette sert de souris dans les sites de Multimédia ; bouton **Autoriser la manette** quand le système le refuse.
+- Bouton **Ouvrir le pare-feu** quand le téléphone ne joint pas le PC.
 
 ### Corrections
 
-**Windows et Linux**
-- **Social** et **Boutiques** : nouvel essai automatique après une coupure d'Internet.
-- Discord : fermeture de la page après une erreur de certificat ou de proxy.
-- Démarrage bloqué par un jeu abîmé dans la bibliothèque (jeu écarté, copie de l'original gardée).
-- Antivirus et réseaux d'entreprise : prise en compte des certificats de l'ordinateur.
-- Import CSV ou Playnite arrêté par un titre fait seulement de symboles.
-- Messages plus clairs : disque plein, dossier protégé, fichier occupé ou introuvable.
-- Roue des choix et booster : à-coups avec une grande bibliothèque.
-- Thème clair et version anglaise : contrastes et textes corrigés.
-
-**Linux**
-- Bazzite : installation des jeux Epic, GOG et Amazon.
-- Téléchargement de Proton interrompu qui laissait un dossier caché.
-- Installation d'un jeu Epic bloquée par le calcul de la taille des autres jeux.
-
-**Sécurité**
-- Fabrication des fichiers publiés avec des outils figés et vérifiés un par un.
-- Interrupteurs de développement d'Electron fermés dans le programme installé.
-- `journal.txt` : codes et jetons retirés des dernières lignes des outils de téléchargement.
+- GLF OS et NixOS : jeux Epic, GOG et Amazon qui ne se lançaient pas sans le Steam du système.
+- Linux : Steam en Flatpak qui ne pouvait pas être redémarré par Omni ; Omni qui restait réduit quand un jeu ne démarrait pas.
+- Manette : déplacements qui sautaient une rangée ou bloquaient, dont le curseur du volume en style PS5.
+- Manette : sélection perdue à l'ouverture des **Boutiques** en mode console.
 
 ### À savoir
 
 > [!NOTE]
-> Les connexions aux plateformes se font dans le navigateur : Omni Gaming ne voit ni identifiant ni mot de passe. Aucune protection (DRM) n'est modifiée.
+> Les fichiers s'appellent désormais `Omni-…` : le nom « Omni Gaming » devient « Omni ».
 
-> [!NOTE]
-> Sous Linux, la plupart des plateformes de vidéo se limitent à 1080p, ou moins. Certains services interdisent les bloqueurs de publicité : **Aucun** désactive l'antipub.
-
-- YouTube et sites sans la manette : ouverture avec Firefox s'il est installé ; connexion à refaire si elle avait été faite dans un autre navigateur.
-- YouTube sous Linux : souris et clavier.
-- Première ouverture de Firefox : conditions d'utilisation à lire, puis **Continuer**.
-
-**Mise à jour depuis la 1.3.0 :**
-- Windows, AppImage et Flatpak : mise à jour automatique depuis Omni Gaming ; jeux et réglages conservés.
+**Mise à jour depuis la 1.4.0 :**
+- Windows : icône de la barre des tâches à épingler de nouveau si elle ne répond plus.
+- Flatpak : nouvelle version à installer une fois à la main (nouveau nom de fichier).
+- NixOS et GLF OS : au premier jeu Epic, GOG ou Amazon, Omni installe `umu-launcher` avec Nix.
 
 > [!WARNING]
-> Versions d'essai utilisées sous Windows et sur GLF-OS, plus anciennement sur Bazzite et CachyOS. Les derniers changements (YouTube, plateformes masquées) ont été essayés sur une machine de test, pas encore sur matériel réel. Choix de l'écran sous Linux : pas essayé avec deux vrais écrans.
+> Une partie des nouveautés n'a été essayée que sur une machine d'essai, pas encore sur matériel réel : boutons du pare-feu et de la manette sous Linux, installation automatique d'`umu-launcher` sur GLF OS, écran de bienvenue et dernières retouches du mode console.
 
 ### Télécharger
-- **Windows** : `OmniGaming-1.4.0-installateur.exe`
-- **Linux** : `OmniGaming-1.4.0-x86_64.AppImage`
-- **Linux (Flatpak)** : `OmniGaming-1.4.0-x86_64.flatpak`
+- **Windows** : `Omni-2.0.0-installateur.exe`
+- **Linux** : `Omni-2.0.0-x86_64.AppImage`
+- **Linux (Flatpak)** : `Omni-2.0.0-x86_64.flatpak`
+- **Android** : `OmniAndroid-2.0.0.apk`

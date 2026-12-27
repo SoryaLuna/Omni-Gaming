@@ -1,5 +1,5 @@
 'use strict';
-// Mémoire de la position et de la taille de la fenêtre (0.38.2) : au démarrage, Omni Gaming reprend la dernière place utilisée.
+// Mémoire de la position et de la taille de la fenêtre (0.38.2) : au démarrage, Omni reprend la dernière place utilisée.
 // Fonctions pures (testées) : le processus principal fournit la liste des écrans branchés et applique le résultat.
 //
 // Sécurité d'abord : si l'écran enregistré n'existe plus (écran débranché, résolution changée), la fenêtre ne doit JAMAIS s'ouvrir hors de vue.

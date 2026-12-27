@@ -1,10 +1,11 @@
-// Roue des choix dans Omni Gaming (1.1.2), avant la roue : la passerelle avec Omni et la langue.
+// Roue des choix dans Omni (1.1.2), avant la roue : la passerelle avec Omni et la langue.
 // La roue tourne dans un cadre à part (omni-roue://) : elle n'a aucun accès au programme, elle ne peut que DEMANDER à Omni
 // (écrire une sauvegarde, ouvrir son dossier, copier un texte ou une image, revenir en arrière).
 (function () {
   'use strict';
   const q = new URLSearchParams(location.search);
-  const mode = q.get('mode') === 'console' ? 'console' : 'desktop';
+  // « mobile » (1.4.2) : la roue dans Omni pour Android, avec sa présentation de téléphone.
+  const mode = ['console', 'mobile'].includes(q.get('mode')) ? q.get('mode') : 'desktop';
   const lang = q.get('lang') === 'en-US' ? 'en-US' : 'fr';
   const host = window.parent && window.parent !== window ? window.parent : null;
   let seq = 0;
@@ -18,7 +19,8 @@
       const id = ++seq;
       waiting.set(id, resolve);
       tell(t, Object.assign({ id }, data || {}));
-      setTimeout(() => { if (waiting.delete(id)) resolve({ ok: false }); }, 30000);
+      // sur le téléphone, choisir où enregistrer peut prendre du temps
+      setTimeout(() => { if (waiting.delete(id)) resolve({ ok: false }); }, t === 'write' && mode === 'mobile' ? 600000 : 30000);
     });
   }
   window.addEventListener('message', (e) => {
@@ -33,7 +35,7 @@
   });
 
   // 1.1.8 (demandé) : en mode console, la roue est celle du bureau ; « omni-console » ajoute seulement ce qui sert à la manette.
-  document.documentElement.classList.add('omni-embed', 'omni-desktop');
+  document.documentElement.classList.add('omni-embed', mode === 'mobile' ? 'omni-mobile' : 'omni-desktop');
   if (mode === 'console') document.documentElement.classList.add('omni-console');
   if (q.get('booster') === '1') document.documentElement.classList.add('omni-booster-only');   // 1.3.4 : la roue reste cachée
 
@@ -72,7 +74,7 @@
       const r = await ask('write', { folder, name, content });
       return r && r.ok ? r.name : null;
     },
-    open: (folder) => { ask('open', { folder }); },
+    open: mode === 'mobile' ? undefined : (folder) => { ask('open', { folder }); },   // pas de dossiers à ouvrir sur le téléphone
     list: () => ask('list'),
     read: (folder, name) => ask('read', { folder, name })
   };

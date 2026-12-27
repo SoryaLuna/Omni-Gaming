@@ -1,5 +1,5 @@
 'use strict';
-// Omni Gaming 1.2.13 (Linux) : préparer le « faux Windows » d'un jeu comme un vrai Windows, avant qu'il démarre.
+// Omni 1.2.13 (Linux) : préparer le « faux Windows » d'un jeu comme un vrai Windows, avant qu'il démarre.
 // Windows contient les « d3dcompiler » de Microsoft ; ceux de Proton sont des imitations qui refusent certains jeux (message « D3D Error »).
 // 1.2.14 : « d3dcompiler_43 » (20XX et des jeux de 2010 à 2018) s'ajoute à « d3dcompiler_47 » (jeux plus récents).
 // Omni les ajoute avec « winetricks » (fourni avec Proton), qui les télécharge chez Microsoft : une seule fois par jeu, pour tous les jeux Epic,

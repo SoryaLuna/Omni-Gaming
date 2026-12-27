@@ -215,7 +215,7 @@ function toText(info) {
   if (info.hags === true || info.hags === false) lines.push('Planification GPU accélérée par le matériel : ' + (info.hags ? 'activée' : 'désactivée'));
   info.screens.forEach((s, i) => lines.push('Écran ' + (i + 1) + ' : ' + s.width + '×' + s.height + (s.scale && s.scale !== 1 ? ' (échelle ' + Math.round(s.scale * 100) + ' %)' : '') + (s.hz > 0 ? ', ' + s.hz + ' Hz' : '')));
   if (info.board) lines.push('Carte mère : ' + info.board);
-  if (info.app && info.app.version) lines.push('Omni Gaming ' + info.app.version + (info.app.pack ? ' (' + info.app.pack + ')' : '') + ' — Electron ' + (info.app.electron || '?') + ', Chromium ' + (info.app.chrome || '?'));
+  if (info.app && info.app.version) lines.push('Omni ' + info.app.version + (info.app.pack ? ' (' + info.app.pack + ')' : '') + ' — Electron ' + (info.app.electron || '?') + ', Chromium ' + (info.app.chrome || '?'));
   if (info.app && info.app.gpu) lines.push('Affichage de l\'application : ' + info.app.gpu + (info.app.vsyncOff ? ' — synchronisation verticale désactivée' : ''));
   if (info.app && info.app.windowScreen && info.app.windowScreen.index) { const w = info.app.windowScreen; lines.push('Fenêtre de l\'application : écran ' + w.index + (w.count > 1 ? ' sur ' + w.count : '') + ' (' + w.width + '×' + w.height + (w.hz ? ', ' + w.hz + ' Hz' : '') + ')'); }
   if (info.app && info.app.uiScale && info.app.uiScale.zoom) {

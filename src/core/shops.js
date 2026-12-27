@@ -15,9 +15,9 @@ const SHOPS = [
   // 1.0 : itch.io (jeux indépendants) : le site n'existe qu'en anglais, la page est la même dans les deux langues.
   { id: 'itch', launcher: 'itch.io', label: 'itch.io', about: 'Jeux indépendants, souvent gratuits ou à prix libre.', home: 'https://itch.io/games', search: 'https://itch.io/search?q=', en: { home: 'https://itch.io/games', search: 'https://itch.io/search?q=' } },
   // Boutique indépendante des launchers (revendeur de clés) : elle a sa propre page dans la barre. Le lien porte l'identifiant partenaire de l'auteur.
-  { id: 'instant', launcher: '', standalone: true, label: 'Instant Gaming', about: 'Clés de jeux à prix réduit, à activer dans le launcher du jeu. Lien partenaire : un achat soutient le développeur d\'Omni Gaming.', home: 'https://www.instant-gaming.com/?igr=SoryaLuna', search: 'https://www.instant-gaming.com/fr/rechercher/?q=', en: { home: 'https://www.instant-gaming.com/en/?igr=SoryaLuna', search: 'https://www.instant-gaming.com/en/search/?q=' } },
+  { id: 'instant', launcher: '', standalone: true, label: 'Instant Gaming', about: 'Clés de jeux à prix réduit, à activer dans le launcher du jeu. Lien partenaire : un achat soutient le développeur d\'Omni.', home: 'https://www.instant-gaming.com/?igr=SoryaLuna', search: 'https://www.instant-gaming.com/fr/rechercher/?q=', en: { home: 'https://www.instant-gaming.com/en/?igr=SoryaLuna', search: 'https://www.instant-gaming.com/en/search/?q=' } },
   // Discord : pas une boutique, mais une page web comme les autres (session séparée). Seul le micro est autorisé, et seulement pour cette page.
-  { id: 'discord', launcher: '', standalone: true, label: 'Discord', about: 'Messages et salons vocaux, dans une page à part. Ta connexion reste dans cette page : Omni Gaming ne la voit pas.', home: 'https://discord.com/app', search: '', permissions: ['microphone', 'screen'] }
+  { id: 'discord', launcher: '', standalone: true, label: 'Discord', about: 'Messages et salons vocaux, dans une page à part. Ta connexion reste dans cette page : Omni ne la voit pas.', home: 'https://discord.com/app', search: '', permissions: ['microphone', 'screen'] }
 ];
 
 // Coin « Social » : la page de discussions de Steam, posée dans la fenêtre comme les boutiques. Elle utilise la MÊME session de connexion que la boutique
@@ -28,21 +28,21 @@ const SOCIAL = [
   // d'un démarrage à l'autre. Aucune permission (ni micro, ni caméra, ni partage d'écran) : c'est le chat écrit d'Element.
   // 0.39 : micro, partage d'écran (l'image ; le son de l'ordinateur seulement sous Windows) et notifications, comme pour Discord. Jamais la caméra.
   // permissionHosts : Element ouvre ses appels de groupe dans une page Jitsi (autre domaine) à l'intérieur de la page ; ces domaines-là reçoivent les mêmes droits.
-  { id: 'element', launcher: '', label: 'Element', social: true, home: 'https://app.element.io/', permissions: ['microphone', 'screen', 'notifications'], permissionHosts: ['element.io', 'riot.im', 'jit.si'], about: 'Element (réseau Matrix), une messagerie ouverte : ta connexion reste dans la page, Omni Gaming ne la voit pas.' },
+  { id: 'element', launcher: '', label: 'Element', social: true, home: 'https://app.element.io/', permissions: ['microphone', 'screen', 'notifications'], permissionHosts: ['element.io', 'riot.im', 'jit.si'], about: 'Element (réseau Matrix), une messagerie ouverte : ta connexion reste dans la page, Omni ne la voit pas.' },
   { id: 'soc-steam', launcher: 'Steam', label: 'Steam', partition: 'persist:shop-steam', social: true, home: 'https://steamcommunity.com/chat/', about: 'Tes amis Steam et leurs discussions (le « chat Steam » du site). Connecte-toi une fois : la connexion est celle de la boutique Steam.' }
 ];
 
-// Les autres launchers. Avec « uri » : leurs amis et leurs discussions sont dans leur application, qu'Omni Gaming peut ouvrir.
-// Avec « unavailable » : pas disponible dans Omni Gaming (la carte le dit, sans bouton).
+// Les autres launchers. Avec « uri » : leurs amis et leurs discussions sont dans leur application, qu'Omni peut ouvrir.
+// Avec « unavailable » : pas disponible dans Omni (la carte le dit, sans bouton).
 const SOCIAL_APPS = [
   { launcher: 'Steam', label: 'Steam', uri: 'steam://open/friends', note: 'Ouvre la fenêtre « Amis et discussions » de Steam (Steam doit être installé).' },
   { launcher: 'Epic', label: 'Epic Games', uri: 'com.epicgames.launcher://apps', note: 'Les amis d\'Epic n\'existent que dans l\'Epic Games Launcher (icône « personnes » en haut à droite) et l\'application mobile : pas sur le site.' },
   { launcher: 'Ubisoft', label: 'Ubisoft Connect', uri: 'uplay://', note: 'Les amis et le chat d\'Ubisoft Connect sont dans l\'application Ubisoft Connect (pas de page web).' },
   { launcher: 'EA', label: 'EA app', uri: 'origin2://', note: 'Les amis de l\'EA app sont dans l\'application EA (pas de page web).' },
   { launcher: 'Battle.net', label: 'Battle.net', uri: 'battlenet://', note: 'La liste d\'amis de Battle.net est dans l\'application Battle.net (panneau « Amis » en bas à droite).' },
-  { launcher: 'GOG', label: 'GOG', unavailable: true, note: 'Pas disponible dans Omni Gaming.' },
-  { launcher: 'Xbox', label: 'Xbox', unavailable: true, note: 'Pas disponible dans Omni Gaming.' },
-  { launcher: 'Rockstar', label: 'Rockstar', unavailable: true, note: 'Pas disponible dans Omni Gaming.' }
+  { launcher: 'GOG', label: 'GOG', unavailable: true, note: 'Pas disponible dans Omni.' },
+  { launcher: 'Xbox', label: 'Xbox', unavailable: true, note: 'Pas disponible dans Omni.' },
+  { launcher: 'Rockstar', label: 'Rockstar', unavailable: true, note: 'Pas disponible dans Omni.' }
 ];
 
 const HOSTS = Array.from(new Set(SHOPS.concat(SOCIAL).flatMap(s => [s.home, s.search, s.en && s.en.home, s.en && s.en.search, s.fr && s.fr.home, s.fr && s.fr.search].filter(Boolean).map(u => new URL(u).hostname))));
@@ -52,8 +52,8 @@ function findShop(id) { return SHOPS.find(x => x.id === id) || SOCIAL.find(x => 
 // Session (partition) d'une vue : celle de la boutique, ou celle indiquée par la page sociale.
 function partitionOf(id) { const x = findShop(id); return (x && x.partition) || 'persist:shop-' + id; }
 
-// Lien partenaire d'Instant Gaming : chaque page ouverte dans la fenêtre d'Omni Gaming porte « igr=SoryaLuna » à la fin de son adresse,
-// pour que le lien partenaire de l'auteur s'applique réellement (un achat soutient le développeur d'Omni Gaming).
+// Lien partenaire d'Instant Gaming : chaque page ouverte dans la fenêtre d'Omni porte « igr=SoryaLuna » à la fin de son adresse,
+// pour que le lien partenaire de l'auteur s'applique réellement (un achat soutient le développeur d'Omni).
 // Pas sur les pages de connexion, de compte, de panier ni de paiement (0.27) : le lien partenaire n'y sert à rien (il est retenu dès la
 // première page vue), et l'ajouter à une page de connexion peut la perturber (« Email ou mot de passe incorrect » alors qu'ils sont bons).
 const AFFILIATE = {

@@ -24,14 +24,14 @@ test('1.2.1 : le bureau dit s\'il sait afficher l\'icône près de l\'horloge (d
 });
 
 test('1.2.1 : la ligne Linux de journal.txt (distribution, bureau, programmes), sans chemin ni nom d\'utilisateur', async () => {
-  const files = new Set(['/run/current-system/sw/bin/steam', '/run/current-system/sw/bin/wine', '/home/sorya/.var/app/com.heroicgameslauncher.hgl']);
+  const files = new Set(['/run/current-system/sw/bin/steam', '/run/current-system/sw/bin/wine', '/home/alex/.var/app/com.heroicgameslauncher.hgl']);
   const line = await ld.describe({
-    env: { XDG_CURRENT_DESKTOP: 'KDE', XDG_SESSION_TYPE: 'wayland', PATH: '' }, home: '/home/sorya', appImage: true, tray: true,
+    env: { XDG_CURRENT_DESKTOP: 'KDE', XDG_SESSION_TYPE: 'wayland', PATH: '' }, home: '/home/alex', appImage: true, tray: true,
     readFile: async f => { assert.strictEqual(f, '/etc/os-release'); return 'NAME="GLF OS"\nPRETTY_NAME="GLF OS 26.05 (Essai)"\n'; },
     exists: async f => files.has(f)
   });
   assert.strictEqual(line, 'Linux : GLF OS 26.05 (Essai) · bureau KDE · affichage wayland · AppImage · icône près de l\'horloge possible · trouvés : Steam, Heroic (Flatpak), Wine');
-  assert.ok(!line.includes('/') && !line.includes('sorya'));
+  assert.ok(!line.includes('/') && !line.includes('alex'));
   const empty = await ld.describe({ env: {}, home: '', appImage: false, tray: false, readFile: async () => { throw new Error('non'); }, exists: async () => false });
   assert.strictEqual(empty, 'Linux : distribution inconnue · bureau inconnu · affichage inconnu · sans AppImage · pas d\'icône près de l\'horloge · trouvés : aucun');
 });
