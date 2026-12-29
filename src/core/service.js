@@ -38,6 +38,7 @@ const syncReport = require('../shared/syncreport');
 const filterCore = require('../shared/filter');
 const playsession = require('./playsession');
 const a11y = require('../shared/a11y');
+const phonechoice = require('./phonechoice');
 const padmap = require('../shared/padmap');   // 1.1.3
 const keymap = require('../shared/keys');      // 1.1.3 : raccourcis clavier
 const veille = require('../shared/veille');   // 1.1.1 : écran de veille du mode console (liste des délais permis)
@@ -118,13 +119,14 @@ const STORE_IMAGES_COOLDOWN_MS = 10 * 60 * 1000;   // une fiche qui n'a pas rép
 const VIEW_MODES = ['jaquettes', 'details', 'liste', 'tableau'];   // façons d'afficher la bibliothèque : jaquettes, Panorama (« details »), Liste, Détail (« tableau ») ; 1.0 : « Liste » revient, compacte, et « Détail » est nouveau
 const LEGACY_VIEW_MODES = { icones: 'jaquettes' };   // ancien réglage : il retombe sur la vue la plus proche
 const TABLE_SORT_RE = /^(title|hours|last|size|ach|genre|release):(asc|desc)$/;   // 1.0 : tri du tableau « Détail » : colonne:sens
-const DEFAULT_SETTINGS = { theme: 'sombre', freeAlerts: true, dlResume: true, dlAutoUpdate: false, dlSlow: false, dlNotify: true, customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, startPage: 'accueil', steamApiKey: '', steamId: '', steamDir: '', shortcutOnInstall: false, autoSyncAfterGame: true, energySaver: 'auto', screenPrimaryFollow: false, screenPrimaryMemo: null, autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, steamDlRestart: false, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordKeepOpen: false, elementKeepOpen: false, steamChatKeepOpen: false, msgPopup: true, msgPreview: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleStick: 'normal', consoleSaver: '15', consoleGlyphs: 'auto', autoSyncStart: true, autoSyncEvery: 60, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], consoleTheme: '', consoleNextMode: 'console', consoleScreen: null, diskSearch: true, diskSearchNetwork: false, diskSearchFolders: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '', lang: '', onboarding: null, consoleParticles: true, consoleSoundPack: 'ps5', consoleVolume: 55, consoleIconStyle: 'ps5', consoleStyle: '', itchApiKey: '', protonDefault: '', linuxStores: {}, steamQuietStart: false, chatSeen: [] };
+const DEFAULT_SETTINGS = { theme: 'sombre', freeAlerts: true, dlResume: true, dlAutoUpdate: false, dlSlow: false, dlNotify: true, customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, startPage: 'accueil', steamApiKey: '', steamId: '', steamDir: '', shortcutOnInstall: false, autoSyncAfterGame: true, energySaver: 'auto', screenPrimaryFollow: false, screenPrimaryMemo: null, autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, steamDlRestart: false, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordKeepOpen: false, elementKeepOpen: false, steamChatKeepOpen: false, msgPopup: true, msgPreview: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleStick: 'normal', consoleSaver: '15', consoleGlyphs: 'auto', autoSyncStart: true, autoSyncEvery: 240, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], consoleTheme: '', consoleNextMode: 'console', consoleScreen: null, diskSearch: true, diskSearchNetwork: false, diskSearchFolders: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '', lang: '', onboarding: null, consoleParticles: true, consoleSoundPack: 'auto', consoleVolume: 55, consoleIconStyle: 'auto', consoleStyle: '', phoneSync: null, itchApiKey: '', protonDefault: '', linuxStores: {}, steamQuietStart: false, chatSeen: [], newsLang: '' };
 const STICK_MODES = ['normal', 'inverted', 'off'];
-// 1.0 : deux sons au choix (inspirations PS5 et Xbox) et trois styles d'icônes pour le mode console.
-const SOUND_PACKS = ['ps5', 'xbox'];
-const ICON_STYLES = ['ps5', 'xbox', 'classic'];
-// 1.4.5 : l'accueil et le menu du mode console façon PS5 ou façon Xbox ('' : pas encore choisi).
+// Sons du mode console : « auto » (ceux du style choisi) ou un jeu de sons en particulier ('ps5' : sons du style Cinéma, 'xbox' : sons de Mosaïque).
+const SOUND_PACKS = ['auto', 'omni', 'ps5', 'xbox', 'hybride', 'portable'];
+const ICON_STYLES = ['auto', 'ps5', 'xbox', 'classic'];
+// 2.0.2 : deux styles du mode console : « Cinéma » ('ps5') et « Mosaïque » ('xbox') ; '' : pas encore choisi (Cinéma est affiché).
 const CONSOLE_STYLES = ['', 'ps5', 'xbox'];
+const STYLES_201 = { cinema: 'ps5', mosaique: 'xbox', omni: '', hybride: '', portable: '' };   // les styles essayés en 2.0.1
 // Volume du mode console : un curseur de 0 à 100. Avant la 1.0 il y avait quatre crans (off, low, medium, high) : ils deviennent 0, 25, 55 et 100.
 const GLYPH_CHOICES = ['auto', 'xbox', 'playstation', 'nintendo'];
 const SYNC_EVERY = [0, 15, 30, 60, 120, 240, 480];   // minutes ; 0 = jamais (en dehors du démarrage)
@@ -183,6 +185,8 @@ class Service {
     this.isPathRunning = deps.isPathRunning || null;       // async (dossier) => booléen : un programme de ce dossier tourne-t-il ? lecture seule
     this.killGame = deps.killGame || null;                  // 0.39.0 : async (cible) => { ok, killed, message } : ferme les programmes du jeu (seulement à la demande)
     this.isSteamAppRunning = deps.isSteamAppRunning || null;   // 0.38.2 : async (numéro Steam) => booléen : ce jeu Steam tourne-t-il ? lecture seule
+    this.findGamePids = deps.findGamePids || null;   // 2.0.1 : async (cible) => numéros des programmes du jeu (Windows), pour voir sa fermeture aussitôt
+    this.isPidAlive = deps.isPidAlive || null;       // 2.0.1 : (numéro) => booléen
     this.running = new Map();                              // jeux lancés d'ici et en cours : id -> { id, title, launcher, state: 'starting' | 'running' }
     this.launching = new Map();                            // 1.2.13 : id -> 0 (demande en cours) ou heure jusqu'à laquelle un second clic est ignoré
     this.trackEntries = new Map();                         // suivi du temps de jeu en cours : clé -> { id, stop } (stop : « le jeu est fermé », demandé à la main)
@@ -208,7 +212,9 @@ class Service {
     // Temps de jeu suivi par Omni (jeux hors Steam lancés d'ici) : délais réglables pour les tests.
     // pollMs : toutes les 10 s (0.30 ; avant 30 s) : une partie terminée est reconnue en 10 à 20 s au lieu de 30 à 60 s, donc Omni revient plus vite.
     // 1.2.15 : recheckMs : quand la personne revient sur Omni et que le jeu n'est plus là, le second relevé vient aussitôt (Linux : relevés toutes les 6 s, voir main.js).
-    this.track = Object.assign({ startWaitMs: 120000, startPollMs: 3000, pollMs: 10000, recheckMs: 3000, flushEvery: 60, minSeconds: 60, untrackedGraceMs: 60000 }, deps.track || {});
+    // 2.0.2 (demandé : revenir encore plus vite) : goneMs : second relevé quand les programmes du jeu viennent de disparaître ; hotMs : pendant ce
+    // temps, les relevés restent rapprochés (Steam met parfois plusieurs secondes à noter qu'un jeu est fermé).
+    this.track = Object.assign({ startWaitMs: 120000, startPollMs: 3000, pollMs: 10000, recheckMs: 3000, goneMs: 1500, hotMs: 45000, pidMs: 1000, flushEvery: 60, minSeconds: 60, untrackedGraceMs: 60000 }, deps.track || {});
     this.systemInfoImpl = deps.systemInfo || null; // async () => configuration du PC (voir core/sysinfo.js)
     // Export / import : { desktopDir, readFile, writeFile, mkdir, authStore: { list(), write(files) } }
     this.backupDeps = deps.backup || null;
@@ -292,6 +298,7 @@ class Service {
     if (!['compact', 'normal', 'large'].includes(this.settings.gridDensity)) this.settings.gridDensity = DEFAULT_SETTINGS.gridDensity;
     this.settings.userCats = filterCore.cleanUserCats(this.settings.userCats);
     this.settings.a11y = a11y.clean(this.settings.a11y);   // 0.39 : accessibilité (police, espacement, daltonisme, contraste…)
+    this.settings.phoneSync = phonechoice.clean(this.settings.phoneSync);   // 2.0.1 : ce qui se synchronise avec le téléphone
     if (LEGACY_VIEW_MODES[this.settings.viewMode]) this.settings.viewMode = LEGACY_VIEW_MODES[this.settings.viewMode];
     if (!VIEW_MODES.includes(this.settings.viewMode)) this.settings.viewMode = DEFAULT_SETTINGS.viewMode;
     if (this.settings.tableSort !== undefined && !(typeof this.settings.tableSort === 'string' && TABLE_SORT_RE.test(this.settings.tableSort))) delete this.settings.tableSort;
@@ -328,10 +335,20 @@ class Service {
     this.settings.onboarding = onboardingCore.prepare(this.settings.onboarding, this.version);
     this.settings.consoleParticles = this.settings.consoleParticles !== false;
     if (!SOUND_PACKS.includes(this.settings.consoleSoundPack)) this.settings.consoleSoundPack = DEFAULT_SETTINGS.consoleSoundPack;
-    // 1.1.4 (demandé) : une seule fois, un thème Xbox déjà choisi passe aux sons « Orbite ».
-    if (!this.settings.soundByTheme) {
-      if (/^xbox-/.test(this.settings.consoleTheme || '')) this.settings.consoleSoundPack = 'xbox';
-      this.settings.soundByTheme = true;
+    // 2.0.2 (demandé) : retour aux deux styles. Un style essayé en 2.0.1 reprend son nom d'avant ; les trois qui disparaissent reposent la question.
+    if (Object.prototype.hasOwnProperty.call(STYLES_201, this.settings.consoleStyle)) this.settings.consoleStyle = STYLES_201[this.settings.consoleStyle];
+    // Une seule fois : en venant de la 2.0, un son ou des icônes qui vont déjà avec le style le suivront (« auto ») ; un autre choix est gardé.
+    // La synchronisation passe alors de toutes les heures à toutes les 4 h.
+    if (!this.settings.styles202) {
+      const look = this.settings.consoleStyle === 'xbox' ? 'xbox' : 'ps5';
+      if (!this.settings.styles201) {
+        if (this.settings.consoleSoundPack === look) this.settings.consoleSoundPack = 'auto';
+        if (this.settings.consoleIconStyle === look) this.settings.consoleIconStyle = 'auto';
+        if (this.settings.autoSyncEvery === 60) this.settings.autoSyncEvery = 240;
+      }
+      delete this.settings.styles201;
+      delete this.settings.soundByTheme;
+      this.settings.styles202 = true;
     }
     this.settings.consoleVolume = cleanVolume(this.settings.consoleVolume, this.settings.consoleSound);
     if (!ICON_STYLES.includes(this.settings.consoleIconStyle)) this.settings.consoleIconStyle = DEFAULT_SETTINGS.consoleIconStyle;
@@ -366,6 +383,12 @@ class Service {
     return s;
   }
 
+  // 2.0.1 : le titre et les lignes de l'écran « Bienvenue » pour la version installée (core/nouveautes.js).
+  welcome() {
+    const label = onboardingCore.welcomeLabel(this.version);
+    return { label, items: nouveautes.welcomeNews(label, process.platform) };
+  }
+
   getState() {
     return {
       games: this.library.games,
@@ -378,7 +401,8 @@ class Service {
       socialApps: shops.SOCIAL_APPS.map(x => ({ launcher: x.launcher, label: x.label, note: x.note, unavailable: !!x.unavailable })),
       notice: [this.libraryFile.recovered, this.settingsFile.recovered].filter(Boolean).join(' ') || null,
       onboardingPending: onboardingCore.isPending(this.settings.onboarding, this.version),   // 1.0 : l'écran de bienvenue doit-il s'afficher ?
-      welcomePending: onboardingCore.isWelcomePending(this.settings.onboarding, this.version),   // 2.0 : « Bienvenue sur Omni 2.0 » après une mise à jour
+      welcomePending: onboardingCore.isWelcomePending(this.settings.onboarding, this.version) && this.welcome().items.length > 0,   // « Bienvenue sur Omni X.Y » après une mise à jour
+      welcomeNews: this.welcome(),
       version: this.version || '',
       fresh: this.fresh === true
     };
@@ -396,6 +420,7 @@ class Service {
     if (typeof p.themeDots === 'boolean') s.themeDots = p.themeDots;
     if (p.startPage === 'accueil' || p.startPage === 'library') s.startPage = p.startPage;   // 1.4.4 : page ouverte en premier (bureau)
     if (p.a11y && typeof p.a11y === 'object') s.a11y = a11y.clean(Object.assign({}, s.a11y, p.a11y));   // 0.39 : accessibilité
+    if (p.phoneSync && typeof p.phoneSync === 'object') s.phoneSync = phonechoice.clean(Object.assign({}, s.phoneSync, p.phoneSync));   // 2.0.1
     if (p.padMap && typeof p.padMap === 'object') s.padMap = padmap.clean(p.padMap);   // 1.1.3 : boutons de la manette
     if (p.keys && typeof p.keys === 'object') s.keys = keymap.clean(p.keys);             // 1.1.3 : raccourcis clavier
     for (const k of ['steamApiKey', 'steamId', 'steamDir']) {
@@ -457,6 +482,7 @@ class Service {
     if (typeof p.modeTransition === 'boolean') s.modeTransition = p.modeTransition;
     if (typeof p.transitionSpeed === 'string' && TRANSITION_SPEEDS.includes(p.transitionSpeed)) s.transitionSpeed = p.transitionSpeed;
     if (typeof p.lang === 'string' && i18n.LANGS.some(l => l[0] === p.lang)) s.lang = p.lang;
+    if (p.newsLang === 'fr' || p.newsLang === 'en') s.newsLang = p.newsLang;   // 2.0.1 : langue des actualités de tous les jeux ('' : celle d'Omni)
     if (p.onboarding && typeof p.onboarding === 'object') s.onboarding = onboardingCore.apply(s.onboarding, p.onboarding, this.version);
     if (typeof p.consoleParticles === 'boolean') s.consoleParticles = p.consoleParticles;
     if (typeof p.consoleSoundPack === 'string' && SOUND_PACKS.includes(p.consoleSoundPack)) s.consoleSoundPack = p.consoleSoundPack;
@@ -3191,7 +3217,7 @@ class Service {
     const key = g.id + '|' + src.launcher;
     if (this.tracking.has(key)) return null;
     this.tracking.add(key);
-    const entry = { id: g.id, stop: false };
+    const entry = { id: g.id, stop: false, hotUntil: 0 };
     this.trackEntries.set(key, entry);
     this._setRunning(g, src, 'starting');
     const t = this.track;
@@ -3220,14 +3246,22 @@ class Service {
       ran = true;
       let misses = 0;
       let polls = 0;
+      this._watchGamePids(entry, target);
       while (misses < 2 && !entry.stop) {
-        const waited = await this._trackWait(entry, misses && entry.asked ? Math.min(t.recheckMs, t.pollMs) : t.pollMs);
-        if (await this._isRunning(target)) { misses = 0; entry.asked = false; seconds += waited / 1000; played += waited / 1000; } else misses++;
+        // Les programmes du jeu viennent de disparaître (entry.gone), ou un relevé ne les a pas trouvés : on revérifie vite (2.0.2 : dans tous les cas,
+        // et plus seulement quand la personne revenait sur Omni).
+        const quick = entry.gone ? Math.min(t.goneMs, t.recheckMs) : (misses || this.clock() < entry.hotUntil) ? t.recheckMs : t.pollMs;
+        const waited = await this._trackWait(entry, Math.min(quick, t.pollMs));
+        const from = this.clock();
+        if (await this._isRunning(target)) { misses = 0; if (!(entry.goneAt >= from)) entry.gone = false; seconds += waited / 1000; played += waited / 1000; } else misses++;
         if (++polls % t.flushEvery === 0) await flush();
       }
+      if (!entry.stop) this.log('Temps de jeu : fin de la partie reconnue.');
+      entry.done = true;
       await flush();
     })().catch(e => this.log('Temps de jeu : ' + (e && e.message ? e.message : e)))
       .finally(() => {
+        entry.done = true;
         // Si « le jeu est fermé » a été demandé puis le jeu relancé, la clé appartient déjà à la nouvelle partie : on n'y touche pas.
         if (this.trackEntries.get(key) === entry) { this.tracking.delete(key); this.trackEntries.delete(key); this._clearRunning(g); }
         this.trackJobs.delete(job);
@@ -3238,12 +3272,35 @@ class Service {
     return job;
   }
 
+  // 2.0.1 (demandé) : Windows : les programmes du jeu sont regardés chaque seconde (sans rien lancer) ; dès qu'ils ont tous disparu, le jeu est
+  // revérifié tout de suite. S'ils ne se trouvent pas, le relevé ordinaire continue seul.
+  _watchGamePids(entry, target) {
+    if (!this.findGamePids || !this.isPidAlive) return;
+    const t = this.track;
+    (async () => {
+      let pids = [];
+      let empty = 0;
+      while (!entry.stop && !entry.done) {
+        if (!pids.length) {
+          pids = (await this.findGamePids(target).catch(() => [])) || [];
+          // 2.0.2 : on n'abandonne plus (un jeu long à démarrer n'était plus surveillé) : après six essais, on redemande seulement une fois par minute.
+          if (!pids.length) { empty++; await this.sleep(empty < 6 ? t.pollMs : t.pollMs * 6); continue; }
+          empty = 0;
+        }
+        await this.sleep(t.pidMs);
+        if (entry.stop || entry.done) break;
+        pids = pids.filter(p => this.isPidAlive(p));
+        if (!pids.length) { entry.gone = true; entry.goneAt = this.clock(); entry.hotUntil = entry.goneAt + t.hotMs; this.log('Temps de jeu : les programmes du jeu se sont fermés, vérification.'); if (entry.wake) entry.wake(true); }
+      }
+    })().catch(e => this.log('Fin de partie : ' + (e && e.message ? e.message : e)));
+  }
+
   // Attente entre deux relevés d'une partie. checkRunningNow() peut l'écourter : la durée réellement attendue est alors rendue.
   _trackWait(entry, ms) {
     const from = this.clock();
     return new Promise((resolve, reject) => {
       const done = v => { if (entry.wake === wake) entry.wake = null; resolve(v); };
-      const wake = () => { const gone = this.clock() - from; if (gone >= 1500) { entry.asked = true; done(Math.min(ms, gone)); } };   // jamais deux relevés coup sur coup
+      const wake = now => { const gone = this.clock() - from; if (now === true || gone >= 1500) done(Math.min(ms, Math.max(0, gone))); };   // jamais deux relevés coup sur coup
       entry.wake = wake;
       Promise.resolve(this.sleep(ms)).then(() => done(ms), reject);
     });
@@ -3251,7 +3308,7 @@ class Service {
 
   // 1.2.15 : la personne revient sur Omni : les parties en cours sont vérifiées tout de suite (un jeu fermé est reconnu sans attendre).
   checkRunningNow() {
-    for (const e of Array.from(this.trackEntries.values())) if (e.wake) e.wake();
+    for (const e of Array.from(this.trackEntries.values())) if (e.wake) e.wake();   // (appelé sans « now » : le délai minimal reste)
   }
 
   // Steam envoie les succès de la partie quand le jeu se ferme : on les relit un peu après (45 s), sans bloquer quoi que ce soit.

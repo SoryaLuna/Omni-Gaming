@@ -24,8 +24,8 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public final class Sync {
     private static final Charset UTF8 = Charset.forName("UTF-8");
-    private static final byte[] AAD_REQUEST = "omni-tel-1-demande".getBytes(UTF8);
-    private static final byte[] AAD_REPLY = "omni-tel-1-reponse".getBytes(UTF8);
+    static final byte[] AAD_REQUEST = "omni-tel-1-demande".getBytes(UTF8);
+    static final byte[] AAD_REPLY = "omni-tel-1-reponse".getBytes(UTF8);
     private static final int MAX_REPLY = 40 * 1024 * 1024;
     private static final int MAX_JSON = 60 * 1024 * 1024;
     private static final String NOT_OMNI = "Ce QR code n'est pas celui d'Omni.";
@@ -71,8 +71,8 @@ public final class Sync {
                 out.write(body);
                 out.close();
                 int status = c.getResponseCode();
-                if (status == 403) throw new Problem("Ce code n'est plus bon : rouvre « Connecter mon téléphone » sur le PC.");
-                if (status != 200) throw new Problem("Le PC n'a pas pu répondre (" + status + ").");
+                if (status == 403) throw new Problem("Ce code n'est plus bon : rouvre la fenêtre du QR code, puis scanne à nouveau.");
+                if (status != 200) throw new Problem("L'appareil en face n'a pas pu répondre (" + status + ").");
                 InputStream in = c.getInputStream();
                 byte[] reply = readAll(in, MAX_REPLY);
                 in.close();
@@ -80,13 +80,13 @@ public final class Sync {
             } catch (IOException e) {
                 // cette adresse ne répond pas : la suivante
             } catch (GeneralSecurityException e) {
-                throw new Problem("La réponse du PC est illisible. Rouvre la fenêtre sur le PC et recommence.");
+                throw new Problem("La réponse est illisible. Rouvre la fenêtre du QR code en face et recommence.");
             } finally {
                 if (c != null) c.disconnect();
             }
         }
-        throw new Problem("Je n'arrive pas à joindre le PC. Vérifie qu'il est relié à la même box, que la fenêtre du QR code y est ouverte "
-                + "et que son pare-feu autorise Omni. Sinon, passe par un fichier.");
+        throw new Problem("Je n'arrive pas à joindre l'appareil en face. Vérifie que les deux sont reliés à la même box et que la fenêtre du "
+                + "QR code y est ouverte (sur PC : le pare-feu doit autoriser Omni). Sinon, passe par un fichier.");
     }
 
     /** Seulement une adresse du réseau de la maison (ou de cet appareil) : un QR code piégé ne peut pas viser Internet. */
@@ -103,7 +103,7 @@ public final class Sync {
                 || (n[0] == 100 && n[1] >= 64 && n[1] <= 127);
     }
 
-    private static byte[] seal(byte[] key, String text, byte[] aad) throws IOException, GeneralSecurityException {
+    static byte[] seal(byte[] key, String text, byte[] aad) throws IOException, GeneralSecurityException {
         byte[] iv = new byte[12];
         new SecureRandom().nextBytes(iv);
         Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
@@ -116,7 +116,7 @@ public final class Sync {
         return out;
     }
 
-    private static String unseal(byte[] key, byte[] sealed, byte[] aad) throws IOException, GeneralSecurityException {
+    static String unseal(byte[] key, byte[] sealed, byte[] aad) throws IOException, GeneralSecurityException {
         if (sealed.length < 28) throw new IOException("trop court");
         Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
         c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(128, sealed, 0, 12));

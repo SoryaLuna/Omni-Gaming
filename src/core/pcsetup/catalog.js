@@ -47,7 +47,7 @@ const SOFTWARE = [
   w('epic', 'jeu', 'Epic Games Launcher', 'Boutique Epic et jeux offerts', 'EpicGames.EpicGamesLauncher', 'https://store.epicgames.com/fr/download', { exe: [PF86 + '\\Epic Games\\Launcher\\Portal\\Binaries\\Win32\\EpicGamesLauncher.exe', PF86 + '\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe'] }),
   w('gog', 'jeu', 'GOG Galaxy', 'Jeux sans DRM de GOG', 'GOG.Galaxy', 'https://www.gog.com/galaxy', { exe: [PF86 + '\\GOG Galaxy\\GalaxyClient.exe'] }),
   w('ea', 'jeu', 'EA app', 'Jeux Electronic Arts', 'ElectronicArts.EADesktop', 'https://www.ea.com/fr-fr/ea-app', { exe: [PF + '\\Electronic Arts\\EA Desktop\\EA Desktop\\EADesktop.exe'] }),
-  page('battlenet', 'jeu', 'Battle.net', 'Jeux Blizzard : la page officielle s\'ouvre', 'https://download.battle.net/fr-fr/desktop', { exe: [PF86 + '\\Battle.net\\Battle.net Launcher.exe'] }),
+  w('battlenet', 'jeu', 'Battle.net', 'Jeux Blizzard', 'Blizzard.BattleNet', 'https://download.battle.net/fr-fr/desktop', { exe: [PF86 + '\\Battle.net\\Battle.net Launcher.exe'], location: ['Battle.net'] }),   // 2.0.1 : comme l'installateur de launchers d'Omni
   w('ubisoft', 'jeu', 'Ubisoft Connect', 'Jeux Ubisoft', 'Ubisoft.Connect', 'https://www.ubisoft.com/fr-fr/ubisoft-connect', { exe: [PF86 + '\\Ubisoft\\Ubisoft Game Launcher\\UbisoftConnect.exe'] }),
   w('amazon', 'jeu', 'Amazon Games', 'Jeux offerts avec Prime Gaming', 'Amazon.Games', 'https://gaming.amazon.com/amazon-games-app', { exe: [LA + '\\Amazon Games\\App\\Amazon Games.exe'] }),
   w('heroic', 'jeu', 'Heroic Games Launcher', 'Epic, GOG et Amazon dans une seule interface', 'HeroicGamesLauncher.HeroicGamesLauncher', 'https://heroicgameslauncher.com/', { exe: [LA + '\\Programs\\heroic\\Heroic.exe', PF + '\\Heroic\\Heroic.exe'] }),
@@ -150,7 +150,13 @@ const SETTINGS = [
   { id: 'dark', group: 'perso', name: 'Mode sombre', desc: 'Windows et applications', ops: [d(CU, PERSO, 'AppsUseLightTheme', 0), d(CU, PERSO, 'SystemUsesLightTheme', 0)] },
   { id: 'search', group: 'perso', name: 'Masquer l\'icône Rechercher', desc: 'Dans la barre des tâches', ops: [d(CU, 'Software\\Microsoft\\Windows\\CurrentVersion\\Search', 'SearchboxTaskbarMode', 0)] },
   { id: 'taskview', group: 'perso', name: 'Masquer Vue des tâches et Widgets', desc: 'Retire les deux boutons de la barre des tâches', ops: [adv('ShowTaskViewButton', 0), d(LM, 'SOFTWARE\\Policies\\Microsoft\\Dsh', 'AllowNewsAndInterests', 0)] },
-  { id: 'tbleft', group: 'perso', name: 'Barre des tâches à gauche', desc: 'Les icônes à gauche, comme avant Windows 11', ops: [adv('TaskbarAl', 0)] },
+  { id: 'tbleft', group: 'perso', name: 'Barre des tâches à gauche', desc: 'Les icônes à gauche, comme avant Windows 11', ops: [adv('TaskbarAl', 0)], hidden: true },
+  // 2.0.1 (demandé) : choisis avec l'aperçu de la barre des tâches (jamais affichés dans la liste à cocher).
+  { id: 'tbalcenter', group: 'perso', name: 'Icônes de la barre des tâches au centre', desc: 'Choisi avec l\'aperçu de la barre des tâches.', ops: [adv('TaskbarAl', 1)], hidden: true },
+  { id: 'tbposbottom', group: 'perso', name: 'Barre des tâches en bas', desc: 'Choisi avec l\'aperçu de la barre des tâches.', ops: [adv('TaskbarLocation', 3)], hidden: true },
+  { id: 'tbpostop', group: 'perso', name: 'Barre des tâches en haut', desc: 'Choisi avec l\'aperçu de la barre des tâches.', ops: [adv('TaskbarLocation', 1)], hidden: true },
+  { id: 'tbposleft', group: 'perso', name: 'Barre des tâches à gauche de l\'écran', desc: 'Choisi avec l\'aperçu de la barre des tâches.', ops: [adv('TaskbarLocation', 0)], hidden: true },
+  { id: 'tbposright', group: 'perso', name: 'Barre des tâches à droite de l\'écran', desc: 'Choisi avec l\'aperçu de la barre des tâches.', ops: [adv('TaskbarLocation', 2)], hidden: true },
   { id: 'recent', group: 'perso', name: 'Masquer les applications récemment ajoutées', desc: 'Dans le menu Démarrer', ops: [d(LM, 'SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer', 'HideRecentlyAddedApps', 1)] },
   { id: 'recfiles', group: 'perso', name: 'Masquer les fichiers récents et recommandés', desc: 'Dans le menu Démarrer', ops: [adv('Start_TrackDocs', 0)] },
   { id: 'tips', group: 'perso', name: 'Désactiver les recommandations', desc: 'Conseils et nouvelles applications dans Démarrer', ops: [adv('Start_IrisRecommendations', 0)] },

@@ -1,59 +1,67 @@
-## Omni 2.0.0
+## Omni 2.1.0
 
-Application **Android**, échange avec le téléphone par QR code, cartes redessinées, page **Lecture**, **Premier démarrage du PC** et mode console revu. Windows, Linux et Android partagent le même numéro de version.
+Livres dans Omni, nouveau lecteur pour la musique et les vidéos, outils des boutiques toujours à jour et mise à jour d'Omni sur Android. Version pour **Windows** et **Android**.
 
 ### Nouveautés
 
-**Android et téléphone**
-- Application **Omni** pour Android : jeux, collections, roue, boosters, classeur, Multimédia et Lecture.
-- Échange entre le PC et le téléphone par QR code : listes, roues, cartes et lectures ; les cartes des deux côtés s'additionnent.
+**Livres et lecture**
+- PDF, EPUB, CBZ et CBR lus dans Omni, dans **Lecture → Mes livres**, avec reprise à la bonne page, sur PC et Android.
+- EPUB présentés comme un livre : deux pages sur grand écran, titres de chapitres, lettrine, ambiances **Papier**, **Sépia** et **Nuit**.
+- Marque-pages en ruban, avec la phrase marquée surlignée.
+- Pochette pour chaque lecture des sites ajoutés, tirée de la série ou du chapitre en cours.
+- Mode console : livres et sites de lecture utilisables à la manette.
+- Envoi des livres par QR code dans les deux sens, avec choix des livres ; un livre déjà présent n'est pas renvoyé.
 
-**Cartes**
-- Nouvelle apparence des cartes des boosters, pour les sept raretés et le dos.
-- **Classeur** : pages qui se tournent autour des anneaux, avec un bruit de papier désactivable, au bureau comme en mode console.
-
-**Bureau**
-- Nouveau menu et page **Accueil**.
-- Écran **Bienvenue sur Omni 2.0** au premier lancement.
+**Multimédia**
+- **Mes fichiers** : lecture des MP3, MP4 et autres fichiers de l'ordinateur, avec les onglets **Musique** et **Vidéos**.
+- Lecteur avec liste, recherche, lecture aléatoire et répétition, en **Plein écran** ou en **Mini lecteur** au choix.
+- Bouton **Lecteur** dans la barre du haut ; en mode console, entrée **Lecteur** du menu et commandes à la manette.
 
 **Mode console**
-- Styles **PS5** et **Xbox**.
-- Clavier à l'écran pour les champs, la Boutique, le Social, la Lecture et les sites de Multimédia.
-- **Options** rangées comme au bureau, avec **Rechercher un réglage**.
-- Page **Cartes** : QR code du téléphone avec la touche **X** de la manette.
+- Styles **Cinéma** et **Mosaïque** (anciens PS5 et Xbox) ; nouveaux sons dans **Son** : **Nébuleuse**, **Bulles** et **Clochettes**.
 
-**Lecture et Premier démarrage**
-- Page **Lecture** dans **Multimédia** : sites ajoutés par la personne, reprise de la lecture, synchronisation par QR code ou Koofr.
-- **Premier démarrage du PC** : logiciels, réglages annulables et mises à jour, sous Windows et Linux.
+**Synchronisation et QR code**
+- Choix des éléments du QR code (cartes, jeux, roues, collections, Multimédia, lectures), gardé d'une fois à l'autre.
+- Synchronisation automatique toutes les 4 heures et après la fermeture d'un jeu.
+- Android : QR code entre deux appareils Android.
 
-**Linux**
-- Prise en charge de GNOME, en plus de KDE Plasma.
-- CachyOS : installation en Flatpak ou depuis les dépôts et l'AUR.
-- La manette sert de souris dans les sites de Multimédia ; bouton **Autoriser la manette** quand le système le refuse.
-- Bouton **Ouvrir le pare-feu** quand le téléphone ne joint pas le PC.
+**Premier démarrage du PC (Windows)**
+- Mises à jour de Windows et des logiciels avec barre de progression ; étape de vérification.
+- Compte local au choix, retrait des logiciels préinstallés, formatage d'un disque avec confirmation `FORMATER`.
+- Reprise à la même étape après un arrêt ; choix envoyables au téléphone et gardés dans **Choix de mes PC**.
+
+**Autres**
+- Outils des boutiques : dernière version d'office, bouton **Chercher les mises à jour et installer**, et **Choisir une version** pour revenir à une précédente.
+- Langue des actualités des jeux au choix (français ou anglais).
+- Android : mise à jour d'Omni depuis l'application, avec vérification du fichier avant installation.
 
 ### Corrections
 
-- GLF OS et NixOS : jeux Epic, GOG et Amazon qui ne se lançaient pas sans le Steam du système.
-- Linux : Steam en Flatpak qui ne pouvait pas être redémarré par Omni ; Omni qui restait réduit quand un jeu ne démarrait pas.
-- Manette : déplacements qui sautaient une rangée ou bloquaient, dont le curseur du volume en style PS5.
-- Manette : sélection perdue à l'ouverture des **Boutiques** en mode console.
+- Retour à Omni plus rapide après la fermeture d'un jeu.
+- Après l'ouverture d'un booster, retour à **Collection de cartes** ; page plus compacte.
+- Dos des cartes, couleurs des boosters et logo d'Omni sur PC et Android.
+- Mode console : flèche bas qui sautait **Écran principal** ; clavier du **Social** qui s'ouvrait tout seul (désormais touche **Y**).
+- Installation de Battle.net depuis **Premier démarrage** ; blocs vides dans les réglages Windows.
+- Android : son coupé sur certains appareils, remis en marche une fois.
 
 ### À savoir
 
 > [!NOTE]
-> Les fichiers s'appellent désormais `Omni-…` : le nom « Omni Gaming » devient « Omni ».
+> Linux : pas de nouvelle version cette fois. La [2.0.0](https://github.com/SoryaLuna/Omni/releases/tag/v2.0.0) reste celle à utiliser ; la 2.2 sera consacrée à Linux.
+> Une AppImage 2.0.0 peut indiquer « aucune version publiée » : c'est normal.
 
-**Mise à jour depuis la 1.4.0 :**
-- Windows : icône de la barre des tâches à épingler de nouveau si elle ne répond plus.
-- Flatpak : nouvelle version à installer une fois à la main (nouveau nom de fichier).
-- NixOS et GLF OS : au premier jeu Epic, GOG ou Amazon, Omni installe `umu-launcher` avec Nix.
+> [!NOTE]
+> À partir de 2027, les appareils Android certifiés demanderont une étape de plus pour installer ou mettre à jour une application d'un développeur non vérifié par Google, ce qui est le cas d'Omni. Explications et sources officielles dans le `README.md`.
+
+**Mise à jour depuis la 2.0.0 :**
+- Windows : rien à faire, Omni se met à jour.
+- Android : installer l'APK 2.1.0 par-dessus l'ancien, sans désinstaller. Cette fois seulement : les versions suivantes se feront depuis l'application.
+- Android : à la première mise à jour depuis l'application, autoriser Omni à installer des applications.
 
 > [!WARNING]
-> Une partie des nouveautés n'a été essayée que sur une machine d'essai, pas encore sur matériel réel : boutons du pare-feu et de la manette sous Linux, installation automatique d'`umu-launcher` sur GLF OS, écran de bienvenue et dernières retouches du mode console.
+> Mise à jour depuis l'application Android : pas encore sur matériel réel, car elle ne peut être essayée qu'une fois cette version publiée.
+> Premier démarrage : mises à jour de Windows, création de compte, retrait de logiciels et formatage, pas encore sur matériel réel non plus.
 
 ### Télécharger
-- **Windows** : `Omni-2.0.0-installateur.exe`
-- **Linux** : `Omni-2.0.0-x86_64.AppImage`
-- **Linux (Flatpak)** : `Omni-2.0.0-x86_64.flatpak`
-- **Android** : `OmniAndroid-2.0.0.apk`
+- **Windows** : `Omni-2.1.0-installateur.exe`
+- **Android** : `OmniAndroid-2.1.0.apk`

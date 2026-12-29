@@ -33,7 +33,7 @@ test('0.40.x version : package.json, « Nouveautés », notes de version, LISEZ-
   const lisez = fs.readFileSync(path.join(ROOT, 'LISEZ-MOI.txt'), 'utf8');
   assert.ok(lisez.includes('OMNI – version ' + V) && lisez.includes('NOUVEAUTÉS DE LA ' + V) && lisez.includes('NOUVEAUTÉS DE LA 0.40.2'));
   const guide = read('linux/GUIDE-LINUX-NIXOS.txt');
-  assert.ok(guide.startsWith('OMNI ' + V) && guide.includes('Omni-' + V + '-x86_64.AppImage') && guide.includes('NOUVEAUTÉS DE LA ' + V));
+  assert.ok(guide.startsWith('OMNI ' + V) && guide.includes(require('./linux-pause').appimageDuGuide(V)) && guide.includes('NOUVEAUTÉS DE LA ' + V));
 });
 
 test('0.40.2 documents : LISEZ-MOI garde son double BOM et ses fins de ligne CRLF ; le guide Linux reste en LF', () => {
@@ -49,7 +49,7 @@ test('0.40.2 documents : LISEZ-MOI garde son double BOM et ses fins de ligne CRL
 
 test('0.40.2 thèmes console : quatre thèmes, qui passent le calcul de contraste sans aucune correction', () => {
   assert.deepStrictEqual(PAL.CONSOLE_THEMES.map(t => t.id), ['ps5-sombre', 'ps5-clair', 'xbox-sombre', 'xbox-clair']);
-  assert.deepStrictEqual(PAL.CONSOLE_THEMES.map(t => t.label), ['Sombre PS5', 'Clair PS5', 'Sombre Xbox Series', 'Clair Xbox Series']);
+  assert.deepStrictEqual(PAL.CONSOLE_THEMES.map(t => t.label), ['Sombre Cinéma', 'Clair Cinéma', 'Sombre Mosaïque', 'Clair Mosaïque']);
   for (const t of PAL.CONSOLE_THEMES) {
     const d = PAL.derive(t);
     assert.strictEqual(d.fixes.length, 0, t.id + ' : aucune couleur n\'a dû être corrigée');

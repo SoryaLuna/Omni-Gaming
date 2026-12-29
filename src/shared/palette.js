@@ -116,15 +116,15 @@
   // Thèmes prédéfinis proposés en vignette à côté de Noir OLED, Sombre et Clair (les trois premiers préréglages leur ressemblent : on ne les double pas).
   // Ce sont de vrais thèmes à part (identifiants « ocean », « foret »…) : en choisir un ne touche jamais au thème « Personnalisé ».
   const THEME_PRESETS = PRESETS.filter(p => !['violet', 'noir', 'clair'].includes(p.id));
-  // 0.40.2 : thèmes RÉSERVÉS AU MODE CONSOLE, aux couleurs des deux grandes consoles : « Sombre PS5 », « Clair PS5 », « Sombre Xbox Series », « Clair Xbox Series ».
+  // 0.40.2 : thèmes RÉSERVÉS AU MODE CONSOLE ; 2.0.2 : nommés comme les styles (« Cinéma », « Mosaïque »). Les identifiants ne changent pas.
   // Ils ne sont proposés que dans la console (Options > Apparence et pastilles du haut), ne touchent jamais au thème du bureau (réglage « consoleTheme »)
   // et suivent la même règle de lisibilité que les autres : les quatre couleurs passent « derive » sans aucune correction (voir test/v0402.test.js).
   const CONSOLE_THEMES = [
-    { id: 'ps5-sombre', label: 'Sombre PS5', sub: 'Bleu nuit profond inspiré PlayStation 5', bg: '#070D1F', surface: '#0F1730', accent: '#60A5FA', text: '#F8FAFC' },
+    { id: 'ps5-sombre', label: 'Sombre Cinéma', sub: 'Bleu nuit profond', bg: '#070D1F', surface: '#0F1730', accent: '#60A5FA', text: '#F8FAFC' },
     // Clair PS5 : accent du prototype (#2563EB) à peine assombri pour tenir 4,5 contre 1 sur le fond, comme les autres thèmes.
-    { id: 'ps5-clair', label: 'Clair PS5', sub: 'Interface lumineuse façon écran d\'accueil clair', bg: '#E8EDF5', surface: '#FFFFFF', accent: '#2360E6', text: '#0F172A' },
-    { id: 'xbox-sombre', label: 'Sombre Xbox Series', sub: 'Noir profond · vert Xbox', bg: '#080D08', surface: '#122012', accent: '#52B043', text: '#F2F8F0' },
-    { id: 'xbox-clair', label: 'Clair Xbox Series', sub: 'Blanc doux · vert Xbox', bg: '#EAF0E8', surface: '#FFFFFF', accent: '#107C10', text: '#0A160A' }
+    { id: 'ps5-clair', label: 'Clair Cinéma', sub: 'Interface lumineuse façon écran d\'accueil clair', bg: '#E8EDF5', surface: '#FFFFFF', accent: '#2360E6', text: '#0F172A' },
+    { id: 'xbox-sombre', label: 'Sombre Mosaïque', sub: 'Noir profond et vert', bg: '#080D08', surface: '#122012', accent: '#52B043', text: '#F2F8F0' },
+    { id: 'xbox-clair', label: 'Clair Mosaïque', sub: 'Blanc doux et vert', bg: '#EAF0E8', surface: '#FFFFFF', accent: '#107C10', text: '#0A160A' }
   ];
   const DEFAULT_CUSTOM = { bg: PRESETS[0].bg, surface: PRESETS[0].surface, accent: PRESETS[0].accent, text: PRESETS[0].text };
 

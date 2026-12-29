@@ -27,6 +27,9 @@
     rows: 'M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01',
     table: 'M3 4h18v16H3zM3 9h18M9 9v11',
     search: 'M20 20l-3.5-3.5M18 11a7 7 0 11-14 0 7 7 0 0114 0z',
+    moon: 'M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z',
+    folder: 'M3 6a2 2 0 012-2h4l2 3h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',
+    music: 'M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z',
     chev: 'M6 9l6 6 6-6',
     check: 'M5 12.5l4.5 4.5L19 7.5',
     dotc: 'M12 12h.01',
@@ -94,8 +97,8 @@
     return s;
   }
   function iconStyle() {
-    const P = window.OmniIconPack;
-    return P ? P.normalizeStyle(S.settings && S.settings.consoleIconStyle) : 'classic';
+    const P = window.OmniIconPack, CS = window.OmniConsoleStyle;
+    return P ? P.normalizeStyle(CS ? CS.iconStyle(S.settings || {}) : S.settings && S.settings.consoleIconStyle) : 'classic';
   }
 
   function icon(name, size) {
@@ -276,7 +279,8 @@
     if (st.trayHost !== undefined) S.trayHost = !!st.trayHost;   // 1.2.1 : Linux, le bureau sait afficher l'icône près de l'horloge
     if (st.startDesktop !== undefined) S.startDesktop = !!st.startDesktop;
     if (st.onboardingPending !== undefined) S.onboardingPending = !!st.onboardingPending;   // 1.0 : écran de bienvenue à faire (core/onboarding.js)
-    if (st.welcomePending !== undefined) S.welcomePending = !!st.welcomePending;   // 2.0 : « Bienvenue sur Omni 2.0 » à montrer
+    if (st.welcomePending !== undefined) S.welcomePending = !!st.welcomePending;   // « Bienvenue sur Omni X.Y » à montrer
+    if (st.welcomeNews) S.welcomeNews = st.welcomeNews;
     if (typeof st.version === 'string') S.version = st.version;
     if (Array.isArray(st.running)) S.running = st.running;
     if (st.winFocused !== undefined) S.winFocused = !!st.winFocused;
@@ -388,7 +392,7 @@
   function applyUiStyles() {
     const s = S.settings || {};
     document.documentElement.classList.toggle('ui-fx', s.consoleParticles !== false && !ecoNow());   // 1.0 : particules et lumière du fond, activées par défaut
-    document.documentElement.classList.toggle('cs-xbox', s.consoleStyle === 'xbox');   // 1.4.5 : style Xbox du mode console
+    document.documentElement.classList.toggle('cs-xbox', s.consoleStyle === 'xbox');   // style « Mosaïque » du mode console
   }
 
   // 0.39.0 : accessibilité (voir shared/a11y.js). Les classes « a11y-… » de <html> portent la police, l'espacement, le filtre de couleur, le contraste, etc. ;
@@ -1005,7 +1009,10 @@
       clear(list); clear(steamBox);
       if (!st || !st.ok) { list.appendChild(h('div', { class: 'status-line' }, 'Impossible de regarder les launchers : appuie sur « Actualiser ».')); return; }
       sys.textContent = 'Système détecté : ' + st.system;
-      for (const it of st.items) list.appendChild(row(it, st.running));
+      // 2.0.1 (demandé) : après le premier démarrage du PC, les launchers déjà installés ne sont pas reproposés (ils sont juste nommés).
+      const hide = !!(opts && opts.hideInstalled), hidden = hide ? st.items.filter(it => it.installed) : [];
+      for (const it of st.items) if (!(hide && it.installed)) list.appendChild(row(it, st.running));
+      if (hidden.length) list.appendChild(h('div', { class: 'status-line', id: 'launchers-hidden' }, h('span', null, 'Déjà installés, donc masqués :'), ' ', h('span', { 'data-notr': '' }, hidden.map(it => it.name).join(', '))));
       const missing = st.items.filter(it => !it.installed);
       if (st.cachy && missing.length) list.appendChild(h('div', { class: 'status-line launcher-tip' }, 'Sur CachyOS, « Installer » suffit. Pour tout avoir d\'un coup, Proton-CachyOS compris : « CachyOS Hello » › « Install Gaming packages », puis « Actualiser ».'));
       if (st.bazzite && missing.length) list.appendChild(h('div', { class: 'status-line launcher-tip' }, 'Sur Bazzite, Steam et Lutris sont déjà livrés avec le système : « Installer » ajoute Heroic ou Faugus Launcher.'));
@@ -1778,7 +1785,7 @@
     renderTools(S.console ? [] : tools);
     const here = deskPlace();
     for (const [id, label, ic, kind, soon] of items) {
-      const roueFrom = window.OmniRoueHost && window.OmniRoueHost.inBooster() ? 'foryou' : 'what';   // 1.3.4 : un booster de la collection
+      const roueFrom = window.OmniRoueHost && window.OmniRoueHost.inBooster() ? 'cartes' : 'what';   // 1.3.4 : un booster de la collection
       const current = S.console && hooks.isCurrent ? hooks.isCurrent(id, S.view === 'roue' ? roueFrom : S.view) : here === id;
       nav.appendChild(h('button', {
         type: 'button', class: 'nav-item', 'aria-current': current ? 'page' : 'false',
@@ -2297,7 +2304,7 @@
       type: 'button', class: 'theme-card tc-add', id: 'theme-add', 'aria-label': 'Ajouter un thème personnalisé', title: 'Ajouter un thème personnalisé',
       onclick: () => addCustomTheme()
     }, h('span', { class: 'tc-prev tc-plus' }, h('span', { class: 'tc-plus-sign', 'aria-hidden': 'true' }, '+')), h('span', { class: 'tc-label' }, 'Nouveau')), 'Crée tes propres couleurs');
-    // 0.40.2 : en mode console seulement, des thèmes réservés (PS5 et Xbox Series, sombres et clairs), rangés à part sous les autres.
+    // 0.40.2 : en mode console seulement, des thèmes réservés (Cinéma et Mosaïque, sombres et clairs), rangés à part sous les autres.
     if (S.console) {
       wrap.appendChild(h('div', { class: 'tc-group', role: 'presentation' }, h('span', null, 'Réservés au mode console')));
       for (const p of PAL.CONSOLE_THEMES) {
@@ -2359,12 +2366,6 @@
     const patch = {};
     if (S.console) { S.settings.consoleTheme = id; patch.consoleTheme = id; }   // choix de la console : le thème du bureau ne bouge pas
     else { S.settings.theme = id; patch.theme = id; }
-    // 1.1.4 (demandé) : les sons suivent le thème de la console : thème Xbox → sons « Orbite », thème PS5 → sons PS5 (modifiable ensuite).
-    const soundPack = !S.console ? '' : /^xbox-/.test(id) ? 'xbox' : /^ps5-/.test(id) ? 'ps5' : '';
-    if (soundPack && S.settings.consoleSoundPack !== soundPack) {
-      S.settings.consoleSoundPack = soundPack; patch.consoleSoundPack = soundPack;
-      document.querySelectorAll('#s-soundpack .seg-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.value === soundPack ? 'true' : 'false'));
-    }
     if (isCustomTheme(id)) S.ctId = id;
     fadeTheme();
     const dots = $('#side-theme');
@@ -5304,6 +5305,8 @@
   function renderBusy() {
     const sb = $('#btn-lib-sync');
     if (sb) { sb.disabled = S.busy === 'sync'; sb.textContent = S.busy === 'sync' ? 'Synchronisation…' : 'Synchroniser'; }
+    const later = document.getElementById('onb-sync');   // 2.0.1 : la ligne du premier démarrage (la synchro continue en arrière-plan)
+    if (later) later.hidden = S.busy !== 'sync';
     // 1.2.1 (demandé) : la progression s'affiche dans une petite fenêtre en bas à droite, sur toutes les pages (bureau et console).
     let box = document.getElementById('busy-pop');
     const b = busyBar();
@@ -5642,7 +5645,7 @@
         h('button', { type: 'button', class: 'btn small', id: 'help-diag', onclick: async () => { const c = await call('copyDiagnostic'); toast(c && c.ok ? 'Diagnostic copié : tu peux le coller dans un message.' : 'Copie impossible.', !(c && c.ok)); } }, 'Copier le diagnostic'),
         h('button', { type: 'button', class: 'btn small', id: 'help-log', onclick: async () => { const r = await call('openLog'); if (r && !r.ok) toast(r.message || 'Impossible d\'ouvrir le journal.', true); } }, 'Voir le journal'),
         clearLogButton('help-log-clear', 'btn small'),
-        h('button', { type: 'button', class: 'btn small', id: 'help-github', onclick: () => call('openLink', 'https://github.com/SoryaLuna/Omni-Gaming/issues') }, 'Signaler un problème (GitHub)')));
+        h('button', { type: 'button', class: 'btn small', id: 'help-github', onclick: () => call('openLink', 'https://github.com/SoryaLuna/Omni/issues') }, 'Signaler un problème (GitHub)')));
     contact.id = 'help-contact';
     cards.push(contact);
     const P = (t) => (S.console && H.CONSOLE && H.CONSOLE[t]) || t;   // 1.1.9 : les rubriques du bureau et les onglets de la console n'ont pas les mêmes noms
@@ -6128,7 +6131,7 @@
   function buildAutoSyncCard() {
     const s = S.settings;
     const save = async (patch) => { Object.assign(S.settings, patch); const r = await call('saveSettings', patch); scheduleAutoSync(false); return r; };
-    const every = segmented('s-syncevery', SYNC_EVERY_CHOICES.map(([v, l]) => [String(v), l]), String(s.autoSyncEvery == null ? 60 : s.autoSyncEvery), (v) => save({ autoSyncEvery: Number(v) }), 'Synchroniser toutes les');
+    const every = segmented('s-syncevery', SYNC_EVERY_CHOICES.map(([v, l]) => [String(v), l]), String(s.autoSyncEvery == null ? 240 : s.autoSyncEvery), (v) => save({ autoSyncEvery: Number(v) }), 'Synchroniser toutes les');
     const card = setCard('Synchronisation automatique',
       h('p', { class: 'status-line', style: 'margin:0' }, 'Omni relit tes launchers (jeux installés, nouveaux jeux) tout seul, sans te déranger : un message n\'apparaît que s\'il y a du nouveau.'),
       switchRow('s-syncstart', 'Synchroniser à chaque démarrage', 'Quelques secondes après l\'ouverture de l\'application.', s.autoSyncStart !== false, (e) => save({ autoSyncStart: e.target.checked })),
@@ -6307,9 +6310,9 @@
   const TRANSITION_SPEED_CHOICES = [['standard', 'Standard (3 s)'], ['fast', 'Rapide (1,2 s)']];
 
   // 1.0 : deux packs de sons de navigation (shared/sound.js) et un curseur de volume de 0 (aucun son) à 100. 1.1.2 : le pack « ps5 » est enregistré.
-  const ICON_STYLE_CHOICES = [['ps5', 'PS5 : sculpté et lumineux'], ['xbox', 'Xbox : tactile et géométrique'], ['classic', 'Avant : traits fins']];
+  const ICON_STYLE_CHOICES = [['auto', 'Ceux du style'], ['ps5', 'Sculpté et lumineux'], ['xbox', 'Tactile et géométrique'], ['classic', 'Traits fins']];
   const ICON_PREVIEW = ['home', 'grid', 'star', 'layers', 'shop', 'pad', 'volume', 'cog'];   // les icônes montrées dans l'aperçu des Options
-  const SOUND_PACK_CHOICES = [['ps5', 'PS5 : doux et profond'], ['xbox', 'Xbox : Orbite']];   // 1.1.4 : sons « Orbite »
+  const SOUND_PACK_CHOICES = [['auto', 'Ceux du style'], ['omni', 'Nébuleuse'], ['ps5', 'Doux et profond'], ['xbox', 'Orbite'], ['hybride', 'Bulles'], ['portable', 'Clochettes']];
   const volText = (v) => (v <= 0 ? 'Sons coupés' : v + ' %');
   // Le curseur du volume : même élément dans Options et dans la fenêtre « Volume » du Menu de la console. Le volume est pris en compte tout de suite ;
   // l'enregistrement attend un quart de seconde après le dernier mouvement, et un petit son d'aperçu est joué quand on lâche le curseur.
@@ -6335,33 +6338,14 @@
   const SAVER_CHOICES = [['off', 'Jamais'], ['1', '1 minute'], ['5', '5 minutes'], ['15', '15 minutes'], ['30', '30 minutes']];   // 1.1.1 : écran de veille du mode console
   const GLYPH_CHOICES = [['auto', 'Auto'], ['xbox', 'Xbox'], ['playstation', 'PlayStation'], ['nintendo', 'Nintendo']];
 
-  // 1.4.6 (demandé) : changer de style propose aussi les sons qui vont avec. Rien n'est changé sans accord.
-  function offerSoundPack(style) {
-    if ((S.settings.consoleSoundPack === 'xbox' ? 'xbox' : 'ps5') === style || document.querySelector('#modal-root .modal')) return;
-    const xbox = style === 'xbox';
-    openModal({
-      title: 'Changer aussi les sons ?',
-      body: h('p', { style: 'margin:0;line-height:1.6;color:var(--text2)' }, xbox ? 'Tu passes au style Xbox. Veux-tu aussi les sons qui vont avec ?' : 'Tu passes au style PS5. Veux-tu aussi les sons qui vont avec ?'),
-      buttons: [
-        { id: 'btn-sounds-keep', label: 'Garder mes sons' },
-        { id: 'btn-sounds-match', label: xbox ? 'Mettre les sons Xbox' : 'Mettre les sons PS5', primary: true, onClick: async () => {
-          S.settings.consoleSoundPack = style;
-          document.querySelectorAll('#s-soundpack .seg-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.value === style ? 'true' : 'false'));
-          await call('saveSettings', { consoleSoundPack: style });
-          if (hooks.sound) hooks.sound('ok');
-        } }
-      ],
-      onClose: () => { const b = $('#s-consolestyle .seg-btn[data-value="' + style + '"]'); if (b) b.focus({ preventScroll: true }); }   // la manette revient sur le choix fait
-    });
-  }
-
   async function setConsoleStyle(id) {
     if ((S.settings.consoleStyle === 'xbox' ? 'xbox' : 'ps5') === id && S.settings.consoleStyle) return;
     S.settings.consoleStyle = id;
     applyUiStyles();
     await call('saveSettings', { consoleStyle: id });
     if (S.view === 'home' || S.view === 'sources') showView(S.view, { silent: true, keep: true });
-    setTimeout(() => offerSoundPack(id), 200);   // après le retour du focus sur la page redessinée : la question le garde ensuite
+    renderChrome();
+    if (hooks.sound) hooks.sound('ok');   // les sons et les icônes suivent le style
   }
 
   // 1.4.5 (maquette) : « Choisis ton style » : PS5 ou Xbox, pour l'accueil et le menu du mode console. Une petite image montre chaque disposition.
@@ -6380,7 +6364,7 @@
       chosen = true;
       m.close();
       // première fois : rien n'est encore choisi, on enregistre même si c'est le style par défaut
-      if (!S.settings.consoleStyle && id === 'ps5') { S.settings.consoleStyle = id; applyUiStyles(); await call('saveSettings', { consoleStyle: id }); setTimeout(() => offerSoundPack(id), 200); return; }
+      if (!S.settings.consoleStyle && id === 'ps5') { S.settings.consoleStyle = id; applyUiStyles(); await call('saveSettings', { consoleStyle: id }); return; }
       await setConsoleStyle(id);
     };
     const choice = (id, name, sub) => h('button', { type: 'button', class: 'sp-choice', id: 'style-' + id, 'aria-pressed': now === id ? 'true' : 'false', onclick: () => pick(id) },
@@ -6391,8 +6375,8 @@
       title: 'Choisis ton style',
       body: [h('p', { class: 'sp-intro' }, 'L\'accueil et le menu changent. Tu peux revenir ici dans Options.'),
         h('div', { class: 'sp-choices' },
-          choice('ps5', 'Style PS5', 'Une rangée d\'icônes en haut, le jeu en grand.'),
-          choice('xbox', 'Style Xbox', 'De grandes tuiles en bas, tes rubriques dessous.'))],
+          choice('ps5', 'Cinéma', 'Une rangée d\'icônes en haut, le jeu en grand.'),
+          choice('xbox', 'Mosaïque', 'De grandes tuiles en bas, tes rubriques dessous.'))],
       // fermé sans choisir : le style PS5 est gardé, et la question ne revient pas à chaque fois
       onClose: () => { if (!chosen && !S.settings.consoleStyle) { S.settings.consoleStyle = 'ps5'; call('saveSettings', { consoleStyle: 'ps5' }); } }
     });
@@ -6405,18 +6389,18 @@
   function buildConsoleCard(split) {
     const s = S.settings;
     const save = async (patch) => { Object.assign(S.settings, patch); return call('saveSettings', patch); };
-    const soundPack = segmented('s-soundpack', SOUND_PACK_CHOICES, s.consoleSoundPack === 'xbox' ? 'xbox' : 'ps5', async (v) => { await save({ consoleSoundPack: v }); if (hooks.sound) hooks.sound('ok'); }, 'Style des sons');   // petit aperçu du style choisi
+    const soundPack = segmented('s-soundpack', SOUND_PACK_CHOICES, s.consoleSoundPack || 'auto', async (v) => { await save({ consoleSoundPack: v }); if (hooks.sound) hooks.sound('ok'); }, 'Style des sons');   // petit aperçu du style choisi
     const soundVol = volumeSlider('s-volume');
-    const iconSel = segmented('s-iconstyle', ICON_STYLE_CHOICES, (window.OmniIconPack ? window.OmniIconPack.normalizeStyle(s.consoleIconStyle) : 'classic'), async (v) => {
+    const iconSel = segmented('s-iconstyle', ICON_STYLE_CHOICES, s.consoleIconStyle || 'auto', async (v) => {
       await save({ consoleIconStyle: v });
       renderChrome();
       showView(S.view, { silent: true, keep: true });   // les icônes déjà dessinées sont refaites dans le nouveau style
     }, 'Style des icônes');
     // 1.0 : aperçu des trois styles côte à côte (le style choisi est entouré) : on voit la différence sans quitter les Options.
     const iconPreview = () => {
-      const cur = window.OmniIconPack ? window.OmniIconPack.normalizeStyle(s.consoleIconStyle) : 'classic';
+      const cur = s.consoleIconStyle || 'auto';
       return h('div', { class: 'icon-prev', id: 's-iconprev', role: 'group', 'aria-label': 'Aperçu des icônes' },
-        ICON_STYLE_CHOICES.map(([id, label]) => h('div', { class: 'icon-prev-row' + (id === cur ? ' on' : ''), 'data-style': id },
+        ICON_STYLE_CHOICES.slice(1).map(([id, label]) => h('div', { class: 'icon-prev-row' + (id === cur ? ' on' : ''), 'data-style': id },
           h('span', { class: 'icon-prev-name' }, label),
           h('span', { class: 'icon-prev-icons', 'aria-hidden': 'true' }, ICON_PREVIEW.map(n => h('span', { class: 'icon-prev-i' }, iconIn(id, n, 28)))))));
     };
@@ -6434,15 +6418,15 @@
       saverTry);
     const fx = switchRow('s-console-particles', 'Particules et lumière du fond', 'De petites lumières flottent doucement derrière l\'interface, avec un léger zoom sur l\'image du jeu. Elles s\'arrêtent quand un jeu tourne, quand la fenêtre est cachée et avec « Réduire les animations ». Coupe-les si ton PC est modeste.', s.consoleParticles !== false, (e) => { save({ consoleParticles: e.target.checked }); applyUiStyles(); });
     const rows = [
-      setRow('Sons du mode console', 'Petits sons quand tu te déplaces, valides ou reviens en arrière avec la manette ou le clavier, et au changement de mode. Choisis le style, puis règle le volume (tout à gauche : aucun son). Un aperçu est joué quand tu lâches le curseur. Choisir un thème Xbox ou PS5 pour le mode console change aussi le style des sons.', h('div', { class: 'vol-box' }, soundPack, soundVol), 'stack'),
-      setRow('Style des icônes du mode console', 'Choisis l\'allure des icônes du mode console : formes pleines façon PS5 (sculptées, lumineuses), formes pleines façon Xbox (géométriques), ou les traits fins d\'avant. Le mode bureau garde ses traits fins.', h('div', { class: 'icon-box' }, iconSel, iconPreview()), 'stack'),
+      setRow('Sons du mode console', 'Petits sons quand tu te déplaces, valides ou reviens en arrière avec la manette ou le clavier, et au changement de mode. « Ceux du style » : chaque style du mode console a ses propres sons. Règle ensuite le volume (tout à gauche : aucun son). Un aperçu est joué quand tu lâches le curseur.', h('div', { class: 'vol-box' }, soundPack, soundVol), 'stack'),
+      setRow('Style des icônes du mode console', 'Choisis l\'allure des icônes du mode console : « Ceux du style » suit le style choisi ; sinon, formes pleines sculptées et lumineuses, formes pleines géométriques, ou traits fins. Le mode bureau garde ses traits fins.', h('div', { class: 'icon-box' }, iconSel, iconPreview()), 'stack'),
       setRow('Défilement avec le stick droit', 'Pousse le stick droit pour faire défiler une page. « Normal » : stick vers le bas = la page descend. « Inversé » : stick vers le bas = la page remonte.', stickSel, 'stack'),
       setRow('Écran de veille', 'Quand tu ne touches plus à rien en mode console (ni manette, ni clavier, ni souris), l\'écran s\'assombrit et montre le logo d\'Omni qui bouge lentement, avec l\'heure : c\'est aussi une protection pour les écrans OLED. N\'importe quel bouton le réveille sans rien valider dessous. Il ne se lance jamais pendant un jeu, ni sur une page web (Boutiques, Social, Discord). Sur batterie, ou avec « Réduire les animations », il bouge encore moins.', saverSel, 'stack'),
       setRow('Curseur à la manette', 'En mode console, appuie sur le stick droit (R3) pour afficher un curseur : stick gauche pour le déplacer, A pour cliquer, B pour le quitter. Avec une manette Sony, le pavé tactile le déplace aussi.', h('span', { class: 'status-line', id: 's-cursorhint' }, 'Stick droit enfoncé (R3)'), 'stack'),   // 1.1.2
       setRow('Icônes de la manette', '« Auto » reconnaît ta manette (Xbox, PlayStation, Nintendo) et affiche ses boutons dans l\'aide en bas de l\'écran et dans le menu du bas (icône Manette). Choisis une famille pour la forcer.', glyphSel, 'stack'),
     ];
-    const styleRow = setRow('Style de la console', 'L\'accueil et le menu du mode console : façon PS5 (rangée en haut, jeu en grand) ou façon Xbox (grandes tuiles et rubriques).',
-      segmented('s-consolestyle', [['ps5', 'PS5'], ['xbox', 'Xbox']], s.consoleStyle === 'xbox' ? 'xbox' : 'ps5', setConsoleStyle, 'Style de la console'), 'stack');
+    const styleRow = setRow('Style de la console', 'L\'accueil et le menu du mode console : Cinéma (rangée en haut, jeu en grand) ou Mosaïque (grandes tuiles et rubriques). Chacun a ses propres sons.',
+      segmented('s-consolestyle', window.OmniConsoleStyle.STYLES.map(x => [x.id, x.label]), window.OmniConsoleStyle.normalize(s.consoleStyle), setConsoleStyle, 'Style de la console'), 'stack');
     // Mode bureau (0.39) : deux cartes (comportement / manette et sons) pour tenir sur plusieurs colonnes ; dans le mode console, une seule carte comme avant.
     const card = setCard('Mode console',
       h('p', { class: 'status-line', style: 'margin:0' }, 'Le mode console passe l\'application en plein écran, avec une grande interface pensée pour une télé : tout se pilote à la manette (ou au clavier). Dans les deux modes, l\'interface s\'adapte toute seule à la résolution de l\'écran, de 720p à 4K.'),
@@ -6720,14 +6704,65 @@
       else if (f.kind === 'ufw') fire.replaceChildren(text('Le pare-feu laisse passer le téléphone.'), button('phone-firewall-close', 'Refermer le pare-feu', 'phoneFirewallClose', ask));
       else fire.replaceChildren(text('Pare-feu ouvert jusqu\'au prochain redémarrage.'));
     };
+    // 2.0.1 (demandé) : les livres à envoyer sont choisis à la main (le choix est gardé) ; une barre montre l'avancement.
+    const bar = h('progress', { id: 'phone-books-bar', max: '1', value: '0', style: 'width:100%', hidden: true });
+    const books = h('div', { id: 'phone-books', style: 'display:flex;flex-direction:column;gap:8px', hidden: true });
+    const picked = new Set();
+    const keepPicked = () => call('phoneBooksSelect', [...picked]);
+    const booksLoad = async () => {
+      let r;
+      try { r = await call('phoneBooks'); } catch (e) { return; }
+      if (!open || !r || !r.books || !r.books.length) return;
+      for (const id of r.send || []) picked.add(id);
+      const count = h('span', null, '');
+      const paint = () => { count.textContent = ' (' + picked.size + ' / ' + r.books.length + ')'; };
+      const size = n => (n >= 1048576 ? Math.round(n / 1048576) + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' Ko');
+      const boxes = r.books.map(b => {
+        const box = h('input', { type: 'checkbox', checked: picked.has(b.id), 'data-book': b.id, onchange: e => { if (e.target.checked) picked.add(b.id); else picked.delete(b.id); paint(); keepPicked(); } });
+        return h('label', { class: 'phone-book', style: 'display:flex;gap:10px;align-items:center' }, box,
+          h('span', { 'data-notr': '', style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, b.title),
+          h('span', { style: 'color:var(--text2);white-space:nowrap' }, b.format.toUpperCase() + ' · ' + size(b.size)));
+      });
+      const all = on => () => { for (const l of boxes) { const c = l.querySelector('input'); c.checked = on; if (on) picked.add(c.dataset.book); else picked.delete(c.dataset.book); } paint(); keepPicked(); };
+      paint();
+      books.replaceChildren(h('details', null, h('summary', { style: 'cursor:pointer' }, h('strong', null, 'Livres à envoyer au téléphone'), count),
+        h('p', { style: 'margin:8px 0;color:var(--text2)' }, 'Coche avant de scanner. Un livre déjà sur le téléphone n\'est pas renvoyé.'),
+        h('div', { style: 'display:flex;gap:8px;margin-bottom:8px' }, h('button', { type: 'button', class: 'btn', onclick: all(true) }, 'Tout cocher'), h('button', { type: 'button', class: 'btn', onclick: all(false) }, 'Tout décocher')),
+        h('div', { style: 'display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto' }, ...boxes)));
+      books.hidden = false;
+      books.style.display = choice.reading === false ? 'none' : 'flex';
+    };
+    // 2.0.1 (demandé) : ce qui se synchronise, coché sous le QR code et gardé.
+    const choice = {};
+    const parts = h('fieldset', { id: 'phone-choice', style: 'border:1px solid var(--line);border-radius:12px;padding:8px 14px 10px;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px', hidden: true },
+      h('legend', { style: 'padding:0 6px;color:var(--text2)' }, 'À synchroniser'));
+    const choiceLoad = async () => {
+      let r;
+      try { r = await call('phoneChoice'); } catch (e) { return; }
+      if (!open || !r) return;
+      Object.assign(choice, r);
+      const names = [['cards', 'Cartes'], ['games', 'Liste de jeux'], ['wheels', 'Roues'], ['cats', 'Collections'], ['media', 'Multimédia'], ['reading', 'Lecture']];
+      parts.append(...names.map(([key, label]) => h('label', { style: 'display:flex;gap:8px;align-items:center;cursor:pointer' },
+        h('input', { type: 'checkbox', 'data-part': key, checked: choice[key], onchange: e => {
+          choice[key] = e.target.checked;
+          if (key === 'reading') books.style.display = choice.reading ? 'flex' : 'none';
+          call('phoneChoiceSet', { [key]: e.target.checked });
+        } }), h('span', null, label))));
+      parts.hidden = false;
+      books.style.display = choice.reading === false || books.hidden ? 'none' : 'flex';
+    };
     // 1.4.6 (demandé) : dès que le téléphone a tout reçu, la fenêtre se ferme et un message confirme la lecture et la synchronisation.
     const synced = ev => {
       if (box) box.close();
       if (wifi.dataset.peer) toast('Si la prochaine synchro échoue, ouvre le QR code et choisis « Réparer la liaison Wi-Fi ».');
       const reads = ev.lectures ? 'Téléphone synchronisé : tes lectures sont à jour.' : 'Téléphone synchronisé.';
-      const rest = [h('span', null, 'Échange réussi : ' + ev.games + ' jeu(x) envoyé(s), ' + ev.boosters + ' booster(s) reçu(s).'),
+      const rest = [ev.games < 0 ? h('span', null, 'Échange réussi : ' + ev.boosters + ' booster(s) reçu(s).')
+        : h('span', null, 'Échange réussi : ' + ev.games + ' jeu(x) envoyé(s), ' + ev.boosters + ' booster(s) reçu(s).'),
+        ev.oldPhone ? ' ' : null, ev.oldPhone ? h('span', null, 'Application du téléphone ancienne : tout a été synchronisé. Mets-la à jour pour choisir.') : null,
         ev.cards ? ' ' : null, ev.cards ? h('span', null, 'Cartes ajoutées depuis le téléphone : ' + ev.cards + '.') : null,
-        ev.wheels ? ' ' : null, ev.wheels ? h('span', null, 'Roues du téléphone ajoutées : ' + ev.wheels + '.') : null];
+        ev.wheels ? ' ' : null, ev.wheels ? h('span', null, 'Roues du téléphone ajoutées : ' + ev.wheels + '.') : null,
+        ev.books && ev.books.got ? ' ' : null, ev.books && ev.books.got ? h('span', null, 'Livres reçus : ' + ev.books.got + '.') : null,
+        ev.books && ev.books.sent ? ' ' : null, ev.books && ev.books.sent ? h('span', null, 'Livres envoyés : ' + ev.books.sent + '.') : null];
       // sur la page Lecture, le site couvre la fenêtre : c'est la Lecture qui affiche le message
       if (S.view === 'lecture') call('lectureNotice', ev.lectures ? 'reads' : 'done');
       else toast(h('span', null, h('strong', null, reads), h('br'), ...rest));
@@ -6735,6 +6770,7 @@
     const off = window.api.onPhone ? window.api.onPhone(ev => {
       if (ev.type === 'done') synced(ev);
       else if (ev.type === 'busy') status.textContent = 'Échange en cours…';
+      else if (ev.type === 'books') { bar.hidden = false; bar.max = Math.max(1, ev.total); bar.value = ev.done; status.textContent = 'Transfert des livres : ' + Math.round(100 * ev.done / Math.max(1, ev.total)) + ' %. Garde cette fenêtre ouverte.'; }
       else if (ev.type === 'received') { status.textContent = 'Téléphone synchronisé. La fenêtre va se fermer toute seule.'; if (S.view === 'cartes') showView('cartes'); wifiRefresh(); }
       else if (ev.type === 'closed') { qr.hidden = true; status.textContent = 'Le code a expiré. Ferme cette fenêtre et rouvre-la.'; }
     }) : null;
@@ -6744,7 +6780,7 @@
         line('1. Sur le téléphone, ouvre Omni, puis « Mon PC ».'),
         line('2. Le téléphone et ce PC doivent être reliés à la même box.'),
         line('3. Scanne le code. Si Windows demande une autorisation réseau, accepte pour les réseaux privés.'),
-        qr, status, fire, wifi),
+        qr, status, parts, bar, books, fire, wifi),
       buttons: [
         { label: 'Enregistrer un fichier à la place', id: 'btn-phone-export', onClick: () => act('phoneExport') },
         { label: 'Importer le fichier du téléphone', id: 'btn-phone-import', onClick: () => act('phoneImport') },
@@ -6759,6 +6795,8 @@
     qr.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.svg);
     qr.hidden = false;
     status.textContent = 'En attente du téléphone…';
+    await choiceLoad();
+    booksLoad();
     fireRefresh();
     wifiRefresh();
     wifiTimer = setInterval(wifiRefresh, 4000);
@@ -6965,13 +7003,39 @@
     };
     function toolText(t) {
       if (t.state === 'unsupported') return 'Pas disponible pour ce système.';
-      if (t.state === 'absent') {
-        return 'Pas encore installé. Version prévue : ' + (t.target || t.validated) + '.' +
-          (t.pending ? ' Une version plus récente (' + t.pending + ') existe, mais elle n\'est pas encore validée.' : '');
-      }
+      if (t.state === 'absent') return 'Pas encore installé. Version prévue : ' + (t.target || t.validated) + '.';
       if (t.state === 'update') return 'Version ' + t.installed + ' installée · la version ' + t.target + ' est prête à être installée.';
-      if (t.state === 'pending') return 'Version ' + t.installed + ' installée · la version ' + t.pending + ' existe, mais elle n\'est pas encore validée : elle attendra une mise à jour d’Omni.';
+      if (t.held) return 'Version ' + t.installed + ' installée · la version ' + t.held + ' est mise de côté.';
       return 'Version ' + t.installed + ' installée · à jour.';
+    }
+    // 2.0.1 : la liste des versions publiées. Une version plus ancienne demande une confirmation (elle bloque les mises à jour).
+    function chooseVersion(t) {
+      const body = h('div', { class: 'tool-versions-list' }, h('p', { class: 'status-line' }, 'Recherche des versions sur GitHub…'));
+      const modal = openModal({ title: t.label + ' — choisir une version', body, buttons: [{ label: 'Fermer' }] });
+      call('toolsVersions', t.name).then(res => {
+        if (!body.isConnected) return;
+        clear(body);
+        if (!res || !res.ok || !res.versions || !res.versions.length) {
+          body.appendChild(h('p', { class: 'status-line' }, (res && res.message) || 'Aucune version n\'est proposée pour le moment.'));
+          return;
+        }
+        body.appendChild(h('p', { class: 'status-line' }, 'La version précédente reste sur l\'ordinateur : « Revenir à la version… » la remet.'));
+        for (const v of res.versions) {
+          const marks = [v.installed ? 'installée' : '', v.latest ? 'la plus récente' : 'plus ancienne : les mises à jour seront bloquées'].filter(Boolean);
+          let armed = v.latest;
+          const button = h('button', { type: 'button', class: 'btn tool-pick', 'data-version': v.version, disabled: v.installed, onclick: () => {
+            if (!armed) { armed = true; button.textContent = 'Confirmer'; return; }
+            modal.close();
+            toolAction(() => call('toolsInstallVersion', t.name, v.version), 'Téléchargement et vérification de ' + t.label + '…');
+          } }, 'Installer');
+          body.appendChild(h('div', { class: 'tool-version-row' },
+            h('div', { class: 'conn-info' }, h('div', { class: 'conn-name', 'data-notr': '', text: v.version + (v.date ? ' · ' + v.date : '') }),
+              h('div', { class: 'status-line' }, marks.join(' · '))),
+            button));
+        }
+        const first = body.querySelector('.tool-pick:not([disabled])');
+        if (first) first.focus();
+      });
     }
     function drawTools(tools) {
       clear(toolList);
@@ -6994,6 +7058,10 @@
             type: 'button', class: 'btn tool-lock', 'aria-pressed': t.locked ? 'true' : 'false', disabled: toolBusy,
             onclick: () => toolAction(() => call('toolsLock', t.name, !t.locked), '…')
           }, t.locked ? 'Débloquer les mises à jour' : 'Bloquer les mises à jour'));
+        }
+        if (t.supported) {
+          // 2.0.1 (demandé) : la dernière version ou une version précédente, au choix.
+          actions.appendChild(h('button', { type: 'button', class: 'btn tool-versions', disabled: toolBusy, onclick: () => chooseVersion(t) }, 'Choisir une version…'));
         }
         if (t.previous) {
           actions.appendChild(h('button', {
@@ -7124,13 +7192,17 @@
     };
     const checkMsg = h('div', { class: 'status-line', id: 'check-msg', 'aria-live': 'polite' });
     const toolsCard = setCard('Outils et connexion',
-        h('p', { class: 'status-line', style: 'margin:0' }, 'Epic, GOG, Amazon et Steam (téléchargements) passent par de petits programmes libres (les mêmes que dans Heroic). Ils s\'installent tout seuls au premier démarrage (téléchargés depuis leur site officiel, vérifiés, testés), puis sont gardés à jour. Seules les petites corrections s\'installent toutes seules ; une version plus récente attend d\'être validée, et l\'ancienne reste disponible au cas où.'),
+        h('p', { class: 'status-line', style: 'margin:0' }, 'Epic, GOG, Amazon et Steam (téléchargements) passent par de petits programmes libres (les mêmes que dans Heroic). Ils s\'installent tout seuls au premier démarrage (téléchargés depuis leur site officiel, vérifiés, testés). Omni installe toujours la version la plus récente et garde la précédente : si la nouvelle pose problème, tu peux revenir en arrière.'),
         isLinux() ? h('p', { class: 'status-line', id: 'tools-python-note', style: 'margin:0' }, 'Sur Linux, ces programmes ont besoin de Python. Si ton système n\'en a pas (c\'est le cas de GLF-OS et de NixOS), Omni télécharge le sien, une seule fois (environ 20 Mo, vérifié), dans son propre dossier : rien n\'est installé sur ton système.') : null,
         toolList,
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'btn primary', id: 'btn-tools-update-all',
+            onclick: () => toolAction(() => call('toolsUpdateAll'), 'Recherche et installation des mises à jour des outils…') },
+            icon('sync', 18), 'Chercher les mises à jour et installer')),
         toolMsg,
         switchRow('tools-ensure', 'Installer les outils manquants au démarrage', null, S.settings.toolsAutoInstall !== false,
           (e) => { S.settings.toolsAutoInstall = e.target.checked; call('saveSettings', { toolsAutoInstall: e.target.checked }); }),
-        switchRow('tools-auto', 'Installer les petites corrections automatiquement', 'Une vérification par jour.', S.settings.toolsAutoUpdate !== false,
+        switchRow('tools-auto', 'Installer les nouvelles versions automatiquement', 'Une vérification par jour.', S.settings.toolsAutoUpdate !== false,
           (e) => { S.settings.toolsAutoUpdate = e.target.checked; call('saveSettings', { toolsAutoUpdate: e.target.checked }); }));
     const updCard = setCard('Mises à jour d\'Omni',
         appBox,
@@ -8851,7 +8923,7 @@
     if (window.api && window.api.onSystemUpdate) window.api.onSystemUpdate(showSystemUpdate);   // 1.2.13
     if (window.api && window.api.onFreeGames) window.api.onFreeGames((p) => { if (window.OmniExtras) window.OmniExtras.freeNews(p); });   // 1.1.4
     // Jeu lancé depuis Omni qui démarre / se ferme, et fenêtre devant ou non : la console ignore la manette en conséquence (inputguard.js).
-    if (window.api && window.api.onGame) window.api.onGame((p) => { const before = Array.isArray(S.running) ? S.running : []; S.running = Array.isArray(p && p.running) ? p.running : []; syncAfterGame(before, S.running); paintRunBar(); if (hooks.game) hooks.game(); });
+    if (window.api && window.api.onGame) window.api.onGame((p) => { const before = Array.isArray(S.running) ? S.running : []; S.running = Array.isArray(p && p.running) ? p.running : []; if (!before.length && S.running.length && window.OmniPlayer) window.OmniPlayer.pause(); syncAfterGame(before, S.running); paintRunBar(); if (hooks.game) hooks.game(); });
     // 0.40.3 : un redémarrage demande le mode console (ou bureau) alors qu'Omni est déjà ouvert.
     if (window.api && window.api.onAskRestart) window.api.onAskRestart(() => { askRestartOmni(); });
     if (window.api && window.api.onUiMode) window.api.onUiMode((p) => { if (p && typeof p.console === 'boolean') setConsole(p.console).catch(() => {}); });
@@ -8874,6 +8946,8 @@
   function finishBoot() {
     scheduleAutoSync(true);
     scheduleWhatsNew();
+    // 2.0.1 : un « Premier démarrage » coupé (plantage, redémarrage) est proposé à la reprise.
+    if (window.OmniPremier) setTimeout(() => { window.OmniPremier.maybeResume().catch(() => {}); }, 800);
   }
 
   // Interface interne pour console.js (même page, rien n'est exposé à l'extérieur).

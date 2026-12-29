@@ -5,7 +5,7 @@ const nodefs = require('fs');
 const path = require('path');
 
 const FILE = 'demarrage.json';
-const RELEASES = 'https://github.com/SoryaLuna/Omni-Gaming/releases';
+const RELEASES = 'https://github.com/SoryaLuna/Omni/releases';
 const LIMIT = 2;   // nombre de démarrages ratés avant de proposer
 
 function read(dir, fsx) {

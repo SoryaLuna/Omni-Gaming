@@ -1,0 +1,140 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* 2.0.1 : le lecteur de « Mes fichiers » (couvre toute la fenêtre) et la liste sur la page Multimédia. */
+.pl { position: fixed; inset: 0; z-index: 900; display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "side main" "bottom bottom"; background: #08080f; color: #f1f0fa; }
+.pl-side { grid-area: side; display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 20px 12px; background: #0f0f19; border-right: 1px solid #26263a; }
+.pl-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: #1b1b2a; }
+.pl-tab { flex: 1; height: 36px; border: 0; border-radius: 9px; background: transparent; color: #f1f0fa; font: inherit; font-weight: 600; cursor: pointer; }
+.pl-tab[aria-pressed="true"] { background: #2a2146; }
+.pl .pl-search { flex: none; height: 38px; padding: 0 12px; border: 1px solid #26263a; border-radius: 10px; background: transparent; color: #f1f0fa; font: inherit; }
+.pl-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 2px; }
+.pl-folder { padding: 6px 10px 2px; color: #a9a6c0; font-weight: 600; }
+.pl-track { flex: none; display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: #d5d3e6; text-align: left; font: inherit; cursor: pointer; }
+.pl-track:hover { background: #1b1b2a; }
+.pl-track.on { background: #2a2146; color: #f1f0fa; }
+.pl-n { flex: none; width: 24px; color: #a78bfa; font-weight: 700; font-size: 13px; }
+.pl-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.pl-len { color: #a9a6c0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pl-none { margin: 0; padding: 8px 10px; color: #a9a6c0; }
+.pl-main { grid-area: main; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.pl-top { flex: none; height: 68px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 24px; }
+.pl-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 32px; cursor: pointer; }
+.pl-video { width: 100%; height: 100%; object-fit: contain; background: transparent; }
+.pl-art { display: none; height: min(100%, 330px); aspect-ratio: 1; }
+.pl-art svg { display: block; width: 100%; height: 100%; }
+.pl.audio .pl-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.pl.audio .pl-art { display: block; }
+.pl-msg { position: absolute; margin: 0; padding: 14px 20px; border-radius: 12px; background: #231a3f; border: 1px solid #a78bfa; }
+.pl-names { flex: none; min-width: 0; padding: 14px 24px 20px; text-align: center; }
+.pl-title { margin: 0; font-size: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-sub { display: block; margin-top: 6px; color: #a9a6c0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl.video .pl-names { padding: 10px 32px 14px; text-align: left; }
+.pl.video .pl-title { font-size: 20px; }
+.pl.video .pl-sub { display: none; }
+.pl-bottom { grid-area: bottom; display: flex; flex-direction: column; gap: 12px; padding: 14px 32px 18px; border-top: 1px solid #26263a; background: #0f0f19; }
+.pl-line { display: flex; align-items: center; gap: 14px; color: #d5d3e6; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pl .pl-seek { flex: 1; min-width: 0; accent-color: #a78bfa; }
+.pl-row { position: relative; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; min-height: 64px; }
+.pl-btn { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 48px; height: 48px; padding: 0; border-radius: 24px; border: 1px solid #26263a; background: #14141f; color: #f1f0fa; font: inherit; font-weight: 600; cursor: pointer; }
+.pl-btn:hover { border-color: #a78bfa; }
+.pl-btn:disabled { opacity: .35; cursor: default; border-color: #26263a; }
+.pl-btn:focus-visible, .pl-track:focus-visible, .pl-tab:focus-visible { outline: 3px solid #a78bfa; outline-offset: 2px; }
+#pl-play { width: 64px; height: 64px; border-radius: 32px; border: 0; background: #a78bfa; color: #0b0b14; }
+.pl-ghost { border-color: transparent; background: transparent; color: #a9a6c0; }
+.pl-ghost[aria-pressed="true"] { background: #2a2146; color: #a78bfa; }
+#pl-repeat.one::after { content: '1'; position: absolute; font-size: 10px; font-weight: 800; }
+.pl-top .pl-btn { width: auto; min-width: 42px; height: 42px; padding: 0 14px; border-radius: 10px; }
+.pl-volume { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 10px; color: #a9a6c0; }
+.pl-volume span { display: inline-flex; }
+.pl .pl-vol { width: 120px; accent-color: #a78bfa; }
+.pl .pl-mini-only { display: none; }
+.pl-short { display: none; }
+.pl-hint { display: none; margin: 0; text-align: center; color: #8f8eae; font-size: 15px; }
+@media (max-width: 1000px) { .pl-volume { position: static; transform: none; } }
+@media (max-width: 720px) { .pl:not(.mini) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 34%) auto; grid-template-areas: "main" "side" "bottom"; } }
+html.console .pl-title { font-size: 34px; }
+html.console .pl-track { height: 58px; font-size: 19px; }
+html.console .pl-btn { width: 58px; height: 58px; border-radius: 29px; font-size: 20px; }
+html.console #pl-play { width: 76px; height: 76px; border-radius: 38px; }
+html.console .pl-top .pl-btn { width: auto; height: 48px; border-radius: 12px; }
+html.console .pl-hint { display: block; }
+html.console .pl-btn:focus-visible, html.console .pl-track:focus-visible, html.console .pl-tab:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+
+/* « mini lecteur ou plein écran ? » */
+.pl-ask { display: flex; flex-direction: column; gap: 16px; }
+.pl-ask .status-line { margin: 0; }
+.pl-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pl-choice { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 16px; border-radius: 14px; border: 2px solid var(--border); background: transparent; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.pl-choice:hover, .pl-choice:focus-visible { border-color: var(--accent); background: var(--accent-soft); outline: none; }
+.pl-choice-art { display: inline-flex; color: var(--accent); }
+.pl-choice-name { font-size: 17px; font-weight: 700; }
+.pl-choice-sub { font-size: 13px; color: var(--muted); }
+html.console .pl-choice:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+
+/* le bouton « Lecteur » de la barre du haut (mode bureau) */
+#btn-player[hidden] { display: none !important; }
+html:not(.console) #btn-player { order: 7; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+html:not(.console) #btn-player:hover { background: var(--sel); }
+html:not(.console) #btn-player svg { color: var(--accent); }
+html.ui-studio:not(.console) #btn-player { height: 34px; border-radius: var(--st-r); font-size: 13.5px; }
+html.console #btn-player { display: none; }
+@media (max-width: 1250px) { html:not(.console) #btn-player { padding: 0 10px; } html:not(.console) #btn-player span { display: none; } }
+
+/* la liste sur la page Multimédia */
+.mf { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.mf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mf-head h2 { margin: 0; margin-right: auto; }
+.mf-tabs { display: flex; gap: 6px; }
+.mf-tab { padding: 8px 18px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.mf-tab[aria-pressed="true"] { background: var(--accent-soft); }
+.mf-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mf-list { display: flex; flex-direction: column; gap: 6px; }
+.mf-item { display: flex; align-items: stretch; gap: 6px; }
+.mf-play { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 8px 18px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.mf-play:hover, .mf-play:focus-visible { border-color: var(--accent); }
+.mf-ico { flex: none; width: 22px; text-align: center; color: var(--accent); }
+.mf-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.mf-info { font-size: 12px; color: var(--muted); }
+.mf-dir { flex: none; width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.mf-len { flex: none; width: 56px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mf-item.missing .mf-play { opacity: .45; cursor: default; }
+.mf-del { flex: none; width: 40px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: inherit; cursor: pointer; }
+@media (max-width: 760px) { .mf-dir { display: none; } }
+html.console .mf { margin-top: 0; }
+html.console .mf-play { padding: 16px 18px; font-size: 20px; }
+html.console .mf-tab { font-size: 20px; padding: 10px 22px; }
+html.console .mf-play:focus-visible, html.console .mf-del:focus-visible, html.console .mf-tab:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+html.player-on, html.player-on body { overflow: hidden !important; }
+
+/* 2.0.2 : le mini lecteur, en bas à droite (sous les fenêtres et les menus, au-dessus du reste) */
+.pl.mini { inset: auto 18px 18px auto; z-index: 48; width: min(420px, calc(100vw - 36px)); max-height: calc(100vh - 36px); grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto; grid-template-areas: "stage names top" "line line line" "row row row" "side side side";
+  gap: 10px 12px; padding: 14px; border-radius: 16px; border: 1px solid #4a4a68; background: #14141f; box-shadow: 0 20px 60px rgba(0,0,0,.65); }
+.pl.mini .pl-main, .pl.mini .pl-bottom { display: contents; }
+.pl.mini .pl-stage { grid-area: stage; width: 56px; height: 56px; padding: 0; border-radius: 10px; overflow: hidden; background: #05060d; }
+.pl.mini.video .pl-stage { width: 100px; }
+.pl.mini .pl-video { object-fit: cover; }
+.pl.mini .pl-art { height: 56px; }
+.pl.mini .pl-msg { inset: 0; display: flex; align-items: center; padding: 2px 4px; font-size: 9px; border-radius: 10px; }
+.pl.mini .pl-msg[hidden] { display: none; }
+.pl.mini .pl-names { grid-area: names; align-self: center; padding: 0; text-align: left; }
+.pl.mini .pl-title { font-size: 15px; }
+.pl.mini .pl-sub { display: block; margin-top: 2px; font-size: 13px; }
+.pl.mini .pl-top { grid-area: top; align-self: center; height: auto; gap: 8px; padding: 0; }
+.pl.mini .pl-btn { width: 44px; height: 44px; border-radius: 22px; background: #1b1b2a; font-size: 16px; }
+.pl.mini .pl-top .pl-btn { width: 40px; min-width: 40px; height: 40px; padding: 0; border-radius: 10px; }
+.pl.mini .pl-line { grid-area: line; }
+.pl.mini .pl-cur, .pl.mini .pl-tot, .pl.mini .pl-full-only, .pl.mini #pl-shuffle, .pl.mini #pl-back, .pl.mini #pl-fwd, .pl.mini #pl-repeat, .pl.mini .pl-volume, .pl.mini .pl-hint { display: none; }
+.pl.mini .pl-row { grid-area: row; justify-content: flex-start; flex-wrap: nowrap; gap: 8px; min-height: 0; }
+.pl.mini .pl-mini-only { display: inline-flex; }
+.pl.mini #pl-list-btn { width: auto; height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
+.pl.mini.listing #pl-list-btn { background: #2a2146; }
+.pl.mini #pl-prev { margin-left: auto; }
+.pl.mini #pl-play { width: 44px; height: 44px; background: #a78bfa; }
+.pl.mini .pl-short { display: block; min-width: 82px; margin-left: auto; text-align: right; color: #a9a6c0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pl.mini .pl-side { display: none; }
+.pl.mini.listing .pl-side { grid-area: side; display: flex; gap: 2px; padding: 8px 0 0; border: 0; border-top: 1px solid #26263a; background: transparent; }
+.pl.mini .pl-tabs, .pl.mini .pl-search, .pl.mini .pl-folder { display: none; }
+.pl.mini .pl-track { height: 38px; gap: 10px; border-radius: 8px; }
+html.console .pl.mini { right: 32px; bottom: 72px; z-index: 60; width: 460px; }
+html.console .pl.mini .pl-title { font-size: 18px; }
+html.console .pl.mini .pl-track { font-size: 16px; }

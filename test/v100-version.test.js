@@ -13,7 +13,7 @@ const sha1 = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROO
 
 test('1.0 version : package.json, Nouveautés, patch note, LISEZ-MOI, guide Linux et historique au même numéro', () => {
   // 1.1 : la version en cours est lue dans package.json ; les notes de la 1.0 restent dans le pop-up (de la 0.40.3 à la 1.1, on montre les deux), dans LISEZ-MOI et dans l'historique.
-  assert.match(pkg.version, /^(1\.[1234]|2\.0)\.\d+$/);   // 1.1.1 : version de test (le dernier chiffre n'est pas 0), construite sur la 1.1.0 ; 1.2.0, 1.3.0, 1.4.0 et 2.0.0 : versions publiques suivantes
+  assert.match(pkg.version, /^(1\.[1234]|2\.[01])\.\d+$/);   // 1.1.1 : version de test (le dernier chiffre n'est pas 0), construite sur la 1.1.0 ; 1.2.0, 1.3.0, 1.4.0, 2.0.0 et 2.1.0 : versions publiques suivantes
   const nouveautes = require('../src/core/nouveautes');
   assert.ok(nouveautes.NOTES.length <= 2, 'le pop-up ne garde que la version en cours et la 1.0 : le reste est dans l\'historique');
   assert.equal(nouveautes.NOTES[0].version, pkg.version);
@@ -23,7 +23,7 @@ test('1.0 version : package.json, Nouveautés, patch note, LISEZ-MOI, guide Linu
   assert.ok(lisez.indexOf('NOUVEAUTÉS DE LA ' + pkg.version) < lisez.indexOf('NOUVEAUTÉS DE LA 1.0.0') && lisez.indexOf('NOUVEAUTÉS DE LA 1.0.0') < lisez.indexOf('NOUVEAUTÉS DE LA 0.40.3'), 'la plus récente est en haut');
   assert.ok(/2 Go/.test(lisez) && /Ctrl \+ R/.test(lisez), 'la note sur la mémoire et le redémarrage');
   const guide = read('linux/GUIDE-LINUX-NIXOS.txt');
-  assert.ok(guide.startsWith('OMNI ' + pkg.version) && guide.includes('Omni-' + pkg.version + '-x86_64.AppImage') && guide.includes('NOUVEAUTÉS DE LA ' + pkg.version) && guide.includes('NOUVEAUTÉS DE LA 1.0.0') && guide.includes('NOUVEAUTÉS DE LA 0.40.3'));
+  assert.ok(guide.startsWith('OMNI ' + pkg.version) && guide.includes(require('./linux-pause').appimageDuGuide(pkg.version)) && guide.includes('NOUVEAUTÉS DE LA ' + pkg.version) && guide.includes('NOUVEAUTÉS DE LA 1.0.0') && guide.includes('NOUVEAUTÉS DE LA 0.40.3'));
   assert.ok(!guide.split('\n').slice(0, 8).join('\n').includes('0.40.3'), 'en-tête du guide : plus l\'ancienne version');
   const h = read('docs/historique-des-versions.md');
   const iNow = h.indexOf('## Omni ' + pkg.version + ' (détail complet)');
@@ -47,7 +47,7 @@ test('1.0 patch note GitHub : format fixe (résumé, Nouveautés, À savoir, Té
   assert.ok(!n.includes('\r'), 'LF');
   assert.ok(!/## Omni Gaming 0\.40|Historique/.test(n));
   const art = pkg.build.nsis.artifactName.replace('${version}', pkg.version).replace('${ext}', 'exe');
-  assert.ok(n.includes(art) && n.includes('Omni-' + pkg.version + '-x86_64.AppImage'), 'les vrais noms de fichiers');
+  assert.ok(n.includes(art) && require('./linux-pause').appimageDesNotes(n, pkg.version), 'les vrais noms de fichiers');
   assert.ok(!/(ghp_|github_pat_|password:)/i.test(n));
   assert.ok(/pas encore sur matériel réel/.test(n), 'dit ce qui n\'a pas été essayé');
 });

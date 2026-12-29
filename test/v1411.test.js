@@ -91,9 +91,10 @@ test('programme principal : aucune page n\'a de permission par défaut, et l\'af
   assert.match(main, /if \(uiStops\.length < 3\) \{\s+START_MODE = uiMode === 'console' \? 'console' : 'bureau';/, 'même mode qu\'avant, et pas de boucle sans fin');
 });
 
-test('mode console : carte « Style » (PS5, Xbox), aide du bas au milieu qui ne dépasse pas, progression devant', () => {
+test('mode console : carte « Style » (Cinéma, Mosaïque), aide du bas au milieu qui ne dépasse pas, progression devant', () => {
   const js = read('src/renderer/console.js'), css = read('src/renderer/console2.css');
-  assert.match(js, /\[\['ps5', 'PS5'\], \['xbox', 'Xbox'\]\]\.map/);
+  assert.match(js, /CS\.STYLES\.map/);   // 2.0.2 : « Cinéma » et « Mosaïque »
+  assert.deepEqual(require('../src/shared/consolestyle.js').STYLES.map(x => [x.id, x.label]), [['ps5', 'Cinéma'], ['xbox', 'Mosaïque']]);
   assert.ok(!js.includes('Couleurs de la console'));
   assert.match(js, /for \(const cls of \['serre', 'serre2'\]\)/);
   assert.match(css, /#c-hints\{left:20px;right:20px;margin:0 auto;/);

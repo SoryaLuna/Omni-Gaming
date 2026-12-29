@@ -1,4 +1,4 @@
-﻿﻿OMNI – version 2.0.0
+﻿﻿OMNI – version 2.1.0
 ===========================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -17,6 +17,38 @@ Omni ne modifie aucun fichier de jeu et ne touche à aucune protection
 et Steam peuvent être installés par Omni (Windows et Linux). Les jeux Steam, même
 téléchargés par Omni, se lancent toujours par Steam.
 Mode d'emploi complet : dans Omni, Options > Aide (et README.md).
+
+
+NOUVEAUTÉS DE LA 2.1.0
+----------------------
+Version publique, pour Windows et Android (Linux reste en 2.0.0 jusqu'à la 2.2).
+Nouveau depuis la 2.0.0 :
+- Livres PDF, EPUB, CBZ et CBR lus dans Omni (Lecture, « Mes livres »), avec
+  marque-pages ; envoi entre PC et téléphone par QR code, sans doublon.
+- EPUB présentés comme un vrai livre : ambiances Papier, Sépia et Nuit ; la
+  manette tourne les pages en mode console.
+- Multimédia, « Mes fichiers » : MP3 et MP4 lus dans Omni, avec un nouveau
+  lecteur (liste, recherche, plein écran ou mini lecteur). « Lecteur », en haut
+  ou dans le menu de la console, rouvre le dernier titre.
+- Lecture : pochettes des sites, phrase surlignée au marque-page, manette dans
+  les sites en mode console, message « Marque-page ajouté » lisible.
+- Mode console : styles Cinéma et Mosaïque, nouveaux sons au choix (Nébuleuse,
+  Bulles, Clochettes). Raccourcis de streaming.
+- Choix des éléments du QR code ; synchro toutes les 4 h et après un jeu.
+- Premier démarrage (Windows) : mises à jour, compte local, logiciels
+  préinstallés à retirer, formatage avec « FORMATER », reprise après un arrêt.
+- Outils des boutiques : dernière version d'office, « Chercher les mises à jour
+  et installer », « Choisir une version » pour revenir en arrière.
+- Actualités des jeux en français ou en anglais.
+- Android : mise à jour depuis GitHub, QR code entre deux appareils, son.
+- Corrections : retour plus rapide après un jeu, retour à la collection après un
+  booster, page Cartes moins aérée, cartes, couleurs, logo, menu console,
+  clavier du Social, Battle.net au premier démarrage.
+- Détail : docs/historique-des-versions.md.
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (2.1.0) : la mise à jour depuis l'application
+Android (possible seulement une fois la version publiée) ; au premier démarrage,
+les mises à jour de Windows, la création de compte, le retrait de logiciels et
+le formatage sur un vrai PC.
 
 
 NOUVEAUTÉS DE LA 2.0.0

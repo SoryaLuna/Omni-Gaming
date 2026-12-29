@@ -111,7 +111,7 @@ public final class Reading implements LectureSync.Listener {
                 o.put("hasUrl", url.length() > 0);
                 o.put("updated", r.optLong("updated"));
                 o.put("progress", pos == null ? 0 : pos.optDouble("ratio", 0));
-                String cover = r.optString("cover");
+                String cover = store.picture(r);
                 o.put("cover", cover.length() > 0 ? String.valueOf(cover.hashCode()) : "");
                 JSONObject other = r.optJSONObject("other");
                 if (other != null) {
@@ -140,7 +140,7 @@ public final class Reading implements LectureSync.Listener {
     public byte[] cover(String id) {
         JSONObject read = store.byId(Store.READS, id);
         if (read == null) return null;
-        return Covers.get(activity).jpeg(read.optString("cover"), read.optString("url"));
+        return Covers.get(activity).jpeg(store.picture(read), read.optString("url"));
     }
 
     /* ---------- lire ---------- */

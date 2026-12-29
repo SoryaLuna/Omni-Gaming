@@ -49,7 +49,9 @@
 
   // ---------- Contenu de chaque étape ----------
 
-  const is20 = () => /^2\.0\./.test(String(S.version || ''));
+  // 2.0.1 : « Bienvenue sur Omni 2.1 » : la version annoncée vient du processus principal (core/onboarding.js, welcomeLabel).
+  const news = () => S.welcomeNews || { label: '', items: [] };
+  const welcomeTitle = () => (news().items.length ? 'Bienvenue sur Omni ' + news().label : 'Bienvenue sur Omni');
 
   function stepWelcome() {
     const langs = A.segmented('onb-lang', A.I18N.LANGS.map(l => [l[0], l[1]]), (S.settings && S.settings.lang) || 'fr', (v) => { A.setLanguage(v).catch(() => {}); }, 'Langue');
@@ -62,7 +64,7 @@
     function showAuto() { const el = $('#onb-auto'); if (el) el.hidden = st.mode !== 'console'; }
     return {
       body: [
-        h('h1', { class: 'display onb-title', id: 'onb-title' }, is20() ? 'Bienvenue sur Omni 2.0' : 'Bienvenue sur Omni'),
+        h('h1', { class: 'display onb-title', id: 'onb-title' }, welcomeTitle()),
         h('p', { class: 'onb-lead' }, 'Toute ta bibliothèque de jeux au même endroit : Steam, Epic, GOG, Amazon, EA, Ubisoft, Battle.net, Xbox et d\'autres.'),
         h('div', { class: 'onb-block' },
           h('h2', { class: 'onb-h' }, 'Langue'),
@@ -106,7 +108,7 @@
     window.OmniPremier.open('software', {
       host: 'onb', wizard: true,
       onBack: () => { st.inPremier = false; paint('#onb-next'); },
-      onDone: () => { st.inPremier = false; st.step = 0; goto(1); }
+      onDone: () => { st.inPremier = false; st.premierRan = true; st.step = 0; goto(1); }
     });
   }
 
@@ -120,8 +122,9 @@
     return {
       body: [
         h('h1', { class: 'display onb-title', id: 'onb-title' }, 'Tes launchers de jeux'),
-        h('p', { class: 'onb-lead' }, 'Voici les launchers déjà sur ton PC. S\'il t\'en manque un, tu peux l\'installer ici. Rien ne s\'installe sans ton clic.'),
-        A.buildLaunchersCard({ welcome: true })
+        h('p', { class: 'onb-lead' }, st.premierRan ? 'S\'il te manque un launcher, tu peux l\'installer ici. Rien ne s\'installe sans ton clic.'
+          : 'Voici les launchers déjà sur ton PC. S\'il t\'en manque un, tu peux l\'installer ici. Rien ne s\'installe sans ton clic.'),
+        A.buildLaunchersCard({ welcome: true, hideInstalled: !!st.premierRan })
       ],
       back: true, skip: false,
       next: { label: 'Suivant', id: 'onb-next', onclick: () => goto(2) }
@@ -148,6 +151,8 @@
         h('h1', { class: 'display onb-title', id: 'onb-title' }, 'Connecter tes comptes ?'),
         h('p', { class: 'onb-lead' }, 'Relie tes plateformes pour retrouver tous tes jeux. La connexion se fait sur la page officielle de chaque plateforme. Une exception : les téléchargements Steam, expliqués à l\'étape « À savoir ».'),
         group, panel,
+        // 2.0.1 (demandé) : la synchronisation peut durer (Steam) : rien n'oblige à attendre ici.
+        h('p', { class: 'onb-note', id: 'onb-sync', role: 'status', hidden: S.busy !== 'sync' }, 'La synchronisation continue en arrière-plan : tu peux passer à la suite.'),
         h('div', { class: 'onb-block' }, h('h2', { class: 'onb-h' }, 'Quels jeux chercher ?'), detect)   // 1.1.3
       ],
       back: true, skip: true,
@@ -282,15 +287,18 @@
     st.busy = true;
     await applyMode();
     await call('saveSettings', { onboarding: { done: true, mode: st.mode, accounts: st.accounts } }).catch(() => null);
-    if (is20()) await call('whatsNewSeen').catch(() => null);   // 2.0 : pas de fenêtre « Nouveautés » juste après l'écran de bienvenue
+    await call('whatsNewSeen').catch(() => null);   // pas de fenêtre « Nouveautés » juste après l'écran de bienvenue
+    const after = await call('getState').catch(() => null);
     S.onboardingPending = false;
     off();
     clear(root());
     document.documentElement.classList.remove('onb-open');
     st.busy = false;
     A.showView(S.console ? 'home' : A.startPage());
-    A.finishBoot();
     if (st.resolve) st.resolve();
+    st.resolve = null;
+    if (after && after.welcomePending) { if (after.welcomeNews) S.welcomeNews = after.welcomeNews; await welcome(); }   // versions d'essai : l'écran des nouveautés suit, pour le vérifier
+    A.finishBoot();
   }
   function off() { st.off.forEach((f) => { try { f(); } catch (e) { /* déjà détaché */ } }); st.off = []; stopFx(); }
 
@@ -324,31 +332,19 @@
     focusMain(focusSel);
   }
 
-  // ---------- 2.0 (demandé) : « Bienvenue sur Omni 2.0 » après une mise à jour, une seule fois ----------
+  // ---------- « Bienvenue sur Omni X.Y » après une mise à jour, une seule fois par version (2.0, puis 2.0.1 pour les suivantes) ----------
   // Même place que l'écran de bienvenue (#onb-root) : la manette s'y promène comme dans une fenêtre, B le ferme.
-  function newsItems() {
-    return [
-      ['qr', 'Omni sur ton téléphone', 'Une application Android : ta bibliothèque, tes cartes et tes roues, par QR code.'],
-      ['cards', 'Des cartes toutes neuves', 'Nouvelle apparence et un classeur dont les pages tournent.'],
-      ['pad', 'Mode console', 'Accueil façon PS5 ou Xbox, clavier à l\'écran et Options bien rangées.'],
-      ['book', 'Lecture', 'Ajoute tes sites de lecture : Omni retient où tu en es.'],
-      ['sliders', 'Premier démarrage du PC', 'Tes logiciels et tes réglages, installés à ta demande.'],
-      S.platform === 'linux'
-        ? ['cpu', 'Sous Linux', 'Bazzite, CachyOS et GLF-OS mieux pris en charge, manette comprise.']
-        : ['check', 'Plus solide', 'Synchronisation, manette et fenêtres revues et corrigées.']
-    ];
-  }
   function paintNews() {
     const r = root();
     if (!r) return;
-    const items = newsItems().map(([ic, title, text]) => h('li', { class: 'onb-news-item' },
+    const items = news().items.map(({ icon: ic, title, text }) => h('li', { class: 'onb-news-item' },
       h('span', { class: 'onb-news-ico', 'aria-hidden': 'true' }, A.icon(ic, 26)),
       h('div', null, h('h2', { class: 'onb-h' }, title), h('p', { class: 'onb-note' }, text))));
     const modal = h('div', { class: 'modal onb-modal onb-news', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'onb-title', id: 'onb-news' },
       h('div', { class: 'onb-top' }, logo(), h('span', { class: 'onb-brand' }, 'Omni'), h('span', { class: 'onb-grow' }),
         h('button', { type: 'button', class: 'x-btn', id: 'onb-news-x', 'aria-label': 'Fermer', title: 'Fermer', onclick: closeNews }, '×')),
       h('div', { class: 'modal-body onb-body' },
-        h('h1', { class: 'display onb-title', id: 'onb-title' }, 'Bienvenue sur Omni 2.0'),
+        h('h1', { class: 'display onb-title', id: 'onb-title' }, welcomeTitle()),
         h('p', { class: 'onb-lead' }, 'Voici les grandes nouveautés.'),
         h('ul', { class: 'onb-news-list' }, items),
         h('p', { class: 'onb-note' }, 'La liste complète est dans Options › Mon PC et mises à jour.')),
@@ -441,7 +437,14 @@
     if (window.api && window.api.onUpdates) st.off.push(window.api.onUpdates(onUpdates));
     if (window.api && window.api.onAppUpdate) st.off.push(window.api.onAppUpdate(onAppUpdate));
     if (st.step > 0) await applyMode();   // reprise après un redémarrage : même décor qu'avant
-    return new Promise((resolve) => { st.resolve = resolve; paint(); });
+    // 2.0.1 : le premier démarrage du PC était ouvert quand tout s'est coupé : on y retourne directement.
+    let resume = false;
+    if (st.step === 0 && st.premier === 'yes' && canPrepare() && window.api.pcResumeGet) {
+      const r = await call('pcResumeGet');
+      resume = !!(r && r.state && r.state.host === 'onb');
+      if (resume) st.mode = o.mode === 'console' ? 'console' : 'desktop';
+    }
+    return new Promise((resolve) => { st.resolve = resolve; paint(); if (resume) openPremier(); });
   }
 
   window.OmniOnboarding = { run, welcome, state: st };

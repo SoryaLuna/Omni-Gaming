@@ -1,6 +1,8 @@
 'use strict';
 // Verrou du mode console : empreintes SHA-1 de console.js et console.css.
 // Le mode console ne doit changer QUE pour une demande explicite. Quand on le change exprès, on met ces deux lignes à jour (et on dit pourquoi).
+//   2.0.3 (demandé : « re-ouvrir le mini lecteur sans passer par Multimédia », maquette du lecteur validée) : console.js : « Lecteur »
+//            dans les deux menus, même lecteur fermé. console.css INCHANGÉ (les styles vivent dans player.css).
 //   1.4.6 (demandé : « console X sur « Jeux » ouvre les filtres au lieu de la fiche », maquette « X Filtres et tri ») : console.js : sur la page Jeux, X ouvre la fenêtre
 //            « Filtres et tri » (tri, suivi, temps de jeu, genre, catégories, studio), pastille « Effacer les filtres ». console.css INCHANGÉ (les styles vivent dans console2.css).
 //   1.4.6 (demandé : retours d'essai 1.4.5) : console.js : rangée « Multimédia » de retour sur l'accueil PS5 et Xbox ; menu PS5 refait comme la maquette
@@ -85,7 +87,13 @@
 //            console.css INCHANGÉ (les styles vivent dans console2.css et options.css).
 // 2.0 (demandé) : console.js : sur la page « Cartes », X ouvre le QR code du téléphone (aide du bas « QR code »). console.css INCHANGÉ.
 // 2.0 (audit demandé) : console.js : dans les Options (style PS5), « bas » et « haut » ne sautent plus le curseur du volume. console.css INCHANGÉ.
+// 2.0.2 (demandé) : retour aux deux styles de la 2.0, nommés « Cinéma » et « Mosaïque ». console.js est celui de la 2.0, avec seulement : sons et icônes
+//            qui suivent le style (shared/consolestyle.js), clavier à la demande (Y) dans le Social, lecteur de « Mes fichiers » piloté à la manette,
+//            « Y : Options » sur la Lecture, « bas » dans le menu qui ne saute plus « Écran principal ». console.css INCHANGÉ.
+// 2.0.2 (demandé : mini lecteur) : console.js : le lecteur réduit rend la manette à Omni ; « Lecteur » dans les deux menus pour le rouvrir. console.css INCHANGÉ.
+// 2.0.3 (demandé : manette pendant la lecture) : console.js : la manette reçue par la page de lecture est réunie à celle d'Omni, et Omni ne lui
+//            reprend pas la main pendant la lecture. console.css INCHANGÉ.
 module.exports = {
-  js: '6130620728d8ed6a0c59d409cbf99969693de0d2',
+  js: '3ab6a2ba11d58be4ce674bf10227154d5339b772',
   css: 'e71aeac475109f74f38187b6cc96f7e4d8974e1a'
 };

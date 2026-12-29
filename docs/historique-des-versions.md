@@ -2,6 +2,68 @@
 
 Ce fichier garde le détail de chaque version (le texte court affiché sur la page GitHub d'une version est dans `notes-de-version.md`).
 
+## Omni 2.1.0 (détail complet)
+
+Version publique pour **Windows et Android**. Elle réunit les versions d'essai 2.0.1, 2.0.2 et 2.0.3 (détail ci-dessous).
+
+- **Linux en pause** : `release.yml` saute les travaux AppImage et Flatpak jusqu'à la 2.2, et `publier-release.sh` ne les attend pas.
+- **Adresse du dépôt** : `SoryaLuna/Omni` partout dans le programme ; GitHub renvoie vers le nom actuel du dépôt. Le Flatpak 2.0.0 n'accepte que l'ancienne adresse (`SoryaLuna/Omni-Gaming`) : le dépôt reprend ce nom pour qu'il puisse se mettre à jour à la 2.2. Le Flatpak accepte désormais toute adresse du compte du projet.
+
+### Ce qui n'a pas pu être vérifié
+
+La mise à jour depuis l'application Android (elle demande une version publiée) : le choix du fichier, le téléchargement et la vérification de l'empreinte ont été essayés, pas l'installation sur un appareil.
+
+Au premier démarrage sous Windows : les mises à jour de Windows, la création de compte, le retrait de logiciels et le formatage sur un vrai PC.
+
+## Omni 2.0.3 (détail complet)
+
+Version d'essai (demandé).
+
+- **Lecteur de « Mes fichiers »** : nouvelle présentation (liste avec onglets Musique et Vidéos, recherche, pochette ou image, barre de lecture), plein écran ou mini lecteur demandé à chaque lancement, lecture aléatoire, répétition, volume gardé tant qu'Omni reste ouvert, durée des titres lue une fois puis enregistrée. Bouton « Lecteur » dans la barre du haut et entrée « Lecteur » dans les menus de la console.
+- **Lecture, sites** : pochette de l'affiche de la série quand Omni la connaît, sinon de la première page du chapitre en cours (PC et Android).
+- **Lecture, manette** : en mode console, la manette est relayée aux sites et aux livres ouverts dans Omni (`lecture/padrelay.js`).
+- **Lecture, marque-pages** : la phrase marquée reste surlignée ; le message de confirmation est lisible dans les trois ambiances.
+- **Outils des boutiques** : la version la plus récente est installée ; « Chercher les mises à jour et installer » met à jour tous les outils ; « Choisir une version » permet de revenir en arrière (les mises à jour automatiques de cet outil sont alors bloquées).
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun vrai Windows, téléphone ni manette sur la machine de fabrication : la manette et le lecteur ont été essayés avec une manette simulée. Les nouvelles versions des outils démarrent, mais aucun jeu n'a été téléchargé avec elles (il faut un compte). Les autres limites de la 2.0.2 restent les mêmes.
+
+## Omni 2.0.2 (détail complet)
+
+Version d'essai (demandé). La 2.0 reste la base : les cinq styles du mode console de la 2.0.1 sont retirés.
+
+- **Mode console** : retour aux deux styles de la 2.0, nommés **Cinéma** (ancien PS5) et **Mosaïque** (ancien Xbox). Les sons Nébuleuse, Bulles et Clochettes restent au choix.
+- **EPUB** : nouvelle mise en page (colonnes, une ou deux pages selon l'écran), police Literata (licence SIL OFL, jointe), titres de chapitres lus dans la table des matières, lettrine, ambiances Papier, Sépia et Nuit, ruban de marque-page ; place gardée quand la taille du texte ou l'écran change.
+- **Manette dans le lecteur** : en mode console, la fenêtre d'Omni garde la manette quand un livre est ouvert (`lecture/host.js`).
+- **Mini lecteur** (« Mes fichiers ») : « Réduire » (touche Y ou R) ; la manette reste à Omni ; « Lecteur » dans le menu de la console pour le rouvrir ; lecture mise en pause quand un jeu démarre.
+- **Retour après un jeu** : la fermeture est confirmée par un second relevé rapproché, les relevés restent rapprochés quand Steam tarde à noter la fermeture, et la surveillance des programmes du jeu n'est plus abandonnée après une minute ; le journal note la fermeture vue et la fin de partie.
+- **Cartes** : après un booster, retour à « Collection de cartes » ; bloc du haut de la page plus compact en mode console ; deux boosters d'essai de plus dans les versions d'essai.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun vrai Windows, téléphone ni manette sur la machine de fabrication. La manette dans le lecteur et le mini lecteur ont été essayés avec une manette simulée. Le retour après un jeu a été essayé avec une horloge simulée. Les autres limites de la 2.0.1 restent les mêmes.
+
+## Omni 2.0.1 (détail complet)
+
+Version d'essai (demandé), préparée pour Windows et Android. Les demandes propres à Linux sont pour plus tard.
+
+- **Livres** : PDF (pdf.js), EPUB (lecteur d'Omni), CBZ et CBR (libarchive en WebAssembly), sur PC et Android, avec marque-pages et place reprise. Chaque livre est rangé sous son empreinte : le même livre n'est jamais renvoyé. Échange par morceaux sur le QR code (`core/bookshare.js`), fenêtre ouverte jusqu'à la fin. Aucun déverrouillage de livre protégé.
+- **Mode console** : styles Omni (par défaut), Cinéma, Mosaïque, Hybride et Portable, sons propres à chacun ; « A » lance le jeu depuis l'accueil ; raccourcis de streaming ; flèche « bas » du menu corrigée ; clavier du Social sur « Y ».
+- **Mes fichiers** (Multimédia) : lecteur MP3, MP4 et autres formats lus par le navigateur intégré.
+- **QR code** : cases Cartes, Liste de jeux, Roues, Collections, Multimédia, Lecture, gardées ; choix du premier démarrage envoyables au téléphone (`pc-choix.json`, sans compte ni mot de passe).
+- **Synchronisation** : toutes les 4 heures par défaut et après la fermeture d'un jeu ; ligne « continue en arrière-plan » après la connexion Steam.
+- **Premier démarrage (Windows)** : mises à jour Windows et logiciels avec progression, vérification, compte local (mot de passe transmis à Windows par variable d'environnement, jamais enregistré), retrait des logiciels préinstallés, formatage confirmé par « FORMATER » avec disque système bloqué, reprise après un arrêt, Battle.net corrigé, launchers déjà installés masqués.
+- **Outils des boutiques** : « Choisir une version » (liste des versions publiées sur GitHub, empreinte vérifiée) ; une version plus ancienne que la dernière bloque les mises à jour automatiques.
+- **Actualités** : français ou anglais, au choix pour tous les jeux.
+- **Android** : mise à jour depuis les versions GitHub (empreinte, nom du paquet et numéro vérifiés), QR code entre deux appareils Android, réglage du son remis une fois et touches de volume sur le son de l'application.
+- **Cartes et logo** : couleurs des boosters, satellite du dos et logo officiel corrigés.
+- **Écran « Bienvenue sur Omni 2.1 »** : reprend désormais les grandes nouveautés à chaque version publique.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun vrai Windows, téléphone ni manette sur la machine de fabrication. Mises à jour de Windows, création de compte, retrait de logiciels et formatage essayés avec de faux outils seulement. QR code entre appareils Android essayé entre deux pages simulées et un petit serveur d'essai, pas entre deux vrais appareils. La mise à jour Android ne pourra être essayée pour de vrai qu'à la prochaine version publique avec un APK. La cause exacte du son coupé sur certains appareils n'a pas été trouvée dans le code. La bibliothèque qui lit les CBR (libarchive 3.7.7, isolée en WebAssembly) a des failles connues corrigées dans la 3.8.0.
+
 ## Omni 2.0.0 (détail complet)
 
 Version publique. Elle réunit les versions d'essai 1.4.1 à 1.4.16 (détail plus bas) et ajoute, à la demande :

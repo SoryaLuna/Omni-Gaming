@@ -8,6 +8,19 @@
 
 const NOTES = [
   {
+    version: '2.1.0',
+    title: 'Omni 2.1 : tes livres, un vrai lecteur et des outils à jour',
+    items: [
+      'Tes livres PDF, EPUB, CBZ et CBR se lisent dans Omni, avec des marque-pages surlignés. Le QR code les passe entre le PC et le téléphone, sans renvoyer ceux qui y sont déjà.',
+      'Lecture : les EPUB ressemblent à un vrai livre (Papier, Sépia ou Nuit), tes sites ont une pochette et la manette marche aussi en mode console.',
+      'Musique et vidéos : un lecteur avec la liste de tes titres, la recherche, le plein écran ou le mini lecteur, et le bouton « Lecteur » pour le rouvrir.',
+      'Mode console : les styles Cinéma et Mosaïque, avec de nouveaux sons au choix (Nébuleuse, Bulles, Clochettes).',
+      'Outils des boutiques : Omni prend la dernière version, et « Chercher les mises à jour et installer » s\'occupe de tout.',
+      'Premier démarrage du PC sous Windows : mises à jour, compte local, logiciels préinstallés à retirer, formatage avec confirmation et reprise après une coupure.',
+      'Android : Omni propose ses mises à jour. Corrections : retour plus rapide après un jeu, page « Cartes » moins aérée, dos des cartes, couleurs et logo.'
+    ]
+  },
+  {
     version: '2.0.0',
     title: 'Omni 2.0 : sur ton téléphone, cartes neuves et mode console revu',
     items: [
@@ -18,21 +31,39 @@ const NOTES = [
       '« Premier démarrage du PC » installe tes logiciels et propose des réglages pour Windows ou Linux. Les réglages peuvent être annulés.',
       'Linux : les jeux Epic, GOG et Amazon repartent sur GLF OS, un bouton ouvre le pare-feu pour le téléphone, et un autre autorise la manette à servir de souris sur les sites.'
     ]
-  },
-  {
-    version: '1.4.0',
-    title: 'Omni 1.4 : Multimédia à la manette et cartes à collectionner',
-    items: [
-      'Nouvelle page « Multimédia » : Netflix, Prime Video, HBO Max, Disney+, Spotify et tes propres sites s\'ouvrent depuis Omni, au bureau comme en mode console.',
-      'Tu les commandes à la manette. « Select » maintenu ramène à Omni sans fermer la page, « Select + Start » maintenus la ferment. Avec plusieurs écrans, Omni te demande sur lequel l\'afficher.',
-      'Un antipub (AdGuard ou uBlock Origin) s\'ajoute tout seul, et un mini lecteur apparaît quand quelque chose joue. « Ranger » et « Afficher les masquées » organisent tes plateformes.',
-      'YouTube s\'ouvre en fenêtre ordinaire, sinon il coupe ses vidéos au bout d\'une minute environ. Sous Windows, la manette y déplace la souris ; sous Linux, prends la souris et le clavier.',
-      '« Pour toi » > « Collection de cartes » : un booster par heure, sept raretés et un classeur à remplir. La Roue des choix a aussi une roue « Ma bibliothèque », toujours à jour.',
-      'Discord, Element et Chat Steam : les liens s\'ouvrent dans ton navigateur, et les vidéos passent en vrai plein écran.',
-      'Corrections : Social et Boutiques après une coupure d\'Internet, démarrage bloqué par un jeu abîmé, messages plus clairs, et installation des jeux et des launchers sur Bazzite et CachyOS.'
-    ]
   }
 ];
+
+// Écran « Bienvenue sur Omni X.Y » (2.0.1, demandé) : les grandes nouveautés de chaque version, montrées une fois après la mise à jour.
+// Une liste par version publique (« 2.1 ») ; les essais qui la préparent (2.0.1, 2.0.2…) montrent la même. Chaque ligne : icône, titre, texte,
+// et le système si elle ne vaut que pour lui ('linux' ou 'windows'). La liste complète reste dans NOTES et dans le patch note.
+const WELCOME_NEWS = {
+  '2.1': [
+    ['book', 'Tes livres dans Omni', 'Tes PDF, EPUB, CBZ et CBR se lisent dans Omni, avec des marque-pages surlignés, sur le PC et le téléphone.'],
+    ['tiles', 'Mode console', 'Les styles Cinéma et Mosaïque, et de nouveaux sons au choix.'],
+    ['music', 'Musique et vidéos', 'Un lecteur avec ta liste : en plein écran, ou en mini lecteur pendant que tu navigues.'],
+    ['qr', 'Un QR code à la carte', 'Tu choisis ce qui passe entre le PC et le téléphone.'],
+    ['sync', 'Synchronisation plus calme', 'Toutes les 4 heures, et après la fermeture d\'un jeu.'],
+    ['sliders', 'Premier démarrage du PC', 'Mises à jour, compte local, logiciels préinstallés à retirer et reprise après une coupure.', 'windows'],
+    ['down', 'Des outils à jour', 'Outils des boutiques : toujours la dernière version, avec un retour possible à une précédente.'],
+    ['check', 'Corrections', 'Le dos des cartes, les couleurs des boosters et le logo sont corrigés.']
+  ],
+  '2.0': [
+    ['qr', 'Omni sur ton téléphone', 'Une application Android : ta bibliothèque, tes cartes et tes roues, par QR code.'],
+    ['cards', 'Des cartes toutes neuves', 'Nouvelle apparence et un classeur dont les pages tournent.'],
+    ['pad', 'Mode console', 'Style Cinéma ou Mosaïque, clavier à l\'écran et Options bien rangées.'],
+    ['book', 'Lecture', 'Tes sites de lecture et tes livres : Omni retient où tu en es.'],
+    ['sliders', 'Premier démarrage du PC', 'Tes logiciels et tes réglages, installés à ta demande.'],
+    ['cpu', 'Sous Linux', 'Bazzite, CachyOS et GLF-OS mieux pris en charge, manette comprise.', 'linux'],
+    ['check', 'Plus solide', 'Synchronisation, manette et fenêtres revues et corrigées.', 'windows']
+  ]
+};
+
+// Les lignes à montrer pour cette version sur ce système ; liste vide s'il n'y a rien à annoncer.
+function welcomeNews(label, platform, news) {
+  const system = platform === 'linux' ? 'linux' : 'windows';
+  return ((news || WELCOME_NEWS)[label] || []).filter(n => !n[3] || n[3] === system).map(n => ({ icon: n[0], title: n[1], text: n[2] }));
+}
 
 const VERSION_RE = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/;
 const MAX_SHOWN = 3;   // jamais plus de trois versions d'un coup : un pop-up, pas un roman
@@ -70,4 +101,4 @@ function pending(seen, current, notes) {
   return (notes || NOTES).filter(n => compare(n.version, last) > 0 && compare(n.version, cur) <= 0).slice(0, MAX_SHOWN).map(copyNote);
 }
 
-module.exports = { NOTES, MAX_SHOWN, cleanSeen, compare, latest, pending };
+module.exports = { NOTES, WELCOME_NEWS, welcomeNews, MAX_SHOWN, cleanSeen, compare, latest, pending };

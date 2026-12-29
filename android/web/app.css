@@ -52,7 +52,7 @@ h2 { margin: 16px 16px 8px; font-size: 15px; font-weight: 700; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .tile small { font-size: 11px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cover { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: #2E4A7D; }
-.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; transition: opacity .25s ease; }
 .cover.has-img img { opacity: 1; }
 .ghost { position: fixed; z-index: 15; pointer-events: none; overflow: hidden; border-radius: 16px; }
 .ghost .cover { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
@@ -312,3 +312,21 @@ body[data-tab="jeux"] #toast { bottom: 146px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- 2.0.1 : « Mes livres » ---------- */
+.seg-tabs { display: flex; gap: 4px; margin: 0 16px 10px; padding: 4px; border-radius: 14px; background: var(--s1); border: 1px solid var(--line); }
+.seg-tabs .seg { flex: 1; min-height: 40px; border: 0; border-radius: 10px; background: transparent; font-weight: 700; font-size: 14px; }
+.seg-tabs .seg[aria-selected="true"] { background: var(--acc); color: var(--on); }
+.bcover .fmt { position: absolute; right: 6px; top: 6px; z-index: 1; padding: 2px 7px; border-radius: 999px; background: rgba(10,12,22,.8); color: #fff; font-style: normal; font-size: 10px; font-weight: 800; }
+.bmeter { display: block; height: 4px; margin-top: 6px; border-radius: 99px; background: var(--s2); overflow: hidden; }
+.bmeter i { display: block; height: 100%; background: var(--acc); }
+.btile small { display: block; }
+.bchecks { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; }
+.bchecks .check { display: flex; align-items: center; gap: 10px; }
+.bchecks .check input { flex: none; width: 20px; height: 20px; }
+.read-results progress { width: 100%; }
+
+/* 2.0.1 : le QR code montré à un autre appareil ; la barre de progression aux couleurs d'Omni */
+.host-qr { width: min(300px, 72vw); height: auto; align-self: center; margin: 0 auto; border-radius: 12px; image-rendering: pixelated; }
+.sheet.hosting { align-items: stretch; text-align: center; }
+.sheet progress { accent-color: var(--acc); }

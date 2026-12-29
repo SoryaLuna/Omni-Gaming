@@ -186,6 +186,18 @@
         names: [], colors: TINTS, wheel: T('Ta collection'), nWin: 1, dead: false
       });
     }
+    // 2.0.1 : le logo du booster a sa propre copie, DANS le booster. Toujours aux couleurs d'Omni (celui du centre de la roue suit la palette de la roue),
+    // et visible : quand le reste de la page est caché (booster seul), le découpage défini dehors ne marchait plus et toute l'orbite passait derrière l'anneau.
+    function ownMark() {
+      const sym = $('omni-mark');
+      const holder = mk('div', 'bo-defs');
+      holder.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+      holder.innerHTML = '<svg width="0" height="0" aria-hidden="true" focusable="false"><defs>' +
+        '<linearGradient id="bo-omni-g" x1="15%" y1="15%" x2="85%" y2="85%"><stop offset="0" stop-color="#00f0ff"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>' +
+        '<clipPath id="bo-omni-front"><rect x="-20" y="100" width="240" height="120"/></clipPath>' +
+        '<symbol id="bo-omni-mark" viewBox="0 0 200 200">' + (sym ? sym.innerHTML.replace(/#omni-g\b/g, '#bo-omni-g').replace(/#omni-front\b/g, '#bo-omni-front') : '') + '</symbol></defs></svg>';
+      return holder;
+    }
     function mount(run) {
       if (ui) { ui.dead = true; ui.root.remove(); }
       const root = mk('div'); root.id = 'booster'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Booster');
@@ -204,7 +216,7 @@
       run.again = button('bo-again', run.external ? 'Ouvrir un autre booster' : 'Nouveau paquet', () => { if (run.external) show(); else { close(); spin(); } }, 'primary');
       run.shut = button('bo-close', 'Fermer', () => back());
       run.skip.hidden = run.again.hidden = true;
-      root.append(head, scene, status, actions);
+      root.append(ownMark(), head, scene, status, actions);
       document.body.appendChild(root);
       ui = run;
       initAudio();
@@ -284,7 +296,7 @@
       run.bits = [];
     }
     function logoImage(ready) {
-      const sym = $('omni-mark'), g = $('omni-g'), clip = $('omni-front');
+      const sym = $('bo-omni-mark'), g = $('bo-omni-g'), clip = $('bo-omni-front');
       if (!sym || !g || !clip) return null;
       const img = new Image();
       img.onload = ready;
@@ -469,7 +481,7 @@
     // 1.4.16 (demandé) : le booster de la collection montre les mêmes cartes que la page « Cartes » (shared/tcg.js).
     function omniSvg() {
       const holder = mk('div');
-      holder.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#omni-mark"/></svg>';
+      holder.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#bo-omni-mark"/></svg>';
       return holder.firstElementChild;
     }
     function fillTcg(card, info) {
@@ -507,11 +519,11 @@
       card.style.setProperty('--card', run.colors[i]);
       const inner = mk('div', 'bo-inner');
       const backFace = mk('div', 'bo-back');
-      backFace.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#omni-mark"/></svg>';
+      backFace.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#bo-omni-mark"/></svg>';
       backFace.appendChild(mk('span', null, 'OMNI'));
       const face = mk('div', 'bo-face');
       const art = mk('div', 'bo-art');
-      art.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#omni-mark"/></svg>';
+      art.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#bo-omni-mark"/></svg>';
       const title = mk('div', 'bo-name');
       const span = mk('span', null, run.names[i]); span.setAttribute('data-notr', '');
       title.appendChild(span);
@@ -534,7 +546,7 @@
     // La carte « Omni » : un satellite tourne autour du logo.
     function orbit() {
       const o = mk('div', 'bo-orbit');
-      o.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#omni-mark"/></svg>';
+      o.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#bo-omni-mark"/></svg>';
       o.append(mk('i'));
       return o;
     }
@@ -638,7 +650,7 @@
       if (run.external) {
         const left = run.left || {};
         run.status.setAttribute('data-notr', '');
-        run.status.textContent = T('Ajoutées à ta collection') + ' · ' + T('Boosters en réserve') + ' : ' + (left.stock || 0) + ' · ' + T('Ouverts aujourd\'hui') + ' : ' + (left.opened || 0) + ' / ' + (left.max || 8);
+        run.status.textContent = T('Ajoutées à ta collection') + ' · ' + T('Boosters en réserve') + ' : ' + (left.stock || 0) + ' · ' + T('Ouverts aujourd\'hui') + ' : ' + (left.opened || 0) + ' / ' + (left.max || 8) + (left.bonus ? ' · ' + T('Boosters d\'essai') + ' : ' + left.bonus : '');
         run.skip.hidden = true; run.again.hidden = !left.canOpen; run.shut.hidden = false;
         (left.canOpen ? run.again : run.shut).focus({ preventScroll: true });
         return;

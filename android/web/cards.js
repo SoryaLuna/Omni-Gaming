@@ -23,7 +23,8 @@ window.OmniCards = function (app) {
   }
   function boosterText(st) {
     const parts = [U.plural(st.stock, 'booster en réserve', 'boosters en réserve')];
-    if (st.opened >= st.max) parts.push('les ' + st.max + ' du jour sont ouverts, reviens demain');
+    if (st.bonus) parts.push(U.plural(st.bonus, 'booster d\'essai', 'boosters d\'essai'));
+    if (st.opened >= st.max) { if (!st.bonus) parts.push('les ' + st.max + ' du jour sont ouverts, reviens demain'); }
     else if (st.nextAt) parts.push('le prochain dans ' + Math.max(1, Math.ceil((st.nextAt - Date.now()) / 60000)) + ' min');
     parts.push(st.opened + '/' + st.max + ' ouverts aujourd\'hui');
     return parts.join(' · ');

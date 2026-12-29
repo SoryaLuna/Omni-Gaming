@@ -18,7 +18,8 @@
   //
   // Noms des sons côté interface : move (déplacement), tab (changement de section), ok (valider), back (retour), enter / leave (changement de mode).
 
-  const PACKS = ['ps5', 'xbox'];
+  const PACKS = ['ps5', 'xbox'];               // packs à sons enregistrés (Cinéma, Mosaïque)
+  const STYLE_PACKS = ['omni', 'hybride', 'portable'];   // 2.0.1 : sons fabriqués, propres à ces styles (voir sons-styles.js)
   const DEFAULT_PACK = 'ps5';
   const LEVEL_VOLUME = { off: 0, low: 25, medium: 55, high: 100 };   // anciens réglages en quatre niveaux
   const LEVEL_IDS = Object.keys(LEVEL_VOLUME);
@@ -44,7 +45,7 @@
   const MIN_GAP_MS = { move: 35, tab: 60, ok: 60, back: 60, enter: 200, leave: 200, edge: 300, open: 80, close: 80, launch: 800 };
   const MAX_MOVES = 3;
 
-  function normalizePack(v) { return PACKS.includes(v) ? v : DEFAULT_PACK; }
+  function normalizePack(v) { return PACKS.includes(v) || STYLE_PACKS.includes(v) ? v : DEFAULT_PACK; }
   function normalizeLevel(v) { return LEVEL_IDS.includes(v) ? v : 'medium'; }
   // Volume voulu (0 à 100) : le nombre du réglage « consoleVolume », sinon l'ancien niveau (désactivé / faible / moyen / fort), sinon 55.
   function cleanVolume(v, level) {
@@ -79,7 +80,8 @@
 
   // opts : { AudioContext (le constructeur du navigateur), getVolume: () => 0..100, getPack: () => 'ps5' | 'xbox',
   //          getLevel?: () => 'off' | 'low' | 'medium' | 'high' (ancien réglage, utilisé seulement si getVolume manque), now?: () => ms,
-  //          samples?: { nom_de_fichier: 'OGG en base64' } (sons enregistrés du pack « ps5 »), samplesXbox?: idem pour le style « xbox » (1.1.4 : « Orbite ») }
+  //          samples?: { nom_de_fichier: 'OGG en base64' } (sons enregistrés du pack « ps5 »), samplesXbox?: idem pour le style « xbox » (1.1.4 : « Orbite »),
+  //          styles?: shared/sons-styles.js (2.0.1 : sons d'Omni, Hybride et Portable) }
   function create(opts) {
     const o = opts || {};
     const now = o.now || (() => Date.now());
@@ -282,7 +284,7 @@
         dry.connect(master);
         net = { master, dry, reverbs: {} };
       }
-      if (!net.reverbs[p] && typeof c.createConvolver === 'function' && typeof c.createBuffer === 'function' && typeof c.createBiquadFilter === 'function') {
+      if (!STYLE_PACKS.includes(p) && !net.reverbs[p] && typeof c.createConvolver === 'function' && typeof c.createBuffer === 'function' && typeof c.createBiquadFilter === 'function') {
         // PS5 : espace vaste, clair et éthéré. Xbox : petite pièce courte et mate.
         const cfg = p === 'ps5' ? { decay: 1.15, dark: 0.62, len: 1.6, hp: 320, wet: 0.5 } : { decay: 0.3, dark: 0.86, len: 0.5, hp: 180, wet: 0.22 };
         const input = c.createGain();
@@ -301,6 +303,7 @@
     // Sons de navigation : retourne false quand il n'y a rien à jouer.
     function playNav(c, name, extra) {
       const p = pack();
+      const styled = STYLE_PACKS.includes(p);
       const n = network(c, p);
       setParam(n.master.gain, volumeGain(volume()), c.currentTime || 0, 0.015);
       const type = NAV[name] || EXTRA[name];
@@ -323,7 +326,10 @@
       ev.connect(post); post.connect(n.dry);
       let send = null;
       let tail = 0;
-      if (sets[p]) {
+      if (styled) {   // 2.0.1 : les sons du style (leur propre espace), vers le volume d'Omni
+        if (o.styles) tail = o.styles.play(p, c, n.master, type, { dir, key: extra && extra.key, pos: extra && extra.pos });
+        if (!tail) { try { ev.disconnect(); post.disconnect(); } catch (e) { /* déjà détaché */ } return false; }
+      } else if (sets[p]) {
         const key = extra && SAMPLE_FILES[extra.key] && /^(up|down|left|right)$/.test(extra.key) ? extra.key : dir < 0 ? 'left' : 'right';
         tail = playSample(c, ev, p, type === 'move' ? key : type);   // la réverbération est déjà dans le fichier
       }
@@ -374,7 +380,7 @@
     function play(name, extra) {
       if (broken) return false;
       if (!NAV[name] && !TRANSITION[name] && !EXTRA[name]) return false;
-      if (EXTRA[name] && !sampleFiles(pack(), name).length) return false;
+      if (EXTRA[name] && !STYLE_PACKS.includes(pack()) && !sampleFiles(pack(), name).length) return false;
       const vol = volume();
       if (!vol) return false;
       const t = now();
@@ -398,5 +404,5 @@
     return { play };
   }
 
-  return { PACKS, DEFAULT_PACK, DEFAULT_VOLUME, LEVEL_VOLUME, LEVEL_IDS, TRANSITION, NAV, EXTRA, SAMPLE_FILES, normalizePack, normalizeLevel, cleanVolume, volumeToLevel, volumeGain, transitionGain, create };
+  return { PACKS, STYLE_PACKS, DEFAULT_PACK, DEFAULT_VOLUME, LEVEL_VOLUME, LEVEL_IDS, TRANSITION, NAV, EXTRA, SAMPLE_FILES, normalizePack, normalizeLevel, cleanVolume, volumeToLevel, volumeGain, transitionGain, create };
 });

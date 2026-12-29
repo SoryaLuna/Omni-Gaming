@@ -14,6 +14,9 @@ const { Syncer } = require('./core/syncer');
 const { receive } = require('./core/local');
 const { Covers, MAX_BYTES } = require('./core/covers');
 const codes = require('./assets/codes');
+const B = require('./books/formats');
+const { createBookStore, fileSource } = require('../core/books');   // 2.0.1 : les livres en fichiers (PDF, EPUB, CBZ, CBR)
+const bookAssets = require('./books/assets');
 
 const BAR = 56;        // hauteur de la barre de lecture (identique dans ui.css)
 const COLUMN = 900;    // largeur de la colonne de lecture
@@ -34,11 +37,13 @@ function createLectureHost(env) {
   const dir = env.dir;
   const asset = name => fs.readFileSync(path.join(__dirname, 'assets', name), 'utf8');
   let store = null, syncer = null, covers = null, script = '', finder = '', blocks = null, siteSession = null;
+  let relayNoted = false;   // une seule ligne dans le journal
   let ui = null, uiReady = false, attached = false, covered = false, rect = null, theme = null, pendingOpen = null;
   let opening = false;
   let reading = null;
   let turn = 0;   // chaque ouverture ou fermeture de la page : une fermeture dépassée par une nouvelle ouverture ne retire rien
   let hooked = null;   // fenêtre déjà suivie (taille, plein écran)
+  let books = null, bookView = null, bookSession = null;   // 2.0.1 : bibliothèque de livres et lecteur ouvert
 
   const win = () => env.getWindow();
   const zoom = () => Number(env.getZoom && env.getZoom()) || 1;
@@ -49,6 +54,15 @@ function createLectureHost(env) {
   const onTv = () => !!(theme && theme.console);   // mode console : la barre du haut est remplacée par les boutons de la manette, en bas
   const light = () => Math.min(100, Math.max(20, Math.round(Number(store.option('light', 100))) || 100));
   const isFull = () => { const w = win(); return !!w && (w.isFullScreen() || (reading && reading.htmlFull)); };
+  // 2.0.3 : la page affichée devant garde la main. En mode console, c'est elle qui reçoit la manette et la transmet à Omni (padrelay.js),
+  // qui renvoie ensuite les touches à la bonne page (voir pad plus bas). Quand un menu d'Omni passe devant, ou à la fermeture, Omni la reprend.
+  function giveFocus(wc) {
+    if (wc && !wc.isDestroyed()) wc.focus();
+  }
+  function focusOmni() {
+    const w = win();
+    if (onTv() && w && !w.isDestroyed()) w.webContents.focus();
+  }
 
   /* ---------- démarrage ---------- */
 
@@ -74,6 +88,14 @@ function createLectureHost(env) {
     syncer.backup(true);
     syncer.request(0);
     if (env.powerMonitor) env.powerMonitor.on('resume', () => syncer.request(5000));
+    // La manette lue par la page qui a la main (livre, site ou barre de lecture) revient à Omni, en mode console.
+    ipcMain.on('omni-pad', (event, pads) => {
+      const from = event.sender;
+      const ours = (reading && reading.view.webContents === from) || (bookView && bookView.view.webContents === from) || (ui && ui.webContents === from);
+      if (!ours || !onTv() || !Array.isArray(pads) || pads.length > 4) return;
+      if (!relayNoted) { relayNoted = true; env.log('Lecture : manette reçue par la page de lecture, transmise à Omni.'); }
+      env.toOmni({ type: 'pad', pads });
+    });
     ipcMain.handle('lecture', (event, name, ...args) => {
       // seule la page « Lecture » d'Omni peut demander quelque chose : jamais un site lu
       if (!ui || event.sender !== ui.webContents) return null;
@@ -82,6 +104,124 @@ function createLectureHost(env) {
       const failed = e => { env.log('Lecture : ' + name + ' : ' + (e && e.message ? e.message : e)); throw new Error('La demande a échoué.'); };
       try { return Promise.resolve(f(...args)).catch(failed); } catch (e) { return failed(e); }
     });
+    // Le lecteur de livres : seule la page du lecteur ouvert peut demander quelque chose.
+    ipcMain.handle('books', (event, name, ...args) => {
+      if (!bookView || event.sender !== bookView.view.webContents) return null;
+      const f = Object.prototype.hasOwnProperty.call(bookHandlers, name) ? bookHandlers[name] : null;
+      if (!f) return null;
+      const failed = e => { env.log('Livres : ' + name + ' : ' + (e && (e.code || e.message) || e)); throw new Error('La demande a échoué.'); };
+      try { return Promise.resolve(f(bookView.id, ...args)).catch(failed); } catch (e) { return failed(e); }
+    });
+  }
+
+  /* ---------- 2.0.1 : les livres en fichiers ---------- */
+
+  const bookStore = () => books || (books = createBookStore({ dir: env.booksDir || path.join(dir, 'Livres') }));
+  const bookLook = () => ({ tv: onTv(), keys: theme && theme.keys, vars: theme && theme.vars, lang: theme && theme.lang, font: theme && theme.font });
+
+  // Les fichiers du lecteur viennent d'un protocole à part (liste fermée), et la page n'a aucun accès au réseau.
+  function prepareBookSession() {
+    if (bookSession) return;
+    bookSession = env.session.fromPartition('omni-livres');
+    bookSession.protocol.handle(bookAssets.SCHEME, async request => {
+      const found = bookAssets.resolve(request.url);
+      if (!found) return new Response('', { status: 404 });
+      try { return new Response(await fs.promises.readFile(found.file), { headers: { 'content-type': found.type, 'x-content-type-options': 'nosniff' } }); }
+      catch (e) { return new Response('', { status: 404 }); }
+    });
+    bookSession.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !bookAssets.allowed(details.url) }));
+    bookSession.on('will-download', event => event.preventDefault());
+    bookSession.setPermissionRequestHandler((wc, permission, callback) => callback(false));
+    bookSession.setPermissionCheckHandler(() => false);
+  }
+
+  function openBook(id) {
+    const book = bookStore().get(id);
+    if (!book || reading || opening || bookView || !win()) return false;
+    prepareBookSession();
+    const view = new WebContentsView({
+      webPreferences: { preload: path.join(__dirname, 'books', 'preload.js'), session: bookSession, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    });
+    view.setBackgroundColor('#0b0b14');
+    const wc = view.webContents;
+    wc.on('will-navigate', event => event.preventDefault());
+    wc.on('will-frame-navigate', event => { if (!/^(about|blob):/i.test(event.url)) event.preventDefault(); });
+    wc.setWindowOpenHandler(() => ({ action: 'deny' }));
+    wc.on('before-input-event', shortcuts);
+    wc.on('render-process-gone', () => { env.log('Livres : la page s\'est arrêtée.'); closeBook(); });
+    bookView = { view, id };
+    bookStore().opened(id);
+    attach();
+    env.toOmni({ type: 'reading', on: true });
+    wc.loadURL(bookAssets.SCHEME + '://app/lecture/books/reader.html').catch(() => {});
+    giveFocus(wc);
+    return true;
+  }
+
+  async function closeBook() {
+    const b = bookView;
+    if (!b || b.closing) return;
+    b.closing = true;
+    const wc = b.view.webContents;
+    if (!wc.isDestroyed() && wc.executeJavaScript) await Promise.race([Promise.resolve(wc.executeJavaScript('window.omniBookSave && window.omniBookSave()')).catch(() => {}), delay(500)]);
+    if (bookView !== b) return;
+    bookView = null;
+    const w = win();
+    if (w && !w.isDestroyed()) w.contentView.removeChildView(b.view);
+    if (!wc.isDestroyed()) wc.close();
+    env.toOmni({ type: 'reading', on: false });
+    focusOmni();
+    if (w && w.isFullScreen() && env.keepFullScreen && !env.keepFullScreen()) w.setFullScreen(false);
+    layout();
+    send('changed');
+    if (ui) giveFocus(ui.webContents);
+  }
+
+  const bookHandlers = {
+    open: id => {
+      const b = bookStore().get(id);
+      if (!b) return null;
+      return Object.assign(bookLook(), { title: b.title, format: b.format, size: b.size, pos: b.pos, marks: b.marks, light: bookStore().settings().light || 100, ambiance: bookStore().settings().ambiance || '', hasCover: !!b.cover });
+    },
+    read: (id, offset, length) => bookStore().read(id, offset, length),
+    save: (id, pos, ratio) => bookStore().savePos(id, pos, ratio),
+    mark: (id, mark) => bookStore().addMark(id, mark),
+    unmark: (id, markId) => bookStore().removeMark(id, String(markId)),
+    cover: (id, url) => bookStore().setCover(id, url),
+    light: (id, level) => bookStore().set('light', level),
+    ambiance: (id, name) => bookStore().set('ambiance', name),
+    close: () => closeBook(),
+  };
+
+  // La couverture d'une bande dessinée ou d'un EPUB se fait dès l'ajout ; celle d'un PDF ou d'un CBR à sa première ouverture.
+  async function makeCover(book) {
+    try {
+      const source = fileSource(bookStore().file(book.id));
+      let bytes = null;
+      if (book.format === 'cbz') { const pages = B.comicPages(await B.zipList(source)); if (pages.length) bytes = await B.zipRead(source, pages[0], 40 * 1024 * 1024); }
+      else if (book.format === 'epub') { const epub = await B.epubOpen(source); if (epub.cover) bytes = await epub.read(epub.cover); }
+      if (!bytes) return;
+      const image = nativeImage.createFromBuffer(Buffer.from(bytes));
+      if (!image.isEmpty()) bookStore().setCover(book.id, 'data:image/jpeg;base64,' + image.resize({ width: 240 }).toJPEG(78).toString('base64'));
+    } catch (e) { /* le titre suffit */ }
+  }
+
+  async function addBooks() {
+    const picked = await dialog.showOpenDialog(win(), { title: env.tr('Ajouter des livres'), properties: ['openFile', 'multiSelections'],
+      filters: [{ name: env.tr('Livres'), extensions: B.FORMATS.slice() }] });
+    if (picked.canceled) return null;
+    const out = { added: 0, known: 0, failed: [] };
+    for (const file of picked.filePaths.slice(0, 200)) {
+      try {
+        const r = await bookStore().add(file);
+        if (r.duplicate) out.known++;
+        else { out.added++; if (!r.book.cover) await makeCover(r.book); }
+      } catch (e) {
+        out.failed.push({ name: path.basename(file), code: e && e.code && typeof e.code === 'string' ? e.code : 'damaged' });
+        env.log('Livres : fichier refusé (' + (e && e.code ? e.code : 'erreur') + ').');   // jamais de chemin dans le journal
+      }
+    }
+    return out;
   }
 
   /** Le mot de passe d'application Koofr et la phrase secrète, chiffrés par le système. */
@@ -147,7 +287,7 @@ function createLectureHost(env) {
     const w = win();
     if (!w) return null;
     const [cw, ch] = w.getContentSize();
-    if (reading || !rect) return { x: 0, y: 0, width: cw, height: ch };
+    if (reading || bookView || !rect) return { x: 0, y: 0, width: cw, height: ch };
     const k = zoom();
     return { x: Math.round(rect.x * k), y: Math.round(rect.y * k), width: Math.round(rect.width * k), height: Math.round(rect.height * k) };
   }
@@ -158,6 +298,10 @@ function createLectureHost(env) {
     if (!bounds) return;
     ui.setBounds(bounds);
     ui.webContents.setZoomFactor(zoom());
+    if (bookView) {
+      bookView.view.setBounds({ x: 0, y: 0, width: bounds.width, height: bounds.height });
+      if (!bookView.view.webContents.isDestroyed()) bookView.view.webContents.setZoomFactor(zoom());
+    }
     if (!reading) return;
     const top = onTv() || isFull() ? 0 : Math.round(BAR * zoom());
     const foot = onTv() ? Math.round(FOOT * zoom()) : 0;
@@ -174,6 +318,7 @@ function createLectureHost(env) {
     if (!attached) { w.contentView.addChildView(ui); attached = true; }
     ui.setVisible(!covered);
     if (reading) w.contentView.addChildView(reading.view);
+    if (bookView) { w.contentView.addChildView(bookView.view); bookView.view.setVisible(!covered); }
     layout();
   }
 
@@ -231,6 +376,10 @@ function createLectureHost(env) {
   /** Une touche de la manette (ou son équivalent au clavier), envoyée par Omni en mode console. */
   function pad(key, value, keys) {
     if (keys && theme) theme.keys = keys;
+    if (bookView) {   // 2.0.1 : un livre est ouvert, tout va au lecteur
+      if (!bookView.view.webContents.isDestroyed()) bookView.view.webContents.send('book-key', key, Number(value) || 0);
+      return { ok: true };
+    }
     // bibliothèque, fenêtre ouverte sur la lecture ou page en échec : c'est la page « Lecture » qui se déplace
     if (!reading || reading.covered || reading.failed) {
       if (key !== 'scroll') send('pad', { key, keys });
@@ -424,7 +573,7 @@ function createLectureHost(env) {
   }
 
   async function open(target) {
-    if (reading || opening) return null;
+    if (reading || opening || bookView) return null;
     if (!target.readId) return { opened: openReader(target) };
     opening = true;
     const slow = setTimeout(() => toast('Vérification sur tes autres appareils…'), 600);
@@ -441,7 +590,7 @@ function createLectureHost(env) {
   function openReader(target) {
     if (reading || !win()) return false;
     const view = new WebContentsView({
-      webPreferences: { session: siteSession, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+      webPreferences: { preload: path.join(__dirname, 'padrelay.js'), session: siteSession, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
     });
     const wc = view.webContents;
     const r = {
@@ -460,6 +609,7 @@ function createLectureHost(env) {
         title: t => { if (r.title !== t) { r.title = t; readerState(); } },
         followed: f => { if (r.followed !== f) { r.followed = f; readerState(); } },
         toast,
+        dropPicture: url => covers.drop(url),
       },
     });
     const url = r.session.open(target);
@@ -527,7 +677,7 @@ function createLectureHost(env) {
     env.toOmni({ type: 'reading', on: true });
     pageChanged(url);
     wc.loadURL(url).catch(() => {});
-    wc.focus();
+    giveFocus(wc);
     r.timer = setInterval(() => {
       if (r.failed) return;
       r.session.tick();
@@ -550,17 +700,19 @@ function createLectureHost(env) {
     if (w && !w.isDestroyed()) w.contentView.removeChildView(r.view);
     if (!r.view.webContents.isDestroyed()) r.view.webContents.close();
     env.toOmni({ type: 'reading', on: false });
+    focusOmni();
     if (flush) { syncer.backup(true); syncer.request(0); }
     await siteSession.cookies.flushStore().catch(() => {});
   }
 
   async function goHome() {
+    await closeBook();
     await leaveReader();
     const w = win();
     if (w && w.isFullScreen() && env.keepFullScreen && !env.keepFullScreen()) w.setFullScreen(false);
     layout();
     send('home');
-    if (ui) ui.webContents.focus();
+    if (ui) giveFocus(ui.webContents);
   }
 
   /* ---------- la bibliothèque ---------- */
@@ -572,7 +724,7 @@ function createLectureHost(env) {
 
   function view() {
     const v = store.option('view', 0);
-    return [0, 1, 2].includes(v) ? v : 0;
+    return [0, 1, 2, 3].includes(v) ? v : 0;
   }
 
   function shelfSort() {
@@ -583,7 +735,7 @@ function createLectureHost(env) {
   function scanOf(r) {
     return { id: r.id, title: r.title, url: r.url || '', page: r.page || '', where: where(r),
       status: library.statusOf(r), subtitle: library.subtitle(r, where(r)), letter: library.letterOf(r.title),
-      cover: r.cover || '', elsewhere: r.other ? r.other.deviceName || 'un autre appareil' : '',
+      cover: pictureOf(r), elsewhere: r.other ? r.other.deviceName || 'un autre appareil' : '',
       updated: r.updated || 0, added: r.added || r.updated || 0 };
   }
 
@@ -611,8 +763,17 @@ function createLectureHost(env) {
       sites: library.sort(sites.map(s => Object.assign({ title: s.name }, s)), library.TITLE),
       groups: groups.map(g => ({ name: g.name, siteId: g.site ? g.site.id : null, scans: g.scans.map(x => x.id) })),
       sync: syncInfo(),
+      books: view() === 3 ? bookStore().list().filter(b => library.found(b.title, query)).map(bookCard) : [],
+      bookCount: bookStore().list().length,
     };
   }
+
+  const bookCard = b => ({ id: b.id, title: b.title, author: b.author || '', format: b.format, ratio: b.ratio || 0, cover: b.cover || '', opened: b.opened || 0 });
+  // Un livre ouvert au moins une fois, sous la même forme qu'une lecture du web (accueil et « Continuer à lire »).
+  const bookAsRead = b => {
+    const detail = b.format.toUpperCase() + ' · ' + Math.round((b.ratio || 0) * 100) + ' %';
+    return { id: 'livre:' + b.id, title: b.title, detail, chapter: detail, cover: b.cover || '', updated: Math.max(b.posAt || 0, b.opened || 0) };
+  };
 
   /** Les lectures en cours, de la plus récente à la plus ancienne. */
   function recent(n) {
@@ -678,13 +839,22 @@ function createLectureHost(env) {
   }
 
   function shrink(bytes) {
-    const image = nativeImage.createFromBuffer(bytes);
-    return image.isEmpty() || image.getSize().width <= 400 ? bytes : image.resize({ width: 400 }).toJPEG(85);
+    let image = nativeImage.createFromBuffer(bytes);
+    if (image.isEmpty()) return bytes;
+    const { width, height } = image.getSize();
+    // bande toute en hauteur (webtoon) : on garde le haut, comme sur Android
+    if (height > width * 2) image = image.crop({ x: 0, y: 0, width, height: Math.round(width * 1.5) });
+    else if (width <= 400) return bytes;
+    return image.resize({ width: Math.min(400, width) }).toJPEG(85);
   }
+
+  // L'affiche de la série, sinon la première page du chapitre en cours.
+  const pictureOf = r => r.cover || store.option('page:' + r.id, '');
 
   function coverImage(id) {
     const read = store.byId(READS, id);
-    return read && read.cover ? covers.load(read.cover, read.series || read.url) : null;
+    const image = read ? pictureOf(read) : '';
+    return image ? covers.load(image, read.series || read.url) : null;
   }
 
   /* ---------- QR « continuer ailleurs » ---------- */
@@ -710,7 +880,10 @@ function createLectureHost(env) {
 
   const handlers = {
     library: options => libraryData(options),
-    setView: v => { if ([0, 1, 2].includes(v)) store.setOption('view', v); },
+    setView: v => { if ([0, 1, 2, 3].includes(v)) store.setOption('view', v); },
+    bookOpen: id => openBook(String(id)),
+    bookAdd: () => addBooks(),
+    bookRemove: id => bookStore().remove(String(id)),
     setSort: sort => { if (library.SORT_ORDER.includes(sort)) store.setOption('shelfSort', sort); },
     setStatus: (id, status) => store.setStatus(id, status),
     addSeries: series => addSeries(series || {}),
@@ -749,14 +922,14 @@ function createLectureHost(env) {
       store.setOption('column', 1 - store.option('column', 0));
       layout();
       readerState();
-      if (reading) reading.view.webContents.focus();
+      if (reading) giveFocus(reading.view.webContents);
     },
     setLight: level => {
       if (!Number.isFinite(level)) return;
       store.setOption('light', Math.min(100, Math.max(20, Math.round(level))));
       if (reading) dim(reading);
     },
-    focusPage: () => { if (reading && !reading.failed) reading.view.webContents.focus(); },
+    focusPage: () => { if (reading && !reading.failed) giveFocus(reading.view.webContents); },
     toggleAds: () => {
       if (!reading) return;
       const on = !reading.filtering;
@@ -788,6 +961,7 @@ function createLectureHost(env) {
     cover: async on => {
       if (!reading) return null;
       reading.covered = !!on;
+      if (on && onTv() && ui) giveFocus(ui.webContents);
       if (reading.failed) return null;
       if (!on) {
         reading.view.setVisible(true);
@@ -836,7 +1010,11 @@ function createLectureHost(env) {
       init();
       turn++;
       if (r) rect = r;
-      if (look) { theme = look; send('theme', look); }
+      if (look) {
+        theme = look;
+        send('theme', look);
+        if (bookView && !bookView.view.webContents.isDestroyed()) { bookView.view.webContents.send('book-look', bookLook()); if (onTv()) giveFocus(bookView.view.webContents); }
+      }
       attach();
       send('changed');
       return { ok: true };
@@ -848,6 +1026,7 @@ function createLectureHost(env) {
     },
     async hide() {
       const mine = ++turn;
+      if (bookView) await closeBook();
       if (reading) await leaveReader();
       if (mine !== turn) return { ok: true };
       const w = win();
@@ -859,10 +1038,15 @@ function createLectureHost(env) {
       covered = !!on;
       if (ui) ui.setVisible(!covered);
       if (reading && !reading.failed) reading.view.setVisible(!covered);
+      if (bookView) bookView.view.setVisible(!covered);
+      // un menu d'Omni passe devant : il reçoit la manette ; il se ferme : la lecture la reprend
+      if (covered) focusOmni();
+      else if (onTv()) giveFocus(bookView ? bookView.view.webContents : reading && !reading.failed ? reading.view.webContents : ui && ui.webContents);
       return { ok: true };
     },
     openFromHome(id) {
       init();
+      if (String(id).startsWith('livre:')) return { ok: openBook(String(id).slice(6)) };
       const read = store.byId(READS, String(id));
       if (!read) return { ok: false };
       if (uiReady && attached) send('open', { id: read.id });
@@ -882,7 +1066,13 @@ function createLectureHost(env) {
         const detail = [r.subtitle, r.where].filter((v, i, a) => v && a.indexOf(v) === i).join(' · ');
         return { id: r.id, title: r.title, detail, chapter: r.subtitle || r.where, cover };
       }));
-      return { ok: true, total: reads.length, counts: { reading: count('reading'), todo: count('todo'), done: count('done') }, books, last: started.length ? books[0] : null };
+      // 2.0.1 : les livres en fichiers ouverts comptent aussi : la lecture la plus récente des deux passe devant.
+      const files = bookStore().list().filter(b => b.opened && (b.ratio || 0) < 0.995).map(bookAsRead);
+      const startedAt = id => { const r = started.find(x => x.id === id); return r ? r.updated : 0; };
+      const all = [...(started.length ? books.map(b => Object.assign({ updated: startedAt(b.id) }, b)) : []), ...files]
+        .sort((a, b) => b.updated - a.updated).slice(0, 3);
+      const list = all.length ? all : books;
+      return { ok: true, total: reads.length + bookStore().list().length, counts: { reading: count('reading'), todo: count('todo'), done: count('done') }, books: list, last: all.length ? list[0] : null };
     },
     // Synchronisation par le QR code d'Omni (ou par fichier) : les lectures du téléphone rejoignent celles du PC.
     mergePhone(data) {
@@ -893,10 +1083,12 @@ function createLectureHost(env) {
       return result;
     },
     snapshot() { init(); return store.snapshot(); },
+    books: () => { init(); return bookStore(); },
     notice: kind => send('notice', { kind }),
     qrPlace: id => { init(); return qrPlace(id); },
     async flush() {
       if (!store) return;
+      await closeBook();
       await leaveReader();
       syncer.backup(true);
       await Promise.race([syncer.run(), delay(3000)]);

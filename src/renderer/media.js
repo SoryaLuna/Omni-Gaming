@@ -627,6 +627,96 @@
     ];
   }
 
+  // ---------- 2.0.1 (demandé) : « Mes fichiers », la musique et les vidéos de la personne, lues dans Omni (renderer/player.js) ----------
+  // 2.0.3 (demandé, maquette validée) : deux onglets (Musique, Vidéos), une ligne par fichier, et le choix « mini lecteur ou plein écran ».
+  let files = null, fileTab = 'audio';
+  const gotFiles = items => { files = items; window.OmniPlayer.library(items); };
+  async function loadFiles() {
+    try { const r = await A().call('filesList'); if (r && r.ok) gotFiles(r.items); } catch (e) { files = files || []; }
+  }
+  async function addFiles(kind) {
+    const r = await A().call('filesAdd', kind);
+    if (!r || !r.ok) return;
+    gotFiles(r.items);
+    A().toast(r.added > 1 ? r.added + ' fichiers ajoutés.' : r.added ? '1 fichier ajouté.' : 'Aucune musique ni vidéo nouvelle à ajouter.');
+    redraw();
+  }
+  function play(item) {
+    window.OmniPlayer.choose((files || []).filter(x => !x.missing), item, async () => {
+      await loadFiles();
+      redraw();
+      const back = document.getElementById('mf-' + item.id);
+      if (back) back.focus({ preventScroll: true });
+    });
+  }
+  // Les durées pas encore connues sont lues une par une (l'en-tête du fichier seulement), puis retenues.
+  let probing = false;
+  async function probeLengths() {
+    if (probing) return;
+    probing = true;
+    const probe = document.createElement('audio');
+    probe.preload = 'metadata';
+    const length = id => new Promise(resolve => {
+      const done = v => { probe.onloadedmetadata = probe.onerror = null; clearTimeout(timer); resolve(v); };
+      const timer = setTimeout(() => done(0), 4000);
+      probe.onloadedmetadata = () => done(Number.isFinite(probe.duration) ? probe.duration : 0);
+      probe.onerror = () => done(0);
+      probe.src = 'omni-media://file/' + id;
+    });
+    for (const el of Array.from(document.querySelectorAll('.mf .mf-len[data-probe]')).slice(0, 300)) {
+      if (!el.isConnected) break;
+      const id = el.dataset.probe;
+      el.removeAttribute('data-probe');
+      const seconds = await length(id);
+      if (!seconds) continue;
+      const item = (files || []).find(x => x.id === id);
+      if (item) item.duration = Math.round(seconds);
+      el.textContent = window.OmniPlayer.fmt(seconds);
+      A().call('filesDuration', id, seconds);
+    }
+    probe.removeAttribute('src');
+    probe.load();
+    probing = false;
+  }
+  function fileRow(item) {
+    const { h, call, toast } = A();
+    const note = item.missing ? 'Introuvable' : item.pos > 5 ? 'Reprise à ' + window.OmniPlayer.fmt(item.pos) : '';
+    return h('div', { class: 'mf-item' + (item.missing ? ' missing' : '') },
+      h('button', { type: 'button', class: 'mf-play', id: 'mf-' + item.id, disabled: item.missing, onclick: () => play(item) },
+        h('span', { class: 'mf-ico', 'aria-hidden': 'true' }, '▶'),
+        h('span', { class: 'mf-text' }, h('span', { class: 'mf-name', 'data-notr': '' }, item.name), note ? h('span', { class: 'mf-info' }, note) : null),
+        h('span', { class: 'mf-dir', 'data-notr': '' }, item.folder),
+        h('span', { class: 'mf-len', 'data-notr': '', 'data-probe': item.duration || item.missing ? null : item.id }, item.duration ? window.OmniPlayer.fmt(item.duration) : '')),
+      h('button', { type: 'button', class: 'mf-del', 'aria-label': 'Retirer de la liste', title: 'Retirer de la liste (le fichier reste sur le disque)', onclick: async () => {
+        const r = await call('filesRemove', item.id);
+        if (r && r.items) gotFiles(r.items);
+        toast('Retiré de la liste. Le fichier reste sur le disque.');
+        redraw();
+      } }, '✕'));
+  }
+  function filesSection() {
+    const { h, call, toast } = A();
+    const list = files || [];
+    const count = kind => list.filter(x => x.kind === kind).length;
+    if (!count(fileTab) && count(fileTab === 'audio' ? 'video' : 'audio')) fileTab = fileTab === 'audio' ? 'video' : 'audio';
+    const tab = (kind, label) => h('button', { type: 'button', class: 'mf-tab', id: 'mf-tab-' + kind, 'aria-pressed': fileTab === kind ? 'true' : 'false',
+      onclick: () => { fileTab = kind; redraw(); } }, label);
+    const head = h('div', { class: 'mf-head' }, h('h2', { class: 'display' }, 'Mes fichiers'),
+      h('button', { type: 'button', class: 'btn', id: 'mf-add', onclick: () => addFiles('files') }, 'Ajouter des fichiers'),
+      h('button', { type: 'button', class: 'btn', id: 'mf-folder', onclick: () => addFiles('folder') }, 'Ajouter un dossier'),
+      list.some(x => x.missing) ? h('button', { type: 'button', class: 'btn', id: 'mf-clean', onclick: async () => {
+        const r = await call('filesClean');
+        if (r && r.items) { gotFiles(r.items); toast(r.removed > 1 ? r.removed + ' fichiers introuvables retirés.' : '1 fichier introuvable retiré.'); }
+        redraw();
+      } }, 'Retirer les introuvables') : null);
+    const shown = list.filter(x => x.kind === fileTab);
+    const body = !list.length ? h('p', { class: 'status-line' }, 'Ta musique et tes vidéos (MP3, MP4 et autres), lues directement dans Omni. La fenêtre pour les choisir demande la souris ou le clavier.')
+      : h('div', { class: 'mf-list' }, shown.slice(0, 300).map(fileRow));
+    const tabs = list.length ? h('div', { class: 'mf-tabs' }, tab('audio', 'Musique · ' + count('audio')), tab('video', 'Vidéos · ' + count('video'))) : null;
+    if (list.length) setTimeout(() => { probeLengths().catch(() => { probing = false; }); }, 0);
+    return h('section', { class: 'mf', id: 'media-files', 'aria-label': 'Mes fichiers' }, head, tabs, body);
+  }
+
   function build(box, onLeave) {
     const { h, clear } = A();
     const paint = () => {
@@ -661,6 +751,7 @@
             off.length > 1 ? h('button', { type: 'button', class: 'btn small', id: 'media-show-all', onclick: () => unmask() }, 'Tout réafficher') : null),
           h('div', { class: 'media-grid' }, off.map(tile))));
       }
+      box.appendChild(filesSection());
       if (tv) box.appendChild(h('div', { class: 'mtv-row' }, ...comfortButtons()));
       if (tv) box.appendChild(h('div', { class: 'media-bar mtv-tools' }, resume, ...tools()));
       else box.appendChild(h('div', { class: 'media-comfort' },
@@ -676,6 +767,7 @@
     onLeave(() => { paintPage = null; showOff = false; });
     paint();
     A().call('lectureLatest').then(r => { if (r && r.ok) { readings = r; if (box.isConnected) paint(); } });
+    loadFiles().then(() => { if (box.isConnected) paint(); });
     load().then(() => { paint(); if (st && !st.setup && box.isConnected && !document.querySelector('#modal-root .modal')) setup(); });
   }
 

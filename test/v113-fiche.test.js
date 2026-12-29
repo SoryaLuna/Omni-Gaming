@@ -55,6 +55,19 @@ test('actualités et compatibilité : seul le numéro Steam part, les réponses 
   assert.strictEqual((await info.gameExtras('../x', fake)).appid, '');
 });
 
+test('2.0.1 : actualités en français, l\'anglais sinon ; seules les adresses https passent', async () => {
+  const rss = titre => '<rss><channel><item><title><![CDATA[' + titre + ']]></title><link><![CDATA[https://store.steampowered.com/news/app/621/view/1]]></link><pubDate>Fri, 11 Dec 2026 15:00:00 +0000</pubDate></item>'
+    + '<item><title>A &amp; B &#233;</title><link>https://store.steampowered.com/x</link><pubDate>n\'importe quoi</pubDate></item><item><title>piège</title><link>javascript:alert(1)</link></item></channel></rss>';
+  const asked = [];
+  const fake = async url => { asked.push(url); return { ok: true, text: async () => (url.includes('l=french') ? rss('Bienvenue') : url.includes('l=english') ? rss('Welcome') : ''), json: async () => null }; };
+  const fr = await info.gameExtras('621', fake, 0, 'fr');
+  assert.deepStrictEqual(fr.news.map(n => [n.title, n.date]), [['Bienvenue', '2026-12-11'], ['A & B é', '']]);
+  assert.strictEqual((await info.gameExtras('621', fake, 0, 'en')).news[0].title, 'Welcome', 'gardé à part pour chaque langue');
+  assert.ok(!asked.some(u => u.includes('ISteamNews')), 'l\'API n\'est demandée que sans flux');
+  const seulementAnglais = async url => ({ ok: !url.includes('l=french'), text: async () => rss('Only English'), json: async () => null });
+  assert.strictEqual((await info.gameExtras('622', seulementAnglais, 0, 'fr')).news[0].title, 'Only English');
+});
+
 test('le suivi et la jaquette sont dans la sauvegarde', () => {
   const backup = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'core', 'backup.js'), 'utf8');
   assert.ok(backup.includes('userExtras(g)'));

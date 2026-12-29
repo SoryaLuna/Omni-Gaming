@@ -52,6 +52,9 @@ const BOOSTER_MAX = 8;
 const PACK = 10;
 const localDay = now => { const d = new Date(now); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const whole = v => Math.min(BOOSTER_MAX, Math.max(0, Math.floor(Number(v)) || 0));
+// 2.0.2 (demandé) : une version de test donne aussi 2 boosters d'essai, ouvrables même une fois la limite du jour atteinte.
+const TEST_EXTRA = 2;
+const extra = v => Math.min(TEST_EXTRA, Math.max(0, Math.floor(Number(v)) || 0));
 
 // La réserve à l'instant « now » à partir de ce qui a été gardé. La première fois : un booster tout de suite.
 function boosterState(kept, now) {
@@ -64,7 +67,10 @@ function boosterState(kept, now) {
     stock = Math.min(BOOSTER_MAX, stock + n);
     nextAt += n * HOUR;
   }
-  return { stock, nextAt, day, opened: kept.day === day ? whole(kept.opened) : 0 };
+  const out = { stock, nextAt, day, opened: kept.day === day ? whole(kept.opened) : 0 };
+  const bonus = extra(kept.bonus);
+  if (bonus) out.bonus = bonus;
+  return out;
 }
 
 // 1.4.3 (demandé) : à chaque nouvelle version de test (x.y.z avec z ≥ 1), 8 boosters en réserve et le compte du jour remis à zéro.
@@ -72,11 +78,13 @@ const isTestVersion = version => /^\d+\.\d+\.[1-9]\d*$/.test(String(version));
 
 // Ce que l'écran montre.
 function boosterStatus(state, now) {
-  return {
+  const out = {
     stock: state.stock, opened: state.opened, max: BOOSTER_MAX,
-    canOpen: state.stock > 0 && state.opened < BOOSTER_MAX,
+    canOpen: (state.stock > 0 && state.opened < BOOSTER_MAX) || state.bonus > 0,
     nextAt: state.stock < BOOSTER_MAX ? state.nextAt : 0
   };
+  if (state.bonus > 0) out.bonus = state.bonus;
+  return out;
 }
 
 // Ouvre un booster : 10 jeux au hasard (différents s'il y en a assez), au moins une carte « Holo », la plus rare en dernier.
@@ -87,8 +95,8 @@ function openBooster(data, library, now, pick) {
   const state = boosterState(store.booster, now);
   const no = reason => ({ data: store, ok: false, reason, status: boosterStatus(state, now) });
   if (!known.length) return no('empty');
-  if (state.opened >= BOOSTER_MAX) return no('day');
-  if (state.stock <= 0) return no('stock');
+  const usual = state.stock > 0 && state.opened < BOOSTER_MAX;   // les boosters d'essai ne servent qu'ensuite
+  if (!usual && !(state.bonus > 0)) return no(state.opened >= BOOSTER_MAX ? 'day' : 'stock');
 
   const pool = known.slice(), chosen = [];
   while (chosen.length < PACK && pool.length) chosen.push(pool.splice(pick(pool.length), 1)[0]);
@@ -111,9 +119,11 @@ function openBooster(data, library, now, pick) {
     return { name: game.title, rarity, isNew };
   });
   store.packs = (Number(store.packs) || 0) + 1;
-  if (state.stock === BOOSTER_MAX) state.nextAt = now + HOUR;   // la réserve était pleine : l'heure repart maintenant
-  state.stock--;
-  state.opened++;
+  if (usual) {
+    if (state.stock === BOOSTER_MAX) state.nextAt = now + HOUR;   // la réserve était pleine : l'heure repart maintenant
+    state.stock--;
+    state.opened++;
+  } else if (!--state.bonus) delete state.bonus;
   store.booster = state;
   return { data: store, ok: true, cards, status: boosterStatus(state, now) };
 }
@@ -261,7 +271,7 @@ function createStore(file) {
       const d = await data();
       if (d.boosted === version) return false;
       d.boosted = version;
-      d.booster = { stock: BOOSTER_MAX, nextAt: now + HOUR, day: '', opened: 0 };
+      d.booster = { stock: BOOSTER_MAX, nextAt: now + HOUR, day: '', opened: 0, bonus: TEST_EXTRA };
       await keep(d);
       return true;
     },
@@ -270,4 +280,4 @@ function createStore(file) {
   };
 }
 
-module.exports = { empty, addBoosters, openBooster, boosterState, boosterStatus, view, details, byKey, libraryList, best, clean, merge, createStore, isTestVersion, BOOSTER_MAX, HOUR };
+module.exports = { empty, addBoosters, openBooster, boosterState, boosterStatus, view, details, byKey, libraryList, best, clean, merge, createStore, isTestVersion, BOOSTER_MAX, TEST_EXTRA, HOUR };

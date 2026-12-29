@@ -144,6 +144,7 @@
       "Comment=Ouvre Omni une seule fois, dans le mode choisi"
     ],
     "core/procwatch.js": [
+      "  ($d -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($d,[StringComparison]::OrdinalIgnoreCase) -and $_.Name -notmatch '^(unins|uninstall|setup|vcredist|dxsetup|dotnetfx|oalinst|crashreport|crashhandler|crashpad|unitycrashhandler|ue4prereq|installer|redist|beservice|easyanticheat)') -or",
       "$r=Get-CimInstance Win32_Process -Property Name,ExecutablePath | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($d,[StringComparison]::OrdinalIgnoreCase) -and $_.Name -notmatch '^(unins|uninstall|setup|vcredist|dxsetup|dotnetfx|oalinst|crashreport|crashhandler|crashpad|unitycrashhandler|ue4prereq|installer|redist|beservice|easyanticheat)' } | Select-Object -First 1 -ExpandProperty Name;"
     ],
     "core/saves/manager.js": [

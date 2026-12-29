@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const MODULES = ['src/shared/rarity.js', 'src/shared/sagas.js', 'src/shared/filter.js', 'src/core/roucards.js', 'src/core/cardbox.js', 'src/core/phonewheels.js', 'src/renderer/cartes.js', 'android/web/core.js'];
+const MODULES = ['src/shared/rarity.js', 'src/shared/sagas.js', 'src/shared/filter.js', 'src/core/roucards.js', 'src/core/cardbox.js', 'src/core/phonewheels.js', 'src/core/apkupdate.js', 'src/renderer/cartes.js', 'android/web/core.js'];
 
 function bundle() {
   let out = '// Fabriqué par android/bundle.js : ne pas modifier.\n'

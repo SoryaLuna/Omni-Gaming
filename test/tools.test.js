@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const { ToolManager, parseVersion, compareLine } = require('../src/core/tools');
+const { ToolManager, parseVersion, compare } = require('../src/core/tools');
 
 const sha = buf => crypto.createHash('sha256').update(buf).digest('hex');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ludo-tools-'));
@@ -69,8 +69,8 @@ test('versions : seules les versions stables sont reconnues', () => {
   assert.deepStrictEqual(parseVersion('0.21.1'), [0, 21, 1]);
   assert.strictEqual(parseVersion('0.21.1-rc1'), null);
   assert.strictEqual(parseVersion('nightly'), null);
-  assert.strictEqual(compareLine([0, 21, 1], [0, 21, 9]), 0);
-  assert.strictEqual(compareLine([0, 22, 0], [0, 21, 9]), 1);
+  assert.strictEqual(compare([0, 21, 1], [0, 21, 9]), -1);
+  assert.strictEqual(compare([0, 22, 0], [0, 21, 9]), 1);
 });
 
 test('première installation : la version validée est téléchargée, vérifiée, testée', async () => {
@@ -89,18 +89,27 @@ test('première installation : la version validée est téléchargée, vérifié
   assert.ok(fs.statSync(p.path).mode & 0o100, 'exécutable sur Linux');
 });
 
-test('première installation : si une série non validée est sortie, on installe la version validée', async () => {
+test('première installation : la version la plus récente, même d\'une nouvelle série', async () => {
   const m = make([{ tag: '0.21.1' }, { tag: '0.22.0' }]);
   await m.init();
   await m.check('legendary');
-  let s = m.status()[0];
-  assert.strictEqual(s.pending, '0.22.0');
-  assert.strictEqual(s.target, '0.21.1');
+  assert.strictEqual(m.status()[0].target, '0.22.0');
+  const r = await m.install('legendary');
+  assert.ok(r.ok, r.message);
+  assert.strictEqual(r.status.installed, '0.22.0');
+  assert.strictEqual(r.status.state, 'ok');
+});
+
+test('première installation : si la toute dernière ne démarre pas, celle qui a servi à écrire Omni est installée', async () => {
+  const m = make([{ tag: '0.21.1' }, { tag: '0.22.0' }], {
+    exec: async (file) => (file.includes('0.22.0') ? { code: 1, stdout: '', stderr: 'boum' } : { code: 0, stdout: 'ok', stderr: '' })
+  });
+  await m.init();
+  await m.check('legendary');
   const r = await m.install('legendary');
   assert.ok(r.ok, r.message);
   assert.strictEqual(r.status.installed, '0.21.1');
-  assert.strictEqual(r.status.state, 'pending', 'la version 0.22.0 est annoncée mais pas installée');
-  assert.ok(m.gh.calls.some(u => /releases\/tags\/0\.21\.1$/.test(u)));
+  assert.ok(!fs.existsSync(path.join(m.dir, 'legendary', '0.22.0')));
 });
 
 test('petite correction (même série) : installée, l\'ancienne version est gardée', async () => {
@@ -126,20 +135,37 @@ test('petite correction (même série) : installée, l\'ancienne version est gar
   assert.strictEqual(m.status()[0].target, null);
 });
 
-test('nouvelle série non validée : annoncée, jamais installée toute seule', async () => {
+test('nouvelle série : installée aussi, l\'ancienne reste pour revenir en arrière', async () => {
   const rels = [{ tag: '0.21.1' }];
   const m = make(rels);
   await m.init();
   await m.install('legendary');
   rels.push({ tag: '0.22.0' });
   await m.check('legendary');
-  const s = m.status()[0];
-  assert.strictEqual(s.state, 'pending');
-  assert.strictEqual(s.pending, '0.22.0');
-  assert.strictEqual(s.installable, false);
+  assert.strictEqual(m.status()[0].state, 'update');
   const r = await m.install('legendary');
-  assert.ok(r.ok);
-  assert.strictEqual(r.status.installed, '0.21.1');
+  assert.ok(r.ok, r.message);
+  assert.strictEqual(r.status.installed, '0.22.0');
+  assert.strictEqual(r.status.previous, '0.21.1');
+  const back = await m.rollback('legendary');
+  assert.strictEqual(back.status.installed, '0.21.1');
+  assert.strictEqual(back.status.held, '0.22.0', 'la version retirée est signalée, pas reproposée');
+  assert.strictEqual(back.status.state, 'ok');
+});
+
+test('2.0.3 : « Chercher les mises à jour et installer » installe la dernière version, sauf si les mises à jour sont bloquées', async () => {
+  const rels = [{ tag: '0.21.1' }];
+  const m = make(rels);
+  await m.init();
+  assert.strictEqual((await m.updateAll()).length, 1, 'l\'outil manquant est installé');
+  assert.deepStrictEqual(await m.updateAll(), []);
+  rels.push({ tag: '0.22.0' });
+  await m.setLock('legendary', true);
+  assert.deepStrictEqual(await m.updateAll(), []);
+  assert.strictEqual(m.status()[0].installed, '0.21.1');
+  await m.setLock('legendary', false);
+  assert.match((await m.updateAll()).join(' '), /0\.22\.0/);
+  assert.strictEqual(m.status()[0].installed, '0.22.0');
 });
 
 test('empreinte incorrecte, fichier incomplet, empreinte absente, adresse inattendue : tout est refusé', async () => {

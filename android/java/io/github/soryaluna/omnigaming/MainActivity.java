@@ -8,6 +8,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
@@ -23,12 +24,19 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
+import android.view.WindowManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import io.github.soryaluna.omnigaming.books.BookActivity;
+import io.github.soryaluna.omnigaming.books.BookFiles;
 import io.github.soryaluna.omnigaming.lecture.Reading;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -41,8 +49,13 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /** L'application : une page (assets) affichée dans une vue web, et les quelques gestes qu'elle ne peut pas faire seule. */
 public class MainActivity extends Activity {
@@ -51,12 +64,19 @@ public class MainActivity extends Activity {
     private static final int ASK_CAMERA = 1;
     private static final int PICK_FILE = 2;
     private static final int CREATE_FILE = 3;
+    private static final int PICK_BOOKS = 4;
 
     private WebView web;
     private boolean gone;      // le moteur de la page a été arrêté par Android : l'écran va se rouvrir
     private final Map<String, String> results = new ConcurrentHashMap<String, String>();
+    // 2.0.1 : cet appareil affiche un QR code (Host) ; chaque demande reçue passe par la page, qui répond.
+    private Host host;
+    private int asks;
+    private final Map<String, String> demands = new ConcurrentHashMap<String, String>();
+    private final Map<String, BlockingQueue<String>> answers = new ConcurrentHashMap<String, BlockingQueue<String>>();
     private String cameraId;
     private String createId;
+    private String pickId;     // « Mes livres » : en attente du choix des fichiers
     private byte[] createData;
     private ValueCallback<Uri[]> chooser;
     private Reading reading;   // la page « Lecture » : bibliothèque, lecteur et synchronisation Koofr
@@ -64,6 +84,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        // 2.0.1 : les boutons de volume règlent le son d'Omni (multimédia), même quand rien ne joue encore.
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
         web = new WebView(this);
         reading = new Reading(this, new Reading.Page() {
             @Override
@@ -239,6 +261,9 @@ public class MainActivity extends Activity {
         if (code == PICK_FILE && chooser != null) {
             chooser.onReceiveValue(uri == null ? null : new Uri[] { uri });
             chooser = null;
+        } else if (code == PICK_BOOKS && pickId != null) {
+            addBooks(pickId, result == RESULT_OK ? data : null);
+            pickId = null;
         } else if (code == CREATE_FILE && createId != null) {
             boolean ok = false;
             if (uri != null && createData != null) {
@@ -257,10 +282,57 @@ public class MainActivity extends Activity {
         }
     }
 
+    // 2.0.1 : les fichiers choisis sont copiés dans l'application (hors de l'écran : un gros livre prend du temps).
+    private void addBooks(final String id, Intent data) {
+        final List<Uri> files = new ArrayList<Uri>();
+        if (data != null && data.getClipData() != null) {
+            for (int i = 0; i < data.getClipData().getItemCount(); i++) files.add(data.getClipData().getItemAt(i).getUri());
+        } else if (data != null && data.getData() != null) {
+            files.add(data.getData());
+        }
+        if (files.isEmpty()) {
+            done(id, false, "");
+            return;
+        }
+        Toast.makeText(this, "Ajout en cours…", Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                JSONArray list = new JSONArray();
+                for (Uri uri : files) {
+                    try {
+                        JSONObject one = new JSONObject();
+                        try {
+                            String[] copied = BookFiles.copy(MainActivity.this, uri);
+                            one.put("id", copied[0]).put("name", copied[1]).put("size", Long.parseLong(copied[2]));
+                        } catch (IOException e) {
+                            one.put("name", BookFiles.name(MainActivity.this, uri)).put("error", true);
+                        } catch (RuntimeException e) {
+                            one.put("name", "fichier").put("error", true);
+                        }
+                        list.put(one);
+                    } catch (JSONException e) {
+                        // impossible ici : des textes et des nombres
+                    }
+                }
+                done(id, true, list.toString());
+            }
+        }).start();
+    }
+
     @Override
     protected void onStart() {
         super.onStart();
-        if (!gone) web.onResume();
+        if (!gone) {
+            web.onResume();
+            // de retour d'un livre : la place lue s'affiche
+            web.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (!gone) web.evaluateJavascript("window.omniBooksChanged && window.omniBooksChanged()", null);
+                }
+            }, 300);
+        }
         reading.start();
     }
 
@@ -271,8 +343,48 @@ public class MainActivity extends Activity {
         super.onStop();
     }
 
+    private String askPage(String demand) throws InterruptedException, IOException {
+        final String n;
+        synchronized (demands) {
+            n = "h" + (++asks);
+        }
+        BlockingQueue<String> queue = new ArrayBlockingQueue<String>(1);
+        demands.put(n, demand);
+        answers.put(n, queue);
+        web.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!gone) web.evaluateJavascript("window.omniHostAsk && window.omniHostAsk('" + n + "')", null);
+            }
+        });
+        try {
+            String reply = queue.poll(60, TimeUnit.SECONDS);
+            if (reply == null) throw new IOException("pas de réponse");
+            return reply;
+        } finally {
+            demands.remove(n);
+            answers.remove(n);
+        }
+    }
+
+    private void keepScreen(final boolean on) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }
+        });
+    }
+
+    private synchronized void closeHost() {
+        if (host != null) host.close();
+        host = null;
+    }
+
     @Override
     protected void onDestroy() {
+        closeHost();
         web.destroy();
         super.onDestroy();
     }
@@ -376,6 +488,91 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 // refusé par ce téléphone : sans conséquence
             }
+        }
+
+        /** 2.0.1 : la dernière version publiée sur GitHub (la page y cherche le fichier d'Omni). */
+        @JavascriptInterface
+        public void updateCheck(final String id) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        done(id, true, Update.latest());
+                    } catch (IOException e) {
+                        done(id, false, "");
+                    } catch (RuntimeException e) {
+                        done(id, false, "");
+                    }
+                }
+            }).start();
+        }
+
+        /** 2.0.1 : télécharge la mise à jour, la vérifie et la confie à Android. L'avancement arrive par window.omniUpdate. */
+        @JavascriptInterface
+        public void updateInstall(final String id, final String url, final String sha256) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Update.install(MainActivity.this, url, sha256, new Update.Progress() {
+                            @Override
+                            public void at(final int percent) {
+                                web.post(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        if (!gone) web.evaluateJavascript("window.omniUpdate && window.omniUpdate(" + percent + ")", null);
+                                    }
+                                });
+                            }
+                        });
+                        done(id, true, "");
+                    } catch (IOException e) {
+                        done(id, false, e.getMessage());
+                    } catch (RuntimeException e) {
+                        done(id, false, "");
+                    }
+                }
+            }).start();
+        }
+
+        /** 2.0.1 : ouvre la porte et donne le texte du QR code ; "" si l'appareil n'est sur aucun réseau local. */
+        @JavascriptInterface
+        public String hostStart() {
+            synchronized (MainActivity.this) {
+                closeHost();
+                try {
+                    host = new Host(new Host.Answer() {
+                        @Override
+                        public String answer(String demand) throws Exception {
+                            return askPage(demand);
+                        }
+                    });
+                } catch (IOException e) {
+                    return "";
+                }
+                String code = host.code(Host.addresses());
+                if (code.length() == 0) closeHost();
+                else keepScreen(true);
+                return code;
+            }
+        }
+
+        @JavascriptInterface
+        public void hostStop() {
+            closeHost();
+            keepScreen(false);
+        }
+
+        @JavascriptInterface
+        public String hostDemand(String n) {
+            String demand = n == null ? null : demands.remove(n);
+            return demand == null ? "" : demand;
+        }
+
+        @JavascriptInterface
+        public void hostReply(String n, String json) {
+            BlockingQueue<String> queue = n == null ? null : answers.get(n);
+            if (queue != null && json != null) queue.offer(json);
         }
 
         @JavascriptInterface
@@ -501,6 +698,82 @@ public class MainActivity extends Activity {
         public void vibrate(int milliseconds) {
             Vibrator motor = (Vibrator) getSystemService(VIBRATOR_SERVICE);
             if (motor != null && motor.hasVibrator()) motor.vibrate(Math.max(1, Math.min(400, milliseconds)));
+        }
+
+        // ---------- « Mes livres » (2.0.1) ----------
+        @JavascriptInterface
+        public void bookPick(final String request) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    pickId = request;
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");   // beaucoup d'applications ne connaissent pas le type des CBZ et CBR
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    try {
+                        startActivityForResult(intent, PICK_BOOKS);
+                    } catch (ActivityNotFoundException e) {
+                        pickId = null;
+                        done(request, false, "");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String bookIndex() {
+            return BookFiles.index(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean bookIndexSave(String json) {
+            return BookFiles.saveIndex(MainActivity.this, json);
+        }
+
+        @JavascriptInterface
+        public double bookSize(String id) {
+            return BookFiles.size(MainActivity.this, id);
+        }
+
+        @JavascriptInterface
+        public String bookChunk(String id, double offset, double length) {
+            return Base64.encodeToString(BookFiles.read(MainActivity.this, id, (long) offset, (long) length), Base64.NO_WRAP);
+        }
+
+        @JavascriptInterface
+        public double bookPartSize(String id) {
+            return BookFiles.partSize(MainActivity.this, id);
+        }
+
+        @JavascriptInterface
+        public double bookAppend(String id, double at, String base64) {
+            try {
+                return BookFiles.append(MainActivity.this, id, (long) at, Base64.decode(base64, Base64.DEFAULT));
+            } catch (IllegalArgumentException e) {
+                return BookFiles.partSize(MainActivity.this, id);
+            }
+        }
+
+        @JavascriptInterface
+        public boolean bookFinish(String id) {
+            return BookFiles.finish(MainActivity.this, id);
+        }
+
+        @JavascriptInterface
+        public void bookDelete(String id) {
+            BookFiles.delete(MainActivity.this, id);
+        }
+
+        @JavascriptInterface
+        public void bookOpen(final String id) {
+            if (!BookFiles.good(id)) return;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startActivity(new Intent(MainActivity.this, BookActivity.class).putExtra(BookActivity.BOOK, id));
+                }
+            });
         }
 
         // ---------- la page « Lecture » ----------

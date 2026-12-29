@@ -88,7 +88,7 @@ test('options : aperçu des trois styles d\'icônes (le style choisi est entour�
   const app = read('src/renderer/app.js');
   assert.ok(/function iconIn\(style, name, size\)/.test(app) && /function classicIcon\(name, size\)/.test(app));
   assert.ok(/const ICON_PREVIEW = \['home', 'grid', 'star', 'layers', 'shop', 'pad', 'volume', 'cog'\]/.test(app));
-  assert.ok(/ICON_STYLE_CHOICES\.map\(\(\[id, label\]\) => h\('div', \{ class: 'icon-prev-row' \+ \(id === cur \? ' on' : ''\)/.test(app));
+  assert.ok(/ICON_STYLE_CHOICES\.slice\(1\)\.map\(\(\[id, label\]\) => h\('div', \{ class: 'icon-prev-row' \+ \(id === cur \? ' on' : ''\)/.test(app));
   assert.ok(/h\('div', \{ class: 'icon-box' \}, iconSel, iconPreview\(\)\)/.test(app));
   const css = read('src/renderer/dock.css');   // options.css est réservé à la console : ces règles servent aussi au bureau
   assert.ok(/\.icon-prev-row\.on\{border-color:var\(--accent\)/.test(css) && /html\.console \.icon-prev-i\{/.test(css));

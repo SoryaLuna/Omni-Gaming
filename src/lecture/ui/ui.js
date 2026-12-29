@@ -175,8 +175,8 @@ function confirmDelete(kind, id, label) {
 }
 
 /* ---------- la bibliothèque ---------- */
-const SHELVES = 0, BY_SITE = 2;   // 1 : la liste simple
-const VIEW_BUTTONS = ['view-shelves', 'view-list', 'view-site'];
+const SHELVES = 0, BY_SITE = 2, BOOKS = 3;   // 1 : la liste simple ; 3 : les livres en fichiers (2.0.1)
+const VIEW_BUTTONS = ['view-shelves', 'view-list', 'view-site', 'view-books'];
 let filter = '';
 
 function ago(time) {
@@ -367,6 +367,64 @@ function openSheet(id) {
   });
 }
 
+/* ---------- 2.0.1 : « Mes livres » (PDF, EPUB, CBZ, CBR) ---------- */
+const openBook = async id => { if (!(await window.mp.bookOpen(id))) toast('Impossible d\'ouvrir ce livre'); };
+
+function bookMenu(item) {
+  choose(item.title, [
+    { label: 'Lire', run: () => openBook(item.id) },
+    { label: 'Retirer de la bibliothèque', run: () => then(() => openDialog(box => add(box,
+      el('h3', null, T('Retirer « {name} » de la bibliothèque ?', { name: item.title })),
+      el('p', null, 'La copie gardée par Omni et ses marque-pages sont supprimés. Le fichier d\'origine reste à sa place.'),
+      actions(button('Annuler', closeDialog),
+        button('Retirer', async () => { closeDialog(); await window.mp.bookRemove(item.id); refresh(); }, { className: 'primary' }))))) },
+  ], true);
+}
+
+function fileBook(item) {
+  const percent = Math.round((item.ratio || 0) * 100);
+  const cover = own('span', { className: 'cover' });
+  cover.style.background = cloth(item.title);
+  if (item.cover) cover.append(el('img', { src: item.cover, alt: '' }));
+  cover.append(own('span', { className: 'cover-title' }, item.title), own('span', { className: 'fmt' }, item.format.toUpperCase()));
+  const bar = el('span', { className: 'bprogress' }, el('span'));
+  bar.firstChild.style.width = percent + '%';
+  const detail = percent ? percent + ' %' : T('Pas encore commencé');
+  const node = button('', () => openBook(item.id), { className: 'book bbook' });
+  node.dataset.book = item.id;
+  node.setAttribute('aria-label', [item.title, item.author, item.format.toUpperCase(), detail].filter(Boolean).join(', '));
+  node.append(cover, bar, own('span', { className: 'name' }, item.title), own('span', { className: 'detail' }, [item.author, detail].filter(Boolean).join(' · ')));
+  node.oncontextmenu = e => { e.preventDefault(); bookMenu(item); };
+  const more = button('⋯', () => bookMenu(item), { className: 'bmore', title: 'Lire ou retirer' });
+  return el('div', { className: 'bslot' }, node, more);
+}
+
+async function addBooks() {
+  toast('Choisis un ou plusieurs livres sur cet ordinateur.');
+  const r = await window.mp.bookAdd();
+  if (!r) return;
+  await refresh();
+  const why = { protected: 'protégé (DRM ou mot de passe)', format: 'format non pris en charge', empty: 'aucune page trouvée', size: 'vide ou trop gros', damaged: 'illisible' };
+  if (r.failed.length) {
+    openDialog(box => add(box, el('h3', null, 'Certains fichiers n\'ont pas pu être ajoutés'),
+      el('div', { className: 'list' }, ...r.failed.map(f => el('p', null, own('strong', null, f.name), ' : ' + T(why[f.code] || why.damaged)))),
+      el('p', null, T('{n} livre(s) ajouté(s).', { n: r.added })),
+      actions(button('Fermer', closeDialog, { className: 'primary' }))));
+  } else toast(r.added ? T('{n} livre(s) ajouté(s).', { n: r.added }) : T('Ces livres sont déjà dans la bibliothèque.'));
+}
+
+function renderBooks() {
+  const list = data.books || [];
+  const out = [];
+  if (!list.length) {
+    out.push(el('div', { className: 'empty' }, el('h2', null, data.bookCount ? 'Aucun livre ici.' : 'Pas encore de livre'),
+      el('p', null, 'Ajoute des livres PDF, EPUB, CBZ ou CBR : Omni garde la page où tu en es et tes marque-pages.'),
+      el('p', null, 'Les fichiers protégés (DRM ou mot de passe) ne s\'ouvrent pas.'),
+      button('+ Ajouter des livres', addBooks, { className: 'primary' })));
+  } else out.push(el('div', { className: 'shelves bshelf' }, ...list.map(fileBook)));
+  $('library').replaceChildren(...out);
+}
+
 /* ---------- ajouter ---------- */
 const addMenu = () => choose('Ajouter', [
   { label: 'Un site de lecture', run: () => then(() => siteForm(null)) },
@@ -428,6 +486,11 @@ function render() {
     if (again) again.focus();
   }
 
+  const onBooks = data.view === BOOKS;
+  document.body.classList.toggle('books-view', onBooks);
+  $('add').textContent = onBooks ? '+ Ajouter des livres' : '+ Ajouter';
+  $('search').placeholder = onBooks ? 'Chercher un livre' : 'Chercher un titre';
+  if (onBooks) { $('resume').replaceChildren(); $('letters').hidden = true; renderBooks(); return; }
   const searching = $('search').value.trim() !== '';
   const filtered = filter !== '' || searching;
   $('resume').replaceChildren(...(filtered ? [] : resumeCards(data.resume || [])));
@@ -609,7 +672,7 @@ async function backupsDialog() {
 }
 
 $('back-media').onclick = () => window.mp.goMedia();
-$('add').onclick = addMenu;
+$('add').onclick = () => (data && data.view === BOOKS ? addBooks() : addMenu());
 $('sync').onclick = syncDialog;
 $('qr').onclick = () => window.mp.phoneQr();
 VIEW_BUTTONS.forEach((id, i) => { $(id).onclick = async () => { await window.mp.setView(i); refresh(); }; });
@@ -694,7 +757,7 @@ function paintFoot() {
 const padScope = () => (modal.open ? modal : reading ? ($('error').hidden ? null : $('error')) : $('home'));
 const padItems = scope => Array.from(scope.querySelectorAll('button:not([disabled]), input, select, [tabindex="0"]'))
   .filter(n => !n.closest('[hidden]') && n.getClientRects().length);
-const firstChoice = items => items.find(n => n.closest('#resume')) || items.find(n => n.closest('#library')) || items.find(n => n.classList.contains('primary')) || items[0];
+const firstChoice = items => items.find(n => n.closest('#resume')) || items.find(n => n.classList.contains('bbook')) || items.find(n => n.closest('#library')) || items.find(n => n.classList.contains('primary')) || items[0];
 
 function padSelect(node) {
   if (padSel) padSel.classList.remove('padsel');
@@ -738,6 +801,7 @@ function padKey(key) {
     padSelect(firstChoice(items));
     return;
   }
+  if (key === 'y' && padSel.classList.contains('book')) { padSel.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); return; }   // 2.0.1 : options du livre
   if (key === 'ok') {
     if (osk && isTextField(padSel)) { openKeys(padSel); return; }
     if (padSel.tagName === 'SELECT') {

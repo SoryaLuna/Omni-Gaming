@@ -6,6 +6,8 @@ const path = require('path');
 const crypto = require('crypto');
 const C = require('./catalog');
 const S = require('./scripts');
+const R = require('./resume');
+const setupFile = require('./setupfile');
 const { defaultExec, hideSecrets } = require('../exec');
 
 const WINGET_OK = [0, 3010, 1641, -1978335189, -1978335135];
@@ -24,6 +26,16 @@ function cleanLocation(text) {
   return /^[A-Za-z]:\\windows(\\|$)/i.test(p) ? '' : p;
 }
 const LONG = 60 * 60 * 1000;
+const WU_LONG = 3 * LONG;   // 2.0.1 : les mises à jour de Windows peuvent être longues
+// 2.0.1 : les commandes répondent par un code ; la phrase est ici (et traduite à l'écran).
+const WHY = {
+  'PD-OLD': 'Cette option n\'existe pas avant Windows 11 22H2.',
+  'PD-NOTSAVED': 'Windows n\'a pas enregistré ce choix.',
+  'PD-NOSERVICE': 'Le service Microsoft Update n\'a pas pu être ajouté.',
+  'PD-EXISTS': 'Ce nom de compte existe déjà.',
+  'PD-ADMIN': 'Il faut que le compte en cours soit administrateur.'
+};
+const why = (detail) => { const code = /PD-[A-Z]+/.exec(String(detail || '')); return (code && WHY[code[0]]) || String(detail || ''); };
 const signed = (c) => (Number(c) > 0x7fffffff ? Number(c) - 0x100000000 : Number(c));
 const PS_ARGS = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass'];
 
@@ -51,7 +63,7 @@ function createPcSetup(o) {
     return exec('powershell.exe', PS_ARGS.concat(['-EncodedCommand', S.encode(script)]), { timeout: timeout || 120000 });
   }
   // Commande avec l'autorisation de Windows : ses résultats arrivent dans un fichier temporaire, lu au fur et à mesure.
-  async function elevated(makeScript, onLine) {
+  async function elevated(makeScript, onLine, timeout) {
     const res = tmp();
     fs.writeFileSync(res, '');
     let seen = 0;
@@ -64,7 +76,7 @@ function createPcSetup(o) {
     const timer = setInterval(read, 400);
     let r;
     try {
-      r = await exec('powershell.exe', PS_ARGS.concat(['-Command', S.elevateScript(makeScript(res))]), { timeout: LONG });
+      r = await exec('powershell.exe', PS_ARGS.concat(['-Command', S.elevateScript(makeScript(res))]), { timeout: timeout || LONG });
     } finally {
       clearInterval(timer);
       read();
@@ -91,7 +103,7 @@ function createPcSetup(o) {
       software: C.SOFTWARE.map(x => ({ id: x.id, cat: x.cat, name: x.name, desc: x.desc, method: x.method, only: x.only || '' })),
       profiles: C.PROFILES,
       groups: C.SETTING_GROUPS,
-      settings: C.SETTINGS.map(x => ({ id: x.id, group: x.group, name: x.name, desc: x.desc, admin: !!x.admin, danger: !!x.danger, noUndo: !!x.noUndo })),
+      settings: C.SETTINGS.map(x => ({ id: x.id, group: x.group, name: x.name, desc: x.desc, admin: !!x.admin, danger: !!x.danger, noUndo: !!x.noUndo, hidden: !!x.hidden })),
       bloat: C.BLOAT.map(x => ({ id: x.id, name: x.name, desc: x.desc, flag: x.flag })),
       undoCount: readUndo().length
     };
@@ -175,14 +187,16 @@ function createPcSetup(o) {
     }
     const manual = choice.mode === 'manual';
     const place = choice.mode === 'semi' && x.method === 'winget' && !FIXED_PLACE.includes(x.cat) ? choice.paths[x.id] || '' : '';
+    // 2.0.1 : Battle.net demande un dossier à winget (comme l'installateur de launchers d'Omni).
+    const where = place || (x.location ? path.win32.join(env['ProgramFiles(x86)'] || env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)', ...x.location) : '');
     for (const id of x.ids) {
       // « Manuel » : la fenêtre d'installation du logiciel s'ouvre ; sinon tout est silencieux.
       const args = ['install', '-e', '--id', id, '--source', x.method === 'store' ? 'msstore' : 'winget']
-        .concat(manual ? ['--interactive'] : ['--silent', '--disable-interactivity'], ['--accept-source-agreements', '--accept-package-agreements'], place ? ['--location', place] : []);
-      let code = signed((await exec('winget', args, { timeout: LONG })).code);
+        .concat(manual ? ['--interactive'] : ['--silent', '--disable-interactivity'], ['--accept-source-agreements', '--accept-package-agreements'], where ? ['--location', where] : []);
+      let code = signed((await winget(args, downloadProgress(x.id))).code);
       log('Premier démarrage : winget, ' + id + ', code ' + code + '.');
       if (code === WINGET_ADMIN && x.method === 'winget') {
-        code = signed((await exec('winget', args.concat(['--scope', 'machine']), { timeout: LONG })).code);
+        code = signed((await winget(args.concat(['--scope', 'machine']), downloadProgress(x.id))).code);
         log('Premier démarrage : winget, ' + id + ' pour tout le PC, code ' + code + '.');
         if (!WINGET_OK.includes(code) && x.url) {
           await o.openExternal(x.url);
@@ -196,6 +210,20 @@ function createPcSetup(o) {
     }
     if (place && !filled(place)) return { status: 'ok', detail: 'Installé à son emplacement habituel : il ignore le dossier choisi.' };
     return { status: 'ok', detail: '' };
+  }
+  // winget avec, quand c'est possible, ce qu'il écrit au fur et à mesure (téléchargement en cours).
+  const winget = (args, onText) => (o.stream && onText ? o.stream('winget', args, onText, LONG) : exec('winget', args, { timeout: LONG }));
+  function downloadProgress(id) {
+    let said = '';
+    return (text) => {
+      const m = Array.from(String(text).matchAll(/([\d.,]+)\s*([KMG])B\s*\/\s*([\d.,]+)\s*([KMG])B/g)).pop();
+      if (!m) return;
+      const units = { K: 'Ko', M: 'Mo', G: 'Go' };
+      const line = 'Téléchargement : ' + m[1] + ' ' + units[m[2]] + ' sur ' + m[3] + ' ' + units[m[4]];
+      if (line === said) return;
+      said = line;
+      emit('install', id, 'run', line);
+    };
   }
   const filled = (dir) => { try { return fs.readdirSync(dir).length > 0; } catch (e) { return false; } };
   function install(ids, opts) {
@@ -380,13 +408,128 @@ function createPcSetup(o) {
   function upgradeAll() {
     return single('upgrade', async () => {
       if (!await hasWinget()) return { ok: false, message: 'winget n\'est pas là : mets à jour « Programme d\'installation d\'application » dans le Microsoft Store, puis recommence.' };
-      const r = await exec('winget', ['upgrade', '--all', '--silent', '--accept-source-agreements', '--accept-package-agreements', '--disable-interactivity'], { timeout: LONG });
+      const args = ['upgrade', '--all', '--silent', '--accept-source-agreements', '--accept-package-agreements', '--disable-interactivity'];
+      // 2.0.1 : winget annonce « (2/5) Trouvé Nom [identifiant] » : c'est ce qui fait avancer la barre.
+      let seen = '';
+      const onText = (text) => {
+        const m = Array.from(String(text).matchAll(/\((\d{1,3})\/(\d{1,3})\)\s+\S+\s+(.+?)\s*\[[^\]\r\n]+\]/g)).pop();
+        if (!m || m[0] === seen) return;
+        seen = m[0];
+        send({ kind: 'upgrade', done: Number(m[1]), total: Number(m[2]), detail: clean(m[3]) });
+      };
+      const r = o.stream ? await o.stream('winget', args, onText, LONG) : await exec('winget', args, { timeout: LONG });
       const code = signed(r.code);
       log('Premier démarrage : mise à jour des logiciels, code ' + code + '.');
       if (WINGET_OK.includes(code)) return { ok: true, message: 'Les logiciels sont à jour.' };
       return { ok: false, message: 'Certains logiciels n\'ont pas pu être mis à jour (code ' + code + ').' };
     });
   }
+  // ---------- 2.0.1 (demandé) : mises à jour de Windows depuis Omni, compte local, Explorateur, reprise ----------
+  function wuOptions(req) {
+    return single('wu-options', async () => {
+      const want = { fast: !!(req && req.fast), other: !!(req && req.other) };
+      if (!want.fast && !want.other) return { ok: true, fast: null, other: null };
+      const seen = new Map();
+      const e = await elevated((res) => S.wuOptionsScript(want, res), (l) => seen.set(l.id, l));
+      if (e.refused) return { ok: false, message: 'Autorisation refusée : rien n\'a été changé.' };
+      const of = (id, asked) => (!asked ? null : (seen.get(id) || {}).status === 'ok');
+      const fast = of('wu-fast', want.fast), other = of('wu-other', want.other);
+      const said = clean(Array.from(seen.values()).filter(l => l.status !== 'ok').map(l => why(l.detail)).join(' '));
+      log('Premier démarrage : options de Windows Update appliquées.');
+      return { ok: fast !== false && other !== false, fast, other, message: said };
+    });
+  }
+  function wuInstall(req) {
+    return single('wu-install', async () => {
+      const options = { fast: !!(req && req.fast), other: !!(req && req.other) };
+      let total = 0, later = 0, done = 0, failed = 0, end = null;
+      const e = await elevated((res) => S.wuInstallScript(res, options), (l) => {
+        if (l.id === 'wu-total') total = Number(l.detail) || 0;
+        else if (l.id === 'wu-later') later = Number(l.detail) || 0;
+        else if (l.id === 'wu-end') end = l;
+        else if (/^wu-\d+$/.test(l.id)) {
+          if (l.status === 'ok') done++; else if (l.status === 'fail') failed++;
+          send({ kind: 'wu', id: l.id, status: l.status, detail: clean(l.detail), total });
+        }
+      }, WU_LONG);
+      if (e.refused) return { ok: false, message: 'Autorisation refusée : rien n\'a été installé.' };
+      if (!end || end.status !== 'ok') return { ok: false, message: 'Windows n\'a pas terminé les mises à jour : ouvre Windows Update.', total, done, failed, later };
+      log('Premier démarrage : ' + done + ' mise(s) à jour de Windows installée(s), ' + failed + ' échec(s).');
+      return { ok: true, total, done, failed, later, restart: end.detail === '1' };
+    });
+  }
+  // Seulement après confirmation à l'écran.
+  async function restart() {
+    if (!win) return { ok: false, message: 'Le premier démarrage du PC est disponible sous Windows.' };
+    const r = await exec('shutdown.exe', ['/r', '/t', '10'], { timeout: 20000 });
+    return r.code === 0 ? { ok: true } : { ok: false, message: 'Windows n\'a pas accepté le redémarrage.' };
+  }
+  function createAccount(req) {
+    return single('account', async () => {
+      const p = req || {};
+      const name = String(p.name || '').trim();
+      const password = typeof p.password === 'string' ? p.password : '';
+      if (!S.goodAccountName(name)) return { ok: false, message: 'Ce nom ne convient pas : 20 caractères au plus, sans / \\ [ ] : ; | = , + * ? < > @ ni guillemets.' };
+      if (!p.noPassword && (password.length < 1 || password.length > 127)) return { ok: false, message: 'Écris un mot de passe, ou coche « Sans mot de passe ».' };
+      let blob = '';
+      if (!p.noPassword) {
+        const r = await exec('powershell.exe', PS_ARGS.concat(['-EncodedCommand', S.encode(S.protectScript())]), { timeout: 60000, env: Object.assign({}, env, { OMNI_PWD: password }) });
+        blob = String(r.stdout || '').trim();
+        if (r.code !== 0 || !/^[A-Za-z0-9+/=]{40,8000}$/.test(blob)) return { ok: false, message: 'Windows n\'a pas pu protéger le mot de passe : rien n\'a été fait.' };
+      }
+      let line = null;
+      const e = await elevated((res) => S.accountScript({ name, blob, admin: p.admin !== false }, res), (l) => { if (l.id === 'account') line = l; });
+      if (e.refused) return { ok: false, message: 'Autorisation refusée : le compte n\'a pas été créé.' };
+      if (!line || line.status !== 'ok') return { ok: false, message: 'Le compte n\'a pas été créé. ' + clean(why((line && line.detail) || '')) };
+      log('Premier démarrage : un compte local a été créé.');   // jamais son nom
+      return { ok: true };
+    });
+  }
+  async function explorer(action) {
+    if (!win) return { ok: false, message: 'Le premier démarrage du PC est disponible sous Windows.' };
+    const r = await ps(S.explorerScript(action === 'restart' ? 'restart' : 'start'), 60000);
+    const said = String(r.stdout || '').trim().split(/\r?\n/).pop();
+    if (r.code !== 0) return { ok: false, message: 'Windows n\'a pas répondu.' };
+    return { ok: true, message: action === 'restart' ? 'L\'Explorateur a redémarré.' : said === 'running' ? 'L\'Explorateur est déjà lancé.' : 'L\'Explorateur est relancé.' };
+  }
+
+  // ---------- Reprise après un plantage (du logiciel ou du PC) ----------
+  // Seuls des choix sont gardés (listes fermées) : jamais de mot de passe, ni de nom de compte, ni de disque à formater.
+  const resumeFile = path.join(o.userData, 'pc-reprise.json');
+  function resumeSave(state) {
+    const clean_ = R.clean(state);
+    if (!clean_) return { ok: false };
+    try {
+      fs.mkdirSync(path.dirname(resumeFile), { recursive: true });
+      fs.writeFileSync(resumeFile + '.tmp', JSON.stringify(clean_));
+      fs.renameSync(resumeFile + '.tmp', resumeFile);
+      return { ok: true };
+    } catch (e) { log('Premier démarrage : la reprise n\'a pas pu être notée.'); return { ok: false }; }
+  }
+  function resumeLoad() {
+    try { return { ok: true, state: R.clean(JSON.parse(fs.readFileSync(resumeFile, 'utf8'))) }; } catch (e) { return { ok: true, state: null }; }
+  }
+  function resumeClear() {
+    try { fs.unlinkSync(resumeFile); } catch (e) { /* déjà parti */ }
+    return { ok: true };
+  }
+
+  // 2.0.1 : les choix du dernier premier démarrage, gardés pour le « fichier de choix » du téléphone (voir setupfile.js).
+  const choicesFile = path.join(o.userData, 'pc-choix.json');
+  function choicesKeep(state) {
+    const premier = setupFile.premierChoices(state);
+    if (!premier) return { ok: false };
+    try {
+      fs.mkdirSync(path.dirname(choicesFile), { recursive: true });
+      fs.writeFileSync(choicesFile + '.tmp', JSON.stringify(premier));
+      fs.renameSync(choicesFile + '.tmp', choicesFile);
+      return { ok: true };
+    } catch (e) { log('Premier démarrage : les choix n\'ont pas pu être notés.'); return { ok: false }; }
+  }
+  function choicesLast() {
+    try { return setupFile.premierChoices(JSON.parse(fs.readFileSync(choicesFile, 'utf8'))); } catch (e) { return null; }
+  }
+
   async function openWindows(what) {
     const uri = what === 'accounts' ? 'ms-settings:otherusers' : what === 'updates' ? 'ms-settings:windowsupdate' : '';
     if (!win || !uri) return { ok: false, message: 'Le premier démarrage du PC est disponible sous Windows.' };
@@ -394,7 +537,7 @@ function createPcSetup(o) {
     return { ok: true };
   }
 
-  return { state, detect, install, stop, applySettings, undo, bloatList, bloatRemove, disks, format, windowsUpdates, upgradeAll, openWindows };
+  return { state, detect, install, stop, applySettings, undo, bloatList, bloatRemove, disks, format, windowsUpdates, upgradeAll, openWindows, wuOptions, wuInstall, restart, createAccount, explorer, resumeSave, resumeLoad, resumeClear, choicesKeep, choicesLast };
 }
 
 module.exports = { createPcSetup, WINGET_OK, cleanLocation };

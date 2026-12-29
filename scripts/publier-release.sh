@@ -22,6 +22,8 @@ REPO="${GH_REPO:-}"
 NOMS=("Omni-${VER}-installateur.exe" "Omni-${VER}-installateur.exe.blockmap" "latest.yml")
 NOMS_LINUX=("Omni-${VER}-x86_64.AppImage" "latest-linux.yml" "Omni-${VER}-x86_64.flatpak")
 if [ "${OMNI_LINUX_OBLIGATOIRE:-}" = "1" ]; then NOMS+=("${NOMS_LINUX[@]}"); NOMS_LINUX=(); fi
+# 2.1 : Linux en pause (release.yml) : ses fichiers ne sont pas attendus.
+if [ "${OMNI_SANS_LINUX:-}" = "1" ]; then NOMS_LINUX=(); echo "Linux : pas de fichiers dans cette version."; fi
 
 echo "Contenu du dossier dist :"
 ls -la dist 2>/dev/null || echo "(le dossier dist n'existe pas)"

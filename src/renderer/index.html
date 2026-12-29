@@ -2,7 +2,7 @@
 <html lang="fr" class="ui-studio ui-ps5">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://*.gog-statics.com https://*.gog.com https://*.media-amazon.com https://*.ssl-images-amazon.com https://*.itch.zone; connect-src 'none'; frame-src omni-roue:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src omni-media:; img-src 'self' data: https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://*.gog-statics.com https://*.gog.com https://*.media-amazon.com https://*.ssl-images-amazon.com https://*.itch.zone; connect-src 'none'; frame-src omni-roue:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Omni</title>
 <link rel="stylesheet" href="styles.css">
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="options.css">
 <link rel="stylesheet" href="pages.css">
 <link rel="stylesheet" href="media.css">
+<link rel="stylesheet" href="player.css">
 <link rel="stylesheet" href="veille.css">
 <link rel="stylesheet" href="roue-host.css">
 <link rel="stylesheet" href="bureau.css">
@@ -51,6 +52,7 @@
       <div id="side-sources"></div>
     </div>
     <div id="side-theme" class="side-theme"></div>
+    <button type="button" id="btn-player" title="Rouvrir le lecteur de « Mes fichiers »" aria-label="Lecteur" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><rect x="1" y="7" width="3" height="8" rx="1"/><rect x="6.5" y="2" width="3" height="13" rx="1"/><rect x="12" y="5" width="3" height="10" rx="1"/></svg><span>Lecteur</span></button>
     <button type="button" id="btn-console" class="btn-dashed" aria-label="Passer en mode console"><span class="lbl-long">Passer en mode console</span><span class="lbl-short" aria-hidden="true">Console</span></button>
     <button type="button" id="btn-console-help" title="À quoi sert le mode console ? (ouvre Options > Aide)" aria-label="Aide sur le mode console (ouvre Options > Aide)">?</button>
     <button type="button" id="btn-desktop" class="btn-dashed" hidden>Passer en mode bureau</button>
@@ -89,6 +91,8 @@
 <script src="../shared/helpdata.js"></script>
 <script src="../shared/sons-ps5.js"></script>
 <script src="../shared/sons-orbite.js"></script>
+<script src="../shared/sons-styles.js"></script>
+<script src="../shared/consolestyle.js"></script>
 <script src="../shared/sound.js"></script>
 <script src="../shared/veille.js"></script>
 <script src="../shared/iconpack.js"></script>
@@ -101,6 +105,7 @@
 <script src="bureau.js"></script>
 <script src="cartes.js"></script>
 <script src="extras.js"></script>
+<script src="player.js"></script>
 <script src="media.js"></script>
 <script src="premier.js"></script>
 <script src="console.js"></script>

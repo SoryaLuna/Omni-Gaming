@@ -119,6 +119,36 @@
     }
   }
 
+  // Adresse complète d'une image de la page (« » si elle n'en a pas : dessin, image en mémoire).
+  function addressOf(img) {
+    var v = img.currentSrc || img.getAttribute('src') || '';
+    try {
+      var u = new URL(v, location.href);
+      return v && /^https?:$/.test(u.protocol) && u.href.length <= 1000 ? u.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  // La première page du chapitre : pochette des séries dont Omni n'a pas l'affiche. Seulement en haut
+  // du chapitre, et jamais au hasard : si une page plus haute n'est pas encore arrivée, on attend.
+  function firstPage(pos) {
+    if (pos && pos.sel > 0) return '';
+    var imgs = media();
+    for (var i = 0; i < imgs.length && i < 300; i++) {
+      var el = imgs[i];
+      if (el.tagName !== 'IMG') continue;
+      var r = el.getBoundingClientRect();
+      var w = el.naturalWidth, h = el.naturalHeight;
+      if (!w && r.width >= 200) return '';
+      // ni bannière ni vignette : une page est assez grande et plus haute que large
+      if (w < 300 || h < 400 || h < w * 1.1 || !isPageImage(el, r)) continue;
+      if (r.top > window.innerHeight * 2) return '';
+      return addressOf(el);
+    }
+    return '';
+  }
+
   mp.capture = function () {
     var imgs = media(), chosen = -1, rect = null, rank = 0, chosenRank = 0;
     for (var i = 0; i < imgs.length; i++) {
@@ -354,6 +384,6 @@
     // reprise pas aboutie et page encore en route : la position lue n'est peut-être pas la bonne
     var busy = !!mp.goal && Date.now() - mp.goal.start < GUARD && arriving(mp.goal.pos);
     return { url: location.href, title: document.title, pos: pos, state: mp.state, turned: mp.turned,
-      reader: mp.reader, busy: busy, cover: cover() };
+      reader: mp.reader, busy: busy, cover: cover(), first: mp.reader ? firstPage(pos) : '' };
   };
 })();

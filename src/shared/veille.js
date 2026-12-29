@@ -23,7 +23,7 @@
   const CHOICES = ['off', '1', '5', '15', '30'];
   const DEFAULT = '15';
   const FULL_VIEWS = ['shops', 'social', 'instant', 'discord'];   // pages web natives posées par-dessus l'interface
-  const BLOCKERS = ['game-running', 'win-blur', 'onb-open'];     // classes de <html> qui interdisent le lancement automatique
+  const BLOCKERS = ['game-running', 'win-blur', 'onb-open', 'video-on'];     // classes de <html> qui interdisent le lancement automatique
   const GUARD_MS = 800;       // juste après le lancement : les gestes parasites ne réveillent pas
   const SWALLOW_MS = 600;     // juste après le réveil : le geste qui a réveillé ne doit rien déclencher dessous
   const RELEASE_MS = 450;     // la manette de la console reste « mise de côté » un peu plus longtemps que l'écran de veille

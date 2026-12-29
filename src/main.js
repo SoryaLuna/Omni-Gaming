@@ -121,6 +121,10 @@ const cardbox = require('./core/cardbox');         // 1.3.3 : la collection de c
 const phonesync = require('./core/phonesync');     // 1.4.1 : « Omni sur Android »
 const phonewheels = require('./core/phonewheels');   // 1.4.2 : les roues créées sur le téléphone
 const { createLectureHost } = require('./lecture/host');   // 1.4.5 : la page « Lecture »
+const { createBookShare } = require('./core/bookshare');   // 2.0.1 : les livres vers le téléphone et depuis le téléphone
+const mediafiles = require('./core/mediafiles');
+const phonechoice = require('./core/phonechoice');
+const setupFile = require('./core/pcsetup/setupfile');   // 2.0.1 : les choix gardés sur le téléphone
 const roucards = require('./core/roucards');
 const shortcuticon = require('./core/shortcuticon');
 const nextstart = require('./core/nextstart');
@@ -165,8 +169,8 @@ const HELP_LINKS = [
   'https://steamcommunity.com/my/edit/settings?snapshot_privacy',
   'https://www.pcgamingwiki.com/',
   'https://github.com/mtkennerly/ludusavi-manifest',
-  'https://github.com/SoryaLuna/Omni-Gaming',
-  'https://github.com/SoryaLuna/Omni-Gaming/issues',
+  'https://github.com/SoryaLuna/Omni',
+  'https://github.com/SoryaLuna/Omni/issues',
   'https://itch.io/login',                          // 1.1.1 : connexion à itch.io, puis la page des clés API (le bouton « Ouvrir mes clés API » était refusé : il n'était pas dans cette liste)
   'https://itch.io/user/settings/api-keys',
   'https://creativecommons.org/licenses/by-nc-sa/3.0/deed.fr'   // 1.1.1 : lien de la licence affiché dans Options (il était refusé lui aussi)
@@ -191,7 +195,7 @@ try {
 if (FLAT) for (const [name, dir] of Object.entries(FLAT.userDirs())) { try { app.setPath(name, dir); } catch (e) { /* dossier absent */ } }
 // 1.1.2 : la « Roue des choix » a son propre protocole (page isolée du reste d'Omni). À déclarer AVANT le démarrage d'Electron.
 try {
-  if (protocol && typeof protocol.registerSchemesAsPrivileged === 'function') protocol.registerSchemesAsPrivileged([{ scheme: roue.SCHEME, privileges: { standard: true, secure: true } }]);
+  if (protocol && typeof protocol.registerSchemesAsPrivileged === 'function') protocol.registerSchemesAsPrivileged([{ scheme: roue.SCHEME, privileges: { standard: true, secure: true } }, { scheme: 'omni-livre', privileges: { standard: true, secure: true, supportFetchAPI: true } }, { scheme: 'omni-media', privileges: { standard: true, secure: true, stream: true } }]);
 } catch (e) { /* la roue affichera un message */ }
 // Sert les seuls fichiers de la roue (liste fermée, voir core/roue.js).
 function serveRoue() {
@@ -204,6 +208,16 @@ function serveRoue() {
       catch (e) { return new Response('', { status: 404 }); }
     });
   } catch (e) { log('Roue des choix : protocole impossible : ' + (e && e.message ? e.message : e)); }
+}
+// 2.0.1 : la musique et les vidéos de « Mes fichiers » (seuls les fichiers ajoutés à la liste sont servis, voir core/mediafiles.js).
+function serveMediaFiles(media) {
+  if (!protocol || typeof protocol.handle !== 'function') return;
+  try {
+    protocol.handle('omni-media', request => {
+      const r = mediafiles.serve(media, request.url, request.headers.get('range'));
+      return new Response(r.stream ? require('stream').Readable.toWeb(r.stream) : null, { status: r.status, headers: r.headers });
+    });
+  } catch (e) { log('Mes fichiers : protocole impossible : ' + (e && e.message ? e.message : e)); }
 }
 // Dossier « Documents » de l'utilisateur (null s'il est introuvable) : voir core/datamove.js.
 function safeDocumentsDir() {
@@ -752,12 +766,36 @@ function pcSetup() {
     }
     pcCtl = createPcSetup({
       platform: process.platform, userData: app.getPath('userData'), tmpDir: app.getPath('temp'), log,
-      send, openExternal,
+      send, openExternal, stream: pcStream,
       // Les disques d'Omni et de ses données ne sont jamais formatés.
       keepPaths: () => [app.getPath('exe'), app.getPath('userData'), safeDocumentsDir(), logFile].filter(Boolean)
     });
   }
   return pcCtl;
+}
+
+// 2.0.1 : winget du « Premier démarrage », avec ce qu'il écrit au fur et à mesure (barres de progression). Jamais de shell.
+function pcStream(file, args, onText, timeout) {
+  return new Promise(resolve => {
+    let tail = '', done = false, child = null;
+    const end = (code) => { if (done) return; done = true; clearTimeout(timer); resolve({ code, stdout: tail }); };
+    const timer = setTimeout(() => { try { child.kill(); } catch (e) { /* déjà fini */ } end(-1); }, timeout);
+    const take = (d) => { tail = (tail + d.toString('utf8')).slice(-4000); try { onText(tail); } catch (e) { /* l'affichage ne doit rien bloquer */ } };
+    try { child = require('child_process').spawn(file, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { end(-1); return; }
+    child.stdout.on('data', take);
+    child.stderr.on('data', take);
+    child.on('error', () => end(-1));
+    child.on('close', (code) => end(code === null ? -1 : code));
+  });
+}
+// 2.0.1 : redémarrage demandé depuis l'assistant : Windows rouvre Omni une seule fois, à l'étape où on en était.
+async function reopenOnce() {
+  if (process.platform !== 'win32') return;
+  const exe = process.env.PORTABLE_EXECUTABLE_FILE || app.getPath('exe');
+  const line = '"' + exe + '"' + (app.isPackaged ? '' : ' "' + app.getAppPath() + '"');
+  if (line.length > 259) return;   // Windows ignore une ligne plus longue : Omni reprendra quand on l'ouvrira
+  try { await defaultExec('reg.exe', ['add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce', '/v', 'OmniReprise', '/t', 'REG_SZ', '/d', line, '/f'], { timeout: 20000 }); }
+  catch (e) { log('Premier démarrage : la réouverture après le redémarrage n\'a pas pu être notée.'); }
 }
 
 // 1.3.5 (demandé) : « Multimédia » (core/mediaservice.js). Créé à la première demande.
@@ -1379,6 +1417,9 @@ async function start() {
     isPathRunning: dir => procwatch.pathRunning(dir, sysExec, undefined, procOpts()),
     isSteamAppRunning: appid => procwatch.steamAppRunning(appid, sysExec, undefined, procOpts()),
     killGame: target => procwatch.killGame(target, sysExec, undefined, procOpts()),
+    // 2.0.1 (demandé) : retour plus rapide après un jeu (Windows ; sous Linux, le relevé de /proc toutes les 6 s reste)
+    findGamePids: process.platform === 'win32' ? target => procwatch.gamePids(target, sysExec) : null,
+    isPidAlive: process.platform === 'win32' ? procwatch.isPidAlive : null,
     backup: {
       desktopDir: app.getPath('desktop'),
       cards: { read: () => cardStore.data(), merge: d => cardStore.merge(d) },
@@ -1532,7 +1573,7 @@ async function start() {
   // Écran changé, résolution ou échelle Windows modifiées : l'interface se réajuste toute seule.
   if (typeof screen.on === 'function') { screen.on('display-metrics-changed', () => { applyUiScale(); sendDisplay(false); }); screen.on('display-added', () => { applyUiScale(); sendDisplay(false); }); screen.on('display-removed', () => { applyUiScale(); sendDisplay(false); checkPrimary(); }); }
   // Vérification discrète : 20 secondes après le démarrage, puis toutes les 6 heures (une fois par jour au maximum).
-  // Les outils manquants (Legendary, gogdl, Nile) sont installés d'office, puis les petites corrections suivent.
+  // Les outils manquants (Legendary, gogdl, Nile) sont installés d'office, puis les nouvelles versions suivent.
   const autoTools = async () => {
     try {
       for (const d of await tools.ensureInstalled()) log('Outils (installation automatique) : ' + d.message);
@@ -2009,6 +2050,19 @@ function registerIpc(dataDir, dataState) {
   on('pcDisks', (asAdmin) => pcSetup().disks(!!asAdmin));
   on('pcFormat', (req) => pcSetup().format(req && typeof req === 'object' ? req : {}));
   on('pcWindowsUpdates', () => pcSetup().windowsUpdates());
+  // 2.0.1 (demandé) : mises à jour de Windows installées depuis Omni, compte local, Explorateur, reprise après un plantage.
+  on('pcWuOptions', (req) => pcSetup().wuOptions(req && typeof req === 'object' ? req : {}));
+  on('pcWuInstall', (req) => pcSetup().wuInstall(req && typeof req === 'object' ? req : {}));
+  on('pcRestart', async (req) => {
+    if (req && req.reopen) await reopenOnce();
+    return pcSetup().restart();
+  });
+  on('pcCreateAccount', (req) => pcSetup().createAccount(req && typeof req === 'object' ? req : {}));
+  on('pcExplorer', (action) => pcSetup().explorer(String(action || '')));
+  // Sous Linux, l'assistant ne garde pas de reprise.
+  on('pcResumeGet', () => (process.platform === 'win32' ? pcSetup().resumeLoad() : { ok: true, state: null }));
+  on('pcResumeSave', (state) => (process.platform === 'win32' ? pcSetup().resumeSave(state) : { ok: false }));
+  on('pcResumeClear', () => (process.platform === 'win32' ? pcSetup().resumeClear() : { ok: true }));
   on('pcUpgradeAll', () => pcSetup().upgradeAll());
   on('pcOpen', (what) => pcSetup().openWindows(String(what || '')));
   on('launchersPage', async (id) => {
@@ -2411,6 +2465,25 @@ function registerIpc(dataDir, dataState) {
   on('mediaOpen', (id, opts) => multimedia().open(text(id), Object.assign({ login: !!(opts && opts.login) }, opts && Number.isFinite(opts.screen) ? { screen: opts.screen } : {})));   // 1.3.12 : l'écran choisi
   on('mediaTest', () => multimedia().test());
   on('mediaClose', () => multimedia().close());
+  // 2.0.1 (demandé) : « Mes fichiers », la musique et les vidéos de la personne, lues dans Omni.
+  const mine = mediafiles.createMediaFiles({ dir: path.join(dataDir, 'Multimedia') });
+  serveMediaFiles(mine);
+  on('filesList', () => ({ ok: true, items: mine.list() }));
+  on('filesAdd', async kind => {
+    const folder = kind === 'folder';
+    const r = await dialog.showOpenDialog(win, {
+      title: i18n.tr(folder ? 'Choisir un dossier de musique ou de vidéos' : 'Choisir de la musique ou des vidéos'),
+      properties: folder ? ['openDirectory', 'multiSelections'] : ['openFile', 'multiSelections'],
+      filters: folder ? [] : [{ name: i18n.tr('Musique et vidéos'), extensions: Object.keys(mediafiles.TYPES) }]
+    });
+    if (r.canceled || !r.filePaths.length) return { ok: false, canceled: true };
+    const added = mine.add(r.filePaths);
+    return { ok: true, added, items: mine.list() };
+  });
+  on('filesRemove', id => ({ ok: mine.remove(text(id, 16)), items: mine.list() }));
+  on('filesClean', () => ({ ok: true, removed: mine.clean(), items: mine.list() }));
+  on('filesPos', (id, pos, duration) => ({ ok: mine.position(text(id, 16), Number(pos), Number(duration)) }));
+  on('filesDuration', (id, seconds) => ({ ok: mine.duration(text(id, 16), Number(seconds)) }));
   on('mediaKeys', (action) => multimedia().keys(text(action, 12)));
   on('mediaNow', () => multimedia().now());
   on('mediaControl', (action) => multimedia().control(text(action, 12)));
@@ -2549,7 +2622,7 @@ function registerIpc(dataDir, dataState) {
   // 1.4.5 : « Lecture ». Créée tout de suite, mais rien n'est lu ni ouvert avant la première demande.
   lectureHost = createLectureHost({
     app, WebContentsView, session, ipcMain, safeStorage: require('electron').safeStorage, net, nativeImage, dialog,
-    powerMonitor: require('electron').powerMonitor, dir: path.join(dataDir, 'Lectures'), adblock: require('./core/adblock').shouldBlock,
+    powerMonitor: require('electron').powerMonitor, dir: path.join(dataDir, 'Lectures'), booksDir: path.join(dataDir, 'Livres'), adblock: require('./core/adblock').shouldBlock,
     getWindow: () => (win && !win.isDestroyed() ? win : null), getZoom: () => uiZoom, keepFullScreen: () => uiMode === 'console',
     toOmni: message => { if (win && !win.isDestroyed()) win.webContents.send('lecture', message); },
     log, tr: s => i18n.tr(s),
@@ -2572,6 +2645,8 @@ function registerIpc(dataDir, dataState) {
   on('lectureNotice', kind => lectureHost.notice(kind === 'reads' ? 'reads' : 'done'));
   on('lectureOpen', id => lectureHost.openFromHome(String(id || '')));
   on('lecturePad', (key, value, keys) => lectureHost.pad(String(key || ''), Number(value) || 0, keys && typeof keys === 'object' ? keys : null));
+  // 2.0.1 : les parties décochées sous le QR code ne sont ni envoyées ni reçues.
+  const phoneChoice = () => phonechoice.clean(service.settings.phoneSync);
   async function phonePayload(wheelInfo) {
     const media = await within(multimedia().state(), 'liste des plateformes muette').catch(e => { log('Téléphone : ' + e.message + '.'); return null; });
     const cards = await cardStore.data();
@@ -2596,24 +2671,47 @@ function registerIpc(dataDir, dataState) {
     return r;
   }
   const phoneStop = () => { if (phoneServer) phoneServer.stop(); phoneServer = null; };
+  // 2.0.1 : les livres en fichiers passent par le même QR code (voir core/bookshare.js).
+  const bookShare = () => createBookShare({ store: lectureHost.books(), onProgress: p => phoneTell(Object.assign({ type: 'books' }, p)), log });
+  on('phoneBooks', () => {
+    const store = lectureHost.books();
+    return { books: store.list().map(b => ({ id: b.id, title: b.title, format: b.format, size: b.size })), send: store.settings().send || [] };
+  });
+  on('phoneBooksSelect', ids => { lectureHost.books().set('send', Array.isArray(ids) ? ids.map(String) : []); return { ok: true }; });
+  on('phoneChoice', () => phoneChoice());
+  on('phoneChoiceSet', async patch => { await service.saveSettings({ phoneSync: patch && typeof patch === 'object' ? patch : {} }); return phoneChoice(); });
   on('phoneStart', async () => {
     phoneStop();
     let done = null;
+    let share = null;
     phoneServer = phonesync.createPhoneServer({
       hosts: phonesync.addresses(os.networkInterfaces()),
       onRequest: async demand => {
         if (!demand || demand.app !== 'omni-android') throw new Error('demande inconnue');
+        if (demand.book) {   // un morceau de livre (ou la fin des livres)
+          if (!share) return { error: 'fini' };
+          const r = await share.handle(demand.book);
+          if (demand.book.done && r.ok) done = Object.assign(done || { type: 'done', games: 0, cards: 0, boosters: 0, wheels: 0 }, { books: r });
+          return r;
+        }
         phoneTell({ type: 'busy' });
-        const gained = await phoneCards(demand.cards);   // 1.4.13 : d'abord sa collection, puis ses boosters pas encore envoyés
-        const r = await phoneApply(demand.boosters);
-        const wheels = await mergeWheels(demand.wheels);
-        const payload = await phonePayload(wheels);
-        const lectures = lectureSync(demand.lectures);
+        const choice = phoneChoice();
+        const gained = choice.cards ? await phoneCards(demand.cards) : 0;   // 1.4.13 : d'abord sa collection, puis ses boosters pas encore envoyés
+        const r = choice.cards ? await phoneApply(demand.boosters) : { packs: 0 };
+        const wheels = choice.wheels ? await mergeWheels(demand.wheels) : { links: {}, updates: {}, count: 0 };
+        let payload = await phonePayload(wheels);
+        const lectures = choice.reading ? lectureSync(demand.lectures) : null;
         if (lectures) payload.lectures = lectures;
+        const old = !phonechoice.canSkip(demand.version);
+        if (!old) payload = phonechoice.trim(payload, choice);
+        if (demand.books && choice.reading) {   // 2.0.1 : les livres à échanger sont annoncés ; les morceaux suivent
+          try { share = bookShare(); payload.books = share.start(demand.books); }
+          catch (e) { log('Téléphone : les livres n\'ont pas pu être comparés (' + (e && e.code ? e.code : 'erreur') + ').'); share = null; }
+        }
         log('Téléphone : ' + payload.games.length + ' jeu(x) envoyé(s).');
         if (demand.cards) phoneTell({ type: 'received' });
         // 1.4.12 : les deux envois du téléphone s'additionnent dans le même message de fin.
-        done = { type: 'done', games: payload.games.length, cards: (done ? done.cards : 0) + gained, boosters: (done ? done.boosters : 0) + r.packs, wheels: (done ? done.wheels : 0) + wheels.count, lectures: !!(lectures || (done && done.lectures)) };
+        done = { type: 'done', books: done ? done.books : null, games: choice.games || old ? payload.games.length : -1, cards: (done ? done.cards : 0) + gained, boosters: (done ? done.boosters : 0) + r.packs, wheels: (done ? done.wheels : 0) + wheels.count, lectures: !!(lectures || (done && done.lectures)), oldPhone: old && phonechoice.KEYS.some(k => !choice[k]) };
         return payload;
       },
       onSent: () => { if (done) phoneTell(done); },
@@ -2627,6 +2725,40 @@ function registerIpc(dataDir, dataState) {
     return { ok: true, svg: r.svg };
   });
   on('phoneStop', () => { phoneStop(); return { ok: true }; });
+  // 2.0.1 (demandé) : les choix du premier démarrage et d'Omni, gardés sur le téléphone sous un nom, puis repris sur un PC (Windows).
+  // Même QR code et même chiffrement que la synchro ; ce que le téléphone envoie d'autre pendant ce temps (cartes…) est ignoré et reste chez lui.
+  on('pcChoicesKeep', state => (process.platform === 'win32' ? pcSetup().choicesKeep(state) : { ok: false }));
+  on('pcChoicesStart', async req => {
+    if (process.platform !== 'win32') return { ok: false, message: 'Le premier démarrage du PC est disponible sous Windows.' };
+    phoneStop();
+    const save = !(req && req.mode === 'load');
+    const premier = save ? (req && req.premier) || pcSetup().choicesLast() : null;
+    const file = save ? setupFile.build({ name: req && req.name, premier, settings: service.settings, version: app.getVersion() }) : null;
+    let received = false;
+    // L'écran du PC ne change (et ne ferme la porte) qu'une fois la réponse partie vers le téléphone.
+    const later = ev => setTimeout(() => phoneTell(ev), 800);
+    phoneServer = phonesync.createPhoneServer({
+      hosts: phonesync.addresses(os.networkInterfaces()),
+      onRequest: async demand => {
+        if (!demand || demand.app !== 'omni-android') throw new Error('demande inconnue');
+        const reply = (mode, more) => Object.assign({ app: 'omni-gaming', kind: 'choix', v: 1, mode }, more);
+        if (!phonechoice.canSkip(demand.version)) { later({ type: 'choix-old' }); return reply('old'); }
+        if (save) { later({ type: 'choix-envoye' }); return reply('save', { file }); }
+        if (demand.choix === undefined) { phoneTell({ type: 'busy' }); return reply('load'); }
+        const got = setupFile.clean(demand.choix);
+        if (!got) return reply('load', { ok: false, message: 'Ce fichier ne vient pas d\'un PC sous Windows.' });
+        if (!received) { received = true; later({ type: 'choix-recu', file: got }); }
+        return reply('load', { ok: true });
+      },
+      onNote: text => log('Téléphone : ' + text.split(os.homedir()).join('~')),
+      onClose: () => phoneTell({ type: 'closed' })
+    });
+    const r = await phoneServer.start();
+    if (r.ok) phonePort = r.port;
+    if (!r.ok) return { ok: false, message: 'Je ne trouve pas de réseau : branche le PC à ta box (câble ou Wi-Fi), puis réessaie.' };
+    log('Téléphone : en attente pour les choix, port ' + r.port + ' (10 minutes au plus).');
+    return { ok: true, svg: r.svg, name: file ? file.name : '', premier: !!(file && file.premier) };
+  });
   // 2.0 : Linux, pare-feu fermé (voir core/firewall.js). Le port est celui du QR code en cours.
   let firewall = null;
   const fireMemo = () => path.join(app.getPath('userData'), 'pare-feu.json');
@@ -2650,7 +2782,8 @@ function registerIpc(dataDir, dataState) {
   on('phoneExport', async () => {
     const r = await dialog.showSaveDialog(win, { title: i18n.tr('Enregistrer la liste pour le téléphone'), defaultPath: path.join(app.getPath('desktop'), 'omni-telephone.omni'), filters: [{ name: 'Omni', extensions: ['omni'] }] });
     if (r.canceled || !r.filePath) return { ok: false, canceled: true };
-    try { const payload = await phonePayload(); const lectures = lectureSync(null); if (lectures) payload.lectures = lectures; await fsp.writeFile(r.filePath, require('zlib').gzipSync(JSON.stringify(payload))); }
+    const choice = phoneChoice();
+    try { const payload = await phonePayload(); const lectures = choice.reading ? lectureSync(null) : null; if (lectures) payload.lectures = lectures; await fsp.writeFile(r.filePath, require('zlib').gzipSync(JSON.stringify(phonechoice.trim(payload, choice)))); }
     catch (e) { return { ok: false, message: 'Le fichier n\'a pas pu être enregistré : ' + e.message }; }
     return { ok: true, message: 'Fichier enregistré. Envoie-le sur ton téléphone, puis ouvre-le dans Omni, à la page « Mon PC ».' };
   });
@@ -2662,10 +2795,11 @@ function registerIpc(dataDir, dataState) {
       if ((await fsp.stat(r.filePaths[0])).size > 5 * 1024 * 1024) throw new Error('trop gros');
       const data = JSON.parse(zlib.gunzipSync(await fsp.readFile(r.filePaths[0]), { maxOutputLength: 20 * 1024 * 1024 }).toString('utf8'));
       if (data.app !== 'omni-android') throw new Error('autre fichier');
-      const gained = await phoneCards(data.cards);
-      const res = await phoneApply(data.boosters);
-      const wheels = await mergeWheels(data.wheels);
-      if (data.lectures) lectureSync(data.lectures);
+      const choice = phoneChoice();
+      const gained = choice.cards ? await phoneCards(data.cards) : 0;
+      const res = choice.cards ? await phoneApply(data.boosters) : { packs: 0 };
+      const wheels = choice.wheels ? await mergeWheels(data.wheels) : { count: 0 };
+      if (data.lectures && choice.reading) lectureSync(data.lectures);
       const got = [gained ? 'Cartes ajoutées depuis le téléphone : ' + gained + '.' : '', res.packs ? res.packs + ' booster(s) du téléphone ajouté(s) à ta collection.' : '', wheels.count ? 'Roues du téléphone ajoutées : ' + wheels.count + '.' : ''].filter(Boolean);
       return { ok: true, message: got.length ? got.join(' ') : 'Rien de nouveau : tout est déjà sur ce PC.' };
     } catch (e) {
@@ -2839,12 +2973,21 @@ function registerIpc(dataDir, dataState) {
     return { ok: true, message: (msgs.filter(Boolean).join(' ') || 'Tout est à jour.') + waiting + note, tools: tools.status(), electron: elState, app: appState };
   });
   on('electronCancel', async () => { const r = await electronUpdater.cancel(); return { ok: true, message: r.message, electron: await electronUpdater.status() }; });
+  on('toolsUpdateAll', async () => {
+    const lines = await tools.updateAll();
+    return { ok: true, message: lines.join(' ') || 'Tous les outils sont à jour.', tools: tools.status() };
+  });
   on('toolsInstall', async name => {
     const r = await tools.install(String(name));
     return { ok: r.ok, message: r.message, tools: tools.status() };
   });
   on('toolsLock', async (name, locked) => {
     const r = await tools.setLock(String(name), locked === true);
+    return { ok: r.ok, message: r.message, tools: tools.status() };
+  });
+  on('toolsVersions', async name => tools.versions(String(name)));
+  on('toolsInstallVersion', async (name, version) => {
+    const r = await tools.installVersion(String(name), String(version));
     return { ok: r.ok, message: r.message, tools: tools.status() };
   });
   on('toolsRollback', async name => {
@@ -2859,11 +3002,13 @@ function registerIpc(dataDir, dataState) {
   on('updateSource', (id, i, patch) => service.updateSource(id, i, patch));
   // 1.1.3 : actualités Steam et compatibilité Linux d'un jeu (seul le numéro Steam est envoyé).
   const findGame = id => service.library.games.find(g => g.id === String(id));
-  on('gameExtras', id => gameinfo.gameExtras(service.steamAppIdOf(findGame(id)), (u, o) => net.fetch(u, o)));
+  // 2.0.1 (demandé) : langue des actualités, la même pour tous les jeux ; sans choix, celle d'Omni.
+  const newsLang = () => service.settings.newsLang || (service.settings.lang === 'en' ? 'en' : 'fr');
+  on('gameExtras', id => gameinfo.gameExtras(service.steamAppIdOf(findGame(id)), (u, o) => net.fetch(u, o), undefined, newsLang()));
   on('openGameLink', async (id, which) => {
     const appid = service.steamAppIdOf(findGame(id));
     if (!appid) return { ok: false, message: 'Ce jeu n\'a pas de fiche Steam.' };
-    await shell.openExternal(which === 'proton' ? 'https://www.protondb.com/app/' + appid : 'https://store.steampowered.com/news/app/' + appid);
+    await shell.openExternal(which === 'proton' ? 'https://www.protondb.com/app/' + appid : 'https://store.steampowered.com/news/app/' + appid + '?l=' + (newsLang() === 'en' ? 'english' : 'french'));
     return { ok: true };
   });
   // 1.1.3 : « Pour toi » (statistiques, souhaits, jeux offerts, notifications).

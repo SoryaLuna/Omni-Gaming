@@ -19,6 +19,16 @@ cp "$ICI/web/index.html" "$ICI/web/app.css" "$ICI/web/ui.js" "$ICI/web/roue.js" 
 cp "$ICI/../src/lecture/assets/position.js" "$ICI/../src/lecture/assets/adblock.txt" "$ICI/../src/lecture/assets/qrcode.js" "$ICI/../src/lecture/assets/qr.js" "$ICI/../src/lecture/assets/LICENSE-qrcode-generator-MIT.txt" "$T/assets/"
 # Le dessin des cartes de collection : le même que sur PC (1.4.16).
 cp "$ICI/../src/shared/tcg.js" "$ICI/../src/shared/tcg.css" "$T/assets/"
+# « Mes livres » (2.0.1) : le même lecteur que sur PC (PDF, EPUB, CBZ, CBR), avec ses bibliothèques et leurs licences.
+LIVRES="$ICI/../src/lecture/books"
+cp "$ICI/web/books.js" "$LIVRES/formats.js" "$LIVRES/meta.js" "$LIVRES/vendor/fflate.js" "$T/assets/"
+cp "$LIVRES"/vendor/LICENSE*fflate* "$T/assets/"
+mkdir -p "$T/assets/lecture/books" "$T/assets/shared"
+cp "$LIVRES/reader.html" "$LIVRES/reader.css" "$LIVRES/reader.js" "$LIVRES/formats.js" "$LIVRES/meta.js" "$LIVRES/host-android.js" "$T/assets/lecture/books/"
+cp -R "$LIVRES/vendor" "$T/assets/lecture/books/"
+# La police de lecture (Literata, licence OFL) et sa licence (2.0.2).
+cp -R "$LIVRES/fonts" "$T/assets/lecture/books/"
+cp "$ICI/../src/shared/i18n.js" "$ICI/../src/shared/lang-en.js" "$T/assets/shared/"
 # La roue : la page du PC, avec ses fichiers.
 node "$ICI/roue-page.js" "$T/assets"
 # Blocages préparés à part (un lien par ligne) : ils restent hors des sources publiques. Sans ce fichier, la liste est vide.

@@ -230,7 +230,7 @@ function scanHtml(src) {
 function listFiles(dir, out) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) { if (e.name !== 'node_modules' && e.name !== 'assets') listFiles(p, out); } else if (/\.(js|html)$/.test(e.name)) out.push(p);
+    if (e.isDirectory()) { if (e.name !== 'node_modules' && e.name !== 'assets' && e.name !== 'vendor') listFiles(p, out); } else if (/\.(js|html)$/.test(e.name)) out.push(p);
   }
   return out;
 }

@@ -1,9 +1,10 @@
-OMNI 2.0.0 – VERSION LINUX (AppImage et Flatpak)
+OMNI 2.1.0 – VERSION LINUX (AppImage et Flatpak)
 =======================================================
 
-Omni existe sous Linux en deux emballages du même programme : une AppImage (un seul fichier) et un Flatpak. La version publique est publiée
-sur la page « Releases » du projet sur GitHub avec la version Windows et LE MÊME NUMÉRO DE VERSION. La dernière version publique est la 2.0.0 : Omni-2.0.0-x86_64.AppImage, ou le paquet Flatpak
-Omni-2.0.0-x86_64.flatpak.
+Omni existe sous Linux en deux emballages du même programme : une AppImage (un seul fichier) et un Flatpak. Les versions publiques sont publiées
+sur la page « Releases » du projet sur GitHub. La dernière version publiée pour Linux est la 2.0.0 : Omni-2.0.0-x86_64.AppImage, ou le paquet Flatpak
+Omni-2.0.0-x86_64.flatpak, sur https://github.com/SoryaLuna/Omni/releases/tag/v2.0.0
+La 2.1.0 est publiée pour Windows et Android seulement ; la 2.2 sera consacrée à Linux.
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -28,6 +29,14 @@ la 1.3.2 y avait été essayée avec KDE Plasma et avec GNOME. Restent à essaye
 un jeu, les alertes de mise à jour du système et le choix de l'écran avec deux vrais écrans. La 2.0.0 elle-même a été fabriquée et ouverte sur la machine où le
 programme est écrit (Ubuntu, écran virtuel).
 Si quelque chose ne va pas : voir « COMMENT FAIRE UN RETOUR » plus bas.
+
+NOUVEAUTÉS DE LA 2.1.0 (pas encore publiées pour Linux)
+----------------------
+Version publiée pour Windows et Android. Déjà présent dans le programme pour Linux, sans y avoir été essayé :
+- Livres (PDF, EPUB, CBZ, CBR) avec une nouvelle présentation des EPUB, « Mes fichiers » (MP3, MP4) et son nouveau lecteur, pochettes des sites de lecture, choix des éléments du QR code.
+- Mode console : styles Cinéma et Mosaïque, sons au choix.
+- Outils : dernière version de Legendary, gogdl, Nile, Aurelia et umu, « Chercher les mises à jour et installer », « Choisir une version » pour revenir en arrière.
+- Les demandes propres à Linux (mises à jour du système, versions de Proton) viendront dans un prochain essai.
 
 NOUVEAUTÉS DE LA 2.0.0
 ----------------------

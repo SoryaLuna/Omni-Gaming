@@ -1,0 +1,136 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* 2.0.1 : le lecteur de livres (PDF, EPUB, CBZ, CBR), le même sur PC et sur Android. Les couleurs viennent d'Omni (variables). */
+:root{--bg:#0b0b14;--surface:#14141f;--surface2:#1e1e2e;--text:#f1f0fa;--muted:#9c9ab4;--accent:#a78bfa;--on-accent:#140d2b;--border:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+button{font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--accent)}
+button:focus-visible,#progress:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+[hidden]{display:none!important}
+#bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);min-width:0}
+#title{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tools,#amb{display:contents}
+#amb[hidden]{display:none}
+#where{flex:none;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+#light-box{display:flex;align-items:center;gap:6px}
+#light{width:110px;accent-color:var(--accent)}
+#stage{flex:1;min-height:0;position:relative;overflow:auto;outline:none;display:flex;align-items:safe center;justify-content:safe center}
+#stage img.page,#stage canvas.page{display:block;margin:auto;max-width:none;user-select:none;-webkit-user-drag:none}
+#stage iframe{width:100%;height:100%;border:0;background:var(--bg)}
+#foot{flex:none;display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--surface);border-top:1px solid var(--border);flex-wrap:wrap}
+#progress{flex:1;min-width:120px;height:28px;display:flex;align-items:center;cursor:pointer;position:relative}
+#progress::before{content:'';position:absolute;left:0;right:0;height:8px;border-radius:99px;background:var(--surface2)}
+#progress span{position:relative;height:8px;border-radius:99px;background:var(--accent);width:0}
+#prev,#next{min-width:48px;font-size:22px;line-height:1}
+#keys{flex-basis:100%;display:flex;gap:18px;justify-content:flex-end;flex-wrap:wrap;font-size:18px;color:var(--muted)}
+#keys b{display:inline-block;min-width:30px;padding:0 8px;margin-right:6px;border-radius:99px;background:var(--text);color:var(--bg);text-align:center}
+#mark-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:700;z-index:5;max-width:94vw;flex-wrap:wrap;justify-content:center}
+#mark-banner button{background:transparent;color:var(--on-accent);border-color:var(--on-accent)}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,92vw);display:flex;flex-direction:column;background:var(--surface);border-left:1px solid var(--border);box-shadow:-20px 0 50px -20px rgba(0,0,0,.7);z-index:10}
+#panel header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+#panel h2{margin:0;font-size:20px}
+#list{flex:1;overflow:auto;padding:10px}
+.mark-row{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
+.mark-row .go{flex:1;text-align:left;white-space:normal;line-height:1.4}
+.mark-row .go small{display:block;color:var(--muted);margin-top:4px}
+.empty{color:var(--muted);padding:12px;line-height:1.5}
+#message{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:var(--bg);z-index:8;line-height:1.6}
+#message.over{inset:auto 0 80px 0;background:transparent;pointer-events:none}
+#message.over span{background:var(--surface2);color:var(--text);padding:8px 16px;border-radius:99px;border:1px solid var(--border)}
+body.plain #bar,body.plain #foot{display:none}
+body.tv #bar button,body.tv #foot button{font-size:20px}
+body.tv #bar{padding:14px 20px}
+body.tv #prev,body.tv #next{display:none}
+.short{display:none}
+/* 2.0.2 : les livres (EPUB) en vraies pages (maquette validée). La page prend les couleurs de l'ambiance (--pg…), les barres celles d'Omni. */
+body.epub #bar{gap:12px;padding:12px 24px;background:var(--bg);border-bottom:0}
+body.epub #bar button{min-height:44px;border-radius:12px;background:transparent}
+body.epub #title{font-weight:500;font-size:15px;color:var(--muted)}
+body.epub #where{display:none}
+body.epub #amb{display:flex;gap:6px;padding:4px;border-radius:14px;background:var(--surface)}
+body.epub #bar #amb button{min-height:36px;padding:0 14px;border:2px solid transparent;border-radius:10px}
+body.epub #amb [data-amb=papier]{background:#f4eee1;color:#2b2723}
+body.epub #amb [data-amb=sepia]{background:#ebdcc0;color:#43331f}
+body.epub #amb [data-amb=nuit]{background:#17161b;color:#cfc6b8}
+body.epub #bar #amb button[aria-pressed=true]{border-color:var(--accent)}
+body.epub #stage{overflow:hidden;align-items:center;justify-content:center;gap:40px}
+body.epub #aa{display:none}
+/* écran étroit : les réglages de lecture passent sous « Aa » */
+body.epub.compact #bar{position:relative}
+body.epub.compact #aa{display:inline-block}
+body.epub.compact #tools{display:none;position:absolute;right:8px;top:calc(100% - 4px);z-index:6;width:min(300px,92vw);flex-wrap:wrap;gap:8px;padding:12px;border-radius:14px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
+body.epub.compact #tools.open{display:flex}
+body.epub.compact #amb{width:100%;justify-content:space-between;background:var(--surface2)}
+body.epub.compact #light-box{width:100%}
+body.epub.compact #light{flex:1}
+body.epub.compact #tools .long{display:inline}
+body.epub.compact #tools .short{display:none}
+body.epub.compact #zoom-out,body.epub.compact #zoom-in{flex:1}
+body.epub.compact #mark,body.epub.compact #marks{flex:1 1 100%}
+body.epub.touch .turn{display:none}
+/* un téléphone : la page prend tout */
+body.epub.phone{background:var(--pg);color:var(--pg-ink)}
+body.epub.phone #bar{background:var(--pg);padding:6px 10px;gap:6px}
+body.epub.phone #bar > button{min-width:44px;border:0;color:var(--pg-muted)}
+body.epub.phone #close .long{display:none}
+body.epub.phone #title{text-align:center;font-family:Literata,Georgia,serif;font-style:italic;font-size:13px;color:var(--pg-muted)}
+body.epub.phone #light-box{display:none}
+body.epub.phone #stage{gap:0}
+body.epub.phone .turn{display:none}
+body.epub.phone #foot{flex-wrap:nowrap;gap:12px;padding:8px 26px 12px;background:var(--pg);color:var(--pg-muted);font-size:12px}
+body.epub.phone #chap{max-width:none}
+body.epub.phone #progress{flex:1;min-width:0}
+body.epub.phone #progress::before,body.epub.phone #progress span{height:3px}
+body.epub.phone #progress::before{background:var(--pg-line)}
+body.epub.phone #progress span{background:#8b6fe8}
+.turn{flex:none;width:56px;height:96px;padding:0;border:0;border-radius:16px;background:var(--surface);font-size:30px}
+.book{position:relative;flex:none;border-radius:6px;background:var(--pg);color:var(--pg-ink);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 34px 60px -20px rgba(0,0,0,.85);--k:1}
+#stage .book iframe{position:absolute;left:0;border:0;background:transparent}
+.sheet{position:absolute;top:0;bottom:0;width:50%;pointer-events:none;font-family:Literata,Georgia,serif;font-style:italic;font-size:calc(13px * var(--k));color:var(--pg-muted)}
+.sheet.left{left:0;box-shadow:inset -38px 0 34px -30px var(--pg-spine)}
+.sheet.right{right:0;box-shadow:inset 38px 0 34px -30px var(--pg-spine)}
+.running{position:absolute;top:calc(48px * var(--k));left:14%;right:14%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folio{position:absolute;bottom:calc(22px * var(--k));left:0;right:0;text-align:center;font-style:normal}
+.book.single .sheet.right{display:none}
+.book.single .sheet.left{width:100%;box-shadow:none}
+.ribbon{position:absolute;right:52px;top:-6px;width:30px;height:96px;fill:#8b6fe8;pointer-events:none}
+.book.bleed{border-radius:0;box-shadow:none}
+.book.bleed .sheet{display:none}
+.book.bleed .ribbon{right:62px;top:0;width:22px;height:64px}
+body.epub #foot{justify-content:center;gap:18px;padding:10px 24px 14px;background:var(--bg);border-top:0;font-size:14px;color:var(--muted)}
+body.epub #prev,body.epub #next{display:none}
+body.epub #chap{max-width:32%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.epub #progress{flex:0 1 520px}
+body.epub #progress::before,body.epub #progress span{height:4px}
+body.epub #pct{min-width:4ch;font-variant-numeric:tabular-nums}
+/* en mode console : le titre en haut, les boutons de la manette en bas, rien d'autre */
+body.tv.epub{background:color-mix(in srgb,var(--bg) 55%,#000)}
+body.tv.epub #bar{justify-content:space-between;padding:14px 40px;background:transparent;font-size:17px}
+body.tv.epub #bar button,body.tv.epub #tools,body.tv.epub #light-box{display:none}
+body.tv.epub #title{flex:0 1 auto;font-size:17px}
+body.tv.epub #where{display:block;font-size:17px}
+body.tv.epub #stage{gap:0}
+body.tv.epub .turn,body.tv.epub .running,body.tv.epub .folio{display:none}
+body.tv.epub #foot{background:transparent;padding:8px 24px 14px}
+body.tv.epub #chap,body.tv.epub #pct,body.tv.epub #progress{display:none}
+body.tv #keys b{min-width:34px;height:34px;line-height:34px;box-sizing:border-box;margin-right:8px}
+body.tv #keys span{display:flex;align-items:center}
+body.tv #keys{justify-content:center;gap:34px;font-size:17px}
+.padsel{outline:4px solid var(--accent);outline-offset:2px}
+@media (max-width:640px){
+  #bar{gap:6px;padding:6px 8px}
+  #bar .long{display:none}
+  #bar .short{display:inline}
+  #light-box{display:none}
+  #where{font-size:13px}
+  button{padding:8px 10px}
+}
+@media (max-width:460px){
+  body:not(.epub) #bar{flex-wrap:wrap}
+  body:not(.epub) #title{flex-basis:calc(100% - 100px)}
+  body:not(.epub) #marks{order:1}
+  body:not(.epub) #where{order:2;flex:1}
+  body:not(.epub) #zoom-out,body:not(.epub) #zoom-in,body:not(.epub) #mark{order:3}
+}

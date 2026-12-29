@@ -52,7 +52,7 @@ class Covers {
   /** L'image en « data: », ou null (hors ligne, adresse refusée, pas une image). */
   load(url, page) {
     if (!WEB.test(url || '')) return Promise.resolve(null);
-    const file = path.join(this.dir, crypto.createHash('sha256').update(url).digest('hex').slice(0, 32));
+    const file = this.fileOf(url);
     try {
       const kept = fs.readFileSync(file);
       if (kind(kept)) return Promise.resolve(asData(kept));
@@ -67,6 +67,15 @@ class Covers {
       this.waiting.set(url, pending);
     }
     return pending;
+  }
+
+  fileOf(url) {
+    return path.join(this.dir, crypto.createHash('sha256').update(url).digest('hex').slice(0, 32));
+  }
+
+  /** Retire du disque une image gardée qui ne sert plus. */
+  drop(url) {
+    try { fs.unlinkSync(this.fileOf(url)); } catch (e) { /* déjà absente */ }
   }
 
   async check(url, page) {

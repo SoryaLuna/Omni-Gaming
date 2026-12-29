@@ -150,9 +150,12 @@ function createPhoneServer({ onRequest, onSent, onClose, onNote, hosts, ttl, lis
       clearTimeout(over);
       busy++;
       try {
+        // 2.0.1 : un livre passe en de nombreux petits morceaux : chacun repousse la fermeture de la porte.
+        const books = !!(demand && demand.book);
+        if (books) { clearTimeout(timer); timer = setTimeout(() => stop('delai'), ttl || TTL); if (timer.unref) timer.unref(); }
         const answer = seal(key, await onRequest(demand), AAD_RES);
         // Le premier envoi ne fait que lire : les cartes et les roues suivent. On reconnaît le dernier à ce qu'il apporte.
-        const last = !!(demand && (demand.cards || (demand.boosters || []).length || (demand.wheels || []).length));
+        const last = books ? !!demand.book.done : !!(demand && (demand.cards || (demand.boosters || []).length || (demand.wheels || []).length));
         const wait = last ? (quiet === undefined ? QUIET : quiet) : (first === undefined ? (quiet === undefined ? FIRST : quiet) : first);
         // 1.4.6 : le PC ne ferme sa fenêtre qu'une fois la réponse partie, sinon la fermeture coupe l'envoi au téléphone.
         // 1.4.12 : et seulement quand aucune autre demande n'arrive, sinon les cartes et les roues du téléphone (deuxième envoi) ne passaient jamais.

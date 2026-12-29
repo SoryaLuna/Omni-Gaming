@@ -32,6 +32,8 @@
     booster: () => roue.booster()
   };
   const roue = window.OmniRoueHost(app), cards = window.OmniCards(app), media = window.OmniMedia(app), reading = window.OmniReading(app);
+  const books = window.OmniPhoneBooks(app);   // 2.0.1 : les livres en fichiers
+  app.books = books;
   if (P.testBoosters(S.cards, S.prefs, VERSION, Date.now())) { app.saveCards(); app.savePrefs(); }   // versions de test : 8 boosters
 
   // ---------- la mémoire de la roue (la même page que sur PC) ----------
@@ -369,23 +371,29 @@
   views.lsync = page => reading.syncPage(page, header);
   // Android prévient : une page lue, une synchronisation… On refait seulement ce qui est affiché.
   window.omniReading = () => reading.changed(top() && top().route.name);
+  window.omniBooksChanged = () => books.repaint();   // 2.0.1 : de retour d'un livre
 
   // ---------- l'échange avec le PC ----------
   // Range ce que le PC envoie. → { pack, lib, added : nouvelles roues arrivées } ; null si ce n'est pas une liste d'Omni.
   function apply(text) {
     let pack, lib;
-    try { pack = JSON.parse(text); lib = P.library(pack); } catch (e) { U.toast(e instanceof SyntaxError ? 'Ce fichier n\'est pas une liste d\'Omni.' : e.message); return null; }
+    try { pack = P.keepSkipped(JSON.parse(text), read('library', null)); lib = P.library(pack); } catch (e) { U.toast(e instanceof SyntaxError ? 'Ce fichier n\'est pas une liste d\'Omni.' : e.message); return null; }
     P.received(S.cards, pack);
-    const wheels = P.applyWheels(wheelData(), S.prefs.roue, pack, makeId);
+    const wheels = (pack.skip || []).includes('wheels') ? { changed: false, added: 0, memory: S.prefs.roue } : P.applyWheels(wheelData(), S.prefs.roue, pack, makeId);
     if (!wheels.changed || keepWheels(wheels.saved)) S.prefs.roue = wheels.memory;
     if (pack.lectures) N.readingReceive(JSON.stringify(pack.lectures));   // les lectures du PC rejoignent celles d'ici
     const kept = Object.assign({}, pack);
     delete kept.lectures;
+    delete kept.books;
     delete kept.cards;
     delete kept.ack;
     delete kept.wheels;
     delete kept.wheelLinks;
     delete kept.wheelUpdates;
+    delete kept.skip;
+    delete kept.host;
+    delete kept.pending;
+    delete kept.choix;
     S.lib = lib;
     S.prefs.syncedAt = new Date().toISOString();
     write('library', kept);
@@ -393,32 +401,105 @@
     app.savePrefs();
     return { pack, lib, added: wheels.added };
   }
-  const received = r => U.plural(r.lib.games.length, 'jeu reçu', 'jeux reçus') + ' du PC.';
+  const received = r => {
+    const from = r.pack.host === 'android' ? 'de l\'autre appareil' : 'du PC';
+    if ((r.pack.skip || []).includes('games')) return r.pack.host === 'android' ? 'Échange fait avec l\'autre appareil.' : 'Échange fait avec le PC.';
+    return U.plural(r.lib.games.length, 'jeu reçu', 'jeux reçus') + ' ' + from + '.';
+  };
+  const libAt = () => { const l = read('library', null); return (l && l.at) || ''; };
   let busy = false;
   // Un tour pour lire les roues du PC (elles arrivent ici), un pour envoyer cartes et roues : les deux côtés ont alors les
   // mêmes roues, sans doublon. Un troisième seulement si le PC en a renommé une au passage.
   async function exchange(code) {
     if (busy) return;
     busy = true;
-    U.openSheet([h('div', { class: 'spinner', 'aria-hidden': 'true' }, U.logo(64)), h('h3', { text: 'Échange avec le PC…' }), h('p', { class: 'note', text: 'Quelques secondes.' })], { className: 'busy' });
-    let result = null, error = '', sent = 0;
+    const note = h('p', { class: 'note', text: 'Quelques secondes.' });
+    const meter = h('progress', { max: '1', value: '0', hidden: true, style: 'width:100%' });
+    U.openSheet([h('div', { class: 'spinner', 'aria-hidden': 'true' }, U.logo(64)), h('h3', { text: 'Échange en cours…' }), note, meter], { className: 'busy' });
+    let result = null, error = '', sent = 0, plan = null, phone = false;   // phone : en face, un autre appareil Android
     for (let turn = 0; turn < 3; turn++) {
       const wheels = turn ? wheelsToSend() : [];
       const demand = P.demand(S.cards, VERSION, wheels, !turn);
-      if (!turn) demand.lectures = lectures();
+      if (!turn) { demand.lectures = lectures(); demand.books = books.demand(); demand.libAt = libAt(); }
+      else if (phone) { demand.acked = S.cards.acked; demand.libAt = libAt(); demand.library = read('library', null) || undefined; demand.choix = myPcs(); }
       const r = await ask(id => N.sync(id, code, JSON.stringify(demand)));
       if (!r.ok) { error = r.data || 'L\'échange n\'a pas marché.'; break; }
+      // 2.0.1 : ce code-là sert aux choix d'un PC (rien d'autre ne s'échange alors).
+      const setup = !turn && asChoices(r.data);
+      if (setup) { busy = false; U.closeSheet(true); return choicesExchange(code, setup); }
       const got = apply(r.data);
       if (!got) break;
       result = got;
+      if (got.pack.host === 'android') { phone = true; write('choix', P.mergeChoices(myPcs(), got.pack.choix)); }
+      if (!turn) plan = got.pack.books || null;
       sent = Math.max(sent, wheels.length);
       if (turn && !got.added) break;
+    }
+    // 2.0.1 : les livres ensuite, morceau par morceau (la fenêtre du PC reste ouverte le temps qu'il faut).
+    let shared = null;
+    if (result && plan) {
+      const chunk = async book => {
+        const r = await ask(id => N.sync(id, code, JSON.stringify({ app: 'omni-android', book })));
+        if (!r.ok) return null;
+        try { return JSON.parse(r.data); } catch (e) { return null; }
+      };
+      shared = await books.transfer(plan, chunk, (done, total, title) => {
+        meter.hidden = false;
+        meter.max = Math.max(1, total);
+        meter.value = done;
+        note.textContent = 'Livres : ' + Math.round(100 * done / Math.max(1, total)) + ' % — ' + title + '. Garde Omni ouvert.';
+      });
     }
     busy = false;
     U.closeSheet(true);
     if (result) changed();
+    const booksSaid = shared && (shared.got || shared.sent || shared.failed)
+      ? (shared.got ? ' Livres reçus : ' + shared.got + '.' : '') + (shared.sent ? ' Livres envoyés : ' + shared.sent + '.' : '') + (shared.failed ? ' Livres non terminés : ' + shared.failed + ' (relance l\'échange pour continuer).' : '') : '';
     if (error) U.toast(error);
-    else if (result) U.toast(received(result) + (sent && !result.pack.wheelLinks ? ' Pour envoyer tes roues, mets Omni à jour sur le PC (1.4.2).' : ''));
+    else if (result) U.toast(received(result) + booksSaid + (sent && !result.pack.wheelLinks ? ' Pour envoyer tes roues, mets Omni à jour sur le PC (1.4.2).' : ''));
+  }
+  // ---------- les choix de mes PC (2.0.1) ----------
+  // Des fichiers reçus d'un PC sous Windows (premier démarrage et réglages d'Omni), gardés ici sous leur nom. Aucun compte ni mot de passe dedans.
+  const isChoices = f => !!f && f.app === 'omni' && f.kind === 'choix' && typeof f.name === 'string' && !!f.name;
+  const myPcs = () => { const l = read('choix', []); return Array.isArray(l) ? l.filter(isChoices) : []; };
+  const asChoices = text => { try { const v = JSON.parse(text); return v && v.app === 'omni-gaming' && v.kind === 'choix' ? v : null; } catch (e) { return null; } };
+  function choicesExchange(code, reply) {
+    if (reply.mode === 'load') return pickChoices(code);
+    if (reply.mode !== 'save' || !isChoices(reply.file)) return U.toast('Ce fichier n\'est pas une liste d\'Omni.');
+    const list = myPcs(), at = list.findIndex(f => f.name === reply.file.name);
+    if (at >= 0) list.splice(at, 1);
+    list.unshift(reply.file);
+    write('choix', list.slice(0, 40));
+    changed();
+    U.toast(at >= 0 ? 'Fichier « ' + reply.file.name + ' » mis à jour sur ce téléphone.' : 'Fichier « ' + reply.file.name + ' » gardé sur ce téléphone.');
+  }
+  function pickChoices(code) {
+    const list = myPcs();
+    if (!list.length) return U.toast('Aucun fichier de choix sur ce téléphone. Garde d\'abord les choix d\'un PC.');
+    const send = async file => {
+      U.openSheet([h('div', { class: 'spinner', 'aria-hidden': 'true' }, U.logo(64)), h('h3', { text: 'Envoi au PC…' })], { className: 'busy' });
+      const r = await ask(id => N.sync(id, code, JSON.stringify({ app: 'omni-android', version: VERSION, choix: file })));
+      U.closeSheet(true);
+      if (!r.ok) return U.toast(r.data || 'L\'échange n\'a pas marché.');
+      let said = null;
+      try { said = JSON.parse(r.data); } catch (e) { said = null; }
+      U.toast(said && said.ok ? 'Envoyé. Vérifie et confirme sur le PC.' : (said && said.message) || 'Le PC n\'a pas accepté ce fichier.');
+    };
+    U.picker('Quel fichier reprendre ?', list.map((f, i) => [i, f.name, null]), -1, i => send(list[i]));
+  }
+  function removeChoices(name) {
+    U.openSheet([h('h3', { text: 'Supprimer ce fichier ?' }), h('p', { class: 'note', 'data-notr': '', text: name }),
+      h('div', { class: 'stack' },
+        h('button', { type: 'button', class: 'btn danger', id: 'choix-delete', onclick: () => { write('choix', myPcs().filter(f => f.name !== name)); U.closeSheet(); changed(); } }, 'Supprimer'),
+        h('button', { type: 'button', class: 'btn', onclick: () => U.closeSheet() }, 'Annuler'))], { label: 'Supprimer ce fichier ?' });
+  }
+  function choicesList() {
+    const list = myPcs();
+    if (!list.length) return h('p', { class: 'note', text: 'Aucun fichier pour le moment. Sur le PC sous Windows : premier démarrage, « Garder mes choix ».' });
+    return h('div', { class: 'list', style: 'padding:0 16px' }, list.map(f => h('div', { class: 'row-item' },
+      h('b', { 'data-notr': '', text: f.name }),
+      h('span', { class: 'side' }, h('span', { text: U.when(f.at) }),
+        h('button', { type: 'button', class: 'round', 'data-choix': f.name, 'aria-label': 'Supprimer', onclick: () => removeChoices(f.name) }, U.icon('close', 18))))));
   }
   const isOmniCode = t => typeof t === 'string' && t.startsWith('omni1:');
   // Les lectures (et les sites ajoutés) à envoyer au PC, avec le même QR code que le reste.
@@ -488,6 +569,137 @@
   }
   $('pick-image').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) fromPhoto(f); });
   $('pick-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) fromFile(f); });
+  // ---------- entre deux appareils Android (2.0.1) : celui-ci montre le QR code, l'autre le scanne ----------
+  let hosting = null;   // l'échange proposé : { shelf (les livres), note, meter }
+  function qrPicture(text) {
+    const q = window.qrcode(0, 'M');
+    q.addData(text);
+    q.make();
+    const n = q.getModuleCount(), m = 4, size = (n + 2 * m) * 6;
+    const canvas = h('canvas', { width: String(size), height: String(size), class: 'host-qr', role: 'img', 'aria-label': 'QR code à scanner avec l\'autre appareil' });
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, size, size);
+    g.fillStyle = '#000';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + m) * 6, (y + m) * 6, 6, 6);
+    return canvas;
+  }
+  function showQr() {
+    if (busy || !N.hostStart) return;
+    const code = N.hostStart();
+    if (!code) { U.toast('Relie cet appareil au Wi-Fi de la maison, puis réessaie.'); return; }
+    const note = h('p', { class: 'note', id: 'host-note', text: 'Sur l\'autre appareil : Omni > Mon PC > « Scanner le QR code ». Les deux sur la même box.' });
+    const meter = h('progress', { max: '1', value: '0', hidden: true, style: 'width:100%' });
+    U.openSheet([h('h3', { text: 'QR code pour un autre appareil' }), qrPicture(code), note, meter,
+      h('button', { type: 'button', class: 'btn', id: 'host-close', onclick: () => U.closeSheet() }, 'Fermer')],
+    { className: 'hosting', label: 'QR code', onClose: () => { hosting = null; N.hostStop(); changed(); } });
+    hosting = { note, meter, shelf: null };
+  }
+  const over = () => { if (hosting) { hosting.note.textContent = 'Échange terminé ✓ Tu peux fermer.'; hosting.meter.hidden = true; } };
+  // Une demande de l'autre appareil (le même format que vers le PC) : on range ce qu'il apporte, puis on répond avec ce qu'on a.
+  function hostAnswer(d) {
+    if (!hosting || !d || d.app !== 'omni-android') return { error: 'refus' };
+    if (d.book) {
+      if (!hosting.shelf) return { error: 'fini' };
+      const r = hosting.shelf.handle(d.book);
+      if (d.book.done) over();
+      return r;
+    }
+    if (d.cards) { P.received(S.cards, { cards: d.cards, pending: d.boosters, ack: d.acked }); app.saveCards(); }
+    if (Array.isArray(d.wheels) && d.wheels.length) {
+      const w = P.applyWheels(wheelData(), S.prefs.roue, { wheels: d.wheels }, makeId);
+      if (!w.changed || keepWheels(w.saved)) S.prefs.roue = w.memory;
+    }
+    if (d.lectures) N.readingReceive(JSON.stringify(d.lectures));
+    if (d.library && String(d.library.at || '') > String(libAt())) {
+      try { const lib = P.library(d.library); write('library', d.library); S.lib = lib; } catch (e) { /* liste illisible : on garde la nôtre */ }
+    }
+    if (d.choix) write('choix', P.mergeChoices(myPcs(), d.choix));
+    app.savePrefs();
+    const pack = P.hostPack({ library: read('library', null), libAt: d.libAt, state: S.cards, wheels: wheelsToSend(), lectures: lectures(), choices: myPcs(), version: VERSION });
+    if (d.books) {
+      const meter = hosting.meter, note = hosting.note;
+      hosting.shelf = books.host(d.books, (done, total, title) => {
+        meter.hidden = false;
+        meter.max = Math.max(1, total);
+        meter.value = done;
+        note.textContent = 'Livres : ' + Math.round(100 * done / Math.max(1, total)) + ' % — ' + title + '. Garde Omni ouvert.';
+      });
+      pack.books = hosting.shelf.plan;
+    }
+    const books2 = hosting.shelf && (hosting.shelf.plan.send.length || hosting.shelf.plan.want.length);
+    if (d.cards && !books2) over(); else hosting.note.textContent = 'Appareil trouvé ✓ Échange en cours…';
+    return pack;
+  }
+  window.omniHostAsk = n => {
+    let reply;
+    try { reply = hostAnswer(JSON.parse(N.hostDemand(n))); } catch (e) { reply = { error: 'illisible' }; }
+    N.hostReply(n, JSON.stringify(reply));
+  };
+
+  // ---------- les mises à jour d'Omni (2.0.1) ----------
+  // Une version plus récente publiée sur GitHub (avec son fichier OmniAndroid) est proposée ; Android demande toujours confirmation.
+  const upPrefs = () => (S.prefs.update = Object.assign({ auto: true, checked: 0, later: '' }, S.prefs.update));
+  let newer = null, checking = false;
+  async function lookForUpdate() {
+    if (!N.updateCheck || checking) return null;
+    checking = true;
+    const r = await ask(id => N.updateCheck(id));
+    checking = false;
+    const found = r.ok ? P.pickUpdate(r.data, VERSION) : null;
+    if (!found) return null;   // pas de réseau, ou réponse illisible
+    upPrefs().checked = Date.now();
+    app.savePrefs();
+    newer = found.version ? found : null;
+    return found;
+  }
+  async function installUpdate() {
+    if (!newer || busy) return;
+    busy = true;
+    const note = h('p', { class: 'note', text: 'Téléchargement de la version ' + newer.version + '…' });
+    const meter = h('progress', { max: '100', value: '0', style: 'width:100%' });
+    U.openSheet([h('h3', { text: 'Mise à jour d\'Omni' }), note, meter], { className: 'busy', label: 'Mise à jour d\'Omni' });
+    window.omniUpdate = percent => { meter.value = percent; if (percent >= 100) note.textContent = 'Vérification…'; };
+    const r = await ask(id => N.updateInstall(id, newer.url, newer.sha256));
+    window.omniUpdate = null;
+    busy = false;
+    U.closeSheet(true);
+    U.toast(r.ok ? 'Android te demande de confirmer la mise à jour.' : (r.data || 'La mise à jour n\'a pas marché.'));
+  }
+  function updateBox() {
+    const box = h('div', { class: 'stack', id: 'up-box', style: 'padding-top:0' });
+    const search = async () => {
+      paint('Recherche…');
+      const f = await lookForUpdate();
+      paint(!f ? 'Impossible de vérifier : regarde ta connexion.' : f.version ? '' : 'Omni est à jour.');
+    };
+    const paint = said => {
+      const prefs = upPrefs();
+      box.replaceChildren(...[
+        newer ? h('button', { type: 'button', class: 'btn primary', id: 'up-install', onclick: installUpdate }, 'Installer la version ' + newer.version)
+          : h('button', { type: 'button', class: 'btn', id: 'up-check', onclick: search }, 'Chercher une mise à jour'),
+        h('button', { type: 'button', class: 'btn', id: 'up-auto', role: 'switch', 'aria-checked': String(prefs.auto),
+          onclick: () => { upPrefs().auto = !prefs.auto; app.savePrefs(); paint(); } }, 'Vérifier tout seul : ' + (prefs.auto ? 'oui' : 'non')),
+        said ? h('p', { class: 'note', id: 'up-said', text: said }) : null,
+        newer ? h('p', { class: 'note', text: 'La première fois, Android demande d\'autoriser Omni à installer des applications : accepte, puis reviens ici.' }) : null
+      ].filter(Boolean));
+    };
+    paint();
+    return box;
+  }
+  // Au lancement : une fois par jour au plus, et « Plus tard » n'est pas redemandé pour la même version.
+  async function startupUpdate() {
+    const prefs = upPrefs();
+    if (!prefs.auto || Date.now() - prefs.checked < 20 * 3600000) return;
+    const f = await lookForUpdate();
+    if (!f || !f.version || f.version === prefs.later || busy || U.sheetOpen()) return;
+    U.openSheet([h('h3', { text: 'Omni ' + f.version + ' est disponible' }),
+      h('p', { class: 'note', text: 'Tes cartes, tes roues et tes réglages sont gardés.' }),
+      h('div', { class: 'stack' },
+        h('button', { type: 'button', class: 'btn primary', id: 'up-now', onclick: () => { U.closeSheet(true); installUpdate(); } }, 'Installer'),
+        h('button', { type: 'button', class: 'btn', id: 'up-later', onclick: () => { upPrefs().later = f.version; app.savePrefs(); U.closeSheet(); } }, 'Plus tard'))],
+    { label: 'Mise à jour d\'Omni' });
+  }
   views.pc = page => {
     page.append(header('Mon PC', S.prefs.syncedAt ? 'Dernier échange : ' + U.when(S.prefs.syncedAt).toLowerCase() : 'Jamais échangé', { back: stack.length > 0 }));
     const step = (n, text) => h('div', { class: 'step' }, h('i', { text: String(n) }), h('span', { text }));
@@ -502,10 +714,18 @@
       h('div', { class: 'box' }, h('b', { text: 'Un seul geste, dans les deux sens' }),
         h('p', { text: 'Le téléphone reçoit ta liste, tes catégories et tes roues. Les cartes du téléphone et du PC s\'additionnent : aucune n\'est effacée. Le PC reçoit aussi tes roues, créées ou modifiées, sans doublons. Aucun compte ni mot de passe ne circule.' }),
         n ? h('p', { class: 'todo', text: U.plural(n, 'booster à envoyer au PC', 'boosters à envoyer au PC') + '.' }) : null),
+      h('h2', { text: 'Un autre appareil Android' }),
+      h('div', { class: 'stack', style: 'padding-top:0' },
+        h('button', { type: 'button', class: 'btn', id: 'host-show', onclick: showQr }, 'Montrer un QR code à l\'autre appareil')),
+      h('p', { class: 'note', text: 'Il le scanne avec « Scanner le QR code » : cartes, roues, lectures, livres cochés et liste de jeux passent entre les deux.' }),
+      h('h2', { text: 'Choix de mes PC' }),
+      choicesList(),
       h('h2', { text: 'Sans Wi-Fi commun' }),
       h('div', { class: 'stack', style: 'padding-top:0' },
         h('button', { type: 'button', class: 'btn', onclick: () => $('pick-file').click() }, 'Ouvrir le fichier du PC'),
         h('button', { type: 'button', class: 'btn', id: 'export-cards', disabled: !n && !wheels && !Object.keys(S.cards.cards.cards).length, onclick: exportCards }, 'Enregistrer mes cartes et roues dans un fichier')),
+      h('h2', { text: 'Mise à jour d\'Omni' }),
+      updateBox(),
       h('p', { class: 'note', style: 'margin-top:18px', text: 'Omni pour Android ' + VERSION + ' · logiciel libre (GPL-3.0)' }));
   };
 
@@ -513,4 +733,5 @@
   app.scan = scan;
   window.matchMedia('(min-width: 1040px)').addEventListener('change', paintSide);
   tab('jeux');
+  setTimeout(startupUpdate, 2500);
 })();

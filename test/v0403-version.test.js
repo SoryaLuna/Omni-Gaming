@@ -20,7 +20,7 @@ test('0.40.3 version : package.json, Nouveautés, patch note, LISEZ-MOI et guide
   const lisez = read('LISEZ-MOI.txt');
   assert.ok(lisez.includes('OMNI – version ' + V) && lisez.includes('NOUVEAUTÉS DE LA ' + V) && lisez.includes('NOUVEAUTÉS DE LA 0.40.3'));
   const guide = read('linux/GUIDE-LINUX-NIXOS.txt');
-  assert.ok(guide.startsWith('OMNI ' + V) && guide.includes('Omni-' + V + '-x86_64.AppImage') && guide.includes('NOUVEAUTÉS DE LA ' + V) && guide.includes('NOUVEAUTÉS DE LA 0.40.3'));
+  assert.ok(guide.startsWith('OMNI ' + V) && guide.includes(require('./linux-pause').appimageDuGuide(V)) && guide.includes('NOUVEAUTÉS DE LA ' + V) && guide.includes('NOUVEAUTÉS DE LA 0.40.3'));
   assert.ok(/Adresse stable de l'AppImage : Omni range, dans son dossier caché/.test(guide), 'le lien stable est expliqué');
   assert.ok(/Heroic/.test(guide) && /Lutris/.test(guide) && /Wayland/.test(guide));
   assert.ok(!/« Redémarrer en mode console » \(Windows seulement\)/.test(guide), 'sous Linux aussi maintenant');
@@ -34,7 +34,7 @@ test('0.40.3 patch note GitHub : format fixe (résumé, Nouveautés, À savoir, 
   assert.equal((n.match(/^## /gm) || []).length, 1, 'une seule version : on ne rappelle pas les anciennes modifications');
   assert.ok(!/## Omni Gaming 0\.40\.2|Historique/.test(n));
   const art = pkg.build.nsis.artifactName.replace('${version}', pkg.version).replace('${ext}', 'exe');
-  assert.ok(n.includes(art) && n.includes('Omni-' + pkg.version + '-x86_64.AppImage'), 'les vrais noms de fichiers');
+  assert.ok(n.includes(art) && require('./linux-pause').appimageDesNotes(n, pkg.version), 'les vrais noms de fichiers');
   assert.ok(!/(ghp_|github_pat_|password)/i.test(n));
   const h = read('docs/historique-des-versions.md');
   assert.ok(h.includes('## Omni Gaming 0.40.3 (détail complet)') && h.includes('## Omni Gaming 0.40.2') && h.includes('## Omni Gaming 0.40.0') && h.includes('## Omni Gaming 0.38.2'), 'le détail et les anciennes versions restent ici');

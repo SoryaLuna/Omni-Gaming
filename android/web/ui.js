@@ -71,13 +71,13 @@ window.OmniUI = (function () {
     return svg('<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + LINE[name] + '</svg>');
   }
 
-  // Le symbole d'Omni (anneau, orbite, point lumineux).
+  // Le symbole d'Omni : le même dessin que sur PC (symbole « omni-mark ») et que l'icône. La moitié basse de l'orbite repasse devant l'anneau.
   function logo(size) {
-    return svg('<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64">'
-      + '<g transform="rotate(-26 32 32)"><ellipse cx="32" cy="32" rx="30" ry="10" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/></g>'
-      + '<path d="M46 15.3A21.500 21.500 0 1 0 51.500 42" fill="none" stroke="url(#og3)" stroke-width="9" stroke-linecap="round"/>'
-      + '<g transform="rotate(-26 32 32)"><path d="M2 32a30 10 0 0 0 60 0" fill="none" stroke="#fff" stroke-width="1.8"/></g>'
-      + '<circle cx="57.500" cy="21.500" r="7" fill="url(#oh)"/><circle cx="57.500" cy="21.500" r="2.800" fill="#fff"/></svg>');
+    const orbit = 'fill="none" stroke="#eef2ff" stroke-opacity=".8" stroke-width="7"';
+    return svg('<svg width="' + size + '" height="' + size + '" viewBox="0 0 200 200">'
+      + '<g transform="rotate(-24 100 100)"><ellipse cx="100" cy="100" rx="88" ry="30" ' + orbit + '/></g>'
+      + '<circle cx="100" cy="100" r="62" fill="none" stroke="url(#og3)" stroke-width="18"/>'
+      + '<g transform="rotate(-24 100 100)"><path d="M12 100A88 30 0 0 0 188 100" ' + orbit + '/><circle cx="188" cy="100" r="11" fill="#eef2ff"/></g></svg>');
   }
 
   const rand = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };

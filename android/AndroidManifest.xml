@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.soryaluna.omnigaming"
-    android:versionCode="20000"
-    android:versionName="2.0.0">
+    android:versionCode="20100"
+    android:versionName="2.1.0">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- 1.4.15 : demander à ne pas ouvrir de liaison Wi-Fi directe (TDLS) avec le PC pendant la synchro. -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <!-- 2.0.1 : installer les mises à jour d'Omni (Android demande toujours confirmation). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Les applications que « Multimédia » peut ouvrir (Android 11 et plus). -->
@@ -49,10 +51,17 @@
             android:name=".lecture.ReaderActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
+        <!-- 2.0.1 : le lecteur des livres (PDF, EPUB, CBZ, CBR). -->
+        <activity
+            android:name=".books.BookActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
         <activity
             android:name=".lecture.CodeActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode" />
+        <!-- 2.0.1 : la réponse d'Android à une mise à jour. -->
+        <receiver android:name=".UpdateReceiver" android:exported="false" />
         <service
             android:name=".lecture.SyncJob"
             android:exported="false"

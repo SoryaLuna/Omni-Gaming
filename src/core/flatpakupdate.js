@@ -13,9 +13,10 @@ const { Readable, Transform } = require('stream');
 const { pipeline } = require('stream/promises');
 const { compareVersions, cleanVersion } = require('./exeupdate');
 
-const REPO = 'SoryaLuna/Omni-Gaming';
+const REPO = 'SoryaLuna/Omni';
 const LATEST = 'https://api.github.com/repos/' + REPO + '/releases/latest';
-const DOWNLOAD = 'https://github.com/' + REPO + '/releases/download/';
+// 2.1 : le dépôt a changé de nom, et GitHub donne alors les adresses sous le nouveau : seul le compte du projet est exigé (l'empreinte reste obligatoire).
+const DOWNLOAD = /^https:\/\/github\.com\/SoryaLuna\/[\w.-]+\/releases\/download\//;
 const assetName = v => 'Omni-' + v + '-x86_64.flatpak';
 const MAX_BYTES = 800 * 1024 * 1024;
 
@@ -59,7 +60,7 @@ class FlatpakUpdater extends EventEmitter {
     const release = await res.json();
     const version = cleanVersion(release && release.tag_name);
     const asset = version && (Array.isArray(release.assets) ? release.assets : []).find(a => a && a.name === assetName(version));
-    if (!asset || compareVersions(version, this.installed) <= 0 || !String(asset.browser_download_url || '').startsWith(DOWNLOAD)) {
+    if (!asset || compareVersions(version, this.installed) <= 0 || !DOWNLOAD.test(String(asset.browser_download_url || ''))) {
       this.latest = null;
       this.emit('update-not-available', { version: this.installed });
       return { updateInfo: { version: this.installed } };

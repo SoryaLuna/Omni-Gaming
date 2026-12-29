@@ -60,7 +60,7 @@
     const hooks = A().hooks;
     if (A().S.console && hooks.sound) hooks.sound('back');
     came = pack;
-    A().showView(pack ? (A().S.console ? 'foryou' : 'cartes') : 'what');   // 1.3.4 : un booster de la collection ramène à la collection
+    A().showView(pack ? 'cartes' : 'what');   // 2.0.2 : un booster de la collection ramène à la page « Cartes », aussi en mode console
   }
   window.addEventListener('message', (e) => {
     if (!frame || e.source !== frame.contentWindow) return;

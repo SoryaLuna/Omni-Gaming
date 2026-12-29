@@ -20,7 +20,8 @@ test('Android 0.0.4 boosters de test : 8 à chaque nouvelle version de test, une
   const s = P.boosterStatus(state, NOW);
   assert.deepEqual([s.stock, s.opened, s.canOpen], [8, 0, true]);
   for (let i = 0; i < 8; i++) assert.equal(P.openBooster(state, games, NOW, pick).ok, true, 'booster ' + (i + 1));
-  assert.equal(P.openBooster(state, games, NOW, pick).ok, false, 'pas de neuvième');
+  for (let i = 0; i < 2; i++) assert.equal(P.openBooster(state, games, NOW, pick).ok, true, 'booster d\'essai ' + (i + 1));   // 2.0.2
+  assert.equal(P.openBooster(state, games, NOW, pick).ok, false, 'pas de onzième');
   assert.equal(P.testBoosters(state, prefs, '0.0.4', NOW), false, 'pas une deuxième fois pour la même version');
   assert.equal(P.boosterStatus(state, NOW).stock, 0);
   assert.equal(P.testBoosters(state, prefs, '0.0.5', NOW), true, 'nouvelle version de test');

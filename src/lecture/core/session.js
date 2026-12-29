@@ -138,6 +138,7 @@ class Session {
 
   /** La couverture proposée par la page : prise sur la fiche d'une série, jamais sur un chapitre. */
   noteCover(result, url) {
+    if (result.first && this.seen >= 2) this.notePage(url, result.first);
     if (!result.cover || this.seen < 2 || result.reader || urls.analyze(url).chapter) return;
     this.sheet = { url, title: result.title || '', cover: result.cover };
     const read = this.store.findRead(url);
@@ -145,6 +146,19 @@ class Session {
       read.cover = result.cover;
       this.store.put(READS, read);
     }
+  }
+
+  /** Sans affiche de série : la première page du chapitre lu sert de pochette, gardée sur ce PC. */
+  notePage(url, image) {
+    const read = this.store.findRead(url);
+    if (!read || read.cover || !this.usable(image, read)) return;
+    const key = 'page:' + read.id;
+    const before = this.store.option(key, '');
+    if (before === image) return;
+    // la même image en tête d'une autre série : page d'annonce du site, pas une couverture
+    if (this.store.all(READS).some(r => r.id !== read.id && this.store.option('page:' + r.id, '') === image)) return;
+    this.store.setOption(key, image);
+    if (before && this.ui.dropPicture) this.ui.dropPicture(before);
   }
 
   /** Ni un logo, ni l'image que le site met partout. */

@@ -98,9 +98,10 @@
   // 1.4.5 (maquette validée) : deux styles au choix, « PS5 » (petite rangée en haut, jeu en grand) et « Xbox » (grandes tuiles et rubriques).
   const xboxStyle = () => !!(S.settings && S.settings.consoleStyle === 'xbox');
 
+  const CS = window.OmniConsoleStyle;   // 2.0.2 : noms « Cinéma » et « Mosaïque », sons et icônes qui suivent le style
   // Sons du mode console (réglage « Sons du mode console » : style et volume) : voir shared/sound.js (sons enregistrés : shared/sons-ps5.js, et 1.1.4 shared/sons-orbite.js).
   const Snd = window.LudoSound
-    ? window.LudoSound.create({ AudioContext: window.AudioContext || window.webkitAudioContext, getVolume: () => S.settings && S.settings.consoleVolume, getPack: () => S.settings && S.settings.consoleSoundPack, samples: window.LudoSonsPs5, samplesXbox: window.LudoSonsOrbite })
+    ? window.LudoSound.create({ AudioContext: window.AudioContext || window.webkitAudioContext, getVolume: () => S.settings && S.settings.consoleVolume, getPack: () => CS.soundPack(S.settings), samples: window.LudoSonsPs5, samplesXbox: window.LudoSonsOrbite, styles: window.LudoSonsStyles })
     : { play: () => false };
   hooks.sound = name => Snd.play(name);
 
@@ -331,10 +332,17 @@
       onText: ch => call('webType', 'text', ch), onErase: () => call('webType', 'erase'), onEnter: () => call('webType', 'enter')
     });
   }
+  // 2.0.1 (demandé) : dans le Social (discussions), le clavier ne s'ouvre plus tout seul : c'est la touche Y qui l'ouvre. Dans les Boutiques, rien ne change.
+  const webAutoKeyboard = () => S.view === 'shops';
   function webClick() {
-    Promise.resolve(call('webPointer', 'click')).then(() => new Promise(r => setTimeout(r, 250))).then(() => call('webType', 'field')).then(f => {
+    const auto = webAutoKeyboard();
+    Promise.resolve(call('webPointer', 'click')).then(() => new Promise(r => setTimeout(r, 250))).then(() => (auto ? call('webType', 'field') : null)).then(f => {
       if (f && f.editable && webPage() && !oskOpen()) oskForWeb(f.secret);
     }).catch(() => {});
+  }
+  // La touche Y : on demande d'abord si le champ choisi est un mot de passe (il reste alors caché sur le clavier).
+  function webKeyboard() {
+    Promise.resolve(call('webType', 'field')).catch(() => null).then(f => { if (webPage() && !oskOpen()) oskForWeb(!!(f && f.secret)); });
   }
   // Une fenêtre ordinaire (navigateur) : Omni est passé devant avec son clavier ; « Envoyer » retourne à la fenêtre et y tape le texte.
   function oskForWindow(name) {
@@ -397,7 +405,7 @@
     if (S.view === 'game') return [['ok', 'Choisir'], ['back', 'Retour'], ['y', 'Favori'], ['lt', 'Onglet']];
     if (S.view === 'cartes') return [['ok', 'Choisir'], ['back', 'Retour'], ['x', 'QR code'], ['menu', 'Menu']];   // 2.0 (demandé)
     if (S.view === 'media') return [['ok', 'Ouvrir'], ['back', 'Retour'], ['y', 'Ranger'], ['menu', 'Menu']];
-    if (S.view === 'lecture') return [['ok', 'Ouvrir'], ['back', 'Retour'], ['lbrb', 'Changer de section'], ['menu', 'Menu']];
+    if (S.view === 'lecture') return [['ok', 'Ouvrir'], ['back', 'Retour'], ['y', 'Options'], ['lbrb', 'Changer de section'], ['menu', 'Menu']];
     if (S.view === 'what') return [['ok', 'Choisir'], ['back', whatOpen() && document.getElementById('wz') ? 'Revenir au début' : 'Retour']].concat(document.getElementById('wz-skip') ? [['x', 'Passer']] : [], [['lbrb', 'Changer de section'], ['menu', 'Menu']]);
     if (SETTINGS_VIEWS.includes(S.view)) return [['ok', 'Choisir'], ['back', 'Retour'], ['lbrb', xboxStyle() ? 'Groupe précédent · suivant' : 'Rubrique précédente · suivante']].concat(C.device === 'pad' ? [['rs', 'Défiler']] : [['lt', 'Page précédente · suivante']], [['menu', 'Menu']]);
     return [['ok', 'Choisir'], ['back', 'Retour'], ['menu', 'Menu']];
@@ -2291,8 +2299,8 @@
     };
     // 1.4.11 (demandé) : « PS5 » ou « Xbox » à la place des couleurs (elles restent dans Options > Apparence). Le menu change de forme : il se ferme.
     const styleRow = () => h('div', { class: 'cc-themes' }, h('div', { class: 'theme-group', role: 'group', 'aria-label': 'Style de la console' },
-      [['ps5', 'PS5'], ['xbox', 'Xbox']].map(([id, label]) => h('button', {
-        type: 'button', class: 'theme-btn', id: 'cc-style-' + id, 'data-notr': '', 'aria-pressed': (xboxStyle() ? 'xbox' : 'ps5') === id ? 'true' : 'false',
+      CS.STYLES.map(({ id, label }) => h('button', {
+        type: 'button', class: 'theme-btn', id: 'cc-style-' + id, 'aria-pressed': (xboxStyle() ? 'xbox' : 'ps5') === id ? 'true' : 'false',
         onclick: () => { if (id === 'ps5') { focusEl($('#cc-style')); return; } closeGuide(true); A.setConsoleStyle(id); }
       }, h('span', { class: 'theme-label' }, label)))));
     const info = {
@@ -2312,6 +2320,11 @@
       'guide-desktop': () => ({ title: 'Passer en mode bureau', sub: 'Le jeu reste ouvert : seul l\'affichage d\'Omni change.' }),
       power: () => ({ title: 'Éteindre, redémarrer ou quitter', sub: 'Appuie sur ' + keyName('ok') + ' pour ouvrir la liste : tout demande une confirmation.' })
     };
+    // 2.0.2 : le mini lecteur se rouvre en grand depuis le menu. 2.0.3 : même fermé, il reprend le dernier titre.
+    const P = window.OmniPlayer;
+    const playing = P ? (P.isMini() ? P.title() : (P.isOpen() ? '' : P.lastName())) : '';
+    if (playing) info.player = () => ({ title: playing, data: true, sub: P.isMini() ? 'Revenir au grand lecteur.' : 'Rouvrir le lecteur sur ce titre.' });
+    const playerItem = ['player', 'Lecteur', 'play', () => { closeGuide(true); P.reopen(); }];
     // [id, nom, icône, action]
     const items2 = [
       ['home', 'Accueil', 'home', byId.home[4]],
@@ -2330,6 +2343,7 @@
       ['guide-desktop', 'Mode bureau', 'monitor', power.find(x => x[0] === 'guide-desktop')[3]],
       ['power', 'Arrêt', 'power', openPowerMenu]
     ]);
+    if (playing) items2.unshift(playerItem);
     const names = {};
     for (const it of items2) names[it[0]] = it[1];
 
@@ -2419,6 +2433,8 @@
     const screenItem = scr.length >= 2 ? byId.screen : null;
     const tabs = {
       menu: () => [
+        // 2.0.2 : le mini lecteur se rouvre en grand depuis le menu. 2.0.3 : même fermé, il reprend le dernier titre.
+        window.OmniPlayer && (window.OmniPlayer.isMini() || (!window.OmniPlayer.isOpen() && window.OmniPlayer.lastName())) ? row('player', 'Lecteur', 'play', () => { closeGuide(true); window.OmniPlayer.reopen(); }, h('span', { 'data-notr': '' }, window.OmniPlayer.title() || window.OmniPlayer.lastName())) : null,
         row('home', 'Accueil', 'home', byId.home[4]),
         row('library', 'Mes jeux', 'grid', byId.library[4], String(S.games.length)),
         row('downloads', 'Téléchargements', 'down', byId.downloads[4], dl ? h('span', { 'data-notr': '' }, dl.title + (dlPct !== null ? ' · ' + dlPct + ' %' : '')) : null, dl && dlPct !== null ? bar() : null),
@@ -2443,7 +2459,7 @@
       },
       options: () => [
         row('settings', 'Toutes les options', 'cog', byId.settings[4]),
-        row('style', 'Style de la console', 'layers', () => { closeGuide(true); A.openStylePick(); }, 'Xbox'),
+        row('style', 'Style de la console', 'layers', () => { closeGuide(true); A.openStylePick(); }, 'Mosaïque'),
         row('fav', 'Favoris', 'star', byId.fav[4])
       ]
     };
@@ -2518,6 +2534,14 @@
   // Relit les écrans et redessine la carte si elle est affichée, sans perdre le bouton sélectionné.
   async function repaintScreens(focusId) {
     await refreshScreens();
+    const old = document.querySelector('#c-guide .sg-fold .sc-panel');
+    if (old) {
+      const keep = focusId || (document.activeElement && document.activeElement.id) || '';
+      old.replaceWith(screenPanel());
+      const el = keep && document.getElementById(keep);
+      if (el) focusEl(el);
+      return;
+    }
     if (C.ccSel !== 'screen' || !C.ccPaint || !$('#cc-card')) return;
     const had = focusId || (document.activeElement && document.activeElement.id) || '';
     C.ccPaint('screen');
@@ -3257,7 +3281,14 @@
     // 1.4.11 : menu PS5 : de la carte, « bas » revient au bouton rond dont elle parle ; de ce bouton, « haut » va au choix en cours de sa carte.
     if (guideOpen() && $('#cc-card') && !powerMenuOpen()) {
       const inCard = $('#cc-card').contains(a), mine = $('#cc-' + C.ccSel);
-      if (dir === 'down' && inCard && mine) { focusEl(mine); return; }
+      if (dir === 'down' && inCard && mine) {
+        // 2.0.2 (demandé) : d'abord ce qui est plus bas dans la carte (« Écran principal »), ensuite seulement le bouton rond.
+        const low = a.getBoundingClientRect().bottom - 2;
+        const below = els.filter(e => e === a || ($('#cc-card').contains(e) && e.getBoundingClientRect().top >= low));
+        const n = Sp.pickNext(below.map(e => e.getBoundingClientRect()), below.indexOf(a), 'down');
+        focusEl(n >= 0 ? below[n] : mine);
+        return;
+      }
       if (dir === 'up' && a === mine) { const to = els.filter(e => $('#cc-card').contains(e)); if (to.length) { focusEl(to.find(e => e.getAttribute('aria-pressed') === 'true') || to[0]); return; } }
     }
     // Gauche et droite : seulement les éléments de la même ligne (sinon « gauche » pouvait sauter sur un bouton situé plus bas).
@@ -3390,7 +3421,7 @@
   }
   function webKey(k) {
     if (k === 'cursor' || (k === 'touch' && !C.webPtr)) { webCursor(!C.webPtr); return true; }
-    if (k === 'y') { oskForWeb(false); Snd.play('ok'); return true; }
+    if (k === 'y') { webKeyboard(); Snd.play('ok'); return true; }
     if (!C.webPtr) return false;
     if (k === 'ok' || k === 'touch') { webClick(); Snd.play('ok'); return true; }
     if (k === 'back') { webCursor(false); Snd.play('back'); return true; }
@@ -3467,6 +3498,7 @@
     if (!S.console) return;
     S.lastInput = Date.now();   // la synchronisation silencieuse attend qu'on ait fini de naviguer
     if (oskOpen() && Osk.pad(k)) { const n = KEY_SOUND[k]; if (n) Snd.play(n); return; }   // clavier à l'écran ouvert : tout est pour lui
+    if (window.OmniPlayer && window.OmniPlayer.isFull()) { window.OmniPlayer.pad(k); return; }   // 2.0.1 : lecteur de « Mes fichiers » ouvert en grand (réduit, 2.0.2 : la manette reste à Omni)
     // 1.1.2 : « Roue des choix » : les boutons vont à la roue (qui a ses propres sons) ; Start garde le menu d'Omni, et une fenêtre ouverte passe devant.
     if (S.view === 'roue' && k !== 'menu' && !launchOpen() && !panelDepth() && window.OmniRoueHost && window.OmniRoueHost.pad(k)) return;
     if (webFull()) {   // l'interface d'Omni est cachée derrière la page : B sort du plein écran, le reste ne doit rien actionner à l'aveugle
@@ -3656,10 +3688,34 @@
   }
   const PAD_KEYS = ['ok', 'back', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'menu', 'cursor', 'touch', 'up', 'down', 'left', 'right'];
 
+  // 2.0.3 : pendant la lecture, la manette peut arriver par la page de lecture (voir src/lecture/padrelay.js). On la réunit à celle qu'Omni lit.
+  function withRelay(pads) {
+    const r = C.relay;
+    if (!r || performance.now() - r.at > 150) return pads;
+    const all = pads.slice();
+    for (const q of r.pads) {
+      const buttons = q.buttons.map(v => ({ pressed: !!v, value: v ? 1 : 0 }));
+      const i = all.findIndex(p => p && p.index === q.index && p.id === q.id);
+      if (i < 0) { all.push({ index: q.index, id: q.id, mapping: q.mapping, connected: true, buttons, axes: q.axes }); continue; }
+      const p = all[i];
+      all[i] = { index: p.index, id: p.id, mapping: p.mapping, connected: true,
+        buttons: buttons.map((b, k) => (b.pressed || !p.buttons[k] ? b : p.buttons[k])),
+        axes: q.axes.map((v, k) => (Math.abs(v) > Math.abs(p.axes[k] || 0) ? v : p.axes[k] || 0)) };
+    }
+    return all;
+  }
+  function relayPad(pads) {
+    if (!Array.isArray(pads)) return;
+    C.relay = { pads: pads.filter(q => q && Array.isArray(q.buttons) && Array.isArray(q.axes)), at: performance.now() };
+    // Si la boucle d'Omni est en pause (écran recouvert), la manette est traitée ici.
+    if (S.console && performance.now() - (C.lastStep || 0) > 100) padStep(performance.now());
+  }
+
   function readPad() {
     const out = { down: {}, found: '', ids: [], active: '', ry: 0, rx: 0, lx: 0, ly: 0, touched: false };
     let pads = [];
     try { pads = Array.from((navigator.getGamepads && navigator.getGamepads()) || []); } catch (e) { pads = []; }
+    pads = withRelay(pads);
     out.touched = PF.anyTouched(pads);
     const act = PF.activePad(pads);
     if (act) out.active = String(act.id || 'manette');
@@ -3716,6 +3772,8 @@
   // Si la fenêtre n'a pas le focus clavier (par exemple au retour d'une boutique), l'interface n'affiche plus l'élément sélectionné :
   // au premier appui de la manette on le redemande au programme.
   function askFocus(now) {
+    // 2.0.3 : pendant la lecture, la page affichée garde la main (c'est elle qui transmet la manette), sauf si un menu d'Omni est ouvert.
+    if (C.readingOn && S.view === 'lecture' && !panelDepth()) return;
     if (document.hasFocus() || now - C.lastFocusCall < 600) return;
     C.lastFocusCall = now;
     call('focusMain');
@@ -3732,7 +3790,13 @@
     if (!S.console) { C.raf = 0; return; }
     // La boucle de la manette suit la fréquence de l'écran où se trouve la fenêtre (60 Hz → 60 relevés par seconde…), pas celle du moteur d'affichage.
     if (typeof ts === 'number' && A.pacer && !A.pacer.due(ts)) { C.raf = requestAnimationFrame(tickPad); return; }
-    const now = typeof ts === 'number' ? ts : performance.now();
+    padStep(typeof ts === 'number' ? ts : performance.now());
+    C.raf = requestAnimationFrame(tickPad);
+  }
+
+  // Un relevé de la manette : boutons, sticks, sécurités.
+  function padStep(now) {
+    C.lastStep = now;
     const { down, found, ids, active, ry, rx, lx, ly, touched } = readPad();
     const before = glyphFamily();
     C.padIds = ids;
@@ -3748,7 +3812,6 @@
       const eaten = {};
       for (const k of Object.keys(down)) eaten[k] = { t: Infinity, last: Infinity };
       C.held = eaten;
-      C.raf = requestAnimationFrame(tickPad);
       return;
     }
     if (touched) setDevice('pad');   // n'importe quel bouton ou stick de la manette : on passe en mode manette (et on affiche ses boutons)
@@ -3772,7 +3835,6 @@
         else if ((k === 'lt' || k === 'rt') && st.t !== Infinity && now - st.t > 480 && now - st.last > 230 && azActive()) { st.last = now; st.letters = true; if (letterStep(k === 'rt' ? 1 : -1)) Snd.play('move'); }
       } else delete C.held[k];
     }
-    C.raf = requestAnimationFrame(tickPad);
   }
 
   function startPad() {
@@ -4015,7 +4077,7 @@
   // 1.4.5 : « Lecture » est une page à part, qui ne connaît pas la manette : Omni lui donne les noms des boutons et lui passe les appuis.
   const keyLabels = () => ({ scroll: C.device === 'pad' ? 'Stick' : '↑↓', lb: keyName('lb'), rb: keyName('rb'), y: keyName('y'), back: keyName('back'), ok: keyName('ok') });
   window.OmniConsole = { keyLabels };
-  if (window.api && window.api.onLecture) window.api.onLecture(ev => { if (ev && ev.type === 'reading') C.readingOn = !!ev.on; if (ev && ev.type === 'osk') C.lectureOsk = !!ev.on; });
+  if (window.api && window.api.onLecture) window.api.onLecture(ev => { if (ev && ev.type === 'pad') relayPad(ev.pads); if (ev && ev.type === 'reading') C.readingOn = !!ev.on; if (ev && ev.type === 'osk') C.lectureOsk = !!ev.on; });
 
   $('#btn-console').addEventListener('click', () => A.setConsole(true));
   $('#btn-desktop').addEventListener('click', () => leave({ title: 'Quitter le mode console ?', text: 'Le jeu reste ouvert : seul l\'affichage d\'Omni change.', label: 'Quitter le mode console', confirm: false, run: () => A.setConsole(false) }));

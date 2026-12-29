@@ -137,6 +137,36 @@ async function windowsSteamRunning(appid, exec) {
   return !!m && parseInt(m[1], 16) === Number(appid) && Number(appid) > 0;
 }
 
+// ---------- 2.0.1 (demandé : revenir plus vite dans Omni après un jeu) ----------
+// Les numéros des programmes du jeu (Windows), demandés UNE fois quand il est reconnu : Omni les regarde ensuite chaque seconde sans rien lancer
+// (« le programme existe-t-il encore ? »), et vérifie le jeu dès qu'ils ont disparu. Lecture seule, mêmes programmes ignorés que pour le suivi.
+function buildPidScript(dir, exe) {
+  const b64 = s => Buffer.from(String(s || ''), 'utf8').toString('base64');
+  return [
+    "$d=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + b64(dir) + "'));",
+    "if($d){$d=$d.TrimEnd('\\')+'\\'}",
+    "$x=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + b64(exe) + "'));",
+    "Get-CimInstance Win32_Process -Property ProcessId,Name,ExecutablePath | Where-Object {",
+    "  ($d -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($d,[StringComparison]::OrdinalIgnoreCase) -and $_.Name -notmatch '^(unins|uninstall|setup|vcredist|dxsetup|dotnetfx|oalinst|crashreport|crashhandler|crashpad|unitycrashhandler|ue4prereq|installer|redist|beservice|easyanticheat)') -or",
+    "  ($x -and $_.Name -ieq $x) } | Select-Object -First 30 -ExpandProperty ProcessId"
+  ].join('\n');
+}
+
+async function gamePids(target, exec, platform) {
+  if ((platform || process.platform) !== 'win32' || !target) return [];
+  const d = playsession.safeDir(target.dir);
+  const x = playsession.EXE_RE.test(String(target.exe || '')) && !playsession.isWrapper(target.exe) ? String(target.exe) : '';
+  if (!d && !x) return [];
+  const r = await exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encode(buildPidScript(d, x))], { timeout: 20000 });
+  if (r.code !== 0) return [];
+  return String(r.stdout).split(/\r?\n/).map(l => l.trim()).filter(l => /^\d{1,10}$/.test(l)).map(Number).filter(n => n > 4).slice(0, 30);
+}
+
+// Ce programme existe-t-il encore ? (signal 0 : rien n'est envoyé au programme ; « accès refusé » veut dire qu'il est là)
+function isPidAlive(pid) {
+  try { process.kill(pid, 0); return true; } catch (e) { return !!e && e.code === 'EPERM'; }
+}
+
 // Ce jeu Steam tourne-t-il ? (Windows : registre de Steam ; Linux : environnement des programmes lancés par Steam.)
 async function steamAppRunning(appid, exec, platform, opts) {
   const pf = platform || process.platform;
@@ -249,4 +279,4 @@ async function killGame(target, exec, platform, opts) {
   return { ok: false, killed: 0, message: 'Fermeture forcée non disponible sur ce système.' };
 }
 
-module.exports = { buildKillScript, linuxGamePids, killGame, buildPathScript, pathRunning, exeRunning, steamAppRunning, linuxPathRunning, linuxSteamRunning, windowsSteamRunning, LINUX_HELPER_RE };
+module.exports = { buildPidScript, gamePids, isPidAlive, buildKillScript, linuxGamePids, killGame, buildPathScript, pathRunning, exeRunning, steamAppRunning, linuxPathRunning, linuxSteamRunning, windowsSteamRunning, LINUX_HELPER_RE };

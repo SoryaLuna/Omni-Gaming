@@ -12,6 +12,7 @@ Windows · Linux · Android — en français et en English (United States).
 
 | Je veux… | C'est ici |
 | --- | --- |
+| Soutenir le projet | [Soutenir le projet](#soutenir-le-projet) |
 | Voir ce qu'Omni fait | [Fonctions](#ce-quomni-sait-faire) · [Captures d'écran](#captures-décran) |
 | L'installer | [Windows](#windows) · [Linux](#linux) · [Android](#android) |
 | Savoir ce qu'il fait de mes données | [Tes données](#tes-données) |
@@ -37,13 +38,15 @@ Windows · Linux · Android — en français et en English (United States).
 ### Jouer
 
 - **Mode bureau** : à la souris et au clavier.
-- **Mode console** : plein écran à la manette, façon PS5 ou Xbox, avec clavier à l'écran.
+- **Mode console** : plein écran à la manette, style **Cinéma** ou **Mosaïque**, sons au choix, et un clavier à l'écran.
 - **Launchers manquants** : installés d'un clic, seulement si tu le demandes.
 
 ### Regarder, écouter, lire
 
 - **Multimédia** : Netflix, Prime Video, HBO Max, Disney+, Spotify et tes sites, sur l'écran de ton choix, à la manette, avec un antipub au choix.
-- **Lecture** : tes sites de lecture, et Omni retient où tu en es (synchronisation facultative).
+- **Mes fichiers** : ta musique et tes vidéos (MP3, MP4…) lues directement dans Omni, avec liste et recherche, en plein écran ou dans un mini lecteur pendant que tu navigues.
+- **Lecture** : tes sites de lecture et tes livres **PDF, EPUB, CBZ et CBR**, avec des marque-pages ; Omni retient où tu en es (synchronisation facultative).
+  Les livres protégés (DRM ou mot de passe) ne s'ouvrent pas.
 
 ### Pour le plaisir
 
@@ -53,13 +56,15 @@ Windows · Linux · Android — en français et en English (United States).
 
 ### Ton PC
 
-- **Premier démarrage** (Windows et Linux) : installer tes logiciels et régler ton PC, rien sans ton clic.
+- **Premier démarrage** (Windows et Linux) : installer tes logiciels et régler ton PC, rien sans ton clic. Sous Windows : mises à jour,
+  compte local, retrait des logiciels préinstallés, et reprise là où tu en étais après une coupure.
+- **Outils des boutiques** : toujours la dernière version, avec un bouton pour chercher les mises à jour et un retour possible à une version précédente.
 - **Autour des jeux** : sauvegardes de parties, captures d'écran, statistiques, jeux offerts, liste de souhaits Steam.
 
 ### Sur ton téléphone
 
-L'application **Omni pour Android** montre ta bibliothèque, tes collections, tes cartes et tes roues.
-Elle s'échange avec le PC par **QR code**, sur la même box.
+L'application **Omni pour Android** montre ta bibliothèque, tes collections, tes cartes, tes roues et tes livres.
+Elle s'échange avec le PC, ou avec un autre appareil Android, par **QR code**, sur la même box. Tu choisis ce qui passe.
 
 ### Sous Linux
 
@@ -82,7 +87,7 @@ Elle s'échange avec le PC par **QR code**, sur la même box.
 
 ## Installer
 
-Tous les fichiers sont sur la page **[Releases](../../releases/latest)**.
+Windows et Android : page **[Releases](../../releases/latest)**. Linux : page de la **[version 2.0.0](../../releases/tag/v2.0.0)**.
 
 ### Windows
 
@@ -92,6 +97,8 @@ Tous les fichiers sont sur la page **[Releases](../../releases/latest)**.
 3. Au premier démarrage, un écran d'accueil t'aide à retrouver tes launchers.
 
 ### Linux
+
+La dernière version Linux est la **[2.0.0](../../releases/tag/v2.0.0)** ; la 2.2 sera consacrée à Linux.
 
 **AppImage** :
 
@@ -113,17 +120,28 @@ Distribution par distribution (NixOS, GLF-OS, Bazzite, CachyOS…) : [`linux/GUI
 
 Android 7 ou plus récent.
 
-1. Sur le téléphone, télécharge `OmniAndroid-….apk`.
-2. Ouvre-le, et autorise l'installation depuis ton navigateur quand Android le demande.
+1. Sur le téléphone, télécharge `OmniAndroid-….apk` depuis la page **[Releases](../../releases/latest)**.
+2. Ouvre-le. Android demande d'autoriser cette installation : **Paramètres**, puis **Autoriser cette source** pour ton navigateur.
 3. Sur le PC : **Options → Sauvegardes et données → Connecter mon téléphone**, puis scanne le QR code avec Omni.
 
 Sous Linux, si le téléphone ne trouve pas le PC, le bouton **Ouvrir le pare-feu** de la fenêtre du QR code peut aider.
+
+**Pourquoi Android demande une autorisation** : Omni n'est pas sur le Play Store, il s'installe à partir d'un fichier APK.
+Android demande alors ton accord pour l'application qui ouvre le fichier. C'est expliqué par Google :
+[Télécharger des applis depuis d'autres sources](https://support.google.com/pixelphone/answer/7391672?hl=fr).
+
+**À partir de 2027** : sur les appareils Android certifiés, une application d'un développeur que Google n'a pas vérifié
+(c'est le cas d'Omni) ne s'installera, et ne se mettra à jour, qu'après une étape de plus, faite une seule fois, avec 24 heures d'attente :
+activer les options pour les développeurs, puis **Paramètres → Système → Options pour les développeurs → Autoriser les applis de développeurs non validés**.
+Les menus peuvent changer un peu d'une marque à l'autre. Sources officielles :
+[La validation des développeurs Android](https://support.google.com/android/answer/17065026?hl=fr) ·
+[Autoriser les applis de développeurs non validés](https://support.google.com/android/answer/17588095?hl=fr).
 
 ### Mettre à jour
 
 Sous Windows et Linux, Omni cherche lui-même les nouvelles versions, les télécharge et vérifie leur empreinte.
 Tu peux couper cela dans **Options → Mon PC et mises à jour**.
-Sur Android, installe le nouvel APK par-dessus l'ancien.
+Sur Android, Omni regarde une fois par jour sur GitHub (réglable) et propose la mise à jour ; tu peux aussi installer le nouvel APK par-dessus l'ancien.
 
 Tes jeux et tes réglages restent dans **Documents › Omni › Mes Données** : installer ou mettre à jour n'y touche pas.
 
@@ -138,6 +156,11 @@ Tes jeux et tes réglages restent dans **Documents › Omni › Mes Données** :
 - Il ne modifie pas le contenu de tes jeux et ne touche à aucune protection (DRM).
 
 Le détail : [Ce qu'Omni fait avec vos données](docs/vos-donnees.md) · [Signaler une faille](docs/SECURITY.md)
+
+## Soutenir le projet
+
+Omni est gratuit. Si tu achètes un jeu chez **Instant Gaming** avec ce lien partenaire, une petite part revient à l'auteur d'Omni, sans rien changer pour toi :
+**[instant-gaming.com (lien partenaire)](https://www.instant-gaming.com/?igr=SoryaLuna)**.
 
 ## Un problème ?
 
@@ -169,6 +192,7 @@ rapporte ce qui ne va pas, et Claude écrit, corrige et teste le code.
 | [Heroic Games Launcher](https://heroicgameslauncher.com/) | autre façon d'installer, s'il est déjà sur le PC |
 | Faugus Launcher, Lutris (Linux) | reconnaître et lancer leurs jeux (lecture seule), et ouvrir EA, Ubisoft, Battle.net et Rockstar |
 | Roue des choix | la roue du créateur du projet, intégrée au mode bureau et au mode console |
+| Premier démarrage Windows et Premier démarrage Linux | deux autres projets du créateur, réunis dans la page **Premier démarrage du PC** |
 
 </details>
 
@@ -219,7 +243,10 @@ Omni est un logiciel libre, publié sous licence **GNU GPL version 3 ou ultérie
   (licence [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)), qui indique où chaque jeu range ses sauvegardes.
   Cette base est téléchargée sur ton PC, elle n'est pas distribuée avec Omni ;
 - la police [OpenDyslexic](https://opendyslexic.org/) (Abbie Gonzalez, licence [SIL Open Font License 1.1](https://openfontlicense.org/)), fournie telle quelle dans
-  `src/assets/fonts/` pour l'option « OpenDyslexic » d'Options > Accessibilité (le texte de la licence est à côté : `OFL-OpenDyslexic.txt`).
+  `src/assets/fonts/` pour l'option « OpenDyslexic » d'Options > Accessibilité (le texte de la licence est à côté : `OFL-OpenDyslexic.txt`) ;
+- pour les livres : [PDF.js](https://mozilla.github.io/pdf.js/) (licence Apache 2.0), [libarchive](https://www.libarchive.org/) (licence BSD),
+  [fflate](https://github.com/101arrowz/fflate) (licence MIT) et la police [Literata](https://github.com/googlefonts/literata)
+  (licence [SIL Open Font License 1.1](https://openfontlicense.org/)) ; les textes des licences sont joints dans `src/lecture/books/`.
 
 </details>
 

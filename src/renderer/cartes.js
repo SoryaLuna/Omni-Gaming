@@ -56,7 +56,8 @@
   // 1.3.4 : sous le bouton « Ouvrir un booster » : la réserve, le compteur du jour et l'attente. « t » : la traduction.
   function boosterText(b, now, t) {
     const parts = [t('Boosters en réserve : {n}', { n: b.stock }), t('Ouverts aujourd\'hui : {d} sur {m}', { d: b.opened, m: b.max })];
-    if (b.opened >= b.max) parts.push(t('Reviens demain : la limite du jour est atteinte.'));
+    if (b.bonus) parts.push(t('Boosters d\'essai : {n}', { n: b.bonus }));
+    if (b.opened >= b.max) { if (!b.bonus) parts.push(t('Reviens demain : la limite du jour est atteinte.')); }
     else if (b.nextAt) parts.push(t('Prochain booster dans {n} min.', { n: Math.max(1, Math.ceil((b.nextAt - now) / 60000)) }));
     return parts.join(' · ');
   }
@@ -167,7 +168,7 @@
       h('div', { class: 'omc-pack', 'aria-hidden': 'true' }, mark()),
       ready,
       boosterBlock(r && r.booster, !slots.some(s => s.inLibrary), (b) => {
-        const n = Math.max(0, Math.min(b.stock, b.max - b.opened));
+        const n = Math.max(0, Math.min(b.stock, b.max - b.opened)) + (b.bonus || 0);
         ready.textContent = I18N.t(n > 1 ? '{n} boosters à ouvrir' : '{n} booster à ouvrir', { n });
       }),
       h('p', { class: 'note' }, '10 cartes, au moins une Holo. Un booster arrive toutes les heures (8 en réserve au plus) et tu peux en ouvrir 8 par jour.'),
@@ -393,15 +394,19 @@
     return () => {
       if (!A().S.console) { desk(box, r, slots); return; }
       const got = slots.filter(s => s.owned);
-      const head = h('section', { class: 'panel', id: 'omc-head' },
-        h('h2', { class: 'display' }, 'Collection de cartes'),
-        // 2.0 (demandé) : le QR code du téléphone à portée de manette (touche X).
-        h('button', { type: 'button', class: 'btn', id: 'omc-qr', title: 'Envoyer et recevoir avec le téléphone, par QR code', onclick: A().openPhoneModal }, A().icon('qr', 18), h('span', null, 'Synchroniser (QR code)')),
-        h('p', { class: 'status-line', id: 'omc-total', 'data-notr': '' }, I18N.t('Jeux avec une carte : {n} sur {t} · Boosters ouverts : {b}', { n: got.length, t: slots.length, b: (r && r.packs) || 0 })),
+      // 2.0.2 (demandé) : un bloc resserré : « n sur t » à côté du titre, le booster et le QR code sur une ligne, puis les raretés.
+      const count = document.getElementById('dz-count');
+      if (count) count.textContent = I18N.t('{n} sur {t}', { n: got.length, t: slots.length });
+      const head = h('section', { class: 'panel', id: 'omc-head', 'aria-label': 'Collection de cartes' },
+        h('div', { class: 'omc-top' },
+          boosterBlock(r && r.booster, !slots.some(s => s.inLibrary)),
+          // 2.0 (demandé) : le QR code du téléphone à portée de manette (touche X).
+          h('button', { type: 'button', class: 'btn', id: 'omc-qr', title: 'Envoyer et recevoir avec le téléphone, par QR code', onclick: A().openPhoneModal }, A().icon('qr', 18), h('span', null, 'Synchroniser (QR code)'))),
         h('div', { class: 'omc-stats' }, R().LIST.map(x => h('span', { class: 'omc-stat rar-' + x.id },
-          h('i', { 'aria-hidden': 'true' }, x.mark + ' '), h('span', null, x.name), ' ', h('b', { 'data-notr': '' }, String(got.filter(s => s.best === x.id).length))))),
-        boosterBlock(r && r.booster, !slots.some(s => s.inLibrary)),
-        h('p', { class: 'note' }, 'Un booster arrive toutes les heures (8 en réserve au plus) et tu peux en ouvrir 8 par jour. Ses 10 jeux rejoignent ta collection, avec au moins une carte « Holo ».'));
+          h('i', { 'aria-hidden': 'true' }, x.mark + ' '), h('span', null, x.name), ' ', h('b', { 'data-notr': '' }, String(got.filter(s => s.best === x.id).length)))),
+          h('span', { class: 'status-line', id: 'omc-total', 'data-notr': '' },   // dans « Pour toi », il n'y a pas de titre « Cartes » : le compte est ici
+            (count ? '' : I18N.t('{n} sur {t}', { n: got.length, t: slots.length }) + ' · ') + I18N.t('Boosters ouverts : {b}', { b: (r && r.packs) || 0 }))),
+        h('p', { class: 'note' }, '10 cartes, au moins une Holo. Un booster arrive toutes les heures (8 en réserve au plus) et tu peux en ouvrir 8 par jour.'));
       box.replaceChildren(head, ...binderParts(slots));
       if (window.OmniRoueHost && window.OmniRoueHost.cameBack()) setTimeout(() => { const b = document.getElementById('omc-booster'); if (b) b.focus(); }, 150);
     };

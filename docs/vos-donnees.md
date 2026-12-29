@@ -10,6 +10,8 @@
 | Collection de cartes | `Documents/Omni/Mes Données/collection-cartes.json` |
 | Sauvegardes de jeux | `Documents/Omni/Sauvegarde jeux` |
 | Lecture : sites ajoutés, lectures en cours, couvertures | `Documents/Omni/Mes Données/Lectures` ; les connexions aux sites de lecture restent dans le dossier de l'application |
+| Livres ajoutés (copie de chaque fichier), marque-pages | `Documents/Omni/Mes Données/Livres` |
+| Choix du dernier premier démarrage (sans compte ni mot de passe) | `pc-choix.json` dans le dossier de l'application |
 | Multimédia : plateformes affichées, réglages, logos, antipub | dossier de l'application (`multimedia.json` et `multimedia`) |
 | Multimédia : connexions (Netflix, Spotify…) | un profil de navigateur à part, dans le dossier de l'application (`multimedia`) ; avec un navigateur Flatpak, `~/.var/app/<navigateur>/config/omni-multimedia`. Seul le navigateur lit ces connexions |
 | Certificats de sécurité de l'ordinateur (copie faite seulement si un outil de téléchargement en a besoin : antivirus ou réseau d'entreprise) | `certificats.pem` dans le dossier de l'application ; ils sont publics |
@@ -32,15 +34,19 @@ Un launcher décoché dans la recherche des jeux : ses jeux sont mis de côté d
 ## Avec le téléphone (application Android)
 
 La fenêtre **Téléphone** ouvre un petit serveur sur le réseau de la maison, seulement tant qu'elle est affichée. La clé, neuve à chaque ouverture, n'est que dans le QR code, et tout est chiffré avec elle.
-Le PC envoie la liste des jeux (avec leurs jaquettes), les collections, les roues, les cartes, les plateformes **Multimédia** et les lectures. Le téléphone renvoie les cartes, les roues et les lectures. Aucun compte, mot de passe, jeton ni chemin du PC ne part.
+Le PC envoie la liste des jeux (avec leurs jaquettes), les collections, les roues, les cartes, les plateformes **Multimédia** et les lectures. Le téléphone renvoie les cartes, les roues et les lectures. Les livres cochés passent dans les deux sens, et les choix d'un premier démarrage peuvent être envoyés au téléphone. Tu choisis ce qui passe. Aucun compte, mot de passe, jeton ni chemin du PC ne part.
+Deux appareils Android peuvent s'échanger de la même façon : l'un montre un QR code, l'autre le scanne ; le petit serveur ne vit que le temps de la fenêtre, sur le réseau de la maison.
 Un fichier de synchronisation peut remplacer le QR code ; il n'est pas chiffré : à garder pour soi.
 Sous Linux, si le pare-feu bloque le téléphone, un bouton de la fenêtre propose d'ouvrir le port 47831. Le mot de passe est demandé par le système, Omni ne le voit pas. Sur NixOS et GLF OS, l'ouverture dure jusqu'au redémarrage ; avec `ufw`, la règle reste et le même bouton la referme.
+
+L'application Android regarde sur GitHub, une fois par jour, s'il existe une version plus récente (réglable) ; elle ne la télécharge que si tu le demandes, et vérifie son empreinte avant de l'installer.
 
 Dans l'application Android, la synchronisation **Koofr** est facultative et ne concerne que la page **Lecture** (lectures et sites ajoutés) : rien d'autre d'Omni n'y est envoyé. Le mot de passe d'application et la phrase secrète sont gardés chiffrés sur le téléphone.
 
 ## Mots de passe
 
 La connexion aux services se fait sur leur page officielle : Omni ne voit pas le mot de passe.
+Le mot de passe d'un nouveau compte Windows (**Premier démarrage du PC**) est tapé dans Omni, donné à Windows, puis oublié.
 Une exception, à la demande : les cases Steam « téléchargements » de la page Connexion. L'identifiant, le mot de passe et le code Steam Guard sont donnés à Aurelia (gardés en mémoire le temps de la connexion seulement), puis oubliés : rien n'est enregistré ni journalisé. La connexion par QR code reste possible. Une fois connecté, Aurelia lit aussi la liste de tes jeux Steam (noms, temps de jeu, dernière partie) ; elle reste sur ce PC.
 Le journal ne contient ni mot de passe, ni jeton, ni code de connexion, et il peut être effacé. Au-delà d'1 Mo, il ne garde que les derniers jours.
 Pour les plateformes de **Multimédia**, la connexion se fait dans le navigateur : Omni ne voit ni l'identifiant, ni le mot de passe.
@@ -56,7 +62,7 @@ Pour les plateformes de **Multimédia**, la connexion se fait dans le navigateur
 | Boutique Epic | liste des jeux offerts |
 | GOG (adresse publique, sans compte) | savoir si un numéro de jeu GOG est un jeu ou un DLC (les numéros seulement, une fois chacun) |
 | ProtonDB | compatibilité Linux (numéro Steam du jeu) |
-| GitHub | mises à jour d'Omni et de ses outils, règles des sauvegardes (Ludusavi) ; sous Linux, sur demande, un Proton ou `umu-launcher` |
+| GitHub | mises à jour d'Omni (PC et Android) et de ses outils, règles des sauvegardes (Ludusavi) ; sous Linux, sur demande, un Proton ou `umu-launcher` |
 | winget (Windows) ou Flathub (Linux) | seulement sur demande : installer un launcher |
 | Microsoft (Linux, par `winetricks`) | fichiers Direct3D ajoutés avant le premier lancement d'un jeu Windows qui en a besoin |
 | registry.npmjs.org | mises à jour d'Electron |

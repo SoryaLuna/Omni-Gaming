@@ -140,6 +140,13 @@ final class Covers {
         }
     }
 
+    /** Retire de l'appareil une image gardée qui ne sert plus. */
+    void drop(String url) {
+        if (url == null || url.length() == 0) return;
+        memory.remove(url);
+        file(url).delete();
+    }
+
     private File file(String url) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(url.getBytes("UTF-8"));

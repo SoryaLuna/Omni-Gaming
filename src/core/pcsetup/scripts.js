@@ -301,6 +301,81 @@ function windowsUpdatesScript() {
   ].join('\n');
 }
 
+// ---------- 2.0.1 (demandé) : mises à jour de Windows, compte local, Explorateur ----------
+
+// Les deux options de Windows Update du premier démarrage (comme dans le projet « Premier Démarrage »). Écrites puis relues.
+function wuOptionsScript({ fast, other }, res) {
+  const out = [prelude(res)];
+  if (fast) out.push("try { $b = [int](Get-CimInstance Win32_OperatingSystem).BuildNumber; if ($b -lt 22621) { throw 'PD-OLD' }; $p = 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings'; New-ItemProperty -Path $p -Name 'IsContinuousInnovationOptedIn' -Value 1 -PropertyType DWord -Force | Out-Null; if ((Get-ItemProperty -Path $p).IsContinuousInnovationOptedIn -ne 1) { throw 'PD-NOTSAVED' }; Out-Res 'wu-fast' 'ok' '' } catch { Out-Res 'wu-fast' 'fail' $_.Exception.Message }");
+  if (other) out.push("try { $m = New-Object -ComObject Microsoft.Update.ServiceManager; $m.ClientApplicationID = 'Omni'; $id = '7971f918-a847-4430-9279-4a52d1efe18d'; $null = $m.AddService2($id, 7, ''); if (-not ($m.Services | Where-Object { $_.ServiceID -eq $id })) { throw 'PD-NOSERVICE' }; try { New-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'AllowMUUpdateService' -Value 1 -PropertyType DWord -Force | Out-Null } catch { }; Out-Res 'wu-other' 'ok' '' } catch { Out-Res 'wu-other' 'fail' $_.Exception.Message }");
+  return out.join('\n');
+}
+
+// Télécharge puis installe les mises à jour proposées par Windows, une par une (pour la barre de progression). Celles qui demandent une réponse
+// à l'écran sont laissées à Windows Update. Le clic de la personne vaut acceptation des conditions de Microsoft (dit à l'écran).
+function wuInstallScript(res, options) {
+  // Les deux options choisies d'abord, dans la même demande d'autorisation : Windows cherche ensuite avec elles.
+  const first = options && (options.fast || options.other) ? wuOptionsScript(options, res).slice(prelude(res).length + 1) : '';
+  return [
+    prelude(res),
+    first,
+    "try {",
+    "$s = New-Object -ComObject Microsoft.Update.Session; $s.ClientApplicationID = 'Omni'",
+    "$f = $s.CreateUpdateSearcher().Search('IsInstalled=0 and IsHidden=0')",
+    "$all = @($f.Updates); $todo = @($all | Where-Object { -not $_.InstallationBehavior.CanRequestUserInput })",
+    "Out-Res 'wu-total' 'ok' ([string]$todo.Count); Out-Res 'wu-later' 'ok' ([string]($all.Count - $todo.Count))",
+    "$i = 0; $restart = $false",
+    "foreach ($u in $todo) {",
+    "  $i++; $t = [string]$u.Title; $k = 'wu-' + $i",
+    "  try {",
+    "    if (-not $u.EulaAccepted) { $u.AcceptEula() }",
+    "    $c = New-Object -ComObject Microsoft.Update.UpdateColl; [void]$c.Add($u)",
+    "    Out-Res $k 'run' $t",
+    "    $d = $s.CreateUpdateDownloader(); $d.Updates = $c; [void]$d.Download()",
+    "    if (-not $u.IsDownloaded) { Out-Res $k 'fail' $t; continue }",
+    "    Out-Res $k 'install' $t",
+    "    $n = $s.CreateUpdateInstaller(); $n.Updates = $c; $r = $n.Install()",
+    "    if ($r.RebootRequired) { $restart = $true }",
+    "    if ($r.ResultCode -eq 2 -or $r.ResultCode -eq 3) { Out-Res $k 'ok' $t } else { Out-Res $k 'fail' $t }",
+    "  } catch { Out-Res $k 'fail' $t }",
+    "}",
+    "Out-Res 'wu-end' 'ok' $(if ($restart) { '1' } else { '0' })",
+    "} catch { Out-Res 'wu-end' 'fail' $_.Exception.Message }"
+  ].join('\n');
+}
+
+// Le mot de passe d'un nouveau compte ne voyage jamais en clair : il est chiffré par Windows pour le compte en cours (DPAPI) par un PowerShell
+// ordinaire qui le lit dans une variable d'environnement, et seul ce texte chiffré entre dans la commande élevée. Rien n'est écrit sur le disque.
+function protectScript() {
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    'Add-Type -AssemblyName System.Security',
+    "[Console]::Out.Write([Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($env:OMNI_PWD), $null, 'CurrentUser')))"
+  ].join('\n');
+}
+function accountScript({ name, blob, admin }, res) {
+  const out = [prelude(res), 'try {', '$n = ' + q(name),
+    "if (Get-LocalUser -Name $n -ErrorAction SilentlyContinue) { throw 'PD-EXISTS' }"];
+  if (blob) {
+    out.push('Add-Type -AssemblyName System.Security',
+      "try { $p = [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String(" + q(blob) + "), $null, 'CurrentUser')) } catch { throw 'PD-ADMIN' }",
+      'New-LocalUser -Name $n -Password (ConvertTo-SecureString $p -AsPlainText -Force) -PasswordNeverExpires -AccountNeverExpires | Out-Null', '$p = $null');
+  } else out.push('New-LocalUser -Name $n -NoPassword -AccountNeverExpires | Out-Null', 'Set-LocalUser -Name $n -PasswordNeverExpires $true');
+  out.push("Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $n -ErrorAction SilentlyContinue");
+  if (admin) out.push("Add-LocalGroupMember -SID 'S-1-5-32-544' -Member $n");
+  out.push("Out-Res 'account' 'ok' ''", "} catch { Out-Res 'account' 'fail' $_.Exception.Message }");
+  return out.join('\n');
+}
+// Nom d'un compte Windows : 20 caractères au plus, sans les signes refusés par Windows.
+const goodAccountName = (name) => { const n = String(name || '').trim(); return !!n && n.length <= 20 && !/["\/\\[\]:;|=,+*?<>@\x00-\x1f]/.test(n) && !/\.$/.test(n) && !/^[. ]+$/.test(n); };
+
+// L'Explorateur : seulement à la demande (bouton). Redémarrer : arrêt puis, si Windows ne le relance pas seul, relance.
+function explorerScript(action) {
+  return action === 'restart'
+    ? "Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 6; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }; 'ok'"
+    : "if (Get-Process explorer -ErrorAction SilentlyContinue) { 'running' } else { Start-Process explorer.exe; 'ok' }";
+}
+
 // ---------- Lancement ----------
 
 const encode = (script) => Buffer.from(String(script), 'utf16le').toString('base64');
@@ -324,5 +399,5 @@ function parseResults(text) {
 module.exports = {
   q, prelude, settingsScript, settingParts, hasPart, broadcastScript, parseUndo, isAdminEntry, undoScript,
   bloatListScript, bloatPresent, bloatRemoveScript, disksScript, protectedLetters, diskLock, cleanLabel, formatScript,
-  programsScript, hardwareScript, gpuVendors, windowsUpdatesScript, encode, elevateScript, parseResults, CU, LM
+  programsScript, hardwareScript, gpuVendors, windowsUpdatesScript, wuOptionsScript, wuInstallScript, protectScript, accountScript, goodAccountName, explorerScript, encode, elevateScript, parseResults, CU, LM
 };

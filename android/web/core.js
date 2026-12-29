@@ -6,6 +6,7 @@ const F = require('../../src/shared/filter');
 const roucards = require('../../src/core/roucards');
 const cardbox = require('../../src/core/cardbox');
 const PW = require('../../src/core/phonewheels');
+const APK = require('../../src/core/apkupdate');   // 2.0.1 : les mises à jour depuis GitHub
 const CARDS = require('../../src/renderer/cartes');
 
 const isHttps = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u);
@@ -39,6 +40,17 @@ function library(pack) {
     },
     at: str(pack.at), version: str(pack.version)
   };
+}
+
+// 2.0.1 : le PC peut ne pas envoyer certaines parties (décochées sous le QR code) : le téléphone garde alors les siennes.
+function keepSkipped(pack, before) {
+  const skip = strings(pack && pack.skip);
+  if (!skip.length || !before) return pack;
+  const out = Object.assign({}, pack);
+  for (const key of ['games', 'cats', 'wheels', 'media']) if (skip.includes(key) && before[key] !== undefined) out[key] = before[key];
+  // 2.0.1 : « at » est la date de la liste de jeux : gardée avec elle.
+  if (skip.includes('games') && before.at !== undefined) out.at = before.at;
+  return out;
 }
 
 // Les images à essayer pour un jeu, la tienne d'abord.
@@ -250,7 +262,7 @@ function blockFilters(link) {
 }
 
 // ---------- les cartes et les boosters ----------
-const emptyCards = () => ({ cards: cardbox.empty(), booster: null, pending: [] });
+const emptyCards = () => ({ cards: cardbox.empty(), booster: null, pending: [], acked: [] });
 const copy = v => JSON.parse(JSON.stringify(v));
 
 function repair(state) {
@@ -258,7 +270,8 @@ function repair(state) {
   return {
     cards: s.cards && typeof s.cards === 'object' && s.cards.cards ? s.cards : cardbox.empty(),
     booster: s.booster && typeof s.booster === 'object' ? s.booster : null,
-    pending: Array.isArray(s.pending) ? s.pending.filter(b => b && b.id && Array.isArray(b.cards)) : []
+    pending: Array.isArray(s.pending) ? s.pending.filter(b => b && b.id && Array.isArray(b.cards)) : [],
+    acked: strings(s.acked).slice(-2000)
   };
 }
 
@@ -279,7 +292,7 @@ function boosterStatus(state, now) {
 function testBoosters(state, prefs, version, now) {
   if (!/^\d+\.\d+\.[1-9]\d*$/.test(String(version)) || prefs.boosted === version) return false;
   prefs.boosted = version;
-  state.booster = { stock: 8, nextAt: now + 3600000, day: '', opened: 0 };
+  state.booster = { stock: 8, nextAt: now + 3600000, day: '', opened: 0, bonus: cardbox.TEST_EXTRA };
   return true;
 }
 
@@ -305,8 +318,16 @@ function openBooster(state, games, now, pick) {
 // Après un échange : la collection du PC S'AJOUTE à celle du téléphone (1.4.13). Avant, elle la remplaçait : avec deux PC, chaque synchro effaçait les cartes
 // venues de l'autre. Pour une même carte, on garde le plus grand nombre d'exemplaires. Les boosters que le PC a bien reçus ne sont plus à envoyer.
 function received(state, pack) {
-  const ack = new Set(strings(pack && pack.ack));
-  state.pending = state.pending.filter(b => !ack.has(b.id));
+  const acked = new Set(strings(state.acked).concat(strings(pack && pack.ack)));
+  state.acked = [...acked].slice(-2000);
+  state.pending = state.pending.filter(b => !acked.has(b.id));
+  // 2.0.1 : d'un autre appareil Android : ses boosters pas encore arrivés sur un PC rejoignent les nôtres (le PC ne compte chacun qu'une fois).
+  const have = new Set(state.pending.map(b => b.id));
+  for (const b of (Array.isArray(pack && pack.pending) ? pack.pending : []).slice(0, 500)) {
+    if (!b || typeof b.id !== 'string' || !/^[A-Za-z0-9-]{8,64}$/.test(b.id) || !Array.isArray(b.cards) || have.has(b.id) || acked.has(b.id)) continue;
+    state.pending.push({ id: b.id, at: str(b.at), cards: b.cards.slice(0, 10).filter(c => c && typeof c === 'object') });
+    have.add(b.id);
+  }
   state.cards = cardbox.merge(state.cards, pack && pack.cards).data;
   return state;
 }
@@ -326,8 +347,32 @@ function showCards(slots, filter, sort) {
 // fetch : un premier tour qui ne fait que lire le PC (ses roues), sans rien envoyer.
 const demand = (state, version, wheels, fetch) => ({ app: 'omni-android', v: 1, version, boosters: fetch ? [] : state.pending, cards: fetch ? undefined : cardbox.clean(state.cards), wheels: fetch ? [] : (wheels || []).map(w => ({ id: w.id, name: w.name, items: w.items })) });
 
+// 2.0.1 : entre deux appareils Android (celui-ci affiche le QR code, l'autre le scanne). La réponse a la même forme que celle du PC
+// (core/phonesync.js) ; la liste de jeux ne part que si elle est plus récente que celle d'en face.
+function hostPack({ library: lib, libAt, state, wheels, lectures, choices, version }) {
+  const newer = !!lib && String(lib.at || '') > String(libAt || '');
+  return {
+    app: 'omni-gaming', kind: 'phone', v: 1, host: 'android', version, at: lib ? str(lib.at) : '',
+    games: newer ? lib.games : [], cats: newer ? lib.cats || [] : [], media: newer ? lib.media : undefined,
+    skip: newer ? [] : ['games', 'cats', 'media'],
+    wheels: wheels || [], wheelLinks: {}, wheelUpdates: {}, cards: cardbox.clean(state.cards), ack: state.acked || [], pending: state.pending,
+    lectures, choix: choices || []
+  };
+}
+// Les fichiers « Choix de mes PC » des deux appareils : un par nom, le plus récent gagne.
+function mergeChoices(mine, theirs) {
+  const byName = new Map();
+  for (const f of (Array.isArray(mine) ? mine : []).concat(Array.isArray(theirs) ? theirs : [])) {
+    if (!f || typeof f.name !== 'string' || !f.name || f.name.length > 60) continue;
+    const old = byName.get(f.name);
+    if (!old || String(f.at || '') > String(old.at || '')) byName.set(f.name, f);
+  }
+  return [...byName.values()].slice(0, 40);
+}
+
 module.exports = {
-  library, images, search, collections, KINDS, KEY_WHEELS, ownWheels, wheelList, applyWheels, adoptWheels, libraryList, lookup, showCards, SORTS: CARDS.SORTS, mediaList, blockFilters,
+  hostPack, mergeChoices,
+  library, keepSkipped, images, search, collections, KINDS, KEY_WHEELS, ownWheels, wheelList, applyWheels, adoptWheels, libraryList, lookup, showCards, SORTS: CARDS.SORTS, mediaList, blockFilters,
   emptyCards, repair, shownCards, boosterStatus, testBoosters, openBooster, received, binder, demand,
-  rarity: R, key: roucards.key, isHttps, fold
+  rarity: R, key: roucards.key, isHttps, fold, pickUpdate: APK.pick
 };

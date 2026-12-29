@@ -6,8 +6,8 @@
 //  - chaque téléchargement est vérifié (taille + empreinte SHA-256 publiée par GitHub) ;
 //  - la nouvelle version doit passer un test de démarrage (commande en lecture seule) avant d'être adoptée ;
 //  - l'ancienne version est gardée pour pouvoir revenir en arrière ;
-//  - seules les petites corrections (même série, ex. 0.21.1 → 0.21.2) s'installent toutes seules ;
-//    une nouvelle série (ex. 0.22.0) est annoncée mais attend d'être validée dans une version d’Omni.
+//  - 2.0.3 (demandé) : toujours la version la plus récente publiée ; la précédente est gardée pour revenir en arrière ;
+//    la version « validée » (celle qui a servi à écrire Omni) ne sert que de repli.
 //
 // Le dossier, le réseau, le lancement des programmes et l'horloge sont injectés : tout est testable sans Internet.
 
@@ -84,10 +84,6 @@ const versionText = v => v.join('.');
 function compare(a, b) {
   for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
   return 0;
-}
-// « Série » = les deux premiers nombres (0.21 pour 0.21.1).
-function compareLine(a, b) {
-  return a[0] !== b[0] ? (a[0] < b[0] ? -1 : 1) : (a[1] !== b[1] ? (a[1] < b[1] ? -1 : 1) : 0);
 }
 
 // Dernière ligne utile d'un message (un message d'erreur Python se termine par l'erreur elle-même).
@@ -168,33 +164,30 @@ class ToolManager {
     const plan = this._plan(name);
     let state = 'absent';
     if (!supported) state = 'unsupported';
-    else if (st.current) state = plan.target ? 'update' : (plan.pending ? 'pending' : 'ok');
+    else if (st.current) state = plan.target ? 'update' : 'ok';
+    // La version mise de côté (retour en arrière, ou elle ne démarrait pas) quand elle est plus récente que celle installée.
+    const held = st.heldBack && st.current && compare(parseVersion(st.heldBack), parseVersion(st.current)) > 0 ? st.heldBack : null;
     return {
       name, label: def.label, usedFor: def.usedFor, supported, state,
       installed: st.current, previous: st.previous,
-      target: plan.target, pending: plan.pending, installable: supported && !!plan.target && !(st.locked && st.current), locked: !!st.locked,
+      target: plan.target, held, installable: supported && !!plan.target && !(st.locked && st.current), locked: !!st.locked,
       validated: def.validated.version, lastCheck: st.lastCheck, lastError: st.lastError,
       busy: this.busy === name
     };
   }
 
-  // Quelle version peut-on installer, et quelle version attend d'être validée ?
+  // Quelle version installer ? 2.0.3 (demandé) : toujours la plus récente publiée ; la version qui a servi à écrire Omni
+  // ne sert plus que de repli (GitHub injoignable, ou la toute dernière ne démarre pas au premier essai).
   _plan(name) {
     const def = this._def(name);
     const st = this._entry(name);
     const validated = parseVersion(def.validated.version);
     const current = st.current ? parseVersion(st.current) : null;
     const latest = st.latest ? parseVersion(st.latest) : null;
-    let target = null;
-    let pending = null;
-    if (latest && validated && compareLine(latest, validated) === 0 && compare(latest, validated) >= 0) {
-      if (!current || compare(latest, current) > 0) target = versionText(latest);
-    } else if (!current || compare(current, validated) < 0) {
-      target = versionText(validated); // la version qui a servi à écrire l'application
-    }
-    if (latest && compareLine(latest, validated) > 0) pending = versionText(latest);
-    if (target && st.heldBack === target) target = null;
-    return { target, pending };
+    let best = latest && compare(latest, validated) >= 0 ? latest : validated;
+    if (st.heldBack === versionText(best)) best = current ? null : validated;
+    const target = best && (!current || compare(best, current) > 0) ? versionText(best) : null;
+    return { target };
   }
 
   // Interroge GitHub (une requête, rien n'est installé).
@@ -221,11 +214,38 @@ class ToolManager {
 
   // Installe (ou met à jour vers) la version proposée par le plan.
   install(name) {
-    return this._serial(name, () => {
+    return this._serial(name, async () => {
+      const def = this._def(name);
       const st = this._entry(name);
-      if (st.locked && st.current) return { ok: false, message: this._def(name).label + ' : les mises à jour sont bloquées (réglable sur la ligne de cet outil, dans les Options).', status: this._describe(name) };
-      return this._install(name);
+      if (st.locked && st.current) return { ok: false, message: def.label + ' : les mises à jour sont bloquées (réglable sur la ligne de cet outil, dans les Options).', status: this._describe(name) };
+      const r = await this._install(name);
+      // La toute dernière version ne s'installe pas et il n'y avait rien avant : on met celle qui a servi à écrire Omni.
+      if (!r.ok && !st.current && st.latest && st.latest !== def.validated.version) {
+        const safe = await this._install(name, { version: def.validated.version, tag: def.validated.tag });
+        if (safe.ok) return safe;
+      }
+      return r;
     });
+  }
+
+  // 2.0.3 (demandé) : un seul bouton pour chercher puis installer la dernière version de chaque outil (sauf ceux bloqués).
+  async updateAll() {
+    const lines = [];
+    for (const t of this.status()) {
+      const st = this._entry(t.name);
+      if (!t.supported || (st.locked && st.current)) continue;
+      await this.check(t.name);
+      if (st.lastError) {
+        // GitHub injoignable : on le dit une fois et on s'arrête, sans le répéter pour chaque outil.
+        if (this.blockedUntil > this.now() || /^Pas de connexion/.test(st.lastError)) { lines.push(st.lastError); break; }
+        lines.push(t.label + ' : ' + st.lastError);
+        continue;
+      }
+      if (!this._plan(t.name).target) continue;
+      const r = await this.install(t.name);
+      lines.push(r.message);
+    }
+    return lines;
   }
 
   // 1.1.3 (demandé) : bloquer (ou débloquer) les mises à jour d'un outil ; l'installation s'il manque reste possible.
@@ -263,7 +283,7 @@ class ToolManager {
     }
   }
 
-  async _install(name) {
+  async _install(name, chosen) {
     const def = this._def(name);
     const st = this._entry(name);
     const fail = async (message) => {
@@ -275,15 +295,15 @@ class ToolManager {
     const asset = def.assets[this.platformKey()];
     if (!asset) return fail('Cet outil n\'existe pas pour ce système (' + this.platformKey() + ').');
 
-    if (!st.latest) await this._check(name); // pas encore de renseignement : on interroge d'abord
-    const plan = this._plan(name);
+    if (!chosen && !st.latest) await this._check(name); // pas encore de renseignement : on interroge d'abord
+    const plan = chosen ? { target: chosen.version } : this._plan(name);
     if (!plan.target) {
       return { ok: true, message: def.label + ' est déjà à jour.', status: this._describe(name) };
     }
-    const wantsLatest = st.latest === plan.target;
+    const wantsLatest = !chosen && st.latest === plan.target;
     let rel;
     try {
-      rel = await this._fetchRelease(def, wantsLatest ? null : def.validated.tag);
+      rel = await this._fetchRelease(def, chosen ? chosen.tag : wantsLatest ? null : def.validated.tag);
     } catch (e) {
       return fail(e.message);
     }
@@ -369,6 +389,64 @@ class ToolManager {
       message: def.label + ' ' + rel.version + (old ? ' remplace la version ' + old + '.' : ' est installé.'),
       status: this._describe(name)
     };
+  }
+
+  // 2.0.1 (demandé) : les versions publiées sur GitHub, pour en choisir une (la plus récente, ou une plus ancienne).
+  // Seules celles qui ont un fichier vérifiable pour cet ordinateur sont proposées.
+  versions(name) { return this._serial(name, () => this._versions(name)); }
+
+  async _versions(name) {
+    const def = this._def(name);
+    const st = this._entry(name);
+    const asset = def.assets[this.platformKey()];
+    if (!asset) return { ok: false, message: 'Cet outil n\'existe pas pour ce système (' + this.platformKey() + ').' };
+    let body;
+    try {
+      body = await this._github(API + def.repo + '/releases?per_page=30');
+    } catch (e) {
+      return { ok: false, message: e.message };
+    }
+    const prefix = 'https://github.com/' + def.repo + '/releases/download/';
+    const list = [];
+    for (const r of Array.isArray(body) ? body : []) {
+      const v = parseVersion(r && r.tag_name);
+      if (!v || r.prerelease || r.draft) continue;
+      const file = asset.replace('{v}', versionText(v));
+      const info = (Array.isArray(r.assets) ? r.assets : []).find(a => a && a.name === file);
+      if (!info || !/^sha256:[0-9a-f]{64}$/i.test(String(info.digest || '')) || !String(info.browser_download_url || '').startsWith(prefix)) continue;
+      if (!(info.size > 0 && info.size <= MAX_BYTES)) continue;
+      list.push({ version: versionText(v), v, tag: String(r.tag_name), date: String(r.published_at || '').slice(0, 10) });
+    }
+    list.sort((a, b) => compare(b.v, a.v));
+    const kept = list.slice(0, 12);
+    this.lists = this.lists || {};
+    this.lists[name] = kept;
+    return {
+      ok: true,
+      versions: kept.map((x, i) => ({ version: x.version, date: x.date, installed: x.version === st.current, latest: i === 0 }))
+    };
+  }
+
+  // Installer la version choisie. Une version plus ancienne que la dernière bloque les mises à jour automatiques, pour la garder.
+  installVersion(name, version) {
+    return this._serial(name, async () => {
+      const def = this._def(name);
+      const st = this._entry(name);
+      let list = this.lists && this.lists[name];
+      if (!list) { await this._versions(name); list = this.lists && this.lists[name]; }
+      const chosen = (list || []).find(x => x.version === version);
+      if (!chosen) return { ok: false, message: 'Cette version n\'est pas proposée.', status: this._describe(name) };
+      if (st.current === chosen.version) return { ok: true, message: def.label + ' ' + chosen.version + ' est déjà installé.', status: this._describe(name) };
+      const r = await this._install(name, chosen);
+      if (r.ok && st.current === chosen.version) {
+        const older = compare(chosen.v, list[0].v) < 0;
+        st.locked = older;
+        await this.stateFile.save();
+        if (older) r.message += ' Les mises à jour de cet outil sont bloquées pour garder cette version.';
+        r.status = this._describe(name);
+      }
+      return r;
+    });
   }
 
   // Revenir à la version précédente (si elle est toujours là et démarre bien).
@@ -524,7 +602,13 @@ class ToolManager {
   }
 
   async _fetchRelease(def, tag) {
-    const url = API + def.repo + '/releases/' + (tag ? 'tags/' + encodeURIComponent(tag) : 'latest');
+    const body = await this._github(API + def.repo + '/releases/' + (tag ? 'tags/' + encodeURIComponent(tag) : 'latest'));
+    const v = parseVersion(body && body.tag_name);
+    if (!v || body.prerelease || body.draft) throw new Error('Version inattendue : ignorée.');
+    return { version: versionText(v), assets: Array.isArray(body.assets) ? body.assets : [] };
+  }
+
+  async _github(url) {
     if (this.blockedUntil && this.now() < this.blockedUntil) throw new Error('GitHub limite temporairement les demandes ; réessaie plus tard.');
     let res;
     try {
@@ -548,10 +632,7 @@ class ToolManager {
       }
       throw new Error('GitHub ne répond pas comme prévu (code ' + res.status + ').');
     }
-    const body = await res.json();
-    const v = parseVersion(body && body.tag_name);
-    if (!v || body.prerelease || body.draft) throw new Error('Version inattendue : ignorée.');
-    return { version: versionText(v), assets: Array.isArray(body.assets) ? body.assets : [] };
+    return res.json();
   }
 
   async _smoke(file) {
@@ -662,4 +743,4 @@ class ToolManager {
   }
 }
 
-module.exports = { ToolManager, TOOLS, parseVersion, compare, compareLine, CHECK_EVERY_MS };
+module.exports = { ToolManager, TOOLS, parseVersion, compare, CHECK_EVERY_MS };

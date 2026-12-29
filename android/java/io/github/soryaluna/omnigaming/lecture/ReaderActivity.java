@@ -736,6 +736,8 @@ public class ReaderActivity extends Activity implements LectureSync.Listener {
 
     /** La couverture proposée par la page : prise sur la fiche d'une série, jamais sur un chapitre. */
     private void noteCover(JSONObject result, String url) throws JSONException {
+        String first = result.optString("first");
+        if (first.length() > 0 && seen >= 2) notePage(url, first);
         String cover = result.optString("cover");
         if (cover.length() == 0 || seen < 2 || result.optBoolean("reader") || Urls.analyze(url).chapter) return;
         sheetUrl = url;
@@ -747,6 +749,23 @@ public class ReaderActivity extends Activity implements LectureSync.Listener {
             store.put(Store.READS, read);
             Covers.get(this).load(cover, url, null); // gardée tout de suite, pour le train
         }
+    }
+
+    /** Sans affiche de série : la première page du chapitre lu sert de pochette, gardée sur l'appareil. */
+    private void notePage(String url, String image) {
+        JSONObject read = store.findRead(url);
+        if (read == null || read.optString("cover").length() > 0 || !usable(image, read)) return;
+        String key = "page:" + read.optString("id");
+        String before = store.text(key);
+        if (before.equals(image)) return;
+        // la même image en tête d'une autre série : page d'annonce du site, pas une couverture
+        for (JSONObject other : store.all(Store.READS)) {
+            if (!other.optString("id").equals(read.optString("id"))
+                    && image.equals(store.text("page:" + other.optString("id")))) return;
+        }
+        store.setText(key, image);
+        Covers.get(this).drop(before);
+        Covers.get(this).load(image, url, null);
     }
 
     /** Ni un logo, ni l'image que le site met partout. */

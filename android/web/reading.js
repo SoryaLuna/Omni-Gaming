@@ -33,7 +33,23 @@ window.OmniReading = function (app) {
   }
 
   // ---------- la bibliothèque ----------
+  // 2.0.1 : deux onglets, « Sites » (comme avant) et « Mes livres » (PDF, EPUB, CBZ, CBR).
+  function tabs(current, pick) {
+    return h('div', { class: 'seg-tabs', role: 'tablist' }, [['sites', 'Sites'], ['books', 'Mes livres']].map(([k, label]) =>
+      h('button', { type: 'button', class: 'seg', role: 'tab', 'aria-selected': String(current === k), onclick: () => pick(k) }, label)));
+  }
+  const pickTab = k => { app.S.prefs.readTab = k; app.savePrefs(); app.render(); };
+  function booksPage(el, header) {
+    const results = h('div', { class: 'read-results' });
+    const search = h('input', { type: 'search', placeholder: 'Chercher un livre', 'aria-label': 'Chercher un livre', value: view.bookQuery || '',
+      oninput: e => { view.bookQuery = e.target.value; app.books.paint(results, view.bookQuery); } });
+    const add = h('button', { type: 'button', class: 'fab', 'aria-label': 'Ajouter des livres', onclick: () => app.books.add() }, U.icon('plus', 24));
+    el.append(header('Lecture', null, {}), tabs('books', pickTab), results, h('div', { class: 'findbar' }, h('label', { class: 'find' }, U.icon('search', 20), search), add));
+    parts = null;
+    app.books.paint(results, view.bookQuery || '');
+  }
   function page(el, header) {
+    if (app.S.prefs.readTab === 'books') return booksPage(el, header);
     load();
     const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Afficher' });
     const results = h('div', { class: 'read-results' });
@@ -41,7 +57,7 @@ window.OmniReading = function (app) {
       oninput: e => { view.query = e.target.value; paintResults(); } });
     const add = h('button', { type: 'button', class: 'fab', 'aria-label': 'Ajouter', onclick: addSheet }, U.icon('plus', 24));
     el.append(header('Lecture', null, { extra: h('button', { type: 'button', class: 'round', 'aria-label': 'Synchroniser', id: 'read-sync', onclick: () => app.go('lsync') }, U.icon('sync', 20)) }),
-      chips, results,
+      tabs('sites', pickTab), chips, results,
       h('div', { class: 'findbar' }, h('label', { class: 'find' }, U.icon('search', 20), search), add));
     parts = { chips, results };
     paintChips();

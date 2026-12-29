@@ -52,7 +52,8 @@ html.a11y-calm .pd-spin{animation:none}
 .pd-badge{border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;color:var(--text2);white-space:nowrap}
 .pd-badge.ok{color:var(--ok,#2fae66);border-color:currentColor}
 .pd-badge.bad{color:var(--danger,#e5484d);border-color:currentColor}
-.pd-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pd-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.pd-col{display:flex;flex-direction:column;gap:18px;min-width:0}
 .pd-group{display:flex;flex-direction:column;gap:8px}
 .pd-group h3,.pd-block h3{margin:0 0 2px;font-size:16px}
 .pd-group .pd-row{align-items:flex-start}
@@ -129,3 +130,42 @@ html.console .pd-row:focus,html.console .pd-cat:focus,html.console .pd-chip:focu
 .pd-place-fmt .pd-fmt { margin: 0; justify-content: flex-end; }
 .pd-man .row { flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .pd-text .pd-warn { display: block; }
+
+/* 2.0.1 : assistant Windows (compte, mises à jour, vérification, barre des tâches, reprise). */
+.pd-body>.pd-block,.pd-body>.pd-two,.pd-body>.pd-groups,.pd-body>.pd-row,.pd-body>.pd-modes,.pd-body>.pd-items{flex-shrink:0}
+.pd-block .row{display:flex;gap:10px;flex-wrap:wrap}
+.pd-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pd-two>.pd-row{align-items:center}
+.pd-strong{font-weight:800;color:var(--text)!important}
+.pd-restart{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;border:2px solid var(--accent);border-radius:12px;padding:12px 14px;font-weight:800}
+.pd-resumed{margin:0;border:1px solid var(--accent);border-radius:10px;padding:8px 14px;background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:800;flex-shrink:0}
+.pd-item.get .pd-dot,.pd-item.install .pd-dot{border-color:var(--accent);border-top-color:transparent;animation:pd-turn .9s linear infinite}
+.pd-bar{flex-shrink:0}
+/* Aperçu de la barre des tâches */
+.pd-tb-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:center}
+.pd-tb-choices{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pd-tb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pd-tb-row .pd-label{min-width:70px}
+.pd-screen{position:relative;aspect-ratio:16/10;border:2px solid var(--border);border-radius:10px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 30%,var(--surface2)),var(--surface2))}
+.pd-taskbar{position:absolute;display:flex;justify-content:center;align-items:center;gap:5px;padding:4px;background:var(--surface)}
+.pd-screen[data-pos="bottom"] .pd-taskbar{left:0;right:0;bottom:0;height:14px}
+.pd-screen[data-pos="top"] .pd-taskbar{left:0;right:0;top:0;height:14px}
+.pd-screen[data-pos="left"] .pd-taskbar{top:0;bottom:0;left:0;width:14px;flex-direction:column}
+.pd-screen[data-pos="right"] .pd-taskbar{top:0;bottom:0;right:0;width:14px;flex-direction:column}
+.pd-screen[data-al="left"] .pd-taskbar{justify-content:flex-start}
+.pd-tb-icon{width:11px;height:11px;flex:0 0 11px;border-radius:3px;background:var(--text2)}
+.pd-tb-icon.start{background:var(--accent)}
+@media (max-width:900px){.pd-two,.pd-tb-grid{grid-template-columns:1fr}}
+html.console .pd-tb-grid{grid-template-columns:380px minmax(0,1fr)}
+html.console .pd-resumed,html.console .pd-strong{font-size:22px}
+.pd-acc-form{gap:8px}
+.pd-acc-form .pd-form{gap:10px}
+/* 2.0.1 : les choix gardés sur le téléphone */
+.pd-keep{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;border:1px dashed var(--border);border-radius:12px;padding:10px 14px;flex-shrink:0}
+.pd-qr{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;flex-shrink:0}
+.pd-qr img{border-radius:12px;background:#fff}
+.pd-qr p{margin:0}
+.pd-choices{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pd-choices li{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:14px}
+.pd-choices span{color:var(--text2)}
+html.console .pd-keep,html.console .pd-qr p,html.console .pd-choices{font-size:22px}

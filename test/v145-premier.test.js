@@ -154,13 +154,15 @@ test('hors de Windows, rien ne s\'exécute', async () => {
 
 test('installation : winget pour la liste, la page officielle sinon, un identifiant inconnu est ignoré', async () => {
   const f = fake();
-  const r = await f.svc.install(['firefox', 'battlenet', 'whatsapp', 'rm -rf']);
-  assert.deepStrictEqual([r.ok, r.done, r.failed], [true, 2, 0]);
+  const r = await f.svc.install(['firefox', 'battlenet', 'whatsapp', 'rogue', 'rm -rf']);
+  assert.deepStrictEqual([r.ok, r.done, r.failed], [true, 3, 0]);
   const inst = f.calls.filter(c => c[0] === 'winget' && c[1][0] === 'install').map(c => c[1]);
-  assert.deepStrictEqual(inst.map(a => a[3]), ['Mozilla.Firefox', '9NKSQGP7F2NH']);
-  assert.strictEqual(inst[1][5], 'msstore');
+  // 2.0.1 : Battle.net passe par winget, avec son dossier (avant : page officielle, l'installation échouait depuis le premier démarrage).
+  assert.deepStrictEqual(inst.map(a => a[3]), ['Mozilla.Firefox', 'Blizzard.BattleNet', '9NKSQGP7F2NH']);
+  assert.deepStrictEqual(inst[1].slice(-2), ['--location', 'C:\\Program Files (x86)\\Battle.net']);
+  assert.strictEqual(inst[2][5], 'msstore');
   assert.strictEqual(f.opened.length, 1);
-  assert.deepStrictEqual(f.sent.map(s => s.id + ':' + s.status), ['firefox:run', 'firefox:ok', 'battlenet:run', 'battlenet:skip', 'whatsapp:run', 'whatsapp:ok']);
+  assert.deepStrictEqual(f.sent.map(s => s.id + ':' + s.status), ['firefox:run', 'firefox:ok', 'battlenet:run', 'battlenet:ok', 'whatsapp:run', 'whatsapp:ok', 'rogue:run', 'rogue:skip']);
 });
 
 test('réglages : autorisation refusée = seuls les réglages « utilisateur » sont faits', async () => {
@@ -216,9 +218,8 @@ test('branchements : mêmes noms côté page et côté application, question à 
   assert.ok(read('src/renderer/index.html').includes('premier.js'));
   assert.ok(read('src/renderer/onboarding.js').includes('Premier démarrage du PC ?'));
   assert.ok(read('src/renderer/app.js').includes('OmniPremier.card()'));
-  // Omni ne demande jamais de mot de passe ici : le compte se crée dans Windows.
-  assert.doesNotMatch(read('src/renderer/premier.js'), /type: 'password'|New-LocalUser/);
-  assert.doesNotMatch(read('src/core/pcsetup/scripts.js'), /New-LocalUser|password/i);
+  // 2.0.1 (demandé) : le compte local se crée depuis Omni ; la commande Windows n'est jamais fabriquée par la page.
+  assert.doesNotMatch(read('src/renderer/premier.js'), /New-LocalUser|ConvertTo-SecureString/);
 });
 
 test('accueil : la réponse « Premier démarrage » est gardée', () => {

@@ -64,7 +64,7 @@ test('1.2.15 : revenir sur Omni écourte l\'attente ; le jeu fermé est confirm�
   assert.strictEqual(g.sources[0].hours, 0.5, 'la demi-heure jouée est comptée, pas plus');
 });
 
-test('1.2.15 : sans retour sur Omni, rien ne change (deux relevés espacés) ; Linux contrôle toutes les 6 secondes', async () => {
+test('1.2.15 et 2.0.2 : sans retour sur Omni, le jeu fermé est confirmé par un second relevé rapproché ; Linux contrôle toutes les 6 secondes', async () => {
   const waits = [];
   let running = true;
   const { svc } = await make({
@@ -77,7 +77,7 @@ test('1.2.15 : sans retour sur Omni, rien ne change (deux relevés espacés) ; L
   await until(() => waits.length === 1);
   running = false; waits[0].resolve();
   await until(() => waits.length === 2);
-  assert.strictEqual(waits[1].ms, 10000, 'pas de relevé rapproché sans retour sur Omni');
+  assert.strictEqual(waits[1].ms, 3000, '2.0.2 (demandé : revenir plus vite) : la confirmation n\'attend plus un relevé ordinaire');
   waits[1].resolve();
   await svc.idle();
   const main = read('src/main.js');

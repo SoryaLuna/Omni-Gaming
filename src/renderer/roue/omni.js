@@ -44,7 +44,7 @@
   let hubKey = null;
   function paintHub() {
     dropName();
-    tintMark();
+    loadMark();   // 2.0.1 (demandé) : partout le vrai logo d'Omni, à ses couleurs (il ne suit plus la palette de la roue)
     const key = (centerImg ? 'i' + centerImg.src.length : '') + '|' + (S.centerText || '');
     if (key !== hubKey) {
       hubKey = key;
@@ -820,21 +820,6 @@
       e.preventDefault(); e.stopImmediatePropagation();
       press(k);
     }, true);
-  }
-
-  // ---------- le logo du centre prend les couleurs de la roue (palette et style) ----------
-  var tinted = '';
-  function tintMark() {
-    const stops = document.querySelectorAll('#omni-g stop');
-    if (stops.length < 3) return;
-    const list = colors && colors.length ? colors : ['#00f0ff', '#3b82f6', '#8b5cf6'];
-    const pick = [list[0], list[Math.floor(list.length / 3) % list.length], list[Math.floor(list.length * 2 / 3) % list.length]];
-    const key = pick.join();
-    if (key === tinted) return;
-    tinted = key;
-    stops.forEach((st, i) => st.setAttribute('stop-color', pick[i]));
-    markKey = '';
-    loadMark();
   }
 
   // ---------- image à partager (1.1.3, demandé) : la roue telle qu'elle est à l'écran (style, palette), aux couleurs du thème ----------

@@ -187,7 +187,7 @@ test('réglages : stick droit, synchronisation automatique (valeurs par défaut,
   const { svc } = await makeService();
   assert.strictEqual(svc.settings.consoleStick, 'normal');
   assert.strictEqual(svc.settings.autoSyncStart, true);
-  assert.strictEqual(svc.settings.autoSyncEvery, 60);
+  assert.strictEqual(svc.settings.autoSyncEvery, 240);   // 2.0.1 (demandé) : toutes les 4 h par défaut
   await svc.saveSettings({ consoleStick: 'inverted', autoSyncStart: false, autoSyncEvery: 15 });
   assert.strictEqual(svc.settings.consoleStick, 'inverted');
   assert.strictEqual(svc.settings.autoSyncStart, false);
@@ -211,6 +211,6 @@ test('réglages : un fichier abîmé revient aux valeurs par défaut', async () 
   });
   await svc.init();
   assert.strictEqual(svc.settings.consoleStick, 'normal');
-  assert.strictEqual(svc.settings.autoSyncEvery, 60);
+  assert.strictEqual(svc.settings.autoSyncEvery, 240);   // 2.0.1 (demandé) : toutes les 4 h par défaut
   assert.strictEqual(svc.settings.autoSyncStart, true);
 });

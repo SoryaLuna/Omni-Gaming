@@ -14,8 +14,8 @@
     <p xml:lang="fr">Une bibliothèque de jeux pour Steam, Epic, GOG, Amazon, EA, Ubisoft, Battle.net, itch.io et d'autres, avec un mode bureau et un mode console.</p>
   </description>
   <launchable type="desktop-id">io.github.SoryaLuna.OmniGaming.desktop</launchable>
-  <url type="homepage">https://github.com/SoryaLuna/Omni-Gaming</url>
-  <url type="bugtracker">https://github.com/SoryaLuna/Omni-Gaming/issues</url>
+  <url type="homepage">https://github.com/SoryaLuna/Omni</url>
+  <url type="bugtracker">https://github.com/SoryaLuna/Omni/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="@VERSION@" date="@DATE@"/>

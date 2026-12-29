@@ -308,13 +308,20 @@ html.console #main .fy-body button,html.console #main .fy-body select,html.conso
 
 /* « Cartes » en mode console */
 html.console #main:has(#omc-head):not(:has(>#fy-tabs)) .page-head h1{font-size:48px}
-html.console #omc-head{padding:30px 36px;border-radius:30px;gap:16px}
-html.console #omc-head h2{font-size:32px}
-html.console #omc-head .status-line,html.console #omc-head .note{font-size:22px;line-height:1.45}
-html.console #omc-head .omc-stats{font-size:24px;gap:10px 30px}
-html.console #omc-head #omc-qr{align-self:flex-start;min-height:60px;padding:0 28px;font-size:22px;gap:12px}
+/* 2.0.2 (demandé) : le bloc resserré */
+html.console #main:has(#omc-head) .omc-title>div{display:flex;align-items:baseline;gap:18px}
+html.console #main:has(#omc-head) .omc-title .dz-count{color:var(--muted);font-size:24px}
+html.console #omc-head{padding:18px 24px;border-radius:22px;gap:12px}
+html.console #omc-head .omc-top{display:flex;align-items:center;gap:24px}
+html.console #omc-head .omc-booster{flex:1;min-width:0;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;margin:0;gap:22px}
+html.console #omc-head .omc-booster .btn{flex:none}
+html.console #omc-head .status-line{font-size:20px;line-height:1.4;margin:0}
+html.console #omc-head .note{font-size:18px;line-height:1.4;margin:0}
+html.console #omc-head .omc-stats{align-items:center;font-size:21px;gap:6px 26px;margin:0}
+html.console #omc-head #omc-total{margin-left:auto}
+html.console #omc-head #omc-qr{flex:none;min-height:56px;padding:0 24px;font-size:20px;gap:10px}
 html.console #main:has(#omc-head) #omc-sound{height:60px;font-size:22px;padding:0 24px}
-html.console #omc-booster{height:96px;font-size:30px;padding:0 46px;border-radius:22px}
+html.console #omc-booster{height:70px;font-size:25px;padding:0 34px;border-radius:18px}
 html.console #omc-booster:focus{outline:5px solid var(--text);outline-offset:6px}
 html.console #main:has(#omc-head) .omc-tools .seg-btn{height:60px;font-size:22px;padding:0 24px}
 html.console .omc-binder{--pw:clamp(120px,min(calc((100vh - 300px) * .28), calc((100cqw - 130px) / (3 * var(--spread)))),270px)}

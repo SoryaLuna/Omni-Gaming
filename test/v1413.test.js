@@ -51,8 +51,9 @@ test('le premier tour (lecture seule) n\'envoie ni cartes ni boosters ; le fichi
 
 test('PC : la collection du téléphone est fusionnée, par le QR code comme par un fichier', () => {
   const main = read('src/main.js');
-  assert.match(main, /const gained = await phoneCards\(demand\.cards\);[^\n]*\n\s+const r = await phoneApply\(demand\.boosters\);/);
-  assert.match(main, /const gained = await phoneCards\(data\.cards\);/);
+  // 2.0.1 (demandé) : la case « Cartes » du QR code ; l'ordre ne change pas, la collection d'abord, puis les boosters.
+  assert.match(main, /const gained = choice\.cards \? await phoneCards\(demand\.cards\) : 0;[^\n]*\n\s+const r = choice\.cards \? await phoneApply\(demand\.boosters\) : \{ packs: 0 \};/);
+  assert.match(main, /const gained = choice\.cards \? await phoneCards\(data\.cards\) : 0;/);
   assert.match(main, /const r = await cardStore\.merge\(cards\);/);
   assert.match(read('src/renderer/app.js'), /ev\.cards \? h\('span', null, 'Cartes ajoutées depuis le téléphone : ' \+ ev\.cards/);
 });

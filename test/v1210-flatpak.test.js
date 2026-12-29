@@ -97,7 +97,7 @@ test('Flatpak : un programme lancé sans l\'attendre ne retient pas Omni ouvert 
 
 const BODY = Buffer.from('contenu du flatpak');
 const SUM = crypto.createHash('sha256').update(BODY).digest('hex');
-const URL_OK = 'https://github.com/SoryaLuna/Omni-Gaming/releases/download/v1.3.0/' + assetName('1.3.0');
+const URL_OK = 'https://github.com/SoryaLuna/Omni/releases/download/v1.3.0/' + assetName('1.3.0');
 
 async function makeUpdater(asset, installed, extra) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'omni-fp-'));

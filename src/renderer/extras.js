@@ -42,13 +42,27 @@
   function live(g, draw) {
     const { h } = A();
     const box = h('div', { class: 'live-box' });
-    let slot = cache.get(g.id);
-    if (!slot || Date.now() - slot.at > 3600000) {
-      slot = { at: Date.now(), pending: A().call('gameExtras', g.id).catch(() => null) };
-      cache.set(g.id, slot);
-    }
-    slot.pending.then(v => { if (v && v.appid) draw(box, v); });
+    const show = () => {
+      let slot = cache.get(g.id);
+      if (!slot || Date.now() - slot.at > 3600000) {
+        slot = { at: Date.now(), pending: A().call('gameExtras', g.id).catch(() => null) };
+        cache.set(g.id, slot);
+      }
+      return slot.pending.then(v => { if (v && v.appid) draw(box, v, again); });
+    };
+    // 2.0.1 : la langue des actualités a changé : tout est relu, et la manette reste sur le bouton choisi.
+    const again = lang => { cache.clear(); return show().then(() => { const b = box.querySelector('[data-news-lang="' + lang + '"]'); if (b) b.focus({ preventScroll: true }); }); };
+    show();
     return box;
+  }
+
+  // 2.0.1 (demandé) : « Français » ou « English » pour les actualités de tous les jeux ; sans traduction du studio, elles restent en anglais.
+  function newsLangPick(v, again) {
+    const { h, call, S } = A();
+    const current = v.lang === 'en' ? 'en' : 'fr';
+    return h('div', { class: 'news-lang', role: 'group', 'aria-label': 'Langue des actualités' },
+      [['fr', 'Français'], ['en', 'English']].map(([id, label]) => h('button', { type: 'button', class: 'btn small' + (id === current ? ' on' : ''), 'data-news-lang': id, 'data-notr': '', 'aria-pressed': id === current ? 'true' : 'false',
+        onclick: () => { if (id === current) return; if (S.settings) S.settings.newsLang = id; call('saveSettings', { newsLang: id }).then(() => again(id)).catch(() => {}); } }, label)));
   }
 
   function compatLine(v) {
@@ -58,7 +72,7 @@
     return parts;
   }
 
-  function newsBlock(g, v, cls) {
+  function newsBlock(g, v, cls, again) {
     const { h, call } = A();
     const out = [];
     const compat = compatLine(v);
@@ -68,7 +82,7 @@
         h('button', { type: 'button', class: 'btn small', id: 'btn-protondb', onclick: () => call('openGameLink', g.id, 'proton') }, 'Voir les avis sur ProtonDB')));
     }
     if (v.news && v.news.length) {
-      out.push(h('div', { class: cls, id: 'news-panel' }, h('h2', { class: 'display' }, 'Actualités du jeu'),
+      out.push(h('div', { class: cls, id: 'news-panel' }, h('div', { class: 'news-head' }, h('h2', { class: 'display' }, 'Actualités du jeu'), again ? newsLangPick(v, again) : null),
         h('ul', { class: 'news-list' }, v.news.map(n => h('li', null, h('span', { 'data-notr': '' }, n.title), h('small', { 'data-notr': '' }, n.date + (n.from ? ' · ' + n.from : ''))))),
         h('button', { type: 'button', class: 'btn small', id: 'btn-news', onclick: () => call('openGameLink', g.id, 'news') }, 'Lire sur Steam')));
     }
@@ -444,7 +458,7 @@
     renderForYou,
     renderSection,
     freeNews,   // 1.1.4 : nouveaux jeux offerts (fenêtre), ou ouverture de l'onglet depuis la notification
-    detailMain: g => live(g, (box, v) => { box.replaceChildren(...newsBlock(g, v, 'panel')); }),
+    detailMain: g => live(g, (box, v, again) => { box.replaceChildren(...newsBlock(g, v, 'panel', again)); }),
     detailSide: g => [trackPanel(g), launchPanel(g)].filter(Boolean),
     launchPanel: g => launchPanel(g),   // 1.4.5 : la fiche du bureau range le suivi et la jaquette ailleurs
     changeCover,
@@ -452,7 +466,7 @@
     consolePanels: g => {
       const { h } = A();
       return [h('section', { class: 'c-panel', id: 'c-panel-status' }, h('h2', { class: 'display' }, 'Mon suivi'), statusButtons(g, 'c-chip')),
-        live(g, (box, v) => { box.replaceChildren(...newsBlock(g, v, 'c-panel').slice(-2)); })];
+        live(g, (box, v, again) => { box.replaceChildren(...newsBlock(g, v, 'c-panel', again).slice(-2)); })];
     }
   };
   if (window.LudoApp) setupBell();

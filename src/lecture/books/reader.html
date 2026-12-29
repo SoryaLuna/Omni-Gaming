@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Livre</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <header id="bar">
+    <button id="close" type="button" title="Fermer">✕<span class="long"> Fermer</span></button>
+    <span id="title" data-notr></span>
+    <span id="where" data-notr></span>
+    <div id="tools">
+      <label id="light-box" title="Luminosité de la page"><span aria-hidden="true">☀</span><input id="light" type="range" min="20" max="100" step="5" value="100" aria-label="Luminosité"></label>
+      <div id="amb" role="group" aria-label="Ambiance" hidden>
+        <button type="button" data-amb="papier">Papier</button>
+        <button type="button" data-amb="sepia">Sépia</button>
+        <button type="button" data-amb="nuit">Nuit</button>
+      </div>
+      <button id="zoom-out" type="button" aria-label="Texte plus petit">A−</button>
+      <button id="zoom-in" type="button" aria-label="Texte plus grand">A+</button>
+      <button id="mark" type="button">Marquer</button>
+      <button id="marks" type="button" title="Marque-pages"><span class="short" aria-hidden="true">☰</span><span class="long">Marque-pages</span></button>
+    </div>
+    <button id="aa" type="button" aria-label="Ambiance et taille du texte" aria-expanded="false" hidden>Aa</button>
+  </header>
+  <main id="stage" tabindex="0"></main>
+  <div id="mark-banner" hidden role="status">
+    <span>Touche la phrase à garder.</span>
+    <button id="mark-page" type="button">Toute la page</button>
+    <button id="mark-cancel" type="button">Annuler</button>
+  </div>
+  <aside id="panel" hidden aria-label="Marque-pages">
+    <header><h2>Marque-pages</h2><button id="panel-close" type="button" aria-label="Fermer">✕</button></header>
+    <div id="list"></div>
+  </aside>
+  <footer id="foot">
+    <button id="prev" type="button" aria-label="Page précédente">‹</button>
+    <span id="chap" data-notr hidden></span>
+    <div id="progress" role="slider" aria-label="Progression" aria-valuemin="0" aria-valuemax="100" tabindex="0"><span></span></div>
+    <span id="pct" data-notr hidden></span>
+    <button id="next" type="button" aria-label="Page suivante">›</button>
+    <div id="keys" hidden></div>
+  </footer>
+  <div id="message" hidden role="status"></div>
+  <script src="../../shared/i18n.js"></script>
+  <script src="../../shared/lang-en.js"></script>
+  <script src="vendor/fflate.js"></script>
+  <script src="vendor/libarchive.js"></script>
+  <script src="formats.js"></script>
+  <script src="meta.js"></script>
+  <script src="host-android.js"></script>
+  <script src="reader.js"></script>
+</body>
+</html>

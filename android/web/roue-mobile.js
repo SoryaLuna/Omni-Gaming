@@ -141,4 +141,17 @@ dialog.om-sheet::backdrop { background: rgba(4,4,10,.66); }
     e.stopPropagation();
     window.omniPick(select);
   }, true);
+
+  // 2.0.1 (demandé) : le son est activé. Sur certains appareils il se retrouvait coupé sans qu'on l'ait voulu : il est remis une seule fois,
+  // puis ton choix (le bouton « Sons ») est gardé.
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      if (localStorage.getItem('omni_son_201')) return;
+      localStorage.setItem('omni_son_201', '1');
+      const sound = $('optSound');
+      if (sound && !sound.checked) { sound.checked = true; onSettingsChange(); }
+    } catch (e) { /* sans mémoire : le réglage reste tel quel */ }
+  });
+  // Certains appareils laissent le son « en pause » (au premier affichage, ou au retour dans l'application) : un toucher le réveille.
+  window.addEventListener('pointerdown', () => { if ($('optSound').checked) initAudio(); }, true);
 })();

@@ -316,6 +316,21 @@ final class Store implements Cloud.Local {
         prefs.edit().putInt(name, value).apply();
     }
 
+    /** Réglage en texte, propre à cet appareil (jamais synchronisé). */
+    String text(String name) {
+        return prefs.getString(name, "");
+    }
+
+    void setText(String name, String value) {
+        prefs.edit().putString(name, value).apply();
+    }
+
+    /** L'affiche de la série, sinon la première page du chapitre en cours. */
+    String picture(JSONObject read) {
+        String cover = read.optString("cover");
+        return cover.length() > 0 ? cover : text("page:" + read.optString("id"));
+    }
+
     /** Le suivi auquel appartient cette page, ou null. */
     JSONObject findRead(String url) {
         String canonical = Urls.canonical(url);
