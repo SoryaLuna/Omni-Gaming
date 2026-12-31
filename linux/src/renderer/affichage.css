@@ -1,0 +1,44 @@
+/* Omni 2.1.1 : les affichages du mode console (voir console-affichage.js). Valable pour tous les styles de console. */
+html.console #c-grid.aff-grid-petites { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 20px 16px; }
+html.console #c-grid.aff-grid-grandes { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 34px 28px; }
+
+html.console #c-grid.aff-grid-liste, html.console #c-grid.aff-grid-detail, html.console #c-grid.aff-grid-panorama { display: flex; flex-direction: column; grid-template-columns: none; gap: 6px; padding: 10px 6px; }
+html.console .c-tile.aff-row { display: grid; flex-direction: row; align-items: center; gap: 16px; width: 100%; min-height: 66px; padding: 6px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--surface); color: var(--text); text-align: left; transform: none; }
+html.console .c-tile.aff-row:focus { transform: none; outline: none; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+html.console .c-tile.aff-liste { grid-template-columns: minmax(0, 1fr) minmax(0, 260px) 130px; }
+html.console .c-tile.aff-detail, html.console .aff-head { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .7fr) minmax(0, 1.2fr) minmax(0, .6fr); }
+html.console .c-tile.aff-panorama { grid-template-columns: minmax(0, 1fr); }
+.aff-c { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; color: var(--text2); }
+.aff-game { display: flex; align-items: center; gap: 14px; color: var(--text); }
+.aff-thumb { position: relative; flex: none; width: 36px; height: 54px; border-radius: 7px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.aff-thumb img, .aff-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.aff-words { display: flex; flex-direction: column; min-width: 0; }
+.aff-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; font-weight: 700; color: var(--text); }
+.aff-star { color: #fbbf24; }
+.aff-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text2); }
+
+html.console .aff-head { display: grid; gap: 16px; align-items: center; padding: 0 16px 4px; }
+.aff-head .aff-c { font-size: 14px; font-weight: 700; }
+html.console .aff-head .aff-sort { padding: 8px 10px; margin-left: -10px; border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--text2); font-family: inherit; text-align: left; cursor: pointer; }
+html.console .aff-head .aff-sort[aria-pressed="true"] { color: var(--text); background: var(--surface); }
+html.console .aff-head .aff-sort:focus { outline: none; border-color: var(--accent); }
+
+.aff-pano { display: grid; grid-template-columns: minmax(280px, 38%) minmax(0, 1fr); gap: 22px; align-items: start; }
+.aff-side { position: sticky; top: 110px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 190px); overflow: hidden; padding: 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); }
+.aff-art { width: 100%; max-height: 38vh; object-fit: cover; border-radius: 12px; }
+.aff-cover { position: relative; align-self: center; width: min(220px, 40%); aspect-ratio: 2/3; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex: none; }
+.aff-side h2 { margin: 0; font-size: 30px; }
+.aff-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; color: var(--text2); font-size: 16px; }
+.aff-about { margin: 0; font-size: 16px; line-height: 1.5; color: var(--text2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.aff-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.aff-actions .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; font-size: 19px; }
+
+.c-views { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 1100px) {
+  .aff-pano { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html.console .c-tile.aff-detail, html.console .aff-head { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .aff-detail .aff-ach, .aff-detail .aff-genre, .aff-detail .aff-year, .aff-head .aff-ach, .aff-head .aff-genre, .aff-head .aff-year { display: none; }
+  html.console .c-tile.aff-liste { grid-template-columns: minmax(0, 1fr) 120px; }
+  .aff-liste .aff-genre { display: none; }
+}

@@ -1,0 +1,115 @@
+/* 2.1.5 : la radio (maquette validée). Bureau : page sous « Multimédia » et barre d'écoute en bas. Console : grande radio en cours puis rangées de tuiles. */
+.radio-page{display:flex;flex-direction:column;gap:18px;width:100%}
+html:not(.console) .radio-page{min-height:calc(100vh - 144px)}   /* la barre d'écoute reste en bas de la fenêtre */
+.radio-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.radio-title{display:flex;flex-direction:column;gap:4px;min-width:0}
+.radio-title h1{margin:0}
+.radio-title .sub{margin:0;color:var(--muted)}
+.radio-back{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0}
+.radio-stop{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--text2);cursor:pointer}
+.radio-stop input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.radio-filters{display:flex;flex-wrap:wrap;gap:12px}
+.radio-filters .radio-q{flex:1 1 260px;height:46px}
+.radio-select{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text2)}
+.radio-add-btn{height:46px;display:inline-flex;align-items:center;gap:8px}
+.radio-add{display:flex;flex-direction:column;gap:8px;min-width:min(440px,70vw)}
+.radio-add label{font-size:13px;font-weight:600;color:var(--text2)}
+.radio-add .input{height:46px;margin-bottom:6px}
+.radio-add p{margin:0;font-size:13px;line-height:1.5;color:var(--text2)}
+.radio-add .radio-add-note{min-height:20px;color:var(--text)}
+.radio-add .radio-add-note.warn{color:var(--warn,#F5B84B)}
+.radio-select select{height:46px;max-width:240px}
+.radio-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.radio-tab{height:40px;padding:0 18px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:13px;font-weight:600}
+.radio-tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.radio-body{display:flex;flex-direction:column;gap:16px;flex:1 0 auto}
+.radio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.radio-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:16px;border-radius:14px;background:var(--surface);border:2px solid var(--border);min-width:0}
+.radio-card.on{border-color:var(--accent)}
+.radio-card-top{display:flex;align-items:center;gap:14px;min-width:0}
+.radio-art{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:14px;color:#fff;font-size:24px;font-weight:700}
+.radio-art.none{background:var(--surface2);color:var(--muted)}
+.radio-names{display:flex;flex-direction:column;gap:2px;min-width:0}
+.radio-names strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio-kind{display:flex;align-items:center;gap:0;white-space:pre;font-size:12px;color:var(--muted);min-width:0;overflow:hidden}
+.radio-card-acts{display:flex;gap:8px}
+.radio-card-acts .radio-play{flex:1;height:44px}
+.radio-star{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--muted)}
+.radio-star.on{color:var(--accent-text)}
+.radio-star.on svg{fill:currentColor}
+.radio-msg{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.radio-msg p{margin:0}
+.radio-bar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:14px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--border);box-shadow:0 -10px 24px -12px rgba(0,0,0,.55)}
+.radio-bar[hidden]{display:none}
+.radio-bar .radio-names{width:260px;max-width:100%;gap:3px}
+.radio-bar .radio-kind{gap:8px;white-space:normal}
+.radio-live{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.radio-round{flex:none;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent)}
+.radio-round:hover{filter:brightness(1.08)}
+.radio-volume{display:flex;align-items:center;gap:12px;margin-left:auto;font-size:13px;color:var(--text2)}
+.radio-volume input{width:200px;accent-color:var(--accent)}
+
+/* La pastille « radio » hors de la page (même forme que celle du jeu en cours) */
+.radio-pill{color:var(--accent-text)}
+.radio-pill:hover{border-color:var(--accent)}
+.radio-pill .radio-dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.radio-pill.paused .radio-dot{background:var(--muted)}
+
+/* La carte « Radio » de la page « Multimédia » (bureau) */
+.media-radio{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 18px;border-radius:16px;border:1px solid var(--border);background:var(--surface)}
+.mr-icon{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:14px;background:var(--accent-soft);color:var(--accent-text)}
+.mr-text{flex:1;min-width:200px}
+.mr-text h2{margin:0;font-size:20px}
+.radio-now{margin:0;color:var(--text2);overflow-wrap:anywhere}
+.mr-acts{display:flex;gap:10px}
+.mr-acts .btn[hidden]{display:none}
+
+/* ---------- Mode console ---------- */
+html.console .radio-page{gap:24px}
+html.console .radio-hero{display:flex;flex-wrap:wrap;align-items:center;gap:36px;padding:30px;border-radius:28px;background:color-mix(in srgb,var(--accent) 17%,var(--bg))}
+html.console .radio-art{width:92px;height:92px;border-radius:18px;font-size:40px}
+html.console .radio-art.big{width:200px;height:200px;border-radius:26px;font-size:88px}
+html.console .radio-hero .radio-names{flex:1;min-width:240px;gap:10px}
+html.console .radio-hero h2{margin:0;font-size:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.console .radio-state{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:600;color:var(--accent-text)}
+html.console .radio-live{width:14px;height:14px}
+html.console .radio-hero .radio-kind{font-size:24px;color:var(--text2)}
+html.console .radio-hero .mtv-btn:focus{outline:5px solid var(--text);outline-offset:7px}
+html.console .radio-body{gap:20px}
+html.console .radio-h{margin:6px 0 0;font-size:28px}
+html.console .radio-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;padding:4px}
+html.console .radio-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:204px;padding:18px 14px;border-radius:22px;border:3px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;min-width:0;scroll-margin:120px 0}
+html.console .radio-tile.on{border-color:var(--accent)}
+html.console .radio-tile:focus{outline:5px solid var(--text);outline-offset:4px}
+html.console .radio-tname{max-width:100%;font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.console .radio-tile .radio-kind{max-width:100%;font-size:17px}
+html.console .radio-mark{position:absolute;top:10px;right:12px;color:var(--accent-text)}
+html.console .radio-mark svg{fill:currentColor}
+html.console .radio-chips{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+html.console .radio-chips .radio-q{flex:1 1 340px;max-width:520px;height:58px;font-size:20px}
+html.console .radio-chips #radio-add{display:inline-flex;align-items:center;gap:10px}
+html.console .radio-add .input{height:56px;font-size:19px}
+html.console .radio-add label,html.console .radio-add p{font-size:17px}
+html.console .radio-page .radio-stop{font-size:19px;gap:14px}
+html.console .radio-page .radio-stop input{width:28px;height:28px}
+html.console .radio-msg{font-size:20px}
+html.console .radio-choose{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;max-height:60vh;overflow:auto;padding:8px}
+html.console .media-tvradio .mtv-cover{height:176px;background:color-mix(in srgb,var(--accent) 45%,#14141f)}
+html.console .media-tvradio .radio-now{font-size:28px}
+@media (max-width:1500px){
+  html.console .radio-hero{gap:26px;padding:22px}
+  html.console .radio-art.big{width:146px;height:146px;font-size:64px;border-radius:20px}
+  html.console .radio-hero h2{font-size:40px}
+  html.console .radio-state{font-size:16px}
+  html.console .radio-hero .radio-kind{font-size:18px}
+  html.console .radio-hero .mtv-btn{height:64px;padding:0 30px;font-size:20px;border-radius:14px}
+  html.console .radio-art{width:64px;height:64px;font-size:28px;border-radius:14px}
+  html.console .radio-tiles{gap:16px}
+  html.console .radio-tile{min-height:150px;gap:6px;padding:12px 10px}
+  html.console .radio-tname{font-size:18px}
+  html.console .radio-tile .radio-kind{font-size:14px}
+  html.console .radio-h{font-size:20px}
+  html.console .media-tvradio .mtv-cover{height:120px}
+  html.console .media-tvradio .radio-now{font-size:20px}
+}
+@media (max-width:1100px){html.console .radio-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -1,0 +1,10 @@
+/* « Roue des choix » (1.1.2) : la page qui contient la roue, au bureau et en mode console. */
+#main.page-roue { height: 100vh; padding: 0; gap: 0; overflow: hidden; }
+.roue-host { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+.roue-frame { flex: 1 1 auto; width: 100%; height: 100%; border: 0; background: var(--bg); }
+.roue-fail { display: none; }
+.roue-host.failed .roue-fail { display: flex; position: absolute; inset: 0; z-index: 2; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); color: var(--text); text-align: center; padding: 24px; }
+/* mode console : la barre du haut d'Omni reste, la roue prend tout le reste ; la barre d'aide est remplacée par les touches de la roue */
+html.console #main.c-roue { height: 100vh; padding: 104px 0 0; gap: 0; overflow: hidden; }
+html.console.view-roue #c-hints { display: none; }
+@media (max-width: 1500px) { html.console #main.c-roue { padding-top: 92px; } }

@@ -1,0 +1,822 @@
+{
+  "_pourquoi": "Textes français volontairement laissés tels quels : lignes du journal et des rapports de diagnostic (restent en français pour pouvoir être lues et envoyées), noms de dossiers, mots-clés de détection, noms propres, formats techniques. Chaque entrée = un texte exact trouvé par scripts/i18n-scan.js.",
+  "gardes": {
+    "lecture/core/urls.js": [
+      "(?:chapter|chapitre|chap|ch|episode|ep|scan|volume|vol|tome)"
+    ],
+    "renderer/roue/bibliotheque.js": [
+      "btn-action ghost",
+      "btn-action omni-mine"
+    ],
+    "core/autostart.js": [
+      "Comment=Tous mes jeux de tous mes launchers au même endroit"
+    ],
+    "core/backup.js": [
+      "Ma Ludothèque"
+    ],
+    "core/datadir.js": [
+      "Ma Ludotheque"
+    ],
+    "core/datamove.js": [
+      "Mes Données",
+      "Sauvegarde jeux"
+    ],
+    "core/desktopentry.js": [
+      "GenericName=Bibliothèque de jeux",
+      "Keywords=jeux;games;steam;epic;gog;launcher;"
+    ],
+    "core/detectreport.js": [
+      "fiche appmanifest de Steam",
+      "fiche du launcher Epic (ancien)",
+      "fiche du launcher Epic (écartée en premier, reprise ensuite)",
+      "liste LauncherInstalled.dat d'Epic",
+      "nouveau launcher Epic (installations.jsonl)",
+      "installé par Legendary",
+      "lecture du launcher (registre ou dossiers habituels)",
+      "trouvé en cherchant sur les disques",
+      "lu dans Heroic",
+      "lu dans Lutris",
+      "fichier indiqué à la main",
+      "catégorie inhabituelle",
+      "installation incomplète",
+      "sans identifiant",
+      "origine non notée (jeu détecté avant la 0.40.3 : lance « Tester la détection »)",
+      "Rapport de détection — Omni {} — {} — {}",
+      "Résumé : {} jeu(x) installé(s) dans la bibliothèque{}.",
+      "  Pas encore lu (Steam introuvable ou aucune synchronisation depuis le démarrage).",
+      "  Dossier de Steam : {}",
+      "  Bibliothèques lues : {}",
+      "  Fiches appmanifest : {} (installées : {}, pas complètement installées : {})",
+      "  Pas encore lu.",
+      "  Ancien launcher (fiches .item) : {}",
+      "{} fiche(s) lue(s), {} jeu(x) retenu(s)",
+      "    écarté : {} — {}",
+      "{} entrée(s)",
+      "  Nouveau launcher (installations.jsonl) : {}",
+      "{} installation(s) retenue(s) sur {} ligne(s)",
+      "    écarté : {}",
+      "    installé mais pas dans ta bibliothèque Epic : {}",
+      "  Jeux retrouvés grâce à un autre avis du launcher : {}",
+      "AUTRES LAUNCHERS (GOG, Ubisoft, EA, Battle.net, Xbox, Rockstar…)",
+      "  Pas lus (lecture prévue sous Windows seulement, ou aucune synchronisation depuis le démarrage).",
+      "  {} : {} jeu(x)",
+      "  Installé dans {} mais pas dans ta bibliothèque : {}",
+      "RECHERCHE SUR LES DISQUES",
+      "  Pas lancée (réglage « Chercher aussi sur les autres disques » désactivé, ou aucune recherche depuis le démarrage).",
+      "  Durée : {} s — disques examinés : {}",
+      "  {} : {} dossier(s) lu(s), {} jeu(x) trouvé(s){}",
+      ", arrêté à la limite de temps",
+      ", {} accès refusé(s)",
+      "  Trouvé sur le disque mais pas dans ta bibliothèque : {} ({}, {})",
+      "JEUX INSTALLÉS ET ORIGINE DE L'INFORMATION",
+      "  Aucun.",
+      "lu dans Faugus Launcher"
+    ],
+    "core/diskscan.js": [
+      "system volume information",
+      "__Installer",
+      "nom du dossier"
+    ],
+    "core/epic.js": [
+      "?action=launch",
+      "?action=launch&silent=true",
+      "Epic : dossier du launcher illisible ({}).",
+      "Epic : {} fiche{} du launcher illisible{}.",
+      "Epic : la liste LauncherInstalled.dat est illisible.",
+      "Epic : la liste installations.jsonl du nouveau launcher est illisible ({}).",
+      "Epic : {} ligne{} de installations.jsonl illisible{}.",
+      "aucun message"
+    ],
+    "core/exeupdate.js": [
+      "délai dépassé",
+      " (automatique, annulable)."
+    ],
+    "core/gamewindow.js": [
+      "le jeu n'a pas démarré",
+      "fin de la partie",
+      " ; elle n'avait pas été réduite par Omni",
+      "délai après le lancement",
+      "jeu détecté"
+    ],
+    "core/genres.js": [
+      "Action",
+      "jeu de role",
+      "jeux de role",
+      "massivement multijoueur",
+      "gratuit pour jouer",
+      "un joueur",
+      "en cours",
+      "a jouer",
+      "en pause"
+    ],
+    "core/launchers.js": [
+      "rockstar games launcher",
+      "xiv launcher"
+    ],
+    "core/linuxgames.js": [
+      "Heroic : {} illisible (fichier abîmé ?).",
+      "  {} : {} — dossier introuvable ({}), écarté",
+      "aucun chemin",
+      "  {} : {} entrée(s), {} retenue(s)",
+      "Heroic : non installé (ni natif, ni Flatpak).",
+      "Lutris : dossier de données trouvé : {}",
+      "Lutris : non installé (ni natif, ni Flatpak).",
+      "  commande indisponible ici",
+      "  commande « {} » ({}) : pas de réponse{}",
+      "Lutris : réponse illisible ({}).",
+      "  {} — dossier introuvable ({}), écarté",
+      "  Lutris ({}) : {} jeu(x) installé(s) dans Lutris, {} retenu(s)",
+      "natif (ancien emplacement)",
+      "flatpak (ancien emplacement)",
+      "Faugus Launcher ({}) : {}",
+      "Faugus : {} illisible (fichier abîmé ?).",
+      "  {} — fichier introuvable ({}), écarté",
+      "  {} — pas d'identifiant dans games.json (ancienne version de Faugus ?) : reconnu, mais je ne sais pas le lancer",
+      "  Faugus : {} jeu(x), {} retenu(s)",
+      "Faugus Launcher : aucun fichier games.json trouvé (non installé, ou aucun jeu ajouté)."
+    ],
+    "core/logtail.js": [
+      "«e-mail»",
+      "$1«utilisateur»"
+    ],
+    "core/power.js": [
+      "Name=Omni (prochain démarrage)",
+      "Comment=Ouvre Omni une seule fois, dans le mode choisi"
+    ],
+    "core/procwatch.js": [
+      "  ($d -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($d,[StringComparison]::OrdinalIgnoreCase) -and $_.Name -notmatch '^(unins|uninstall|setup|vcredist|dxsetup|dotnetfx|oalinst|crashreport|crashhandler|crashpad|unitycrashhandler|ue4prereq|installer|redist|beservice|easyanticheat)') -or",
+      "$r=Get-CimInstance Win32_Process -Property Name,ExecutablePath | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($d,[StringComparison]::OrdinalIgnoreCase) -and $_.Name -notmatch '^(unins|uninstall|setup|vcredist|dxsetup|dotnetfx|oalinst|crashreport|crashhandler|crashpad|unitycrashhandler|ue4prereq|installer|redist|beservice|easyanticheat)' } | Select-Object -First 1 -ExpandProperty Name;"
+    ],
+    "core/saves/manager.js": [
+      "Sauvegarde jeux Omni"
+    ],
+    "core/scan.js": [
+      "Add $ubi (Dump 'HKLM:\\SOFTWARE\\WOW6432Node\\Ubisoft\\Launcher\\Installs')",
+      "Add $ubi (Dump 'HKLM:\\SOFTWARE\\Ubisoft\\Launcher\\Installs')",
+      "PowerShell a répondu avec le code {}",
+      "réponse de PowerShell illisible",
+      "Lecture du registre Windows impossible ({}) : GOG, Ubisoft et Battle.net n'ont pas été détectés.",
+      "{} jeu(x) installé(s){}.",
+      ", {} entrée(s) du registre sans dossier ignorée(s)",
+      ", GOG Galaxy trouvé",
+      ", GOG Galaxy introuvable (lancement direct de l'exécutable)",
+      ", {} dossier(s) absent(s) ignoré(s)",
+      "{} jeu(x) installé(s){} (jeux Blizzard connus de Windows ; les autres jeux du launcher ne sont pas vus).",
+      "{} jeu(x) installé(s) ({} dossier(s) habituel(s) examiné(s){} ; un jeu installé ailleurs n'est pas vu).",
+      ", dont {} trouvé(s) par le registre",
+      "{} jeu(x) installé(s), {} lançable(s){} (jeux inscrits dans le registre par le Rockstar Games Launcher).",
+      "Xbox : les jeux ont été trouvés mais leur lancement n'a pas pu être préparé ({}).",
+      "{} jeu(x) installé(s), {} lançable(s) (dossiers « XboxGames »{} ; les jeux du dossier protégé WindowsApps ne sont pas vus).",
+      " + {} trouvé(s) par les paquets Windows",
+      "trouvé : {}",
+      "Détection des launchers : {}"
+    ],
+    "core/service-steam.js": [
+      "échec du démarrage d'Aurelia"
+    ],
+    "core/service.js": [
+      "connexion",
+      "ancien launcher (fiches .item)",
+      "{} fiche(s) lue(s)",
+      "nouveau launcher (installations.jsonl)",
+      " (compte lu)",
+      "access_token=…",
+      "Connexion à Steam dans Omni : {} ; identifiant renseigné : {} ; clé API personnelle : {}.",
+      "Résultat : connecte-toi à Steam (page « Connexion ») puis recommence ce test.",
+      "Résultat : aucun jeu Steam dans la bibliothèque : synchronise d'abord.",
+      "Jeu testé : {} (numéro Steam {}).",
+      "audience illisible",
+      "{} jeton(s) de connexion : {}.",
+      "Aucun jeton de connexion valide dans la session (reconnecte-toi à Steam).",
+      "Synchronisation : la méthode par jeton a été refusée lors d'une synchronisation récente ; elle est sautée pendant 24 h (la liste des jeux vient alors de la boutique, sans les heures de jeu), puis retentée.",
+      "Liste des jeux et heures de jeu (API) avec le {} : OK, {}, {} avec des heures.",
+      "Liste des jeux et heures de jeu (API) avec le {} : refusée -> {}",
+      "Progression (API) avec le {} : OK, {}",
+      "{} sur {} succès obtenus.",
+      "ce jeu n'est pas dans la réponse (sans succès, ou non listé).",
+      "Progression (API) avec le {} : refusée -> {}",
+      "Succès du jeu (API) avec le {} : OK, {}",
+      "ce jeu n'a pas de succès.",
+      "Succès du jeu (API) avec le {} : refusée -> {}",
+      "Succès du jeu (API) avec ta clé API personnelle : pas de clé indiquée (Options › Comptes et boutiques › Réglages avancés de Steam). C'est la méthode officielle de Steam pour la liste détaillée des succès.",
+      "Succès du jeu (API) avec ta clé API personnelle : la clé indiquée n'a pas la bonne forme (32 caractères, lettres A-F et chiffres).",
+      "Succès du jeu (API) avec ta clé API personnelle : OK, {}",
+      "Succès du jeu (API) avec ta clé API personnelle : refusée -> {}",
+      " : ton profil est privé, mets « Détails des jeux » sur Public",
+      " : clé refusée par Steam",
+      "Page de la communauté : OK, {} sur {} succès obtenus.",
+      "Page de la communauté : pas de succès lisibles (Steam a répondu : {}).",
+      "une page web au lieu des données",
+      "profil privé",
+      "jeu sans statistiques",
+      "demande de connexion",
+      "réponse vide",
+      "autre chose",
+      "Page de la communauté : pas de réponse -> {}",
+      "Résultat : au moins une méthode de lecture des succès fonctionne ({}).",
+      "jeu par jeu",
+      "page de la communauté",
+      "Résultat : aucune méthode de lecture des succès ne fonctionne pour ce compte. Envoie ce rapport (bouton « Copier le rapport ») pour que le problème soit corrigé.",
+      " La liste des jeux avec les heures de jeu se lit.",
+      " La liste des jeux avec les heures de jeu ne se lit pas par les jetons : les heures peuvent manquer ou ne pas bouger.",
+      " : le dossier Steam indiqué n'existe plus ou son disque est absent (Options › Comptes et boutiques › Réglages avancés de Steam)",
+      "pas connecté à Steam",
+      "non notée",
+      "dossier de Steam non lu"
+    ],
+    "core/stablelink.js": [
+      "dossier personnel introuvable",
+      "un vrai fichier porte déjà ce nom : laissé tel quel"
+    ],
+    "core/steam.js": [
+      "clé : HTTP {}",
+      "clé : {}",
+      "key=…",
+      "paramètres de progression incomplets",
+      "la progression des succès",
+      "réponse de progression illisible (champs : {})",
+      "paramètres des succès incomplets",
+      "les succès",
+      "réponse des succès illisible (champs : {})",
+      "pas de JSON",
+      " (requête interne)",
+      " (jeton web sans audience lisible)",
+      " (ce n'est pas un jeton web : {} caractères)",
+      ", valide encore {} h",
+      "texte de {} caractères{}",
+      " (pas un jeton)",
+      ", réponse non JSON ({} caractères){}",
+      " titre « {} »",
+      "reçu",
+      "Steam (session) : jetons de la session illisibles -> {}",
+      "Steam (session) : aucun jeton de connexion encore valide dans la session",
+      "Steam (session) : {} jeton(s) de connexion valide(s) dans la session ({})",
+      "Steam (session) : page {} -> HTTP {}, {} caractères{}, jeton {}",
+      ", titre « {} »",
+      "trouvé",
+      "Steam (session) : boutique, applications possédées -> HTTP {}, {} caractères",
+      "Steam (session) : boutique, {} applications possédées (jeux, DLC, démos, outils…), recherche de leurs noms et types",
+      "Steam (session) : boutique, champs d'une application : {}",
+      "Steam (session) : boutique, types reconnus : {} -> {} jeux",
+      "Steam (session) : boutique, {} application(s) possédée(s) inconnue(s) de la boutique (numéros : {})",
+      "Steam (session) : code reçu ignoré : ce n'est pas un jeton web ({} caractères)",
+      "Steam (session) : {} jeux reçus par l'API avec le jeton (heures de jeu du compte comprises)",
+      "Steam (session) : API avec le jeton refusée -> {} ({})",
+      "Steam (session) : jeton absent par requête directe, essai par une requête interne depuis une page de Steam…",
+      "Steam (session) : essai par lecture d'une page de Steam…",
+      "Steam (session) : aucun jeton de connexion valide, renouvellement de la session par le site de Steam…",
+      "session renouvelée",
+      "page ouverte, session inchangée",
+      "sans effet{}",
+      "Steam (session) : renouvellement impossible -> {}",
+      "Steam (session) : état {} -> {}",
+      "Steam (session) : méthode par jeton ignorée (elle a été refusée récemment ; nouvel essai plus tard) -> boutique directement",
+      "de la session",
+      "Steam (session) : jeton toujours absent, renouvellement de la session par le site de Steam…",
+      "après renouvellement",
+      "Steam (session) : {} jeux obtenus par la boutique (sans les heures de jeu)",
+      "Steam (session) : boutique refusée -> {}",
+      "Steam (session) : page des jeux -> HTTP {}, {} caractères, adresse finale {}",
+      "Steam (session) : {} jeux lus (clés : {})",
+      "Steam (session) : page des jeux refusée -> {}",
+      "Steam (session) : XML -> HTTP {}, {} caractères, adresse finale {}",
+      "Steam (session) : {} jeux lus dans le XML",
+      "Steam (session) : XML refusé -> {}"
+    ],
+    "core/steamlocal.js": [
+      "texte non terminé",
+      "données tronquées",
+      "clé tronquée",
+      "clé inconnue",
+      "type inconnu {}",
+      "fichier trop court",
+      "version d'appinfo non reconnue",
+      "table des chaînes introuvable",
+      "entrée tronquée",
+      "appinfo.vdf trop gros ({} Mo) : ignoré"
+    ],
+    "core/storagediag.js": [
+      "{} fichier(s), {} Ko, dernière écriture il y a {}",
+      "aucun fichier",
+      "{} ; stockage de la page : {}"
+    ],
+    "core/sysinfo.js": [
+      " (les barrettes sont prévues pour {} : profil XMP / EXPO peut-être non activé dans le BIOS)",
+      "Système : {}",
+      "Ordinateur : {}",
+      "Processeur : {}",
+      " ({} cœurs, {} threads)",
+      "Mémoire : {}",
+      " · {} barrette(s) sur {} emplacement(s)",
+      "Carte graphique{} : {}",
+      " (intégrée)",
+      ", 4 Go ou plus",
+      "Disque : {}, {}",
+      "Planification GPU accélérée par le matériel : {}",
+      "activée",
+      "désactivée",
+      "Écran {} : {}×{}",
+      " (échelle {} %)",
+      "Carte mère : {}",
+      "Affichage de l'application : {}",
+      " — synchronisation verticale désactivée",
+      "Fenêtre de l'application : écran {} ({}×{})",
+      "Échelle de l'interface : ×{} (repère {}, {}){}",
+      ", réglage « {} »",
+      " — page de {}×{}"
+    ],
+    "core/tools.js": [
+      "Heroic-Games-Launcher/heroic-gogdl",
+      "#!/bin/sh\n# Écrit par Omni : lance cet outil avec Python sans dépendre du PATH.\nunset PYTHONHOME PYTHONPATH PYTHONSTARTUP PYTHONINSPECT PYTHONUSERBASE\n{}",
+      "Open-Wine-Components/umu-launcher"
+    ],
+    "core/uiscale.js": [
+      "Échelle de Windows",
+      "Plan de référence 1080p",
+      "plus large que 32/9"
+    ],
+    "core/weblibs.js": [
+      "liste de {}",
+      "Grand Theft Auto V",
+      "Grand Theft Auto IV",
+      "Grand Theft Auto: San Andreas",
+      "Grand Theft Auto: Vice City",
+      "Grand Theft Auto III",
+      "Grand Theft Auto III - The Definitive Edition",
+      "Grand Theft Auto: Vice City - The Definitive Edition",
+      "Grand Theft Auto: San Andreas - The Definitive Edition"
+    ],
+    "ig-notice-preload.js": [
+      "body fixé",
+      "body fixé (style)",
+      "{} verrou de style",
+      "défilement : {}",
+      "rétabli ({})",
+      "rien à rétablir",
+      "avis caché : {}",
+      " (texte dans {})"
+    ],
+    "main.js": [
+      "{}×{} en {},{}",
+      "au retour en plein écran",
+      "fenêtre restée en place",
+      ", elle était agrandie",
+      "non demandé",
+      "demande inconnue",
+      "autre fichier",
+      "raccourci du menu dirigé vers ",
+      " ({} ancien(s) nom(s) redirigé(s))",
+      "il est sur un écran secondaire",
+      "composition {}, rastérisation {}, WebGL {}",
+      "matérielle",
+      "activé",
+      "désactivé",
+      " (fichier {}).",
+      "écrit",
+      "retiré",
+      "{}Affichage : {}\n--- journal (dernières lignes) ---\n{}",
+      "\nFenêtre sur l'écran {}/{} : {}×{}",
+      "raccourci refusé par Windows",
+      "jeu lancé.",
+      "déjà sur cet écran.",
+      "changé.",
+      "échec ({}).",
+      ", copie de la bibliothèque gardée",
+      " (problèmes : {})",
+      "en supprimant tout",
+      "en gardant les données",
+      "sans-repère",
+      "copiés depuis {} (gardé en secours).",
+      "non copiés ({}).",
+      "raccourcis déjà bons",
+      "fermé",
+      "un redémarrage est attendu après une mise à jour",
+      "{} mise(s) à jour disponible(s)",
+      "le fichier n'est pas vide",
+      "Multimédia : la manette est pour Omni (la page reste ouverte).",
+      "Multimédia : la manette n'est plus retenue par Omni.",
+      "jeu demandé",
+      "installation ou désinstallation demandée",
+      "page demandée",
+      "page de la roue muette",
+      "mémoire de la roue muette",
+      "liste des plateformes muette"
+    ],
+    "renderer/app.js": [
+      "Rockstar Games Launcher",
+      "tc-prev tc-plus",
+      "Surfaces",
+      "Saga",
+      "Launcher",
+      "Studio",
+      "Studios",
+      "pill saga",
+      "liste LauncherInstalled.dat",
+      "nouveau launcher Epic",
+      "Studio(s)",
+      "Interface",
+      " sur {} emplacements",
+      "Erreur interface : {} ({}:{})",
+      "btn wz-fiche",
+      "btn small primary launcher-get",
+      "btn small launcher-page",
+      "conn-row launcher-row",
+      "notice launcher-must",
+      "status-line launcher-state",
+      "status-line launcher-tip"
+    ],
+    "renderer/console.js": [
+      "Launchers",
+      "l:Manuel",
+      "badge saga",
+      "library",
+      "fav",
+      "kb-row kb-actions",
+      "starting",
+      "c-actions c-more",
+      "sync",
+      "enrich"
+    ],
+    "renderer/index.html": [
+      "Omni",
+      "Console",
+      "Menu"
+    ],
+    "renderer/onboarding.js": [
+      "Mode"
+    ],
+    "shared/filter.js": [
+      "manette partielle",
+      "conception et illustration",
+      "animation et modelisation",
+      "formation de logiciel",
+      "creation de sites web",
+      "developpement de jeux",
+      "Sagas"
+    ],
+    "shared/palette.js": [
+      "Rose"
+    ],
+    "shared/sagas.js": [
+      "[\\s:,-]+(?:(?:part|chapter|episode|vol\\.?|volume|season|book)\\s*)?(?:\\d{1,2}|(?:19|20)\\d{2}|{})$",
+      "Grand Theft Auto"
+    ],
+    "shared/whattoplay.js": [
+      "quête",
+      "énigme",
+      "stratégie",
+      "réflexion",
+      "bâtir",
+      "jeu de rôle",
+      "tir ",
+      "détente",
+      "partie rapide",
+      "épique",
+      "coopératif",
+      "coopération",
+      "écran partagé",
+      "compétitif",
+      "défi",
+      "scénario",
+      "cinématique",
+      "atmosphère",
+      "rétro",
+      "dessiné",
+      "coloré",
+      "stylisé",
+      "réaliste",
+      "photoréaliste",
+      "médiéval",
+      "épée",
+      "vie réelle",
+      "mystère",
+      "comédie",
+      "drôle",
+      "linéaire",
+      "amélior",
+      "vue du dessus",
+      "première personne",
+      "troisième personne"
+    ],
+    "shop-view.js": [
+      "Discord : écart de taille vu par la page entre la fenêtre et la page : {} × {} px (Discord croit « outils de développement ouverts » au-delà de 160 : {}).",
+      "sans la correction d'Omni, la connexion aurait été effacée",
+      "pas de risque",
+      "CACHÉE",
+      ", au premier plan",
+      ", sans le focus",
+      ", essai sans les options « sans écho »",
+      ", essai SANS le son",
+      ", nouvel essai avec le son (autre méthode)",
+      "Discord : partage d'écran, la page demande le flux (demande {}){}.",
+      ", options du son : {}",
+      " ; Omni retire les options « sans écho »",
+      "Discord : partage d'écran, la page a reçu le flux (demande {}, vidéo : {}, son : {}, {}×{}, {} images/s, type « {} »{}){}.",
+      ", piste son « {} »{}",
+      "Discord : partage d'écran, la page a reçu une ERREUR (demande {}) : {} — {}.",
+      "Discord : partage d'écran, la piste « {} » s'est arrêtée au bout de {} s.",
+      "Discord : partage d'écran, mesure du son impossible ({}).",
+      "Discord : partage d'écran, mesure du son impossible (piste « {} »).",
+      "Discord : partage d'écran, niveau du son de l'ordinateur reçu ({}) : crête {} sur 1000, moyenne {} ({} mesures, piste « {} »){}.",
+      "au début",
+      " : SILENCE reçu (rien ne jouait, ou le son n'arrive pas)",
+      "PAR DÉFAUT",
+      "Discord : partage d'écran, sorties son vues par la page : {}, entrées (micros) : {}.",
+      " (noms cachés par Windows ou par la page)",
+      "Discord : partage d'écran, la page a branché la piste son sur une connexion ({}).",
+      ", sans émetteur lisible",
+      "Discord : partage d'écran, son envoyé vers Discord {} s plus tard : {} octets, {} paquets{}.",
+      " (RIEN n'est envoyé)",
+      "Discord : partage d'écran, {} s après le début : piste vidéo « {} »{}, piste son « {} »{}.",
+      " (sans image reçue)",
+      " (muette : aucun son reçu pour l'instant)",
+      "sur l'écran de connexion (non connectée)",
+      "connectée ({})",
+      "sur « /{} »",
+      "sur la page d'accueil",
+      "son des applications sans celui d'Omni",
+      "toute la sortie son",
+      "remplacé par une nouvelle demande",
+      "annulé (rien à partager)",
+      "annulé (pas de choix au bout de 2 minutes)",
+      "annulé (liste des écrans illisible)",
+      "annulé par l'utilisateur",
+      "annulé (source introuvable)",
+      "un écran",
+      "une fenêtre",
+      " ; méthode « {} »{}",
+      " : nouvel essai sans le son.",
+      "est dans le stockage de la page (oui)",
+      "n'est PAS dans le stockage de la page (non)",
+      "n'a pas pu être vérifiée",
+      " (avant de fermer la page)",
+      "un cadre de la page n'a pas chargé ({}, {}).",
+      "message de la vérification : {}",
+      "au démarrage",
+      "annulé (interrupteur coupé)",
+      "la page a été fermée proprement (elle remet sa connexion dans son stockage)",
+      "rien à fermer (page non ouverte sur Discord)",
+      "annulé (fermeture)",
+      " après {} essais"
+    ],
+    "steam-session.js": [
+      "valide encore {} h",
+      "expiré depuis {} h",
+      "durée illisible",
+      "aucun cookie de connexion",
+      "{} · jeton de renouvellement {}",
+      "présent",
+      "fenêtre impossible",
+      "fenêtre fermée",
+      "fenêtre impossible : {}",
+      "page non chargée : {} ({})",
+      "page illisible : {}",
+      "ouverture impossible : {}"
+    ],
+    "core/linuxapps.js": [
+      "io.github.Faugus.faugus-launcher",
+      "Faugus Launcher"
+    ],
+    "core/journal.js": [
+      "{}\n OMNI - JOURNAL D'ACTIVITÉ\n Encodage : UTF-8 | Heures : locales | Le plus récent est en bas\n=",
+      "{}\n OMNI - JOURNAL D'ACTIVITÉ\n Encodage : UTF-8 | Heures : locales | Le plus récent est en bas\n{}\n",
+      "ERREUR",
+      "\n  Résumé du jour : {} | {} | {}\n",
+      " entrées",
+      " entrée",
+      " erreur",
+      "février",
+      "août",
+      "décembre",
+      "\n  (Les jours plus anciens ont été retirés pour gagner de la place.)\n"
+    ],
+    "core/shortcut.js": [
+      "{} (jeu)",
+      "Identifiant de jeu invalide.",
+      "Argument de raccourci invalide.",
+      "Comment=Omni",
+      "dans le menu",
+      "sur le Bureau"
+    ],
+    "core/service-heroic.js": [
+      "(version inconnue)"
+    ],
+    "core/roue.js": [
+      "Sauvegarde",
+      "Roue Des choix"
+    ],
+    "renderer/roue/omni.js": [
+      "btn-action omni-choices-close",
+      "wxcvbnéèàç",
+      "btn-action primary",
+      "btn-action ghost omni-back"
+    ],
+    "renderer/roue-host.js": [
+      "{}?mode={}&lang={}"
+    ],
+    "core/desinstall.js": [
+      "ubisoft game launcher",
+      "partagé",
+      "système",
+      "autre jeu"
+    ],
+    "core/selfmanage.js": [
+      "Avant remise à zéro",
+      "copie impossible : {}",
+      "Omni données",
+      "Bibliothèque et réglages",
+      "copie incomplète : {}",
+      "trop de dossiers « {} »"
+    ],
+    "core/service-uninstall.js": [
+      "Epic Games\\Launcher\\Portal\\Binaries\\Win32\\EpicGamesLauncher.exe",
+      "Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe"
+    ],
+    "core/steamdl.js": [
+      "Identifiant de jeu illisible.",
+      "Aurelia a répondu avec le code {}."
+    ],
+    "core/steamshortcut.js": [
+      "fichier coupé",
+      "données en trop",
+      "fichier inattendu"
+    ],
+    "core/oldfolders.js": [
+      "même dossier",
+      "le nouveau dossier contient déjà des données"
+    ],
+    "core/service-detect.js": [
+      "aucun launcher"
+    ],
+    "core/zipshortcut.js": [
+      "raccourci « {} » prêt",
+      "raccourci « {} » retiré",
+      "barre des tâches, ancien nom",
+      "raccourci « Omni Gaming » rendu à la version installée",
+      "ancien raccourci « Omni Gaming » (logo Electron) retiré",
+      "menu Démarrer",
+      "barre des tâches",
+      "raccourci ({}) avec le logo d'Omni",
+      "raccourci ({}) refusé par Windows",
+      "ancien raccourci « {} » ({})",
+      "{} retiré",
+      "{} réparé",
+      "{} laissé en place (refusé par Windows)"
+    ],
+    "core/linuxdesktop.js": [
+      "distribution inconnue",
+      "affichage {}",
+      "sans AppImage",
+      "icône près de l'horloge possible",
+      "pas d'icône près de l'horloge",
+      "trouvés : {}"
+    ],
+    "core/linuxstores.js": [
+      "Ubisoft Game Launcher",
+      "Battle.net Launcher.exe",
+      "Launcher.exe",
+      "ubisoft\\launcher\\installs"
+    ],
+    "core/linuxopen.js": [
+      "« systemd-run » absent",
+      " oui"
+    ],
+    "core/firewall.js": [
+      "exec ufw allow \"$1/tcp\" comment \"Omni (telephone)\"",
+      " jusqu'au redémarrage."
+    ],
+    "core/linuxgameout.js": [
+      "« systemd-run » a refusé, code {}",
+      "Jeu : « systemd-run » n'a pas pu le démarrer (code {}).",
+      "Jeu : ce que Proton a écrit pour « {} » :",
+      "Jeu :   {}",
+      "Jeu : Proton n'a encore rien écrit pour « {} ».",
+      "« umu-run » introuvable",
+      "« umu-run » est celui d'Omni et « steam-run » est introuvable",
+      "Jeu : Python impossible à préparer ({}).",
+      "« steam-run » ne démarre pas l'« umu-run » d'Omni",
+      "« {} » introuvable",
+      "Jeu : démarré directement (",
+      "Jeu : démarré à l'intérieur de l'AppImage (",
+      "l'« umu-run » d'Omni ne démarre pas",
+      "Jeu : fichier provisoire impossible à créer : ce que Proton écrit ne sera pas recopié.",
+      "Fichiers Direct3D chargés : {}"
+    ],
+    "core/launcherinstall.js": [
+      "RockstarGames.Launcher"
+    ],
+    "core/service-install.js": [
+      "terminée.",
+      "impossible (code {}) : le jeu est lancé quand même.",
+      " et "
+    ],
+    "core/mediabidi.js": [
+      "lien fermé",
+      "pas de réponse : {}",
+      "navigateur fermé",
+      "connexion au navigateur refusée",
+      "le navigateur n'a pas répondu"
+    ],
+    "core/mediapad.js": [
+      "Mouse mode",
+      "Button mode",
+      "A choisir · B retour · X pause · Y clavier · Select souris · Select+Start revenir à Omni",
+      "Mode souris",
+      "Mode boutons",
+      "wxcvbn.-'é"
+    ],
+    "core/mediaservice.js": [
+      "privé",
+      "par port local",
+      "Multimédia : page affichée sur l'écran {}.",
+      "Multimédia : le bureau n'a pas laissé Omni mettre la page sur l'écran {}.",
+      "Multimédia : navigateur rouvert sans choisir l'écran.",
+      "Multimédia : nouvelles fenêtres (publicités) bloquées dans Firefox pour ce site."
+    ],
+    "core/mediatest.js": [
+      "Essai de la manette",
+      "Appuie sur chaque bouton : il s'allume ci-dessous. Pour revenir à Omni, maintiens Select + Start.",
+      "Aucune manette vue. Appuie sur un bouton.",
+      "Manette vue par le navigateur.",
+      "À essayer",
+      "La croix pour choisir un bouton, A pour le valider",
+      "X pour lecture / pause",
+      "A sur la case de recherche : le clavier à l'écran s'ouvre",
+      "« Page suivante », puis B pour revenir",
+      "Deuxième page. Appuie sur B pour revenir.",
+      "Validé : ",
+      "⏸ En pause",
+      "Recherche (essai du clavier)"
+    ],
+    "core/service-proton.js": [
+      " téléchargements interrompus effacés.",
+      " téléchargement interrompu effacé."
+    ],
+    "core/antipub.js": [
+      "le serveur ne répond plus"
+    ],
+    "core/kdefront.js": [
+      "demande refusée"
+    ],
+    "core/pcsetup/catalog.js": [
+      "Epic Games Launcher",
+      "{}\\Epic Games\\Launcher\\Portal\\Binaries\\Win32\\EpicGamesLauncher.exe",
+      "{}\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe",
+      "{}\\Battle.net\\Battle.net Launcher.exe",
+      "{}\\Ubisoft\\Ubisoft Game Launcher\\UbisoftConnect.exe",
+      "Heroic Games Launcher",
+      "Minecraft Launcher",
+      "{}\\Minecraft Launcher\\MinecraftLauncher.exe",
+      "{}\\Rockstar Games\\Launcher\\Launcher.exe",
+      "RSI Launcher",
+      "{}\\Roberts Space Industries\\RSI Launcher\\RSI Launcher.exe",
+      "ArtCraft Launcher",
+      "OBS Studio",
+      "{}\\obs-studio\\bin\\64bit\\obs64.exe",
+      "Craft Launcher"
+    ],
+    "core/pcsetup/scripts.js": [
+      "$c = $LASTEXITCODE; $ErrorActionPreference = 'Stop'; if ($c -ne 0) { throw 'Ce mode d''alimentation n''existe pas sur ce PC' }",
+      "  if ((Test-Path (Join-Path $env:LOCALAPPDATA 'Microsoft\\OneDrive\\OneDrive.exe')) -or (Test-Path (Join-Path $env:ProgramFiles 'Microsoft OneDrive\\OneDrive.exe'))) { throw 'OneDrive est toujours là après la désinstallation' } }",
+      "  if (@(Get-AppxPackage -AllUsers -Name $n | Where-Object { -not $_.NonRemovable }).Count -gt 0) { throw ('encore présente. ' + $err) }",
+      "$vols = @{}; try { Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { $vols[[string]$_.DriveLetter] = $_ } } catch { }",
+      "  if ($d.IsSystem -or $d.IsBoot) { throw 'Disque de Windows : refusé' }",
+      "  if ([string]$d.UniqueId -cne {} -or [long]$d.Size -ne {}) { throw 'Le disque a changé depuis la lecture : rien n''a été fait' }",
+      "  foreach ($p in @(Get-Partition -DiskNumber {} -ErrorAction SilentlyContinue)) { if ($p.DriveLetter -and [int][char]$p.DriveLetter -ne 0 -and $keep -contains ([string]$p.DriveLetter).ToUpper()) { throw 'Disque utilisé par Windows ou Omni : refusé' } }",
+      "  $v = Format-Volume -Partition $p -FileSystem {} -NewFileSystemLabel {} -Confirm:$false"
+    ],
+    "shared/osk.js": [
+      "&é\"'(-è_çà",
+      "!?,;:%ù@.§"
+    ],
+    "core/phonesync.js": [
+      "un appareil du réseau a ouvert l'adresse (essai) : le PC est joignable.",
+      "demande reçue.",
+      "demande trop grosse, refusée.",
+      "demande d'un ancien QR code, refusée.",
+      "échec de la réponse ({})."
+    ],
+    "core/wifitdls.js": [
+      "# Ajoute par Omni : coupe la liaison Wi-Fi directe (TDLS), qui peut empecher ce PC de repondre au telephone.",
+      "# Pour annuler : Omni, fenetre du QR code, « Annuler la reparation » ; ou supprime ce fichier.",
+      " jusqu'à la prochaine reconnexion.",
+      " (réglage gardé)."
+    ],
+    "core/service-watch.js": [
+      "fiche Steam effacée",
+      "dossier vide",
+      "programme du jeu introuvable"
+    ],
+    "core/cloudsaves.js": [
+      "Sauvegardes en ligne"
+    ],
+    "core/radio.js": [
+      "DE",
+      "SE",
+      "MA",
+      "AU",
+      "réponse refusée",
+      "ce n'est pas un flux audio"
+    ]
+  }
+}

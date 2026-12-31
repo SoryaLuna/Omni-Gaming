@@ -1,0 +1,4 @@
+# Methode de taille de l'interface (depuis la 0.23 : A, methode retenue). Une seule lettre, A ou B.
+# A = echelle de Windows : en mode bureau, la taille choisie par Windows ; en mode console, la taille suit la fenetre.
+# B = plan de reference 1080p (ancienne methode, conservee au cas ou).
+A

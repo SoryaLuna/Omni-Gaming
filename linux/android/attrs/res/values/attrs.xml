@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.1.5 : « foregroundServiceType » (Android 10) manque au SDK 23 utilisé pour compiler. On le déclare ici, avec le numéro
+     officiel d'Android, pour que la radio puisse jouer écran éteint sur Android 14. Rien de ceci n'entre dans l'APK. -->
+<resources>
+    <attr name="foregroundServiceType">
+        <flag name="mediaPlayback" value="0x00000002" />
+    </attr>
+    <public type="attr" name="foregroundServiceType" id="0x01010599" />
+</resources>
