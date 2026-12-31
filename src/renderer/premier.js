@@ -19,7 +19,7 @@
     // 2.0.1 : compte local, mises à jour de Windows, barre des tâches, reprise après un plantage.
     acct: { mode: 'keep', name: '', pwd: '', pwd2: '', none: false, admin: true, busy: false, done: false, msg: '' },
     wuFast: true, wuOther: true, wuRun: '', wuList: [], wuTotal: 0, wuMsg: '', wuRestart: false, wuDone: false,
-    tb: { pos: '', al: '' }, explorerMsg: '', upg: null, skipSettings: false, ready: false, saved: '', resumed: false, bloatWanted: null, removed: [], ch: null
+    values: {}, pc: null, pbOpen: '', pbValues: {}, updates: null, upSel: new Set(), others: [], tb: { pos: '', al: '' }, explorerMsg: '', upg: null, skipSettings: false, ready: false, saved: '', resumed: false, bloatWanted: null, removed: [], ch: null
   };
   const isWin = () => S.platform === 'win32';
   const isLin = () => S.platform === 'linux';   // 1.4.7 : GLF OS et les autres Linux (KDE ou GNOME)
@@ -105,14 +105,14 @@
   // ---------- Les étapes de l'assistant Windows (2.0.1 : comme le projet « Premier Démarrage ») ----------
   const winWizard = () => P.wizard && !isLin();
   const WSTEPS = [['accounts', 'Compte'], ['updates', 'Mises à jour'], ['disks', 'Disques'], ['software', 'Logiciels'], ['settings', 'Réglages'], ['verify', 'Vérification'], ['install', 'Installation'], ['bloat', 'Nettoyage']];
-  const STEP_OF = { mode: 'verify', manual: 'install', format: 'disks' };
+  const STEP_OF = { mode: 'verify', manual: 'install', format: 'disks', diskform: 'disks' };
   const busy = () => !!(P.running || P.wuRun || P.acct.busy);
   // Aller à une page, en lisant ce qu'il faut pour elle.
   function go(page) {
     P.page = page;
     P.summary = '';
     P.confirm = null;
-    if (page === 'software' || page === 'verify' || (winWizard() && (page === 'settings' || page === 'mode'))) detect(false);
+    if (page === 'software' || page === 'verify' || (P.wizard && (page === 'settings' || page === 'mode'))) detect(false);
     if (page === 'bloat') { loadBloat(); return; }
     if (page === 'disks') { loadDisks(false); return; }
     if (page === 'updates' && isLin()) { loadSystem(); return; }
@@ -120,12 +120,12 @@
   }
 
   // ---------- Reprise après un plantage (du logiciel ou du PC) ----------
-  const snapshot = () => ({
+  const snapshot = () => Object.assign({
     v: 1, host: P.host, page: P.page, sel: Array.from(P.sel || []), opts: Array.from(P.opts), bloat: Array.from(P.bloat), tb: P.tb, profile: P.profile || '', cat: P.cat,
     restore: P.restore, mode: P.mode, base: P.base, paths: P.paths, wuFast: P.wuFast, wuOther: P.wuOther
-  });
+  }, isLin() ? { system: 'linux', values: P.values, prefer: P.prefer, formats: P.formats } : {});
   function saveResume() {
-    if (!winWizard() || !P.ready || !P.page || !window.api.pcResumeSave) return;
+    if (!P.wizard || !P.ready || !P.page || !window.api.pcResumeSave) return;
     const snap = snapshot();
     const text = JSON.stringify(snap);
     if (text === P.saved) return;
@@ -134,16 +134,17 @@
   }
   function clearResume() {
     P.ready = false; P.saved = ''; P.resumed = false;
-    if (winWizard() && window.api.pcResumeClear) call('pcResumeClear');
+    if (P.wizard && window.api.pcResumeClear) call('pcResumeClear');
   }
   // 2.0.1 : ce qui a été choisi, pour le « fichier de choix » (les applications retirées comptent comme choisies).
   const choicesNow = () => Object.assign(snapshot(), { bloat: Array.from(new Set(Array.from(P.bloat).concat(P.removed))) });
-  function keepChoices() { if (winWizard() && window.api.pcChoicesKeep && P.sel) call('pcChoicesKeep', choicesNow()); }
+  function keepChoices() { if (P.wizard && window.api.pcChoicesKeep && P.sel) call('pcChoicesKeep', choicesNow()); }
   // Une installation coupée reprend à la vérification : rien ne repart tout seul, et ce qui est déjà installé sera ignoré.
   function restoreState(st) {
     P.sel = new Set(st.sel); P.opts = new Set(st.opts); P.tb = st.tb; P.profile = st.profile; if (st.cat) P.cat = st.cat;
     P.restore = st.restore; P.mode = st.mode; P.base = st.base; P.paths = st.paths; P.wuFast = st.wuFast; P.wuOther = st.wuOther;
     P.bloatWanted = st.bloat;
+    if (st.system === 'linux') { P.values = Object.assign({}, st.values); P.prefer = st.prefer || P.prefer; P.formats = Object.assign({}, st.formats); }
     return st.page === 'install' || st.page === 'mode' ? 'verify' : st.page;
   }
 
@@ -153,18 +154,19 @@
     P.wizard = !!o.wizard;
     P.onDone = o.onDone || null;
     P.onBack = o.onBack || null;
-    P.page = winWizard() ? 'accounts' : page;
+    P.page = P.wizard ? 'accounts' : page;
     P.confirm = null;
     P.summary = '';
     P.ready = false; P.saved = ''; P.resumed = false; P.skipSettings = false; P.removed = []; leaveChoices();
     P.acct = { mode: 'keep', name: '', pwd: '', pwd2: '', none: false, admin: true, busy: false, done: false, msg: '' };
-    if (winWizard()) { P.wuMsg = ''; P.wuList = []; P.wuTotal = 0; P.wuDone = false; P.wuRestart = false; }
+    if (P.wizard) { P.wuMsg = ''; P.wuList = []; P.wuTotal = 0; P.wuDone = false; P.wuRestart = false; }
+    P.values = {}; P.pbOpen = ''; P.updates = null; P.sys = false; P.sysMsg = ''; P.upSel = new Set(); P.queue = []; P.status = new Map();
     P.prev = P.host === 'modal' ? document.activeElement : null;
     paint(true);
     return ensureData().then(async (ok) => {
       if (!ok) { A.toast('Le premier démarrage du PC n\'est pas disponible sur ce système.', true); return close(); }
       let at = P.page;
-      if (winWizard() && window.api.pcResumeGet) {
+      if (P.wizard && window.api.pcResumeGet) {
         const r = await call('pcResumeGet');
         if (r && r.state) { at = restoreState(r.state); P.resumed = at !== 'accounts'; }
       }
@@ -176,7 +178,7 @@
   }
   // Au démarrage d'Omni : un assistant resté ouvert (plantage, redémarrage) est proposé à la reprise.
   async function maybeResume() {
-    if (!isWin() || isOpen() || !window.api.pcResumeGet) return;
+    if ((!isWin() && !isLin()) || isOpen() || !window.api.pcResumeGet) return;
     const r = await call('pcResumeGet');
     if (!r || !r.state || isOpen() || document.querySelector('#modal-root .modal')) return;
     A.openModal({
@@ -203,9 +205,10 @@
   function back() {
     if (P.confirm) { const c = P.confirm; P.confirm = null; c.resolve(false); paint(); return; }
     if (P.page === 'choices') { const from = P.ch && P.ch.from; leaveChoices(); if (from) go(from); else close(); return; }
-    if (winWizard()) {
+    if (P.wizard) {
       if (busy()) return;
-      if (P.page === 'format') { go('disks'); return; }
+      if (P.page === 'format' || P.page === 'diskform') { if (!P.running) { P.summary = ''; go('disks'); } return; }
+      if (P.page === 'manual') { stopManual(); return; }
       if (P.page === 'install') { go('bloat'); return; }
       if (P.page === 'bloat') { finish(); return; }
       const prev = { updates: 'accounts', disks: 'updates', software: 'disks', settings: 'software', mode: 'settings', verify: toInstall().length ? 'mode' : 'settings' }[P.page];
@@ -215,15 +218,8 @@
       if (f) f(); else close();
       return;
     }
-    if (P.wizard) {
-      if (P.page === 'mode') { P.page = 'settings'; paint(true); return; }
-      if (P.page === 'settings') { P.page = 'software'; paint(true); return; }
-      if (P.page === 'software') { const f = P.onBack; P.page = ''; if (f) f(); else close(); return; }
-      if (P.page === 'install') { if (!P.running) finish(); return; }
-      if (P.page === 'manual') { if (!P.running) stopManual(); return; }
-      return;
-    }
-    if (P.page === 'format') { P.page = 'disks'; paint(true); return; }
+    if (P.page === 'problems' && P.pbOpen) { P.pbOpen = ''; paint(true); return; }
+    if (P.page === 'format' || P.page === 'diskform') { if (!P.running) { P.summary = ''; P.page = 'disks'; paint(true); } return; }
     if (P.page === 'mode') { P.page = 'software'; paint(true); return; }
     if (P.page === 'manual') { if (!P.running) stopManual(); return; }
     close();
@@ -241,14 +237,14 @@
     return new Promise((resolve) => { P.confirm = { title, text, label, danger, resolve }; paint(true); });
   }
 
-  const TITLES = { software: 'Choisir mes logiciels', settings: 'Réglages Windows', mode: 'Comment installer ?', verify: 'Vérification', install: 'Installation', manual: 'Installation', updates: 'Mises à jour', bloat: 'Logiciels préinstallés', disks: 'Disques', format: 'Formater un disque', accounts: 'Compte local', choices: 'Mes choix sur le téléphone' };
-  const TITLES_LINUX = { settings: 'Réglages du bureau', bloat: 'Logiciels installés par Omni', accounts: 'Comptes' };
+  const TITLES = { diskform: 'Disques', software: 'Choisir mes logiciels', settings: 'Réglages Windows', mode: 'Comment installer ?', verify: 'Vérification', install: 'Installation', manual: 'Installation', updates: 'Mises à jour', bloat: 'Logiciels préinstallés', disks: 'Disques', format: 'Formater un disque', accounts: 'Compte local', choices: 'Mes choix sur le téléphone' };
+  const TITLES_LINUX = { settings: 'Réglages du bureau', bloat: 'Retirer des logiciels', accounts: 'Comptes', problems: 'Pannes connues' };
   const title = (page) => (isLin() && TITLES_LINUX[page]) || TITLES[page] || '';
 
   function steps() {
     if (!P.wizard || P.page === 'choices') return null;
-    const list = winWizard() ? WSTEPS : [['software', 'Logiciels'], ['settings', title('settings')], ['mode', 'Comment installer ?'], ['install', 'Installation']];
-    const now = winWizard() ? STEP_OF[P.page] || P.page : P.page === 'manual' ? 'install' : P.page;
+    const list = WSTEPS;
+    const now = STEP_OF[P.page] || P.page;
     const at = list.findIndex(x => x[0] === now);
     return h('ol', { class: 'pd-steps', 'aria-label': 'Étapes' }, list.map(([id, label], i) =>
       h('li', { class: i === at ? 'on' : i < at ? 'past' : '', 'aria-current': i === at ? 'step' : null }, h('span', { class: 'pd-num' }, String(i + 1)), label)));
@@ -349,11 +345,70 @@
       h('div', { class: 'row' }, btn('pd-exp-restart', 'Redémarrer l\'Explorateur', () => explorer('restart')), btn('pd-exp-start', 'Lancer explorer.exe', () => explorer('start'))),
       P.explorerMsg ? h('p', { class: 'pd-soft', 'aria-live': 'polite' }, P.explorerMsg) : null);
   }
+  // 2.1.1 (demandé) : sous chaque réglage du bureau, sa valeur actuelle, les choix, et « Remettre comme avant ».
+  const choiceOf = (x) => (P.values[x.id] && x.choices.some(q => q.code === P.values[x.id]) ? P.values[x.id] : x.choice);
+  const pickValue = (x, code) => { P.values[x.id] = code; P.opts.add(x.id); paint(); };
+  async function refreshSettings() {
+    if (!isLin()) return;
+    const r = await call('pcState');
+    if (r && r.ok && P.data) { P.data.settings = r.settings; P.data.groups = r.groups; P.undoCount = r.undoCount; }
+  }
+  async function undoSetting(x) {
+    if (P.running) return;
+    P.running = true; paint();
+    const r = await call('pcUndo', x.id);
+    P.running = false;
+    const ok = !!(r && r.ok && !r.failed);
+    A.toast(ok ? 'Le réglage est remis comme avant.' : 'Le réglage n\'a pas pu être remis comme avant.', !ok);
+    delete P.values[x.id]; P.opts.delete(x.id);
+    await refreshSettings();
+    paint();
+  }
+  function choiceButtons(x) {
+    if (x.choices.length < 2) return null;
+    const value = choiceOf(x);
+    const chip = (id, label, on, onclick, extra) => h('button', Object.assign({ type: 'button', class: 'pd-chip' + (on ? ' on' : ''), id, onclick }, extra || {}), label);
+    if (x.choices.length <= 5) {
+      return h('div', { class: 'pd-opts', role: 'group', 'aria-label': x.name },
+        x.choices.map((q, i) => chip('pd-v-' + x.id + '-' + i, q.label, value === q.code, () => pickValue(x, q.code), { 'aria-pressed': value === q.code ? 'true' : 'false' })));
+    }
+    // Beaucoup de choix (nombre d'espaces de travail) : un moins et un plus, faciles à la manette.
+    const at = Math.max(0, x.choices.findIndex(q => q.code === value));
+    const step = (d) => pickValue(x, x.choices[(at + d + x.choices.length) % x.choices.length].code);
+    return h('div', { class: 'pd-opts', role: 'group', 'aria-label': x.name },
+      chip('pd-v-' + x.id + '-less', '−', false, () => step(-1), { 'aria-label': 'Valeur précédente' }),
+      h('span', { class: 'pd-stepvalue', 'aria-live': 'polite' }, x.choices[at].label),
+      chip('pd-v-' + x.id + '-more', '+', false, () => step(1), { 'aria-label': 'Valeur suivante' }));
+  }
+  function linuxSetting(x) {
+    if (x.kind === 'guide') {
+      return h('div', { class: 'pd-set pd-guide' }, h('h4', null, x.name), h('p', { class: 'pd-soft' }, x.desc), h('ol', null, x.steps.map(t => h('li', null, t))),
+        h('div', { class: 'row' }, btn('pd-guide-' + x.id, 'Ouvrir les réglages du clavier', async () => {
+          const r = await call('pcOpen', x.open);
+          if (r && !r.ok) A.toast(r.message, true);
+        })));
+    }
+    // 2.1.1 : connexion automatique et menu de démarrage. Pas pris en charge ici : la raison est dite, rien à cocher.
+    if (x.kind === 'admin' && x.unavailable) {
+      return h('div', { class: 'pd-set pd-guide' }, h('h4', null, x.name), h('p', { class: 'pd-soft' }, x.desc), h('p', { class: 'pd-soft' }, x.unavailable),
+        x.changed ? h('div', { class: 'row' }, btn('pd-undo-' + x.id, 'Remettre comme avant', () => undoSetting(x), { class: 'btn pd-mini', disabled: P.running })) : null);
+    }
+    return h('div', { class: 'pd-set' },
+      checkRow('pd-set-' + x.id, x.name, x.desc, P.opts.has(x.id), (on) => { if (on) P.opts.add(x.id); else P.opts.delete(x.id); paint(); },
+        x.kind === 'admin' ? { badges: badge('Mot de passe administrateur') } : undefined),
+      h('div', { class: 'pd-set-more' },
+        x.current ? h('span', { class: 'pd-soft', 'data-notr': '' }, I18N.t('Actuellement : {v}', { v: I18N.t(x.current) })) : null,
+        choiceButtons(x),
+        x.changed ? btn('pd-undo-' + x.id, 'Remettre comme avant', () => undoSetting(x), { class: 'btn pd-mini', disabled: P.running }) : null,
+        x.warn && x.risky.includes(choiceOf(x)) ? h('p', { class: 'pd-warn', role: 'note' }, x.warn) : null,
+        x.note ? h('p', { class: 'pd-soft' }, x.note) : null));
+  }
   function pageSettings() {
     if (!P.data) return { body: [spin('Un instant…')], foot: [backBtn()] };
     const cards = P.data.groups.map(g => {
       const items = P.data.settings.filter(x => x.group === g.id && !x.hidden);
       if (!items.length) return null;
+      if (isLin()) return { n: items.length + 1, el: h('section', { class: 'pd-group' }, h('h3', null, g.name), h('div', { class: 'pd-setgrid' }, items.map(linuxSetting))) };
       return { n: items.length + 1, el: h('section', { class: 'pd-group' }, h('h3', null, g.name), items.map(x => checkRow('pd-set-' + x.id, x.name, x.desc, P.opts.has(x.id), async (on) => {
         if (on && x.danger && !await ask('Ne plus demander les autorisations ?', 'Windows ne te préviendra plus quand un programme veut modifier le PC. C\'est déconseillé. Tu pourras annuler ce réglage ici.', 'Oui, je le veux', true)) return;
         if (on) P.opts.add(x.id); else P.opts.delete(x.id);
@@ -366,10 +421,10 @@
     const restore = isLin() ? (cards.length ? null : h('p', { class: 'pd-catdesc' }, 'Les réglages du bureau sont prévus pour KDE Plasma et GNOME.'))
       : checkRow('pd-restore', 'Créer d\'abord un point de restauration Windows', 'Un filet de sécurité de Windows, en plus du bouton « Remettre comme avant ».', P.restore, (on) => { P.restore = on; paint(); }, { badges: badge('Autorisation de Windows') });
     const n = P.opts.size + tbIds().length;
-    const summary = h('span', { class: 'pd-sum', 'aria-live': 'polite' }, n + ' réglages choisis');
+    const summary = h('span', { class: 'pd-sum', 'aria-live': 'polite' }, n === 0 ? 'Aucun réglage choisi' : n === 1 ? '1 réglage choisi' : n + ' réglages choisis');
     const next = (skip) => {
       P.skipSettings = skip; P.resumed = false;
-      if (!winWizard()) { askMode(chosenSettings()); return; }
+      if (!P.wizard) { askMode(chosenSettings()); return; }
       P.pending = chosenSettings();
       if (!toInstall().length) { go('verify'); return; }
       if (!modesHere().some(m => m[0] === P.mode)) P.mode = 'auto';
@@ -378,17 +433,20 @@
     const foot = P.wizard
       ? [backBtn(), summary, h('span', { class: 'pd-grow' }),
         btn('pd-skip', 'Passer', () => next(true)),
-        btn('pd-apply', winWizard() || toInstall().length ? 'Continuer' : 'Appliquer', () => next(false), { class: 'btn primary', disabled: P.running || (winWizard() && P.detecting) })]
+        btn('pd-apply', 'Continuer', () => next(false), { class: 'btn primary', disabled: P.running || P.detecting })]
       : [backBtn('Fermer'), summary, h('span', { class: 'pd-grow' }),
         P.undoCount ? btn('pd-undo', 'Remettre comme avant', undo, { disabled: P.running }) : null,
         btn('pd-apply', 'Appliquer', () => { P.skipSettings = false; start(chosenSettings(), []); }, { class: 'btn primary', disabled: P.running || !n })];
-    return { body: [restore, isLin() ? null : taskbarBlock(), h('div', { class: 'pd-groups' }, columns.map(c => h('div', { class: 'pd-col' }, c)))], foot };
+    // Linux : une rubrique par bloc, sur toute la largeur (deux réglages côte à côte : gauche et droite à la manette).
+    const list = isLin() ? h('div', { class: 'pd-col' }, cards.map(c => c.el)) : h('div', { class: 'pd-groups' }, columns.map(c => h('div', { class: 'pd-col' }, c)));
+    return { body: [restore, isLin() ? null : taskbarBlock(), list], foot };
   }
 
   async function undo() {
     if (!await ask('Remettre comme avant ?', 'Les réglages faits par Omni retrouvent leur ancienne valeur. Les logiciels installés restent.', 'Remettre comme avant')) return;
     P.running = true; P.summary = 'Annulation en cours…'; paint();
     const r = await call('pcUndo');
+    await refreshSettings();
     P.running = false;
     if (r && r.ok) {
       P.undoCount = r.undoCount;
@@ -454,7 +512,7 @@
   function runChosen() {
     if (!prepareInstall()) return;
     keepChoices();
-    if (winWizard()) { go('verify'); return; }
+    if (P.wizard) { go('verify'); return; }
     start(P.pending, toInstall());
   }
   function places(list) {
@@ -507,7 +565,7 @@
     return {
       body: [cards, isLin() ? formatBlock(list) : P.mode === 'semi' ? places(list) : null, aurNote, note],
       foot: [backBtn(), h('span', { class: 'pd-sum' }, list.length + ' à installer'), h('span', { class: 'pd-grow' }),
-        btn('pd-run', winWizard() ? 'Continuer' : P.pending.length ? 'Appliquer et installer' : 'Installer', runChosen, { class: 'btn primary', disabled: P.running })]
+        btn('pd-run', P.wizard ? 'Continuer' : P.pending.length ? 'Appliquer et installer' : 'Installer', runChosen, { class: 'btn primary', disabled: P.running })]
     };
   }
 
@@ -521,16 +579,23 @@
     const names = (ids) => ids.map(id => (byId(P.data.settings, id) || {}).name || id);
     const block = (title, ...content) => h('section', { class: 'pd-block' }, h('h3', null, title), content);
     const mode = modesHere().find(m => m[0] === P.mode);
+    // Sous Linux : d'où vient chaque logiciel, et la valeur choisie pour chaque réglage.
+    const source = (x) => { const f = P.mode === 'semi' ? fmtOf(x) : pickFmt(x, P.prefer); return canFmt(x, f) ? fmtName(x, f) : 'Page officielle'; };
+    const valueOf = (id) => { const x = byId(P.data.settings, id); const q = x && x.choices && x.choices.find(c => c.code === choiceOf(x)); return q ? q.label : ''; };
     const rows = list.map(x => h('li', { class: 'pd-item wait' }, h('span', { class: 'pd-dot', 'aria-hidden': 'true' }),
-      h('span', { class: 'pd-text' }, h('span', { class: 'pd-name' }, x.name), P.mode === 'semi' && movable(x) ? h('span', { class: 'pd-desc', 'data-notr': '' }, pathOf(x)) : null),
-      h('span', { class: 'pd-status' }, METHOD[x.method] || 'winget')));
+      h('span', { class: 'pd-text' }, h('span', { class: 'pd-name' }, x.name), !isLin() && P.mode === 'semi' && movable(x) ? h('span', { class: 'pd-desc', 'data-notr': '' }, pathOf(x)) : null),
+      h('span', { class: 'pd-status' }, isLin() ? source(x) : METHOD[x.method] || 'winget')));
     const body = [
       h('div', { class: 'pd-two' },
         block('Compte', h('p', null, P.acct.done ? 'Nouveau compte créé.' : 'Compte actuel gardé.')),
-        block('Mises à jour de Windows', h('p', null, P.wuDone && P.wuMsg ? P.wuMsg : 'Pas installées depuis Omni : tu pourras le faire plus tard.'))),
+        isLin() ? block('Mises à jour', h('p', null, P.upg && !P.running ? P.summary || 'Mises à jour faites depuis Omni.' : 'Pas installées depuis Omni : tu pourras le faire plus tard.'))
+          : block('Mises à jour de Windows', h('p', null, P.wuDone && P.wuMsg ? P.wuMsg : 'Pas installées depuis Omni : tu pourras le faire plus tard.'))),
       block(I18N.t('Réglages ({n})', { n: settings.length }),
-        h('p', null, settings.length ? names(settings).join(' · ') : 'Aucun réglage.'),
-        settings.length ? h('p', null, P.restore ? 'Un point de restauration est créé avant.' : 'Pas de point de restauration.') : null),
+        settings.length && isLin() ? h('ul', { class: 'pd-items' }, settings.map(id => h('li', { class: 'pd-item wait' }, h('span', { class: 'pd-dot', 'aria-hidden': 'true' }),
+          h('span', { class: 'pd-text' }, h('span', { class: 'pd-name' }, names([id])[0])), h('span', { class: 'pd-status' }, valueOf(id)))))
+          : h('p', null, settings.length ? names(settings).join(' · ') : 'Aucun réglage.'),
+        settings.length && !isLin() ? h('p', null, P.restore ? 'Un point de restauration est créé avant.' : 'Pas de point de restauration.') : null,
+        settings.length && isLin() ? h('p', null, 'Chaque réglage pourra être remis comme avant.') : null),
       block(I18N.t('Logiciels à installer ({n})', { n: list.length }),
         list.length ? h('p', null, mode ? I18N.t('Mode : {name}.', { name: I18N.t(mode[1]) }) : '') : h('p', null, 'Rien à installer.'),
         list.length ? h('ul', { class: 'pd-items' }, rows) : null),
@@ -567,13 +632,16 @@
     P.running = true;
     paint(true);
     if (settingIds.length) {
-      const r = await call('pcApply', settingIds, { restore });
+      const values = {};
+      if (isLin()) for (const id of settingIds) { const x = byId(P.data.settings, id); if (x && x.choices) values[id] = choiceOf(x); }
+      const r = await call('pcApply', settingIds, { restore, values });
       if (r && r.ok) { P.undoCount = r.undoCount; if (r.refused) P.summary = 'Tu as refusé l\'autorisation de Windows : ces réglages n\'ont pas été faits.'; }
       else {
         P.summary = (r && r.message) || 'Les réglages ont échoué.';
         for (const id of settingIds) P.status.set('setting:' + id, { status: 'fail', detail: '' });
       }
       if (restore && !P.status.has('setting:restore')) P.status.set('setting:restore', { status: r && r.restored ? 'ok' : 'fail', detail: '' });
+      await refreshSettings();
       paint();
     }
     if (isLin() && P.installOpts && P.installOpts.mode === 'manual' && softwareIds.length) {
@@ -645,14 +713,28 @@
     paint('#pd-done');
     P.det = null;
     detect(false);
-    if (!P.paused && !winWizard()) await loadWu();   // l'assistant Windows a déjà eu son étape « Mises à jour »
+    if (!P.paused && !P.wizard) await loadWu();   // l'assistant a déjà eu son étape « Mises à jour »
   }
   async function loadWu() {
     const w = await call('pcWindowsUpdates');
     P.wu = w && w.ok ? (w.linux ? w.distro : w.count) : -1;
     P.tool = !!(w && w.ok && w.tool);
+    P.sys = !!(w && w.ok && w.system);
     paint();
   }
+  // 2.1.1 : GLF OS : la mise à jour du système d'un bouton (le système demande le mot de passe).
+  async function updateSystem() {
+    if (P.running) return;
+    P.running = true; P.sysMsg = 'wait'; paint();
+    const r = await call('pcSystemUpdate');
+    P.running = false;
+    P.sysMsg = (r && r.message) || 'La mise à jour de GLF OS n\'a pas abouti.';
+    A.toast(P.sysMsg, !(r && r.ok));
+    paint();
+  }
+  const systemButton = () => (P.sys ? [P.sysMsg ? null : h('p', { class: 'pd-soft' }, 'Tu peux aussi lancer la mise à jour maintenant : une fenêtre te demandera ton mot de passe.'),
+    h('div', { class: 'row' }, btn('pd-sysup', 'Mettre à jour GLF OS', updateSystem, { disabled: P.running })),
+    P.sysMsg === 'wait' ? spin('Mise à jour de GLF OS… Cela peut prendre longtemps : ne ferme pas Omni.') : P.sysMsg ? h('p', { class: 'pd-soft', 'aria-live': 'polite' }, P.sysMsg) : null] : null);
   const UPDATE_TEXT = {
     glf: 'GLF OS se met à jour tout seul.',
     bazzite: 'Bazzite se met à jour tout seul ; les Flatpak aussi.',
@@ -696,25 +778,56 @@
 
   const progressBar = (done, total) => h('div', { class: 'pd-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(done) },
     h('div', { class: 'pd-fill', style: 'width:' + (total ? Math.round(done * 100 / total) : 100) + '%' }));
+  // 2.1.1 (demandé) : recommencer ce qui a échoué, et copier un rapport sans rien de personnel.
+  const failed = () => P.queue.filter(x => (P.status.get(x.kind + ':' + x.id) || {}).status === 'fail' && x.id !== 'restore');
+  async function retryFailed() {
+    if (P.running) return;
+    const list = failed();
+    if (!list.length) return;
+    const settingIds = list.filter(x => x.kind === 'setting').map(x => x.id), softwareIds = list.filter(x => x.kind === 'install').map(x => x.id);
+    for (const x of list) P.status.delete(x.kind + ':' + x.id);
+    P.summary = ''; P.running = true; paint();
+    if (settingIds.length) {
+      const values = {};
+      if (isLin()) for (const id of settingIds) { const x = byId(P.data.settings, id); if (x && x.choices) values[id] = choiceOf(x); }
+      const r = await call('pcApply', settingIds, { restore: false, values });
+      if (!r || !r.ok) for (const id of settingIds) P.status.set('setting:' + id, { status: 'fail', detail: (r && r.message) || '' });
+      await refreshSettings();
+    }
+    await runInstalls(softwareIds);
+  }
+  async function copyReport() {
+    const lines = ['Omni : rapport du premier démarrage'];
+    const pc = await call('systemInfo');
+    if (pc && pc.ok && pc.text) lines.push('', pc.text);
+    if (P.data && P.data.distro) lines.push('', 'Système : ' + P.data.distro.name + (P.data.desktop ? ' (' + P.data.desktop.toUpperCase() + ')' : ''));
+    lines.push('', 'Étapes :');
+    for (const x of P.queue) {
+      const st = P.status.get(x.kind + ':' + x.id) || { status: 'wait', detail: '' };
+      lines.push('- ' + x.name + ' : ' + (STATUS[st.status] || st.status) + (st.detail ? ' (' + st.detail + ')' : ''));
+    }
+    const r = await call('copyText', lines.join('\n').slice(0, 19000));
+    A.toast(r && r.ok === false ? 'Copie impossible.' : 'Rapport copié : colle-le dans un message.', !!(r && r.ok === false));
+  }
   function pageInstall() {
     const total = P.queue.length;
     const doneN = P.queue.filter(x => ['ok', 'skip', 'passed', 'fail'].includes((P.status.get(x.kind + ':' + x.id) || {}).status)).length;
     const bar = progressBar(doneN, total);
     const head = h('div', { class: 'pd-scan' }, P.running ? spin(doneN + ' sur ' + total + ' faits') : h('span', null, P.summary || doneN + ' sur ' + total + ' faits'), h('span', { class: 'pd-soft' }, isLin() ? (srcs().nix ? 'Les logiciels viennent de Flathub (Flatpak) ou de nixpkgs (Nix).' : srcs().arch ? 'Les logiciels viennent de Flathub (Flatpak), de CachyOS ou de l\'AUR.' : 'Les logiciels viennent de Flathub (Flatpak).') : 'Les logiciels viennent de winget ou du site de leur éditeur.'));
     const items = h('ul', { class: 'pd-items' }, P.queue.map(x => statusLine(x.kind + ':' + x.id, x.name)));
-    const wu = P.running || P.paused || winWizard() ? null : isLin() ? (P.wu === null ? null : h('div', { class: 'pd-wu' }, h('span', null, systemText()), toolButton())) : h('div', { class: 'pd-wu' },
+    const wu = P.running || P.paused || P.wizard ? null : isLin() ? (P.wu === null ? null : h('div', { class: 'pd-wu' }, h('span', null, systemText()), toolButton())) : h('div', { class: 'pd-wu' },
       h('span', null, P.wu === null ? 'Recherche des mises à jour de Windows…' : P.wu < 0 ? 'Les mises à jour de Windows n\'ont pas pu être cherchées.' : P.wu ? P.wu + ' mises à jour de Windows disponibles.' : 'Windows est à jour.'),
       P.wu ? btn('pd-wu', 'Ouvrir Windows Update', () => call('pcOpen', 'updates')) : null);
     const foot = [
       P.undoCount && !P.running ? btn('pd-undo', 'Remettre comme avant', undo) : null,
+      !P.running && failed().length ? btn('pd-retry', 'Réessayer les échecs', retryFailed) : null,
+      !P.running && P.queue.length ? btn('pd-report', 'Copier le rapport', copyReport) : null,
       h('span', { class: 'pd-grow' }),
       P.running ? btn('pd-pause', 'Mettre en pause', () => { call('pcStop'); P.summary = 'Pause demandée : le logiciel en cours se termine d\'abord.'; A.toast(P.summary); }) : null,
       !P.running && P.paused ? btn('pd-resume', 'Reprendre', () => { const ids = remaining(); P.summary = ''; runInstalls(ids); }) : null,
-      winWizard()
+      P.wizard
         ? btn('pd-done', 'Continuer', () => go('bloat'), { class: 'btn primary', disabled: P.running })
-        : P.wizard
-          ? btn('pd-done', 'Configurer Omni', finish, { class: 'btn primary', disabled: P.running })
-          : btn('pd-done', P.running ? 'Fermer (l\'installation continue)' : 'Terminé', close, { class: 'btn primary x-btn' })
+        : btn('pd-done', P.running ? 'Fermer (l\'installation continue)' : 'Terminé', close, { class: 'btn primary x-btn' })
     ];
     return { body: [head, bar, items, wu], foot };
   }
@@ -779,40 +892,75 @@
         h('span', { class: 'pd-text' }, h('span', { class: 'pd-name', 'data-notr': '' }, x.title)), h('span', { class: 'pd-status' }, STATUS[x.status] || '')))) : null,
       P.wuRestart ? h('div', { class: 'pd-restart' }, h('span', null, 'Un redémarrage est nécessaire pour terminer.'), btn('pd-wu-restart', 'Redémarrer maintenant', restartNow, { class: 'btn primary' })) : null);
   }
+  // 2.1.1 (demandé) : sous Linux, on voit les mises à jour avant, et on coche celles qu'on veut.
+  async function searchUpdates() {
+    P.updates = 'wait'; paint();
+    const r = await call('pcUpgradeList');
+    P.updates = r && r.ok ? r.items : null;
+    if (r && r.ok) P.upSel = new Set(r.items.map(x => x.id)); else P.summary = (r && r.message) || 'La recherche des mises à jour a échoué.';
+    paint(Array.isArray(P.updates) && P.updates.length ? '#pd-upgrade-some' : '#pd-up-search');
+  }
+  async function upgrade(only) {
+    P.running = true; P.upg = null; P.summary = 'Mise à jour en cours, parfois longue…'; paint();
+    const r = await call('pcUpgradeAll', only ? { only } : undefined);
+    P.running = false; P.summary = (r && r.message) || 'La mise à jour a échoué.';
+    if (P.upg && r && r.ok) P.upg = { done: P.upg.total, total: P.upg.total, detail: '' };
+    if (r && r.ok) P.updates = null;
+    paint();
+  }
+  function updateList() {
+    if (!isLin()) return null;
+    if (P.updates === 'wait') return spin('Recherche des mises à jour…');
+    if (!Array.isArray(P.updates)) return null;
+    if (!P.updates.length) return h('p', { class: 'pd-strong' }, 'Tous les Flatpak sont à jour.');
+    return h('div', { class: 'pd-uplist' }, P.updates.map(x => checkRow('pd-up-' + x.id, x.name, '', P.upSel.has(x.id), (on) => { if (on) P.upSel.add(x.id); else P.upSel.delete(x.id); paint(); }, { disabled: P.running })));
+  }
   function pageUpdates() {
-    const win = isLin() ? h('div', { class: 'pd-block' }, h('h3', null, 'Système'), h('p', null, P.wu === null ? 'Un instant…' : systemText()), P.tool ? h('div', { class: 'row' }, toolButton()) : null)
+    const win = isLin() ? h('div', { class: 'pd-block' }, h('h3', null, 'Système'), h('p', null, P.wu === null ? 'Un instant…' : systemText()), P.tool ? h('div', { class: 'row' }, toolButton()) : null, systemButton())
       : windowsBlock();
     const up = P.upg;
     const soft = h('div', { class: 'pd-block' }, h('h3', null, 'Logiciels'),
       h('p', null, P.summary || (isLin() ? (srcs().nix ? 'Met à jour les Flatpak et les paquets Nix installés pour ton compte.' : 'Met à jour les Flatpak installés pour ton compte.') : 'Met à jour, avec winget, tous les logiciels qui ont une version plus récente. Windows peut demander des autorisations.')),
-      h('div', { class: 'row' }, btn('pd-upgrade', 'Tout mettre à jour', async () => {
-        P.running = true; P.upg = null; P.summary = 'Mise à jour en cours, parfois longue…'; paint();
-        const r = await call('pcUpgradeAll');
-        P.running = false; P.summary = (r && r.message) || 'La mise à jour a échoué.'; if (P.upg && r && r.ok) P.upg = { done: P.upg.total, total: P.upg.total, detail: '' }; paint();
-      }, { disabled: P.running })),
+      updateList(),
+      h('div', { class: 'row' }, btn('pd-upgrade', 'Tout mettre à jour', () => upgrade(null), { disabled: P.running }),
+        isLin() && Array.isArray(P.updates) && P.updates.length ? btn('pd-upgrade-some', 'Mettre à jour la sélection', () => upgrade(Array.from(P.upSel)), { class: 'btn primary', disabled: P.running || !P.upSel.size }) : null,
+        isLin() ? btn('pd-up-search', 'Voir les mises à jour', searchUpdates, { disabled: P.running || P.updates === 'wait' }) : null),
       up ? progressBar(up.done, up.total) : null,
       up && P.running && up.detail ? h('p', { class: 'pd-soft' }, I18N.t('{n} sur {total} : {name}', { n: up.done, total: up.total, name: up.detail })) : null,
       P.running ? spin('Ne ferme pas Omni.') : null);
-    return { body: [win, soft], foot: winWizard() ? wizFoot(() => go('disks')) : [backBtn('Fermer')] };
+    return { body: [win, soft], foot: P.wizard ? wizFoot(() => go('disks')) : [backBtn('Fermer')] };
   }
 
   // ---------- Applications préinstallées ----------
 
-  const bloatItems = () => (isLin() ? P.items || [] : P.data.bloat);
+  const bloatItems = () => (isLin() ? (P.items || []).concat(P.others) : P.data.bloat);
   async function loadBloat() {
-    P.present = null; P.items = null; P.status = new Map(); P.summary = '';
+    P.present = null; P.items = null; P.others = []; P.status = new Map(); P.summary = '';
     const wanted = P.bloatWanted || [];
     P.bloat = new Set(); P.bloatWanted = null; paint(true);
     const r = await call('pcBloatList');
     P.present = r && r.ok ? r.present : [];
     for (const id of wanted) if (P.present.includes(id)) P.bloat.add(id);
     P.items = (r && r.ok && r.items) || [];
+    // 2.1.1 (Linux) : les applications Flatpak qu'Omni n'a pas installées, dans une rubrique à part.
+    P.others = (r && r.ok && r.others) || [];
+    if (P.others.length) P.present = P.present.concat(P.others.map(x => x.id));
+    for (const id of wanted) if (P.others.some(x => x.id === id)) P.bloat.add(id);
     if (r && !r.ok) P.summary = r.message;
     paint();
   }
+  // Linux : deux rubriques, ce qu'Omni a installé puis les applications Flatpak déjà là.
+  function linuxBloat(list, rows) {
+    const other = new Set(P.others.map(x => x.id));
+    const mine = rows.filter((r, i) => !other.has(list[i].id)), theirs = rows.filter((r, i) => other.has(list[i].id));
+    return h('div', { class: 'pd-list' },
+      h('h3', { class: 'pd-subhead' }, 'Installés par Omni'),
+      mine.length ? mine : h('p', { class: 'pd-catdesc' }, 'Omni n\'a installé aucun logiciel pour le moment.'),
+      theirs.length ? [h('h3', { class: 'pd-subhead' }, 'Applications Flatpak déjà là'), theirs] : null);
+  }
   function pageBloat() {
     const last = () => btn('pd-done', P.host === 'onb' ? 'Configurer Omni' : 'Terminer', finish, { class: 'btn primary', disabled: P.running });
-    if (!P.data || P.present === null) return { body: [spin(isLin() ? 'Omni regarde ce qu\'il a installé…' : 'Omni regarde les applications de Windows…')], foot: winWizard() ? [backBtn('Terminer')] : [backBtn('Fermer')] };
+    if (!P.data || P.present === null) return { body: [spin(isLin() ? 'Omni regarde les logiciels du PC…' : 'Omni regarde les applications de Windows…')], foot: P.wizard ? [backBtn('Terminer')] : [backBtn('Fermer')] };
     const list = bloatItems().filter(x => P.present.includes(x.id) || P.status.has('bloat:' + x.id));
     const rows = list.map(x => {
       const st = P.status.get('bloat:' + x.id);
@@ -821,18 +969,19 @@
         { badges: x.flag === 'keep' ? badge('Utile, à garder', 'ok') : x.flag === 'warn' ? badge('Attention', 'bad') : x.flag === 'game' ? badge('Sert aux joueurs', 'ok') : null });
     });
     const body = [h('div', { class: 'pd-scan' }, h('span', null, P.summary || (isLin() ? 'Coche ce que tu veux retirer : rien n\'est coché d\'avance. Les réglages et les fichiers de chaque logiciel sont gardés.' : 'Coche ce que tu veux retirer : rien n\'est coché d\'avance. Une application retirée se réinstalle depuis le Microsoft Store.'))),
-      list.length ? h('div', { class: 'pd-list' }, rows) : h('p', { class: 'pd-catdesc' }, isLin() ? 'Omni n\'a installé aucun logiciel pour le moment.' : 'Aucune de ces applications n\'est installée.')];
+      isLin() ? linuxBloat(list, rows)
+        : list.length ? h('div', { class: 'pd-list' }, rows) : h('p', { class: 'pd-catdesc' }, 'Aucune de ces applications n\'est installée.')];
     const n = P.bloat.size;
     const asked = Array.from(P.status.keys()).filter(k => k.startsWith('bloat:'));
     if (asked.length) body.splice(1, 0, progressBar(asked.filter(k => ['ok', 'fail'].includes(P.status.get(k).status)).length, asked.length));
-    if (winWizard() && window.api.pcChoicesStart) body.unshift(h('div', { class: 'pd-keep' }, h('span', null, 'Pour refaire ce PC plus tard sans tout recocher :'),
+    if (P.wizard && window.api.pcChoicesStart) body.unshift(h('div', { class: 'pd-keep' }, h('span', null, 'Pour refaire ce PC plus tard sans tout recocher :'),
       btn('pd-choix-save', 'Garder mes choix sur le téléphone', () => openChoices('save', 'bloat'), { disabled: P.running })));
     const useless = isLin() ? [] : list.filter(x => !x.flag && !P.status.has('bloat:' + x.id));
     const some = useless.length ? btn('pd-bl-some', 'Cocher les inutiles', () => { for (const x of useless) P.bloat.add(x.id); paint(); }, { disabled: P.running }) : null;
     const go_ = btn('pd-bl-go', 'Retirer', removeBloat, { class: 'btn primary danger', disabled: !n || P.running });
     return {
       body,
-      foot: winWizard()
+      foot: P.wizard
         ? [h('span', { class: 'pd-sum' }, n + ' cochées'), some, h('span', { class: 'pd-grow' }), go_, last()]
         : [backBtn('Fermer'), h('span', { class: 'pd-sum' }, n + ' cochées'), some, h('span', { class: 'pd-grow' }), go_]
     };
@@ -860,7 +1009,7 @@
     paint();
   }
   function pageDisks() {
-    if (P.disks === null) return { body: [spin('Lecture des disques…')], foot: [backBtn(winWizard() ? undefined : 'Fermer')] };
+    if (P.disks === null) return { body: [spin('Lecture des disques…')], foot: [backBtn(P.wizard ? undefined : 'Fermer')] };
     if (isLin()) return pageDisksLinux();
     const cards = P.disks.map(d => h('div', { class: 'pd-disk' + (d.locked ? ' locked' : ''), 'data-disk': String(d.number) },
       h('div', { class: 'pd-disk-head' }, d.name ? h('b', { 'data-notr': '' }, d.name) : h('b', null, 'Disque'), h('span', { class: 'pd-soft' }, size(d.size) + ' · ' + d.bus)),
@@ -872,18 +1021,70 @@
     return { body, foot: winWizard() ? [backBtn(), again, h('span', { class: 'pd-grow' }), btn('pd-next', 'Continuer', () => { P.resumed = false; go('software'); }, { class: 'btn primary' })]
       : [backBtn('Fermer'), h('span', { class: 'pd-grow' }), again] };
   }
-  // Linux : les disques sont seulement montrés ; le gestionnaire de partitions du bureau fait le reste.
+  // Linux (2.1.1) : ajouter un disque, le formater avant, donner les droits. Le disque du système reste fermé.
+  const DISK_ACTS = { add: 'Ajouter', format: 'Formater et ajouter…', rights: 'Autoriser à écrire' };
+  function openDisk(d, p, action) {
+    P.form = { key: p.key, action, name: p.suggested || 'disque', word: '', take: false, disk: d.name, part: p };
+    P.summary = ''; P.page = 'diskform'; paint(true);
+  }
   function pageDisksLinux() {
+    const partText = (p) => (p.label ? p.label + ' · ' : '') + size(p.size) + (p.fs ? ' · ' + p.fs : '') + (p.mount ? ' · ' + p.mount : '');
     const cards = P.disks.map(d => h('div', { class: 'pd-disk' + (d.locked ? ' locked' : ''), 'data-disk': String(d.number) },
       h('div', { class: 'pd-disk-head' }, d.name ? h('b', { 'data-notr': '' }, d.name) : h('b', null, 'Disque'), h('span', { class: 'pd-soft' }, size(d.size) + (d.bus ? ' · ' + d.bus : ''))),
-      h('div', { class: 'pd-parts' }, d.parts.length ? d.parts.map(p => h('span', { class: 'pd-part' }, (p.mount ? p.mount + ' · ' : '') + (p.label ? p.label + ' · ' : '') + size(p.size) + (p.fs ? ' · ' + p.fs : ''))) : h('span', { class: 'pd-soft' }, 'Aucune partition')),
+      h('div', { class: 'pd-dparts' }, d.parts.length ? d.parts.map((p, i) => h('div', { class: 'pd-dpart' },
+        h('div', { class: 'pd-dinfo' }, h('b', { 'data-notr': '' }, partText(p)), p.note ? h('span', { class: 'pd-soft' }, p.note) : null),
+        (p.actions || []).map(a => btn('pd-disk-' + d.number + '-' + i + '-' + a, DISK_ACTS[a], () => openDisk(d, p, a), { class: 'btn pd-mini' + (a === 'format' ? ' danger' : '') }))))
+        : h('span', { class: 'pd-soft' }, 'Aucune partition : ouvre le gestionnaire de partitions pour en créer une, puis actualise.')),
       d.locked ? h('p', { class: 'pd-lock' }, d.locked + '.') : null));
     return {
-      body: [h('div', { class: 'pd-scan' }, h('span', null, P.summary || 'Omni montre les disques. Pour formater ou découper un disque, ouvre le gestionnaire de partitions.')), h('div', { class: 'pd-disks' }, cards)],
-      foot: [backBtn('Fermer'), h('span', { class: 'pd-grow' }), btn('pd-disk-again', 'Actualiser', () => loadDisks(false)),
-        btn('pd-disk-tool', 'Ouvrir le gestionnaire de partitions', () => openSys('disks'), { class: 'btn primary' })]
+      body: [h('div', { class: 'pd-scan' }, h('span', { 'aria-live': 'polite' }, P.summary || 'Ajoute un disque pour qu\'il soit là à chaque démarrage. Le disque du système n\'est jamais formaté.')), h('div', { class: 'pd-disks' }, cards)],
+      foot: P.wizard
+        ? [backBtn(), btn('pd-disk-again', 'Actualiser', () => loadDisks(false)), btn('pd-disk-tool', 'Ouvrir le gestionnaire de partitions', () => openSys('disks')), h('span', { class: 'pd-grow' }),
+          btn('pd-next', 'Continuer', () => { P.resumed = false; go('software'); }, { class: 'btn primary' })]
+        : [backBtn('Fermer'), h('span', { class: 'pd-grow' }), btn('pd-disk-again', 'Actualiser', () => loadDisks(false)),
+          btn('pd-disk-tool', 'Ouvrir le gestionnaire de partitions', () => openSys('disks'))]
     };
   }
+  function pageDiskForm() {
+    const f = P.form, p = f.part;
+    const format = f.action === 'format', rights = f.action === 'rights';
+    const ready = () => !P.running && (rights || /^[A-Za-z0-9][A-Za-z0-9_-]{0,23}$/.test(f.name)) && (!format || f.word === 'FORMATER');
+    const go_ = btn('pd-dk-go', format ? 'Formater et ajouter' : rights ? 'Autoriser à écrire' : 'Ajouter le disque', doDisk, { class: 'btn primary' + (format ? ' danger' : ''), disabled: !ready() });
+    const input = (id, value, onInput, extra) => h('input', Object.assign({ type: 'text', id, value, oninput: (e) => { onInput(e.target.value); go_.disabled = !ready(); }, autocomplete: 'off', spellcheck: 'false' }, extra || {}));
+    const what = (p.label ? p.label + ' · ' : '') + size(p.size) + (p.fs ? ' · ' + p.fs : '');
+    const linuxFs = format || ['ext2', 'ext3', 'ext4', 'btrfs', 'xfs', 'f2fs', 'jfs', 'reiserfs'].includes(p.fs);
+    const path = h('b', { 'data-notr': '', id: 'pd-dk-path' }, '/mnt/' + f.name);
+    return {
+      body: [
+        h('div', { class: format ? 'pd-danger' : 'pd-dhead' }, h('b', { 'data-notr': '' }, f.disk + ' — ' + what),
+          h('p', null, format ? 'Tout ce qui est sur cette partition sera effacé pour toujours. Elle est ensuite formatée (ext4) et ajoutée.'
+            : rights ? 'Ton compte pourra enregistrer des jeux et des fichiers sur ce disque.' : 'Rien n\'est effacé. Le disque sera là à chaque démarrage, même après une mise à jour.')),
+        h('div', { class: 'pd-form pd-dform' },
+          rights ? null : h('label', null, h('span', null, 'Nom du dossier'), input('pd-dk-name', f.name, (v) => { f.name = v; path.textContent = '/mnt/' + v; }, { maxlength: '24' })),
+          rights ? null : h('p', { class: 'pd-soft' }, h('span', null, 'Le disque sera dans : '), path),
+          linuxFs ? (format ? null : checkRow('pd-dk-take', 'Me donner aussi les fichiers déjà présents', 'Pour un disque venu d\'un autre système. Peut durer longtemps.', f.take, (v) => { f.take = v; paint(); })) : null,
+          format ? h('label', null, h('span', null, 'Écris FORMATER pour confirmer'), input('pd-dk-word', f.word, (v) => { f.word = v; }, { maxlength: '10' })) : null),
+        P.summary ? h('p', { class: 'pd-warn', 'aria-live': 'polite' }, P.summary) : null,
+        P.running ? spin('En cours : ne débranche rien. Le système demande ton mot de passe. Sur GLF OS, cela peut prendre plusieurs minutes.') : null
+      ],
+      foot: [backBtn(), h('span', { class: 'pd-grow' }), go_]
+    };
+  }
+  async function doDisk() {
+    const f = P.form;
+    P.running = true; P.summary = ''; paint();
+    const r = await call('pcDisk', { key: f.key, action: f.action, name: f.name, word: f.word, take: f.take });
+    P.running = false;
+    if (!r || !r.ok) { P.summary = (r && r.message) || 'L\'opération n\'a pas abouti.'; paint(); return; }
+    const done = f.action === 'rights' ? I18N.t('Tu peux maintenant écrire dans {d}.', { d: r.dir }) : I18N.t('Disque ajouté dans {d}.', { d: r.dir });
+    A.toast(done);
+    P.page = 'disks';
+    await loadDisks(false);
+    P.summary = done + (r.readOnly ? ' ' + I18N.t('Il est en lecture seule : pour un disque Windows, éteins Windows complètement puis redémarre.')
+      : r.writable ? '' : ' ' + I18N.t('Ton compte ne peut pas encore y écrire : utilise « Autoriser à écrire ».'));
+    paint();
+  }
+
   function pageFormat() {
     const d = P.disk, f = P.form;
     const input = (id, value, onInput, extra) => h('input', Object.assign({ type: 'text', id, value, oninput: (e) => onInput(e.target.value), autocomplete: 'off', spellcheck: 'false' }, extra || {}));
@@ -920,17 +1121,35 @@
 
   // ---------- Compte local ----------
 
-  function pageAccounts() {
-    if (isLin()) return {
-      body: [h('div', { class: 'pd-block' }, h('h3', null, 'Ajouter un compte sur ce PC'),
-        h('p', null, 'Le compte se crée dans les réglages du système, et le mot de passe se tape dans leur fenêtre, jamais dans Omni.'),
-        h('ol', { class: 'pd-how' }, h('li', null, 'Ouvre les utilisateurs du système.'), h('li', null, 'Choisis « Ajouter un utilisateur ».')),
-        h('div', { class: 'row' }, btn('pd-acc', 'Ouvrir les utilisateurs', () => openSys('accounts'), { class: 'btn primary' })))],
-      foot: [backBtn('Fermer')]
-    };
-    return pageAccountsWin();
+  // 2.1.1 (demandé) : ce que le PC contient, lu une fois. Ni nom d'ordinateur, ni compte, ni numéro de série.
+  async function loadPc() {
+    if (P.pc) return;
+    P.pc = 'wait';
+    const r = await call('systemInfo');
+    P.pc = r && r.ok ? r.info : {};
+    if (isOpen() && P.page === 'accounts') paint();
   }
-  const acctReady = () => !!(P.acct.name.trim() && (P.acct.none || (P.acct.pwd && P.acct.pwd === P.acct.pwd2)));
+  function pcBlock() {
+    loadPc();
+    const i = P.pc;
+    if (!i || i === 'wait') return h('div', { class: 'pd-block pd-pc' }, h('h3', null, 'Ton PC'), spin('Un instant…'));
+    const go_ = (b) => (b ? Math.round(b / 1073741824) + ' Go' : '');
+    const lines = [];
+    const add = (label, value) => { if (value) lines.push(h('li', null, h('b', null, label), h('span', { 'data-notr': '' }, value))); };
+    add(I18N.t('Système'), P.data && P.data.distro ? P.data.distro.name + (DESK[P.data.desktop] ? ' · ' + DESK[P.data.desktop] : '') : i.os && String(i.os.name || '').replace(/^Microsoft /, ''));
+    add(isLin() ? I18N.t('Noyau') : I18N.t('Version'), i.os && (isLin() ? i.os.version : i.os.display || i.os.version));
+    add(I18N.t('Processeur'), i.cpu && i.cpu.name);
+    add(I18N.t('Carte graphique'), (i.gpus || []).map(g => g.name).join(', '));
+    add(I18N.t('Mémoire'), i.memory && go_(i.memory.installedBytes || i.memory.totalBytes));
+    // 2.1.3 (demandé) : chaque disque avec son nom (le modèle), son type et sa taille.
+    const disks = (i.disks || []).filter(d => d && d.name);
+    if (disks.length) lines.push(h('li', { class: 'pd-pcdisks' }, h('b', null, 'Disques'),
+      ...disks.map(d => h('span', { 'data-notr': '' }, [d.name, d.kind && I18N.t(d.kind), size(d.bytes)].filter(Boolean).join(' · ')))));
+    return h('div', { class: 'pd-block pd-pc' }, h('h3', null, 'Ton PC'), lines.length ? h('ul', { class: 'pd-pclist' }, lines) : h('p', null, 'Les informations du PC n\'ont pas pu être lues.'));
+  }
+  // Le même calcul que core/pcsetup/account-linux.js : le nom de connexion montré pendant la saisie.
+  const loginOf = (name) => String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '').replace(/^[^a-z_]+/, '').slice(0, 32);
+  const acctReady = () => !!(P.acct.name.trim() && (!isLin() || loginOf(P.acct.name)) && (P.acct.none || (P.acct.pwd && P.acct.pwd === P.acct.pwd2)));
   async function createAccount() {
     const a = P.acct;
     if (a.busy || !acctReady()) return;
@@ -940,40 +1159,48 @@
     if (r && r.ok) a.done = true; else a.msg = (r && r.message) || 'Le compte n\'a pas été créé.';
     paint(a.done ? '#pd-next' : '#pd-acc-pwd');
   }
-  // 2.0.1 (demandé) : garder le compte actuel, ou en créer un nouveau, ici.
-  function pageAccountsWin() {
-    const a = P.acct;
-    const radio = (id, value, name, desc) => h('button', { type: 'button', class: 'pd-row' + (a.mode === value ? ' on' : ''), id, role: 'radio', 'aria-checked': a.mode === value ? 'true' : 'false', disabled: a.busy, onclick: () => { a.mode = value; a.msg = ''; paint(); } },
+  // 2.0.1 (demandé) : garder le compte actuel, ou en créer un nouveau, ici. 2.1.2 (demandé) : pareil sous Linux.
+  function pageAccounts() {
+    const a = P.acct, lin = isLin();
+    const radio = (id, value, name, desc) => h('button', { type: 'button', class: 'pd-row' + (a.mode === value ? ' on' : ''), id, role: 'radio', 'aria-checked': a.mode === value ? 'true' : 'false', disabled: a.busy, onclick: () => { a.mode = value; a.msg = ''; paint(); if (value === 'create') { const f = document.querySelector('.pd-acc-form'); if (f) f.scrollIntoView({ block: 'nearest' }); } } },
       h('span', { class: 'pd-radio', 'aria-hidden': 'true' }), h('span', { class: 'pd-text' }, h('span', { class: 'pd-name' }, name), h('span', { class: 'pd-desc' }, desc)));
-    const choices = h('div', { class: 'pd-two', role: 'radiogroup', 'aria-label': 'Compte local' },
+    const choices = h('div', { class: 'pd-two', role: 'radiogroup', 'aria-label': 'Compte sur ce PC' },
       radio('pd-acc-keep', 'keep', 'Garder mon compte actuel', 'Rien ne change.'),
-      radio('pd-acc-new', 'create', 'Créer un nouveau compte local', 'Un compte sans adresse e-mail, sur ce PC seulement.'));
+      radio('pd-acc-new', 'create', lin ? 'Créer un nouveau compte' : 'Créer un nouveau compte local', lin ? 'Un compte avec son mot de passe, sur ce PC.' : 'Un compte sans adresse e-mail, sur ce PC seulement.'));
+    const users = () => (lin ? openSys('accounts') : call('pcOpen', 'accounts'));
     let form = null;
     if (a.done) {
       form = h('div', { class: 'pd-block' }, h('h3', null, 'Compte créé'),
+        a.msg ? h('p', { class: 'pd-warn' }, a.msg) : null,
         h('p', null, 'Pour l\'utiliser, ferme ta session puis choisis le nouveau compte. L\'ancien compte reste là : supprime-le seulement après avoir copié tes fichiers.'),
-        h('div', { class: 'row' }, btn('pd-acc', 'Ouvrir les comptes Windows', () => call('pcOpen', 'accounts'))));
+        h('div', { class: 'row' }, btn('pd-acc', lin ? 'Ouvrir les utilisateurs' : 'Ouvrir les comptes Windows', users)));
     } else if (a.mode === 'create') {
       const create = btn('pd-acc-go', 'Créer le compte', createAccount, { class: 'btn primary', disabled: !acctReady() });
       const differ = h('span', { class: 'pd-warn', 'aria-live': 'polite' }, a.pwd2 && a.pwd !== a.pwd2 ? 'Les deux mots de passe sont différents.' : '');
-      const update = () => { create.disabled = !acctReady(); differ.textContent = a.pwd2 && a.pwd !== a.pwd2 ? 'Les deux mots de passe sont différents.' : ''; };
+      // Sous Linux, le compte a aussi un « nom de connexion » sans majuscules ni accents : il est montré pendant la saisie.
+      const login = lin ? h('p', { class: 'pd-soft pd-acc-login', id: 'pd-acc-login', 'aria-live': 'polite' }, '') : null;
+      const showLogin = () => { if (login) { const l = loginOf(a.name); login.textContent = l ? I18N.t('Nom de connexion : {n}', { n: l }) : ''; } };
+      const update = () => { create.disabled = !acctReady(); differ.textContent = a.pwd2 && a.pwd !== a.pwd2 ? 'Les deux mots de passe sont différents.' : ''; showLogin(); };
       const field = (id, type, key, label, extra) => h('label', null, h('span', null, label), h('input', Object.assign({ type, id, class: 'pd-field', value: a[key], autocomplete: 'off', spellcheck: 'false', disabled: a.busy, oninput: (e) => { a[key] = e.target.value; update(); } }, extra || {})));
+      showLogin();
       form = h('div', { class: 'pd-block pd-acc-form' },
         h('div', { class: 'pd-form' },
-          field('pd-acc-name', 'text', 'name', 'Nom du compte', { maxlength: '20' }), h('span'),
+          field('pd-acc-name', 'text', 'name', 'Nom du compte', { maxlength: lin ? '32' : '20' }), login || h('span'),
           a.none ? null : field('pd-acc-pwd', 'password', 'pwd', 'Mot de passe', { maxlength: '127', autocomplete: 'new-password' }),
           a.none ? null : field('pd-acc-pwd2', 'password', 'pwd2', 'Le même mot de passe', { maxlength: '127', autocomplete: 'new-password' })),
         a.none ? null : differ,
         h('div', { class: 'pd-two' },
-          checkRow('pd-acc-none', 'Sans mot de passe', 'Le compte s\'ouvre sans rien taper.', a.none, (on) => { a.none = on; a.pwd = ''; a.pwd2 = ''; paint(); }, { disabled: a.busy }),
+          // Sous Linux, un compte sans mot de passe ne pourrait pas toujours s'ouvrir : le choix n'est pas proposé.
+          lin ? null : checkRow('pd-acc-none', 'Sans mot de passe', 'Le compte s\'ouvre sans rien taper.', a.none, (on) => { a.none = on; a.pwd = ''; a.pwd2 = ''; paint(); }, { disabled: a.busy }),
           checkRow('pd-acc-admin', 'Compte administrateur', 'Il peut installer des logiciels et changer les réglages du PC.', a.admin, (on) => { a.admin = on; paint(); }, { disabled: a.busy })),
-        h('p', null, 'Le mot de passe va directement à Windows : Omni ne l\'enregistre nulle part. Windows demandera ton autorisation.'),
+        h('p', null, lin ? 'Le mot de passe va directement au système : Omni ne l\'enregistre nulle part. Une fenêtre du système te demandera ensuite de confirmer avec ton mot de passe actuel.'
+          : 'Le mot de passe va directement à Windows : Omni ne l\'enregistre nulle part. Windows demandera ton autorisation.'),
         a.msg ? h('p', { class: 'pd-warn', 'aria-live': 'polite' }, a.msg) : null,
         a.busy ? spin('Création du compte…') : h('div', { class: 'row' }, create));
     }
-    const again = winWizard() && window.api.pcChoicesStart && !a.busy ? h('div', { class: 'pd-keep' }, h('span', null, 'Tu as gardé les choix d\'un autre PC sur ton téléphone ?'),
+    const again = P.wizard && window.api.pcChoicesStart && !a.busy ? h('div', { class: 'pd-keep' }, h('span', null, 'Tu as gardé les choix d\'un autre PC sur ton téléphone ?'),
       btn('pd-choix-load', 'Reprendre des choix', () => openChoices('load', 'accounts'))) : null;
-    return { body: [choices, form, again], foot: winWizard() ? wizFoot(() => { a.pwd = ''; a.pwd2 = ''; go('updates'); }) : [backBtn('Fermer')] };
+    return { body: [P.wizard ? pcBlock() : null, choices, form, again], foot: P.wizard ? wizFoot(() => { a.pwd = ''; a.pwd2 = ''; go('updates'); }) : [backBtn('Fermer')] };
   }
 
   // ---------- Mes choix sur le téléphone (2.0.1, demandé) ----------
@@ -991,6 +1218,7 @@
     if (!c) return;
     P.ch = null;
     if (c.off) c.off();
+    if (c.net) c.net.stop();
     call('phoneStop');
   }
   function onChoices(ev) {
@@ -1002,16 +1230,22 @@
     else if (ev.type === 'choix-old') { c.qr = ''; c.msg = 'L\'application du téléphone est ancienne : mets-la à jour, puis recommence.'; call('phoneStop'); }
     else if (ev.type === 'closed') { if (c.done || c.file) return; c.qr = ''; c.msg = 'Le code a expiré. Affiche un nouveau code.'; }
     else return;
+    if (c.net && (ev.type === 'choix-recu' || ev.type === 'choix-envoye')) c.net.warnPeer();
     paint();
   }
   async function showChoicesQr() {
     const c = P.ch;
     if (!c || c.busy) return;
     c.busy = true; c.msg = ''; c.done = false; paint();
-    const r = await call('pcChoicesStart', { mode: c.mode, name: c.name, premier: c.mode === 'save' && winWizard() ? choicesNow() : null });
+    const r = await call('pcChoicesStart', { mode: c.mode, name: c.name, premier: c.mode === 'save' && P.wizard ? choicesNow() : null });
     if (P.ch !== c) return;
     c.busy = false;
-    if (r && r.ok) { c.qr = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.svg); c.premier = r.premier; if (r.name) c.name = r.name; }
+    if (r && r.ok) {
+      c.qr = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.svg); c.premier = r.premier; if (r.name) c.name = r.name;
+      // 2.1.8 (demandé) : sous le code, « Ouvrir le pare-feu » et « Réparer la liaison Wi-Fi », comme pour « Connecter mon téléphone ».
+      if (!c.net) c.net = A.phoneNetHelp();
+      c.net.start();
+    }
     else c.msg = (r && r.message) || 'Le QR code n\'a pas pu être préparé.';
     paint();
   }
@@ -1021,7 +1255,12 @@
     const lines = [];
     const add = (label, items) => { if (items.length) lines.push(h('li', null, h('b', null, label), h('span', null, items.join(', ')))); };
     const p = f.premier;
-    if (p) {
+    if (f.other) lines.push(h('li', null, h('b', null, 'Premier démarrage'), h('span', null, f.other === 'linux' ? 'Ses choix viennent d\'un PC sous Linux : ils ne servent pas ici.' : 'Ses choix viennent d\'un PC sous Windows : ils ne servent pas ici.')));
+    if (p && p.system === 'linux') {
+      add('Logiciels', namesOf(p.sel, P.data.software));
+      add('Réglages du bureau', namesOf(p.opts, P.data.settings));
+      add('Applications à retirer', namesOf(p.bloat, P.data.software));
+    } else if (p) {
       add('Logiciels', namesOf(p.sel, P.data.software));
       add('Réglages Windows', namesOf(p.opts, P.data.settings).concat(namesOf([p.tb.pos ? 'tbpos' + p.tb.pos : '', p.tb.al === 'left' ? 'tbleft' : p.tb.al === 'center' ? 'tbalcenter' : ''], P.data.settings)));
       add('Applications à retirer', namesOf(p.bloat, P.data.bloat || []));
@@ -1070,12 +1309,13 @@
     body.push(h('p', null, save ? 'Tes choix sont gardés sur ton téléphone, sous le nom que tu veux. Tu les reprendras après une réinstallation, ou sur un autre PC. Aucun compte ni mot de passe ne part.'
       : 'Sur ton téléphone, dans Omni, ouvre « Mon PC » et scanne ce code, puis choisis le fichier.'));
     if (save) body.push(h('div', { class: 'pd-form' }, h('label', null, h('span', null, 'Nom du fichier'),
-      h('input', { type: 'text', id: 'pd-choix-name', class: 'pd-field', value: c.name, maxlength: '40', autocomplete: 'off', spellcheck: 'false', placeholder: 'PC windows maman',
+      h('input', { type: 'text', id: 'pd-choix-name', class: 'pd-field', value: c.name, maxlength: '40', autocomplete: 'off', spellcheck: 'false', placeholder: isLin() ? 'PC linux salon' : 'PC windows maman',
         oninput: (e) => { c.name = e.target.value; if (c.qr) { c.qr = ''; c.done = false; call('phoneStop'); paint(); } } }))));
     if (c.done) body.push(h('p', { class: 'pd-resumed', role: 'status' }, 'C\'est enregistré sur ton téléphone.'));
     if (c.qr) body.push(h('div', { class: 'pd-qr' },
       h('img', { id: 'pd-choix-qr', src: c.qr, alt: 'QR code à scanner avec le téléphone', width: '220', height: '220' }),
       h('p', { role: 'status' }, save ? 'Sur ton téléphone, dans Omni, ouvre « Mon PC » et scanne ce code.' : c.msg || 'En attente du téléphone…')));
+    if (c.qr && c.net) body.push(c.net.fire, c.net.wifi);
     if (save && c.qr && !c.premier) body.push(h('p', { class: 'pd-warn' }, 'Aucun premier démarrage terminé sur ce PC : seuls les réglages d\'Omni sont gardés.'));
     if (c.msg && !c.qr) body.push(h('p', { class: 'pd-warn', 'aria-live': 'polite' }, c.msg));
     if (c.busy) body.push(spin('Un instant…'));
@@ -1083,9 +1323,56 @@
     return { body, foot: [backBtn(c.done ? '‹ Retour' : 'Annuler'), h('span', { class: 'pd-grow' }), show] };
   }
 
+  // ---------- Pannes connues (2.1.1, demandé : comme « Premier Démarrage Linux ») ----------
+  // Des explications et des commandes à copier dans un terminal. Omni n'en lance aucune.
+  const shellQuote = (v) => (/^[A-Za-z0-9@._+\/:-]+$/.test(v) ? v : "'" + v.replace(/'/g, "'\\''") + "'");
+  function fillCommand(cmd, fields) {
+    return cmd.replace(/\{([a-z]+)\}/g, (m, k) => {
+      const v = String(P.pbValues[k] || '').trim();
+      return v && fields[k] && new RegExp(fields[k].pattern).test(v) ? shellQuote(v) : m;
+    });
+  }
+  async function copyCommand(text) {
+    if (/\{[a-z]+\}/.test(text)) { A.toast('Remplis d\'abord le champ au-dessus.', true); return; }
+    const r = await call('copyText', text);
+    A.toast(r && r.ok === false ? 'Copie impossible.' : 'Commande copiée : colle-la dans un terminal.', !!(r && r.ok === false));
+  }
+  function problemBlock(p, pb) {
+    const code = h('div', { class: 'pd-pb-body' });
+    const draw = () => {
+      clear(code);
+      p.steps.forEach((st, i) => code.appendChild(h('div', { class: 'pd-pb-step' + (st.danger ? ' danger' : '') },
+        h('p', null, st.danger ? badge('Prudence', 'bad') : null, h('span', null, st.t)),
+        st.cmds.map((c, j) => {
+          const full = fillCommand(c, pb.fields);
+          return h('div', { class: 'pd-cmd' }, h('code', { 'data-notr': '' }, full),
+            btn('pd-copy-' + p.id + '-' + i + '-' + j, 'Copier', () => copyCommand(fillCommand(c, pb.fields)), { class: 'btn pd-mini-copy' }));
+        }),
+        st.note ? h('p', { class: 'pd-soft' }, st.note) : null)));
+    };
+    draw();
+    const fields = (p.fields || []).map(k => h('label', { class: 'pd-pb-field' }, h('span', null, pb.fields[k].label),
+      h('input', { type: 'text', class: 'pd-field', id: 'pd-pbf-' + k, value: P.pbValues[k] || '', placeholder: pb.fields[k].example, autocomplete: 'off', spellcheck: 'false', maxlength: '300',
+        oninput: (e) => { P.pbValues[k] = e.target.value; draw(); } })));
+    return h('div', { class: 'pd-pb-open' }, h('p', null, p.summary), fields, code,
+      h('p', { class: 'pd-soft' }, p.tip),
+      h('p', { class: 'pd-soft' }, h('span', null, 'Sources : '), h('span', { 'data-notr': '' }, p.sources.join(' · '))));
+  }
+  function pageProblems() {
+    const pb = P.data && P.data.problems;
+    if (!pb) return { body: [spin('Un instant…')], foot: [backBtn('Fermer')] };
+    const note = h('p', { class: 'pd-catdesc' }, pb.tested ? 'Ouvre un terminal, copie une commande et colle-la (Ctrl+Maj+V). Quand il demande ton mot de passe, rien ne s\'affiche pendant que tu le tapes : c\'est normal.'
+      : 'Seules les pannes de Flatpak sont écrites pour ce système, et elles n\'y ont pas encore été essayées. Celles de CachyOS ne s\'appliquent pas ici.');
+    const list = pb.list.map(p => h('div', { class: 'pd-pb' },
+      h('button', { type: 'button', class: 'pd-row' + (P.pbOpen === p.id ? ' on' : ''), id: 'pd-pb-' + p.id, 'aria-expanded': P.pbOpen === p.id ? 'true' : 'false', onclick: () => { P.pbOpen = P.pbOpen === p.id ? '' : p.id; paint(); } },
+        h('span', { class: 'pd-text' }, h('span', { class: 'pd-name' }, p.title)), h('span', { class: 'pd-status', 'aria-hidden': 'true' }, P.pbOpen === p.id ? '−' : '+')),
+      P.pbOpen === p.id ? problemBlock(p, pb) : null));
+    return { body: [note, list], foot: [btn('pd-back', 'Fermer', close, { class: 'x-btn pd-back' })] };
+  }
+
   // ---------- Dessin ----------
 
-  const PAGES = { choices: pageChoices, software: pageSoftware, settings: pageSettings, mode: pageMode, verify: pageVerify, install: pageInstall, manual: pageManual, updates: pageUpdates, bloat: pageBloat, disks: pageDisks, format: pageFormat, accounts: pageAccounts };
+  const PAGES = { problems: pageProblems, choices: pageChoices, software: pageSoftware, settings: pageSettings, mode: pageMode, verify: pageVerify, install: pageInstall, manual: pageManual, updates: pageUpdates, bloat: pageBloat, disks: pageDisks, diskform: pageDiskForm, format: pageFormat, accounts: pageAccounts };
 
   function paint(focusSel) {
     const host = hostEl();
@@ -1149,9 +1436,13 @@
         tile('pd-t-soft', 'Logiciels', 'Une liste à cocher, avec des profils. Ce qui est déjà là est ignoré.', 'Choisir mes logiciels', 'software'),
         tile('pd-t-up', 'Mises à jour', 'Le système et tes logiciels.', 'Voir les mises à jour', 'updates'),
         tile('pd-t-set', 'Réglages du bureau', 'Thème, pavé numérique, session, souris.', 'Voir les réglages', 'settings', 'Annulables'),
-        tile('pd-t-bloat', 'Logiciels installés par Omni', 'Retire ceux dont tu ne te sers pas. Tu coches, tu confirmes.', 'Voir la liste', 'bloat'),
+        tile('pd-t-bloat', 'Retirer des logiciels', 'Ceux qu\'Omni a installés et les applications Flatpak déjà là. Tu coches, tu confirmes.', 'Voir la liste', 'bloat'),
         tile('pd-t-disk', 'Disques', 'Voir les disques et ouvrir le gestionnaire de partitions.', 'Voir les disques', 'disks'),
-        tile('pd-t-acc', 'Comptes', 'Le mot de passe se tape dans la fenêtre du système, pas dans Omni.', 'Ouvrir les utilisateurs', 'accounts')));
+        tile('pd-t-acc', 'Comptes', 'Garder ton compte ou en créer un nouveau sur ce PC.', 'Voir les comptes', 'accounts'),
+        tile('pd-t-pb', 'Pannes connues', 'Les problèmes fréquents et les commandes à copier pour les régler.', 'Voir les pannes', 'problems'),
+        h('div', { class: 'pd-tile' }, h('div', { class: 'pd-tile-head' }, h('b', null, 'Mes choix sur le téléphone')),
+          h('p', null, 'Garde les choix du premier démarrage et d\'Omni sur ton téléphone, ou reprends-les ici.'),
+          h('div', { class: 'row' }, btn('pd-t-keep', 'Garder mes choix', () => open('choices', { choices: 'save' })), btn('pd-t-take', 'Reprendre des choix', () => open('choices', { choices: 'load' }))))));
     return A.setCard('Mon PC : premier démarrage',
       h('p', { class: 'status-line' }, 'Prépare un PC neuf : logiciels, réglages de Windows, mises à jour. Windows demandera ton autorisation seulement au moment d\'agir.'),
       all,

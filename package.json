@@ -1,7 +1,7 @@
 {
   "name": "omni-gaming",
   "productName": "Omni",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Omni : tous mes jeux de tous mes launchers au même endroit",
   "main": "src/main.js",
   "desktopName": "omni-gaming.desktop",

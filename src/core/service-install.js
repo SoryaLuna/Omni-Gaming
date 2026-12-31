@@ -525,6 +525,7 @@ const methods = {
       this._armInstallWatch();
       return { warning: r.warning };
     }
+    this._restoreSavesAfterInstall(g, src);   // 2.1.6 : sans attendre : le jeu est déjà noté installé
     if (res && res.dlcFailed) return { warning: '« ' + g.title + ' » est installé, mais ' + res.dlcFailed + ' DLC n\'ont pas pu l\'être : lance « Vérifier les fichiers » plus tard.' };
     return r.warning ? { warning: r.warning } : { message: r.message };
   },

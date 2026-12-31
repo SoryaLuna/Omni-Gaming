@@ -50,8 +50,9 @@
 /* « Full art », « Chromatique » et « Omni » : l'image sur toute la carte */
 .tcg.full .tcg-art { position: absolute; z-index: 1; inset: 0; height: auto; margin: 0; border-radius: 3.6cqw; box-shadow: none; }
 .tcg.full .tcg-head { background: rgba(10, 10, 16, .7); color: #fff; }
-.tcg.full .tcg-type { margin-top: auto; background: rgba(10, 10, 16, .7); color: #fff; }
-.tcg.full .tcg-box { flex: none; height: 20cqw; background: rgba(10, 10, 16, .66); color: #fff; }
+.tcg.full .tcg-type { margin-top: auto; background: rgba(8, 8, 14, .88); color: #fff; }
+/* 2.1.5 : le titre dessiné sur la pochette passait à travers les chiffres : fond presque plein derrière eux */
+.tcg.full .tcg-box { flex: none; height: 20cqw; background: rgba(8, 8, 14, .97); color: #fff; }
 .tcg.full .tcg-foot { color: #fff; text-shadow: 0 1px 3px #000; }
 .tcg.rar-chroma > .tcg-frame { animation: tcg-flow 4s linear infinite; animation-play-state: var(--play); }
 .tcg.rar-chroma .tcg-art img, .tcg.rar-chroma .tcg-art .cover { filter: hue-rotate(40deg) saturate(1.55) contrast(1.05); }

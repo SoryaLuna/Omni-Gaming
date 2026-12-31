@@ -51,5 +51,5 @@ test('page « Cartes » : un bouton QR code qui envoie et reçoit, et « Importe
   assert.match(js, /id: 'omc-send'[^\n]*onclick: openPhoneModal \}, icon\('qr', 18\), h\('span', null, 'Synchroniser \(QR code\)'\)\)/);
   assert.match(js, /id: 'omc-receive'[\s\S]{0,400}'Importer'\)\)/);
   assert.doesNotMatch(js, /'Recevoir'|'Envoyer au téléphone'/);
-  assert.match(read('src/renderer/app.js'), /\n    qr: 'M4 4h6v6H4z/);
+  assert.ok(require('../src/shared/icons.js').has('qr'));
 });

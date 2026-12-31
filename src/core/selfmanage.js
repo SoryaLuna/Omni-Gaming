@@ -18,6 +18,7 @@ const KEEP_DIR = 'Omni données';
 const KEEP = ['library', 'saves', 'wheels'];
 const LIBRARY_FILES = ['bibliotheque.json', 'reglages.json', 'complements.json'];
 const ROUE_DIR = 'Roue Des choix';
+const CLOUD_DIR = require('./cloudsaves').BACKUP_DIR;   // 2.1.5 : copies faites avant un envoi ou une récupération en ligne
 
 // Dans le dossier de l'application : connexions, sessions des pages et outils d'Omni. On ne supprime pas ce dossier en entier à la remise à zéro,
 // car le verrou « une seule fenêtre » s'y trouve.
@@ -101,6 +102,8 @@ function keepSources({ documentsDir, userData, fsx }) {
   if (documentsDir) {
     const saves = datamove.savesDir(documentsDir);
     if (hasFiles(x, saves)) out.saves = [{ from: saves, to: path.basename(saves) }];
+    const cloud = path.join(datamove.omniRoot(documentsDir), CLOUD_DIR);
+    if (hasFiles(x, cloud)) out.saves = (out.saves || []).concat({ from: cloud, to: CLOUD_DIR });
     const wheels = path.join(datamove.omniRoot(documentsDir), ROUE_DIR);
     if (hasFiles(x, wheels)) out.wheels = [{ from: wheels, to: ROUE_DIR }];
   }
@@ -170,7 +173,7 @@ function fullRemovalPaths({ userData, appData, documentsDir, localAppData, platf
   }
   if (documentsDir) {
     const omni = datamove.omniRoot(documentsDir);
-    out.push(datamove.newDataDir(documentsDir), path.join(omni, COPY_DIR), datamove.savesDir(documentsDir), path.join(omni, ROUE_DIR));
+    out.push(datamove.newDataDir(documentsDir), path.join(omni, COPY_DIR), datamove.savesDir(documentsDir), path.join(omni, ROUE_DIR), path.join(omni, CLOUD_DIR));
   }
   if (platform === 'win32' && localAppData) out.push(path.join(localAppData, 'omni-gaming-updater'));
   if (platform === 'linux') {

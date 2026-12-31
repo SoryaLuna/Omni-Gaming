@@ -301,7 +301,6 @@
       "{} ; stockage de la page : {}"
     ],
     "core/sysinfo.js": [
-      "disque dur",
       " (les barrettes sont prévues pour {} : profil XMP / EXPO peut-être non activé dans le BIOS)",
       "Système : {}",
       "Ordinateur : {}",
@@ -358,6 +357,10 @@
       " (texte dans {})"
     ],
     "main.js": [
+      "{}×{} en {},{}",
+      "au retour en plein écran",
+      "fenêtre restée en place",
+      ", elle était agrandie",
       "non demandé",
       "demande inconnue",
       "autre fichier",
@@ -798,6 +801,22 @@
       "# Pour annuler : Omni, fenetre du QR code, « Annuler la reparation » ; ou supprime ce fichier.",
       " jusqu'à la prochaine reconnexion.",
       " (réglage gardé)."
+    ],
+    "core/service-watch.js": [
+      "fiche Steam effacée",
+      "dossier vide",
+      "programme du jeu introuvable"
+    ],
+    "core/cloudsaves.js": [
+      "Sauvegardes en ligne"
+    ],
+    "core/radio.js": [
+      "DE",
+      "SE",
+      "MA",
+      "AU",
+      "réponse refusée",
+      "ce n'est pas un flux audio"
     ]
   }
 }

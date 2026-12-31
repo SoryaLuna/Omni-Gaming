@@ -43,6 +43,8 @@ const { createLinuxSetup } = require('./core/pcsetup/linux');   // 1.4.7 : le m�
 const { createGameOut } = require('./core/linuxgameout');
 const protonCore = require('./core/proton');
 const linuxrun = require('./core/linuxrun');
+const { CloudSaves, BACKUP_DIR: CLOUD_BACKUP_DIR } = require('./core/cloudsaves');
+const { Radio, localHost } = require('./core/radio');
 const { createEpicLogin } = require('./epic-login');
 const { createWebLogin } = require('./web-login');
 const gogCore = require('./core/gog');
@@ -95,6 +97,7 @@ const updateSchedule = require('./core/updateschedule');
 const procwatch = require('./core/procwatch');
 const { createShopView, browserAgent, chatKeptOpen, webLink } = require('./shop-view');
 const { createTrayMode } = require('./tray');
+const { createNotices } = require('./core/notices');
 const { createSessionKeeper, targetsFor } = require('./core/sessionkeeper');
 const uiscale = require('./core/uiscale');
 const cookiesCore = require('./core/cookies');
@@ -195,7 +198,7 @@ try {
 if (FLAT) for (const [name, dir] of Object.entries(FLAT.userDirs())) { try { app.setPath(name, dir); } catch (e) { /* dossier absent */ } }
 // 1.1.2 : la « Roue des choix » a son propre protocole (page isolée du reste d'Omni). À déclarer AVANT le démarrage d'Electron.
 try {
-  if (protocol && typeof protocol.registerSchemesAsPrivileged === 'function') protocol.registerSchemesAsPrivileged([{ scheme: roue.SCHEME, privileges: { standard: true, secure: true } }, { scheme: 'omni-livre', privileges: { standard: true, secure: true, supportFetchAPI: true } }, { scheme: 'omni-media', privileges: { standard: true, secure: true, stream: true } }]);
+  if (protocol && typeof protocol.registerSchemesAsPrivileged === 'function') protocol.registerSchemesAsPrivileged([{ scheme: roue.SCHEME, privileges: { standard: true, secure: true } }, { scheme: 'omni-livre', privileges: { standard: true, secure: true, supportFetchAPI: true } }, { scheme: 'omni-media', privileges: { standard: true, secure: true, stream: true } }, { scheme: 'omni-radio', privileges: { standard: true, secure: true, stream: true } }]);
 } catch (e) { /* la roue affichera un message */ }
 // Sert les seuls fichiers de la roue (liste fermée, voir core/roue.js).
 function serveRoue() {
@@ -218,6 +221,17 @@ function serveMediaFiles(media) {
       return new Response(r.stream ? require('stream').Readable.toWeb(r.stream) : null, { status: r.status, headers: r.headers });
     });
   } catch (e) { log('Mes fichiers : protocole impossible : ' + (e && e.message ? e.message : e)); }
+}
+// 2.1.5 : le son des radios. La page demande « omni-radio://station/<identifiant> » : seul le programme principal connaît l'adresse du flux (core/radio.js).
+function serveRadio(radio) {
+  if (!protocol || typeof protocol.handle !== 'function') return;
+  try {
+    protocol.handle('omni-radio', request => {
+      let id = '';
+      try { id = new URL(request.url).pathname.replace(/^\//, ''); } catch (e) { /* adresse refusée */ }
+      return radio.stream(id, request);
+    });
+  } catch (e) { log('Radio : protocole impossible : ' + (e && e.message ? e.message : e)); }
 }
 // Dossier « Documents » de l'utilisateur (null s'il est introuvable) : voir core/datamove.js.
 function safeDocumentsDir() {
@@ -400,7 +414,10 @@ let linuxTrayOk = false;
 const linuxTrayCheck = process.platform === 'linux'
   ? linuxdesktop.trayHost({ env: sysEnv, exec: sysExec }).then(ok => { linuxTrayOk = ok === true; }).catch(() => {})
   : Promise.resolve();
+// 2.1.1 : les avis du système envoyés par Omni (sous Linux, retirés quand on revient sur Omni, voir core/notices.js).
+const notices = createNotices({ platform: process.platform, isFocused: () => !!win && !win.isDestroyed() && win.isFocused() });
 const trayMode = createTrayMode({
+  showNotice: n => notices.show(n),
   trayHost: () => linuxTrayOk,
   tr: (x) => i18n.tr(x),   // 1.0 : menu et bulle dans la langue choisie
   app, Tray, Menu, nativeImage, Notification, log, platform: process.platform,
@@ -523,9 +540,9 @@ async function registerOmniLinks() {
 async function launchFromShortcut(wanted) {
   let r;
   try { r = await service.launchShortcut(wanted); } catch (e) { r = { ok: false, message: 'Le lancement a échoué : ' + (e && e.message ? e.message : e) }; }
-  log('Raccourci du Bureau : ' + (r.ok ? 'jeu lancé.' : r.message));
+  log('Raccourci du Bureau : ' + (r.ok ? 'jeu lancé.' : r.saveChoice ? 'choix de la sauvegarde demandé.' : r.message));
   if (!r.ok) trayMode.showMainWindow();
-  if (win && !win.isDestroyed()) win.webContents.send('notice', { message: r.message, error: !r.ok });
+  if (win && !win.isDestroyed()) win.webContents.send('notice', r.saveChoice ? { saveChoice: r.saveChoice } : { message: r.message, error: !r.ok });
 }
 // 1.1.3 : « Remettre Omni à zéro » demandé avant le redémarrage : les fichiers sont supprimés ici, avant toute page et toute connexion.
 let resetDone = null;
@@ -1043,7 +1060,7 @@ async function start() {
     // Une petite notification du système, une seule fois par version : sans elle, personne ne saurait que la mise à jour attend la vraie fermeture.
     onReady: v => {
       const quit = process.platform === 'win32' || trayMode.hasIcon() ? 'clic droit sur l\'icône près de l\'horloge › Quitter' : 'ferme la fenêtre d\'Omni';
-      if (Notification.isSupported()) new Notification({ title: i18n.tr('Omni {} est prêt').replace('{}', v), body: i18n.tr('La mise à jour s\'installe quand tu quittes Omni (' + quit + '), ou tout de suite avec « Redémarrer et installer » dans Options.'), silent: true }).show();
+      if (Notification.isSupported()) notices.show(new Notification({ title: i18n.tr('Omni {} est prêt').replace('{}', v), body: i18n.tr('La mise à jour s\'installe quand tu quittes Omni (' + quit + '), ou tout de suite avec « Redémarrer et installer » dans Options.'), silent: true }));
     }
   });
 
@@ -1204,7 +1221,7 @@ async function start() {
     note('notification du système');
     const n = new Notification({ title: msg.label + ' — ' + msg.title, body: msg.body || (msg.hint ? i18n.tr('Pour voir le texte : dans la page Discord d\'Omni, réglages de Discord › Notifications, active les notifications de bureau.') : ''), silent: true });
     n.on('click', () => { trayMode.showMainWindow(); if (win && !win.isDestroyed()) win.webContents.send('social-msg', Object.assign({ open: true }, msg)); });
-    n.show();
+    notices.show(n);
   };
   // Boutiques dans la fenêtre : une vue web séparée par boutique (voir shop-view.js).
   shopView = createShopView({
@@ -1291,13 +1308,45 @@ async function start() {
         win.focus();
         win.webContents.send('free-games', { open: true });
       });
-      n.show();
+      notices.show(n);
     }
   });
   await extras.load();
   cardStore = cardbox.createStore(new JsonFile(path.join(dataDir, 'collection-cartes.json'), cardbox.empty));   // 1.3.3 : chargée à la première demande
   cardStore.testBoosters(app.getVersion(), Date.now()).then(done => { if (done) log('Version de test : 8 boosters en réserve.'); }).catch(() => {});
+  // 2.1.5 : sauvegardes en ligne des jeux Epic et GOG téléchargés par Omni (core/cloudsaves.js).
+  const cloudBackupDir = () => path.join(datamove.omniRoot(safeDocumentsDir() || app.getPath('userData')), CLOUD_BACKUP_DIR);
+  const cloudSaves = new CloudSaves({
+    platform: process.platform, env: sysEnv, home: () => os.homedir(), documents: safeDocumentsDir,
+    backupRoot: cloudBackupDir,
+    tmpRoot: path.join(app.getPath('userData'), 'sauvegardes-tmp'), fetch: webFetch, log,
+    prefix: (src, game) => linuxrun.prefixFor(os.homedir(), src.launcher, src.externalId || game.id),
+    epic: { configDir: path.join(app.getPath('userData'), 'legendary'), run: (args, timeout) => legendary.saveSync(args, timeout) },
+    gog: { run: (args, timeout) => gogdl.saveSync(args, timeout), manifest: id => gogdl.manifestFile(id) }
+  });
+  // 2.1.5 : la radio. L'écoute passe par une session à part, sans cookies gardés.
+  let radioSession = null;
+  const radio = new Radio({
+    fetch: webFetch,
+    streamFetch: (url, init) => {
+      if (!radioSession) {
+        radioSession = session.fromPartition('omni-radio');
+        // Une radio ne doit jamais renvoyer vers le réseau de la maison, même par une redirection.
+        radioSession.webRequest.onBeforeRequest((d, cb) => {
+          let cancel = false;
+          try { cancel = localHost(new URL(d.url).hostname); } catch (e) { cancel = true; }
+          cb({ cancel });
+        });
+      }
+      return radioSession.fetch(url, init);
+    },
+    userAgent: 'Omni/' + app.getVersion(),
+    log
+  });
+  serveRadio(radio);
   service = new Service({
+    radio,
+    cloudSaves,
     version: app.getVersion(),
     onSession: s => extras.addSession(s),
     systemLocale: app.getLocale ? app.getLocale() : '',   // 1.0 : langue proposée à une première installation
@@ -1308,7 +1357,7 @@ async function start() {
     queueFile: new JsonFile(path.join(app.getPath('userData'), 'telechargements.json'), () => ({ items: [] })),   // 1.1.3 : file des téléchargements
     notify: (template, title) => {   // 1.1.3 : fin d'un téléchargement, mises à jour disponibles
       if (!Notification.isSupported()) return;
-      new Notification({ title: 'Omni', body: i18n.tr(template).replace('{}', title), silent: true }).show();
+      notices.show(new Notification({ title: 'Omni', body: i18n.tr(template).replace('{}', title), silent: true }));
     },
     // 1.0 (audit S1) : les clés d'API (Steam, itch.io) ne sont plus dans Documents ; elles sont dans le dossier privé de l'application.
     settingsFile: new SplitJsonFile(path.join(dataDir, 'reglages.json'), () => ({}), { keys: ['steamApiKey', 'itchApiKey'], secretFile: path.join(app.getPath('userData'), 'prive', 'cles-api.json') }),
@@ -1494,6 +1543,7 @@ async function start() {
   for (const t of [setTimeout(lookForUpdates, 90 * 1000), setInterval(lookForUpdates, 3600 * 1000)]) if (t.unref) t.unref();
   service.startInstallWatch();   // 1.1.2 : la bibliothèque se met à jour toute seule après un téléchargement
   setTimeout(() => { service.checkRemovedInstalls(true).catch(e => log('Vérification des jeux retirés : ' + (e && e.message ? e.message : e))); }, 8000);   // 1.1.4 : jeux désinstallés pendant qu'Omni était fermé
+  setTimeout(() => { service.sweepSaves().catch(e => log('Sauvegardes en ligne : ' + (e && e.message ? e.message : e))); }, 25000).unref();   // 2.1.7 : jeux déjà installés sans partie ici
   if (process.platform === 'linux') setTimeout(() => { service.protonSweep(); }, 20000).unref();   // 1.3.12 : restes d'un téléchargement de Proton interrompu
   // 1.1.3 : jeux offerts (toutes les 6 h) et soldes de la liste de souhaits (une fois par jour), seulement si les alertes sont activées.
   const offers = force => {
@@ -1967,6 +2017,7 @@ function createWindow() {
   win.webContents.on('did-finish-load', sendFocus);
   // 1.2.16 : les pages de discussion savent si elles sont vraiment à l'écran (sinon Discord croyait la conversation regardée et ne prévenait pas).
   for (const ev of ['focus', 'blur', 'minimize', 'restore', 'show', 'hide']) win.on(ev, () => { if (shopView && shopView.screenChanged) shopView.screenChanged(); });
+  win.on('focus', () => notices.clear());   // 2.1.1 : plus de pastille qui s'additionne sur l'icône (GNOME)
   // 1.1.2 : en revenant d'un launcher, on regarde tout de suite si le jeu demandé est installé.
   win.on('focus', () => {
     if (!service) return;
@@ -2032,7 +2083,16 @@ function registerIpc(dataDir, dataState) {
   on('whatsNewSeen', async () => { await service.saveSettings({ whatsNewSeen: app.getVersion() }); return { ok: true }; });
   on('ensureStoreImages', id => service.ensureStoreImages(String(id)));
   on('installSize', id => service.installSize(String(id)));
-  on('syncAll', () => service.syncAll());
+  // 2.1.1 (demandé) : la synchronisation actualise aussi les prix de la liste de souhaits (en arrière-plan, sans la retarder).
+  on('syncAll', async () => {
+    const r = await service.syncAll();
+    if (extras && extras.wishlist().length) {
+      extras.wishPrices(service.settings.freeAlerts !== false)
+        .then(() => { if (win && !win.isDestroyed()) win.webContents.send('wish-prices'); })
+        .catch(e => log('Liste de souhaits : ' + (e && e.message ? e.message : e)));
+    }
+    return r;
+  });
   on('detectionTest', () => service.detectionTest());
   on('diskSearchNow', () => service.diskSearchNow());
   on('storageOverview', () => service.storageOverview());
@@ -2044,11 +2104,13 @@ function registerIpc(dataDir, dataState) {
   on('pcInstall', (ids, opts) => pcSetup().install(ids, opts && typeof opts === 'object' ? opts : null));
   on('pcStop', () => pcSetup().stop());
   on('pcApply', (ids, opts) => pcSetup().applySettings(ids, opts && typeof opts === 'object' ? opts : {}));
-  on('pcUndo', () => pcSetup().undo());
+  on('pcSystemUpdate', () => (process.platform === 'linux' && pcSetup().systemUpdate ? pcSetup().systemUpdate() : { ok: false }));   // GLF OS
+  on('pcUndo', (id) => pcSetup().undo(typeof id === 'string' ? id : ''));   // 2.1.1 (Linux) : un seul réglage, ou tous
   on('pcBloatList', () => pcSetup().bloatList());
   on('pcBloatRemove', (ids) => pcSetup().bloatRemove(ids));
   on('pcDisks', (asAdmin) => pcSetup().disks(!!asAdmin));
   on('pcFormat', (req) => pcSetup().format(req && typeof req === 'object' ? req : {}));
+  on('pcDisk', (req) => (process.platform === 'linux' && pcSetup().diskAction ? pcSetup().diskAction(req && typeof req === 'object' ? req : {}) : { ok: false }));
   on('pcWindowsUpdates', () => pcSetup().windowsUpdates());
   // 2.0.1 (demandé) : mises à jour de Windows installées depuis Omni, compte local, Explorateur, reprise après un plantage.
   on('pcWuOptions', (req) => pcSetup().wuOptions(req && typeof req === 'object' ? req : {}));
@@ -2060,10 +2122,12 @@ function registerIpc(dataDir, dataState) {
   on('pcCreateAccount', (req) => pcSetup().createAccount(req && typeof req === 'object' ? req : {}));
   on('pcExplorer', (action) => pcSetup().explorer(String(action || '')));
   // Sous Linux, l'assistant ne garde pas de reprise.
-  on('pcResumeGet', () => (process.platform === 'win32' ? pcSetup().resumeLoad() : { ok: true, state: null }));
-  on('pcResumeSave', (state) => (process.platform === 'win32' ? pcSetup().resumeSave(state) : { ok: false }));
-  on('pcResumeClear', () => (process.platform === 'win32' ? pcSetup().resumeClear() : { ok: true }));
-  on('pcUpgradeAll', () => pcSetup().upgradeAll());
+  const pcHere = process.platform === 'win32' || process.platform === 'linux';   // 2.1.1 : la reprise marche aussi sous Linux
+  on('pcResumeGet', () => (pcHere ? pcSetup().resumeLoad() : { ok: true, state: null }));
+  on('pcResumeSave', (state) => (pcHere ? pcSetup().resumeSave(state) : { ok: false }));
+  on('pcResumeClear', () => (pcHere ? pcSetup().resumeClear() : { ok: true }));
+  on('pcUpgradeAll', (opts) => pcSetup().upgradeAll(opts));
+  on('pcUpgradeList', () => (process.platform === 'linux' ? pcSetup().upgradeList() : { ok: false }));   // 2.1.1
   on('pcOpen', (what) => pcSetup().openWindows(String(what || '')));
   on('launchersPage', async (id) => {
     const url = launchers().page(String(id));
@@ -2130,12 +2194,32 @@ function registerIpc(dataDir, dataState) {
       }
       log('Changer d\'écran : de l\'écran ' + before + ' vers ' + target.id + ' (' + (screensCore.signature(target) || {}).width + '×' + (screensCore.signature(target) || {}).height + ').');
       const wasFull = win.isFullScreen();
-      if (wasFull) { win.setFullScreen(false); await wait('leave-full-screen', 2000); await pause(120); }
-      win.setBounds(screensCore.targetRect(target.bounds));
-      await pause(250);
-      const moved = hereId() === target.id;
-      if (wasFull) { win.setFullScreen(true); await wait('enter-full-screen', 2000); await pause(120); }
-      const ok = moved && hereId() === target.id;
+      // 2.1.1 (changement d'écran trop lent) : l'écoute est posée AVANT la demande. Sous Windows l'événement part
+      // tout de suite, et on attendait pour rien deux fois 2 secondes. Si l'événement ne vient pas, l'état de la fenêtre fait foi.
+      // 2.1.4 (signalé : le déplacement échouait sous Windows) : si l'essai rapide rate, un second essai reprend les temps d'attente
+      // d'avant la 2.1.1 (lents, mais qui passaient).
+      const until = (ev, on, ask, slow) => {
+        if (slow) { ask(); return wait(ev, 2000).then(() => pause(120)); }
+        const seen = wait(ev, 1500);
+        ask();
+        return Promise.race([seen, (async () => { for (let i = 0; i < 30 && win.isFullScreen() !== on; i++) await pause(50); await pause(90); })()]);
+      };
+      const attempt = async (slow) => {
+        if (wasFull) await until('leave-full-screen', false, () => win.setFullScreen(false), slow);
+        const max = win.isMaximized();
+        const moved = await screensCore.placeWindow(win, screensCore.targetRect(target.bounds), () => hereId() === target.id, pause);
+        if (slow) await pause(250);
+        if (wasFull) await until('enter-full-screen', true, () => win.setFullScreen(true), slow);
+        const done = moved && hereId() === target.id;
+        // 2.1.4 : ce qu'il faut pour comprendre un échec avec « Copier le diagnostic » (tailles et zooms des écrans, rien de personnel).
+        if (!done) {
+          const rect = b => b.width + '×' + b.height + ' en ' + b.x + ',' + b.y;
+          log('Changer d\'écran : essai ' + (slow ? 'lent' : 'rapide') + ' raté (' + (moved ? 'au retour en plein écran' : 'fenêtre restée en place') + (max ? ', elle était agrandie' : '')
+            + '). Fenêtre ' + rect(win.getBounds()) + ' ; écran visé ' + rect(target.bounds) + ' ; écrans ' + all.map(d => rect(d.bounds) + ' à ' + Math.round((d.scaleFactor || 1) * 100) + ' %').join(' | ') + '.');
+        }
+        return done;
+      };
+      const ok = (await attempt(false)) || (await attempt(true));
       if (!ok) { log('Changer d\'écran : la fenêtre n\'a pas pu être déplacée (' + process.platform + (screensCore.waylandLikely(process.platform, process.env) ? ', Wayland' : '') + ').'); return { ok: false, unsupported: true, previousId: before, message: 'La fenêtre n\'a pas pu être déplacée sur cet écran.' }; }
       if (service) service.saveSettings({ consoleScreen: screensCore.signature(target) }).catch(() => { /* on réessaiera au prochain déplacement */ });
       let primaryResult = null;
@@ -2451,6 +2535,22 @@ function registerIpc(dataDir, dataState) {
   // « Le jeu est fermé » : quand Omni croit encore qu'un jeu tourne et que ce n'est plus vrai.
   on('forgetRunning', id => service.forgetRunning(typeof id === 'string' ? id : ''));
   on('forceCloseGame', id => service.forceCloseGame(typeof id === 'string' ? id : ''));
+  // 2.1.5 : sauvegardes en ligne Epic et GOG.
+  on('cloudSaveCheck', (id, index) => service.cloudSaveCheck(String(id || ''), Number(index)));
+  on('cloudSaveApply', (id, index, choice, token) => service.cloudSaveApply(String(id || ''), Number(index), String(choice || ''), String(token || '')));
+  // 2.1.5 : la radio (favoris, recherche dans l'annuaire ; le son passe par omni-radio://).
+  on('radioState', () => service.radioState());
+  on('radioSearch', (o) => service.radioSearch(o));
+  on('radioFavorite', (id, fav) => service.radioFavorite(String(id || ''), fav === true));
+  on('radioPrefs', (patch) => service.radioPrefs(patch));
+  on('radioAdd', (o) => service.radioAdd(o));
+  on('radioPlayed', (id) => service.radioPlayed(String(id || '')));
+  on('cloudSaveFolder', async () => {
+    const dir = path.join(datamove.omniRoot(safeDocumentsDir() || app.getPath('userData')), CLOUD_BACKUP_DIR);
+    await fsp.mkdir(dir, { recursive: true });
+    const err = await openPath(dir);
+    return { ok: !err };
+  });
   // La fenêtre principale reprend le focus (après une boutique, ou si le système l'a donné à une autre fenêtre) : sans lui, la manette « joue »
   // les sons mais l'interface ne bouge plus à l'écran.
   on('focusMain', () => { focusMain(); return { ok: true }; });
@@ -2725,15 +2825,16 @@ function registerIpc(dataDir, dataState) {
     return { ok: true, svg: r.svg };
   });
   on('phoneStop', () => { phoneStop(); return { ok: true }; });
-  // 2.0.1 (demandé) : les choix du premier démarrage et d'Omni, gardés sur le téléphone sous un nom, puis repris sur un PC (Windows).
+  // 2.0.1 (demandé) : les choix du premier démarrage et d'Omni, gardés sur le téléphone sous un nom, puis repris sur un PC (Windows ou Linux, 2.1.1).
   // Même QR code et même chiffrement que la synchro ; ce que le téléphone envoie d'autre pendant ce temps (cartes…) est ignoré et reste chez lui.
-  on('pcChoicesKeep', state => (process.platform === 'win32' ? pcSetup().choicesKeep(state) : { ok: false }));
+  on('pcChoicesKeep', state => (process.platform === 'win32' || process.platform === 'linux' ? pcSetup().choicesKeep(state) : { ok: false }));
   on('pcChoicesStart', async req => {
-    if (process.platform !== 'win32') return { ok: false, message: 'Le premier démarrage du PC est disponible sous Windows.' };
+    if (process.platform !== 'win32' && process.platform !== 'linux') return { ok: false, message: 'Le premier démarrage du PC n\'est pas disponible sur ce système.' };
+    const system = process.platform === 'linux' ? 'linux' : 'windows';
     phoneStop();
     const save = !(req && req.mode === 'load');
     const premier = save ? (req && req.premier) || pcSetup().choicesLast() : null;
-    const file = save ? setupFile.build({ name: req && req.name, premier, settings: service.settings, version: app.getVersion() }) : null;
+    const file = save ? setupFile.build({ name: req && req.name, premier, settings: service.settings, version: app.getVersion(), system }) : null;
     let received = false;
     // L'écran du PC ne change (et ne ferme la porte) qu'une fois la réponse partie vers le téléphone.
     const later = ev => setTimeout(() => phoneTell(ev), 800);
@@ -2746,7 +2847,9 @@ function registerIpc(dataDir, dataState) {
         if (save) { later({ type: 'choix-envoye' }); return reply('save', { file }); }
         if (demand.choix === undefined) { phoneTell({ type: 'busy' }); return reply('load'); }
         const got = setupFile.clean(demand.choix);
-        if (!got) return reply('load', { ok: false, message: 'Ce fichier ne vient pas d\'un PC sous Windows.' });
+        if (!got) return reply('load', { ok: false, message: 'Ce fichier de choix n\'est pas reconnu.' });
+        // Les choix du premier démarrage d'un autre système ne servent pas ici : seuls les réglages d'Omni sont repris.
+        if (got.system !== system && got.premier) { got.premier = null; got.other = got.system; }
         if (!received) { received = true; later({ type: 'choix-recu', file: got }); }
         return reply('load', { ok: true });
       },
@@ -2771,6 +2874,8 @@ function registerIpc(dataDir, dataState) {
   on('phoneFirewall', () => (process.platform === 'linux' ? fire().state(phonePort).catch(() => ({ ok: true, show: false })) : { ok: true, show: false }));
   on('phoneFirewallOpen', () => (process.platform === 'linux' ? fire().open(phonePort) : { ok: false, message: 'Réglage prévu pour Linux seulement.' }));
   on('phoneFirewallClose', () => (process.platform === 'linux' ? fire().close(phonePort) : { ok: false, message: 'Réglage prévu pour Linux seulement.' }));
+  on('phoneFirewallKeep', () => (process.platform === 'linux' ? fire().keep(phonePort) : { ok: false, message: 'Réglage prévu pour Linux seulement.' }));
+  on('phoneFirewallUnkeep', () => (process.platform === 'linux' ? fire().unkeep(phonePort) : { ok: false, message: 'Réglage prévu pour Linux seulement.' }));
   // 1.4.15 : Linux seulement (voir core/wifitdls.js). Ailleurs : rien à montrer.
   let wifiTdls = null;
   const wifiFix = () => (wifiTdls || (wifiTdls = createWifiTdls({ exec: sysExec, exists: sysExists, readdir: d => sysFs.readdir(d), env: sysEnv, home: os.homedir(), log,
@@ -3176,7 +3281,9 @@ function registerIpc(dataDir, dataState) {
   });
   on('removeSource', (id, i) => service.removeSource(id, i));
   on('resetLibrary', () => service.resetLibrary());
-  on('launch', (id, i, mode) => service.launch(id, i, mode));
+  on('launch', (id, i, mode, answer) => service.launch(id, i, mode, answer && typeof answer === 'object'
+    ? { choice: String(answer.choice || ''), token: String(answer.token || ''), remember: answer.remember === true } : undefined));
+  on('setSaveChoice', (id, index, value) => service.setSaveChoice(String(id || ''), Number(index), String(value || '')));
   on('openStore', (id, i) => service.openStore(id, i));
   on('gameDlcs', (id, force) => service.gameDlcs(String(id), force === true));
   on('openDlc', (id, launcher, dlcId) => service.openDlc(String(id), String(launcher), String(dlcId).slice(0, 100)));

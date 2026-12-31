@@ -45,6 +45,7 @@ Windows · Linux · Android — en français et en English (United States).
 
 - **Multimédia** : Netflix, Prime Video, HBO Max, Disney+, Spotify et tes sites, sur l'écran de ton choix, à la manette, avec un antipub au choix.
 - **Mes fichiers** : ta musique et tes vidéos (MP3, MP4…) lues directement dans Omni, avec liste et recherche, en plein écran ou dans un mini lecteur pendant que tu navigues.
+- **Radio** : un annuaire libre de radios, sans compte, avec tes favoris.
 - **Lecture** : tes sites de lecture et tes livres **PDF, EPUB, CBZ et CBR**, avec des marque-pages ; Omni retient où tu en es (synchronisation facultative).
   Les livres protégés (DRM ou mot de passe) ne s'ouvrent pas.
 
@@ -60,6 +61,7 @@ Windows · Linux · Android — en français et en English (United States).
   compte local, retrait des logiciels préinstallés, et reprise là où tu en étais après une coupure.
 - **Outils des boutiques** : toujours la dernière version, avec un bouton pour chercher les mises à jour et un retour possible à une version précédente.
 - **Autour des jeux** : sauvegardes de parties, captures d'écran, statistiques, jeux offerts, liste de souhaits Steam.
+- **Sauvegardes en ligne** des jeux Epic et GOG téléchargés par Omni : récupérées, et envoyées quand tu fermes le jeu.
 
 ### Sur ton téléphone
 
@@ -87,7 +89,7 @@ Elle s'échange avec le PC, ou avec un autre appareil Android, par **QR code**, 
 
 ## Installer
 
-Windows et Android : page **[Releases](../../releases/latest)**. Linux : page de la **[version 2.0.0](../../releases/tag/v2.0.0)**.
+Windows, Linux et Android : page **[Releases](../../releases/latest)**.
 
 ### Windows
 
@@ -98,7 +100,7 @@ Windows et Android : page **[Releases](../../releases/latest)**. Linux : page de
 
 ### Linux
 
-La dernière version Linux est la **[2.0.0](../../releases/tag/v2.0.0)** ; la 2.2 sera consacrée à Linux.
+Les deux fichiers sont sur la page **[Releases](../../releases/latest)**.
 
 **AppImage** :
 
@@ -235,6 +237,7 @@ Omni est un logiciel libre, publié sous licence **GNU GPL version 3 ou ultérie
 <summary><b>Les travaux libres sur lesquels il repose</b></summary>
 
 - [Electron](https://www.electronjs.org/) et [electron-builder / electron-updater](https://www.electron.build/) (licence MIT) ;
+- les icônes [Phosphor](https://phosphoricons.com/) (licence MIT ; le texte est à côté : `src/shared/LICENCE-Phosphor.txt`) ;
 - [Legendary](https://github.com/legendary-gl/legendary) (Epic), [gogdl](https://github.com/Heroic-Games-Launcher/heroic-gogdl) (GOG) et
   [Nile](https://github.com/imLinguin/nile) (Amazon), les mêmes petits programmes que ceux de Heroic Games Launcher, téléchargés à la demande ;
 - [Aurelia](https://github.com/Drackrath/Aurelia) (Steam, licence GPL-3.0-or-later), téléchargé à la demande lui aussi ;

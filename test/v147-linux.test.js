@@ -84,13 +84,14 @@ test('1.4.7 liste Linux : fermée, chaque logiciel a au moins une forme, profils
   assert.ok(ids.length >= 55);
   for (const x of C.SOFTWARE) {
     assert.match(x.id, /^[a-z0-9]+$/);
-    assert.ok(x.name && x.desc && (x.flatpak || x.nix), x.id);
+    assert.ok(x.name && x.desc && (x.flatpak || x.nix || x.arch || x.page), x.id);   // 2.1.1 : certains ne sont que dans l'AUR ou sur leur page
     if (x.flatpak) assert.match(x.flatpak, /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$/, x.id);
     if (x.nix) assert.match(x.nix, /^[A-Za-z0-9_.-]+$/, x.id);
     assert.ok(C.CATEGORIES.some(c => c.id === x.cat), x.id);
   }
   for (const p of C.PROFILES) for (const id of p.software) assert.ok(C.software(id), p.id + ' ' + id);
-  for (const s of C.SETTINGS) assert.ok(['kde', 'gnome'].includes(s.desktop) && s.keys.length, s.id);
+  for (const s of C.SETTINGS) assert.ok(['kde', 'gnome'].includes(s.desktop) && (s.kind !== 'keys' || s.keys.length), s.id);   // 2.1.1 : navigateur, extensions, aide clavier
+  for (const s of C.SETTINGS) for (const q of s.choices) assert.ok(s.kind !== 'keys' || q.values.length === s.keys.length, s.id + ' ' + q.code);
 });
 
 test('1.4.7 le système est reconnu : GLF OS, CachyOS, Bazzite, NixOS ; KDE ou GNOME', () => {
@@ -108,9 +109,9 @@ test('1.4.7 le système est reconnu : GLF OS, CachyOS, Bazzite, NixOS ; KDE ou G
 test('1.4.7 état : réglages du bureau reconnu seulement, système et formes disponibles', async () => {
   const k = await fake().svc.state();
   assert.deepStrictEqual([k.linux, k.windows, k.desktop, k.distro.name, k.sources.flatpak, k.sources.nix], [true, false, 'kde', 'GLF OS', true, true]);
-  assert.ok(k.settings.length && k.settings.every(s => s.id.startsWith('kde')));
+  assert.ok(k.settings.length && k.settings.every(s => s.id.startsWith('kde') || s.group === 'startup'));   // 2.1.1 : « Démarrage »
   const g = await fake({ desktop: 'GNOME', bins: ['flatpak'] }).svc.state();
-  assert.ok(g.settings.length && g.settings.every(s => s.id.startsWith('gnome')));
+  assert.ok(g.settings.length && g.settings.every(s => s.id.startsWith('gnome') || s.group === 'startup'));
   assert.strictEqual(g.sources.nix, false);
   const none = await fake({ desktop: 'XFCE' }).svc.state();
   assert.deepStrictEqual([none.settings.length, none.groups.length], [0, 0]);

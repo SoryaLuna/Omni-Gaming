@@ -382,7 +382,7 @@ test('P1 : la grille du bureau ET celle du mode console vident les jeux Ã©loignÃ
   assert.match(app, /const recyclable = !\(S\.view === 'library' && viewModeId\(\) === 'details'\);/);
   assert.match(app, /RECYCLERS\.forEach\(r => r\.stop\(\)\)/);
   assert.match(app, /THEMES, PAGE_SIZE, makeRecycler,/);
-  assert.match(con, /A\.makeRecycler\(\{ build: tile, aria: false \}\)/);
+  assert.match(con, /A\.makeRecycler\(\{ build: itemFor, aria: false \}\)/);   // 2.1.1 : jaquette ou ligne, selon l'affichage choisi
   assert.match(con, /recycle\.watch\(grid\);/);
 });
 

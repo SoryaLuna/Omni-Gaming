@@ -118,7 +118,7 @@ test('Android 0.0.3 cartes : menus « Montrer » et « Trier par »', () => {
 
 test('Android 0.0.3 l\'application : version, navigateurs, fichiers mis dans l\'APK, aucune liste privée dans les sources', () => {
   const manifest = read('android/AndroidManifest.xml');
-  assert.match(manifest, /android:versionName="\d+\.\d+\.\d+"/);   // le numéro exact est vérifié par le test le plus récent
+  assert.match(manifest, /android:versionName="\d+\.\d+\.\d+(\.\d+)?"/);   // le numéro exact est vérifié par le test le plus récent
   for (const pkg of ['org.mozilla.firefox', 'com.brave.browser']) assert.ok(manifest.includes('<package android:name="' + pkg + '"'), pkg);
   const media = read('android/web/media.js');
   assert.match(media, /prefs\(\)\.browser\] \? prefs\(\)\.browser : 'firefox'/, 'Firefox par défaut');

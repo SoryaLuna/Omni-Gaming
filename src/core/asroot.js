@@ -21,14 +21,15 @@ function createAsRoot(o) {
     for (const d of dirs()) { const f = path.join(d, name); if (await o.exists(f)) return f; }
     return '';
   }
-  // Depuis l'AppImage ou le Flatpak, la demande est confiée à la session (« systemd-run »), comme pour les paquets de CachyOS (core/launcherinstall.js).
-  async function run(script, tag, args) {
+  // Depuis l'AppImage, la demande est confiée à la session (« systemd-run »), comme pour les paquets de CachyOS (core/launcherinstall.js).
+  // 2.1.1 : pas depuis le Flatpak. « flatpak-spawn » est déjà en dehors ; avec « systemd-run » en plus, aucune fenêtre de mot de passe ne s'ouvrait.
+  async function run(script, tag, args, more) {
     const pkexec = await bin('pkexec'), sh = await bin('sh');
     if (!pkexec || !sh) return { code: 127, stderr: 'pkexec absent' };
-    const boxed = !!(env.APPIMAGE || env.APPDIR || env.OMNI_FLATPAK);
+    const boxed = !env.OMNI_FLATPAK && !!(env.APPIMAGE || env.APPDIR);
     const systemd = boxed ? await bin('systemd-run') : '';
     const list = ['--disable-internal-agent', sh, '-c', script, tag].concat(args || []);
-    const opts = { env: cleanEnv(env), timeout: 180000 };
+    const opts = { env: cleanEnv(env), timeout: (more && more.timeout) || 180000 };
     return systemd ? o.exec(systemd, ['--user', '--wait', '--pipe', '--collect', '--quiet', '--', pkexec].concat(list), opts) : o.exec(pkexec, list, opts);
   }
   return { bin, run };

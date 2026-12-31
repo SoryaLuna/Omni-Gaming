@@ -10,9 +10,6 @@
 # Si la fabrication Linux échoue, la version Windows est publiée quand même (la page Actions le signale) ; relancer ensuite
 # « Run workflow » ajoute l'AppImage à la version déjà publiée, sans changer de numéro. C'est pareil pour le Flatpak.
 # Les notes affichées sur la page de la version viennent du fichier docs/notes-de-version.md (s'il existe).
-#
-# 2.1 : LINUX EST MIS EN PAUSE (il revient avec la 2.2). Les travaux « appimage » et « flatpak » sont sautés et seul le .exe est publié.
-# Pour le remettre : retirer « false && » des deux lignes « if » marquées « 2.2 », et la ligne « OMNI_SANS_LINUX » du travail « publier ».
 
 name: Fabriquer le .exe, l'AppImage et le Flatpak
 
@@ -127,7 +124,7 @@ jobs:
   appimage:
     name: Fabriquer l'AppImage (Linux)
     needs: exe
-    if: ${{ false && always() && needs.exe.result == 'success' }}   # 2.2 : Linux en pause
+    if: ${{ always() && needs.exe.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -197,7 +194,7 @@ jobs:
     name: Fabriquer le Flatpak (Linux)
     needs: [exe, appimage]
     # Après l'AppImage (les deux envoient dans le même brouillon) ; même si elle a échoué, on essaie le Flatpak.
-    if: ${{ false && always() && needs.exe.result == 'success' }}   # 2.2 : Linux en pause
+    if: ${{ always() && needs.exe.result == 'success' }}
     # 1.3.0 : Ubuntu 24.04 fixé (celui avec lequel le Flatpak a été fabriqué et essayé : flatpak 1.14, flatpak-builder 1.4).
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -280,7 +277,6 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_REPO: ${{ github.repository }}
-      OMNI_SANS_LINUX: "1"   # 2.2 : Linux en pause
     steps:
       - uses: actions/checkout@v6
         with:

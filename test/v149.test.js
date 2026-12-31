@@ -64,7 +64,7 @@ const record = (f) => JSON.parse(fs.readFileSync(path.join(f.userData, 'pc-linux
 test('1.4.9 : la liste des paquets de CachyOS est propre, et rien à distance ne vient de l\'AUR', () => {
   const ok = /^[a-z0-9][a-z0-9@._+-]*$/;
   for (const x of C.SOFTWARE) {
-    if (!x.arch) { assert.ok(x.flatpak, x.id + ' : sans paquet, il faut un Flatpak'); continue; }
+    if (!x.arch) { assert.ok(x.flatpak || x.page, x.id + ' : sans paquet, il faut un Flatpak ou sa page'); continue; }   // 2.1.1 : AppImage ou fichier à télécharger
     for (const n of [x.arch.name].concat(x.arch.alt, x.arch.fr ? [x.arch.fr] : [])) assert.match(n, ok, x.id);
   }
   assert.strictEqual(C.software('anydesk').arch, undefined);

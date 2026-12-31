@@ -118,7 +118,8 @@ test('1.4.1 l\'application Android : peu d\'autorisations, et le code partagé a
   // BIND_JOB_SERVICE n'est pas demandée par l'application : elle protège ce service (seul Android peut l'appeler).
   // 1.4.15 : CHANGE_WIFI_STATE, pour refuser la liaison Wi-Fi directe avec le PC (elle bloquait la synchro sur certaines cartes).
   // 2.0.1 (demandé) : REQUEST_INSTALL_PACKAGES, pour installer les mises à jour d'Omni depuis GitHub (Android demande toujours confirmation).
-  assert.deepEqual(manifest.match(/<uses-permission [^>]*android\.permission\.([A-Z_]+)/g).map(x => x.split('permission.')[1]), ['INTERNET', 'CAMERA', 'VIBRATE', 'ACCESS_NETWORK_STATE', 'CHANGE_WIFI_STATE', 'REQUEST_INSTALL_PACKAGES']);
+  // 2.1.5 (demandé : la radio) : FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK et WAKE_LOCK, pour qu'elle continue écran éteint.
+  assert.deepEqual(manifest.match(/<uses-permission [^>]*android\.permission\.([A-Z_]+)/g).map(x => x.split('permission.')[1]), ['INTERNET', 'CAMERA', 'VIBRATE', 'ACCESS_NETWORK_STATE', 'CHANGE_WIFI_STATE', 'REQUEST_INSTALL_PACKAGES', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK', 'WAKE_LOCK', 'POST_NOTIFICATIONS']);
   assert.match(manifest, /android:allowBackup="false"/);
   const load = new Function(require('../android/bundle').bundle() + '\nreturn OmniModules;')();
   assert.equal(typeof load('android/web/core').openBooster, 'function');

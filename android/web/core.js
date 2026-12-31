@@ -8,6 +8,7 @@ const cardbox = require('../../src/core/cardbox');
 const PW = require('../../src/core/phonewheels');
 const APK = require('../../src/core/apkupdate');   // 2.0.1 : les mises à jour depuis GitHub
 const CARDS = require('../../src/renderer/cartes');
+const RADIO = require('../../src/core/radio');   // 2.1.5 : l'annuaire des radios, comme sur PC
 
 const isHttps = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u);
 const isDataImage = u => typeof u === 'string' && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u);
@@ -290,7 +291,7 @@ function boosterStatus(state, now) {
 // Versions de test (le dernier chiffre n'est pas 0) : à chaque nouvelle version, 8 boosters en réserve et le compte du jour
 // remis à zéro, pour pouvoir tout vérifier (demandé). Une seule fois par version ; une version publique (x.y.0) ne donne rien.
 function testBoosters(state, prefs, version, now) {
-  if (!/^\d+\.\d+\.[1-9]\d*$/.test(String(version)) || prefs.boosted === version) return false;
+  if (!/^\d+\.\d+\.(?:[1-9]\d*(?:\.\d+)?|0\.[1-9]\d*)$/.test(String(version)) || prefs.boosted === version) return false;
   prefs.boosted = version;
   state.booster = { stock: 8, nextAt: now + 3600000, day: '', opened: 0, bonus: cardbox.TEST_EXTRA };
   return true;
@@ -374,5 +375,5 @@ module.exports = {
   hostPack, mergeChoices,
   library, keepSkipped, images, search, collections, KINDS, KEY_WHEELS, ownWheels, wheelList, applyWheels, adoptWheels, libraryList, lookup, showCards, SORTS: CARDS.SORTS, mediaList, blockFilters,
   emptyCards, repair, shownCards, boosterStatus, testBoosters, openBooster, received, binder, demand,
-  rarity: R, key: roucards.key, isHttps, fold, pickUpdate: APK.pick
+  rarity: R, key: roucards.key, isHttps, fold, pickUpdate: APK.pick, radio: RADIO
 };

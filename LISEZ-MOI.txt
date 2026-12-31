@@ -1,4 +1,4 @@
-﻿﻿OMNI – version 2.1.0
+﻿﻿OMNI – version 2.2.0
 ===========================
 
 Tous tes jeux de tous tes launchers au même endroit : une seule bibliothèque,
@@ -17,6 +17,40 @@ Omni ne modifie aucun fichier de jeu et ne touche à aucune protection
 et Steam peuvent être installés par Omni (Windows et Linux). Les jeux Steam, même
 téléchargés par Omni, se lancent toujours par Steam.
 Mode d'emploi complet : dans Omni, Options > Aide (et README.md).
+
+
+NOUVEAUTÉS DE LA 2.2.0
+----------------------
+Version publique, pour Windows, Linux et Android. Nouveau depuis la 2.1.0 :
+- Linux est de retour (AppImage et Flatpak), avec les nouveautés de la 2.1.
+- Jeux Epic et GOG téléchargés par Omni : sans aucune partie sur l'appareil, la
+  sauvegarde en ligne est récupérée toute seule (après un téléchargement, à
+  l'ouverture d'Omni, avant de jouer).
+- Au lancement, si la partie de l'appareil et celle en ligne sont différentes,
+  Omni te demande laquelle utiliser. Tu peux retenir ton choix pour ce jeu, et
+  le changer sur sa fiche (« Sauvegarde en ligne »).
+- Quand tu fermes le jeu, ta partie est envoyée en ligne toute seule. Attends le
+  message avant de fermer Omni ou d'éteindre.
+- Omni garde une copie des deux versions dans Documents, Omni, « Sauvegardes en
+  ligne » : les 5 plus récentes pour chaque jeu.
+- La radio, dans « Multimédia » (PC, mode console, Android), sans compte :
+  favoris, recherche par pays ou genre, et « Ajouter une radio » à la main avec
+  son nom et l'adresse du son.
+- Premier démarrage du PC : mises à jour au choix, réglages avec « Remettre comme
+  avant », bloc « Ton PC ». Sous Linux : disques, connexion automatique, menu de
+  démarrage, nouveau compte, « Ouvrir le pare-feu » et « Réparer la liaison
+  Wi-Fi ».
+- Nouvelles icônes ; en mode console, les affichages du bureau (tailles de
+  jaquettes, Panorama, Liste, Détail) ; « Synchroniser » sur l'accueil.
+- Corrections : changement d'écran, jeux GOG annoncés sans sauvegarde en ligne,
+  jeu Epic installé vu comme désinstallé, fenêtre de mot de passe et
+  notifications sous Linux, « Forcer la fermeture » en petite pastille.
+- Détail : docs/historique-des-versions.md.
+ATTENTION, DISQUES : « Formater » efface tout. Ne l'utilise jamais sur une
+partition d'un autre système (double ou triple démarrage, SSD externe).
+CE QUI N'A PAS PU ÊTRE ESSAYÉ (2.2.0) : le formatage de disques et le menu de
+démarrage sous Linux sur un vrai PC, l'AppImage de cette version, la barre de la
+radio sur Android.
 
 
 NOUVEAUTÉS DE LA 2.1.0
@@ -1488,7 +1522,7 @@ SOCIAL
   connexion est gardée d'un démarrage à l'autre. Pas de micro ni de caméra :
   c'est le chat écrit.
 
-MISES À JOUR D'OMNI (Options > Outils et connexion)
+MISES À JOUR D'OMNI (Options > Mon PC et mises à jour)
 - Barre de progression : téléchargement (pourcentage, taille, vitesse),
   vérification du fichier, puis installation. Pendant l'installation elle-même,
   Windows ne donne pas de pourcentage : la barre indique « en cours ».
@@ -1505,7 +1539,7 @@ VERSION DE TEST DE LA MISE À JOUR AUTOMATIQUE
 - Aucune nouveauté : seul le numéro de version change (0.35.0 -> 0.36.0).
 - Elle sert à vérifier que l'Omni installé (avec l'installateur .exe)
   trouve, télécharge et installe tout seul une nouvelle version depuis GitHub.
-  Dans Options > Outils et connexion : « Vérifier les mises à jour », puis
+  Dans Options > Mon PC et mises à jour : « Vérifier les mises à jour », puis
   « Redémarrer et installer ».
 
 
@@ -1519,7 +1553,7 @@ GITHUB, INSTALLATEUR .EXE ET MISES À JOUR AUTOMATIQUES
 - Fabrication automatique du .exe : le fichier .github/workflows/release.yml demande à GitHub de lancer les tests, puis de fabriquer l'installateur Windows et
   de le publier sur la page « Releases », dès que le numéro de version change dans package.json. Tu n'as rien à fabriquer toi-même.
 - Omni INSTALLÉ avec l'installateur .exe se met à jour tout seul : il regarde les versions publiées sur GitHub (au démarrage, puis toutes les 6 heures),
-  télécharge la nouvelle en arrière-plan, vérifie son empreinte, et l'installe quand tu fermes Omni. Dans Options › Outils et connexion, la carte
+  télécharge la nouvelle en arrière-plan, vérifie son empreinte, et l'installe quand tu fermes Omni. Dans Options › Mon PC et mises à jour, la carte
   « Omni » dit où on en est, et un bouton « Redémarrer et installer » apparaît quand une version est prête. L'interrupteur « Mettre à jour Omni
   automatiquement » commande aussi ce téléchargement (coupé : la version est annoncée, et « Vérifier les mises à jour » la télécharge).
 - La version « dossier » (zip + Demarrer.bat) garde son ancienne méthode de mise à jour, sans changement. Les deux méthodes ne se mélangent jamais.
@@ -1542,7 +1576,7 @@ STEAM : SYNCHRONISATION
 CE QUI N'A PAS PU ÊTRE ESSAYÉ (0.35.0)
 - Rien de tout cela n'a été essayé sur le vrai GitHub ni sur un vrai Windows : je n'ai pas Internet dans mon atelier. La mise à jour automatique est vérifiée avec
   une fausse pièce qui imite le module officiel (electron-updater), pas avec le vrai. À essayer : mettre en ligne une version, l'installer, mettre en ligne une
-  version plus haute, et voir si l'application installée la propose (Options › Outils et connexion).
+  version plus haute, et voir si l'application installée la propose (Options › Mon PC et mises à jour).
 - Steam : la méthode du jeton de session est écrite d'après la documentation de la communauté ; je ne peux pas savoir si Steam l'accepte tant qu'elle n'est pas
   essayée avec un vrai compte. Le journal le dira.
 - Discord : toujours pas essayé avec un vrai casque 7.1.
@@ -2337,7 +2371,7 @@ TAILLE DE L'INTERFACE : méthode A retenue
 - Il n'y a plus qu'un seul dossier : la méthode A « échelle de Windows » (celle de la 0.22) est gardée, la B est abandonnée. Le fichier
   scale-method.txt contient « A » ; ne le modifie pas.
 
-MISES À JOUR SILENCIEUSES (Options > Outils et connexion > « Vérifier les mises à jour »)
+MISES À JOUR SILENCIEUSES (Options > Mon PC et mises à jour > « Vérifier les mises à jour »)
 - Un seul bouton fait tout : il vérifie Legendary, gogdl et Nile, Electron/Chromium et Omni, puis TÉLÉCHARGE et PRÉPARE ce
   qui est plus récent, sans te poser de question. Pendant ce temps Omni reste utilisable : rien n'est remplacé en cours de route.
 - Les mises à jour d'Electron (le moteur, avec Chromium) sont téléchargées en arrière-plan, dans un dossier à part. Au prochain
@@ -2352,7 +2386,7 @@ MISES À JOUR SILENCIEUSES (Options > Outils et connexion > « Vérifier les mis
   si une version future le change, je te le dirai et tu le remplaceras à la main.
 - IMPORTANT : pour qu'Omni puisse se mettre à jour, il faut une adresse https vers un petit fichier .json qui annonce la
   dernière version (version, adresse du .zip, empreinte SHA-256). Tu la colles dans « Adresse du flux de mise à jour d'Omni »
-  (Options > Outils et connexion). Tant qu'aucune adresse n'est indiquée, il n'y a rien à télécharger : seuls les outils et Electron
+  (Options > Mon PC et mises à jour). Tant qu'aucune adresse n'est indiquée, il n'y a rien à télécharger : seuls les outils et Electron
   se mettent à jour. Je te donnerai le modèle du fichier quand tu voudras publier une version.
 - Vérification automatique : 20 secondes après le démarrage, puis toutes les 6 heures (réglable avec les interrupteurs).
 

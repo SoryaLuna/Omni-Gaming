@@ -14,7 +14,7 @@ function defaultExec(file, args, opts) {
         timedOut: !!(err && err.killed), error: err && typeof err.code === 'string' ? err.code : ''
       });
     });
-    if (child.stdin) child.stdin.end();
+    if (child.stdin) { child.stdin.on('error', () => {}); child.stdin.end(o.input === undefined ? undefined : String(o.input)); }   // 2.1.2 : « input » : un mot de passe ne passe que par là
   });
 }
 

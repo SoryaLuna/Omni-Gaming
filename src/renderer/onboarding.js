@@ -342,7 +342,7 @@
       h('div', null, h('h2', { class: 'onb-h' }, title), h('p', { class: 'onb-note' }, text))));
     const modal = h('div', { class: 'modal onb-modal onb-news', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'onb-title', id: 'onb-news' },
       h('div', { class: 'onb-top' }, logo(), h('span', { class: 'onb-brand' }, 'Omni'), h('span', { class: 'onb-grow' }),
-        h('button', { type: 'button', class: 'x-btn', id: 'onb-news-x', 'aria-label': 'Fermer', title: 'Fermer', onclick: closeNews }, '×')),
+        h('button', { type: 'button', class: 'x-btn', id: 'onb-news-x', 'aria-label': 'Fermer', title: 'Fermer', onclick: closeNews }, A.icon('close', 24))),
       h('div', { class: 'modal-body onb-body' },
         h('h1', { class: 'display onb-title', id: 'onb-title' }, welcomeTitle()),
         h('p', { class: 'onb-lead' }, 'Voici les grandes nouveautés.'),

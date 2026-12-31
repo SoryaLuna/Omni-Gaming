@@ -61,7 +61,7 @@ test('0.40 console : le menu du bas a les entrées demandées + Manette, Son + A
   const ps5 = [...con.slice(i2, con.indexOf('const names = {};', i2)).matchAll(/\['([\w-]+)', '((?:\\.|[^'])+)', '(\w+)'/g)].map(m => m[1]);
   assert.deepStrictEqual(ps5, ['home', 'foryou', 'social', 'shops', 'what', 'media', 'sync', 'downloads', 'sound', 'pad', 'screen', 'style', 'settings', 'guide-desktop', 'power']);   // 1.4.11 (demandé) : « Style » (PS5 / Xbox) à la place de « Thème »
   // chaque icône existe
-  for (const ic of ['home', 'grid', 'tv', 'layers', 'star', 'dice', 'users', 'shop', 'gift', 'down', 'cog', 'bell', 'pad', 'volume', 'power', 'restart', 'exit']) assert.match(app, new RegExp('\\n\\s+' + ic + ": '"), 'icône ' + ic);
+  for (const ic of ['home', 'grid', 'tv', 'layers', 'star', 'dice', 'users', 'shop', 'gift', 'down', 'cog', 'bell', 'pad', 'volume', 'power', 'restart', 'exit']) assert.ok(require('../src/shared/icons.js').has(ic), 'icône ' + ic);
 });
 
 test('0.40.3 console : la liste « Arrêt » : quatre actions (le redémarrage en mode console est devenu un choix de la même fenêtre) ; éteindre / redémarrer ouvrent la fenêtre à deux cartes', () => {
@@ -114,7 +114,7 @@ test('0.40 console : dock.css est chargé après console.css et avant ps5.css ; 
   const css = read('src/renderer/dock.css');
   const sels = selectors(css);
   assert.ok(sels.length > 40);
-  const ok = s => /^(#c-bg |#c-guide|\.g-scrim|\.cc-|#onb-root|html\.a11y-calm #onb-root|\.onb-|\.vol-|\.icon-(box|prev)|\.run-bar|html\.console[.: ]|html\.a11y-calm (\.g-scrim|\.cc-)|\.c-backbar$|\.c-backbtn$|\.c-bartitle$|\.c-barhint$|\.pw-|\.sc-|\.modal\.pw-wide$)/.test(s);   // 1.0 : « icon-box / icon-prev » = aperçu des styles d'icônes dans Options (bureau et console) ; 0.40.3 : « pw- » = fenêtre Éteindre / Redémarrer, « sc- » = fenêtre Changer d'écran (créées par console.js seulement)
+  const ok = s => /^(#c-bg |#c-guide|\.g-scrim|\.cc-|#onb-root|html\.a11y-calm #onb-root|\.onb-|\.vol-|\.run-bar|html\.console[.: ]|html\.a11y-calm (\.g-scrim|\.cc-)|\.c-backbar$|\.c-backbtn$|\.c-bartitle$|\.c-barhint$|\.pw-|\.sc-|\.modal\.pw-wide$)/.test(s);   // 1.0 : « icon-box / icon-prev » = aperçu des styles d'icônes dans Options (bureau et console) ; 0.40.3 : « pw- » = fenêtre Éteindre / Redémarrer, « sc- » = fenêtre Changer d'écran (créées par console.js seulement)
   const bad = sels.filter(s => !ok(s));
   assert.deepStrictEqual(bad, [], 'sélecteurs non réservés : ' + bad.join(' | '));
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)/, 'animations réduites');

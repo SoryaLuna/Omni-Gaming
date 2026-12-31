@@ -68,9 +68,9 @@ test('la place est retenue, un fichier disparu est signalé, « retirer » laiss
   fs.rmSync(t.home, { recursive: true, force: true });
 });
 
-test('la page n\'autorise que le protocole des fichiers de la liste, et le lecteur est chargé', () => {
+test('la page n\'autorise que les adresses privées des fichiers de la liste et des radios, et le lecteur est chargé', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'src/renderer/index.html'), 'utf8');
-  assert.ok(html.includes('media-src omni-media:;'));
+  assert.ok(html.includes('media-src omni-media: omni-radio:;'));   // 2.1.5 : la radio (core/radio.js), jamais une adresse d'internet directement
   assert.ok(html.includes('<script src="player.js"></script>') && html.includes('href="player.css"'));
   const booster = fs.readFileSync(path.join(__dirname, '..', 'src/renderer/roue/booster.js'), 'utf8');
   assert.ok(booster.includes('href="#bo-omni-mark"') && !booster.includes('href="#omni-mark"'), 'le booster a son propre logo');

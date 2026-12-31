@@ -1,4 +1,4 @@
-// 2.0.2 (demandé : « c'est encore très long ») : Omni revient même quand Steam met plusieurs secondes à noter que le jeu est fermé.
+// 2.0.2 (retour trop lent) : Omni revient même quand Steam met plusieurs secondes à noter que le jeu est fermé.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

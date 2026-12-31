@@ -24,7 +24,7 @@ test('0.32 : le menu du bureau n\'a plus Instant Gaming ni Système ; ils sont d
   assert.ok(/\['shops', 'Boutiques'/.test(nav) && /\['sources', 'Options'/.test(nav));
   assert.ok(!/\['discord', 'Discord'/.test(nav), '0.37 : Discord est maintenant un onglet de la page Social');
   // 1.1.9 : au bureau, les rubriques sont dans un menu à gauche ; le panneau Système est dans « Mon PC et mises à jour », construit à l'ouverture
-  assert.ok(/\['systeme', 'Mon PC et mises à jour',[^\n]*\(\) => buildSystemPanel\(true\)/.test(app) && /const TABS = deskTabs\(\);/.test(app));   // 1.4.16 : les mêmes rubriques au bureau et en mode console
+  assert.ok(/\['systeme', 'Mon PC et mises à jour',[^\n]*\(\) => buildSystemPanel\(true, \['machine', 'storage'\]\)/.test(app) && /const TABS = deskTabs\(\);/.test(app));   // 1.4.16 : les mêmes rubriques au bureau et en mode console ; 2.1.1 : les écrans ont leur rubrique
   assert.ok(/lazyTab\[4\] && !panels\[id\]\.dataset\.full/.test(app));
   // Instant Gaming : onglet de Boutiques placé juste après Steam, avec la mention du lien partenaire
   assert.ok(/!x\.standalone \|\| x\.id === 'instant'/.test(app) && /shops\.splice\(shops\.findIndex\(x => x\.id === 'steam'\) \+ 1, 0, it\)/.test(app));

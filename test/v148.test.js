@@ -76,7 +76,7 @@ test('1.4.8 : GNOME sur Bazzite et sur CachyOS : réglages GNOME, outils du syst
     const st = await f.svc.state();
     assert.strictEqual(st.distro.id, id);
     assert.strictEqual(st.desktop, 'gnome');
-    assert.ok(st.settings.length >= 5 && st.settings.every(x => x.id.startsWith('gnome')), id + ' : réglages GNOME');
+    assert.ok(st.settings.length >= 5 && st.settings.every(x => x.id.startsWith('gnome') || x.group === 'startup'), id + ' : réglages GNOME');   // 2.1.1 : « Démarrage »
     assert.deepStrictEqual(await f.svc.openWindows('accounts'), { ok: true });
     assert.deepStrictEqual(await f.svc.openWindows('disks'), { ok: true });
     assert.deepStrictEqual(f.launched, [['gnome-control-center', ['system', 'users']], ['gnome-disks', []]]);

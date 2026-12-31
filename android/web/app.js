@@ -33,6 +33,7 @@
   };
   const roue = window.OmniRoueHost(app), cards = window.OmniCards(app), media = window.OmniMedia(app), reading = window.OmniReading(app);
   const books = window.OmniPhoneBooks(app);   // 2.0.1 : les livres en fichiers
+  const radio = window.OmniRadioPage(app);    // 2.1.5 : la radio
   app.books = books;
   if (P.testBoosters(S.cards, S.prefs, VERSION, Date.now())) { app.saveCards(); app.savePrefs(); }   // versions de test : 8 boosters
 
@@ -54,7 +55,7 @@
 
   // ---------- navigation ----------
   const TABS = [['jeux', 'Jeux'], ['collections', 'Collections'], ['roue', 'Roue'], ['cartes', 'Cartes'], ['lecture', 'Lecture'], ['media', 'Multimédia']];
-  const tabOf = name => ({ fiche: 'jeux', collection: 'collections', lsync: 'lecture' }[name] || name);
+  const tabOf = name => ({ fiche: 'jeux', collection: 'collections', lsync: 'lecture', radio: 'media' }[name] || name);
   const roots = {};                  // tab → écran
   let currentTab = 'jeux';
   let stack = [];                    // pages par-dessus : { route, el }
@@ -84,6 +85,7 @@
     if (name === 'roue') roue.leave();
     if (name === 'cartes') cards.leave();
     if (name === 'media') media.leave();
+    if (name === 'radio') radio.leave();
   }
 
   // Animation d'entrée ou de sortie d'un écran (transform et opacité seulement : c'est ce qui reste fluide).
@@ -321,7 +323,7 @@
     return h('div', { class: 'details' },
       h('div', { class: 'hero', style: 'margin-top:12px' }, U.cover(g)),
       h('div', { class: 'pills' }, g.launchers.map(l => h('span', { class: 'pill', text: l })), g.genres.slice(0, 2).map(x => h('span', { class: 'pill', text: x })),
-        STATUS[g.status] ? h('span', { class: 'pill state', text: STATUS[g.status] }) : null, g.favorite ? h('span', { class: 'pill fav', text: '★ Favori' }) : null),
+        STATUS[g.status] ? h('span', { class: 'pill state', text: STATUS[g.status] }) : null, g.favorite ? h('span', { class: 'pill fav' }, U.icon('star', 14), 'Favori') : null),
       h('div', { class: 'stats' }, stat('Temps de jeu', g.hours ? g.hours.toLocaleString('fr-FR') + ' h' : '—'), stat('Dernière partie', U.when(g.lastPlayed)),
         stat('Installé sur le PC', g.installed ? 'Oui' : 'Non'), stat('Mes catégories', cats.join(', ') || '—')),
       g.description ? h('p', { class: 'desc', text: g.description }) : null,
@@ -367,6 +369,7 @@
   views.roue = page => roue.view(page);
   views.cartes = page => cards.view(page);
   views.media = page => media.view(page);
+  views.radio = page => radio.view(page);
   views.lecture = page => reading.page(page, header);
   views.lsync = page => reading.syncPage(page, header);
   // Android prévient : une page lue, une synchronisation… On refait seulement ce qui est affiché.
@@ -459,7 +462,7 @@
     else if (result) U.toast(received(result) + booksSaid + (sent && !result.pack.wheelLinks ? ' Pour envoyer tes roues, mets Omni à jour sur le PC (1.4.2).' : ''));
   }
   // ---------- les choix de mes PC (2.0.1) ----------
-  // Des fichiers reçus d'un PC sous Windows (premier démarrage et réglages d'Omni), gardés ici sous leur nom. Aucun compte ni mot de passe dedans.
+  // Des fichiers reçus d'un PC sous Windows ou Linux (premier démarrage et réglages d'Omni), gardés ici sous leur nom. Aucun compte ni mot de passe dedans.
   const isChoices = f => !!f && f.app === 'omni' && f.kind === 'choix' && typeof f.name === 'string' && !!f.name;
   const myPcs = () => { const l = read('choix', []); return Array.isArray(l) ? l.filter(isChoices) : []; };
   const asChoices = text => { try { const v = JSON.parse(text); return v && v.app === 'omni-gaming' && v.kind === 'choix' ? v : null; } catch (e) { return null; } };
@@ -495,7 +498,7 @@
   }
   function choicesList() {
     const list = myPcs();
-    if (!list.length) return h('p', { class: 'note', text: 'Aucun fichier pour le moment. Sur le PC sous Windows : premier démarrage, « Garder mes choix ».' });
+    if (!list.length) return h('p', { class: 'note', text: 'Aucun fichier pour le moment. Sur le PC : premier démarrage, « Garder mes choix ».' });
     return h('div', { class: 'list', style: 'padding:0 16px' }, list.map(f => h('div', { class: 'row-item' },
       h('b', { 'data-notr': '', text: f.name }),
       h('span', { class: 'side' }, h('span', { text: U.when(f.at) }),

@@ -156,7 +156,7 @@
     idleHTML = function () {
       if (!isBooster()) return baseIdle();
       idleOn = true;
-      return '<div class="altmsg">' + ic('card', 'bigic') + '</div><div class="altmsg">' + T('Appuyez sur « Ouvrir un booster »') + '</div>';
+      return '<div class="altmsg">' + ic('card', 'bigic') + '</div><div class="altmsg">' + T('Appuie sur « Ouvrir un booster »') + '</div>';
     };
     const baseCardsIdle = cardsIdle;
     cardsIdle = function () { if (!isBooster()) baseCardsIdle(); };

@@ -227,7 +227,7 @@ function fakeSystem(files, extra) {
     readdir: async d => { if (!dirs[d]) throw new Error('ENOENT'); return [...dirs[d]]; },
     realpath: async p => (p === '/sys/block/sdb' ? '/sys/devices/pci0000:00/0000:00:14.0/usb2/2-1/host/block/sdb' : '/sys/devices/pci0000:00/x' + p.slice(p.lastIndexOf('/'))),
     exec: async () => ({ code: 1, stdout: '' }),
-    gpuInfo: async () => ({ auxAttributes: { glRenderer: 'ANGLE (AMD, AMD Radeon RX 6700 XT (radeonsi, navi22, LLVM 19.1.7, DRM 3.59), OpenGL 4.6)' } })
+    gpuInfo: async () => ({ auxAttributes: { glRenderer: 'ANGLE (AMD, AMD Radeon RX 7600 XT (radeonsi, navi33, LLVM 19.1.7, DRM 3.59), OpenGL 4.6)' } })
   }, extra || {});
 }
 
@@ -264,12 +264,12 @@ test('page Système (Linux) : distribution, ordinateur, cœurs, carte graphique 
   assert.strictEqual(info.board, 'LENOVO LNVNB161216');
   assert.strictEqual(info.cpu.cores, 2);
   assert.strictEqual(info.cpu.threads, 3);
-  assert.deepStrictEqual(info.gpus.map(g => [g.name, g.vramBytes, g.driver, g.integrated]), [['AMD Radeon RX 6700 XT', 12884901888, 'amdgpu', false]]);
+  assert.deepStrictEqual(info.gpus.map(g => [g.name, g.vramBytes, g.driver, g.integrated]), [['AMD Radeon RX 7600 XT', 12884901888, 'amdgpu', false]]);
   assert.deepStrictEqual(info.disks.map(d => [d.name, d.kind]), [['Samsung SSD 990 PRO 1TB', 'SSD NVMe'], ['Elements', 'disque USB']]);
   assert.deepStrictEqual(info.notes, []);
   const t = sysinfo.toText(info);
   assert.match(t, /noyau 6\.18\.2/);
-  assert.match(t, /AMD Radeon RX 6700 XT, 12 Go, pilote amdgpu/);
+  assert.match(t, /AMD Radeon RX 7600 XT, 12 Go, pilote amdgpu/);
 });
 
 test('page Système (Linux) : NVIDIA et puce intégrée, sans nom dans l\'affichage', async () => {
@@ -290,7 +290,7 @@ test('page Système (Linux) : NVIDIA et puce intégrée, sans nom dans l\'affich
 test('page Système (Linux) : noms lus proprement, et rien d\'inventé si le système ne dit rien', async () => {
   assert.strictEqual(sl.rendererName('ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 3070/PCIe/SSE2, OpenGL 4.6.0 NVIDIA 565.77)'), 'NVIDIA GeForce RTX 3070');
   assert.strictEqual(sl.rendererName('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)'), '');
-  assert.strictEqual(sl.lspciName('03:00.0 "VGA compatible controller" "Advanced Micro Devices, Inc. [AMD/ATI]" "Navi 22 [Radeon RX 6700 XT]" -rc1 "x" "y"', '0x1002'), 'AMD Radeon RX 6700 XT');
+  assert.strictEqual(sl.lspciName('03:00.0 "VGA compatible controller" "Advanced Micro Devices, Inc. [AMD/ATI]" "Navi 33 [Radeon RX 7600 XT]" -rc1 "x" "y"', '0x1002'), 'AMD Radeon RX 7600 XT');
   const empty = await sysinfo.collect({ platform: 'linux', linux: fakeSystem({}), screens: [] });
   assert.strictEqual(empty.os.name, 'Linux');
   assert.deepStrictEqual([empty.gpus, empty.disks, empty.board, empty.machine.model], [[], [], '', '']);

@@ -2,6 +2,7 @@
 // Export / import d’Omni (comme dans Heroic) : un fichier .zip dont on choisit les parties.
 // Ce module ne touche à aucun fichier : il fabrique le contenu du zip et lit un zip. Le service s'occupe du disque.
 
+const radioCore = require('./radio');
 const lib = require('./library');
 const { createZip, readZip } = require('./zip');
 
@@ -23,7 +24,7 @@ const PARTS = [
   { id: 'cards', label: 'Collection de cartes', description: 'Les cartes obtenues dans les boosters de la Roue des choix (1.3.3).', defaultOn: true }
 ];
 
-const SETTINGS_EXPORTED = ['energySaver', 'autoSyncAfterGame', 'shortcutOnInstall', 'theme', 'consoleTheme', 'customTheme', 'themeDots', 'autoEnrich', 'toolsAutoUpdate', 'toolsAutoInstall', 'steamDlRestart', 'electronAutoUpdate', 'appAutoUpdate', 'appUpdateEvery', 'appUpdateAtStart', 'installDialog', 'consoleAutoStart', 'uiScale', 'uiScaleConsole', 'blockPasskeys', 'adblock', 'discordMic', 'discordAudio', 'discordScreen', 'discordZoom', 'consoleSound', 'modeTransition', 'transitionSpeed', 'consoleParticles', 'consoleSoundPack', 'consoleVolume', 'consoleIconStyle', 'consoleStyle', 'lang', 'consoleStick', 'consoleGlyphs', 'autoSyncStart', 'autoSyncEvery', 'gridDensity', 'viewMode', 'tableSort', 'userCats', 'minimizeOnLaunch', 'savesAuto', 'closeToTray'];
+const SETTINGS_EXPORTED = ['energySaver', 'autoSyncAfterGame', 'shortcutOnInstall', 'theme', 'consoleTheme', 'customTheme', 'themeDots', 'autoEnrich', 'toolsAutoUpdate', 'toolsAutoInstall', 'steamDlRestart', 'electronAutoUpdate', 'appAutoUpdate', 'appUpdateEvery', 'appUpdateAtStart', 'installDialog', 'consoleAutoStart', 'uiScale', 'uiScaleConsole', 'blockPasskeys', 'adblock', 'discordMic', 'discordAudio', 'discordScreen', 'discordZoom', 'consoleSound', 'modeTransition', 'transitionSpeed', 'consoleParticles', 'consoleSoundPack', 'consoleVolume', 'consoleStyle', 'lang', 'consoleStick', 'consoleGlyphs', 'autoSyncStart', 'autoSyncEvery', 'gridDensity', 'viewMode', 'consoleView', 'tableSort', 'userCats', 'minimizeOnLaunch', 'savesAuto', 'closeToTray'];
 // Les seuls fichiers de connexion qu'on exporte / importe (liste fermée : rien d'autre n'est jamais écrit sur le disque).
 const AUTH_NAMES = ['legendary/user.json', 'gog/auth.json', 'nile/user.json'];
 const MAX_AUTH_BYTES = 200 * 1024;
@@ -62,6 +63,7 @@ function buildEntries(input) {
   if (wanted.has('general')) {
     const out = {};
     for (const k of SETTINGS_EXPORTED) if (settings && settings[k] !== undefined) out[k] = settings[k];
+    if (settings && settings.radio) out.radio = radioCore.cleanSaved(settings.radio);   // 2.1.5 : radios favorites et réglages de la radio
     add('parts/general.json', out);
   }
   if (wanted.has('library')) {
@@ -320,6 +322,7 @@ async function apply(opened, selected, state, deps) {
     const patch = {};
     for (const k of SETTINGS_EXPORTED) if (g[k] !== undefined) patch[k] = g[k];
     result.settingsPatch = Object.assign({}, patch);
+    if (g.radio) result.radio = radioCore.cleanSaved(g.radio);   // vérifiées une à une (adresses publiques seulement)
     result.summary.general = Object.keys(patch).length;
   }
 

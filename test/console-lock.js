@@ -1,9 +1,14 @@
 'use strict';
 // Verrou du mode console : empreintes SHA-1 de console.js et console.css.
 // Le mode console ne doit changer QUE pour une demande explicite. Quand on le change exprès, on met ces deux lignes à jour (et on dit pourquoi).
-//   2.0.3 (demandé : « re-ouvrir le mini lecteur sans passer par Multimédia », maquette du lecteur validée) : console.js : « Lecteur »
+//   2.1.3 (demandé, maquette approuvée) : console.js : icônes de la nouvelle famille, et les vieux signes (étoile, croix) remplacés par elles,
+//            (Commandes, Manette, Écrans, « Changer d'écran »). console.css INCHANGÉ (les styles vivent dans styles.css).
+//   2.1.1 (demandé : points du mode console) : console.js : le bouton « Lecteur » n'est là que pendant une lecture ; « Pour toi » change de rubrique avec LB / RB ;
+//            options rangées autrement (« Écrans et fluidité », « Mon PC et mises à jour ») ; affichages du bureau (tailles de jaquettes, Panorama, Liste, Détail) à la manette,
+//            le reste dans console-affichage.js ; après une mise en favori, l'écran suit le jeu. console.css INCHANGÉ (les styles vivent dans affichage.css).
+//   2.0.3 (demandé, maquette du lecteur validée) : console.js : « Lecteur »
 //            dans les deux menus, même lecteur fermé. console.css INCHANGÉ (les styles vivent dans player.css).
-//   1.4.6 (demandé : « console X sur « Jeux » ouvre les filtres au lieu de la fiche », maquette « X Filtres et tri ») : console.js : sur la page Jeux, X ouvre la fenêtre
+//   1.4.6 (demandé, maquette « X Filtres et tri ») : console.js : sur la page Jeux, X ouvre la fenêtre
 //            « Filtres et tri » (tri, suivi, temps de jeu, genre, catégories, studio), pastille « Effacer les filtres ». console.css INCHANGÉ (les styles vivent dans console2.css).
 //   1.4.6 (demandé : retours d'essai 1.4.5) : console.js : rangée « Multimédia » de retour sur l'accueil PS5 et Xbox ; menu PS5 refait comme la maquette
 //            (boutons ronds et carte au-dessus). console.css INCHANGÉ (les styles vivent dans dock.css et console2.css).
@@ -13,38 +18,35 @@
 //   1.4.3 (demandé) : console.js : le nom affiché devient « Omni ». Rien d'autre. console.css INCHANGÉ.
 //   1.3.12 (demandé, les points de l'audit) : console.js : le message des favoris est écrit en deux phrases entières (pour l'anglais), une variable inutile
 //            est retirée. console.css : retrait des règles mortes .c-iconbtn (aucun bouton ne les utilisait). Rien ne change à l'écran.
-//   1.3.6 (demandé : mini lecteur global « mode bureau et console ») : console.js : le mini lecteur fait partie de ce que la manette peut choisir. Rien d'autre.
+//   1.3.6 (demandé : mini lecteur global) : console.js : le mini lecteur fait partie de ce que la manette peut choisir. Rien d'autre.
 //            console.css INCHANGÉ (les styles vivent dans media.css).
-//   1.3.5 (demandé puis « la même affichage d'icone … jeux et multimédia ») : console.js : rangée « Multimédia »
+//   1.3.5 (demandé) : console.js : rangée « Multimédia »
 //            sous les jeux (dessinée par media.js), croix bas / haut, entrée « Multimédia » du menu (mini lecteur), aide du bas et boutons X / Y / gâchettes sans effet sur le jeu depuis
 //            une vignette. console.css INCHANGÉ (les styles vivent dans media.css).
-//   1.3.2 (demandé — le menu « Réglages » des discussions — et « vrai plein écran ») : console.js :
+//   1.3.2 (demandé : menu « Réglages » des discussions et plein écran) : console.js :
 //            la manette ouvre, parcourt et ferme le menu ; en plein écran, B en sort. console.css INCHANGÉ (les styles du menu vivent dans pages.css).
 //   1.2.0 (demandé) : console.js : l'aide « Plateformes » dit l'exception des téléchargements Steam pour le mot de passe. Rien d'autre. console.css INCHANGÉ.
-//   1.1.3 (demandé : idées « rebinder les boutons de la manette » et « raccourcis clavier réglables »)
+//   1.1.3 (demandé : boutons et raccourcis réglables)
 //            console.js : la table des boutons de la manette vient du réglage (btnTable, keyName / keyParts montrent le bouton réellement choisi, pause pendant qu'on appuie sur un bouton à enregistrer). console.css INCHANGÉ.
-//   1.1.3 (demandé : idées « centre de notifications », « jeux gratuits », « statistiques », « liste de souhaits ») : console.js : page « Pour toi », ouverte par un bouton dans la carte « Activité » (le menu du bas ne change pas). console.css INCHANGÉ.
-//   1.1.3 (demandé : idées « suivi de la pile de jeux », « compatibilité Linux », « actualités des jeux ») : console.js : ces cadres dans detailPanels (dessinés par extras.js). console.css INCHANGÉ.
+//   1.1.3 (demandé) : console.js : page « Pour toi », ouverte par un bouton dans la carte « Activité » (le menu du bas ne change pas). console.css INCHANGÉ.
+//   1.1.3 (demandé) : console.js : ces cadres dans detailPanels (dessinés par extras.js). console.css INCHANGÉ.
 //   1.1.3 (demandé ; boutons de mise à jour et de vérification)
 //            console.js : cadre « DLC » dans detailPanels (dessiné par app.js), boutons « Mettre à jour » / « Vérifier les fichiers » pour les jeux installés par Omni.
 //            console.css reste INCHANGÉ (les styles vivent dans styles.css).
 //   1.1.2 (demandé : nouveaux sons PS5 fournis en WAV / OGG pour le mode console)
 //            console.js : sons enregistrés passés à LudoSound (samples), sons d'ouverture / fermeture de panneau et de bord de liste (act, panelDepth), son de
 //            lancement (launchChoice). console.css reste INCHANGÉ.
-//   1.0.2 (demandé : « rajouter dans le menu « téléchargement » sur le mode console » ; page « Téléchargements » au bureau)
+//   1.0.2 (demandé ; page « Téléchargements » au bureau)
 //            console.js : entrée « Téléchargements » dans le menu du bas (openGuide : id « downloads », pastille de la page courante et carte de départ) et vue « downloads » dans hooks.view
 //            (page dessinée par app.js, comme « À quoi jouer ? »). console.css reste INCHANGÉ (les styles de la page vivent dans styles.css).
-//   1.0 (audit, demandé) : (« supprimer les classes mortes .c-set-* ; remplacer la fenêtre de son du Centre de contrôle par la barre de volume ; recycler la grille de la bibliothèque (oui, corrige aussi le mode console) »)
+//   1.0 (audit, demandé) :
 //            console.js : carte « Son » du Centre de contrôle = barre de volume (volumeBar, ccApi : bouton couper / rétablir, curseur, molette, LB / RB, X), plus d'openVolume ; aide du bas de la carte Son ;
 //            grille de la bibliothèque recyclée (A.makeRecycler, recycle.watch / start / stop). console.css : retrait des règles mortes .c-set-grid / .c-set-btn / .c-set-cards (les styles de la barre vivent dans dock.css).
-//            + retour de l'utilisateur après la livraison : « bande d'image sous la barre du haut » → console.css : .c-head::before (fond plein de l'en-tête jusqu'à la barre) ; pages.css : fond plein derrière Social / Boutiques.
-//   1.0 : (demandé, notes de la 1.0 : « menu du bas dans le nouvel ordre ; barre d'aide : Jouer · Détails · Favori · 10 jeux d'un coup · Changer de section · Menu ; onglets de la bibliothèque
-//            (Tous · Installés · Doublons · Logiciel · Steam · Steam Famille · Epic … · Rockstar · itch.io · Autres) ; un clic de souris sélectionne seulement ; batterie du PC portable ;
-//            espace requis / utilisé dans la fiche ; glisser-défiler de la liste de l'accueil avec un peu d'inertie ; « Flou d'arrière-plan » supprimé »)
+//            + correction après la livraison (bande d'image sous la barre du haut) → console.css : .c-head::before (fond plein de l'en-tête jusqu'à la barre) ; pages.css : fond plein derrière Social / Boutiques.
+//   1.0 : (demandé, notes de la 1.0)
 //            console.js : menu (openGuide), hintList, pillList / TAB_ORDER_*, rTile (clic = sélection), ribbonDrag, batterie (paintBattery / startBattery), fait « Espace requis / utilisé » (loadSpaceFact),
 //            plus de flou d'arrière-plan. console.css reste INCHANGÉ (les nouveaux styles vivent dans dock.css).
-//   0.40.3 : (demandé : « la fenêtre Éteindre / Redémarrer à deux grandes cartes (mode console ou bureau au prochain démarrage) ; les boutons de la barre d'aide du bas
-//            doivent réagir à la souris ; « Changer d'écran » dans le menu, avec la même interface que « Éteindre » ; mention du jeu installé à la main dans la fiche »)
+//   0.40.3 : (demandé)
 //            console.js : la liste « Arrêt » devient Éteindre / Redémarrer (askPowerMode : deux cartes, dernier choix rappelé) / Quitter le mode console / Quitter Omni, plus de ligne
 //            « Redémarrer en mode console » ; la barre d'aide du bas est cliquable (HINT_ACT, hintClick) ; entrée « Écran » du menu du bas (openScreenPicker, chooseScreen, keepScreen
 //            avec décompte de 10 s, screenByHand pour Wayland) ; ligne « installé (indiqué à la main) » dans la fiche. console.css reste INCHANGÉ (les styles vivent dans dock.css).
@@ -52,8 +54,7 @@
 //            console.js : chaque changement de page retire c-page / c-home / c-opts / c-what (la classe c-opts restait et gardait les marges des Options), flou 7 px → 5 px, l'ancienne page « Réglages » (csettings)
 //            est supprimée (openSettings / leaveSettings : l'entrée Options du menu ouvre la nouvelle interface, « Retour » revient à la page d'origine), « À quoi jouer ? » est une vraie page (vue « what »).
 //            console.css reste INCHANGÉ (les styles vivent dans options.css, ps5.css et pages.css).
-//   0.40.2 : (demandé : « intégrer le nouveau menu Options en mode console ; pastilles noir OLED · sombre · clair · personnalisé (+ une pastille avant « personnalisé » et liste déroulante comme au bureau) ;
-//            touches en AZERTY et non QWERTY ; vrais logos de touches de manette ; menu de connexion du bureau plus homogène »)
+//   0.40.2 : (demandé)
 //            console.js : nouvelle coque des réglages (barre du haut, liste à gauche, réglages à droite, carte d'aide), pastilles de thème + liste « Personnalisés ▾ », LB / RB = touches de POSITION Q / E
 //            (écrites A / E sur un clavier AZERTY, via shared/kbdlayout.js), plus de ZQSD, boutons de manette dessinés en SVG (shared/glyphs.js). console.css est INCHANGÉ (les styles vivent dans options.css).
 //   0.40.0 (3e passe) : (demandé)
@@ -76,7 +77,7 @@
 //            « haut » fait le chemin inverse. console.css inchangé.
 // 1.4.10 (demandé, fenêtre « Réglages » de Prime Video) : console.js : les fenêtres de Multimédia se parcourent
 //            rangée par rangée, et A passe au choix suivant d'un menu déroulant (sa liste ne se commande pas à la manette). console.css inchangé.
-// 1.4.11 (demandé : audit, « remplace les thèmes du menu PS5 par PS5 et XBOX », « les notifications sont cachées », « les boutons dépassent, peut-être au milieu ») :
+// 1.4.11 (demandé : audit) :
 //            console.js : carte « Style » (PS5 / Xbox) à la place de « Thème », haut / bas entre un bouton du menu et sa carte, l'aide du bas rétrécit quand la place
 //            manque (fitHints), une fonction jamais appelée retirée (btnKey). console.css INCHANGÉ (les styles vivent dans console2.css et dock.css).
 // 1.4.12 (demandé) : « gauche / droite » depuis les boutons de
@@ -93,7 +94,15 @@
 // 2.0.2 (demandé : mini lecteur) : console.js : le lecteur réduit rend la manette à Omni ; « Lecteur » dans les deux menus pour le rouvrir. console.css INCHANGÉ.
 // 2.0.3 (demandé : manette pendant la lecture) : console.js : la manette reçue par la page de lecture est réunie à celle d'Omni, et Omni ne lui
 //            reprend pas la main pendant la lecture. console.css INCHANGÉ.
+// 2.1.4 (signalé : Windows affichait le message « Wayland » quand le déplacement échouait) : console.js : le message ne parle de Wayland que sous
+//            Wayland. console.css INCHANGÉ.
+// 2.1.5 (« Forcer la fermeture » bloquait des boutons ; sauvegardes en ligne) : console.js : la barre du haut ne se reconstruit plus quand la
+//            pastille y est ; bouton « Sauvegarde en ligne » dans « Plus » de la fiche. console.css : pastille masquée sur l'accueil (il a son bouton).
+// 2.1.5 (demandé : la radio) : console.js : la page « Radio » (rangée sous Multimédia, boutons X et Y, retour, focus de départ). console.css INCHANGÉ
+//            (les styles de la radio sont dans radio.css).
+// 2.1.7 (demandé, maquette confirmée) : console.js : fenêtre « Quelle sauvegarde utiliser ? » à la manette (A joue avec la partie choisie, Y retient le
+//            choix, aide du bas) et annonce de lancement effacée pendant le choix. console.css INCHANGÉ (les styles vivent dans styles.css).
 module.exports = {
-  js: '3ab6a2ba11d58be4ce674bf10227154d5339b772',
-  css: 'e71aeac475109f74f38187b6cc96f7e4d8974e1a'
+  js: '907ec01e69f0bc85eec0e8a679a0dd9ae0cfefc0',
+  css: '783971f3eec61e4df8c089a08cf6e9fef650c4e2'
 };

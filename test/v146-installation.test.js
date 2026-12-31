@@ -83,7 +83,10 @@ test('AdwCleaner refusé quand Omni est en administrateur : essai pour tout le P
 
 test('écran : l\'étape « Comment installer ? » est branchée de bout en bout', () => {
   const ui = read('src/renderer/premier.js');
-  assert.match(ui, /\['mode', 'Comment installer \?'\]/);
+  // 2.1.1 : sous Linux l'assistant a les mêmes étapes que sous Windows ; « Comment installer ? » reste une page, sous « Vérification ».
+  assert.match(ui, /mode: 'Comment installer \?'/);
+  assert.match(ui, /mode: pageMode/);
+  assert.match(ui, /STEP_OF = \{ mode: 'verify'/);
   for (const m of ['auto', 'semi', 'manual']) assert.ok(ui.includes('[\'' + m + '\', '), m);
   assert.match(ui, /call\('pcInstall', ids, P\.installOpts\)/);
   assert.match(read('src/main.js'), /on\('pcInstall', \(ids, opts\) => pcSetup\(\)\.install\(ids, /);

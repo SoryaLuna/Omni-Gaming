@@ -9,7 +9,6 @@ const path = require('path');
 
 const onb = require('../src/core/onboarding');
 const battery = require('../src/core/battery');
-const iconpack = require('../src/shared/iconpack');
 const F = require('../src/shared/filter');
 const backup = require('../src/core/backup');
 const { Service } = require('../src/core/service');
@@ -60,26 +59,6 @@ test('batterie : Linux = une vraie batterie du PC (pas une manette ni une souris
   assert.equal(await battery.hasBattery({ platform: 'win32', exec: async () => { throw new Error('PowerShell absent'); } }), false);
   assert.equal(await battery.hasBattery({ platform: 'darwin' }), false);
   assert.ok(!/Remove|Set-|Stop-|New-|Invoke-/.test(battery.SCRIPT), 'lecture seule');
-});
-
-// ---------- styles d'icônes ----------
-test('icônes : trois styles, « classic » = rien de changé, un style inconnu retombe sur le style par défaut, chaque dessin est une chaîne SVG sûre', () => {
-  assert.deepEqual(iconpack.STYLES, ['ps5', 'xbox', 'classic']);
-  assert.equal(iconpack.normalizeStyle('xbox'), 'xbox');
-  assert.equal(iconpack.normalizeStyle('n\'importe quoi'), iconpack.DEFAULT_STYLE);
-  assert.equal(iconpack.normalizeStyle(undefined), iconpack.DEFAULT_STYLE);
-  assert.equal(iconpack.inner('classic', 'home'), null);
-  assert.equal(iconpack.inner('ps5', 'icône-inconnue'), null);
-  let n = 0;
-  for (const st of ['ps5', 'xbox']) for (const name of Object.keys(iconpack.ALIASES)) {
-    const d = iconpack.inner(st, name);
-    if (d === null) continue;
-    n++;
-    assert.ok(typeof d === 'string' && d.length > 10 && d.length < 4000, st + ' ' + name);
-    assert.ok(!/<script|on\w+\s*=|javascript:|<foreignObject|href=/i.test(d), st + ' ' + name + ' : rien d\'actif dans un dessin');
-    assert.ok(/^(<(path|circle|rect|ellipse|g|line|polygon|polyline)\b[^>]*\/?>(<\/g>)?\s*)+$/.test(d.replace(/<\/g>/g, '')) || /^</.test(d), st + ' ' + name);
-  }
-  assert.ok(n > 30, 'les deux styles dessinent la plupart des icônes');
 });
 
 // ---------- filtre « Logiciel » et favoris ----------

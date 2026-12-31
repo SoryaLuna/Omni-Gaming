@@ -2,6 +2,131 @@
 
 Ce fichier garde le détail de chaque version (le texte court affiché sur la page GitHub d'une version est dans `notes-de-version.md`).
 
+## Omni 2.2.0 (détail complet)
+
+Version publique pour **Windows, Linux et Android**. Elle réunit les versions d'essai 2.1.1 à 2.1.8 (détail ci-dessous), après un audit du code.
+
+- **Linux de retour** : les travaux AppImage et Flatpak de `release.yml` sont remis, et leurs fichiers attendus par `publier-release.sh`. Le Flatpak 2.0.0 n'accepte que l'adresse `SoryaLuna/Omni-Gaming` : le dépôt doit porter ce nom au moment de la publication.
+- **Copies de secours des sauvegardes en ligne** : les 5 plus récentes par jeu sont gardées. Seuls les dossiers faits par Omni (nom = date, contenu `PC` et `En ligne`) sont effacés.
+- **Radio (PC)** : une redirection vers une adresse du PC ou du réseau de la maison est refusée.
+- **Radio (Android)** : nouveau canal de notification (importance ordinaire, sans son ni vibration), catégorie « transport », affichage immédiat : essai de correction de la barre **Pause** / **Arrêter** absente sur un appareil.
+- **Audit** : commandes système, mots de passe, journal, sauvegardes, lecteur de livres et données personnelles relus ; commentaires remis au propre.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun vrai Windows, Linux, téléphone ni manette sur la machine de fabrication. La correction de la barre de la radio sur Android est un essai. Le formatage de disques et le menu de démarrage sous Linux n'ont jamais été essayés sur un vrai PC. Aucune mise à jour depuis une version publiée n'a pu être essayée.
+
+## Omni 2.1.8 (détail complet)
+
+Version d'essai demandée après les essais de la 2.1.7. Windows (ZIP) et Linux (Flatpak). Rien n'est publié sur GitHub. Android inchangé.
+
+- **Sauvegardes GOG introuvables** (`core/cloudsaves.js`) : le « numéro en ligne » du jeu n'était lu que dans `goggame-<id>.info`. Quand il n'y figure pas, Omni concluait « pas de sauvegarde en ligne » sans rien dire après l'installation. Trois sources maintenant : la liste du jeu gardée par gogdl, ce fichier, puis la fiche du jeu chez GOG. « Pas de sauvegarde en ligne » n'est affiché que quand GOG le répond ; une fiche injoignable est un échec, réessayé.
+- **Jeux GOG déjà installés** : revus une fois à l'ouverture d'Omni (le classement de la 2.1.7 n'est pas repris).
+- **Journal** : une ligne par recherche (après installation, jeu déjà installé, au lancement) avec le résultat et, en cas d'échec, une raison courte (code de sortie de l'outil, réseau, code HTTP). Ni chemin, ni identifiant, ni sortie d'outil.
+- **Premier démarrage, Linux** : l'écran du QR code « Mes choix sur le téléphone » a les blocs **Réparer la liaison Wi-Fi** et **Ouvrir le pare-feu**, les mêmes que la fenêtre du téléphone.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun compte GOG réel : la correction est essayée avec de faux outils et de fausses réponses de GOG. Aucun vrai Linux ni téléphone pour les deux boutons.
+
+## Omni 2.1.7 (détail complet)
+
+Version d'essai demandée après la 2.1.6, d'après une maquette confirmée. Windows (ZIP) et Linux (Flatpak). Rien n'est publié sur GitHub. Android inchangé.
+
+- **Au lancement** d'un jeu Epic ou GOG téléchargé par Omni (`core/cloudsaves.js` : `beforeLaunch` ; `core/service-cloudsaves.js`) : la version en ligne est lue dans un dossier provisoire (3 minutes au plus). Identique, ou rien en ligne : le jeu part. Aucune partie sur l'appareil : la version en ligne est récupérée. Deux parties différentes : fenêtre de choix, sauf choix retenu. Illisible (réseau) : le jeu part avec la partie de l'appareil.
+- **Choix retenu** : par jeu et par appareil, jamais exporté. Il n'est pas appliqué quand la dernière partie de l'appareil n'a peut-être pas été envoyée ; avec « Toujours en ligne », pas non plus quand la partie de l'appareil a changé depuis la dernière fois que les deux étaient identiques.
+- **À la fermeture** (`send`) : envoi seulement si la version en ligne est restée celle du lancement ; copie de secours des deux, envoi relu et comparé. Pas d'envoi après une fermeture forcée, ni si le jeu n'a pas été vu à l'écran, ni si le jeu tourne encore. « Jouer » attend la fin de l'envoi.
+- **Jeux déjà installés** (`sweepSaves`) : 25 secondes après l'ouverture d'Omni, récupération seulement là où il n'y a aucune partie, une fois par jeu (réessayée si elle échoue).
+- **Raccourci du Bureau** : quand une question est nécessaire, la fenêtre d'Omni s'affiche.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun compte Epic ni GOG réel, aucun vrai Windows ni Linux, aucune manette : lancement, envoi et récupération sont essayés avec de faux outils ; les écrans avec une fausse bibliothèque.
+
+## Omni 2.1.6 (détail complet)
+
+Version d'essai demandée après les essais de la 2.1.5. Windows (ZIP) et Linux (Flatpak). Rien n'est publié sur GitHub. Android inchangé.
+
+- **Sauvegardes en ligne récupérées après un téléchargement** (`core/cloudsaves.js` : `restore` ; `core/service-cloudsaves.js`) : juste après le téléchargement d'un jeu Epic ou GOG par Omni (bureau ou console, y compris quand Omni le retrouve un peu plus tard), la version en ligne est lue dans un dossier provisoire. Elle n'est recopiée que s'il n'y a aucun fichier de partie sur l'appareil ; sinon rien n'est écrit et un message renvoie vers **Sauvegarde en ligne**. Copie de secours et vérification comme pour la récupération à la main. Jeu sans sauvegarde en ligne ou rien en ligne : aucun message. Un jeu à la fois ; « Jouer » et la comparaison à la main attendent la fin. Aucun envoi automatique.
+- **Linux** : quand il y a quelque chose à récupérer, le « faux Windows » du jeu est créé sans lancer le jeu (`umu-run ""`, ou `wineboot` avec Wine), hors du Flatpak comme un lancement. La préparation habituelle (fichiers de Microsoft) se fait toujours au premier lancement.
+
+## Omni 2.1.5 (détail complet)
+
+Version d'essai faite à partir des notes après la 2.1.4. Windows (ZIP), Linux (Flatpak), Android (APK). Rien n'est publié sur GitHub.
+
+- **Radio** (`core/radio.js`, `core/service-radio.js`, `renderer/radio.js`) : annuaire libre Radio Browser (l'application ne signale pas les écoutes à l'annuaire). Sur PC, la page ne reçoit jamais l'adresse d'un flux : elle écoute par l'adresse privée `omni-radio://`, qui ne sert que les radios données par l'annuaire ou gardées en favoris. Adresses locales et flux HLS refusés. Favoris compris dans la sauvegarde d'Omni (partie « Réglages généraux »).
+- **Radio ajoutée à la main** (PC, mode console, Android) : nom et adresse du flux. L'adresse est essayée avant d'être gardée (page web, adresse du PC ou de la maison, format `.m3u8` et adresse sans son refusés ; les listes `.pls` et `.m3u` sont suivies). Retirer une telle radio demande une confirmation.
+- **Radio sur Android** (`RadioService.java`, `Radios.java`, `web/radio.js`) : lecteur natif dans un service de lecture (notification, boutons du casque, pause pendant un appel et quand le casque est débranché, arrêt après 30 minutes de pause). `android/attrs` déclare `foregroundServiceType`, absent du SDK 23 utilisé pour compiler. Favoris gardés sur le téléphone. Android 13 et plus : l'autorisation d'afficher des notifications est demandée à la première écoute (le premier APK 2.1.5 ne la demandait pas : la barre de la radio n'apparaissait pas). APK 2.1.5.1 (Android seul) : fermer complètement Omni (le retirer des applications récentes) arrête la radio, qui continuait sinon.
+- **Sauvegardes en ligne** (`core/cloudsaves.js`, `core/service-cloudsaves.js`) : jeux Epic téléchargés avec Legendary et jeux GOG téléchargés avec gogdl. Les outils ne font que télécharger dans un dossier vide ou lire pour envoyer ; c'est Omni qui recopie dans le dossier de la partie. Copie de secours vérifiée des deux côtés avant toute action, nouvel affichage si quelque chose a changé entre-temps, envoi relu et comparé après coup, dossiers trop larges refusés (Documents, AppData, dossier du jeu entier…). La sortie des outils n'est pas journalisée. Rien n'est automatique.
+- **Détection Epic** : quand plusieurs listes d'Epic donnent des dossiers différents pour un même jeu, le dossier qui contient des fichiers est retenu ; le journal dit pourquoi un jeu repasse à « à installer ».
+- **Forcer la fermeture** : pastille dans la barre du haut (bureau et console) à la place du bandeau.
+- **Cartes** : fond des statistiques plus sombre sur la grande carte chromatique.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun compte Epic ni GOG réel, aucun vrai Windows ni Linux, aucune manette sur la machine de fabrication : les sauvegardes en ligne sont essayées avec de faux outils. La radio est essayée avec un faux annuaire et un son d'essai : aucune vraie radio (réseau fermé), et aucun vrai téléphone (lecture écran éteint, notification). La cause exacte du jeu Epic vu comme désinstallé n'est pas confirmée sur le PC concerné.
+
+## Omni 2.1.4 (détail complet)
+
+Version d'essai faite après les essais de la 2.1.3. Windows (ZIP), Linux (Flatpak), Android (APK). Rien n'est publié sur GitHub.
+
+- **Changement d'écran (Windows)** : fenêtre agrandie désagrandie le temps du déplacement, demande répétée jusqu'à trois fois (`placeWindow`, `core/screens.js`), second essai avec les temps d'attente d'avant la 2.1.1, détails de chaque échec notés dans le journal. Le message ne parle plus de Wayland hors de Wayland.
+- **Téléphone (Linux)** : ligne « Nécessite un redémarrage pour devenir définitif. » sous « Garder le pare-feu ouvert ».
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun vrai Windows sur la machine de fabrication. La cause de l'échec du changement d'écran n'est pas identifiée : le code du déplacement est le même en 2.1.2 et 2.1.3, et l'échec se produit avec Electron 45.8.2 comme avec 45.8.3. Les disques et le menu de démarrage ne sont essayés qu'avec de fausses commandes.
+
+## Omni 2.1.3 (détail complet)
+
+Version d'essai faite à partir des notes après la 2.1.2. Windows (ZIP), Linux (Flatpak), Android (APK). Rien n'est publié sur GitHub.
+
+- **Icônes** : une seule famille (Phosphor, licence MIT, fournie dans `LICENCE-Phosphor.txt`) pour le bureau, la console et Android. La forme pleine marque le bouton choisi. Le choix du style des icônes et ses anciens dessins sont retirés.
+- **Finitions (plug-ins Design et Design d'interface)** : anciens signes remplacés par les icônes, flèches de la page Social, choix rapides plus grands en mode console, alignements sur tablette.
+- **Roue** : tous les textes au tutoiement, traductions anglaises alignées.
+- **Réglages du Premier démarrage** : les boutons de choix sont dans la case.
+- **Disques** : « Autoriser à écrire » ; nom de chaque disque dans « Ton PC ».
+- **GNOME** : réglage `org.gnome.SessionManager logout-prompt`, avec « Remettre comme avant ».
+- **Téléphone (Linux)** : pare-feu en premier ; « Garder le pare-feu ouvert » et « Ne plus garder ouvert » (`scripts/phone-firewall.sh`).
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun vrai Linux, Windows, téléphone ni manette sur la machine de fabrication. Les disques, le pare-feu et le réglage GNOME sont essayés avec de fausses commandes.
+
+## Omni 2.1.2 (détail complet)
+
+Version d'essai faite à partir de la fiche d'essai 2.1.1. Windows (ZIP), Linux (Flatpak), Android (APK). Rien n'est publié sur GitHub.
+
+- **Fenêtre de mot de passe (Linux)** : deux causes. `pkexec` était pris dans `/run/current-system/sw/bin` (copie sans droits) au lieu de `/run/wrappers/bin` ; dans le Flatpak, certaines demandes passaient par `systemd-run`. Les deux sont corrigées.
+- **Nouveau compte sous Linux** : `scripts/account.sh`, lancé par `pkexec` ; le mot de passe arrive par l'entrée standard. Groupe `wheel` pour un administrateur. Pas de compte sans mot de passe.
+- **Bloc « Ton PC »** : aussi sous Windows.
+- **Options** : une règle plaçait **Aide** tout en bas.
+- **Relecture design** (plug-ins Design et Design d'interface) : « Ton PC » plus compact au bureau, nom de connexion à côté du nom, formulaire montré en entier, fenêtre de mot de passe annoncée, accord du nombre de réglages.
+- **Android** : seul le numéro de version change.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun vrai Linux, Windows, téléphone ni manette sur la machine de fabrication. La création de compte a été essayée avec de fausses commandes.
+
+## Omni 2.1.1 (détail complet)
+
+Version d'essai (demandé) : tout ce qui est prévu pour la 2.2, à corriger petit à petit. Windows (ZIP), Linux (Flatpak), Android (APK). Rien n'est publié sur GitHub.
+
+- **Mode console** : affichages du bureau (`console-affichage.js`, styles dans `affichage.css`, `console.css` inchangé) ; « Lecteur » seulement pendant une lecture ; « Pour toi » avec LB / RB ; Options rangées (« Écrans et fluidité », « Mon PC et mises à jour ») ; après une mise en favori, l'écran suit le jeu.
+- **Changer d'écran** : l'écoute du plein écran est posée avant la demande, ce qui supprime deux attentes de 2 secondes. Si « d'un écran à l'autre » désignait les pages d'Omni, ce point reste à reprendre.
+- **Bureau** : « Synchroniser » sur l'accueil avec la date ; feuille du classeur découpée en bandes, jaquettes voisines chargées d'avance ; prix de la liste de souhaits actualisés avec la synchronisation ; le lecteur ne passe plus derrière les pages web.
+- **Android** : corbeille à côté de chaque roue.
+- **Linux, réglages et assistant** : mêmes étapes que sous Windows ; réglages avec valeur actuelle et retour un par un.
+- **Linux, disques** : ajout (fstab ou `omni.nix`), formatage en ext4 avec « FORMATER », jamais le disque du système.
+- **Linux, démarrage** : connexion automatique et menu de démarrage ; sous NixOS, lignes dans `/etc/nixos/omni.nix` et `nixos-rebuild boot` (jamais `switch`) ; rien pendant une mise à jour du système.
+- **GLF OS** : « Mettre à jour GLF OS » lance `glfos-update.service`, le service officiel.
+- **Notifications (Linux)** : les avis d'Omni sont retirés au retour sur Omni (`core/notices.js`).
+- **Pas repris** : la création d'un compte Linux reste dans les réglages du système ; le déplacement des dossiers du compte vers un autre disque n'est pas repris.
+
+### Ce qui n'a pas pu être vérifié
+
+Aucun vrai Linux, Windows, téléphone ni manette sur la machine de fabrication. Les disques, le démarrage et la mise à jour de GLF OS ont été essayés avec de fausses commandes sur des fichiers d'essai, jamais sur un vrai système. La pastille de GNOME n'a pas pu être observée.
+
 ## Omni 2.1.0 (détail complet)
 
 Version publique pour **Windows et Android**. Elle réunit les versions d'essai 2.0.1, 2.0.2 et 2.0.3 (détail ci-dessous).
@@ -507,7 +632,7 @@ Version de test, non publiée sur GitHub.
 
 - **Flèches et joystick** (fiche 1.3.8 : le saut d'image, aussi avec Steam quitté) : le défaut a été rejoué avec une page à rangées chargées au fil du défilement, bandeau collé en haut et carrousels à débordement caché. Avant : un appui rapide vers le bas sautait au pied de page (environ 540 px) et la droite faisait glisser des rangées cachées. Après : environ 230 px au plus, les rangées cachées ne bougent plus, et la sélection suit la rangée quand elle arrive. Reste : tout en bas, avant que d'autres rangées arrivent, un lien du pied de page peut encore être choisi.
 - **Journal** : « Sélection bas (near) : a → b [page y, taille] », 150 lignes au plus par page ouverte : noms d'éléments et positions seulement, pour comprendre un saut qui resterait.
-- **Pavé tactile PS5** (retour « le curseur saute ») : l'envoi ne passe plus par une minuterie (ralentie quand Omni est caché), les déplacements s'additionnent au lieu d'être perdus, et Omni n'est plus ralenti en arrière-plan tant qu'une page est ouverte.
+- **Pavé tactile PS5** (curseur qui saute) : l'envoi ne passe plus par une minuterie (ralentie quand Omni est caché), les déplacements s'additionnent au lieu d'être perdus, et Omni n'est plus ralenti en arrière-plan tant qu'une page est ouverte.
 - **Fenêtres publicitaires** (demandé) : sur les sites ajoutés à la main seulement, une nouvelle fenêtre vers un autre site est fermée, sauf les pages de connexion et de paiement connues.
 - **Fenêtre ordinaire à la manette** (Windows, demandé) : un assistant PowerShell (`omni-souris.ps1`) déplace la vraie souris et tape quelques touches, seulement quand la fenêtre devant est celle du navigateur ouvert par Omni. Il ne lit rien à l'écran et s'arrête avec la fenêtre. La vérification reste validée par la personne. Le journal note « souris prête » puis « souris active ». Linux : pas de souris (Wayland ne le permet pas simplement).
 

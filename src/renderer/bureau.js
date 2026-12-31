@@ -89,6 +89,36 @@
   }
 
   // Le grand cadre de gauche : la dernière partie, sinon un jeu à commencer.
+  // 2.1.1 (demandé) : « Synchroniser » sur l'accueil, avec la date de la dernière synchronisation.
+  function syncWhen() {
+    const { S, I18N } = A();
+    const t = Date.parse(S.lastSyncAt || (S.settings && S.settings.syncReport && S.settings.syncReport.at) || '');
+    if (!Number.isFinite(t)) return I18N.t('Jamais synchronisé');
+    const min = Math.floor((Date.now() - t) / 60000);
+    if (min < 1) return I18N.t('Synchronisé à l\'instant');
+    if (min < 60) return I18N.t('Synchronisé il y a {n} min', { n: min });
+    if (min < 48 * 60) return I18N.t('Synchronisé il y a {n} h', { n: Math.floor(min / 60) });
+    return I18N.t('Synchronisé le {d}', { d: new Date(t).toLocaleDateString(I18N.locale(), { day: 'numeric', month: 'long' }) });
+  }
+  function paintSync() {
+    const box = document.getElementById('acc-sync-box');
+    if (!box) return;
+    const { S, I18N } = A();
+    const busy = S.busy === 'sync';
+    box.querySelector('.acc-sync-when').textContent = busy ? I18N.t('Synchronisation…') : syncWhen();
+    const b = box.querySelector('button');
+    b.disabled = busy;
+    b.classList.toggle('turning', busy);
+  }
+  function syncBox() {
+    const { h, icon, doSync } = A();
+    return h('div', { class: 'acc-sync', id: 'acc-sync-box' },
+      h('span', { class: 'acc-sync-when', 'data-notr': '', 'aria-live': 'polite' }, syncWhen()),
+      h('button', { type: 'button', class: 'btn small', id: 'acc-sync-now', onclick: () => { const done = doSync(); paintSync(); Promise.resolve(done).then(paintSync, paintSync); } }, icon('sync', 16), 'Synchroniser'));
+  }
+  window.addEventListener('omni-synced', () => paintSync());
+  setInterval(paintSync, 30000);
+
   function hero(last) {
     const { h, icon, F, I18N, ago, fmtHours, openGame, showView, coverNode } = A();
     const games = ownGames();
@@ -106,6 +136,7 @@
     };
     return h('section', { class: 'acc-hero', id: 'acc-hero', 'aria-label': last ? 'Reprendre' : 'Commencer' },
       art ? h('div', { class: 'acc-art', 'aria-hidden': 'true', style: 'background-image:url("' + art + '")' }) : null,
+      syncBox(),
       coverNode(g, 'acc-cover', true),
       h('div', { class: 'acc-info' },
         h('span', { class: 'acc-kicker' }, last ? 'Reprendre' : 'Commencer'),

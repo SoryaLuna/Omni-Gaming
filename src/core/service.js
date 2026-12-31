@@ -119,11 +119,11 @@ const STORE_IMAGES_COOLDOWN_MS = 10 * 60 * 1000;   // une fiche qui n'a pas rép
 const VIEW_MODES = ['jaquettes', 'details', 'liste', 'tableau'];   // façons d'afficher la bibliothèque : jaquettes, Panorama (« details »), Liste, Détail (« tableau ») ; 1.0 : « Liste » revient, compacte, et « Détail » est nouveau
 const LEGACY_VIEW_MODES = { icones: 'jaquettes' };   // ancien réglage : il retombe sur la vue la plus proche
 const TABLE_SORT_RE = /^(title|hours|last|size|ach|genre|release):(asc|desc)$/;   // 1.0 : tri du tableau « Détail » : colonne:sens
-const DEFAULT_SETTINGS = { theme: 'sombre', freeAlerts: true, dlResume: true, dlAutoUpdate: false, dlSlow: false, dlNotify: true, customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, startPage: 'accueil', steamApiKey: '', steamId: '', steamDir: '', shortcutOnInstall: false, autoSyncAfterGame: true, energySaver: 'auto', screenPrimaryFollow: false, screenPrimaryMemo: null, autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, steamDlRestart: false, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordKeepOpen: false, elementKeepOpen: false, steamChatKeepOpen: false, msgPopup: true, msgPreview: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleStick: 'normal', consoleSaver: '15', consoleGlyphs: 'auto', autoSyncStart: true, autoSyncEvery: 240, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], consoleTheme: '', consoleNextMode: 'console', consoleScreen: null, diskSearch: true, diskSearchNetwork: false, diskSearchFolders: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', closeToTray: true, windowState: null, whatsNewSeen: '', lang: '', onboarding: null, consoleParticles: true, consoleSoundPack: 'auto', consoleVolume: 55, consoleIconStyle: 'auto', consoleStyle: '', phoneSync: null, itchApiKey: '', protonDefault: '', linuxStores: {}, steamQuietStart: false, chatSeen: [], newsLang: '' };
+const CONSOLE_VIEWS = ['petites', 'moyennes', 'grandes', 'panorama', 'liste', 'detail'];
+const DEFAULT_SETTINGS = { theme: 'sombre', freeAlerts: true, dlResume: true, dlAutoUpdate: false, dlSlow: false, dlNotify: true, customTheme: { bg: '#0B0B14', surface: '#14141F', accent: '#A78BFA', text: '#F1F0FA' }, themeDots: true, startPage: 'accueil', steamApiKey: '', steamId: '', steamDir: '', shortcutOnInstall: false, autoSyncAfterGame: true, energySaver: 'auto', screenPrimaryFollow: false, screenPrimaryMemo: null, autoEnrich: true, toolsAutoUpdate: true, toolsAutoInstall: true, installDialog: true, steamDlRestart: false, backupDir: '', consoleAutoStart: false, uiScale: 'auto', blockPasskeys: true, adblock: true, discordKeepOpen: false, elementKeepOpen: false, steamChatKeepOpen: false, msgPopup: true, msgPreview: true, discordMic: true, discordAudio: true, discordScreen: true, discordZoom: 1,  vsyncOff: false, electronAutoUpdate: true, updateFeedUrl: '', appAutoUpdate: true, appAutoRestart: true, steamFamilyShared: true, appUpdateEvery: 'day', appUpdateAtStart: true, appUpdateLastCheck: 0, consoleSound: 'medium', gridDensity: 'normal', modeTransition: true, transitionSpeed: 'standard', consoleStick: 'normal', consoleSaver: '15', consoleGlyphs: 'auto', autoSyncStart: true, autoSyncEvery: 240, minimizeOnLaunch: true, savesAuto: true, autoStartOs: false, menuEntry: true, themeExtras: [], consoleTheme: '', consoleNextMode: 'console', consoleScreen: null, diskSearch: true, diskSearchNetwork: false, diskSearchFolders: [], steamPeople: {}, syncReport: null, steamTokenDead: null, userCats: [], viewMode: 'details', consoleView: 'moyennes', closeToTray: true, windowState: null, whatsNewSeen: '', lang: '', onboarding: null, consoleParticles: true, consoleSoundPack: 'auto', consoleVolume: 55, consoleStyle: '', phoneSync: null, itchApiKey: '', protonDefault: '', linuxStores: {}, steamQuietStart: false, chatSeen: [], newsLang: '' };
 const STICK_MODES = ['normal', 'inverted', 'off'];
 // Sons du mode console : « auto » (ceux du style choisi) ou un jeu de sons en particulier ('ps5' : sons du style Cinéma, 'xbox' : sons de Mosaïque).
 const SOUND_PACKS = ['auto', 'omni', 'ps5', 'xbox', 'hybride', 'portable'];
-const ICON_STYLES = ['auto', 'ps5', 'xbox', 'classic'];
 // 2.0.2 : deux styles du mode console : « Cinéma » ('ps5') et « Mosaïque » ('xbox') ; '' : pas encore choisi (Cinéma est affiché).
 const CONSOLE_STYLES = ['', 'ps5', 'xbox'];
 const STYLES_201 = { cinema: 'ps5', mosaique: 'xbox', omni: '', hybride: '', portable: '' };   // les styles essayés en 2.0.1
@@ -172,6 +172,8 @@ class Service {
     this.notify = deps.notify || null;         // 1.1.3 : (modèle, nom du jeu) => notification du système
     this.onSession = deps.onSession || null;   // 1.1.3 : fin d'une partie (statistiques)
     this.winUninstall = deps.winUninstall || null;   // 1.1.3 : Windows seulement : { exec, exists, trash } (désinstaller sans le launcher)
+    this.cloudSaves = deps.cloudSaves || null;   // 2.1.5 : core/cloudsaves.js
+    this.radio = deps.radio || null;   // 2.1.5 : core/radio.js (annuaire et flux des radios)
     this.linuxRun = deps.linuxRun || null;   // 1.1.3 : Linux seulement : { home, env, exists, mkdir, readdir, spawn } (core/linuxrun.js)
     this.protonDeps = deps.proton || null;   // 1.2.2 : Linux seulement : { home, env, fs, exec, fetchImpl, findTar, steamRunning } (core/proton.js)
     this.protonCache = null;
@@ -214,7 +216,7 @@ class Service {
     // 1.2.15 : recheckMs : quand la personne revient sur Omni et que le jeu n'est plus là, le second relevé vient aussitôt (Linux : relevés toutes les 6 s, voir main.js).
     // 2.0.2 (demandé : revenir encore plus vite) : goneMs : second relevé quand les programmes du jeu viennent de disparaître ; hotMs : pendant ce
     // temps, les relevés restent rapprochés (Steam met parfois plusieurs secondes à noter qu'un jeu est fermé).
-    this.track = Object.assign({ startWaitMs: 120000, startPollMs: 3000, pollMs: 10000, recheckMs: 3000, goneMs: 1500, hotMs: 45000, pidMs: 1000, flushEvery: 60, minSeconds: 60, untrackedGraceMs: 60000 }, deps.track || {});
+    this.track = Object.assign({ startWaitMs: 120000, startPollMs: 3000, pollMs: 10000, recheckMs: 3000, goneMs: 1500, hotMs: 45000, pidMs: 1000, flushEvery: 60, minSeconds: 60, untrackedGraceMs: 60000, saveSettleMs: 4000 }, deps.track || {});
     this.systemInfoImpl = deps.systemInfo || null; // async () => configuration du PC (voir core/sysinfo.js)
     // Export / import : { desktopDir, readFile, writeFile, mkdir, authStore: { list(), write(files) } }
     this.backupDeps = deps.backup || null;
@@ -296,6 +298,7 @@ class Service {
     // Première fois (ancien fichier de réglages) : la console reprend la taille déjà choisie, rien ne saute à l'écran.
     if (!uiscale.PREF_IDS.includes(this.settings.uiScaleConsole)) this.settings.uiScaleConsole = this.settings.uiScale;
     if (!['compact', 'normal', 'large'].includes(this.settings.gridDensity)) this.settings.gridDensity = DEFAULT_SETTINGS.gridDensity;
+    if (!CONSOLE_VIEWS.includes(this.settings.consoleView)) this.settings.consoleView = DEFAULT_SETTINGS.consoleView;   // 2.1.1
     this.settings.userCats = filterCore.cleanUserCats(this.settings.userCats);
     this.settings.a11y = a11y.clean(this.settings.a11y);   // 0.39 : accessibilité (police, espacement, daltonisme, contraste…)
     this.settings.phoneSync = phonechoice.clean(this.settings.phoneSync);   // 2.0.1 : ce qui se synchronise avec le téléphone
@@ -343,7 +346,6 @@ class Service {
       const look = this.settings.consoleStyle === 'xbox' ? 'xbox' : 'ps5';
       if (!this.settings.styles201) {
         if (this.settings.consoleSoundPack === look) this.settings.consoleSoundPack = 'auto';
-        if (this.settings.consoleIconStyle === look) this.settings.consoleIconStyle = 'auto';
         if (this.settings.autoSyncEvery === 60) this.settings.autoSyncEvery = 240;
       }
       delete this.settings.styles201;
@@ -351,7 +353,7 @@ class Service {
       this.settings.styles202 = true;
     }
     this.settings.consoleVolume = cleanVolume(this.settings.consoleVolume, this.settings.consoleSound);
-    if (!ICON_STYLES.includes(this.settings.consoleIconStyle)) this.settings.consoleIconStyle = DEFAULT_SETTINGS.consoleIconStyle;
+    delete this.settings.consoleIconStyle;   // 2.1.3 : une seule famille d'icônes, plus de choix
     if (!CONSOLE_STYLES.includes(this.settings.consoleStyle)) this.settings.consoleStyle = '';
     this.settings.itchApiKey = typeof this.settings.itchApiKey === 'string' ? this.settings.itchApiKey.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80) : '';
     delete this.settings.consoleBgBlur;   // 1.0 : l'option « Flou d'arrière-plan » est supprimée : le fond du mode console est toujours net
@@ -380,6 +382,7 @@ class Service {
     const s = Object.assign({}, this.settings);
     s.itchKeySet = !!s.itchApiKey;
     delete s.itchApiKey;
+    delete s.radio;   // 2.1.5 : favoris et adresses des radios : la page les reçoit par radioState, sans les adresses
     return s;
   }
 
@@ -476,6 +479,7 @@ class Service {
     if (p.consoleScreen !== undefined) s.consoleScreen = screensCore.cleanSaved(p.consoleScreen);   // 0.40.3 : écran choisi pour le mode console (nom, taille, place ; jamais un numéro d'écran)
     if (typeof p.consoleNextMode === 'string' && ['console', 'bureau'].includes(p.consoleNextMode)) s.consoleNextMode = p.consoleNextMode;   // 0.40.3 : dernier choix de la fenêtre « Éteindre / Redémarrer »
     if (typeof p.gridDensity === 'string' && ['compact', 'normal', 'large'].includes(p.gridDensity)) s.gridDensity = p.gridDensity;
+    if (CONSOLE_VIEWS.includes(p.consoleView)) s.consoleView = p.consoleView;   // 2.1.1 : affichage du mode console
     if (typeof p.viewMode === 'string' && VIEW_MODES.includes(LEGACY_VIEW_MODES[p.viewMode] || p.viewMode)) s.viewMode = LEGACY_VIEW_MODES[p.viewMode] || p.viewMode;
     if (typeof p.tableSort === 'string') { if (TABLE_SORT_RE.test(p.tableSort)) s.tableSort = p.tableSort; else delete s.tableSort; }
     if (Array.isArray(p.userCats)) s.userCats = filterCore.cleanUserCats(p.userCats);
@@ -487,7 +491,6 @@ class Service {
     if (typeof p.consoleParticles === 'boolean') s.consoleParticles = p.consoleParticles;
     if (typeof p.consoleSoundPack === 'string' && SOUND_PACKS.includes(p.consoleSoundPack)) s.consoleSoundPack = p.consoleSoundPack;
     if (p.consoleVolume !== undefined) { s.consoleVolume = cleanVolume(p.consoleVolume, s.consoleSound); s.consoleSound = volumeToLevel(s.consoleVolume); }
-    if (typeof p.consoleIconStyle === 'string' && ICON_STYLES.includes(p.consoleIconStyle)) s.consoleIconStyle = p.consoleIconStyle;
     if (typeof p.consoleStyle === 'string' && CONSOLE_STYLES.includes(p.consoleStyle)) s.consoleStyle = p.consoleStyle;
     if (typeof p.itchApiKey === 'string') s.itchApiKey = p.itchApiKey.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
     if (typeof p.consoleStick === 'string' && STICK_MODES.includes(p.consoleStick)) s.consoleStick = p.consoleStick;
@@ -586,6 +589,7 @@ class Service {
       const before = JSON.stringify(this.library);
       const r = await backupCore.apply(opened, ids, { library: this.library, now: this.now(), launch: !!(opts && opts.launch === true) }, { fileExists: p => this.fileExists(p) });
       if (r.settingsPatch && Object.keys(r.settingsPatch).length) await this.saveSettings(r.settingsPatch);
+      if (r.radio) await this.radioImport(r.radio);
       if (r.cards && d.cards) r.summary.cards = (await d.cards.merge(r.cards)).games;
       if (r.authFiles.length && d.authStore) {
         await d.authStore.write(r.authFiles);
@@ -1070,14 +1074,27 @@ class Service {
       const k = catalogKey(src.installUri);
       if (k && !idByCatalog.has(k)) idByCatalog.set(k, src.externalId);
     }
+    // 2.1.5 : tous les dossiers notés pour un jeu Epic, toutes listes confondues (la dernière ligne du nouveau launcher d'abord).
+    const epicDirs = new Map();
+    const noteDir = (e) => {
+      const keys = [e.appName];
+      if (e.namespace && e.catalogItemId) keys.push(encodeURIComponent(e.namespace) + '%3A' + encodeURIComponent(e.catalogItemId));
+      for (const k of keys) if (k && e.installPath) { if (!epicDirs.has(k)) epicDirs.set(k, []); epicDirs.get(k).push(e.installPath); }
+    };
+    for (const e of installed.games || []) noteDir(e);
+    for (const e of installed.ignored || []) if (e.reason !== 'incomplete') noteDir(e);
+    if (jl) for (const e of jl.entries.slice().reverse()) noteDir(e);
+    if (dat) for (const e of dat.entries) noteDir(e);
+    const epicDir = (ids, preferred) => this._epicPath([preferred].concat(...ids.map(k => epicDirs.get(k) || [])));
     for (const g of installed.games || []) {
       let ext = g.appName;
       if (!knownApps.has(ext) && g.namespace && g.catalogItemId) {
         const k = encodeURIComponent(g.namespace) + '%3A' + encodeURIComponent(g.catalogItemId);
         if (idByCatalog.has(k)) ext = idByCatalog.get(k);
       }
+      const dir = await epicDir([g.appName, g.namespace && g.catalogItemId ? encodeURIComponent(g.namespace) + '%3A' + encodeURIComponent(g.catalogItemId) : ''], g.installPath);
       const r = lib.upsert(L, {
-        title: g.title, launcher: 'Epic', externalId: ext, installed: true, installPath: g.installPath, detectedBy: 'epic-item', sizeOnDisk: g.installSize > 0 ? g.installSize : undefined,
+        title: g.title, launcher: 'Epic', externalId: ext, installed: true, installPath: dir, detectedBy: 'epic-item', sizeOnDisk: g.installSize > 0 ? g.installSize : undefined,
         launchUri: g.launchUri, installUri: epicCore.launchUri(g.appName, g.namespace, g.catalogItemId, true)
       }, now);
       if (r && r.created) added++;
@@ -1118,17 +1135,18 @@ class Service {
     if (localKnown) {
       const bySource = new Map();
       for (const g of L.games) for (const src of g.sources) if (src.launcher === 'Epic' && src.externalId && !bySource.has(src.externalId)) bySource.set(src.externalId, src);
-      const recover = (appName, installPath, how) => {
+      const recover = async (appName, installPath, how) => {
         const src = bySource.get(appName);
         if (!src || installedIds.has(appName)) return;
         src.installed = true;
         src.detectedBy = how;
-        if (installPath) src.installPath = installPath;
+        const dir = await epicDir([appName, catalogKey(src.installUri)], installPath);
+        if (dir) src.installPath = dir;
         installedIds.add(appName);
         recovered++;
       };
-      for (const ig of installed.ignored || []) if (ig.reason !== 'incomplete') recover(ig.appName, ig.installPath, 'epic-item-ignored');
-      if (dat) for (const e of dat.entries) recover(e.appName, e.installPath, 'epic-dat');
+      for (const ig of installed.ignored || []) if (ig.reason !== 'incomplete') await recover(ig.appName, ig.installPath, 'epic-item-ignored');
+      if (dat) for (const e of dat.entries) await recover(e.appName, e.installPath, 'epic-dat');
       // Nouveau launcher : pas de titre dans le fichier, on rapproche par identifiant puis par catalogue (espace de noms + objet).
       const unmatched = [];
       const byCatalogNow = new Map();   // recalculé ici : les jeux possédés viennent d'être ajoutés à la bibliothèque
@@ -1140,7 +1158,7 @@ class Service {
           if (byCatalogNow.has(k)) ext = byCatalogNow.get(k);
         }
         if (!bySource.has(ext) && !installedIds.has(ext)) { unmatched.push({ appName: e.appName, installPath: e.installPath }); continue; }
-        recover(ext, e.installPath, 'epic-jsonl');
+        await recover(ext, e.installPath, 'epic-jsonl');
       }
       if (this.detect && this.detect.epic && this.detect.epic.jsonl) this.detect.epic.jsonl.unmatched = unmatched;
       if (this.detect && this.detect.epic) this.detect.epic.recovered = recovered;
@@ -2947,8 +2965,9 @@ class Service {
 
   // 1.2.13 : un second clic pendant qu'un jeu démarre ne le lance pas une deuxième fois (sous Linux, deux Proton dans le même dossier se
   // gênaient : deux fenêtres d'erreur). Sous Linux, la demande reste « en cours » quelques secondes après le départ, le temps que le jeu apparaisse.
-  async launch(id, index, mode) {
+  async launch(id, index, mode, answer) {
     if (mode === 'install' || mode === 'update') return this._launchNow(id, index, mode);
+    if ((this.cloudSaves && this.cloudSaves.busy === id) || (this.cloudRestoring && this.cloudRestoring.has(id))) return { ok: false, message: 'Les sauvegardes de ce jeu sont en cours de copie : attends la fin.' };
     const until = this.launching.get(id);
     if (until !== undefined && (until === 0 || this.clock() < until)) {
       const game = this.library.games.find(x => x.id === id);
@@ -2956,8 +2975,12 @@ class Service {
     }
     this.launching.set(id, 0);
     let r = null;
-    try { r = await this._launchNow(id, index, mode); }
-    finally {
+    try {
+      const game = this.library.games.find(x => x.id === id);
+      const src = game && game.sources && game.sources[index];
+      r = src ? await this._launchWithSaves(game, src, index, mode, answer) : await this._launchNow(id, index, mode);   // 2.1.7 : sauvegardes en ligne
+      if (r && r.saveChoice) Object.assign(r.saveChoice, { gameId: id, index });
+    } finally {
       if (r && r.ok && this.platform === 'linux' && this.linuxGameOut) this.launching.set(id, this.clock() + LAUNCH_HOLD_MS);
       else this.launching.delete(id);
     }
@@ -3143,6 +3166,8 @@ class Service {
       } catch (e) { failed = 'La fermeture a échoué (' + clipText(e && e.message || 'erreur') + ').'; }
       this.log('Jeu : fermeture forcée demandée pour « ' + clipText(r.title) + ' » (' + plural(killed, 'programme fermé', 'programmes fermés') + ').');
     }
+    // 2.1.7 : après une fermeture forcée, la partie n'est pas envoyée toute seule (elle a pu être coupée en pleine écriture).
+    for (const e of this.trackEntries.values()) if (list.some(r => r.id === e.id)) e.forced = true;
     this.forgetRunning(gameId || '');
     if (failed && !killed) return { ok: false, message: failed, killed };
     return { ok: true, killed, message: killed ? plural(killed, 'programme du jeu fermé', 'programmes du jeu fermés') + '.' : 'Plus rien à fermer : le jeu était déjà arrêté.' };
@@ -3217,7 +3242,7 @@ class Service {
     const key = g.id + '|' + src.launcher;
     if (this.tracking.has(key)) return null;
     this.tracking.add(key);
-    const entry = { id: g.id, stop: false, hotUntil: 0 };
+    const entry = { id: g.id, stop: false, hotUntil: 0, saves: this._saveSession(g.id, src) };
     this.trackEntries.set(key, entry);
     this._setRunning(g, src, 'starting');
     const t = this.track;
@@ -3241,7 +3266,11 @@ class Service {
         await this.sleep(t.startPollMs);
       }
       if (entry.stop) return;
-      if (!started) { this.log('Temps de jeu : « ' + (target.exe || target.dir || target.posixDir || ('jeu Steam ' + target.appid)) + ' » n\'a pas démarré (ou porte un autre nom) : rien n\'est compté.'); return; }
+      if (!started) {
+        this.log('Temps de jeu : « ' + (target.exe || target.dir || target.posixDir || ('jeu Steam ' + target.appid)) + ' » n\'a pas démarré (ou porte un autre nom) : rien n\'est compté.');
+        if (this.cloudSaves && src.savePending) this.emit('notice', { message: '« ' + g.title + ' » : Omni n\'a pas vu le jeu se lancer, la partie n\'a pas été envoyée en ligne.', error: true });
+        return;
+      }
       this._setRunning(g, src, 'running');
       ran = true;
       let misses = 0;
@@ -3267,6 +3296,8 @@ class Service {
         this.trackJobs.delete(job);
         if (ran && this.onSession) { try { this.onSession({ title: g.title, launcher: src.launcher, minutes: played / 60 }); } catch (e) { /* facultatif */ } }
         if (ran && isSteam) this._scheduleAchievementsAfterGame(g.id);
+        // 2.1.7 : la partie part en ligne, sauf fermeture forcée ou jeu déjà relancé (la nouvelle partie s'en chargera).
+        if (ran && !entry.forced && !this.trackEntries.has(key) && entry.saves === this._saveSession(g.id, src)) this._sendSavesAfterGame(g, src);
       });
     this.trackJobs.add(job);
     return job;
@@ -3635,6 +3666,8 @@ Object.assign(Service.prototype, require('./service-heroic').methods);    // 1.1
 Object.assign(Service.prototype, require('./service-steam').methods);
 Object.assign(Service.prototype, require('./service-proton').methods);     // 1.2.2 : Proton (Linux)
 Object.assign(Service.prototype, require('./service-watch').methods);   // 1.1.2 : mise à jour toute seule après une installation
+Object.assign(Service.prototype, require('./service-cloudsaves').methods);   // 2.1.5 : sauvegardes en ligne Epic et GOG
+Object.assign(Service.prototype, require('./service-radio').methods);   // 2.1.5 : la radio
 Object.assign(Service.prototype, require('./shortcut').methods);        // 1.1.2 : raccourci d'un jeu sur le Bureau
 Object.assign(Service.prototype, require('./service-uninstall').methods);   // 1.1.3 : désinstaller sans le launcher
 Object.assign(Service.prototype, require('./service-dlc').methods);         // 1.1.3 : DLC possédés / non possédés

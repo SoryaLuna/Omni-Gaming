@@ -5,7 +5,6 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const iconpack = require('../src/shared/iconpack');
 const sound = require('../src/shared/sound');
 
 const ROOT = path.join(__dirname, '..');
@@ -64,10 +63,9 @@ test('volume : les textes de la barre sont traduits en anglais', () => {
   }
 });
 
-test('volume : icône « muet » dessinée dans les deux packs et en traits fins', () => {
-  assert.strictEqual(iconpack.ALIASES.mute, 'muted');
-  for (const st of ['ps5', 'xbox']) assert.ok(/<path/.test(iconpack.inner(st, 'mute') || ''), st);
-  assert.ok(/mute: 'M11 5L6 9H2v6h4l5 4z/.test(read('src/renderer/app.js')));
+test('volume : icône « muet » dans la famille d\'icônes (2.1.3)', () => {
+  const icons = require('../src/shared/icons.js');
+  assert.ok(icons.has('mute') && /<path/.test(icons.inner('mute')));
 });
 
 test('volume : même échelle que le moteur de sons (0 = aucun son, 100 = plein volume)', () => {
@@ -84,14 +82,4 @@ test('console : plus de bande d\'image entre la barre du haut et l\'en-tête de 
   assert.ok(/html\.console\.c-fullpage #main\{padding:68px 10px 10px;gap:0;background:var\(--bg\)\}/.test(read('src/renderer/pages.css')), 'pages plein écran : fond plein');
 });
 
-test('options : aperçu des trois styles d\'icônes (le style choisi est entouré), dessiné même en mode bureau', () => {
-  const app = read('src/renderer/app.js');
-  assert.ok(/function iconIn\(style, name, size\)/.test(app) && /function classicIcon\(name, size\)/.test(app));
-  assert.ok(/const ICON_PREVIEW = \['home', 'grid', 'star', 'layers', 'shop', 'pad', 'volume', 'cog'\]/.test(app));
-  assert.ok(/ICON_STYLE_CHOICES\.slice\(1\)\.map\(\(\[id, label\]\) => h\('div', \{ class: 'icon-prev-row' \+ \(id === cur \? ' on' : ''\)/.test(app));
-  assert.ok(/h\('div', \{ class: 'icon-box' \}, iconSel, iconPreview\(\)\)/.test(app));
-  const css = read('src/renderer/dock.css');   // options.css est réservé à la console : ces règles servent aussi au bureau
-  assert.ok(/\.icon-prev-row\.on\{border-color:var\(--accent\)/.test(css) && /html\.console \.icon-prev-i\{/.test(css));
-  // chaque icône montrée existe dans les deux packs (sinon l'aperçu retomberait sur les traits fins sans le dire)
-  for (const n of ['home', 'grid', 'star', 'layers', 'shop', 'pad', 'volume', 'cog']) for (const st of ['ps5', 'xbox']) assert.ok(iconpack.inner(st, n), st + ' / ' + n);
-});
+// (2.1.3 : le choix du style d'icônes et son aperçu sont retirés, voir v213-icones.test.js)

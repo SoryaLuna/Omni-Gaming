@@ -96,7 +96,7 @@ function createHost(o) {
     return out.concat(file, list || []);
   }
 
-  const exec = (file, list, opts) => run(SPAWN, args(file, list, { env: opts && opts.env, watch: true }), { timeout: (opts && opts.timeout) || 30000 });
+  const exec = (file, list, opts) => run(SPAWN, args(file, list, { env: opts && opts.env, watch: true }), { timeout: (opts && opts.timeout) || 30000, input: opts && opts.input });
 
   async function out(file, list) {
     const r = await exec(file, list);

@@ -59,6 +59,17 @@ function createGogdl(opts) {
     return r;
   }
 
+  // 2.1.5 : « save-sync ». Sa sortie peut contenir des identifiants de compte : elle est rendue à l'appelant, jamais journalisée.
+  async function saveSync(args, timeout) {
+    const tool = await resolveTool();
+    if (!tool || !tool.ok) return { code: 127, stdout: '', stderr: '' };
+    await fs.mkdir(path.dirname(authFile), { recursive: true });
+    const go = () => exec(tool.path, ['--auth-config-path', authFile, 'save-sync'].concat(args), { env: Object.assign({}, baseEnv, certEnv(), { PYTHONIOENCODING: 'utf-8' }), timeout: timeout || 60000 });
+    let r = await go();
+    if (r.code !== 0 && o.certs && await o.certs.retry(r.stderr)) r = await go();
+    return r;
+  }
+
   function toCredentials(j) {
     if (!j || typeof j !== 'object' || typeof j.access_token !== 'string' || !j.access_token) return null;
     return { accessToken: j.access_token, userId: j.user_id != null ? String(j.user_id) : '' };
@@ -154,7 +165,7 @@ function createGogdl(opts) {
     return true;
   }
 
-  return { auth, credentials, status, logout, info, startInstall, forget, manifestFile };
+  return { auth, credentials, status, logout, info, startInstall, forget, manifestFile, saveSync };
 }
 
 // ---------- Installation (1.0.1, test) ----------

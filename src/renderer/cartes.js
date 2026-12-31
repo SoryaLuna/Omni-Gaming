@@ -250,7 +250,7 @@
         src.start(t);
       };
       burst(0, 0.55, 'bandpass', 900, 3800, 0.3);
-      burst(0.56, 0.12, 'lowpass', 700, 180, 0.45);
+      burst(0.64, 0.12, 'lowpass', 700, 180, 0.45);
     } catch (e) { /* pas de son disponible : la page tourne en silence */ }
   }
 
@@ -267,50 +267,127 @@
     return copy;
   }
 
-  // old : les pages d'avant (copies). Les nouvelles sont déjà en place dessous.
-  function flip(sheets, old, forward) {
+  // 2.1.1 (demandé) : la feuille est découpée en bandes accrochées les unes aux autres ; elle se courbe en
+  // tournant autour des anneaux, s'assombrit quand elle se dresse et porte son ombre sur les pages du dessous.
+  const STRIPS = 8, TURN_MS = 760, BEND = 6.5, EASE = 'cubic-bezier(.42,.02,.24,1)';
+  // old : les pages d'avant (copies). Les nouvelles sont déjà en place dessous. « ready » : attend que leurs jaquettes soient prêtes.
+  function flip(sheets, old, forward, ready) {
     const { h } = A();
     const now = [...sheets.querySelectorAll(':scope > .omc-sheet')];
     if (!now.length || !old.length) return () => {};
     const two = now.length === 2 && old.length === 2;
     const layer = h('div', { class: 'omc-flip', 'aria-hidden': 'true' });
     layer.inert = true;
-    const at = (node, ref) => {
+    const place = (node, ref) => {
       Object.assign(node.style, { position: 'absolute', left: ref.offsetLeft + 'px', top: ref.offsetTop + 'px', width: ref.offsetWidth + 'px', height: ref.offsetHeight + 'px' });
       return node;
     };
-    const leaf = h('div', { class: 'omc-leaf ' + (forward ? 'next' : 'prev') + (two ? '' : ' solo') });
+    const [left, right] = two ? now : [now[0], now[0]];
+    const half = two ? (right.offsetLeft - left.offsetLeft - left.offsetWidth) / 2 : 0;   // l'axe des anneaux, entre les deux pages
+    const from = two ? (forward ? right : left) : now[0];
+    const width = from.offsetWidth, part = width / STRIPS;
+    // Ce qui se voit au recto et au verso de la feuille. Sur une seule page : le verso est nu.
+    const front = two ? (forward ? old[1] : old[0]) : (forward ? old[0] : now[0]);
+    const back = two ? (forward ? left : right) : null;
+    const fromRight = two && !forward;   // la feuille de gauche : les anneaux sont à sa droite
+    const casts = [];
+    const cast = (ref, side, frames) => {
+      const c = place(h('div', { class: 'omc-cast ' + side }), ref);
+      layer.appendChild(c);
+      casts.push([c, frames]);
+    };
     if (two) {
-      const [left, right] = now;
-      const half = (right.offsetLeft - left.offsetLeft - left.offsetWidth) / 2;   // l'axe des anneaux, entre les deux pages
-      const from = forward ? right : left;
-      layer.appendChild(at(still(forward ? old[0] : old[1]), forward ? left : right));   // l'autre page d'avant reste là jusqu'à ce que la feuille se pose
-      at(leaf, from);
-      leaf.style.transformOrigin = forward ? (-half) + 'px center' : (from.offsetWidth + half) + 'px center';
-      leaf.append(h('div', { class: 'front' }, still(forward ? old[1] : old[0])), h('div', { class: 'back' }, still(forward ? left : right)));
-    } else {
-      if (!forward) layer.appendChild(at(still(old[0]), now[0]));
-      at(leaf, now[0]);
-      leaf.style.transformOrigin = 'left center';
-      leaf.append(h('div', { class: 'front' }, still(forward ? old[0] : now[0])));
+      // l'autre page d'avant reste là jusqu'à ce que la feuille se pose
+      layer.appendChild(place(still(forward ? old[0] : old[1]), forward ? left : right));
+      cast(forward ? right : left, forward ? 'right' : 'left', [{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }]);
+      cast(forward ? left : right, forward ? 'left' : 'right', [{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 0.9, offset: 0.78 }, { opacity: 0 }]);
+    } else if (!forward) {
+      layer.appendChild(place(still(old[0]), now[0]));
+    }
+    const leaf = place(h('div', { class: 'omc-leaf ' + (forward ? 'next' : 'prev') + (two ? '' : ' solo') }), from);
+    const bands = [];
+    let parent = leaf;
+    for (let n = 0; n < STRIPS; n++) {   // n = 0 : la bande contre les anneaux
+      const band = h('div', { class: 'omc-strip' });
+      band.style.width = part + 'px';
+      if (fromRight) {
+        band.style.left = (n === 0 ? width - part : -part) + 'px';
+        band.style.transformOrigin = (n === 0 ? part + half : part) + 'px center';
+      } else {
+        band.style.left = (n === 0 ? 0 : part) + 'px';
+        band.style.transformOrigin = (n === 0 ? -half : 0) + 'px center';
+      }
+      const face = (cls, sheet, at) => {
+        const copy = sheet ? still(sheet) : h('div', { class: 'omc-sheet' });
+        Object.assign(copy.style, { position: 'absolute', left: -at + 'px', top: '0', width: width + 'px', height: '100%' });
+        const shade = h('i');
+        band.appendChild(h('div', { class: 'omc-face ' + cls }, copy, shade));
+        return shade;
+      };
+      const a = face('omc-recto', front, (fromRight ? STRIPS - 1 - n : n) * part);
+      const b = face('omc-verso', back, (fromRight ? n : STRIPS - 1 - n) * part);
+      bands.push({ band, a, b });
+      parent.appendChild(band);
+      parent = band;
     }
     layer.appendChild(leaf);
     sheets.appendChild(layer);
-    const done = () => layer.remove();
-    leaf.addEventListener('animationend', e => { if (e.target === leaf) done(); });
-    setTimeout(done, 1200);
+    let timer = null;
+    const done = () => { clearTimeout(timer); layer.remove(); };
+    const run = () => {
+      if (!layer.isConnected) return;
+      const how = { duration: TURN_MS, easing: EASE, fill: 'forwards' };
+      const sign = forward ? -1 : 1;   // sens de la rotation
+      const full = two ? 180 : 100;
+      // Sur une seule page, revenir en arrière : la page précédente arrive depuis le côté.
+      const reverse = !two && !forward;
+      const turnFrames = list => (reverse ? list.slice().reverse().map(f => Object.assign({}, f, f.offset == null ? {} : { offset: 1 - f.offset })) : list);
+      const dir = reverse ? -1 : sign;
+      let main = null;
+      bands.forEach((o, n) => {
+        // le bord libre traîne un peu derrière : la feuille se courbe, puis se remet à plat en se posant
+        const bend = -dir * BEND;
+        const frames = n === 0
+          ? [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(' + dir * full + 'deg)' }]
+          : [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(' + bend + 'deg)', offset: 0.28 }, { transform: 'rotateY(' + bend * 0.8 + 'deg)', offset: 0.6 }, { transform: 'rotateY(0deg)' }];
+        const anim = o.band.animate(turnFrames(frames), how);
+        if (n === 0) main = anim;
+        const dark = Math.max(0.12, 0.55 - n * 0.045);
+        o.a.animate(turnFrames([{ opacity: 0 }, { opacity: dark, offset: 0.5 }, { opacity: dark }]), how);
+        o.b.animate(turnFrames([{ opacity: dark }, { opacity: dark, offset: 0.5 }, { opacity: 0 }]), how);
+      });
+      for (const [c, frames] of casts) c.animate(frames, how);
+      if (!two) leaf.animate(turnFrames([{ opacity: 1 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }]), how);
+      if (main) main.onfinish = done;
+      timer = setTimeout(done, TURN_MS + 500);
+    };
+    if (ready) ready.then(run); else run();
     return done;
   }
 
+  // 2.1.1 (cartes en retard d'une à deux secondes) : les jaquettes des pages voisines sont chargées d'avance.
+  const warm = new Map();
+  function warmUp(urls) {
+    for (const url of urls) {
+      if (!url || warm.has(url)) continue;
+      const img = new Image();
+      img.src = url;
+      if (img.decode) img.decode().catch(() => {});
+      warm.set(url, img);
+    }
+    while (warm.size > 120) warm.delete(warm.keys().next().value);
+  }
+  const eager = root => { for (const img of root.querySelectorAll('img')) { img.loading = 'eager'; img.decoding = 'sync'; } };
+
   // Le classeur : les pochettes, les pages qui tournent, les tris. Rend les éléments à poser ; « extra » va au bout de la barre des tris.
   function binderParts(slots, extra) {
-    const { h, segmented, I18N } = A();
+    const { h, segmented, I18N, icon } = A();
     const sheets = h('div', { class: 'omc-sheets', id: 'omc-sheets' });
     const binder = h('div', { class: 'omc-binder', id: 'omc-binder' }, sheets);
     const label = h('span', { class: 'omc-where', id: 'omc-where', 'aria-live': 'polite', 'data-notr': '' });
-    const nav = (id, sign, name, to) => h('button', { type: 'button', class: 'btn omc-turn', id, 'aria-label': name, title: name, onclick: () => turn(to) }, h('span', { 'aria-hidden': 'true', 'data-notr': '' }, sign));
-    const first = nav('omc-first', '«', 'Première page', 'first'), prev = nav('omc-prev', '‹', 'Page précédente', 'prev');
-    const next = nav('omc-next', '›', 'Page suivante', 'next'), last = nav('omc-last', '»', 'Dernière page', 'last');
+    const nav = (id, sign, name, to) => h('button', { type: 'button', class: 'btn omc-turn', id, 'aria-label': name, title: name, onclick: () => turn(to) }, icon(sign, 20));
+    const first = nav('omc-first', 'first', 'Première page', 'first'), prev = nav('omc-prev', 'left', 'Page précédente', 'prev');
+    const next = nav('omc-next', 'right', 'Page suivante', 'next'), last = nav('omc-last', 'last', 'Dernière page', 'last');
     const pager = h('div', { class: 'omc-pager', id: 'omc-pager' }, first, prev, label, next, last);
     const empty = h('p', { class: 'note', id: 'omc-empty' });
     let spread = 1;
@@ -329,6 +406,15 @@
       if (spread === 2) pages.splice(1, 0, h('div', { class: 'omc-spine', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
       binder.style.setProperty('--spread', String(spread));
       sheets.replaceChildren(...pages);
+      eager(sheets);
+      // les pages d'à côté : leurs jaquettes sont prêtes avant qu'on tourne
+      setTimeout(() => {
+        for (const near of [at.first + spread, at.first - spread]) {
+          if (near < 0) continue;
+          const cells = list.slice(near * PER_PAGE, (near + spread) * PER_PAGE).filter(x => x.owned);
+          warmUp(cells.map(x => { const img = picture(x).querySelector('img'); return img ? img.getAttribute('src') : ''; }));
+        }
+      }, 60);
       label.textContent = at.last > at.first ? I18N.t('Pages {a}–{b} sur {t}', { a: at.first + 1, b: at.last + 1, t: at.total }) : I18N.t('Page {a} sur {t}', { a: at.first + 1, t: at.total });
       // « aria-disabled » et non « disabled » : à la manette, le curseur doit rester sur le bouton arrivé au bout.
       for (const b of [first, prev]) b.setAttribute('aria-disabled', at.first === 0 ? 'true' : 'false');
@@ -349,7 +435,11 @@
       const old = real ? [...sheets.querySelectorAll(':scope > .omc-sheet')].map(still) : [];
       page = at.first;
       paint();
-      if (real) landing = flip(sheets, old, page > before);
+      if (real) {
+        const imgs = [...sheets.querySelectorAll(':scope > .omc-sheet img')].filter(img => !img.complete && img.decode);
+        const ready = imgs.length ? Promise.race([Promise.all(imgs.map(img => img.decode().catch(() => {}))), new Promise(r => setTimeout(r, 350))]) : null;
+        landing = flip(sheets, old, page > before, ready);
+      }
       else {
         sheets.classList.remove('turn-next', 'turn-prev');
         void sheets.offsetWidth;   // relance l'animation de la page qui tourne

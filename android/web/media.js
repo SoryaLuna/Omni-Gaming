@@ -128,7 +128,10 @@ window.OmniMedia = function (app) {
     const choice = U.select('Navigateur pour les sites', [['firefox', 'Firefox (conseillé)'], ['brave', 'Brave'], ['phone', 'Navigateur du téléphone']], chosen(), v => { prefs().browser = v; app.savePrefs(); app.render(); });
     const b = browser();
     const state = !b.pkg ? 'Sans antipub assuré : voir les conseils' : !has(b.pkg) ? b.name + ' est à installer' : chosen() === 'brave' ? 'Brave bloque déjà les pubs : ajoute tes blocages' : 'Firefox est là : vérifie qu\'uBlock Origin est ajouté';
-    page.append(h('div', { class: 'drops' }, choice), box, h('button', { type: 'button', class: 'antipub', id: 'antipub', onclick: () => setup(null) },
+    // 2.1.5 : la radio, avant les applications
+    const radio = h('button', { type: 'button', class: 'antipub radio-card', id: 'open-radio', onclick: () => app.go('radio') },
+      U.icon('cast', 26), h('span', null, h('b', { text: 'Radio' }), h('small', { text: 'En direct, même écran éteint' })), U.icon('next', 18));
+    page.append(radio, h('div', { class: 'drops' }, choice), box, h('button', { type: 'button', class: 'antipub', id: 'antipub', onclick: () => setup(null) },
       U.icon('shield', 24), h('span', null, h('b', { text: 'Antipub' }), h('small', { text: state })), U.icon('next', 18)),
       h('p', { class: 'note', text: 'Les publicités à l\'intérieur des applications (YouTube, Spotify…) ne peuvent pas être bloquées : « Sans pub » ouvre le site dans le navigateur.' }));
     intro = false;

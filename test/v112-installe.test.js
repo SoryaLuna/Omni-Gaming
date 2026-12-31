@@ -1,5 +1,5 @@
 'use strict';
-// 1.1.2 : la bibliothèque se met à jour toute seule après un téléchargement ou une installation (retour : « il ne s'affiche pas comme installé »).
+// 1.1.2 : la bibliothèque se met à jour toute seule après un téléchargement ou une installation.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

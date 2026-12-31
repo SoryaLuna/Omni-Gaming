@@ -14,7 +14,7 @@ const EMPTY_DMI = /^(to be filled.*|default string|system product name|system ma
 
 const clean = s => String(s == null ? '' : s).replace(/\((R|TM|tm|r)\)/g, '').replace(/\s+/g, ' ').trim();
 
-// « ANGLE (AMD, AMD Radeon RX 6700 XT (radeonsi, navi22, LLVM 17), OpenGL 4.6) » → « AMD Radeon RX 6700 XT ».
+// « ANGLE (AMD, AMD Radeon RX 7600 XT (radeonsi, navi33, LLVM 17), OpenGL 4.6) » → « AMD Radeon RX 7600 XT ».
 function rendererName(text) {
   let s = String(text || '').trim();
   const angle = /^ANGLE \((.*)\)$/.exec(s);
@@ -34,7 +34,7 @@ function rendererName(text) {
   return clean(s).slice(0, 80);
 }
 
-// Nom d'après « lspci -mm » : « 03:00.0 "VGA compatible controller" "…" "Navi 22 [Radeon RX 6700 XT]" … »
+// Nom d'après « lspci -mm » : « 03:00.0 "VGA compatible controller" "…" "Navi 33 [Radeon RX 7600 XT]" … »
 function lspciName(line, vendor) {
   const fields = String(line || '').match(/"[^"]*"/g);
   if (!fields || fields.length < 3) return '';

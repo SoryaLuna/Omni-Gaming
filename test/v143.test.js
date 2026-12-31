@@ -45,11 +45,12 @@ test('1.4.3 nom : un raccourci de jeu créé sous l’ancien nom est toujours re
   assert.ok(self.isOwnDesktopEntry('[Desktop Entry]\nComment=Omni\nExec=x --omni-jeu=1\n'));
 });
 
-test('1.4.3 numéro : PC et Android identiques', () => {
+test('1.4.3 numéro : PC et Android identiques (un 4e nombre = correction d’essai pour Android seul)', () => {
   const manifest = read('android/AndroidManifest.xml');
-  assert.ok(manifest.includes('android:versionName="' + pkg.version + '"'));
+  const [, name, extra] = /android:versionName="(\d+\.\d+\.\d+)(?:\.(\d+))?"/.exec(manifest);
+  assert.equal(name, pkg.version);
   const [a, b, c] = pkg.version.split('.').map(Number);
-  assert.ok(manifest.includes('android:versionCode="' + (a * 10000 + b * 100 + c) + '"'));
+  assert.ok(manifest.includes('android:versionCode="' + (a * 10000 + b * 100 + c + Number(extra || 0)) + '"'));
 });
 
 test('1.4.3 roue : le tirage par cartes a ses propres sons, la roue garde les siens', () => {

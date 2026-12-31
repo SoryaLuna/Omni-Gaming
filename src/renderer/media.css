@@ -93,7 +93,7 @@ html.console .media-open:focus,html.console .media-act:focus,html.console .mp-bt
 .mn-btn{width:40px;min-width:40px;height:40px;padding:0;font-size:17px;display:inline-flex;align-items:center;justify-content:center}
 .mn-btn[hidden]{display:none}
 /* Les autres bandeaux du bas passent au-dessus, et les pages gardent la place pour leur dernière ligne. */
-html.media-playing .busy-pop,html.media-playing .run-bar{bottom:96px}
+html.media-playing .busy-pop{bottom:96px}
 html.media-playing:not(.console) #main{padding-bottom:96px}
 /* Mode console : posé dans la barre d'aide du bas. */
 html.console #media-now{right:14px;bottom:3px;z-index:92;width:min(488px,calc(100vw - 28px));padding:3px 8px;border-radius:14px}
@@ -107,7 +107,7 @@ html.console:not(.ui-ps5).media-playing #c-hints{padding-right:528px}
   html.console:not(.ui-ps5).media-playing #c-hints{padding-right:408px}
   html.console .mn-logo{display:none}
 }
-html.console.media-playing .busy-pop,html.console.media-playing .run-bar{bottom:68px}
+html.console.media-playing .busy-pop{bottom:68px}
 
 /* 1.3.8 : écran « Ranger » et glisser-déposer des vignettes */
 .media-tile.drop{outline:3px dashed var(--accent);outline-offset:3px}

@@ -519,7 +519,7 @@ test('0.38.2 nouveautés : montré une seule fois par version, les versions saut
   assert.deepStrictEqual(P('0.38.1', ''), []);
   assert.deepStrictEqual(P('n\'importe quoi', '0.38.2').map(n => n.version), ['0.38.2']);
   assert.deepStrictEqual(nouveautes.latest('0.38.2', 2, FAKE).map(n => n.version), ['0.38.2', '0.38.1']);
-  assert.deepStrictEqual(nouveautes.pending('1.4.0', '2.0.0').map(n => n.version), ['2.0.0'], 'vraie liste : de la 1.4 à la 2.0, on montre la 2.0');
+  assert.deepStrictEqual(nouveautes.pending('2.0.0', '2.1.0').map(n => n.version), ['2.1.0'], 'vraie liste : de la 2.0 à la 2.1, on montre la 2.1');
   const copy = P('', '0.38.2')[0];
   copy.items.push('x');
   assert.ok(!FAKE[0].items.includes('x'), 'ce qu\'on rend est une copie');

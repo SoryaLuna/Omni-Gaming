@@ -82,7 +82,7 @@ function createTrayMode(d) {
       const title = tr('Omni reste actif');
       const content = tr('Il continue en arrière-plan (Discord, synchronisations). Clique sur son icône près de l\'horloge pour le rouvrir ; clic droit > Quitter pour le fermer pour de bon.');
       if (alive() && typeof tray.displayBalloon === 'function') tray.displayBalloon({ iconType: 'info', title, content });
-      else if (d.Notification && d.Notification.isSupported()) new d.Notification({ title, body: content, silent: true }).show();
+      else if (d.Notification && d.Notification.isSupported()) { const n = new d.Notification({ title, body: content, silent: true }); if (typeof d.showNotice === 'function') d.showNotice(n); else n.show(); }
     } catch (e) { /* sans gravité */ }
   }
 

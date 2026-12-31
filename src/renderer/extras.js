@@ -397,7 +397,7 @@
     const draw = kids => {
       if (!box.isConnected) return;
       box.replaceChildren(h('div', { class: 'soc-fr-head' }, h('h2', null, 'Amis Steam'),
-        h('button', { type: 'button', class: 'btn soc-fr-refresh', id: 'soc-friends-refresh', title: 'Actualiser', 'aria-label': 'Actualiser', onclick: () => friendsColumn(box, true) }, '↻')), ...kids);
+        h('button', { type: 'button', class: 'btn soc-fr-refresh', id: 'soc-friends-refresh', title: 'Actualiser', 'aria-label': 'Actualiser', onclick: () => friendsColumn(box, true) }, A().icon('sync', 18))), ...kids);
     };
     draw([h('p', { class: 'note' }, 'Chargement…')]);
     let r = null;
@@ -457,6 +457,8 @@
     statusRow: g => { const { h } = A(); return h('div', { class: 'md-track', id: 'md-track' }, h('span', { class: 'md-track-k', 'aria-hidden': 'true' }, 'Suivi'), statusButtons(g, 'chip', 'md-st-')); },
     renderForYou,
     renderSection,
+    // 2.1.1 : les prix de la liste de souhaits viennent d'être actualisés : la rubrique ouverte se redessine.
+    pricesNews: () => { document.querySelectorAll('.fy-body').forEach(box => { if ((box.dataset.fy || tab) === 'wish' && !box.contains(document.activeElement)) renderTab(box); }); },
     freeNews,   // 1.1.4 : nouveaux jeux offerts (fenêtre), ou ouverture de l'onglet depuis la notification
     detailMain: g => live(g, (box, v, again) => { box.replaceChildren(...newsBlock(g, v, 'panel', again)); }),
     detailSide: g => [trackPanel(g), launchPanel(g)].filter(Boolean),

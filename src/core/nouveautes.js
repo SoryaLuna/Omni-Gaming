@@ -8,6 +8,19 @@
 
 const NOTES = [
   {
+    version: '2.2.0',
+    title: 'Omni 2.2 : Linux de retour, tes sauvegardes en ligne et la radio',
+    items: [
+      'Linux est de retour, en AppImage et en Flatpak, avec tout ce que la 2.1 avait apporté à Windows et Android : livres, lecteur, mode console et QR code à la carte.',
+      'Jeux Epic et GOG téléchargés par Omni : ta sauvegarde en ligne est récupérée toute seule s’il n’y en a aucune sur l’appareil. Si les deux sont différentes, Omni te demande laquelle utiliser, et ta partie repart en ligne quand tu fermes le jeu.',
+      'Avant chaque envoi ou récupération, les deux versions sont copiées dans Documents › Omni › Sauvegardes en ligne. Les 5 copies les plus récentes de chaque jeu sont gardées.',
+      'La radio dans « Multimédia », sans compte : tes favoris, la recherche par pays ou par genre, et l’ajout à la main. Sur Android, elle continue écran éteint.',
+      'Premier démarrage du PC : mises à jour au choix, réglages avec retour un par un. Sous Linux : disques, connexion automatique, menu de démarrage, pare-feu et liaison Wi-Fi.',
+      'Nouvelles icônes, affichages du bureau en mode console, « Synchroniser » sur l’accueil et une page de classeur qui se tourne.',
+      'Corrections : changement d’écran, jeu Epic installé vu comme désinstallé, fenêtre de mot de passe et notifications sous Linux, petite pastille « Forcer la fermeture ».'
+    ]
+  },
+  {
     version: '2.1.0',
     title: 'Omni 2.1 : tes livres, un vrai lecteur et des outils à jour',
     items: [
@@ -19,18 +32,6 @@ const NOTES = [
       'Premier démarrage du PC sous Windows : mises à jour, compte local, logiciels préinstallés à retirer, formatage avec confirmation et reprise après une coupure.',
       'Android : Omni propose ses mises à jour. Corrections : retour plus rapide après un jeu, page « Cartes » moins aérée, dos des cartes, couleurs et logo.'
     ]
-  },
-  {
-    version: '2.0.0',
-    title: 'Omni 2.0 : sur ton téléphone, cartes neuves et mode console revu',
-    items: [
-      'Omni arrive sur Android : tes jeux, tes collections, la roue, les boosters et la Lecture dans ta poche. Un QR code sur le PC les envoie au téléphone, et les cartes gagnées des deux côtés s\'additionnent.',
-      'Les cartes des boosters sont redessinées, et les pages du classeur se tournent avec un bruit de papier, au bureau comme en mode console.',
-      'Mode console : style PS5 ou Xbox, clavier à l\'écran, Options rangées comme au bureau avec une recherche, et des déplacements à la manette qui ne sautent plus de rangée.',
-      '« Lecture », dans Multimédia : ajoute tes sites et reprends là où tu t\'étais arrêté, sur le PC comme sur le téléphone.',
-      '« Premier démarrage du PC » installe tes logiciels et propose des réglages pour Windows ou Linux. Les réglages peuvent être annulés.',
-      'Linux : les jeux Epic, GOG et Amazon repartent sur GLF OS, un bouton ouvre le pare-feu pour le téléphone, et un autre autorise la manette à servir de souris sur les sites.'
-    ]
   }
 ];
 
@@ -38,6 +39,16 @@ const NOTES = [
 // Une liste par version publique (« 2.1 ») ; les essais qui la préparent (2.0.1, 2.0.2…) montrent la même. Chaque ligne : icône, titre, texte,
 // et le système si elle ne vaut que pour lui ('linux' ou 'windows'). La liste complète reste dans NOTES et dans le patch note.
 const WELCOME_NEWS = {
+  '2.2': [
+    ['sync', 'Tes sauvegardes en ligne', 'Epic et GOG : ta partie en ligne est récupérée, et tu choisis laquelle garder.'],
+    ['music', 'La radio', 'Dans « Multimédia », sans compte : favoris, recherche et ajout à la main.'],
+    ['pad', 'Mode console', 'Les affichages du bureau à la manette, et des Options mieux rangées.'],
+    ['cpu', 'Linux est de retour', 'AppImage et Flatpak, avec tout ce que la 2.1 avait apporté.', 'linux'],
+    ['book', 'Tes livres dans Omni', 'Tes PDF, EPUB, CBZ et CBR se lisent dans Omni, avec des marque-pages.', 'linux'],
+    ['sliders', 'Premier démarrage du PC', 'Réglages, disques, connexion automatique et menu de démarrage, avec ton accord.', 'linux'],
+    ['sliders', 'Premier démarrage du PC', 'Mises à jour au choix, et « Ton PC » en un coup d’œil.', 'windows'],
+    ['check', 'Corrections', 'Changement d’écran, jeux Epic et GOG, « Forcer la fermeture » et nouvelles icônes.']
+  ],
   '2.1': [
     ['book', 'Tes livres dans Omni', 'Tes PDF, EPUB, CBZ et CBR se lisent dans Omni, avec des marque-pages surlignés, sur le PC et le téléphone.'],
     ['tiles', 'Mode console', 'Les styles Cinéma et Mosaïque, et de nouveaux sons au choix.'],

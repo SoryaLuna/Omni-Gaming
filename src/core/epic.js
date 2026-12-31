@@ -425,6 +425,17 @@ function createLegendary(opts) {
     return r;
   }
 
+  // 2.1.5 : « sync-saves ». Sa sortie peut contenir des identifiants de compte : elle est rendue à l'appelant, jamais journalisée.
+  async function saveSync(args, timeout) {
+    const tool = await resolveTool();
+    if (!tool || !tool.ok) return { code: 127, stdout: '', stderr: '' };
+    await fsp.mkdir(configDir, { recursive: true });
+    const env = () => Object.assign({}, baseEnv, certEnv(), { LEGENDARY_CONFIG_PATH: configDir, PYTHONIOENCODING: 'utf-8' });
+    let r = await exec(tool.path, ['-y', 'sync-saves'].concat(args), { env: env(), timeout });
+    if (r.code !== 0 && o.certs && await o.certs.retry(r.stderr)) r = await exec(tool.path, ['-y', 'sync-saves'].concat(args), { env: env(), timeout });
+    return r;
+  }
+
   async function status() {
     const r = await run(['status', '--offline', '--json'], 60 * 1000);
     if (r.code !== 0) throw new Error('Legendary ne répond pas (code ' + r.code + ').');
@@ -685,7 +696,7 @@ function createLegendary(opts) {
     });
   }
 
-  return { status, auth, logout, listOwned, startInstall, checkUpdates, installSize, installed, uninstall, registerInLauncher, launch, importGame };
+  return { status, auth, logout, listOwned, startInstall, checkUpdates, installSize, installed, uninstall, registerInLauncher, launch, importGame, saveSync };
 }
 
 module.exports = { parseUpdatesTsv,

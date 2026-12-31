@@ -1,10 +1,10 @@
-OMNI 2.1.0 – VERSION LINUX (AppImage et Flatpak)
+OMNI 2.2.0 – VERSION LINUX (AppImage et Flatpak)
 =======================================================
 
 Omni existe sous Linux en deux emballages du même programme : une AppImage (un seul fichier) et un Flatpak. Les versions publiques sont publiées
-sur la page « Releases » du projet sur GitHub. La dernière version publiée pour Linux est la 2.0.0 : Omni-2.0.0-x86_64.AppImage, ou le paquet Flatpak
-Omni-2.0.0-x86_64.flatpak, sur https://github.com/SoryaLuna/Omni/releases/tag/v2.0.0
-La 2.1.0 est publiée pour Windows et Android seulement ; la 2.2 sera consacrée à Linux.
+sur la page « Releases » du projet sur GitHub. La version actuelle est la 2.2.0 : Omni-2.2.0-x86_64.AppImage, ou le paquet Flatpak
+Omni-2.2.0-x86_64.flatpak, sur https://github.com/SoryaLuna/Omni/releases/tag/v2.2.0
+Une 2.0.0 déjà installée propose elle-même la mise à jour.
 
 Distributions visées pour le moment :
   - CachyOS et les distributions basées sur Arch
@@ -28,15 +28,30 @@ jeu, raccourci sur le Bureau, redémarrage en mode console, veille, désinstalla
 la 1.3.2 y avait été essayée avec KDE Plasma et avec GNOME. Restent à essayer : les messages reçus pendant
 un jeu, les alertes de mise à jour du système et le choix de l'écran avec deux vrais écrans. La 2.0.0 elle-même a été fabriquée et ouverte sur la machine où le
 programme est écrit (Ubuntu, écran virtuel).
+Les versions d'essai de la 2.1 ont été essayées en Flatpak sur GLF-OS, Bazzite et CachyOS. Pas encore essayés sur un vrai système : le formatage
+de disques, le menu de démarrage et l'AppImage de la 2.2.0.
 Si quelque chose ne va pas : voir « COMMENT FAIRE UN RETOUR » plus bas.
 
-NOUVEAUTÉS DE LA 2.1.0 (pas encore publiées pour Linux)
+NOUVEAUTÉS DE LA 2.2.0
 ----------------------
-Version publiée pour Windows et Android. Déjà présent dans le programme pour Linux, sans y avoir été essayé :
-- Livres (PDF, EPUB, CBZ, CBR) avec une nouvelle présentation des EPUB, « Mes fichiers » (MP3, MP4) et son nouveau lecteur, pochettes des sites de lecture, choix des éléments du QR code.
-- Mode console : styles Cinéma et Mosaïque, sons au choix.
-- Outils : dernière version de Legendary, gogdl, Nile, Aurelia et umu, « Chercher les mises à jour et installer », « Choisir une version » pour revenir en arrière.
-- Les demandes propres à Linux (mises à jour du système, versions de Proton) viendront dans un prochain essai.
+Version publique. Nouveau depuis la 2.0.0 (dernière version publiée pour Linux) :
+Mettre à jour : Omni le propose lui-même (AppImage et Flatpak). À la main :
+  flatpak install --user --reinstall Omni-2.2.0-x86_64.flatpak
+- Livres (PDF, EPUB, CBZ, CBR), « Mes fichiers » (MP3, MP4) et son lecteur, pochettes des sites de lecture, choix des éléments du QR code.
+- Mode console : styles Cinéma et Mosaïque, sons au choix, affichages du bureau.
+- Outils : dernière version de Legendary, gogdl, Nile, Aurelia et umu, « Choisir une version » pour revenir en arrière.
+- La radio, dans « Multimédia », sans compte.
+- Jeux Epic et GOG téléchargés par Omni : la sauvegarde en ligne est récupérée toute seule quand il n'y a aucune partie sur l'appareil ; si les
+  deux sont différentes, Omni demande laquelle utiliser ; la partie est envoyée quand tu fermes le jeu. Omni prépare le « faux Windows » du jeu
+  sans le lancer (quelques minutes la première fois). Copies de secours : les 5 plus récentes par jeu, dans Documents, Omni.
+- « Premier démarrage du PC » : assistant pas à pas, mises à jour au choix, réglages avec « Remettre comme avant », disques, connexion
+  automatique, menu de démarrage, nouveau compte, pannes connues, « Mettre à jour GLF OS ».
+- « Connecter mon téléphone » : « Ouvrir le pare-feu » et « Réparer la liaison Wi-Fi ». « Garder le pare-feu ouvert » laisse le port ouvert après
+  un redémarrage ; Omni n'écoute dessus que tant que le QR code est affiché.
+- GNOME : réglage « Confirmation avant de quitter la session » ; la pastille de notification ne s'additionne plus.
+- GLF OS et NixOS : les ajouts vont dans /etc/nixos/omni.nix, les fichiers d'avant dans /var/lib/omni/sauvegardes.
+ATTENTION, DISQUES : « Formater » efface tout. Ne l'utilise jamais sur une partition d'un autre système (double ou triple démarrage, SSD externe).
+Pas encore essayé sur un vrai système : le formatage de disques et le menu de démarrage.
 
 NOUVEAUTÉS DE LA 2.0.0
 ----------------------
@@ -753,7 +768,7 @@ NOUVEAUTÉS DE LA 0.38.2
 NOUVEAUTÉ DE LA 0.38.1
 ----------------------
 Epic et GOG fonctionnent maintenant aussi sur les systèmes sans Python (GLF-OS, NixOS) : Omni télécharge son propre Python au besoin.
-Dans Options › Outils et connexion, Legendary et gogdl doivent passer à « Installé » ; si ce n'est pas le cas, le message d'erreur (et
+Dans Options › Mon PC et mises à jour, Legendary et gogdl doivent passer à « Installé » ; si ce n'est pas le cas, le message d'erreur (et
 journal.txt) dit maintenant ce que le système a répondu : envoie-le moi.
 
 SOMMAIRE
@@ -779,7 +794,7 @@ Puis double-clique dessus (ou lance-le dans un terminal, pratique pour lire les 
 
 Ou le Flatpak (depuis la 1.2.10)
   Télécharge le fichier « Omni-…-x86_64.flatpak ». Double-clique dessus (il s'ouvre dans Discover ou Logiciels), ou au terminal :
-      flatpak install --user ~/Téléchargements/Omni-1.3.3-x86_64.flatpak
+      flatpak install --user ~/Téléchargements/Omni-…-x86_64.flatpak
   La première fois, Flatpak télécharge aussi son « moteur » depuis Flathub (plusieurs centaines de Mo). Ensuite, ouvre « Omni » depuis le menu.
   Le Flatpak a les accès pour lire tes disques et lancer Steam, Proton et tes jeux sur ton ordinateur. Il reprend la bibliothèque et, en principe, les connexions
   de l'AppImage s'ils sont sur le même ordinateur. N'ouvre pas les deux en même temps. Pour le retirer : depuis Omni (Options), ou
@@ -788,7 +803,7 @@ Ou le Flatpak (depuis la 1.2.10)
 2. L'OUVRIR, DISTRIBUTION PAR DISTRIBUTION
 ------------------------------------------
 Depuis la 1.2.10, l'AppImage n'a plus besoin de « FUSE 2 ». Un secours si elle refuse de s'ouvrir, sans rien installer :
-  ./Omni-1.3.3-x86_64.AppImage --appimage-extract-and-run
+  ./Omni-…-x86_64.AppImage --appimage-extract-and-run
 (l'AppImage se déballe alors dans un dossier temporaire à chaque ouverture : un peu plus lent.)
 
 CachyOS (KDE Plasma ou GNOME) et distributions basées sur Arch
@@ -847,7 +862,7 @@ NixOS et autres distributions basées sur Nix
 Pour GLF-OS comme pour NixOS
   - Les outils d'Epic et de GOG (Legendary et gogdl) sont de petits programmes Python. GLF-OS et NixOS n'ont pas « python3 » d'office : depuis la
     0.38.1, Omni télécharge tout seul son propre Python (environ 20 Mo, une seule fois, vérifié, rangé dans son dossier d'outils, rien
-    d'installé sur le système) au premier démarrage ou au clic sur « Installer » dans Options › Outils et connexion. Il faut juste Internet.
+    d'installé sur le système) au premier démarrage ou au clic sur « Installer » dans Options › Mon PC et mises à jour. Il faut juste Internet.
     (Avec la 0.38.0, ces deux outils répondaient « code de sortie 127 » : c'est ce que la 0.38.1 corrige.) Nile (Amazon) est un programme tout
     en un dans sa version actuelle. Si tu lances un jour Omni autrement que par l'AppImage, ajoute  programs.nix-ld.enable = true;
   - appimage-run indique à l'application quel fichier elle est : la mise à jour automatique (point 5) et le raccourci pour la barre des tâches
@@ -898,7 +913,7 @@ Les sauvegardes qu'un jeu range dans le registre de Windows ne sont pas copiées
 5. MISES À JOUR
 ---------------
 Quand l'AppImage est ouverte directement (double-clic ou ./Omni-…AppImage), Omni cherche tout seul les nouvelles versions sur GitHub
-(au démarrage, puis tous les 1 jour / 1 semaine / 1 mois selon Options › Mises à jour et PC), les télécharge avec une barre de progression,
+(au démarrage, puis tous les 1 jour / 1 semaine / 1 mois selon Options › Mon PC et mises à jour), les télécharge avec une barre de progression,
 vérifie leur empreinte, puis REMPLACE le fichier AppImage par la nouvelle version quand tu fermes le programme (ou tout de suite avec
 « Redémarrer et installer »). Il faut donc que le dossier qui contient l'AppImage soit modifiable par toi (le dossier personnel, oui).
 Avec le Flatpak, c'est pareil : Omni télécharge le nouveau fichier .flatpak, vérifie son empreinte, puis l'installe quand tu fermes le programme (ou avec
@@ -950,10 +965,10 @@ Depuis la 1.0, cette décision est aussi notée dans le fichier ~/.local/state/o
  5. Lancer un jeu Steam depuis Omni ; puis « Installer » sur un jeu non installé (choisir « Via Omni » ou « Via Steam »).
  6. Fiche d'un jeu : succès, « Ouvrir la page boutique ». Page Social : Discord, Element, Chat Steam.
  7. Mode console : plein écran, choix de l'écran, fluidité ; manette : détection, glyphes, navigation.
- 8. Options › Comptes et boutiques : Legendary, gogdl et Nile « Installé » (au premier démarrage, compte une ou deux minutes si Omni télécharge
+ 8. Options › Mon PC et mises à jour : Legendary, gogdl et Nile « Installé » (au premier démarrage, compte une ou deux minutes si Omni télécharge
     son Python) ; puis connexion Epic / GOG / Amazon si tu veux ; sinon passe.
  9. Options › Démarrage et fermeture : « Démarrer Omni au démarrage du PC », puis ouvre une nouvelle session pour vérifier.
-10. Mise à jour : quand une version plus récente sortira, Options › Mises à jour et PC › « Vérifier les mises à jour ».
+10. Mise à jour : quand une version plus récente sortira, Options › Mon PC et mises à jour › « Vérifier les mises à jour ».
 11. Éteindre / Redémarrer le système depuis le Menu de la console : à ne tester que si tu es prêt à éteindre le PC.
 
 9. COMMENT FAIRE UN RETOUR

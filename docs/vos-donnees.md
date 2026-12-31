@@ -9,6 +9,8 @@
 | Historique des parties, liste de souhaits, notifications | `Documents/Omni/Mes Données/complements.json` |
 | Collection de cartes | `Documents/Omni/Mes Données/collection-cartes.json` |
 | Sauvegardes de jeux | `Documents/Omni/Sauvegarde jeux` |
+| Copies de secours des sauvegardes en ligne (Epic et GOG), les 5 plus récentes par jeu | `Documents/Omni/Sauvegardes en ligne` |
+| Radios gardées en favoris | avec les réglages (`Documents/Omni/Mes Données`) ; sur Android, sur le téléphone |
 | Lecture : sites ajoutés, lectures en cours, couvertures | `Documents/Omni/Mes Données/Lectures` ; les connexions aux sites de lecture restent dans le dossier de l'application |
 | Livres ajoutés (copie de chaque fichier), marque-pages | `Documents/Omni/Mes Données/Livres` |
 | Choix du dernier premier démarrage (sans compte ni mot de passe) | `pc-choix.json` dans le dossier de l'application |
@@ -60,6 +62,9 @@ Pour les plateformes de **Multimédia**, la connexion se fait dans le navigateur
 | Boutique Steam (liste de souhaits) | prix et soldes ; l'identifiant Steam est envoyé pour importer la liste publique |
 | API Steam (onglet **Amis**, si une clé est renseignée) | la clé et l'identifiant Steam, pour lire la liste d'amis publique (lecture seule) |
 | Boutique Epic | liste des jeux offerts |
+| Epic et GOG (jeux téléchargés par Omni) | lire et envoyer les sauvegardes en ligne, avec le compte connecté |
+| Radio Browser (annuaire libre, sans compte) | chercher des radios ; les écoutes ne lui sont pas signalées |
+| La radio écoutée | le son vient directement de son serveur, qui voit l'adresse internet de la connexion, comme tout site |
 | GOG (adresse publique, sans compte) | savoir si un numéro de jeu GOG est un jeu ou un DLC (les numéros seulement, une fois chacun) |
 | ProtonDB | compatibilité Linux (numéro Steam du jeu) |
 | GitHub | mises à jour d'Omni (PC et Android) et de ses outils, règles des sauvegardes (Ludusavi) ; sous Linux, sur demande, un Proton ou `umu-launcher` |

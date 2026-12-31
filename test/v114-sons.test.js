@@ -59,11 +59,9 @@ test('2.0.2 sons : ils suivent le style du mode console (plus le thème), sauf c
   assert.strictEqual(CS.soundPack({ consoleStyle: '', consoleSoundPack: 'auto' }), 'ps5');
   assert.strictEqual(CS.soundPack({ consoleStyle: 'xbox', consoleSoundPack: 'auto' }), 'xbox');
   assert.strictEqual(CS.soundPack({ consoleStyle: 'xbox', consoleSoundPack: 'omni' }), 'omni', 'les nouveaux sons restent au choix');
-  assert.strictEqual(CS.iconStyle({ consoleStyle: 'xbox' }), 'xbox');
-  assert.strictEqual(CS.iconStyle({ consoleStyle: 'xbox', consoleIconStyle: 'classic' }), 'classic');
 });
 
-test('2.0.2 réglages : en venant de la 2.0 ou de la 2.0.1, le style, les sons et les icônes sont gardés', async () => {
+test('2.0.2 réglages : en venant de la 2.0 ou de la 2.0.1, le style et les sons sont gardés', async () => {
   const os = require('os');
   const fsp = require('fs/promises');
   const { Service } = require('../src/core/service');
@@ -76,12 +74,12 @@ test('2.0.2 réglages : en venant de la 2.0 ou de la 2.0.1, le style, les sons e
     return s;
   };
   const load = async (saved) => { await fsp.writeFile(path.join(dir, 'set.json'), JSON.stringify(saved)); return make(); };
-  const see = s => [s.settings.consoleStyle, s.settings.consoleSoundPack, s.settings.consoleIconStyle, s.settings.autoSyncEvery];
+  const see = s => [s.settings.consoleStyle, s.settings.consoleSoundPack, s.settings.autoSyncEvery];
   // depuis la 2.0 : ce qui allait avec le style le suit ; un autre choix reste
-  assert.deepStrictEqual(see(await load({ consoleStyle: 'xbox', consoleSoundPack: 'xbox', consoleIconStyle: 'xbox', autoSyncEvery: 60 })), ['xbox', 'auto', 'auto', 240]);
-  assert.deepStrictEqual(see(await load({ consoleStyle: 'xbox', consoleSoundPack: 'ps5', consoleIconStyle: 'classic', autoSyncEvery: 30 })), ['xbox', 'ps5', 'classic', 30]);
+  assert.deepStrictEqual(see(await load({ consoleStyle: 'xbox', consoleSoundPack: 'xbox', consoleIconStyle: 'xbox', autoSyncEvery: 60 })), ['xbox', 'auto', 240]);
+  assert.deepStrictEqual(see(await load({ consoleStyle: 'xbox', consoleSoundPack: 'ps5', consoleIconStyle: 'classic', autoSyncEvery: 30 })), ['xbox', 'ps5', 30]);
   // depuis la 2.0.1 : les noms d'avant reviennent ; les trois styles retirés reposent la question ; un son choisi reste
-  assert.deepStrictEqual(see(await load({ styles201: true, consoleStyle: 'mosaique', consoleSoundPack: 'auto', autoSyncEvery: 60 })), ['xbox', 'auto', 'auto', 60]);
+  assert.deepStrictEqual(see(await load({ styles201: true, consoleStyle: 'mosaique', consoleSoundPack: 'auto', autoSyncEvery: 60 })), ['xbox', 'auto', 60]);
   assert.strictEqual((await load({ styles201: true, consoleStyle: 'cinema' })).settings.consoleStyle, 'ps5');
   for (const id of ['omni', 'hybride', 'portable']) assert.strictEqual((await load({ styles201: true, consoleStyle: id })).settings.consoleStyle, '', id);
   const s = await load({ styles201: true, consoleStyle: 'omni', consoleSoundPack: 'hybride' });

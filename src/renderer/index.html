@@ -2,7 +2,7 @@
 <html lang="fr" class="ui-studio ui-ps5">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src omni-media:; img-src 'self' data: https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://*.gog-statics.com https://*.gog.com https://*.media-amazon.com https://*.ssl-images-amazon.com https://*.itch.zone; connect-src 'none'; frame-src omni-roue:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src omni-media: omni-radio:; img-src 'self' data: https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://*.gog-statics.com https://*.gog.com https://*.media-amazon.com https://*.ssl-images-amazon.com https://*.itch.zone; connect-src 'none'; frame-src omni-roue:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Omni</title>
 <link rel="stylesheet" href="styles.css">
@@ -15,12 +15,14 @@
 <link rel="stylesheet" href="options.css">
 <link rel="stylesheet" href="pages.css">
 <link rel="stylesheet" href="media.css">
+<link rel="stylesheet" href="radio.css">
 <link rel="stylesheet" href="player.css">
 <link rel="stylesheet" href="veille.css">
 <link rel="stylesheet" href="roue-host.css">
 <link rel="stylesheet" href="bureau.css">
 <link rel="stylesheet" href="console2.css">
 <link rel="stylesheet" href="premier.css">
+<link rel="stylesheet" href="affichage.css">
 <link rel="stylesheet" href="../shared/osk.css">
 </head>
 <body>
@@ -52,7 +54,7 @@
       <div id="side-sources"></div>
     </div>
     <div id="side-theme" class="side-theme"></div>
-    <button type="button" id="btn-player" title="Rouvrir le lecteur de « Mes fichiers »" aria-label="Lecteur" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><rect x="1" y="7" width="3" height="8" rx="1"/><rect x="6.5" y="2" width="3" height="13" rx="1"/><rect x="12" y="5" width="3" height="10" rx="1"/></svg><span>Lecteur</span></button>
+    <button type="button" id="btn-player" title="Rouvrir le lecteur de « Mes fichiers »" aria-label="Lecteur" hidden><svg class="oi" width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><g class="oi-line"><path d="M80,96a8,8,0,0,1-8,8H24a8,8,0,0,1,0-16H72A8,8,0,0,1,80,96Zm-8,24H24a8,8,0,0,0,0,16H72a8,8,0,0,0,0-16Zm0,32H24a8,8,0,0,0,0,16H72a8,8,0,0,0,0-16Zm0,32H24a8,8,0,0,0,0,16H72a8,8,0,0,0,0-16Zm80-64H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Zm0,32H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Zm0,32H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Zm80-96H184a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16ZM184,72h48a8,8,0,0,0,0-16H184a8,8,0,0,0,0,16Zm48,48H184a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Zm0,32H184a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Zm0,32H184a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Z"/></g><g class="oi-full"><path d="M80,96a8,8,0,0,1-8,8H24a8,8,0,0,1,0-16H72A8,8,0,0,1,80,96Zm72,24H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Zm32-48h48a8,8,0,0,0,0-16H184a8,8,0,0,0,0,16ZM72,120H24a8,8,0,0,0-8,8v64a8,8,0,0,0,8,8H72a8,8,0,0,0,8-8V128A8,8,0,0,0,72,120ZM232,88H184a8,8,0,0,0-8,8v96a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V96A8,8,0,0,0,232,88Zm-80,64H104a8,8,0,0,0-8,8v32a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V160A8,8,0,0,0,152,152Z"/></g></svg><span>Lecteur</span></button>
     <button type="button" id="btn-console" class="btn-dashed" aria-label="Passer en mode console"><span class="lbl-long">Passer en mode console</span><span class="lbl-short" aria-hidden="true">Console</span></button>
     <button type="button" id="btn-console-help" title="À quoi sert le mode console ? (ouvre Options > Aide)" aria-label="Aide sur le mode console (ouvre Options > Aide)">?</button>
     <button type="button" id="btn-desktop" class="btn-dashed" hidden>Passer en mode bureau</button>
@@ -95,7 +97,7 @@
 <script src="../shared/consolestyle.js"></script>
 <script src="../shared/sound.js"></script>
 <script src="../shared/veille.js"></script>
-<script src="../shared/iconpack.js"></script>
+<script src="../shared/icons.js"></script>
 <script src="../shared/wishsort.js"></script>
 <script src="../shared/modetransition.js"></script>
 <script src="../shared/bgfx.js"></script>
@@ -107,7 +109,9 @@
 <script src="extras.js"></script>
 <script src="player.js"></script>
 <script src="media.js"></script>
+<script src="radio.js"></script>
 <script src="premier.js"></script>
+<script src="console-affichage.js"></script>
 <script src="console.js"></script>
 <script src="onboarding.js"></script>
 <script src="roue-host.js"></script>

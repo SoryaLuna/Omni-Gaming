@@ -129,7 +129,7 @@ test('interface : Social est dans le menu du bureau et dans le menu du bas de la
   assert.ok(/\['social', 'Social', 'users', 'view'\]/.test(a));
   assert.ok(/\['social', 'Social', 'users',[^\n]*A\.showView\('social'\)/.test(c));
   assert.ok(/v === 'social'/.test(a) && /view === 'social'\) renderSocial\(\)/.test(a));
-  assert.ok(/users: '/.test(a), 'icône');
+  assert.ok(require('../src/shared/icons.js').has('users'), 'icône');
   const at = a.indexOf('function renderSocial()');
   const body = a.slice(at, a.indexOf("Cadence des animations d'Omni Gaming", at));
   // 1.4.4 (maquettes de la 2.0 validées) : au bureau, « Amis Steam » est un onglet ; la liste reste dessinée par extras.js.

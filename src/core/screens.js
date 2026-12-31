@@ -85,4 +85,20 @@ function waylandLikely(platform, env) {
   return platform === 'linux' && (String(e.XDG_SESSION_TYPE || '').toLowerCase() === 'wayland' || (!!e.WAYLAND_DISPLAY && !e.OMNI_X11));
 }
 
-module.exports = { CONFIRM_SECONDS, cleanLabel, describe, modeText, signature, cleanSaved, match, targetRect, waylandLikely };
+// Pose la fenêtre (déjà sortie du plein écran) sur le rectangle voulu. Sous Windows, une fenêtre agrandie reste où elle est, et entre deux écrans aux
+// zooms différents la première demande peut tomber à côté : on la désagrandit le temps du déplacement, et on insiste un peu.
+async function placeWindow(win, rect, isThere, pause) {
+  await pause(100);   // le temps que la fenêtre reprenne sa forme d'avant le plein écran
+  const max = win.isMaximized();
+  if (max) { win.unmaximize(); await pause(120); }
+  let there = false;
+  for (let i = 0; i < 3 && !there; i++) {
+    win.setBounds(rect);
+    await pause(120 + i * 200);
+    there = isThere();
+  }
+  if (max) win.maximize();
+  return there;
+}
+
+module.exports = { CONFIRM_SECONDS, cleanLabel, describe, modeText, signature, cleanSaved, match, targetRect, waylandLikely, placeWindow };

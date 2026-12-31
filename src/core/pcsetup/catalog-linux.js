@@ -73,10 +73,19 @@ const SOFTWARE = [
   s('opentablet', 'per', 'OpenTabletDriver', 'Tablettes graphiques', 'net.opentabletdriver.OpenTabletDriver', 'opentabletdriver', ['otd'], HW),
   s('solaar', 'per', 'Solaar', 'Souris et claviers Logitech', 'io.github.pwr_solaar.solaar', 'solaar', ['solaar'], HW),
   s('oversteer', 'per', 'Oversteer', 'Réglage des volants', 'io.github.berarma.Oversteer', 'oversteer', ['oversteer'], HW),
+  // 2.1.1 (demandé) : le reste de la liste de « Premier Démarrage Linux ». Sans Flatpak ni paquet Nix : proposés sur CachyOS (AUR), ou par leur page.
+  s('inputremapper', 'per', 'Input Remapper', 'Changer les touches des claviers, souris et manettes', '', '', ['input-remapper-gtk'], Object.assign({ page: 'https://github.com/sezanzeb/input-remapper' }, HW)),
+  s('tmff2', 'per', 'Pilote Thrustmaster', 'Module du noyau pour les volants Thrustmaster', '', '', [], { page: 'https://github.com/Kimplul/hid-tmff2', warn: 'Il faut les en-têtes du noyau : la compilation peut échouer sur un noyau très récent.' }),
+  s('fanatecff', 'per', 'Pilote Fanatec', 'Module du noyau pour les volants Fanatec', '', '', [], { page: 'https://github.com/gotzl/hid-fanatecff', warn: 'Il faut les en-têtes du noyau : la compilation peut échouer sur un noyau très récent.' }),
+  s('openoffice', 'bur', 'Apache OpenOffice', 'Suite bureautique libre, version historique', '', '', ['openoffice4'], { page: 'https://www.openoffice.org/download/', warn: 'Le paquet de l\'AUR est signalé périmé : LibreOffice est mieux entretenu.' }),
+  s('nexus', 'jeu', 'Nexus Launcher', 'Jeux Xbox et Game Pass sous Linux (projet non officiel)', '', '', [], { page: 'https://github.com/domsvoboda/nexus-launcher/releases' }),
+  s('artcraft', 'cre', 'ArtCraft Launcher', 'Alternatives gratuites à des logiciels payants', '', '', [], { page: 'https://github.com/storytold/craft-launcher/releases' }),
+  s('appimagetool', 'dev', 'appimagetool', 'Créer des fichiers AppImage', '', '', ['appimagetool'], { page: 'https://github.com/AppImage/appimagetool' }),
   s('vscode', 'dev', 'Visual Studio Code', 'Éditeur de code de Microsoft', 'com.visualstudio.code', 'vscode', ['code'], U),
   s('vscodium', 'dev', 'VSCodium', 'VS Code sans la télémétrie', 'com.vscodium.codium', 'vscodium', ['codium']),
   s('builder', 'dev', 'GNOME Builder', 'Créer des applications GNOME', 'org.gnome.Builder', 'gnome-builder', ['gnome-builder']),
   s('flatpakbuilder', 'dev', 'flatpak-builder', 'Fabriquer des Flatpak', 'org.flatpak.Builder', 'flatpak-builder', ['flatpak-builder']),
+  s('extmanager', 'dev', 'Gestionnaire d\'extensions', 'Installer et régler les extensions de GNOME', 'com.mattjakeman.ExtensionManager', '', ['extension-manager']),
   s('flatseal', 'dev', 'Flatseal', 'Régler les droits des Flatpak', 'com.github.tchx84.Flatseal', '', []),
   s('gearlever', 'dev', 'Gear Lever', 'Ranger les AppImage dans le menu', 'it.mijorus.gearlever', 'gearlever', ['gearlever'])
 ];
@@ -96,12 +105,13 @@ const ARCH = {
   pika: ['pika-backup'], easyflatpak: ['aur:easyflatpak'], proton: ['proton-pass'], bitwarden: ['bitwarden'], keepassxc: ['keepassxc'],
   rustdesk: ['rustdesk'], openrgb: ['openrgb'], opentablet: ['opentabletdriver'], solaar: ['solaar'], oversteer: ['aur:oversteer'],
   vscode: ['aur:visual-studio-code-bin'], vscodium: ['vscodium'], builder: ['gnome-builder'], flatpakbuilder: ['flatpak-builder'],
-  flatseal: ['flatseal'], gearlever: ['aur:gearlever']
+  flatseal: ['flatseal'], gearlever: ['aur:gearlever'],
+  inputremapper: ['aur:input-remapper'], tmff2: ['aur:hid-tmff2-dkms-git'], fanatecff: ['aur:hid-fanatecff-dkms'], openoffice: ['aur:openoffice-bin'], appimagetool: ['aur:appimagetool-bin']
 };
 const ARCH_ALT = {
   libre: ['libreoffice-still'], onlyoffice: ['onlyoffice'], heroic: ['heroic-games-launcher-bin'], whatsapp: ['zapzap-bin'], xiv: ['xivlauncher'],
   notepadnext: ['notepadnext'], rustdesk: ['rustdesk-bin'], vscodium: ['vscodium-bin'], davinci: ['davinci-resolve-studio'], openrgb: ['openrgb-git'],
-  streamcontroller: ['streamcontroller-git'], proton: ['proton-pass-bin']
+  streamcontroller: ['streamcontroller-git'], proton: ['proton-pass-bin'], inputremapper: ['input-remapper-git']
 };
 for (const x of SOFTWARE) {
   const a = ARCH[x.id];
@@ -118,30 +128,90 @@ const PROFILES = [
 ];
 
 // ---------- Réglages du bureau (tous annulables depuis Omni) ----------
-// kde : une clé d'un fichier de KDE (value null : la clé est retirée) ; colors : le thème de couleurs de KDE ; gs : une clé de GNOME.
-const kde = (file, group, key, value) => ({ type: 'kde', file, group, key, value });
-const gs = (schema, key, value) => ({ type: 'gs', schema, key, value });
-const t = (id, desktop, name, desc, keys, extra) => Object.assign({ id, desktop, group: desktop, name, desc, keys, closes: '' }, extra || {});
+// kde : une clé d'un fichier de KDE ; colors : le thème de couleurs de KDE ; gs : une clé de GNOME.
+// Chaque choix donne une valeur par clé, dans l'ordre : null retire la clé (KDE), undefined la laisse telle quelle.
+// « def » : ce que vaut la clé quand elle n'est pas écrite (pour dire la valeur actuelle). Le premier choix est celui proposé.
+// 2.1.1 (demandé) : les mêmes réglages et les mêmes choix que cet outil.
+const kde = (file, group, key, def, notify) => ({ type: 'kde', file, group, key, def: def === undefined ? null : def, notify: !!notify });
+const gs = (schema, key) => ({ type: 'gs', schema, key, def: null });
+const c = (code, label, ...values) => ({ code, label, values });
+const t = (id, desktop, name, desc, keys, choices, extra) => Object.assign({ id, desktop, group: desktop, kind: 'keys', name, desc, note: '', keys, choices, closes: '' }, extra || {});
 
 const SETTING_GROUPS = [{ id: 'kde', name: 'KDE Plasma' }, { id: 'gnome', name: 'GNOME' }];
 
+const NUMBERS = Array.from({ length: 36 }, (_, i) => i + 1);
+
+// Les navigateurs proposés par défaut (les mêmes que dans la liste des logiciels) : [fichier .desktop, nom affiché].
+const BROWSERS = [['firefox.desktop', 'Firefox'], ['org.mozilla.firefox.desktop', 'Firefox (Flatpak)'], ['google-chrome.desktop', 'Google Chrome'],
+  ['com.google.Chrome.desktop', 'Google Chrome (Flatpak)'], ['vivaldi-stable.desktop', 'Vivaldi'], ['com.vivaldi.Vivaldi.desktop', 'Vivaldi (Flatpak)']];
+
+const browser = (desktop) => t(desktop + 'browser', desktop, 'Navigateur par défaut', 'Le navigateur qui s\'ouvre quand tu cliques sur un lien. Seuls les navigateurs installés apparaissent.', [], [], { kind: 'browser' });
+
+const ext = (id, uuid, name, desc, note, extra) => Object.assign({ id: 'gnomeext-' + id, desktop: 'gnome', group: 'gnomeext', kind: 'extension', name, desc, note: note || '', uuid, arch: [], keys: [], closes: '',
+  choices: [c('on', 'Activée'), c('off', 'Désactivée')], steps: [] }, extra || {});
+
+// Les réglages que l'on ne fait pas à ta place : les étapes, et le bouton qui ouvre la bonne page.
+const guide = (desktop, steps) => ({ id: desktop + 'keyboard', desktop, group: desktop, kind: 'guide', name: 'Ajouter un clavier QWERTY (anglais US)',
+  desc: 'Le bureau sait gérer plusieurs claviers : Omni ouvre la bonne page et te dit quoi faire.', note: '', keys: [], choices: [], closes: '', open: 'keyboard', steps });
+
 const SETTINGS = [
-  t('kdedark', 'kde', 'Thème sombre', 'Couleurs Breeze sombre, tout de suite.', [{ type: 'colors', value: 'BreezeDark' }]),
-  t('kdenumlock', 'kde', 'Pavé numérique allumé', 'À chaque ouverture de session.', [kde('kcminputrc', 'Keyboard', 'NumLock', '0')]),
-  t('kdesession', 'kde', 'Repartir d\'une session vide', 'Au démarrage, KDE ne rouvre pas les applications laissées ouvertes.', [kde('ksmserverrc', 'General', 'loginMode', 'emptySession')]),
-  t('kdedolphin', 'kde', 'Dolphin s\'ouvre sur ton dossier', 'Au lieu de ce qui était ouvert la dernière fois. Ferme Dolphin avant.', [kde('dolphinrc', 'General', 'HomeUrl', null), kde('dolphinrc', 'General', 'RememberOpenedTabs', 'false')], { closes: 'dolphin' }),
-  t('kdecorner', 'kde', 'Coin en haut à gauche sans action', 'La souris dans ce coin n\'ouvre plus la vue d\'ensemble. À la prochaine session.', [kde('kwinrc', 'Effect-overview', 'BorderActivate', '9')]),
-  t('gnomedark', 'gnome', 'Thème sombre', 'Tout de suite.', [gs('org.gnome.desktop.interface', 'color-scheme', "'prefer-dark'")]),
-  t('gnomebuttons', 'gnome', 'Boutons réduire et agrandir', 'En haut des fenêtres, à côté de « fermer ».', [gs('org.gnome.desktop.wm.preferences', 'button-layout', "'appmenu:minimize,maximize,close'")]),
-  t('gnomenumlock', 'gnome', 'Pavé numérique allumé', 'À chaque ouverture de session.', [gs('org.gnome.desktop.peripherals.keyboard', 'numlock-state', 'true'), gs('org.gnome.desktop.peripherals.keyboard', 'remember-numlock-state', 'true')]),
-  t('gnomebattery', 'gnome', 'Pourcentage de la batterie', 'À côté de l\'icône, sur un PC portable.', [gs('org.gnome.desktop.interface', 'show-battery-percentage', 'true')]),
-  t('gnometap', 'gnome', 'Toucher le pavé tactile pour cliquer', 'Un simple toucher vaut un clic.', [gs('org.gnome.desktop.peripherals.touchpad', 'tap-to-click', 'true')]),
-  t('gnomecorner', 'gnome', 'Coin actif désactivé', 'La souris en haut à gauche n\'ouvre plus la vue d\'ensemble.', [gs('org.gnome.desktop.interface', 'enable-hot-corners', 'false')])
+  t('kdedark', 'kde', 'Thème clair ou sombre', 'Les couleurs des fenêtres et des applications de KDE, tout de suite.', [{ type: 'colors', def: 'BreezeLight' }],
+    [c('dark', 'Sombre', 'BreezeDark'), c('light', 'Clair', 'BreezeLight')]),
+  t('kdenumlock', 'kde', 'Pavé numérique à l\'ouverture de la session', 'À ta prochaine ouverture de session.', [kde('kcminputrc', 'Keyboard', 'NumLock', '2')],
+    [c('on', 'Allumé', '0'), c('off', 'Éteint', '1'), c('keep', 'Ne pas y toucher', '2')], { note: 'Si le BIOS allume déjà le pavé numérique avant le système, KDE peut ignorer ce réglage.' }),
+  t('kdelogout', 'kde', 'Confirmation avant de quitter la session', 'La question « Es-tu sûr ? » à la déconnexion, à l\'arrêt et au redémarrage.', [kde('ksmserverrc', 'General', 'confirmLogout', 'true')],
+    [c('no', 'Ne pas demander', 'false'), c('yes', 'Demander confirmation', 'true')], { note: 'Avec Plasma 6, l\'écran « Quitter » peut s\'afficher quand même.' }),
+  t('kdesession', 'kde', 'Au démarrage de la session', 'KDE rouvre les applications laissées ouvertes, ou repart de zéro. À ta prochaine ouverture de session.',
+    [kde('ksmserverrc', 'General', 'loginMode', 'restorePreviousLogout')],
+    [c('empty', 'Repartir d\'une session vide', 'emptySession'), c('last', 'Rouvrir ce qui était ouvert', 'restorePreviousLogout'), c('saved', 'Rouvrir la session enregistrée', 'restoreSavedSession')]),
+  t('kdedolphin', 'kde', 'Dossier affiché à l\'ouverture de Dolphin', 'Ton dossier personnel, ou ce qui était ouvert la dernière fois. Ferme Dolphin avant.',
+    [kde('dolphinrc', 'General', 'HomeUrl'), kde('dolphinrc', 'General', 'RememberOpenedTabs', 'true')],
+    [c('home', 'Toujours mon dossier personnel', null, 'false'), c('last', 'Ce qui était ouvert la dernière fois', null, 'true')], { closes: 'dolphin' }),
+  t('kdecorner', 'kde', 'Coin en haut à gauche de l\'écran', 'La vue d\'ensemble quand la souris touche ce coin. À ta prochaine ouverture de session.',
+    [kde('kwinrc', 'Effect-overview', 'BorderActivate')], [c('none', 'Aucune action', '9'), c('default', 'Réglage de KDE', null)]),
+  t('kdenotif', 'kde', 'Position des notifications', 'Là où les notifications apparaissent à l\'écran.', [kde('plasmanotifyrc', 'Notifications', 'PopupPosition', null, true)],
+    [c('default', 'Près de leur icône', null), c('tl', 'En haut à gauche', 'TopLeft'), c('tr', 'En haut à droite', 'TopRight'), c('bl', 'En bas à gauche', 'BottomLeft'), c('br', 'En bas à droite', 'BottomRight')]),
+  t('kdewallet', 'kde', 'Portefeuille KDE (mots de passe enregistrés)', 'Il garde les mots de passe de tes applications (Wi-Fi, courriel…). À ta prochaine ouverture de session.',
+    [kde('kwalletrc', 'Wallet', 'Enabled', 'true', true)], [c('on', 'Activé', 'true'), c('off', 'Désactivé', 'false')],
+    { note: 'Désactivé, les applications ne peuvent plus lire les mots de passe gardés : certaines les redemanderont.' }),
+  browser('kde'),
+  guide('kde', ['Ouvre les réglages du clavier avec le bouton.', 'Dans « Dispositions », allume « Activer » puis clique sur « Ajouter… ».', 'Choisis « Anglais (US) » sans variante, puis « Appliquer ».', 'Pour changer de clavier : l\'icône du clavier dans la barre des tâches.']),
+  t('gnomelogout', 'gnome', 'Confirmation avant de quitter la session', 'La fenêtre qui attend 60 secondes avant d\'éteindre, de redémarrer ou de fermer la session.', [gs('org.gnome.SessionManager', 'logout-prompt')],
+    [c('no', 'Ne pas demander', 'false'), c('yes', 'Demander confirmation', 'true')], { note: 'GNOME peut quand même poser la question si une application bloque l\'arrêt.' }),
+  t('gnomedark', 'gnome', 'Thème clair ou sombre', 'Les couleurs de GNOME et des applications qui le suivent, tout de suite.', [gs('org.gnome.desktop.interface', 'color-scheme')],
+    [c('dark', 'Sombre', "'prefer-dark'"), c('light', 'Clair', "'default'")]),
+  t('gnomebuttons', 'gnome', 'Boutons en haut des fenêtres', '« Réduire » et « Agrandir » à côté de « Fermer ».', [gs('org.gnome.desktop.wm.preferences', 'button-layout')],
+    [c('all', 'Réduire, agrandir et fermer', "'appmenu:minimize,maximize,close'"), c('close', 'Fermer seulement', "'appmenu:close'")]),
+  t('gnomenumlock', 'gnome', 'Pavé numérique à l\'ouverture de la session', 'À ta prochaine ouverture de session.',
+    [gs('org.gnome.desktop.peripherals.keyboard', 'numlock-state'), gs('org.gnome.desktop.peripherals.keyboard', 'remember-numlock-state')],
+    [c('on', 'Allumé', 'true', 'true'), c('normal', 'Comme GNOME d\'habitude', 'false', 'true')], { note: 'Certaines versions de GNOME ignorent ce réglage.' }),
+  t('gnomebattery', 'gnome', 'Pourcentage de la batterie', 'À côté de l\'icône, sur un PC portable.', [gs('org.gnome.desktop.interface', 'show-battery-percentage')],
+    [c('show', 'Afficher', 'true'), c('hide', 'Ne pas afficher', 'false')]),
+  t('gnometap', 'gnome', 'Toucher le pavé tactile pour cliquer', 'Un simple toucher vaut un clic.', [gs('org.gnome.desktop.peripherals.touchpad', 'tap-to-click')],
+    [c('tap', 'Toucher pour cliquer', 'true'), c('press', 'Appuyer pour cliquer', 'false')]),
+  t('gnomecorner', 'gnome', 'Coin actif (en haut à gauche)', 'La souris dans ce coin ouvre la vue d\'ensemble.', [gs('org.gnome.desktop.interface', 'enable-hot-corners')],
+    [c('off', 'Désactivé', 'false'), c('on', 'Activé', 'true')]),
+  t('gnomeworkspaces', 'gnome', 'Nombre d\'espaces de travail', 'Les bureaux virtuels. Avec 1, tout reste sur un seul bureau, comme sous Windows.',
+    [gs('org.gnome.mutter', 'dynamic-workspaces'), gs('org.gnome.desktop.wm.preferences', 'num-workspaces')],
+    NUMBERS.map(n => c('n' + n, String(n), 'false', String(n))).concat(c('dyn', 'Dynamique (réglage de GNOME)', 'true', undefined)),
+    { note: 'En réduisant le nombre, les fenêtres en trop passent dans le dernier espace : rien n\'est fermé.' }),
+  browser('gnome'),
+  guide('gnome', ['Ouvre les réglages du clavier avec le bouton.', 'Dans « Sources de saisie », clique sur le bouton « + ».', 'Choisis « Anglais (US) » sans variante.', 'Pour changer de clavier : la touche Windows et la barre Espace.']),
+  ext('arcmenu', 'arcmenu@arcmenu.com', 'Arc Menu', 'Un menu des applications façon « Démarrer » de Windows.', 'Il lui faut le composant « gnome-menus » (installé avec elle sur CachyOS).', { arch: ['gnome-menus'] }),
+  ext('dashtopanel', 'dash-to-panel@jderose9.github.com', 'Dash to Panel', 'Une barre des tâches classique, comme sous Windows.', 'Elle remplace la barre du haut et le dock de GNOME.'),
+  ext('nooverview', 'no-overview@fthx', 'No overview', 'Le bureau s\'affiche directement après la connexion, sans la vue d\'ensemble.'),
+  ext('tilingshell', 'tilingshell@ferrarodomenico.com', 'Tiling Shell', 'Ranger les fenêtres en mosaïque, comme les dispositions de Windows.'),
+  ext('caffeine', 'caffeine@patapon.info', 'Caffeine', 'Une tasse de café en haut de l\'écran : un clic empêche la mise en veille.', 'Pense à l\'éteindre ensuite, sinon le PC ne se met plus en veille.'),
+  ext('vitals', 'Vitals@CoreCoding.com', 'Vitals', 'Température, processeur, mémoire et réseau en haut de l\'écran.', 'Il lui faut « libgtop » et « lm_sensors » (installés avec elle sur CachyOS).', { arch: ['libgtop', 'lm_sensors'] }),
+  ext('audio', 'quick-settings-audio-panel@rayzeq.github.io', 'Quick Settings Audio Panel', 'Le son, le micro, le volume par application et la musique dans les réglages rapides.', 'Un réglage reste à faire dans l\'extension : « Where the panel should be » sur « In the main panel ».'),
+  ext('appindicator', 'appindicatorsupport@rgcjonas.gmail.com', 'AppIndicator and KStatusNotifierItem Support', 'Les icônes de Discord, Steam ou Telegram en haut de l\'écran.', 'Sans elle, une application réduite peut sembler avoir disparu.')
 ];
+SETTING_GROUPS.push({ id: 'gnomeext', name: 'Extensions de GNOME' });
+SETTING_GROUPS.push({ id: 'startup', name: 'Démarrage' });   // connexion automatique et menu de démarrage (startup-linux.js)
 
 const byId = (list, id) => list.find(x => x.id === id) || null;
 
 module.exports = {
-  CATEGORIES, SOFTWARE, PROFILES, SETTING_GROUPS, SETTINGS,
+  CATEGORIES, SOFTWARE, PROFILES, SETTING_GROUPS, SETTINGS, BROWSERS,
   software: (id) => byId(SOFTWARE, id), setting: (id) => byId(SETTINGS, id)
 };

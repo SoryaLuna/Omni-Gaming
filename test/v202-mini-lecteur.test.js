@@ -14,5 +14,5 @@ test('2.0.2 : réduit, le lecteur rend le clavier et la manette à Omni ; il se 
   assert.match(consoleJs, /OmniPlayer\.isFull\(\)\) \{ window\.OmniPlayer\.pad\(k\); return; \}/);
   assert.equal((consoleJs.match(/closeGuide\(true\); (?:window\.OmniPlayer|P)\.reopen\(\)/g) || []).length, 2, 'les deux menus (Cinéma et Mosaïque) rouvrent le lecteur');
   assert.match(player, /if \(st\) \{ expand\(\); return; \}/, 'réduit, « rouvrir » l\'agrandit');
-  assert.match(read('src/renderer/app.js'), /!before\.length && S\.running\.length && window\.OmniPlayer\) window\.OmniPlayer\.pause\(\)/, 'la musique s\'arrête quand un jeu démarre');
+  assert.match(read('src/renderer/app.js'), /!before\.length && S\.running\.length\) \{ if \(window\.OmniPlayer\) window\.OmniPlayer\.pause\(\);/, 'la musique s\'arrête quand un jeu démarre');
 });

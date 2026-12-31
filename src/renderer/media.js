@@ -124,6 +124,7 @@
   async function open(id, login) {
     if (!st) await load();
     const site = siteById(id);
+    if (window.OmniRadio) window.OmniRadio.yieldSound();   // 2.1.5 : deux sons en même temps, non
     let r = await A().call('mediaOpen', id, { login: !!login });
     if (r && r.pick) {
       const on = await askScreen(r);
@@ -288,7 +289,7 @@
     }
   }
   function miniPlayer(cls) {
-    const { h } = A();
+    const { h, icon } = A();
     const title = h('span', { class: 'mp-title' }, 'Rien ne joue pour le moment');
     const key = (action, glyph, label) => h('button', { type: 'button', class: 'btn mp-btn', 'data-mp': action, title: label, 'aria-label': label, onclick: async () => {
       const r = await A().call('mediaKeys', action);
@@ -296,7 +297,7 @@
       setTimeout(paintNow, 600);
     } }, glyph);
     const el = h('div', { class: 'media-player ' + (cls || ''), role: 'group', 'aria-label': 'Mini lecteur' }, title,
-      h('div', { class: 'mp-keys' }, key('prev', '⏮', 'Morceau précédent'), key('playpause', '⏯', 'Lecture ou pause'), key('next', '⏭', 'Morceau suivant'), key('voldown', '🔉', 'Baisser le son'), key('volup', '🔊', 'Monter le son')));
+      h('div', { class: 'mp-keys' }, key('prev', icon('prev', 18), 'Morceau précédent'), key('playpause', icon('play', 18), 'Lecture ou pause'), key('next', icon('skip', 18), 'Morceau suivant'), key('voldown', icon('volume-down', 18), 'Baisser le son'), key('volup', icon('volume', 18), 'Monter le son')));
     players.push({ el, title });
     if (!nowTimer) nowTimer = setInterval(paintNow, st && st.platform === 'win32' ? 15000 : 5000);
     setTimeout(paintNow, 100);
@@ -317,11 +318,11 @@
     part.logo = h('span', { class: 'mn-logo', 'aria-hidden': 'true' });
     part.title = h('span', { class: 'mn-title', 'data-notr': '' });
     part.sub = h('span', { class: 'mn-sub', 'data-notr': '' });
-    part.prev = key('mn-prev', '⏮', 'Morceau précédent', send('prev'));
-    part.play = key('mn-play', '⏸', 'Lecture ou pause', send('playpause'));
-    part.next = key('mn-next', '⏭', 'Morceau suivant', send('next'));
-    part.show = key('mn-show', '⤢', 'Revenir à la page', async () => { await A().call('mediaShow'); });
-    part.close = key('mn-close', '✕', 'Fermer la page', async () => { await A().call('mediaClose'); });
+    part.prev = key('mn-prev', A().icon('prev', 18), 'Morceau précédent', send('prev'));
+    part.play = key('mn-play', A().icon('pause', 18), 'Lecture ou pause', send('playpause'));
+    part.next = key('mn-next', A().icon('skip', 18), 'Morceau suivant', send('next'));
+    part.show = key('mn-show', A().icon('expand', 18), 'Revenir à la page', async () => { await A().call('mediaShow'); });
+    part.close = key('mn-close', A().icon('close', 18), 'Fermer la page', async () => { await A().call('mediaClose'); });
     const el = h('aside', { id: 'media-now', 'aria-label': 'Lecture en cours' },
       part.logo, h('span', { class: 'mn-text' }, part.title, part.sub),
       h('span', { class: 'mn-keys' }, part.prev, part.play, part.next, part.show, part.close));
@@ -334,6 +335,7 @@
     if (!now) {
       if (bar) bar.el.hidden = true;
       root.classList.remove('media-playing');
+      overlayMoved();
       return;
     }
     if (!bar) bar = buildNowBar();
@@ -348,12 +350,17 @@
     }
     part.title.textContent = now.title || now.name;
     part.sub.textContent = [now.artist, now.title ? now.name : ''].filter(Boolean).join(' · ');
-    part.play.textContent = now.playing ? '⏸' : '▶';
+    part.play.replaceChildren(A().icon(now.playing ? 'pause' : 'play', 18));
     part.prev.hidden = !now.prev;
     part.next.hidden = !now.next;
+    const appeared = bar.el.hidden || !root.classList.contains('media-playing');
     bar.el.hidden = false;
     root.classList.add('media-playing');
+    if (appeared) overlayMoved();
   }
+
+  // 2.1.1 : la barre apparaît ou disparaît : Boutique et Social se redimensionnent (hors d'une vraie fenêtre, il n'y a rien à prévenir).
+  function overlayMoved() { if (typeof Event === 'function' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('omni-overlay')); }
 
   function timerControl(prefix, after) {
     const { h } = A();
@@ -514,7 +521,7 @@
         h('span', { class: 'media-sub' }, b ? [h('span', { 'data-notr': '' }, b.name + ' · '), padWords(site)] : 'Aucun navigateur')),
       h('div', { class: 'media-acts' },
         off ? h('button', { type: 'button', class: 'media-act', id: 'media-show-' + site.id, onclick: () => unmask(site) }, 'Réafficher') : [
-          h('button', { type: 'button', class: 'media-act', id: 'media-fav-' + site.id, 'aria-pressed': site.fav ? 'true' : 'false', title: 'Favori', 'aria-label': 'Favori', onclick: async () => { take(await A().call('mediaSite', site.id, { fav: !site.fav })); redraw(); const n = document.getElementById('media-fav-' + site.id); if (n) n.focus(); } }, site.fav ? '★' : '☆'),
+          h('button', { type: 'button', class: 'media-act', id: 'media-fav-' + site.id, 'aria-pressed': site.fav ? 'true' : 'false', title: 'Favori', 'aria-label': 'Favori', onclick: async () => { take(await A().call('mediaSite', site.id, { fav: !site.fav })); redraw(); const n = document.getElementById('media-fav-' + site.id); if (n) n.focus(); } }, A().icon('star', 18)),
           h('button', { type: 'button', class: 'media-act', id: 'media-login-' + site.id, onclick: () => open(site.id, true) }, 'Se connecter')],
         h('button', { type: 'button', class: 'media-act', id: 'media-set-' + site.id, onclick: () => siteSettings(site.id) }, 'Réglages')));
   }
@@ -683,7 +690,7 @@
     const note = item.missing ? 'Introuvable' : item.pos > 5 ? 'Reprise à ' + window.OmniPlayer.fmt(item.pos) : '';
     return h('div', { class: 'mf-item' + (item.missing ? ' missing' : '') },
       h('button', { type: 'button', class: 'mf-play', id: 'mf-' + item.id, disabled: item.missing, onclick: () => play(item) },
-        h('span', { class: 'mf-ico', 'aria-hidden': 'true' }, '▶'),
+        h('span', { class: 'mf-ico', 'aria-hidden': 'true' }, A().icon('play', 18)),
         h('span', { class: 'mf-text' }, h('span', { class: 'mf-name', 'data-notr': '' }, item.name), note ? h('span', { class: 'mf-info' }, note) : null),
         h('span', { class: 'mf-dir', 'data-notr': '' }, item.folder),
         h('span', { class: 'mf-len', 'data-notr': '', 'data-probe': item.duration || item.missing ? null : item.id }, item.duration ? window.OmniPlayer.fmt(item.duration) : '')),
@@ -692,7 +699,7 @@
         if (r && r.items) gotFiles(r.items);
         toast('Retiré de la liste. Le fichier reste sur le disque.');
         redraw();
-      } }, '✕'));
+      } }, A().icon('close', 16)));
   }
   function filesSection() {
     const { h, call, toast } = A();
@@ -739,6 +746,7 @@
         off.length ? h('button', { type: 'button', class: 'btn', id: 'media-off-toggle', 'aria-expanded': showOff ? 'true' : 'false', onclick: toggleMasked }, showOff ? 'Ne plus afficher les masquées' : 'Afficher les masquées (' + off.length + ')') : null];
       if (tv) box.appendChild(readingBanner());
       else box.appendChild(h('div', { class: 'media-bar' }, resume, ...tools()));
+      if (window.OmniRadio) box.appendChild(window.OmniRadio.card(tv));   // 2.1.5 : la radio
       const result = testResult();
       if (result) box.appendChild(result);
       const list = visible();

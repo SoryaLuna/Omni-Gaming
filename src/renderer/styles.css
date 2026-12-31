@@ -168,6 +168,7 @@ h1,h2,h3{margin:0}
 .modal-head h2{flex:1;font-size:20px}
 .modal-body{padding:8px 24px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
 .modal-foot{padding:14px 24px 20px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid var(--border)}
+.modal:has(#btn-phone-export){width:min(720px,100%)}   /* 2.1.3 : les trois boutons du bas tiennent sur une ligne */
 .x-btn{width:44px;height:44px;border-radius:10px;border:0;background:transparent;font-size:22px;line-height:1}
 .x-btn:hover{background:var(--sel)}
 .src-edit{border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -578,17 +579,27 @@ img,a,svg{-webkit-user-drag:none;user-drag:none}
 
 /* 0.39.0 : trophée d'or quand tous les succès d'un jeu sont obtenus */
 .gold-trophy{color:#F5B301}
-.gold-trophy svg{fill:rgba(245,179,1,.28);stroke:currentColor}
+.gold-trophy svg{--oi-line:inline;--oi-full:inline}
+.gold-trophy svg .oi-full{opacity:.3}
 .gold-dot{position:absolute;right:8px;top:8px;width:24px;height:24px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2a1d00;color:#FFD54A;border:2px solid #F5B301;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 2px 8px rgba(245,179,1,.45)}
-.gold-dot svg{fill:rgba(255,213,74,.35);stroke:currentColor}
+.gold-dot svg{--oi-line:inline;--oi-full:inline}
+.gold-dot svg .oi-full{opacity:.4}
 .gold-inline{display:inline-flex;align-items:center;margin-right:6px;vertical-align:middle}
 .md-name + .gold-inline{margin:0 6px 0 4px}
 .ach-gold .md-act-ico.gold-trophy{background:#2a1d00;color:#FFD54A;box-shadow:0 0 0 2px #F5B301}
 .ach-row .ach-line .gold-trophy{filter:drop-shadow(0 0 3px rgba(245,179,1,.55))}
 
 /* 0.39.0 : bandeau « jeu en cours » avec « Forcer la fermeture » (bureau et console) */
-.run-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:14px;max-width:min(92vw,720px);padding:10px 14px 10px 18px;border-radius:14px;background:var(--surface,#1b1d24);color:var(--text,#fff);border:1px solid var(--border,rgba(255,255,255,.18));box-shadow:0 8px 28px rgba(0,0,0,.45)}
-.run-bar .run-txt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 2.1.5 : le jeu en cours tient dans une pastille de la barre du haut (elle ne recouvre rien). */
+.run-pill{order:6;position:relative;flex:none;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;justify-content:center}
+.run-pill:hover{background:var(--sel);border-color:var(--danger)}
+.run-dot{width:14px;height:14px;border-radius:50%;background:var(--ok);animation:run-beat 1.6s ease-in-out infinite}
+.run-num{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;line-height:18px}
+.run-num:empty{display:none}
+@keyframes run-beat{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--ok) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.run-dot{animation:none}}
+html.a11y-calm .run-dot{animation:none}
+html.console .run-pill{width:52px;height:52px}
 
 /* ---------- 0.39.0 : accessibilité (réglages dans Options > Accessibilité ; classes posées sur <html> par app.js) ---------- */
 html.a11y-font-readable body,html.a11y-font-readable button,html.a11y-font-readable input,html.a11y-font-readable select,html.a11y-font-readable textarea,html.a11y-font-readable .display{font-family:Verdana,Tahoma,"DejaVu Sans","Segoe UI",sans-serif!important}
@@ -814,6 +825,10 @@ html:not(.console) #btn-foryou:hover { background: var(--sel); }
 .what-quick-t { margin: 0; font-size: 1rem; }
 .what-quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .what-quick-l { min-width: 56px; color: var(--text2); }
+html.console .what-quick-t { font-size: 22px; }   /* 2.1.3 : lisible depuis le canapé */
+html.console .what-quick-l { min-width: 84px; font-size: 19px; }
+html.console .what-quick .chip { height: 46px; padding: 0 18px; font-size: 18px; border-radius: 23px; }
+html.console .what-quick > .btn { height: 52px; font-size: 19px; }
 /* 1.1.4 : place gardée pour « Effacer » quand le raccourci est vide (les boutons « Changer » restent alignés). */
 .pad-map .btn.is-empty{visibility:hidden}
 /* 1.1.4 : choix des DLC à l'installation. */
@@ -836,21 +851,19 @@ html:not(.console) #btn-foryou:hover { background: var(--sel); }
 .omc-sheets.turn-prev { animation: omc-turn-prev .28s ease-out; }
 @keyframes omc-turn-next { from { opacity: .25; transform: perspective(1400px) rotateY(14deg); } to { opacity: 1; transform: none; } }
 @keyframes omc-turn-prev { from { opacity: .25; transform: perspective(1400px) rotateY(-14deg); } to { opacity: 1; transform: none; } }
-/* 1.4.16 : la feuille qui tourne autour des anneaux (recto : la page quittée ; verso : la page découverte) */
-.omc-flip { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-.omc-flip .omc-sheet { box-sizing: border-box; }
-.omc-leaf { transform-style: preserve-3d; animation: .7s cubic-bezier(.45, .05, .35, 1) forwards; }
-.omc-leaf > div { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.omc-leaf > .back { transform: rotateY(180deg); }
-.omc-leaf .omc-sheet { width: 100%; height: 100%; box-shadow: 0 0 40px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(255, 255, 255, .14); }
-.omc-leaf.next { animation-name: omc-leaf-next; }
-.omc-leaf.prev { animation-name: omc-leaf-prev; }
-.omc-leaf.solo.next { animation-name: omc-leaf-away; }
-.omc-leaf.solo.prev { animation-name: omc-leaf-back; }
-@keyframes omc-leaf-next { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
-@keyframes omc-leaf-prev { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
-@keyframes omc-leaf-away { from { transform: rotateY(0); opacity: 1; } 70% { opacity: 1; } to { transform: rotateY(-100deg); opacity: 0; } }
-@keyframes omc-leaf-back { from { transform: rotateY(-100deg); opacity: 0; } 30% { opacity: 1; } to { transform: rotateY(0); opacity: 1; } }
+/* 1.4.16 : la feuille qui tourne autour des anneaux (recto : la page quittée ; verso : la page découverte). 2.1.1 : en bandes, elle se courbe. */
+.omc-flip { position: absolute; inset: 0; z-index: 5; pointer-events: none; perspective: 1700px; }
+.omc-flip .omc-sheet { box-sizing: border-box; margin: 0; }
+.omc-flip > .omc-sheet, .omc-cast { z-index: 1; isolation: isolate; }
+.omc-leaf { z-index: 2; transform-style: preserve-3d; }
+.omc-strip { position: absolute; top: 0; height: 100%; transform-style: preserve-3d; }
+.omc-face { position: absolute; top: 0; bottom: 0; left: 0; right: -1.2px; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.omc-face.omc-verso { transform: rotateY(180deg); }
+.omc-face > i { position: absolute; inset: 0; background: #000; opacity: 0; }
+.omc-leaf .omc-sheet { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.omc-cast { border-radius: 12px; opacity: 0; }
+.omc-cast.right { background: linear-gradient(90deg, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0) 75%); }
+.omc-cast.left { background: linear-gradient(270deg, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0) 75%); }
 .omc-pocket { position: relative; display: block; box-sizing: border-box; width: 100%; aspect-ratio: 5 / 7; min-width: 0; margin: 0; padding: 3px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .07); color: #fff; font: inherit; }
 button.omc-pocket { cursor: pointer; transition: transform .14s ease; }
 button.omc-pocket:hover, button.omc-pocket:focus-visible { transform: scale(1.06); z-index: 3; }
@@ -887,3 +900,40 @@ button.omc-pocket:focus-visible, .omc-pocket.empty:focus, .omc-version:focus-vis
 .omc-booster { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.6rem 0 0.2rem; }
 .omc-booster .status-line { margin: 0; }
 #omc-booster[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+/* 2.1.1 : le bouton « Synchroniser » de l'accueil (bureau.css) tourne pendant la synchronisation. */
+@keyframes acc-turn{to{transform:rotate(360deg)}}
+
+/* 2.1.3 : les icônes (shared/icons.js) portent deux dessins, en trait et plein. Le plein apparaît quand le bouton qui les contient est choisi
+   (page ouverte, onglet, option enfoncée, favori) et, en mode console, quand il est sélectionné à la manette ou au clavier. */
+.oi-line{display:var(--oi-line,inline)}
+.oi-full{display:var(--oi-full,none)}
+/* 2.1.3 : les petites étoiles « favori » sont toujours pleines ; le chevron se retourne quand la liste est ouverte. */
+.fav-mark,.r-star,.c-star{--oi-line:none;--oi-full:inline}
+.fav-mark{display:inline-flex;color:var(--accent-text)}
+.lv-star.fav-mark,.aff-star.fav-mark{margin-right:5px;vertical-align:-2px}
+.r-star svg,.c-star svg{display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+.chev-end{display:inline-flex;margin-left:6px}.chev-end.up{transform:rotate(180deg)}
+button,a,[role="tab"],[role="option"],[role="menuitem"],[role="menuitemradio"],[role="radio"],[role="switch"]{--oi-line:initial;--oi-full:initial}
+:is(button,a,[role="tab"],[role="option"],[role="menuitem"],[role="menuitemradio"],[role="radio"]):is([aria-current="page"],[aria-current="true"],[aria-selected="true"],[aria-pressed="true"],[aria-checked="true"],.on){--oi-line:none;--oi-full:inline}
+html.console :is(button,a,[role="button"],[role="tab"],[role="option"],[role="menuitem"],[role="menuitemradio"]):focus{--oi-line:none;--oi-full:inline}
+html.console [aria-pressed="false"]:focus{--oi-line:inline;--oi-full:none}   /* une bascule éteinte reste en trait, même choisie */
+
+/* 2.1.5 : comparaison des sauvegardes en ligne (Epic, GOG) : les deux côtés l'un à côté de l'autre. */
+.cloud-sides{display:flex;flex-wrap:wrap;gap:12px}
+.cloud-side{flex:1 1 200px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.cloud-side.newest{border-color:var(--accent)}
+/* 2.1.7 : la fenêtre « Quelle sauvegarde utiliser ? » (les deux côtés sont des boutons) et le réglage sur la fiche. */
+button.save-pick{display:block;text-align:left;color:inherit;font:inherit;cursor:pointer;border-width:2px}
+button.save-pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+button.save-pick.newest:not([aria-pressed="true"]){border-color:var(--border)}
+button.save-pick:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.src-save{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+/* En mode console, comme sur la maquette : grandes cartes lisibles de loin. */
+html.console .modal:has(#save-choose){width:min(900px,92vw);max-width:none}
+html.console .modal:has(#save-choose) h2{font-size:30px}
+html.console #save-choose,html.console #save-choose .check{font-size:19px}
+html.console #save-choose .cloud-side{padding:22px 24px}
+html.console #save-choose .cloud-side .k,html.console #save-choose .status-line{font-size:17px}
+html.console #save-choose .cloud-side .v{font-size:23px}
+.cloud-side .k{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;color:var(--muted);font-size:14px}
+.cloud-side .v{font-weight:600;margin:6px 0 2px}

@@ -54,6 +54,11 @@ html:not(.console) .notif-pop .panel>h2{display:none}
 html:not(.console) .accueil{width:100%;display:flex;flex-direction:column;gap:clamp(16px,2.4vh,26px)}
 html:not(.console) .acc-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,26vw,400px);gap:clamp(14px,1.4vw,22px);align-items:stretch}
 html:not(.console) .acc-hero{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--border);background:var(--surface);min-height:clamp(300px,46vh,500px);display:flex;align-items:flex-end;gap:22px;padding:clamp(18px,2vw,30px)}
+/* 2.1.1 : « Synchroniser » en haut à droite de la grande carte */
+html:not(.console) .acc-sync{position:absolute;top:14px;right:14px;z-index:2;display:flex;align-items:center;gap:10px;padding:5px 5px 5px 14px;border-radius:999px;background:color-mix(in srgb,var(--bg) 78%,transparent);border:1px solid var(--border)}
+html:not(.console) .acc-sync-when{font-size:13px;color:var(--text2);white-space:nowrap}
+html:not(.console) .acc-sync .btn{border-radius:999px}
+html:not(.console) .acc-sync .btn.turning svg{animation:acc-turn 1s linear infinite}
 html:not(.console) .acc-art{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.5}
 html:not(.console) .acc-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--surface) 8%,transparent 75%),linear-gradient(0deg,var(--surface) 4%,transparent 60%)}
 html:not(.console) .acc-cover{position:relative;flex:none;width:clamp(120px,12vw,180px);aspect-ratio:2/3;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.4)}
@@ -268,7 +273,6 @@ html:not(.console) .opts-side{min-height:calc(100vh - var(--hdr) - var(--opts-pt
 html:not(.console) .opts-side .opts-tab{padding-top:7px;padding-bottom:7px;min-height:0}
 html:not(.console).a11y-targets .opts-side .opts-tab{min-height:46px}
 html:not(.console) .opts-group{display:block;padding:8px 12px 2px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-html:not(.console) .opts-side #opts-tab-aide{margin-top:auto}
 html:not(.console) .opts-side .opts-tabs{flex:1 0 auto}
 html:not(.console) .opts-main>.page-head{margin:0 0 16px}
 
@@ -294,7 +298,8 @@ html:not(.console) .conn-cards .conn-row:has(.conn-manual){grid-column:1/-1}
 /* 1.4.5 : page Social, avec la colonne des amis */
 html.ui-studio:not(.console) .shop-page.soc-desk{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 html:not(.console) .soc-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
-html:not(.console) .soc-top>.shop-bar{flex:1 1 420px;min-width:0;justify-content:flex-end}
+html:not(.console) .soc-top>.shop-bar{flex:1 1 420px;min-width:min-content;justify-content:flex-end}
+html:not(.console) .soc-top>.soc-fr-toggle{height:34px;margin-left:auto}
 html:not(.console) .soc-top>[hidden],html:not(.console) .soc-view>[hidden]{display:none!important}
 html:not(.console) .soc-body{flex:1 1 auto;min-height:0;display:flex;gap:14px}
 html:not(.console) .soc-view{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}

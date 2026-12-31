@@ -332,6 +332,8 @@
       tree: () => openTree(),
       share: () => openShare(),
       delwheel: () => deleteWheel(),
+      // 2.1.1 (demandé) : une corbeille à côté de chaque roue ; la liste revient après.
+      delkey: async b => { if (isSpinning) return; await deleteWheelKey(b.dataset.name); later(); wheelsPanel(); },
       textmode: () => { st.text = !st.text; st.row = -1; renderDrawer(true); size(); },
       shuffle: () => sortList('rnd'),
       az: () => sortList('az'),
@@ -356,10 +358,10 @@
       const list = names.map(n => {
         const on = n === currentWheel;
         const count = n === currentWheel ? rowLines().length : (wheelsDatabase[n] || []).filter(x => x.trim()).length;
-        return action('wheel', (on ? ringMark : '<i class="ot-ring off"></i>') + '<span>' + esc(n.split(' / ').join(' › ')) + '</span><em>' + count + ' choix</em>', 'ot-wheelrow' + (on ? ' on' : ''), ' data-name="' + esc(n) + '"');
+        return '<div class="ot-wheelline">' + action('wheel', (on ? ringMark : '<i class="ot-ring off"></i>') + '<span>' + esc(n.split(' / ').join(' › ')) + '</span><em>' + count + ' choix</em>', 'ot-wheelrow' + (on ? ' on' : ''), ' data-name="' + esc(n) + '"')
+          + action('delkey', ic('trash'), 'ot-mini ot-trash', ' data-name="' + esc(n) + '" aria-label="Supprimer « ' + esc(n) + ' »" title="Supprimer"') + '</div>';
       }).join('');
-      panel('Mes roues', '<div class="ot-col tight">' + list + '</div><div class="ot-trio">' + action('newwheel', ic('plus') + 'Nouvelle', 'ot-btn main') + action('tree', ic('folder') + 'Dossiers') + action('share', ic('share') + 'Partager') + '</div>'
-        + action('delwheel', ic('trash') + 'Supprimer « ' + esc(last(currentWheel)) + ' »', 'ot-link red'));
+      panel('Mes roues', '<div class="ot-col tight">' + list + '</div><div class="ot-trio">' + action('newwheel', ic('plus') + 'Nouvelle', 'ot-btn main') + action('tree', ic('folder') + 'Dossiers') + action('share', ic('share') + 'Partager') + '</div>');
     }
     function modesPanel() {
       panel('Comment tirer ?', '<div class="ot-modes">' + Object.keys(MODE).map(id => action('mode', ic(MODE[id][0]) + '<span>' + MODE[id][1] + '</span>', 'ot-modetile' + (S.mode === id ? ' on' : ''), ' data-id="' + id + '" aria-pressed="' + (S.mode === id) + '"')).join('') + '</div>');
@@ -846,6 +848,9 @@ body.om-tel .ot-drawer:not([hidden]) { display: flex; flex-direction: column; po
 .ot-panel { display: flex; flex-direction: column; gap: 10px; }
 .ot-col { display: flex; flex-direction: column; gap: 8px; }
 .ot-col.tight { gap: 4px; }
+.ot-wheelline { display: flex; align-items: center; gap: 8px; }
+.ot-wheelline > .ot-wheelrow { flex: 1; min-width: 0; }
+.ot-mini.ot-trash { height: 44px; color: #ff8a80; }
 .ot-note { margin: 0; font-size: 14px; color: var(--muted); }
 .ot-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ot-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-height: 68px; padding: 8px 14px; border-radius: 16px; background: var(--panel2); border: 1px solid var(--line2); font-size: 13px; font-weight: 600; text-align: left; }

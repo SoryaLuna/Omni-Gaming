@@ -14,6 +14,7 @@ import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Vibrator;
 import android.util.Base64;
@@ -62,6 +63,10 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/assets/index.html";
     private static final int ASK_CAMERA = 1;
+    private static final int ASK_NOTICES = 2;
+    // écrit en entier : le SDK 23 utilisé pour compiler ne connaît pas cette autorisation
+    private static final String NOTICES = "android.permission.POST_NOTIFICATIONS";
+    private boolean noticesAsked;
     private static final int PICK_FILE = 2;
     private static final int CREATE_FILE = 3;
     private static final int PICK_BOOKS = 4;
@@ -106,6 +111,7 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bridge(), "OmniNative");
+        RadioService.listen(radioChanged);   // 2.1.5 : la page suit la radio (notification, casque)
         web.setWebViewClient(new WebViewClient() {
             // Pas de @Override : méthode d'Android 8 (API 26), absente du SDK 23 utilisé pour compiler. Voir WebGone.
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
@@ -252,6 +258,8 @@ public class MainActivity extends Activity {
         if (code == ASK_CAMERA && cameraId != null) {
             done(cameraId, grants.length > 0 && grants[0] == PackageManager.PERMISSION_GRANTED, "");
             cameraId = null;
+        } else if (code == ASK_NOTICES && grants.length > 0 && grants[0] == PackageManager.PERMISSION_GRANTED && RadioService.active()) {
+            radioAsk(new Intent(this, RadioService.class).setAction(RadioService.SHOW));   // la radio joue déjà : sa barre apparaît
         }
     }
 
@@ -325,6 +333,7 @@ public class MainActivity extends Activity {
         super.onStart();
         if (!gone) {
             web.onResume();
+            radioChanged.changed();
             // de retour d'un livre : la place lue s'affiche
             web.postDelayed(new Runnable() {
                 @Override
@@ -382,8 +391,36 @@ public class MainActivity extends Activity {
         host = null;
     }
 
+    private final RadioService.Listener radioChanged = new RadioService.Listener() {
+        @Override
+        public void changed() {
+            web.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (!gone) web.evaluateJavascript("window.omniRadio && window.omniRadio()", null);
+                }
+            });
+        }
+    };
+
+    /** Android 13 et plus : sans cet accord, la barre « Pause / Arrêter » de la radio n'apparaît pas. Demandé à la première écoute. */
+    private void askNotices() {
+        if (Build.VERSION.SDK_INT < 33 || noticesAsked || checkSelfPermission(NOTICES) == PackageManager.PERMISSION_GRANTED) return;
+        noticesAsked = true;
+        requestPermissions(new String[] { NOTICES }, ASK_NOTICES);
+    }
+
+    private void radioAsk(Intent intent) {
+        try {
+            startService(intent);
+        } catch (IllegalStateException e) {
+            // Android refuse un service si Omni n'est plus à l'écran : rien à faire ici
+        }
+    }
+
     @Override
     protected void onDestroy() {
+        RadioService.forget(radioChanged);
         closeHost();
         web.destroy();
         super.onDestroy();
@@ -622,6 +659,73 @@ public class MainActivity extends Activity {
                     open(url);
                 }
             });
+        }
+
+        // ---------- 2.1.5 : la radio ----------
+        /** Une recherche dans l'annuaire des radios (la page n'a pas le droit d'aller sur le réseau). */
+        @JavascriptInterface
+        public void radioSearch(final String id, final String path) {
+            final String agent = "Omni/" + version();
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        done(id, true, Radios.search(path, agent));
+                    } catch (IOException e) {
+                        done(id, false, "");
+                    } catch (RuntimeException e) {
+                        done(id, false, "");
+                    } catch (OutOfMemoryError e) {
+                        done(id, false, "");
+                    }
+                }
+            }).start();
+        }
+
+        /** Une radio tapée à la main : ce que son adresse répond (voir Radios.look). */
+        @JavascriptInterface
+        public void radioProbe(final String id, final String url) {
+            final String agent = "Omni/" + version();
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        done(id, true, Radios.look(url, agent));
+                    } catch (IOException e) {
+                        done(id, false, "");
+                    } catch (RuntimeException e) {
+                        done(id, false, "");
+                    } catch (OutOfMemoryError e) {
+                        done(id, false, "");
+                    }
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void radioPlay(String station, String name, String url) {
+            if (!Radios.playable(url)) return;
+            radioAsk(new Intent(MainActivity.this, RadioService.class).setAction(RadioService.PLAY)
+                    .putExtra("id", station).putExtra("name", name).putExtra("url", url));
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    askNotices();
+                }
+            });
+        }
+
+        /** « pause », « resume » ou « stop ». */
+        @JavascriptInterface
+        public void radioDo(String what) {
+            if (!RadioService.active()) return;
+            String action = "pause".equals(what) ? RadioService.PAUSE : "resume".equals(what) ? RadioService.RESUME : "stop".equals(what) ? RadioService.STOP : null;
+            if (action != null) radioAsk(new Intent(MainActivity.this, RadioService.class).setAction(action));
+        }
+
+        @JavascriptInterface
+        public String radioState() {
+            return RadioService.state();
         }
 
         /** L'application est-elle installée sur ce téléphone ? */

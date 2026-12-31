@@ -238,7 +238,6 @@ html.console .vol-range::-webkit-slider-thumb{width:34px;height:34px;margin-top:
 html.console .vol-out{font-size:22px;min-width:150px}
 
 /* ---------- Bandeau « jeu en cours » en mode console (1.0) : en haut, sous la barre, et devant le menu du bas et l'aide (avant, il passait derrière : on ne pouvait plus cliquer « Forcer la fermeture ») ---------- */
-html.console .run-bar{top:112px;bottom:auto;z-index:95;font-size:1.1em}
 
 /* ---------- Fond de la console (1.0) : le voile sombre du bas monte moins haut (50 % de la hauteur au lieu de 62 %) : même courbe que SHADE.bottom de shared/backdrop.js ---------- */
 #c-bg .bg-shade{background:
@@ -264,19 +263,6 @@ html.console .c-battery.charging .bat-bolt{display:block}
 
 /* ---------- Fiche d'un jeu en console (1.0) : trois « faits » côte à côte (dernière partie, temps de jeu, espace disque) ---------- */
 html.console .c-facts .c-fact{min-width:200px}
-
-/* 1.0 : aperçu du style des icônes du mode console (Options, bureau et console ; dans dock.css car options.css est réservé à la console) : au bureau (colonne étroite) le nom au-dessus des icônes, en mode console le nom à gauche */
-.icon-box{display:flex;flex-direction:column;gap:12px;width:100%}
-.icon-prev{display:flex;flex-direction:column;gap:8px}
-.icon-prev-row{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 14px;border-radius:16px;border:1px solid var(--border);background:var(--surface2)}
-.icon-prev-row.on{border-color:var(--accent);background:var(--accent-soft)}
-.icon-prev-name{font-weight:600;color:var(--text)}
-.icon-prev-icons{display:flex;flex-wrap:wrap;gap:8px}
-.icon-prev-i{width:38px;height:38px;border-radius:50%;background:var(--surface);color:var(--text);display:inline-flex;align-items:center;justify-content:center}
-.icon-prev-row.on .icon-prev-i{background:var(--accent-soft);color:var(--accent-text)}
-html.console .icon-prev-row{flex-direction:row;align-items:center;gap:16px;padding:8px 14px}
-html.console .icon-prev-name{flex:none;width:min(300px,38%);font-size:19px}
-html.console .icon-prev-i{width:54px;height:54px}
 /* 1.1.2 (demandé) : les écrans directement dans la carte du menu du bas, puis l'écran principal. */
 .sc-panel{display:flex;flex-direction:column;gap:14px;width:100%}
 .sc-inline{margin-top:0;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}

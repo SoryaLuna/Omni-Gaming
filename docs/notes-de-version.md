@@ -1,67 +1,68 @@
-## Omni 2.1.0
+## Omni 2.2.0
 
-Livres dans Omni, nouveau lecteur pour la musique et les vidéos, outils des boutiques toujours à jour et mise à jour d'Omni sur Android. Version pour **Windows** et **Android**.
+Retour de Linux, sauvegardes en ligne, radio et premier démarrage complet. Windows, Linux et Android partagent le même numéro de version.
 
 ### Nouveautés
 
-**Livres et lecture**
-- PDF, EPUB, CBZ et CBR lus dans Omni, dans **Lecture → Mes livres**, avec reprise à la bonne page, sur PC et Android.
-- EPUB présentés comme un livre : deux pages sur grand écran, titres de chapitres, lettrine, ambiances **Papier**, **Sépia** et **Nuit**.
-- Marque-pages en ruban, avec la phrase marquée surlignée.
-- Pochette pour chaque lecture des sites ajoutés, tirée de la série ou du chapitre en cours.
-- Mode console : livres et sites de lecture utilisables à la manette.
-- Envoi des livres par QR code dans les deux sens, avec choix des livres ; un livre déjà présent n'est pas renvoyé.
+**Linux**
+- Retour des versions **AppImage** et **Flatpak**.
+- Arrivée des nouveautés de la 2.1 : livres PDF, EPUB, CBZ et CBR, lecteur de musique et de vidéos, styles **Cinéma** et **Mosaïque**, QR code à la carte, choix de version des outils des boutiques.
 
-**Multimédia**
-- **Mes fichiers** : lecture des MP3, MP4 et autres fichiers de l'ordinateur, avec les onglets **Musique** et **Vidéos**.
-- Lecteur avec liste, recherche, lecture aléatoire et répétition, en **Plein écran** ou en **Mini lecteur** au choix.
-- Bouton **Lecteur** dans la barre du haut ; en mode console, entrée **Lecteur** du menu et commandes à la manette.
+**Sauvegardes en ligne (PC, jeux Epic et GOG téléchargés par Omni)**
+- Récupération automatique sans aucune partie sur l'appareil : après un téléchargement, à l'ouverture d'Omni et avant de jouer.
+- Au lancement, parties différentes : fenêtre **Quelle sauvegarde utiliser ?**, au bureau et à la manette, avec **Retenir mon choix pour ce jeu**.
+- Envoi automatique de la partie en ligne à la fermeture du jeu.
+- Copie des deux versions dans `Documents/Omni/Sauvegardes en ligne` avant tout envoi ou toute récupération, les 5 plus récentes gardées pour chaque jeu.
 
-**Mode console**
-- Styles **Cinéma** et **Mosaïque** (anciens PS5 et Xbox) ; nouveaux sons dans **Son** : **Nébuleuse**, **Bulles** et **Clochettes**.
+**Radio (PC, mode console, Android)**
+- Ajout de **Radio** dans **Multimédia** : annuaire libre Radio Browser, sans compte.
+- Favoris, recherche par nom, pays ou genre, et ajout à la main avec l'adresse du son.
+- Android : lecture écran éteint.
 
-**Synchronisation et QR code**
-- Choix des éléments du QR code (cartes, jeux, roues, collections, Multimédia, lectures), gardé d'une fois à l'autre.
-- Synchronisation automatique toutes les 4 heures et après la fermeture d'un jeu.
-- Android : QR code entre deux appareils Android.
-
-**Premier démarrage du PC (Windows)**
-- Mises à jour de Windows et des logiciels avec barre de progression ; étape de vérification.
-- Compte local au choix, retrait des logiciels préinstallés, formatage d'un disque avec confirmation `FORMATER`.
-- Reprise à la même étape après un arrêt ; choix envoyables au téléphone et gardés dans **Choix de mes PC**.
+**Premier démarrage du PC**
+- Mises à jour au choix, reprise des étapes en échec et rapport sans donnée personnelle.
+- Réglages avec valeur actuelle et **Remettre comme avant**.
+- Bloc **Ton PC**, pannes connues et leurs commandes (Linux).
+- Linux : ajout et formatage de disques, connexion automatique, menu de démarrage, nouveau compte, **Ouvrir le pare-feu** et **Réparer la liaison Wi-Fi**.
+- GLF OS : **Mettre à jour GLF OS**.
 
 **Autres**
-- Outils des boutiques : dernière version d'office, bouton **Chercher les mises à jour et installer**, et **Choisir une version** pour revenir à une précédente.
-- Langue des actualités des jeux au choix (français ou anglais).
-- Android : mise à jour d'Omni depuis l'application, avec vérification du fichier avant installation.
+- Nouvelles icônes au bureau, en mode console et sur Android.
+- Mode console : affichages du bureau (tailles de jaquettes, Panorama, Liste, Détail) et Options rangées.
+- **Synchroniser** sur l'accueil, avec la date de la dernière synchronisation.
+- Collection de cartes : page du classeur qui se tourne, jaquettes chargées d'avance.
+- Android : corbeille à côté de chaque roue.
 
 ### Corrections
 
-- Retour à Omni plus rapide après la fermeture d'un jeu.
-- Après l'ouverture d'un booster, retour à **Collection de cartes** ; page plus compacte.
-- Dos des cartes, couleurs des boosters et logo d'Omni sur PC et Android.
-- Mode console : flèche bas qui sautait **Écran principal** ; clavier du **Social** qui s'ouvrait tout seul (désormais touche **Y**).
-- Installation de Battle.net depuis **Premier démarrage** ; blocs vides dans les réglages Windows.
-- Android : son coupé sur certains appareils, remis en marche une fois.
+- GOG : jeux annoncés à tort sans sauvegarde en ligne.
+- Changement d'écran plus rapide et plus fiable.
+- Jeu Epic installé affiché comme désinstallé.
+- Linux : fenêtre de mot de passe absente sur GLF OS, notifications accumulées sous GNOME.
+- **Forcer la fermeture** : petite pastille qui ne recouvre plus aucun bouton.
+- Lecteur placé derrière les pages **Social** et **Boutique**.
 
 ### À savoir
 
 > [!NOTE]
-> Linux : pas de nouvelle version cette fois. La [2.0.0](https://github.com/SoryaLuna/Omni/releases/tag/v2.0.0) reste celle à utiliser ; la 2.2 sera consacrée à Linux.
-> Une AppImage 2.0.0 peut indiquer « aucune version publiée » : c'est normal.
+> Nouvelle partie commencée avant cette version : les deux parties sont différentes, et la fenêtre de choix s'affiche au lancement. La partie en ligne est celle d'avant.
+> Sauvegardes en ligne : pas d'envoi si la version en ligne a changé pendant la partie ou après **Forcer la fermeture**. La question revient au lancement suivant.
+> Attendre le message d'envoi avant de fermer Omni ou d'éteindre l'ordinateur.
+> Android 13 et plus : autorisation des notifications demandée à la première écoute de la radio.
 
-> [!NOTE]
-> À partir de 2027, les appareils Android certifiés demanderont une étape de plus pour installer ou mettre à jour une application d'un développeur non vérifié par Google, ce qui est le cas d'Omni. Explications et sources officielles dans le `README.md`.
+**Mise à jour depuis la 2.1.0 :**
+- Windows : proposée par Omni ; installation à la main avec `Omni-2.2.0-installateur.exe`.
+- Android : proposée par Omni ; installation à la main avec `OmniAndroid-2.2.0.apk`.
 
-**Mise à jour depuis la 2.0.0 :**
-- Windows : rien à faire, Omni se met à jour.
-- Android : installer l'APK 2.1.0 par-dessus l'ancien, sans désinstaller. Cette fois seulement : les versions suivantes se feront depuis l'application.
-- Android : à la première mise à jour depuis l'application, autoriser Omni à installer des applications.
+**Linux, depuis la 2.0.0 :**
+- AppImage et Flatpak : mise à jour proposée par Omni.
 
 > [!WARNING]
-> Mise à jour depuis l'application Android : pas encore sur matériel réel, car elle ne peut être essayée qu'une fois cette version publiée.
-> Premier démarrage : mises à jour de Windows, création de compte, retrait de logiciels et formatage, pas encore sur matériel réel non plus.
+> Fonctions essayées en partie seulement, pas encore sur matériel réel : formatage de disques et menu de démarrage sous Linux, AppImage de cette version, barre de la radio sur Android.
+> Ne jamais utiliser **Formater** sur une partition d'un autre système, et garder une copie des fichiers importants.
 
 ### Télécharger
-- **Windows** : `Omni-2.1.0-installateur.exe`
-- **Android** : `OmniAndroid-2.1.0.apk`
+- **Windows** : `Omni-2.2.0-installateur.exe`
+- **Linux (AppImage)** : `Omni-2.2.0-x86_64.AppImage`
+- **Linux (Flatpak)** : `Omni-2.2.0-x86_64.flatpak`
+- **Android** : `OmniAndroid-2.2.0.apk`

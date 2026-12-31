@@ -85,7 +85,7 @@
   ];
   hooks.isCurrent = (id, view) => {
     if (id === 'home') return view === 'home';
-    if (id === 'media') return view === 'media' || view === 'lecture';
+    if (id === 'media') return view === 'media' || view === 'lecture' || view === 'radio';
     return id === view;
   };
   hooks.activate = g => activate(g);
@@ -125,7 +125,7 @@
   // Partie droite de la barre : manette ou clavier, batterie, bouton Menu, heure.
   function buildTopRight() {
     const box = $('#c-top-right');
-    if (!box || box.firstChild) return;
+    if (!box || $('#c-pad-pill')) return;   // 2.1.5 : la pastille « jeu en cours » peut déjà y être
     box.appendChild(h('span', { class: 'c-padpill', id: 'c-pad-pill' }, icon('pad', 22), h('span', { id: 'c-pad-pill-text' }, 'Clavier')));
     box.appendChild(h('span', { class: 'c-battery', id: 'c-battery', role: 'img', hidden: true },
       h('span', { class: 'bat-body', 'aria-hidden': 'true' }, h('span', { class: 'bat-fill' }), h('span', { class: 'bat-bolt' })),
@@ -380,6 +380,7 @@
     }
     if (popEl()) return [['ok', 'Choisir'], ['back', 'Fermer la liste']];
     if (onbOpen()) return [['ok', 'Choisir'], ['back', 'Retour']];
+    if (modalOpen() && $('#save-choose')) return [['ok', 'Jouer avec celle-ci'], ['y', $('#save-keep').checked ? 'Retenir mon choix : oui' : 'Retenir mon choix : non'], ['back', 'Annuler']];
     if (modalOpen()) return whatOpen() ? [['ok', 'Choisir'], ['back', 'Fermer'], ['lbrb', 'Changer de section']] : [['ok', 'Choisir'], ['back', 'Fermer']];
     if (guideOpen()) {
       if ($('#c-guide.sg')) return [];
@@ -403,8 +404,10 @@
       return list.concat([['lbrb', 'Changer de section'], ['menu', 'Menu']]);
     }
     if (S.view === 'game') return [['ok', 'Choisir'], ['back', 'Retour'], ['y', 'Favori'], ['lt', 'Onglet']];
+    if (S.view === 'foryou') return [['ok', 'Choisir'], ['back', 'Retour'], ['lbrb', 'Rubriques'], ['menu', 'Menu']];   // 2.1.1
     if (S.view === 'cartes') return [['ok', 'Choisir'], ['back', 'Retour'], ['x', 'QR code'], ['menu', 'Menu']];   // 2.0 (demandé)
     if (S.view === 'media') return [['ok', 'Ouvrir'], ['back', 'Retour'], ['y', 'Ranger'], ['menu', 'Menu']];
+    if (S.view === 'radio') return [['ok', 'Écouter'], ['back', 'Retour'], ['y', 'Favori'], ['x', 'Chercher'], ['menu', 'Menu']];   // 2.1.5
     if (S.view === 'lecture') return [['ok', 'Ouvrir'], ['back', 'Retour'], ['y', 'Options'], ['lbrb', 'Changer de section'], ['menu', 'Menu']];
     if (S.view === 'what') return [['ok', 'Choisir'], ['back', whatOpen() && document.getElementById('wz') ? 'Revenir au début' : 'Retour']].concat(document.getElementById('wz-skip') ? [['x', 'Passer']] : [], [['lbrb', 'Changer de section'], ['menu', 'Menu']]);
     if (SETTINGS_VIEWS.includes(S.view)) return [['ok', 'Choisir'], ['back', 'Retour'], ['lbrb', xboxStyle() ? 'Groupe précédent · suivant' : 'Rubrique précédente · suivante']].concat(C.device === 'pad' ? [['rs', 'Défiler']] : [['lt', 'Page précédente · suivante']], [['menu', 'Menu']]);
@@ -852,6 +855,7 @@
   }
 
   const launchOpen = () => !!$('#c-launch');
+  hooks.launchCover = g => (g ? showLaunch(g) : hideLaunch(true));   // 2.1.7 : l'annonce s'efface pendant le choix de la sauvegarde
 
   function showLaunch(g) {
     hideLaunch(true);
@@ -885,7 +889,7 @@
     const installed = F.isInstalled(g);
     const cover = A.coverNode(g, 'r-cover');
     if (!installed) cover.appendChild(h('span', { class: 'r-dl' }, icon('down', 22)));
-    if (g.favorite) cover.appendChild(h('span', { class: 'r-star' }, '★'));
+    if (g.favorite) cover.appendChild(h('span', { class: 'r-star' }, icon('star', 22)));
     const upd = installed && F.updateAvailable(g);
     if (upd) cover.appendChild(h('span', { class: 'r-upd', 'aria-hidden': 'true' }, icon('down', 22)));
     return h('button', {
@@ -1357,6 +1361,7 @@
       const key = a && a.dataset ? a.dataset.fk : '';
       clear(box);
       found.textContent = plural(F.apply(S.games, S.filter).length, 'jeu', 'jeux');
+      box.appendChild(section('Affichage', viewChips(() => paint())));   // 2.1.1 (demandé)
       box.appendChild(section('Trier par', sortList().map(([id, label]) => chip('sort:' + id, id === sortId(), label, null, () => { chooseSort(id); paint(); }))));
       for (const [name, title, field] of FILTER_SECTIONS) {
         const d = A.fmDescribe(S.games, name);
@@ -1390,7 +1395,7 @@
     const cover = A.coverNode(g, 'c-cover');
     cover.appendChild(h('span', { class: 'c-badge' }, h('span', { class: 'dot', style: 'background:' + A.dotColor(launchers[0]) }),
       h('span', null, launchers[0] + (launchers.length > 1 ? ' +' + (launchers.length - 1) : ''))));
-    if (g.favorite) cover.appendChild(h('span', { class: 'c-star', 'aria-hidden': 'true' }, '★'));
+    if (g.favorite) cover.appendChild(h('span', { class: 'c-star', 'aria-hidden': 'true' }, icon('star', 22)));
     const upd = installed && F.updateAvailable(g);
     if (upd) cover.appendChild(h('span', { class: 'c-upd', 'aria-hidden': 'true' }, A.icon('down', 20)));
     return h('button', {
@@ -1407,7 +1412,39 @@
   // sans bouton « Afficher plus » et sans redessiner ceux qui sont déjà là. À la manette, « bas » en fin de liste en charge aussi (C.more.load).
   // 1.0 (audit P1) : comme sur le bureau, les jeux éloignés de plus de ~2,5 écrans sont « vidés » (la case reste, avec sa taille et son nom : elle est toujours
   // atteignable à la manette ; son contenu est refait en s'approchant). Sans cela, 3 000 jeux défilés restaient tous en mémoire.
-  const recycle = A.makeRecycler({ build: tile, aria: false });
+  // 2.1.1 (demandé) : les affichages du bureau (console-affichage.js). Ce qu'ils ont besoin de savoir de la console :
+  const AFF = window.OmniAffichage;
+  const affCtx = {
+    tile: g => tile(g), open: id => openDetails(id), launch: (g, choice) => launchChoice(g, choice),
+    onFocus: g => { C.lastTile = g.id; }, last: () => C.lastTile, sort: null, chooseSort: null
+  };
+  const itemFor = g => AFF.item(g, affCtx);
+  const viewText = () => 'Affichage : ' + AFF.label();
+  function setView(id) {
+    if (!AFF.choose(id)) return;
+    paintView();
+    if (S.view === 'library') updateLibrary(); else if (S.view === 'collections') updateCollections();
+  }
+  function paintView() {
+    const t = $('#c-view-text');
+    if (t) t.textContent = viewText();
+    const b = $('#c-view-btn');
+    if (b) b.setAttribute('aria-label', viewText() + ' (changer)');
+  }
+  const viewChips = done => AFF.MODES.map(([id, label]) => h('button', {
+    type: 'button', class: 'c-fchip', 'data-fk': 'view:' + id, 'data-view': id, 'aria-pressed': AFF.current() === id ? 'true' : 'false',
+    onclick: () => { setView(id); done(id); }
+  }, h('span', null, label)));
+  function openViewMenu() {
+    if ((S.view !== 'library' && S.view !== 'collections') || modalOpen() || kbOpen()) return;
+    const box = h('div', { class: 'c-views' });
+    let m = null;
+    viewChips(() => { m.close(); }).forEach(b => box.appendChild(b));
+    m = A.openModal({ title: 'Affichage', body: box, buttons: [{ label: 'Fermer' }], onClose: () => requestAnimationFrame(() => focusEl($('#c-view-btn') || document.querySelector('.c-tile'))) });
+    const on = box.querySelector('[aria-pressed="true"]');
+    if (on) on.focus();
+  }
+  const recycle = A.makeRecycler({ build: itemFor, aria: false });
   function wireMore(grid, list) {
     if (S.moreIO) { S.moreIO.disconnect(); S.moreIO = null; }
     recycle.stop();
@@ -1425,7 +1462,9 @@
       const have = grid.querySelectorAll('.c-tile').length;
       if (have >= list.length) { done(); return false; }
       const frag = document.createDocumentFragment();
-      list.slice(have, have + A.PAGE_SIZE).forEach(g => frag.appendChild(tile(g)));
+      const next = list.slice(have, have + A.PAGE_SIZE);
+      next.forEach(g => frag.appendChild(itemFor(g)));
+      AFF.after(next);
       grid.insertBefore(frag, sentinel);
       recycle.watch(grid);
       S.visible = grid.querySelectorAll('.c-tile').length;
@@ -1448,8 +1487,9 @@
     main.appendChild(h('div', { class: 'c-head' },
       h('div', { class: 'c-head-top' }, h('h1', { class: 'display', id: 'c-title' }, 'Bibliothèque'), h('span', { class: 'c-count', id: 'c-count' }),
         h('button', { type: 'button', class: 'btn c-searchbtn', id: 'c-search', 'aria-label': 'Rechercher un jeu', onclick: () => openKeyboard() }, icon('search', 22), h('span', { id: 'c-search-text' }, 'Rechercher un jeu')),
-        h('button', { type: 'button', class: 'btn c-searchclear', id: 'c-search-clear', hidden: true, 'aria-label': 'Effacer la recherche', onclick: () => clearSearch(true) }, '✕'),
+        h('button', { type: 'button', class: 'btn c-searchclear', id: 'c-search-clear', hidden: true, 'aria-label': 'Effacer la recherche', onclick: () => clearSearch(true) }, icon('close', 22)),
         h('button', { type: 'button', class: 'btn c-sortbtn', id: 'c-sort-btn', 'aria-haspopup': 'dialog', onclick: () => openSortMenu() }, icon('sliders', 22), h('span', { id: 'c-sort-text' }, sortText())),
+        h('button', { type: 'button', class: 'btn c-sortbtn', id: 'c-view-btn', 'aria-haspopup': 'dialog', onclick: () => openViewMenu() }, icon('grid', 22), h('span', { id: 'c-view-text' }, viewText())),
         h('button', { type: 'button', class: 'btn c-syncbtn', id: 'c-sync-lib', onclick: () => syncNow() }, icon('sync', 22), h('span', null, 'Synchroniser'))),
       h('div', { class: 'c-pills', id: 'c-pills', role: 'group', 'aria-label': 'Filtrer la bibliothèque' })));
     main.appendChild(h('div', { id: 'c-body' }));
@@ -1552,10 +1592,14 @@
         C.pill !== 'all' || extraCount() ? h('button', { type: 'button', class: 'btn', id: 'c-all', onclick: () => { clearFilters(); focusPill('all'); } }, 'Voir tous les jeux') : null));
     } else {
       const shown = list.slice(0, S.visible);
-      const grid = h('div', { class: 'c-grid', id: 'c-grid' }, shown.map(tile));
-      body.appendChild(grid);
-      wireMore(grid, list);
+      affCtx.sort = sortId;
+      affCtx.chooseSort = id => chooseSort(id);
+      const view = AFF.layout(shown, affCtx);
+      body.appendChild(view.node);
+      wireMore(view.grid, list);
+      AFF.after(shown);
     }
+    paintView();
 
     if (keep) {
       const el = keep[0] === 'id' ? document.querySelector('.c-tile[data-id="' + cssEscape(keep[1]) + '"]') : document.querySelector('.c-pill[data-pill="' + cssEscape(keep[1]) + '"]');
@@ -1608,7 +1652,8 @@
       h('div', { class: 'c-head-top' },
         h('button', { type: 'button', class: 'btn c-backbtn', id: 'c-coll-back', hidden: true, onclick: () => leaveCollection() }, icon('back', 22), h('span', null, 'Collections')),
         h('h1', { class: 'display', id: 'c-title' }, 'Collections'), h('span', { class: 'c-count', id: 'c-count' }),
-        h('span', { class: 'c-sort', id: 'c-coll-note' }, 'Rangées automatiquement : genres, modes de jeu, statut, launchers, époques, studios')),
+        h('span', { class: 'c-sort', id: 'c-coll-note' }, 'Rangées automatiquement : genres, modes de jeu, statut, launchers, époques, studios'),
+        h('button', { type: 'button', class: 'btn c-sortbtn', id: 'c-view-btn', hidden: true, 'aria-haspopup': 'dialog', onclick: () => openViewMenu() }, icon('grid', 22), h('span', { id: 'c-view-text' }, viewText()))),
       h('div', { class: 'c-pills', id: 'c-pills', role: 'group', 'aria-label': 'Familles de collections' })));
     main.appendChild(h('div', { id: 'c-body' }));
     updateCollections();
@@ -1629,6 +1674,8 @@
     $('#c-title').textContent = cur ? cur.name : 'Collections';
     $('#c-count').textContent = !S.games.length ? '' : (cur ? plural(cur.count, 'jeu', 'jeux') : plural(cols.length, 'collection', 'collections'));
     $('#c-coll-back').hidden = !cur;
+    $('#c-view-btn').hidden = !cur;   // 2.1.1 : l'affichage se choisit dans une collection ouverte
+    paintView();
     const noteEl = $('#c-coll-note');
     if (cur && cur.note) { noteEl.textContent = cur.note; noteEl.hidden = false; }
     else { noteEl.textContent = 'Rangées automatiquement : sagas, genres, modes de jeu, statut, launchers, époques, studios'; noteEl.hidden = !!cur; }
@@ -1662,9 +1709,12 @@
           : 'Aucun jeu dans cette collection.')));
       } else {
         const shown = list.slice(0, S.visible);
-        const grid = h('div', { class: 'c-grid', id: 'c-grid' }, shown.map(tile));
-        body.appendChild(grid);
-        wireMore(grid, list);
+        affCtx.sort = null;   // une collection a son propre ordre : les titres des colonnes ne trient pas
+        affCtx.chooseSort = null;
+        const view = AFF.layout(shown, affCtx);
+        body.appendChild(view.node);
+        wireMore(view.grid, list);
+        AFF.after(shown);
       }
     }
     if (keep) {
@@ -1687,7 +1737,7 @@
   // 1.1.2 (demandé) : les réglages ne sont plus dans ce tour ; on y entre par le menu.
   const SECTIONS = ['installed', 'library', 'collections', 'cartes', 'media'];
   const whatOpen = () => S.view === 'what' || !!document.getElementById('wz');
-  const sectionNow = () => (whatOpen() ? 'what' : ['library', 'collections', 'cartes', 'media'].includes(S.view) ? S.view : SETTINGS_VIEWS.includes(S.view) ? 'settings' : 'installed');
+  const sectionNow = () => (whatOpen() ? 'what' : S.view === 'radio' ? 'media' : ['library', 'collections', 'cartes', 'media'].includes(S.view) ? S.view : SETTINGS_VIEWS.includes(S.view) ? 'settings' : 'installed');
 
   // 1.1.5 (demandé) : L1 / R1 passent d'une page à l'autre de la Boutique (Steam, Epic, GOG…) et du Social (Discord, Element, Chat Steam…).
   const webTabs = () => Array.from(document.querySelectorAll('#social-tabs [data-social-tab], #shop-tabs:not([hidden]) [data-shop-tab], #shop-tabs:not([hidden]) ~ #shop-more-row [data-shop-tab]'));
@@ -1720,11 +1770,22 @@
     focusEl(next);
   }
 
+  // 2.1.1 (demandé) : dans « Pour toi », LB / RB passent d'une rubrique à l'autre, comme dans la Boutique et le Social.
+  function stepForYou(delta) {
+    const tabs = Array.from(document.querySelectorAll('#fy-tabs .seg-btn'));
+    if (tabs.length < 2) return;
+    const i = Math.max(0, tabs.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
+    const next = tabs[(i + delta + tabs.length) % tabs.length];
+    next.click();
+    focusEl(next);
+  }
+
   function stepTab(delta) {
     if (popEl()) return;
+    if (S.view === 'foryou') { stepForYou(delta); return; }
     if (FULL_VIEWS.includes(S.view)) { stepWebTab(delta); return; }
     if (SHELL_VIEWS.includes(S.view)) { stepSettings(delta); return; }   // Dans les réglages, LB / RB y restent (Retour pour en sortir).
-    if (S.view !== 'home' && S.view !== 'what' && !PAGE_VIEWS.includes(S.view) && !SETTINGS_VIEWS.includes(S.view) && !['cartes', 'media'].includes(S.view)) return;
+    if (S.view !== 'home' && S.view !== 'what' && !PAGE_VIEWS.includes(S.view) && !SETTINGS_VIEWS.includes(S.view) && !['cartes', 'media', 'radio'].includes(S.view)) return;
     const i = Math.max(0, SECTIONS.indexOf(sectionNow()));
     goSection(SECTIONS[(i + delta + SECTIONS.length) % SECTIONS.length]);
   }
@@ -2041,7 +2102,7 @@
           h('button', {
             type: 'button', class: 'btn' + (g.favorite ? ' soft-on' : ''), id: 'c-btn-fav', 'aria-pressed': g.favorite ? 'true' : 'false',
             title: g.favorite ? 'Dans mes favoris' : 'Ajouter aux favoris', onclick: () => toggleFav(g.id)
-          }, g.favorite ? '★ Favori' : '☆ Favori'),
+          }, icon('star', 24), 'Favori'),
           update ? h('button', { type: 'button', class: 'btn', id: 'c-btn-update', onclick: () => A.startMaintain(g.id, A.maintainIndex(g), 'update') }, 'Mettre à jour') : null,
           h('button', {
             type: 'button', class: 'btn', id: 'c-btn-more', 'aria-expanded': moreOpen ? 'true' : 'false',
@@ -2058,6 +2119,7 @@
           storeIdx >= 0 ? h('button', { type: 'button', class: 'btn', id: 'c-btn-store', onclick: () => A.openStorePage(g, storeIdx) }, 'Page boutique') : null,
           // 1.1.3 : jeu installé par Omni : vérification des fichiers.
           A.maintainIndex(g) >= 0 ? h('button', { type: 'button', class: 'btn', id: 'c-btn-verify', onclick: () => A.startMaintain(g.id, A.maintainIndex(g), 'repair') }, 'Vérifier les fichiers') : null,
+          A.cloudIndex(g) >= 0 ? h('button', { type: 'button', class: 'btn', id: 'c-btn-cloud', onclick: () => A.cloudSaveDialog(g, A.cloudIndex(g)) }, 'Sauvegarde en ligne') : null,   // 2.1.5
           h('button', { type: 'button', class: 'btn', id: 'c-btn-back', onclick: () => A.showView(fromView()) }, 'Retour')),
         needsInstall ? h('div', { class: 'h-note', id: 'c-install-note' }, 'L\'installation se fait dans le launcher officiel (' + installName(g) + ') et demande la souris.') : null,
         h('div', { class: 'c-tabs', id: 'c-tabs', role: 'tablist', 'aria-label': 'Rubriques de la fiche' }),
@@ -2320,10 +2382,10 @@
       'guide-desktop': () => ({ title: 'Passer en mode bureau', sub: 'Le jeu reste ouvert : seul l\'affichage d\'Omni change.' }),
       power: () => ({ title: 'Éteindre, redémarrer ou quitter', sub: 'Appuie sur ' + keyName('ok') + ' pour ouvrir la liste : tout demande une confirmation.' })
     };
-    // 2.0.2 : le mini lecteur se rouvre en grand depuis le menu. 2.0.3 : même fermé, il reprend le dernier titre.
+    // 2.0.2 : le mini lecteur se rouvre en grand depuis le menu. 2.1.1 (demandé) : « Lecteur » n'apparaît que lorsque quelque chose est lu.
     const P = window.OmniPlayer;
-    const playing = P ? (P.isMini() ? P.title() : (P.isOpen() ? '' : P.lastName())) : '';
-    if (playing) info.player = () => ({ title: playing, data: true, sub: P.isMini() ? 'Revenir au grand lecteur.' : 'Rouvrir le lecteur sur ce titre.' });
+    const playing = P && P.isMini() ? P.title() : '';
+    if (playing) info.player = () => ({ title: playing, data: true, sub: 'Revenir au grand lecteur.' });
     const playerItem = ['player', 'Lecteur', 'play', () => { closeGuide(true); P.reopen(); }];
     // [id, nom, icône, action]
     const items2 = [
@@ -2337,7 +2399,7 @@
       ['downloads', 'Téléchargements', 'down', byId.downloads[4]],
       ['sound', 'Son', 'volume', null],
       ['pad', 'Manette', 'pad', null]
-    ].concat(byId.screen ? [['screen', 'Changer d\'écran', 'split', null]] : [], [
+    ].concat(byId.screen ? [['screen', 'Changer d\'écran', 'monitor', null]] : [], [
       ['style', 'Style', 'layers', () => focusEl(card.querySelector('.theme-btn[aria-pressed="true"]'))],
       ['settings', 'Options', 'cog', byId.settings[4]],
       ['guide-desktop', 'Mode bureau', 'monitor', power.find(x => x[0] === 'guide-desktop')[3]],
@@ -2366,7 +2428,7 @@
     const badge = n => (n ? String(Math.min(99, n)) : '');
     const mk = (it) => {
       const id = it[0];
-      const cur = id === 'home' ? S.view === 'home' : id === 'media' ? S.view === 'media' : id === 'social' ? S.view === 'social' : id === 'shops' ? S.view === 'shops'
+      const cur = id === 'home' ? S.view === 'home' : id === 'media' ? S.view === 'media' || S.view === 'radio' : id === 'social' ? S.view === 'social' : id === 'shops' ? S.view === 'shops'
         : id === 'downloads' ? S.view === 'downloads' : id === 'foryou' ? S.view === 'foryou' : id === 'settings' ? SETTINGS_VIEWS.includes(S.view) : false;
       const count = id === 'downloads' ? actives().length : 0;
       return h('button', {
@@ -2395,7 +2457,7 @@
       if (b) { b.textContent = badge(r.unread); b.hidden = !r.unread; }
       if (C.ccSel === 'foryou') paintCard('foryou');
     }).catch(() => {});
-    const start = S.view === 'media' ? 'media' : S.view === 'social' ? 'social' : S.view === 'shops' ? 'shops' : S.view === 'downloads' ? 'downloads' : S.view === 'foryou' ? 'foryou' : S.view === 'what' ? 'what' : SETTINGS_VIEWS.includes(S.view) ? 'settings' : 'home';
+    const start = S.view === 'media' || S.view === 'radio' ? 'media' : S.view === 'social' ? 'social' : S.view === 'shops' ? 'shops' : S.view === 'downloads' ? 'downloads' : S.view === 'foryou' ? 'foryou' : S.view === 'what' ? 'what' : SETTINGS_VIEWS.includes(S.view) ? 'settings' : 'home';
     requestAnimationFrame(() => {
       const d = $('#cc-dock'), st = $('.cc-stack');
       if (d && st) st.style.setProperty('--cc-dock-h', d.offsetHeight + 'px');   // la liste « Arrêt » s'ouvre juste au-dessus de la barre, même si elle passe sur deux lignes
@@ -2433,8 +2495,8 @@
     const screenItem = scr.length >= 2 ? byId.screen : null;
     const tabs = {
       menu: () => [
-        // 2.0.2 : le mini lecteur se rouvre en grand depuis le menu. 2.0.3 : même fermé, il reprend le dernier titre.
-        window.OmniPlayer && (window.OmniPlayer.isMini() || (!window.OmniPlayer.isOpen() && window.OmniPlayer.lastName())) ? row('player', 'Lecteur', 'play', () => { closeGuide(true); window.OmniPlayer.reopen(); }, h('span', { 'data-notr': '' }, window.OmniPlayer.title() || window.OmniPlayer.lastName())) : null,
+        // 2.0.2 : le mini lecteur se rouvre en grand depuis le menu. 2.1.1 (demandé) : seulement lorsque quelque chose est lu.
+        window.OmniPlayer && window.OmniPlayer.isMini() ? row('player', 'Lecteur', 'play', () => { closeGuide(true); window.OmniPlayer.reopen(); }, h('span', { 'data-notr': '' }, window.OmniPlayer.title() || window.OmniPlayer.lastName())) : null,
         row('home', 'Accueil', 'home', byId.home[4]),
         row('library', 'Mes jeux', 'grid', byId.library[4], String(S.games.length)),
         row('downloads', 'Téléchargements', 'down', byId.downloads[4], dl ? h('span', { 'data-notr': '' }, dl.title + (dlPct !== null ? ' · ' + dlPct + ' %' : '')) : null, dl && dlPct !== null ? bar() : null),
@@ -2614,11 +2676,13 @@
   }
 
   // Wayland (certains Linux) ne laisse pas une application déplacer sa fenêtre : la voie simple est de passer par le mode bureau.
+  // La même voie sert si le déplacement échoue ailleurs (Windows, X11), sans parler de Wayland.
   function screenByHand() {
+    const wayland = !!(C.screens && C.screens.wayland);
     A.openModal({
       title: 'Déplacer la fenêtre à la main',
       body: [
-        h('p', { class: 'pw-text' }, 'Sur ce système (Wayland), Omni ne peut pas déplacer sa propre fenêtre d\'un écran à l\'autre.'),
+        h('p', { class: 'pw-text' }, wayland ? 'Sur ce système (Wayland), Omni ne peut pas déplacer sa propre fenêtre d\'un écran à l\'autre.' : 'Omni n\'a pas réussi à passer sur l\'autre écran.'),
         h('p', { class: 'pw-text', style: 'margin-top:10px' }, 'Passe en mode bureau, déplace la fenêtre sur l\'autre écran avec la souris, puis reviens en mode console : il s\'ouvrira sur cet écran.')
       ],
       buttons: [{ label: 'Annuler' }, { label: 'Passer en mode bureau', primary: true, onClick: () => { closeGuide(true); A.setConsole(false); } }]
@@ -2758,8 +2822,8 @@
   // PS5 : les rubriques à gauche, les réglages à droite (LB / RB : rubrique précédente, suivante). Xbox : les groupes en haut (LB / RB),
   // les rubriques du groupe à gauche, les réglages en tuiles à droite.
   const SHELL_VIEWS = ['sources'];
-  const TAB_ICON = { general: 'cog', apparence: 'drop', acces: 'eye', comptes: 'user', jeux: 'grid', launchers: 'layers', proton: 'cpu', commandes: 'pad', console: 'monitor', multimedia: 'tv', systeme: 'wrench', donnees: 'db', aide: 'help' };
-  const GROUP_FIRST = { general: 'omni', comptes: 'jeux', commandes: 'ecrans', systeme: 'pc' };   // la première rubrique de chaque groupe
+  const TAB_ICON = { general: 'cog', apparence: 'drop', acces: 'eye', comptes: 'user', jeux: 'grid', launchers: 'layers', proton: 'cpu', ecrans: 'monitor', commandes: 'keyboard', console: 'pad', multimedia: 'tv', systeme: 'wrench', donnees: 'db', aide: 'help' };
+  const GROUP_FIRST = { general: 'omni', comptes: 'jeux', ecrans: 'ecrans', systeme: 'pc' };   // la première rubrique de chaque groupe
   const GROUPS = [['omni', 'Omni'], ['jeux', 'Mes jeux'], ['ecrans', 'Écrans et commandes'], ['pc', 'Mon PC']];
   const popEl = () => document.getElementById('theme-pop');
   const zoneOf = e => (e.closest('#side') ? 'side' : e.closest('#c-setbar') ? 'bar' : e.closest('#c-rail') ? 'rail' : e.closest('#c-pane') ? 'pane' : 'other');
@@ -3030,6 +3094,7 @@
     else if (view === 'game') el = $('#c-btn-play:not(:disabled)') || $('#c-btn-fav');
     else if (SHELL_VIEWS.includes(view) && document.getElementById('c-shell')) el = curTab() || document.querySelector('#c-rail .opts-tab, #c-rail .opts-tab');
     else if (FULL_VIEWS.includes(view)) el = $('#social-tabs .btn.primary, #shop-tabs .btn.primary') || $('#social-tabs .btn, #shop-tabs .btn') || $('#c-bar-back');
+    else if (view === 'radio') el = $('#radio-toggle') || $('#main .radio-tile') || $('#radio-country');   // 2.1.5 : sur une radio, pas sur la case à cocher
     else el = scopeEls().find(e => $('#main').contains(e) && !e.closest('#c-setbar') && !isTyping(e) && e.tagName !== 'SELECT');   // pas de champ de saisie d'office : sans clavier, on ne pourrait pas le quitter
     focusEl(el || $('#nav .nav-item'), view === 'library');
   }
@@ -3061,6 +3126,24 @@
   function gridNav(dir, a) {
     if (!a || !a.classList || !PAGE_VIEWS.includes(S.view)) return false;
     const grid = $('#c-grid');
+    // 2.1.1 : « Panorama » : depuis le panneau de droite, « gauche » revient au jeu dans la liste.
+    if (a.closest('#aff-side')) {
+      const keys = Array.from(document.querySelectorAll('#aff-side .btn')).filter(usable);
+      const j = keys.indexOf(a);
+      if (dir === 'right' && keys[j + 1]) focusEl(keys[j + 1]);
+      else if (dir === 'left') focusEl(j > 0 ? keys[j - 1] : gridTarget());
+      else if (dir === 'up') focusEl(headTarget() || topNavTarget());
+      return true;
+    }
+    // 2.1.1 : « Détail » : les titres de colonnes qui trient.
+    if (a.classList.contains('aff-sort')) {
+      const keys = Array.from(document.querySelectorAll('#aff-head .aff-sort')).filter(usable);
+      const j = keys.indexOf(a);
+      if (dir === 'left' || dir === 'right') { const n = keys[j + (dir === 'left' ? -1 : 1)]; if (n) focusEl(n); }
+      else if (dir === 'up') focusEl(headTarget() || topNavTarget());
+      else focusEl((grid && grid.querySelector('.c-tile')) || a);
+      return true;
+    }
     if (grid && a.parentElement === grid) {
       const tiles = () => Array.from(grid.children).filter(e => e.tagName === 'BUTTON');
       let items = tiles();
@@ -3069,6 +3152,9 @@
       const cols = gridCols(items);
       // Défilement continu : quand on approche de la fin à la manette, les jeux suivants sont chargés tout de suite.
       if (dir === 'down' && C.more && items.length - i <= cols * 3) { C.more.load(); items = tiles(); i = items.indexOf(a); }
+      const rows = items.filter(e => e.classList.contains('c-tile'));
+      if (grid.classList.contains('aff-grid-detail')) { items = rows; i = items.indexOf(a); if (i < 0) return false; if (dir === 'up' && i === 0) { const on = document.querySelector('#aff-head .aff-sort[aria-pressed="true"]') || document.querySelector('#aff-head .aff-sort'); if (on) { focusEl(on); return true; } } }
+      if (dir === 'right' && grid.classList.contains('aff-grid-panorama')) { const play = $('#aff-play') || $('#aff-open'); if (play) focusEl(play); return true; }
       if (dir === 'left') { if (i % cols > 0) focusEl(items[i - 1]); return true; }
       if (dir === 'right') { if (i % cols < cols - 1 && items[i + 1]) focusEl(items[i + 1]); return true; }
       if (dir === 'up') {
@@ -3082,12 +3168,12 @@
     }
     // En-tête de la bibliothèque : barre du haut > Synchroniser > filtres (pilules) > jeux
     // 1.4.12 : « gauche / droite » depuis ces boutons étaient avalés : « Rechercher » (et son clavier à l'écran) et « Trier » ne s'atteignaient pas à la manette.
-    if (a.id === 'c-sync-lib' || a.id === 'c-sort-btn' || a.id === 'c-search' || a.id === 'c-search-clear') {
+    if (a.id === 'c-sync-lib' || a.id === 'c-sort-btn' || a.id === 'c-search' || a.id === 'c-search-clear' || a.id === 'c-view-btn') {
       if (dir === 'down') focusEl(headTarget() || gridTarget());
       else if (dir === 'up') focusEl(topNavTarget());
       else {
         // Le bouton voisin de l'en-tête, et lui seul : les jeux qui défilent derrière ne doivent pas capter la sélection.
-        const row = ['#c-search', '#c-search-clear', '#c-sort-btn', '#c-sync-lib'].map(q => $(q)).filter(e => e && usable(e));
+        const row = ['#c-coll-back', '#c-search', '#c-search-clear', '#c-sort-btn', '#c-view-btn', '#c-sync-lib'].map(q => $(q)).filter(e => e && usable(e));
         const next = row[row.indexOf(a) + (dir === 'left' ? -1 : 1)];
         if (next) focusEl(next);
       }
@@ -3326,6 +3412,8 @@
     C.lastTile = id;
     await call('updateGame', id, { favorite: now });
     await A.refresh();
+    // 2.1.1 : le jeu change de place dans la liste (les favoris passent devant) : l'écran le suit, sinon la sélection reste hors de vue.
+    requestAnimationFrame(() => { const a = document.activeElement; if (a && a.classList && a.classList.contains('c-tile') && a.dataset.id === id) focusEl(a, true); });
     toast(now ? '« ' + g.title + ' » ajouté aux favoris.' : '« ' + g.title + ' » retiré des favoris.');
   }
 
@@ -3353,6 +3441,7 @@
     const a = document.activeElement;
     if (a && (isTyping(a) || a.tagName === 'SELECT')) { a.blur(); focusInitial(S.view); return; }
     if (S.view === 'game') { A.showView(fromView()); return; }
+    if (S.view === 'radio') { A.showView('media'); return; }   // 2.1.5 : la radio est rangée dans « Multimédia »
     if (FULL_VIEWS.includes(S.view)) { A.showView(C.fullFrom === 'game' && S.games.some(g => g.id === S.detailId) ? 'game' : ['home', 'library', 'collections'].includes(C.fullFrom) ? C.fullFrom : 'home'); return; }   // Social / Boutique : retour là où on était
     if (S.view === 'roue') { A.showView('what'); return; }   // 1.1.2 : la roue est une page de « À quoi jouer ? »
     if (S.view === 'what') {   // le questionnaire en cours : Retour revient au début, puis à l'accueil
@@ -3560,6 +3649,7 @@
     }
     if (modalOpen()) {
       if (k === 'back') goBack();
+      else if (k === 'y' && $('#save-keep')) { $('#save-keep').checked = !$('#save-keep').checked; C.hintSig = ''; paintHints(); }   // 2.1.7
       else if (k === 'ok') clickFocused();
       else if (/^(up|down|left|right)$/.test(k)) move(k);
       else if ((k === 'lb' || k === 'rb') && whatOpen()) {
@@ -3602,8 +3692,10 @@
     else if (k === 'x' && S.view === 'what') { const b = $('#wz-skip') || $('#wz-next'); if (b) b.click(); }   // 1.4.5 (maquette) : X passe la question
     else if (k === 'x' && S.view === 'social') { const b = $('#social-friends-toggle'); if (b) b.click(); }   // 1.4.16 (demandé) : amis Steam cachés ou affichés
     else if (k === 'x' && S.view === 'cartes') { const b = $('#omc-qr'); if (b) b.click(); }   // 2.0 (demandé) : QR code du téléphone
+    else if (k === 'x' && S.view === 'radio') { const q = $('#radio-q'); if (q) { focusEl(q); if (C.device === 'pad') oskForInput(q); } }   // 2.1.5 : chercher une radio
     else if (k === 'x') { if (S.view === 'home') openDetails(targetGameId()); else if (S.view === 'library') openFilters(); }
     else if (k === 'y' && S.view === 'media') { const b = $('#media-rank'); if (b) b.click(); }   // 1.4.5 (maquette) : Y range les plateformes
+    else if (k === 'y' && S.view === 'radio') { const a = document.activeElement; if (window.OmniRadio) window.OmniRadio.favoriteFocused(a && a.dataset ? a.dataset.radio : ''); }
     else if (k === 'y') { const id = targetGameId(); if (id && ['home', 'library', 'game'].includes(S.view)) toggleFav(id); }
   }
 
@@ -3925,6 +4017,7 @@
     else if (view === 'downloads') { main.classList.add('c-page'); handled = false; }   // 1.0.2 (demandé) : « Téléchargements » est une page (dessinée par app.js, comme « À quoi jouer ? »)
     else if (view === 'foryou') { main.classList.add('c-page'); handled = false; }   // 1.1.3 : « Pour toi » (dessinée par extras.js)
     else if (view === 'media') { main.classList.add('c-page'); handled = false; }   // 1.3.5 : « Multimédia » (dessinée par media.js)
+    else if (view === 'radio') { main.classList.add('c-page'); handled = false; }   // 2.1.5 : « Radio » (dessinée par radio.js)
     else if (view === 'cartes') { main.classList.add('c-page', 'c-cartes'); handled = false; }   // 1.4.5 : « Cartes » (dessinée par bureau.js et cartes.js)
     else if (view === 'lecture') { main.classList.add('c-page', 'c-lecture'); handled = false; }   // 1.4.5 : « Lecture » (la page est posée par le programme)
     else if (view === 'what') { main.classList.add('c-page', 'c-what'); handled = false; }   // 0.40.2 : « À quoi jouer ? » est une page (dessinée par app.js, comme au bureau)

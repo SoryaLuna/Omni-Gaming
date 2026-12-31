@@ -72,7 +72,7 @@ const methods = {
         if (!p) continue;
         if (src.installed) { delete src.omniPending; await this.persist(); continue; }
         const r = await this._completeOmniInstall(g, src, p);
-        if (r.ok) { changed++; this._noteInstallDone(src, r); }
+        if (r.ok) { changed++; this._noteInstallDone(src, r); this._restoreSavesAfterInstall(g, src); }
         else if (now - (p.at || 0) > PENDING_MAX_MS) { delete src.omniPending; await this.persist(); }
       }
       changed += await this._checkWatchedInstalls(now);
@@ -150,20 +150,22 @@ const methods = {
         if (!(await there(win ? P.parse(src.installPath).root : P.dirname(src.installPath)))) continue;
         const exe = src.exe && P.isAbsolute(src.exe) ? src.exe : '';
         const exeThere = !!exe && await there(exe);
-        let removed = false;
+        let removed = false, why = 'dossier introuvable';
         if (!(await there(src.installPath))) removed = !exeThere;
         else if (src.launcher === 'Steam' && src.detectedBy === 'steam-manifest' && /^\d+$/.test(src.externalId || '') && /[\\/]steamapps[\\/]common[\\/][^\\/]+[\\/]?$/i.test(src.installPath)) {
           // Steam efface la fiche « appmanifest » en désinstallant, même quand le dossier du jeu reste
           removed = !(await there(P.join(P.dirname(P.dirname(src.installPath)), 'appmanifest_' + src.externalId + '.acf')));
+          why = 'fiche Steam effacée';
         } else if (!exeThere) {
           // dossier resté après la désinstallation : vide, ou le programme du jeu qui était dedans n'y est plus
           const names = await list(src.installPath);
           removed = !!(names && !names.length) || (!!exe && P.normalize(exe).toLowerCase().startsWith(P.normalize(src.installPath).toLowerCase() + P.sep));
+          why = names && !names.length ? 'dossier vide' : 'programme du jeu introuvable';
         }
         if (!removed) continue;
         Object.assign(src, { installed: false, installPath: '', exe: '', args: '' });
         delete src.omniInstalled; delete src.nileApp; delete src.legendaryApp; delete src.detectedBy; delete src.omniSteam; delete src.dlcApps; delete src.adopted;
-        this.log('Jeu retiré du disque : « ' + g.title + ' » (' + src.launcher + ') repasse à « à installer ».');
+        this.log('Jeu retiré du disque : « ' + g.title + ' » (' + src.launcher + ') repasse à « à installer » (' + why + ').');   // 2.1.5 : la raison, sans chemin
         gone++;
       }
       // 1.1.5 : DLC de GOG retirés, et fichier à lancer retrouvé pour les jeux GOG installés (« Lancement non configuré »).
@@ -195,6 +197,22 @@ const methods = {
     return gone + back;
   },
 
+  // 2.1.5 : ce dossier contient-il quelque chose ? Un refus d'accès (dossier protégé) compte comme « oui ».
+  async _folderHasGame(dir) {
+    if (!dir) return false;
+    const stat = this.gameStat || (p => fsp.stat(p));
+    const readdir = this.gameReaddir || (d => fsp.readdir(d));
+    try { await stat(dir); } catch (e) { return !(e && (e.code === 'ENOENT' || e.code === 'ENOTDIR')); }
+    try { return (await readdir(dir)).length > 0; } catch (e) { return true; }
+  },
+
+  // Parmi les dossiers notés pour un jeu, le premier qui contient vraiment quelque chose (sinon le premier noté).
+  async _epicPath(dirs) {
+    const list = dirs.filter(Boolean);
+    for (const d of list) if (await this._folderHasGame(d)) return d;
+    return list[0] || '';
+  },
+
   // Jeux installés sur ce PC pour les launchers demandés : Map « launcher + identifiant » → champs à noter sur le jeu.
   async _localInstalls(launchers) {
     const out = new Map();
@@ -216,14 +234,26 @@ const methods = {
     });
     if (launchers.has('Epic') && this.epic && this.epic.readInstalled) await quiet('Epic', async () => {
       const r = await this.epic.readInstalled();
+      // 2.1.5 : les listes d'Epic peuvent se contredire (ancienne fiche restée après un déplacement) : on garde le dossier qui contient le jeu.
+      const cands = new Map();
       const add = (e, how, more) => {
-        const fields = Object.assign({ installPath: e.installPath, detectedBy: how }, more);
-        put('Epic', e.appName, fields);
-        if (e.namespace && e.catalogItemId) put('Epic catalogue', encodeURIComponent(e.namespace) + '%3A' + encodeURIComponent(e.catalogItemId), fields);
+        const c = { installPath: e.installPath, fields: Object.assign({ installPath: e.installPath, detectedBy: how }, more) };
+        const keys = [['Epic', e.appName]];
+        if (e.namespace && e.catalogItemId) keys.push(['Epic catalogue', encodeURIComponent(e.namespace) + '%3A' + encodeURIComponent(e.catalogItemId)]);
+        for (const [l, id] of keys) {
+          if (!id) continue;
+          const k = keyOf(l, id);
+          if (!cands.has(k)) cands.set(k, { launcher: l, id, list: [] });
+          cands.get(k).list.unshift(c);   // la dernière lue passe devant
+        }
       };
       for (const e of (r.dat && r.dat.entries) || []) add(e, 'epic-dat');
       for (const e of (r.jsonl && r.jsonl.entries) || []) add(e, 'epic-jsonl');
       for (const e of r.games || []) add(e, 'epic-item', { launchUri: e.launchUri });
+      for (const x of cands.values()) {
+        const dir = await this._epicPath(x.list.map(c => c.installPath));
+        put(x.launcher, x.id, (x.list.find(c => c.installPath === dir) || x.list[0]).fields);
+      }
     });
     if (launchers.has('Epic') && this.epic && this.epic.legendary && this.epic.legendary.installed) await quiet('Legendary', async () => {
       for (const e of await this.epic.legendary.installed()) put('Epic', e.appName, { installPath: e.installPath, legendaryApp: e.appName, detectedBy: 'legendary' });

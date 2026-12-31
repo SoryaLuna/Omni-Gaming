@@ -23,19 +23,18 @@
   const plain = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const playable = list => (Array.isArray(list) ? list : []).filter(x => x && !x.missing);
 
-  // Les dessins des boutons (traits d'Omni).
-  const svg = (inner, size) => '<svg width="' + (size || 18) + '" height="' + (size || 18) + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">' + inner + '</svg>';
-  const line = (d, size) => svg('<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>', size);
+  // Les dessins des boutons : la même famille que le reste d'Omni (shared/icons.js).
+  const drawing = (name, size) => (window.OmniIcons ? window.OmniIcons.svg(name, size) : '');
   const ICONS = {
-    play: svg('<path d="M7 4l13 8-13 8z"/>', 24),
-    pause: svg('<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>', 24),
-    prev: svg('<path d="M4 4h3v16H4zM21 4v16L9 12z"/>'),
-    next: svg('<path d="M17 4h3v16h-3zM3 4l12 8-12 8z"/>'),
-    shuffle: line('M3 6h3c6 0 6 12 12 12h3M3 18h3c2 0 3.5-2 4.5-4M13.5 10c1-2 2.5-4 4.5-4h3M18 3l3 3-3 3M18 15l3 3-3 3', 20),
-    repeat: line('M5 11v-1a4 4 0 0 1 4-4h11M17 3l3 3-3 3M19 13v1a4 4 0 0 1-4 4H4M7 21l-3-3 3-3', 20),
-    volume: svg('<path d="M3 8h4l5-5v18l-5-5H3z"/><path d="M15 8q4 4 0 8" fill="none" stroke="currentColor" stroke-width="2"/>'),
-    list: line('M4 6h16M4 12h16M4 18h10', 16),
-    mini: line('M3 5h18v14H3zM12 12h6v4h-6z', 18)
+    play: drawing('play', 24),
+    pause: drawing('pause', 24),
+    prev: drawing('prev', 18),
+    next: drawing('skip', 18),
+    shuffle: drawing('shuffle', 20),
+    repeat: drawing('repeat', 20),
+    volume: drawing('volume', 18),
+    list: drawing('queue', 18),
+    mini: drawing('mini', 20)
   };
   const DISC = '<svg viewBox="0 0 330 330" aria-hidden="true" focusable="false"><rect width="330" height="330" rx="24" fill="#2A2146"/><circle cx="165" cy="165" r="122" fill="#0B0B14"/>' +
     '<circle cx="165" cy="165" r="100" fill="none" stroke="#26263A" stroke-width="3"/><circle cx="165" cy="165" r="78" fill="none" stroke="#26263A" stroke-width="3"/><circle cx="165" cy="165" r="44" fill="#A78BFA"/><circle cx="165" cy="165" r="8" fill="#0B0B14"/></svg>';
@@ -186,6 +185,8 @@
     if (on) { st.el.setAttribute('role', 'dialog'); st.el.setAttribute('aria-modal', 'true'); st.el.setAttribute('aria-label', 'Lecteur'); }
     else if (st) { st.el.setAttribute('role', 'region'); st.el.removeAttribute('aria-modal'); st.el.setAttribute('aria-label', 'Mini lecteur'); }
   }
+  // 2.1.1 : le lecteur apparaît, disparaît ou change de taille : les pages web d'Omni lui laissent la place (app.js).
+  const moved = () => window.dispatchEvent(new Event('omni-overlay'));
   const row = id => st.part.list.querySelector('.pl-track[data-id="' + id + '"]');
   function focusList() {
     const to = row(st.now.id) || st.part.list.querySelector('.pl-track') || st.part.play;
@@ -201,6 +202,7 @@
     st.part.search.value = '';
     st.tab = st.now.kind;
     drawList();
+    moved();
   }
   function minimize() {
     if (!st || st.mini) return;
@@ -227,6 +229,7 @@
     s.video.removeAttribute('src');
     s.video.load();
     s.el.remove();
+    moved();
     html().remove('player-on', 'video-on');
     window.removeEventListener('keydown', onKey, true);
     document.removeEventListener('focusin', holdFocus);
@@ -331,7 +334,7 @@
     part.fwd = btn('pl-fwd', 'Avancer de 10 secondes', '+10', () => seek(STEP));
     part.next = btn('pl-next', 'Fichier suivant', ICONS.next, () => go(1));
     part.repeat = btn('pl-repeat', 'Répéter', ICONS.repeat, () => repeat(), 'pl-ghost');
-    part.listBtn = btn('pl-list-btn', 'Liste', ICONS.list + '<span></span>', () => { const on = st.el.classList.toggle('listing'); part.listBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); }, 'pl-mini-only');
+    part.listBtn = btn('pl-list-btn', 'Liste', ICONS.list + '<span></span>', () => { const on = st.el.classList.toggle('listing'); moved(); part.listBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); }, 'pl-mini-only');
     part.listBtn.querySelector('span').textContent = 'Liste';
     part.listBtn.setAttribute('aria-expanded', 'false');
     part.vol = h('input', { type: 'range', class: 'pl-vol', min: '0', max: '100', value: '100', 'aria-label': 'Volume', oninput: e => setVolume(Number(e.target.value) / 100) });
@@ -344,7 +347,7 @@
     const el = h('div', { id: 'omni-player', class: 'pl', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Lecteur' },
       h('aside', { class: 'pl-side', 'aria-label': 'Liste des titres' }, h('div', { class: 'pl-tabs' }, part.tabAudio, part.tabVideo), part.search, part.list),
       h('div', { class: 'pl-main' },
-        h('div', { class: 'pl-top' }, toMini, btn('pl-max', 'Plein écran', '⤢', () => expand(), 'pl-mini-only'), btn('pl-close', 'Fermer le lecteur', '✕', () => close())),
+        h('div', { class: 'pl-top' }, toMini, btn('pl-max', 'Plein écran', drawing('expand', 20), () => expand(), 'pl-mini-only'), btn('pl-close', 'Fermer le lecteur', drawing('close', 20), () => close())),
         h('div', { class: 'pl-stage', onclick: () => { if (st.mini) expand(); else toggle(); } }, video, drawn('div', 'pl-art', DISC), part.msg),
         h('div', { class: 'pl-names' }, part.title, part.sub)),
       h('div', { class: 'pl-bottom' },
@@ -354,7 +357,7 @@
         h('p', { class: 'pl-hint' }, keys.ok + ' : choisir · X : pause · ← → : 10 secondes · ' + keys.lb + ' / ' + keys.rb + ' : titre précédent ou suivant · LT / RT : volume · ' + keys.y + ' : réduire · ' + keys.back + ' : fermer')));
     st = { items: list, now: list[0], el, video, part, onClose, mini: false, tab: 'audio', query: '', shuffle: prefs.shuffle, repeat: prefs.repeat, history: [] };
     video.addEventListener('timeupdate', paint);
-    video.addEventListener('play', paint);
+    video.addEventListener('play', () => { if (window.OmniRadio) window.OmniRadio.yieldSound(); paint(); });   // 2.1.5 : la radio se tait
     video.addEventListener('pause', () => { paint(); keep(); });
     video.addEventListener('ended', () => {
       keep();
@@ -374,6 +377,7 @@
     drawList();
     if (opts && opts.mini) { setMini(true); el.setAttribute('role', 'region'); el.removeAttribute('aria-modal'); el.setAttribute('aria-label', 'Mini lecteur'); }
     else { hold(true); focusList(); }
+    moved();
   }
 
   // ---------- choisir un fichier : « mini lecteur ou plein écran ? » (demandé : à chaque fois) ----------

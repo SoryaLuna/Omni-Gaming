@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.soryaluna.omnigaming"
-    android:versionCode="20100"
-    android:versionName="2.1.0">
+    android:versionCode="20200"
+    android:versionName="2.2.0">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -14,6 +14,12 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <!-- 2.0.1 : installer les mises à jour d'Omni (Android demande toujours confirmation). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 2.1.5 : la radio continue écran éteint (service avec notification). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- 2.1.5 : la barre « Pause / Arrêter » de la radio (Android 13 et plus demande l'accord, à la première écoute). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Les applications que « Multimédia » peut ouvrir (Android 11 et plus). -->
@@ -62,6 +68,11 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode" />
         <!-- 2.0.1 : la réponse d'Android à une mise à jour. -->
         <receiver android:name=".UpdateReceiver" android:exported="false" />
+        <!-- 2.1.5 : la radio (0x2 : « mediaPlayback »). -->
+        <service
+            android:name=".RadioService"
+            android:exported="false"
+            android:foregroundServiceType="0x2" />
         <service
             android:name=".lecture.SyncJob"
             android:exported="false"

@@ -13,7 +13,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 test('Android 0.0.5 ou plus : version', () => {
   const manifest = read('android/AndroidManifest.xml');
   assert.ok(Number(/android:versionCode="(\d+)"/.exec(manifest)[1]) >= 5);
-  assert.match(manifest, /android:versionName="\d+\.\d+\.\d+"/);
+  assert.match(manifest, /android:versionName="\d+\.\d+\.\d+(\.\d+)?"/);
 });
 
 test('Android 0.0.5 : plus aucune liste grise d\'Android', () => {

@@ -117,7 +117,7 @@ test('main.js : IPC listScreens / moveToScreen (quitter le plein écran → pose
   assert.match(m, /on\('moveToScreen'/);
   const i = m.indexOf("on('moveToScreen'");
   const body = m.slice(i, m.indexOf("on('quitApp'", i));
-  assert.ok(body.indexOf('setFullScreen(false)') < body.indexOf('setBounds(screensCore.targetRect') && body.indexOf('setBounds(screensCore.targetRect') < body.indexOf('setFullScreen(true)'));
+  assert.ok(body.indexOf('setFullScreen(false)') < body.indexOf('placeWindow(win, screensCore.targetRect') && body.indexOf('placeWindow(win, screensCore.targetRect') < body.indexOf('setFullScreen(true)'));
   assert.match(body, /consoleScreen: screensCore\.signature\(target\)/);
   assert.match(body, /unsupported: true/);
   assert.match(m, /screensCore\.match\(saved, screen\.getAllDisplays\(\)\)/);
